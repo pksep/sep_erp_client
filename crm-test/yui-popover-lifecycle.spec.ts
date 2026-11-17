@@ -1,0 +1,195 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
+import { Popover } from '@pksep/yui';
+
+const scrollListeners = new Set<EventListenerOrEventListenerObject>();
+const resizeListeners = new Set<EventListenerOrEventListenerObject>();
+const observe = vi.fn();
+const disconnect = vi.fn();
+const createObserver = vi.fn();
+const action = vi.fn();
+let wrapper: ReturnType<typeof mount> | undefined;
+
+/** Монтирует установленный пакет YUI, проверяя также применение Bun patch. */
+const menu = (): ReturnType<typeof mount> => {
+  wrapper = mount(Popover, {
+    attachTo: document.body,
+    props: {
+      dataTestid: 'LifecycleMenu',
+      options: [{ value: 'Выполнить', function: action }]
+    }
+  });
+
+  return wrapper;
+};
+
+/** Переключает меню штатной кнопкой и ожидает подключения или очистки ресурсов. */
+const toggle = async (): Promise<void> => {
+  await wrapper
+    ?.get('[data-testid="LifecycleMenu-PopoverShow"]')
+    .trigger('click');
+  await flushPromises();
+};
+
+beforeEach((): void => {
+  vi.useFakeTimers({
+    toFake: ['requestAnimationFrame', 'cancelAnimationFrame']
+  });
+  scrollListeners.clear();
+  resizeListeners.clear();
+  observe.mockClear();
+  disconnect.mockClear();
+  createObserver.mockClear();
+  action.mockClear();
+
+  const add = window.addEventListener.bind(window);
+  const remove = window.removeEventListener.bind(window);
+
+  // Учитываем реальные подписки, сохраняя доставку событий браузером.
+  vi.spyOn(window, 'addEventListener').mockImplementation(
+    (type, listener, options): void => {
+      if (type === 'scroll') scrollListeners.add(listener);
+      if (type === 'resize') resizeListeners.add(listener);
+      add(type, listener, options);
+    }
+  );
+  vi.spyOn(window, 'removeEventListener').mockImplementation(
+    (type, listener, options): void => {
+      if (type === 'scroll') scrollListeners.delete(listener);
+      if (type === 'resize') resizeListeners.delete(listener);
+      remove(type, listener, options);
+    }
+  );
+  vi.spyOn(globalThis, 'IntersectionObserver').mockImplementation(() => {
+    createObserver();
+
+    return {
+      root: null,
+      rootMargin: '0px',
+      thresholds: [0],
+      observe,
+      disconnect,
+      unobserve: vi.fn(),
+      takeRecords: (): IntersectionObserverEntry[] => []
+    };
+  });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(50, 50, 32, 32)
+  );
+  Object.defineProperty(document, 'elementFromPoint', {
+    configurable: true,
+    value: vi.fn(() =>
+      document.querySelector('[data-testid="LifecycleMenu-PopoverShow"]')
+    )
+  });
+});
+
+afterEach((): void => {
+  // Размонтирование проходит до восстановления spies, чтобы проверять очистку refs.
+  wrapper?.unmount();
+  wrapper = undefined;
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe.each([true, false])(
+  'Popover lifecycle with CSS anchors: %s',
+  anchor => {
+    beforeEach((): void => {
+      vi.spyOn(CSS, 'supports').mockReturnValue(anchor);
+    });
+
+    it('does not observe or schedule layout for a closed menu', (): void => {
+      menu();
+
+      expect(createObserver).not.toHaveBeenCalled();
+      expect(scrollListeners.size).toBe(0);
+      expect(resizeListeners.size).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('releases every listener and observer after repeated opening', async (): Promise<void> => {
+      menu();
+
+      for (let cycle = 0; cycle < 20; cycle++) {
+        await toggle();
+        expect(scrollListeners.size).toBe(1);
+        expect(resizeListeners.size).toBe(anchor ? 0 : 1);
+        await toggle();
+        expect(scrollListeners.size).toBe(0);
+        expect(resizeListeners.size).toBe(0);
+        expect(vi.getTimerCount()).toBe(0);
+      }
+
+      expect(observe).toHaveBeenCalledTimes(20);
+      expect(disconnect).toHaveBeenCalledTimes(20);
+    });
+
+    it('coalesces nested scroll and resize events into one layout read per frame', async (): Promise<void> => {
+      const mounted = menu();
+      await toggle();
+      await vi.advanceTimersByTimeAsync(32);
+      const reference = mounted.get<HTMLElement>(
+        '[data-testid="LifecycleMenu-PopoverShow"]'
+      ).element;
+      const measure = vi.spyOn(reference, 'getBoundingClientRect');
+      const floating = new DOMWrapper(document.body).get<HTMLElement>(
+        '.popover-yui-kit__content'
+      ).element;
+      const measureFloating = vi.spyOn(floating, 'getBoundingClientRect');
+
+      // События не всплывают: обработчик должен видеть их в capture-фазе.
+      for (let event = 0; event < 100; event++) {
+        reference.dispatchEvent(new Event('scroll'));
+        window.dispatchEvent(new Event('resize'));
+      }
+
+      expect(measure).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(32);
+      expect(measure).toHaveBeenCalledTimes(1);
+      expect(measureFloating).toHaveBeenCalledTimes(anchor ? 0 : 1);
+      expect(mounted.emitted('close')).toBeUndefined();
+    });
+
+    it('cancels pending measurements on close and on unmount with cleared refs', async (): Promise<void> => {
+      const mounted = menu();
+      const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+      await toggle();
+      await toggle();
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+
+      await toggle();
+      mounted.unmount();
+      wrapper = undefined;
+      expect(cancel).toHaveBeenCalledTimes(2);
+      expect(scrollListeners.size).toBe(0);
+      expect(resizeListeners.size).toBe(0);
+      expect(disconnect).toHaveBeenCalledTimes(2);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('preserves actions and cleanup when visibility is controlled by a parent', async (): Promise<void> => {
+      const mounted = menu();
+      await mounted.setProps({ isShow: true });
+      await flushPromises();
+      expect(scrollListeners.size).toBe(1);
+
+      await mounted.setProps({ isShow: false });
+      await flushPromises();
+      expect(scrollListeners.size).toBe(0);
+
+      await toggle();
+      // Меню телепортируется в body и находится вне корневого элемента компонента.
+      await new DOMWrapper(document.body)
+        .get('[data-testid="LifecycleMenu-Item0"]')
+        .trigger('click');
+      await flushPromises();
+      expect(action).toHaveBeenCalledTimes(1);
+      expect(mounted.emitted('close')).toHaveLength(1);
+      expect(scrollListeners.size).toBe(0);
+      expect(resizeListeners.size).toBe(0);
+    });
+  }
+);

@@ -647,11 +647,10 @@ describe('File library display modes', () => {
     expect(api.createFolder).not.toHaveBeenCalled();
   });
 
-  it('reloads the file scope and hides ownership only in grid mode', async (): Promise<void> => {
+  it('reloads the file scope and unmounts the table only in grid mode', async (): Promise<void> => {
     const { wrapper, router } = await page(undefined, { fileQ: '' });
-    const table = wrapper.get(
-      '[data-testid="BaseFile-FileWindow-Table-Wrapper"]'
-    );
+    const tableSelector = '[data-testid="BaseFile-FileWindow-Table-Wrapper"]';
+    const initialTable = wrapper.get(tableSelector).element;
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Table-TableRow-0"]')
       .trigger('click');
@@ -662,7 +661,7 @@ describe('File library display modes', () => {
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
     await flushPromises();
-    expect(table.isVisible()).toBe(false);
+    expect(wrapper.find(tableSelector).exists()).toBe(false);
     expect(wrapper.findAllComponents(FileImageList)).toHaveLength(1);
     expect(wrapper.text()).not.toContain('Принадлежность');
     await wrapper
@@ -673,12 +672,14 @@ describe('File library display modes', () => {
       .get('[data-testid="BaseFile-ViewSwitch-Item1"]')
       .trigger('click');
     await flushPromises();
-    expect(table.isVisible()).toBe(true);
+    expect(wrapper.get(tableSelector).isVisible()).toBe(true);
+    expect(wrapper.get(tableSelector).element).not.toBe(initialTable);
     expect(wrapper.text()).toContain('Принадлежность');
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
     await flushPromises();
+    expect(wrapper.find(tableSelector).exists()).toBe(false);
     expect(
       wrapper.get<HTMLInputElement>(
         '[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]'

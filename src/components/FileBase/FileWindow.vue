@@ -133,7 +133,7 @@
     />
 
     <UniTable
-      v-show="props.viewMode !== 'grid' || props.inModal"
+      v-if="props.viewMode !== 'grid' || props.inModal"
       data-tour-id="BaseFile-Table"
       translation-prefix="fileTable"
       :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
@@ -412,7 +412,7 @@ const fetchFiles = async (filterOptions: {
       searchString: state.searchData,
       page: state.currentPage,
       filterOptions,
-      // Таблица остаётся смонтированной: при переходе в сетку признак уже загружен.
+      // Признак принадлежности нужен карточкам сетки в общем наборе файлов.
       ...(!props.inModal ? { includeTies: true } : {})
     };
     const res =
@@ -664,7 +664,7 @@ const addedDocument = (files: ModelDocuments[]): void => {
   state.filesByParams = state.filesByParams.concat(files);
   state.filesByParamsCount = state.filesByParamsCount + files.length;
 
-  // Таблица остаётся смонтированной в режиме сетки и должна увидеть новые строки.
+  // Подготавливаем строки для текущего или следующего открытия списка.
   updateFilesParams();
 };
 

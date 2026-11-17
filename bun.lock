@@ -122,6 +122,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@pksep/yui@0.1.367": "patches/@pksep%2Fyui@0.1.367.patch",
+  },
   "overrides": {
     "prosemirror-model": "1.25.11",
   },
