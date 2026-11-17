@@ -1,6 +1,7 @@
 import useMarks from '@/api/marks';
 import useBoardApi from '@/api/board';
 import { TimeTrackingManualPageSchema } from '@pksep/zod-shared';
+import { normalizeColumnStatus } from '@/views/TaskBoard/utils/column-status';
 import {
   taskTimePageSchema,
   shiftTimeDate,
@@ -107,6 +108,13 @@ export const loadTaskTime = async (
             : 'Запись времени',
           context: taskEntry?.projectTitle ?? '',
           comment: entry.comment ?? '',
+          taskNorm: taskEntry
+            ? {
+                minutes: taskEntry.timeNormMinutes ?? null,
+                totalMinutes: taskEntry.taskTotalMinutes ?? null,
+                status: normalizeColumnStatus(taskEntry.columnStatus)
+              }
+            : null,
           record: taskEntry
             ? {
                 kind: 'task',

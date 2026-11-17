@@ -1,5 +1,6 @@
 import type { ComputedRef, EffectScope, Ref } from 'vue';
 import type { IRangeForDatePicker } from '@pksep/yui';
+import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 import type {
   ITimeEntry,
   ITimeRecord,
@@ -17,6 +18,7 @@ export interface ITimeHarnessAuth {
 export interface ITimeHarnessStorageOptions {
   storage?: Map<string, string>;
   storageBlocked?: boolean;
+  query?: LocationQuery;
 }
 
 export interface ITimeHarnessPermissions {
@@ -54,12 +56,14 @@ export interface ITimePermissionHarness {
 }
 
 export interface ITimeHarnessRoute {
+  name: string;
+  params: Record<string, string>;
   path: string;
-  query: Record<string, string>;
+  query: LocationQuery;
 }
 
 export interface ITimeHarnessRouter {
-  replace: (target: { query: Record<string, string> }) => Promise<void>;
+  replace: (target: { query: LocationQueryRaw }) => Promise<void>;
 }
 
 export interface ITimePermissionFixture {
