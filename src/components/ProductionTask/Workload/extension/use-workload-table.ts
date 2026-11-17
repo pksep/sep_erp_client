@@ -17,7 +17,7 @@ import {
   IWorkloadTableState
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
+import type { IUseWorkloadTableOptions } from '@/components/ProductionTask/Workload/interface/workload-table-options';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   EnumSubdivision,
@@ -31,7 +31,7 @@ import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calenda
 
 /** Загружает и подготавливает таблицу через существующий API загрузки ресурсов. */
 const useWorkloadTable = (
-  options?: IExtenstionOptions
+  options?: IUseWorkloadTableOptions
 ): IUseWorkloadTableReturn => {
   // Используем общую точку входа без изменения серверных расчётов.
   const { fetchWorkloadByEntity } = useProductionTask();
@@ -90,7 +90,8 @@ const useWorkloadTable = (
         undefined,
         start.toISOString(),
         end.toISOString(),
-        new Date(`${debtStart}T00:00:00`).toISOString()
+        new Date(`${debtStart}T00:00:00`).toISOString(),
+        options?.onlyProductionProjects
       );
 
       if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
