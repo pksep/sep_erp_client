@@ -27,7 +27,7 @@
           </div>
           <YInput
             v-model="state.form.name"
-            class="minor modal-operation-teh__input"
+            class="secondary modal-operation-teh__input"
             data-testid="ModalOperationTeh-Content-Block-1-Input"
             data-tour-id="ModalOperationTeh-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"

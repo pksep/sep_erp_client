@@ -53,7 +53,7 @@
           <YInputNumber
             v-if="model"
             v-model="model.value"
-            class="price-hors-table__input"
+            class="price-hors-table__input secondary"
             min="0"
             size="small"
             :date-testId="`PriceHorsTable-${state.id}-Row-Td-3-Input`"

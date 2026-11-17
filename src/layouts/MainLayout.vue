@@ -157,6 +157,19 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
     path: record.path
   }));
 
+  // Заголовок базы материалов вычисляется при переходе и отсутствует в route.matched.
+  if (
+    route.name === 'materials' &&
+    !routesWithBreadcrumbs.some(record => record.name === route.name) &&
+    route.meta.title
+  ) {
+    // Добавляем текущую страницу после родительской крошки «Настройки».
+    items.push({
+      title: route.meta.title,
+      path: route.path
+    });
+  }
+
   if (route.name === 'actions' && route.query.fromSettings === 'true') {
     items.unshift({
       title: 'Настройки',

@@ -81,7 +81,7 @@
           <div class="save-base-data__row">
             <YInputNumber
               v-model="inaction"
-              class="save-base-data__input"
+              class="save-base-data__input secondary"
               :min="0"
             />
 

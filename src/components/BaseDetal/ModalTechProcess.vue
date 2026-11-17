@@ -393,7 +393,7 @@
         </h4>
         <YTextarea
           v-model="state.description"
-          class="initial"
+          class="secondary"
           data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"
           maxlength="250"
           placeholder="Введите примечание"

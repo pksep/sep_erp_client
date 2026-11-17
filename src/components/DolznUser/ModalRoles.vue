@@ -15,7 +15,7 @@
 
         <YInput
           v-model="state.form.name"
-          class="modal-roles__input minor"
+          class="modal-roles__input secondary"
           data-tour-id="ModalRoles-Field-NaprimerSlesar-1"
           placeholder="Например: Слесарь"
           @change="checkNameExistingHandle"
@@ -27,7 +27,7 @@
 
         <YTextarea
           v-model="state.form.description"
-          class="modal-roles__textarea minor"
+          class="modal-roles__textarea secondary"
           data-tour-id="ModalRoles-Field-VvediteOpisanie-2"
           placeholder="Введите описание"
         />
