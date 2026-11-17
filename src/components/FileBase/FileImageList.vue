@@ -90,14 +90,19 @@
         </div>
 
         <div v-else-if="props.hasMore" class="file-image-list__pagination">
-          <YButton
-            size="small"
-            :data-testid="`${props.dataTestid}-LoadMore`"
-            :disabled="props.isPaginating"
-            @click="emit('loadMore')"
-          >
-            {{ props.isPaginating ? 'Загрузка…' : 'Показать ещё' }}
-          </YButton>
+          <YSkeleton class="file-image-list__skeleton" />
+          <YSkeleton class="file-image-list__skeleton" />
+          <YSkeleton class="file-image-list__skeleton" />
+          <YSkeleton class="file-image-list__skeleton" />
+          <YSkeleton class="file-image-list__skeleton" /><YSkeleton
+            class="file-image-list__skeleton"
+          />
+          <YSkeleton class="file-image-list__skeleton" />
+          <YSkeleton class="file-image-list__skeleton" />
+          <YSkeleton class="file-image-list__skeleton" />
+          <YSkeleton class="file-image-list__skeleton" /><YSkeleton
+            class="file-image-list__skeleton"
+          />
         </div>
       </template>
     </ScrollWrapper>
