@@ -1,10 +1,16 @@
 import boardApi from '@/utils/api/board-api';
+import {
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_DESCRIPTION_LENGTH_MESSAGE
+} from '@/views/TaskBoard/utils/task-description';
 import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
 import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
+import type { IExecutorWorkloadTask } from '@/components/ProductionTask/Workload/interface/board-task-workload';
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
 import type {
   IPersonalTaskPage,
-  TPersonalTaskScope
+  TPersonalTaskScope,
+  IPersonalTaskSort
 } from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type {
@@ -37,12 +43,8 @@ import type {
 export const BOARD_PAYLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
 export const BOARD_PAYLOAD_LIMIT_LABEL = '50 МБ';
 
-export interface IBoardActionResult<T = void> {
-  ok: boolean;
-  message: string;
-  data?: T;
-  warnings?: string[];
-}
+import type { IBoardActionResult } from '@/api/interface/board';
+export type { IBoardActionResult } from '@/api/interface/board';
 
 export function extractBoardApiError(body: any, fallback: string): string {
   if (!body) return fallback;
@@ -66,6 +68,14 @@ export function ensureBoardPayloadWithinLimit(
   body: Record<string, unknown>,
   entityLabel: string
 ): IBoardActionResult {
+  // Совпадает с серверной валидацией и защищает также восстановленный черновик.
+  if (
+    typeof body.description === 'string' &&
+    Array.from(body.description).length > TASK_DESCRIPTION_MAX_LENGTH
+  ) {
+    return { ok: false, message: TASK_DESCRIPTION_LENGTH_MESSAGE };
+  }
+
   const size = getBoardPayloadSize(body);
 
   if (size <= BOARD_PAYLOAD_LIMIT_BYTES) {
@@ -79,6 +89,27 @@ export function ensureBoardPayloadWithinLimit(
 }
 
 const useBoardApi = () => {
+  /** Читает пакет назначений для видимых ресурсов через общую авторизацию Board. */
+  const fetchExecutorWorkload = (
+    erpUserIds: number[] | undefined,
+    start: string,
+    end: string,
+    debtBefore?: string
+  ): ReturnType<typeof boardApi.get<IExecutorWorkloadTask[]>> => {
+    const query = new URLSearchParams({
+      start,
+      end
+    });
+
+    // Без фильтра Board возвращает также назначения сотрудников без операций ПЗ.
+    if (erpUserIds) query.set('erpUserIds', erpUserIds.join(','));
+    if (debtBefore) query.set('debtBefore', debtBefore);
+
+    return boardApi.get<IExecutorWorkloadTask[]>(
+      `/tasks/executor-workload?${query.toString()}`
+    );
+  };
+
   /** Читает персональную ленту из канонической истории задач. */
   const fetchTaskActivity = (
     query: ITaskActivityQuery = {}
@@ -249,7 +280,8 @@ const useBoardApi = () => {
     scope: TPersonalTaskScope,
     offset: number,
     limit = 50,
-    columnStatus?: TColumnStatus | null
+    columnStatuses: TColumnStatus[] = [],
+    sort: IPersonalTaskSort | null = null
   ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
     const query = new URLSearchParams({
       scope,
@@ -257,7 +289,11 @@ const useBoardApi = () => {
       limit: String(limit)
     });
 
-    if (columnStatus) query.set('columnStatus', columnStatus);
+    for (const status of columnStatuses) query.append('columnStatuses', status);
+    if (sort) {
+      query.set('sortBy', sort.field);
+      query.set('sortDirection', sort.descending ? 'desc' : 'asc');
+    }
 
     return boardApi.get<IPersonalTaskPage>(
       `/tasks/personal?${query.toString()}`
@@ -367,7 +403,28 @@ const useBoardApi = () => {
   ): Promise<{ ok: boolean; status: number; data: ITaskTimeEntry }> =>
     boardApi.post<ITaskTimeEntry>(`/tasks/${taskId}/time-entries`, body);
 
+  /** Добавляет время сотруднику без связи с задачей. */
+  const createStandaloneTimeEntry = (
+    body: ICreateTaskTimeEntryPayload
+  ): Promise<{ ok: boolean; status: number; data: ITaskTimeEntry }> =>
+    boardApi.post<ITaskTimeEntry>('/time-entries', body);
+
+  /** Читает самостоятельные записи с теми же границами и курсором, что время задач. */
+  const fetchStandaloneTimeReport = (
+    start: string,
+    end: string,
+    beforeId?: number | null
+  ): Promise<{ ok: boolean; status: number; data: unknown }> => {
+    const query = new URLSearchParams({ start, end, limit: '500' });
+
+    if (beforeId) query.set('beforeId', String(beforeId));
+
+    return boardApi.get(`/time-entries?${query}`);
+  };
+
   return {
+    createStandaloneTimeEntry,
+    fetchStandaloneTimeReport,
     fetchTaskActivity,
     /** Метаданные всего списка без загрузки комментариев каждой задачи. */
     fetchPersonalCommentCounters: (
@@ -421,6 +478,7 @@ const useBoardApi = () => {
     fetchTask,
     fetchPersonalTasks,
     fetchExecutorTasks,
+    fetchExecutorWorkload,
     createColumn,
     updateColumn,
     deleteColumn,

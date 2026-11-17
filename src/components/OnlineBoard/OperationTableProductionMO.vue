@@ -303,6 +303,7 @@
           :operation-id="state.selectedId"
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
+          @unmount-end-animation="clearOperationByPtSelection"
         />
       </Teleport>
     </template>
@@ -320,6 +321,7 @@ import {
   defineAsyncComponent,
   Fragment,
   h,
+  nextTick,
   reactive,
   useTemplateRef,
   type VNodeChild,
@@ -975,10 +977,18 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
       return h(
         TableTdOperationExtension,
         {
+          operationDelays: operationItem,
           id: operationItem.id,
           key: `oper_${data.item.detalId}_${operInx}`,
-          class:
+          class: [
             'operation-table-production-mo__td operation-table-production-mo__td_operation',
+            {
+              // Локальный класс сохраняет нейтральный фон и общую подсветку строки.
+              'operation-table-production-mo__td_operation-neutral':
+                operationItem.id &&
+                (data.item.shipmentByProductionTask || 0) === 0
+            }
+          ],
           count: operationItem.actualCount,
           dateExecute: operationItem.calculateNeedsTime,
           executionTime: operationItem.minutesToDo,
@@ -1367,7 +1377,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thOperations',
               false
             ),
-          width: 135,
+          width: 162,
           dataTestId: 'OperationTable-thOperations',
           dataTourId: 'OperationTableProductionMO-thOperations',
           render: renderOperationListCell
@@ -1536,7 +1546,7 @@ const sortedColgroupItems = computed<OperationColgroupItem[]>(() => {
         items.push({
           columnKey: column.key,
           key: `${column.key}_${index}`,
-          width: column.width || 135
+          width: column.width || 162
         });
       }
 
@@ -1987,6 +1997,9 @@ const openPopover = (id: number | string): void => {
  * Сбрасывает состояние всех модальных окон таблицы.
  */
 const unmountCloseModal = (): void => {
+  // При закрытии операции сохраняем ее тип до окончания анимации выхода.
+  const isOperationClosing = state.isShowOperationByPtModal;
+
   // Очистка нужна, чтобы следующее открытие не использовало старые id.
   state.metaloworkingId = null;
   state.showOperationPathModal = false;
@@ -1996,6 +2009,14 @@ const unmountCloseModal = (): void => {
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
   state.openDetal = false;
+
+  if (!isOperationClosing) clearOperationByPtSelection();
+};
+
+/** Очищает выбранную операцию после завершения анимации закрытия. */
+const clearOperationByPtSelection = (): void => {
+  // Повторно открытое окно должно сохранить новый контекст.
+  if (state.isShowOperationByPtModal) return;
 
   state.selectedId = null;
   state.selecteEntityType = null;
@@ -2037,7 +2058,11 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+
+  // Сначала монтируем окно закрытым, чтобы переход отработал при открытии.
+  nextTick((): void => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**
@@ -2137,7 +2162,7 @@ td {
 
 .operation-table__row:not(.operation-table__row_result)
   > td.table-td-operation {
-  height: var(--table-td-operation-min-height, 125px);
+  height: var(--table-td-operation-min-height, 155px);
 }
 
 .operation-table__row:not(.operation-table__row_result)
@@ -2191,14 +2216,23 @@ td.operation-table__cell_left,
   transition: all 0.2s ease;
 }
 
+td.operation-table-production-mo__td_operation-neutral,
+td.table-td-operation_empty {
+  background-color: var(--table-surface);
+  transition: background-color 0.2s ease;
+}
+
+/* Подсветка нейтральных ячеек сохраняет статусные цвета операций. */
 .operation-table__row:hover
-  :is(
-    td.operation-table__cell_total,
-    td.operation-table__cell_per-item,
-    td.operation-table__cell_left,
-    .operation-table__row_result > *
-  ) {
-  background-color: var(--table-surface-hover);
+  > td:not(
+    .table-td-operation_started,
+    .table-td-operation_finished,
+    .table-td-operation_queue
+  ),
+.operation-table__row:hover > td.table-td-operation_empty,
+.operation-table__row:hover
+  > td.operation-table-production-mo__td_operation-neutral {
+  background-color: var(--action-secondary-pressed-bg);
 }
 
 .operation-table__th_time,

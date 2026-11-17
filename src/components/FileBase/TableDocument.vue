@@ -86,7 +86,14 @@
             class="table-document__td"
             :data-testid="`${props.dataTestid}-Tbody-Name${doc.id}`"
           >
-            {{ doc.name }}
+            <button
+              class="link table-document__file-link"
+              type="button"
+              :data-testid="`${props.dataTestid}-Tbody-NameLink${doc.id}`"
+              @click="openDocs(doc)"
+            >
+              {{ doc.name }}
+            </button>
           </YTableTd>
 
           <YTableTd
@@ -393,5 +400,10 @@ th.table-document__th {
 
 .table-document__td_center {
   text-align: center;
+}
+
+.table-document__file-link {
+  font: inherit;
+  text-align: left;
 }
 </style>

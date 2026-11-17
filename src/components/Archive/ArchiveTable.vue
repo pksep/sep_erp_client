@@ -472,7 +472,7 @@ onMounted(() => {
   display: grid;
   align-content: start;
   justify-items: center;
-  height: calc(100vh - 318px);
+  height: calc(100vh - 325px);
   gap: 15px;
   color: var(--text-primary);
   background-color: var(--surface-overlay);

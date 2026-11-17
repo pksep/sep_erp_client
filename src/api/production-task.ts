@@ -21,12 +21,8 @@ import {
   CreateProductionOperationPosZodType,
   ICreateProductionOperationPos,
   IzdType,
-  WorkloadByEntityDtoZodType,
-  IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  ModelAssemble,
-  ModelMetaloworking,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   OrdersSummaryByEntityRowZodType,
@@ -47,6 +43,15 @@ import {
   IUnicalUsers,
   ModelStartTime
 } from '@pksep/zod-shared';
+import { ResourceWorkdaySchema, type ResourceWorkday } from '@pksep/zod-shared';
+import type {
+  ResourceQueuePreview,
+  ResourceQueueMove,
+  ResourceQueueReset,
+  ResourceQueueSnapshot
+} from '@pksep/zod-shared';
+import { ResourceQueueSnapshotSchema } from '@pksep/zod-shared';
+import type { IResourceQueueSnapshot } from './interface/resource-queue-snapshot';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
@@ -62,6 +67,9 @@ import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dis
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-operation-position-start-time.interface';
 import type { OperationAssignmentsPayload } from '@/components/Production/interface/operation-assignment-split';
+import type { IProductionTaskPlanResponse } from './interface/production-task-plan.interface';
+import type { IWorkloadCalendarResponse } from './interface/workload-calendar-response.interface';
+import type { IWorkloadCalendarRequest } from './interface/workload-calendar-request.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -77,6 +85,22 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /** Сохраняет норму одного дня через штатный пересчёт календаря ресурса. */
+  const fetchSetResourceWorkday = async (
+    data: ResourceWorkday
+  ): Promise<ResourceWorkday> => {
+    // Сервер связывает норму с типом ресурса, его ID и конкретной датой.
+    const result = await serverApi.post<ResourceWorkday>(
+      '/production-task/resource-workday',
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return ResourceWorkdaySchema.parse(result);
+  };
+
   /**
    * Возвращает пользовательские номера ПЗ для пачки внутренних id.
    * @param data - Внутренние идентификаторы производственных заданий.
@@ -101,13 +125,13 @@ const useProductionTask = () => {
    */
   const fetchPlanForProductionTask = async (
     data: PlanForProductionTaskDtoZodType
-  ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> => {
+  ): Promise<IProductionTaskPlanResponse> => {
     // Отправляем параметры плана через единый HTTP-клиент приложения.
     const response = await serverApi.post('/production-task/by-plan', data, {
       parsed: true
     });
 
-    // Возвращаем ответ для обновления состояния production-task store.
+    // Возвращаем плоскую страницу для локального состояния формы ПЗ.
     return response;
   };
 
@@ -507,6 +531,49 @@ const useProductionTask = () => {
     );
   };
 
+  /** Получает полную очередь ресурса с точками вставки выбранной строки. */
+  const fetchResourceQueue = async (
+    data: ResourceQueuePreview
+  ): Promise<IResourceQueueSnapshot> => {
+    const result = await serverApi.post(
+      '/production-task/resource-queue/preview',
+      data,
+      { parsed: true }
+    );
+
+    // Старый общий пакет удаляет новое поле при разборе; сохраняем его явно.
+    return {
+      ...ResourceQueueSnapshotSchema.parse(result),
+      hasResettableChanges: result.hasResettableChanges === true
+    };
+  };
+
+  /** Вставляет строку в локальную последовательность без перестановки целых ПЗ. */
+  const fetchMoveResourceQueue = async (
+    data: ResourceQueueMove
+  ): Promise<ResourceQueueSnapshot> => {
+    const result = await serverApi.put(
+      '/production-task/resource-queue/order',
+      data,
+      { parsed: true }
+    );
+
+    return ResourceQueueSnapshotSchema.parse(result);
+  };
+
+  /** Снимает ручные начала и порядок только выбранной производственной очереди. */
+  const fetchResetResourceQueue = async (
+    data: ResourceQueueReset
+  ): Promise<ResourceQueueSnapshot> => {
+    const result = await serverApi.put(
+      '/production-task/resource-queue/reset',
+      data,
+      { parsed: true }
+    );
+
+    return ResourceQueueSnapshotSchema.parse(result);
+  };
+
   /**
    * Изменяет очередь по opreationPosId
    * @param id
@@ -620,8 +687,8 @@ const useProductionTask = () => {
   };
 
   const fetchWorkloadByEntity = async (
-    data: WorkloadByEntityDtoZodType
-  ): Promise<IWorkloadByEntityResponse[]> => {
+    data: IWorkloadCalendarRequest
+  ): Promise<IWorkloadCalendarResponse[]> => {
     const response = await serverApi.post(
       `/production-task/workload-by-entity`,
       data,
@@ -767,11 +834,22 @@ const useProductionTask = () => {
 
   /** Возвращает процент готовности производственного задания. */
   const fetchProductionTaskPercent = async (
-    data: GetPercentCreatedByProductionTasksDtoZodType
+    data: GetPercentCreatedByProductionTasksDtoZodType,
+    productionTaskId?: number | null,
+    requiredQuantity?: number | null
   ): Promise<number> => {
-    // Путь содержит прежние тип производства и идентификатор.
+    // Необходимое количество одинаково для строки шапки и расчёта готовности.
+    const query = new URLSearchParams();
+
+    if (productionTaskId)
+      query.set('productionTaskId', String(productionTaskId));
+    if (requiredQuantity != null)
+      query.set('requiredQuantity', String(requiredQuantity));
+
+    const queryString = query.toString();
+    const productionTaskQuery = queryString ? `?${queryString}` : '';
     const result = await serverApi.get(
-      `/production-task/percent/${data.productionType}/${data.id}`,
+      `/production-task/percent/${data.productionType}/${data.id}${productionTaskQuery}`,
       { parsed: true }
     );
 
@@ -858,6 +936,7 @@ const useProductionTask = () => {
   };
 
   return {
+    fetchSetResourceWorkday,
     fetchCreateProductionTask,
     fetchProductionTasksWithOperations,
     fetchUpdateProductionTaskDueDate,
@@ -889,6 +968,9 @@ const useProductionTask = () => {
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
     fetchSetOperationPositionStartTime,
+    fetchResourceQueue,
+    fetchMoveResourceQueue,
+    fetchResetResourceQueue,
     fetchNeedsByProductionTask,
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,

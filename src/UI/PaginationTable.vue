@@ -18,6 +18,7 @@
           >
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="PaginationTable-Title"
               :data-testid="`${props.dataTestid}-Thead-Title`"
             >
               {{ title }}
@@ -28,6 +29,7 @@
         <template #search>
           <YSearch
             v-model="state.searchString"
+            data-tour-id="PaginationTable-Search"
             placeholder="Поиск по наименованию"
             show-history
             :data-testid="`${props.dataTestid}-SearchInput`"
@@ -56,6 +58,7 @@
           <YTableRow
             v-for="mat in items"
             :key="mat.id"
+            data-tour-id="PaginationTable-Row"
             :class="[
               'table-yui-kit__tr',
               { active: isActiveRow(mat).value },
@@ -105,6 +108,7 @@ import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import AlertTriangle from './AlertTriangle.vue';
+import { Table } from '@pksep/yui';
 
 const emit = defineEmits([
   'unmountClearItems',
@@ -133,7 +137,7 @@ const state = reactive({
   isTableScrolling: false
 });
 
-const table = useTemplateRef('table');
+const table = useTemplateRef<InstanceType<typeof Table>>('table');
 
 const { items, type, title, count, instans, subTypeId, typeId, itemId } =
   toRefs(props);
@@ -192,7 +196,7 @@ const clearSelectedTypes = (): void => {
 
 const scrollToTop = (): void => {
   if (table.value) {
-    (table.value as unknown as { scrollToTop: () => void }).scrollToTop();
+    table.value.scrollToTop();
   }
 };
 

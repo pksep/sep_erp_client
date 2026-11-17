@@ -57,6 +57,7 @@
         v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
         v-model:view="taskView"
+        class="project-page__filters"
         data-tour-id="ProjectPage-Filter-Filtr1-1"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
@@ -205,14 +206,27 @@
               class="project-page__archive-boards"
               data-testid="ProjectPage-ArchiveBoardsBtn"
               size="small"
-              type="ghost"
+              type="secondary"
               :aria-pressed="taskBoardStore.boardArchiveMode === 'archived'"
               :disabled="state.isBoardLoading"
               @click="toggleArchivedBoards"
             >
-              <template #left-icon
-                ><YIcon name="delete-small" :height="16" :width="16"
-              /></template>
+              <template #left-icon>
+                <YIcon
+                  :height="16"
+                  :name="
+                    taskBoardStore.boardArchiveMode === 'archived'
+                      ? 'project'
+                      : 'archive'
+                  "
+                  :viewBox="
+                    taskBoardStore.boardArchiveMode === 'archived'
+                      ? '0 0 24 24'
+                      : '0 0 16 16'
+                  "
+                  :width="16"
+                />
+              </template>
               <span v-if="!state.isBoardsPanelCollapsed">{{
                 taskBoardStore.boardArchiveMode === 'archived'
                   ? 'Активные доски'
@@ -281,7 +295,10 @@
             }"
             :data-task-column-id="col.id"
             :draggable="state.canDrag && canUpdateProjects"
-            :style="{ '--column-color': col.color || '#fff' }"
+            :style="{
+              '--column-color': col.color || 'transparent',
+              '--column-header-background': getColumnHeaderBackground(col.color)
+            }"
             @dragend="onDragEnd"
             @dragover.prevent="onDragOver(col.id)"
             @dragstart="onDragStart(col.id, $event)"
@@ -412,7 +429,7 @@
                 v-permission-disabled="PROJECTS_PERMISSIONS.update"
                 aria-label="Статус колонки"
                 class="column-popover__status"
-                default-value=""
+                default-value="Не установлено"
                 title=""
                 show-clear-button
                 :aria-busy="savingColumnStatuses.has(col.id)"
@@ -498,8 +515,11 @@
                 <TaskCard
                   draggable="false"
                   :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
+                  :column-status="col.status"
+                  :comment-counter="commentCounters.taskCounter(task.id)"
                   :prefix="projectPrefix"
                   :read-only="filterState.archive === 'archived'"
+                  :subtask-counter="subtaskCounters[task.id]"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="taskUsersOptions"
@@ -540,7 +560,7 @@
           </KanbanColumn>
 
           <!-- Плашка добавления колонки -->
-          <div
+          <KanbanColumn
             v-if="
               !state.isBoardLoading &&
               selectedBoardId &&
@@ -577,7 +597,7 @@
               />
               <span>Добавить колонку</span>
             </button>
-          </div>
+          </KanbanColumn>
         </div>
       </div>
     </template>
@@ -670,6 +690,7 @@
     :open="state.isTaskModalOpen"
     :prefix="projectPrefix"
     :project-id="state.taskProjectId"
+    :show-open-on-board="props.modalOnly"
     :tag-options="projectTags"
     :task="state.editingTask"
     :task-attribute-definitions="taskAttributeDefinitions"
@@ -677,6 +698,7 @@
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
     @location-saved="syncOpenTaskColumn"
+    @open-on-board="openTaskOnBoard"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -702,6 +724,7 @@
     :open="state.isSubtaskModalOpen"
     :prefix="projectPrefix"
     :project-id="state.subtaskProjectId"
+    :show-open-on-board="props.modalOnly"
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :task-attribute-definitions="taskAttributeDefinitions"
@@ -709,6 +732,7 @@
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
     @location-saved="syncOpenTaskColumn"
+    @open-on-board="openTaskOnBoard"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -731,6 +755,7 @@ import {
 import '@pksep/erp-widgets/styles';
 import { useTour } from '@/extensions/use-tour';
 import { projectPageTour } from './project-page.tour';
+import useBoardApi from '@/api/board';
 import {
   reactive,
   ref,
@@ -741,11 +766,13 @@ import {
   watch
 } from 'vue';
 import { storeToRefs } from 'pinia';
+import { usePageTitle } from '@/extensions/use-page-title';
 import { BadgesTypeEnum } from '@pksep/yui';
 import {
   COLUMN_STATUS_OPTIONS,
   normalizeColumnStatus
 } from './utils/column-status';
+import { getColumnHeaderBackground } from './utils/column-colors';
 import {
   onBeforeRouteLeave,
   onBeforeRouteUpdate,
@@ -778,17 +805,18 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import { useBoardSocket } from '@/views/TaskBoard/composables/useBoardSocket';
+import { useBoardConnectionNotification } from '@/views/TaskBoard/composables/useBoardConnectionNotification';
 import { useTaskPointerDrag } from '@/views/TaskBoard/composables/useTaskPointerDrag';
 import {
   deleteTaskDraft,
   ITaskDraftContext
 } from '@/views/TaskBoard/composables/useTaskDrafts';
-import {
+import { useTaskBoardStore } from '@/stores/task-board';
+import type {
   ITaskBoardBoard,
-  type ITaskFormPayload,
   ITaskBoardTask,
-  useTaskBoardStore
-} from '@/stores/task-board';
+  ITaskFormPayload
+} from '@/stores/interface/task-board';
 import {
   type IBoardProjectForm,
   useTaskBoardProjectsStore
@@ -796,6 +824,7 @@ import {
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import type { ITaskCardSubtaskCounter } from './interface/task-card';
 import { getOptionalTimeForRequest } from '@/utils/date/default-date';
 import { matchesTaskDateRange } from './utils/task-date-filter';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
@@ -813,6 +842,7 @@ const emit = defineEmits<{ taskOpened: [taskId: number] }>();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const activityStore = useTaskActivityStore();
+const commentCounters = useTaskCommentCountersStore();
 const permissionsStore = usePermissionsStore();
 const {
   boards,
@@ -832,6 +862,9 @@ const { showError, showSuccess, showWarning, showWarnings } =
 
 const route = useRoute();
 const router = useRouter();
+const boardLinkApi = useBoardApi();
+const isResolvingBoardLink = ref(false);
+let boardLinkRequestId = 0;
 const taskModalRef = ref<ITaskModalHandle | null>(null);
 const subtaskModalRef = ref<ITaskModalHandle | null>(null);
 let taskOpenRequestId = 0;
@@ -869,6 +902,14 @@ const taskUsersOptions = computed(() => {
 const projectTitle = computed(
   () => currentProject.value?.title || (route.query.title as string) || 'Проект'
 );
+
+usePageTitle(() => {
+  if (props.modalOnly) return null;
+  const board = boards.value.find(item => item.id === selectedBoardId.value);
+
+  return board ? `${projectTitle.value} / ${board.title}` : projectTitle.value;
+});
+
 const projectOptions = computed(() => {
   const options = projects.value.map(project => ({
     key: String(project.id),
@@ -982,6 +1023,102 @@ const getRouteTaskId = (): number | null => {
   const taskId = Number(rawTaskId);
 
   return Number.isInteger(taskId) && taskId > 0 ? taskId : null;
+};
+
+/** Читает только один положительный ID доски из адреса страницы. */
+const getRouteBoardId = (): number | null => {
+  const value = route.query.board;
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+
+  const id = Number(value);
+
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+};
+
+/** Ссылка всегда описывает показанную доску, сохраняя задачу и остальные параметры. */
+const replaceBoardQuery = async (): Promise<void> => {
+  if (props.modalOnly || state.isInitialLoading || isResolvingBoardLink.value) {
+    return;
+  }
+  if (
+    route.query.board ===
+    (selectedBoardId.value ? String(selectedBoardId.value) : undefined)
+  )
+    return;
+
+  const query = { ...route.query };
+  if (selectedBoardId.value) query.board = String(selectedBoardId.value);
+  else delete query.board;
+
+  await router.replace({ query });
+};
+
+/** Открывает доступную доску из ссылки, включая архив и следующие страницы списка. */
+const openBoardFromRoute = async (): Promise<void> => {
+  if (props.modalOnly || route.query.board === undefined) return;
+
+  const id = getRouteBoardId();
+  if (!id) {
+    showWarning('Не удалось открыть доску: неверный адрес.');
+
+    return;
+  }
+  if (id === selectedBoardId.value) return;
+
+  const requestId = ++boardLinkRequestId;
+  const targetProjectId = projectId.value;
+  /** Не позволяет запоздалой ссылке переключить уже другой проект или доску. */
+  const isCurrent = (): boolean =>
+    requestId === boardLinkRequestId &&
+    targetProjectId === projectId.value &&
+    id === getRouteBoardId();
+
+  isResolvingBoardLink.value = true;
+  try {
+    if (!boards.value.some(board => board.id === id)) {
+      // Точечное чтение проверяет права на сервере и сообщает архивность доски.
+      const result = await boardLinkApi.fetchBoard(id);
+      if (!isCurrent()) return;
+      if (!result.ok || Number(result.data?.projectId) !== targetProjectId) {
+        showWarning(
+          'Доска из ссылки недоступна или не относится к этому проекту.'
+        );
+
+        return;
+      }
+
+      const mode = result.data.deletedAt ? 'archived' : 'active';
+      if (taskBoardStore.boardArchiveMode !== mode) {
+        filterState.archive = mode;
+        const archiveResult = await taskBoardStore.setBoardArchiveMode(mode);
+        if (!isCurrent()) return;
+        if (!archiveResult.ok) {
+          showError(archiveResult.message);
+
+          return;
+        }
+      }
+
+      // Не добавляем одиночную доску в список, чтобы не нарушить offset пагинации.
+      const listResult = await taskBoardStore.loadAllBoards();
+      if (!isCurrent()) return;
+      if (!listResult.ok) {
+        showError(listResult.message);
+
+        return;
+      }
+    }
+
+    if (!boards.value.some(board => board.id === id)) {
+      showWarning('Доска из ссылки недоступна.');
+
+      return;
+    }
+
+    await selectBoard(id);
+  } finally {
+    if (requestId === boardLinkRequestId) isResolvingBoardLink.value = false;
+  }
 };
 
 let taskLinkRequestId = 0;
@@ -1522,6 +1659,35 @@ const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
+/** Считает все дочерние задачи, включая скрытые фильтром карточек подзадачи. */
+const subtaskCounters = computed(
+  (): Record<number, ITaskCardSubtaskCounter> => {
+    const completedColumnIds = new Set(
+      boardColumns.value
+        .filter(column => column.status === 'completed')
+        .map(column => column.id)
+    );
+    const counters: Record<number, ITaskCardSubtaskCounter> = {};
+
+    for (const task of tasks.value) {
+      if (!task.parentTaskId) continue;
+
+      const counter = (counters[task.parentTaskId] ??= {
+        total: 0,
+        completed: 0
+      });
+      counter.total += 1;
+
+      // Завершение определяется существующим статусом колонки подзадачи.
+      if (task.columnId !== null && completedColumnIds.has(task.columnId)) {
+        counter.completed += 1;
+      }
+    }
+
+    return counters;
+  }
+);
+
 // Фильтр, удаление карточки и ответ запроса могут убрать scrollbar без события resize.
 watch(
   () =>
@@ -1696,6 +1862,40 @@ const getOpenTaskId = (): number | null =>
     : state.isTaskModalOpen
       ? state.editingTask?.id
       : null) ?? null;
+
+let openingTaskBoard = false;
+
+/** Открывает доску по актуальному расположению после сохранения открытой задачи. */
+async function openTaskOnBoard(): Promise<void> {
+  const taskId = getOpenTaskId();
+  if (!props.modalOnly || !taskId || openingTaskBoard) return;
+
+  openingTaskBoard = true;
+  try {
+    const sourcePath = route.fullPath;
+    if (!(await flushOpenTaskChanges()) || route.fullPath !== sourcePath)
+      return;
+
+    const result = await taskBoardStore.fetchTaskById(taskId);
+    if (route.fullPath !== sourcePath || getOpenTaskId() !== taskId) return;
+    if (!result.ok || !result.data) {
+      showError(result.message);
+      return;
+    }
+
+    const { projectId: targetProjectId, boardId } = result.data;
+    const title = projects.value.find(
+      project => project.id === targetProjectId
+    )?.title;
+    await router.push({
+      name: 'project',
+      params: { id: targetProjectId },
+      query: { title, board: String(boardId), task: String(taskId) }
+    });
+  } finally {
+    openingTaskBoard = false;
+  }
+}
 
 /** Возвращает расположение текущей страницы или уже открытого родителя подзадачи. */
 const getTaskModalLocation = (
@@ -2449,6 +2649,8 @@ const closeColumnMenu = () => {
 
 // === WebSocket ===
 const boardSocket = useBoardSocket();
+useBoardConnectionNotification(boardSocket.connectionState);
+
 let projectLoadRequestId = 0;
 let boardSwitchRequestId = 0;
 let reconciliationTimer: ReturnType<typeof setTimeout> | null = null;
@@ -2523,9 +2725,14 @@ const handleBoardVisibility = (): void => {
   scheduleBoardReconciliation(true);
 };
 
-/** При потере realtime временно сверяет данные; исправный канал не дублируется HTTP-опросом. */
+/** Обновляет комментарии вместе с задачами; при потере realtime сверяет всю доску. */
 const handleBoardFallback = (): void => {
-  if (pageDisposed || boardSocket.connectionState.value === 'connected') return;
+  // Счётчики приходят в страницах задач, поэтому отдельный запрос им не требуется.
+  if (pageDisposed || document.visibilityState !== 'visible') return;
+  if (boardSocket.connectionState.value === 'connected') {
+    if (!props.modalOnly) scheduleBoardReconciliation();
+    return;
+  }
 
   handleBoardVisibility();
 };
@@ -2650,6 +2857,8 @@ function setupWsHandlers() {
 /** Загружает проект при первом открытии и после выбора в фильтре проектов. */
 const loadProjectPage = async (targetProjectId: number): Promise<void> => {
   const requestId = ++projectLoadRequestId;
+  boardLinkRequestId += 1;
+  isResolvingBoardLink.value = false;
   // Смена проекта отменяет визуальное состояние переключения его досок.
   boardSwitchRequestId += 1;
   state.isBoardLoading = false;
@@ -2727,6 +2936,9 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
     if (linkedTaskLookup) {
       await prepareLinkedTaskBoard(linkedTaskLookup, linkedTaskRequestId);
       if (requestId !== projectLoadRequestId) return;
+    } else {
+      await openBoardFromRoute();
+      if (requestId !== projectLoadRequestId) return;
     }
 
     // После загрузки переключаем WebSocket на выбранную доску нового проекта.
@@ -2796,6 +3008,30 @@ watch(
       return;
     }
     await openTaskFromRoute(getRouteTaskId());
+  }
+);
+
+watch(
+  () => route.query.board,
+  async () => {
+    // Ссылка на задачу имеет приоритет: её существующий обработчик выбирает доску.
+    if (state.isInitialLoading || getRouteTaskId()) return;
+
+    await openBoardFromRoute();
+    await replaceBoardQuery();
+  }
+);
+
+watch(
+  [
+    selectedBoardId,
+    () => state.isInitialLoading,
+    () => state.isBoardLoading,
+    isResolvingBoardLink
+  ],
+  async () => {
+    // Записываем завершённый выбор, а не временную первую доску во время загрузки.
+    if (!state.isBoardLoading) await replaceBoardQuery();
   }
 );
 
@@ -3054,6 +3290,8 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
     customAttributeValues: isCrossProject ? {} : payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
     controllerIds: payload.controllerIds,
+    responsibleIds: payload.responsibleIds,
+    timeNormMinutes: payload.timeNormMinutes,
     assigneeIds: payload.assigneeIds || [],
     tags: isCrossProject ? [] : payload.tags || []
   };
@@ -3187,6 +3425,8 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     customAttributeValues: payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
     controllerIds: payload.controllerIds,
+    responsibleIds: payload.responsibleIds,
+    timeNormMinutes: payload.timeNormMinutes,
     assigneeIds: payload.assigneeIds || [],
     tags: payload.tags || []
   };
@@ -3390,8 +3630,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   min-width: 0;
   justify-content: center;
   flex-shrink: 0;
-  background: transparent;
-  color: var(--text-secondary);
 }
 
 :global(html:has(.project-page)),
@@ -3402,7 +3640,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 .project-page__initial-skeleton {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
   width: 100%;
   height: calc(100vh - 159px);
   box-sizing: border-box;
@@ -3493,24 +3731,29 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   height: 100%;
 }
 
+/* В проекте блоки фильтров разделены тем же отступом, что и доски с задачами. */
+.project-page__filters.task-board-filters {
+  gap: 10px;
+}
+
 /* Основной контент */
 .project-page {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  height: calc(100vh - 214px);
-  margin-top: 5px;
+  height: calc(100vh - 219px);
+  margin-top: 10px;
   overflow: hidden;
 }
 
 /* Ареа колонок */
 .project-page__columns {
   flex: 1;
+  min-width: 0;
   display: flex;
   gap: 12px;
   align-items: flex-start;
   height: 100%;
-  margin-inline-end: -25px;
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 4px;
@@ -3926,6 +4169,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   font-weight: 700;
   font-size: 14px;
   color: var(--text-disabled);
+  white-space: nowrap;
   transition:
     background 0.15s,
     border-color 0.15s,
@@ -4015,6 +4259,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   padding-left: 15px;
   border: 0 solid transparent;
   border-radius: 5px 5px 0 0;
+  background: var(--column-header-background, var(--surface-overlay));
   box-shadow: none;
   cursor: grab;
 }
@@ -4041,7 +4286,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   position: absolute;
   inset: 0 auto 0 0;
   width: 5px;
-  background: var(--column-color, #fff);
+  background: var(--column-color, transparent);
   pointer-events: none;
 }
 

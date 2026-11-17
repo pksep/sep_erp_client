@@ -61,7 +61,7 @@ main.base-page .base-page__content :is(.order-filter-controls > div[class$='__fi
 }
 
 #app {
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: subpixel-antialiased;
   position: relative;
@@ -1175,17 +1175,6 @@ div.content-modal-right-menu {
 }
 
 @font-face {
-  font-family: 'UniversLTCYR-55Roman';
-  src: url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot');
-  src:
-    url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot?#iefix') format('embedded-opentype'),
-    url('../fonts/UniversCYR/UniversLTCYR-55Roman.woff') format('woff'),
-    url('../fonts/UniversCYR/UniversLTCYR-55Roman.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 400;
-}
-
-@font-face {
   font-family: 'UniversLTCYR-65Bold';
   src: url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot');
   src:
@@ -1623,6 +1612,7 @@ table.table-yui-kit td {
 
 mark {
   background-color: transparent;
+  color: var(--text-link)
 }
 
 .drag-handle {
@@ -1642,18 +1632,6 @@ th.table-th.selected-th {
   background-color: var(--table-surface-accent);
 }
 
-/* Автоматический расчёт без ручного начала выделяем сиреневым по всей строке. */
-tr.executive-table__row.executive-table__row_automatic,
-tr.executive-table__row.executive-table__row_automatic:hover {
-  background-color: var(--taskboard-orangeLight-bg);
-}
-
-/* Неавтоматический расчёт и ручное начало ПЗ выделяем оранжевым. */
-tr.executive-table__row.executive-table__row_nonautomatic,
-tr.executive-table__row.executive-table__row_nonautomatic:hover {
-  background-color: var(--table-surface-ava);
-}
-
 button {
   background-color: transparent;
   border: none;
@@ -1664,4 +1642,10 @@ button {
 
 h3 {
   font-weight: 400;
+}
+
+h3,
+p {
+  margin: 0;
+
 }

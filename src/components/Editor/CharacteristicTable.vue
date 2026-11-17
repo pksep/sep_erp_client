@@ -134,7 +134,7 @@
             <template v-else>
               <YInputNumber
                 v-model="har.znach"
-                class="minor table-input"
+                class="secondary table-input"
                 size="small"
                 :data-testid="`${props.dataTestid}-ZnachInput${inx}`"
                 :min="0"

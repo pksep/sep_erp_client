@@ -178,7 +178,7 @@ import { modalShComlitUpdateTour } from './modal-sh-comlit-update.tour';
 
 import { reactive, computed, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useShipmentStore } from '@/stores/shipments';
+
 import {
   IModalShComlitUpdateEmit,
   IModalShComlitUpdateProps,
@@ -203,8 +203,9 @@ import { isClientError } from '@pksep/reqi';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import useShipmentsApi from '@/api/shipments';
 
-const shipmentsStore = useShipmentStore();
+const shipmentsApi = useShipmentsApi();
 const permissionsStore = usePermissionsStore();
 
 const emits = defineEmits<IModalShComlitUpdateEmit>();
@@ -342,7 +343,7 @@ const init = async (): Promise<void> => {
   stateNew.isFetchError = false;
   try {
     // Выполняем основной запрос модального окна.
-    const res = await shipmentsStore.fetchShComplitById(props.complitId);
+    const res = await shipmentsApi.fetchShComplitById(props.complitId);
 
     if (!res) {
       // Пустой ответ отображаем как ошибку всего модального окна.
@@ -469,7 +470,7 @@ const updateShipmentComplit = async (): Promise<void> => {
   formData.append('shippedShipments', chilrenShipment);
 
   // Отправляем запрос на обновление
-  const updateResult = await shipmentsStore.fetchCreateShUpdate(formData);
+  const updateResult = await shipmentsApi.createShUpdate(formData);
 
   // Проверке результата
   if (updateResult) {
@@ -496,9 +497,7 @@ const comebackComplit = async (): Promise<void> => {
 
   if (!stateNew.shComplit) return showMessage('', 'Нет отгрузки', 'w');
 
-  const result = await shipmentsStore.fetchCombackComplit(
-    stateNew.shComplit.id
-  );
+  const result = await shipmentsApi.combackComplit(stateNew.shComplit.id);
 
   if (!result) return showMessage('', 'Не удалось поменять статус', 'e');
 

@@ -39,7 +39,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование сущности',
       description:
-        'Название сущности. Нажмите на значение, чтобы открыть модальное окно с информацией по сущности.'
+        'Название сущности открывает информацию по ней. Иконка операций и их количество открывают производственный путь.'
     }
   },
   {
@@ -119,18 +119,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Фильтр по выбору позиций',
       description:
-        'Колонка выбора позволяет отметить строки для печати комплектации и экспорта выбранных позиций в Excel.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalDeepDeficitForObject-ComplectationPopoverColumn"]'
-    },
-    content: {
-      title: 'Меню действий',
-      description:
-        'При клике по троеточию доступно открытие модального окна: производственный путь.'
+        'Отметьте позиции, чтобы кнопки «Печать» и «Экспорт в EXCEL» работали только с ними. Если ничего не отмечено, печатается или экспортируется всё окно.'
     }
   },
   {
@@ -162,7 +151,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование принадлежности',
       description:
-        'Название родительской сущности. Нажмите на значение, чтобы открыть модальное окно родительской сущности.'
+        'Название родительской сущности открывает её карточку. Иконка операций и их количество открывают производственный путь родителя.'
     }
   },
   {
@@ -183,7 +172,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование сущности',
       description:
-        'Наименование сущности. Нажмите на значение, чтобы открыть модальное окно по выбранной сущности.'
+        'Название сущности открывает её карточку. У сборок и деталей иконка операций и их количество открывают производственный путь.'
     }
   },
   {
@@ -342,7 +331,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Процент готовности',
-      description: '(число сделанных отметок / "Заказано на складе") * 100%'
+      description:
+        'Свободный остаток / потребность для необходимого количества наборов × 100%, не более 100%.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeepDeficitForObject-CloseButton"]'
+    },
+    content: {
+      title: 'Закрыть',
+      description: 'Закрывает окно полного дефицита.'
     }
   },
   {
@@ -356,34 +355,12 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"]'
-    },
-    content: {
-      title: 'Печать комплектации',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"]'
-    },
-    content: {
-      title: 'Экспорт выбранных позиций',
-      description:
-        'Открывает выбор столбцов для экспорта только отмеченных позиций комплектации.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="ModalDeepDeficitForObject-PrintPageButton"]'
     },
     content: {
-      title: 'Печать страницы',
+      title: 'Печать',
       description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печать». Если отмечены позиции комплектации, печатаются только они; иначе — всё окно. Экранные данные не изменяются.'
     }
   },
   {
@@ -391,9 +368,9 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
       element: '[data-tour-id="ModalDeepDeficitForObject-PageExcelExport"]'
     },
     content: {
-      title: 'Экспорт всего окна',
+      title: 'Экспорт в EXCEL',
       description:
-        'Открывает выбор столбцов для всех таблиц полного дефицита, независимо от выделенных позиций.'
+        'Открывает выбор столбцов для экспорта. Если отмечены позиции комплектации, экспортируются только они; иначе — все таблицы полного дефицита.'
     }
   }
 ];

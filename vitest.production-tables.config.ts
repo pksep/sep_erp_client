@@ -42,6 +42,8 @@ export default defineConfig({
         inline: [
           '@pksep/erp-widgets',
           '@pksep/yui',
+          'pinia',
+          'vue-demi',
           'grid-layout-plus',
           /vue-test-utils/
         ]

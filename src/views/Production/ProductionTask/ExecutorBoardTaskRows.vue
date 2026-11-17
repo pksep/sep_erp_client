@@ -1,96 +1,126 @@
 <template>
-  <tbody class="table-yui-kit__body" data-testid="TaskByUser-BoardTasks">
-    <YTableRow
-      v-for="(row, index) in rows"
-      :key="row.id"
-      class="executive-table__row executor-board-task"
-      :data-testid="`TaskByUser-BoardTask-${row.id}`"
+  <template v-for="(row, index) in rows" :key="row.id">
+    <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->
+    <YTableTd class="executive-table__td" />
+    <YTableTd class="executive-table__td" />
+    <YTableTd
+      v-for="column in columns"
+      :key="column"
+      class="executive-table__td"
+      :class="{
+        'selected-th': selectedColumns.has(column),
+        center: centeredColumns.has(column) || !row.cells[column],
+        'executive-table__td_name': column === tablesEnumConfig.name
+      }"
+      :data-excel-column="column"
     >
-      <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->
-      <YTableTd class="executive-table__td" />
-      <YTableTd class="executive-table__td" />
-      <YTableTd
-        v-for="column in columns"
-        :key="column"
-        class="executive-table__td"
-        :class="{
-          'selected-th': selectedColumns.has(column),
-          center: centeredColumns.has(column) || !row.cells[column],
-          'executive-table__td_name': column === tablesEnumConfig.name
-        }"
-        :data-excel-column="column"
+      <div
+        v-if="column === tablesEnumConfig.description"
+        class="executive-table__description"
+        :title="row.cells[column]"
       >
-        <div
-          v-if="column === tablesEnumConfig.description"
-          class="executive-table__description"
-          :title="row.cells[column]"
-        >
-          {{ row.cells[column] || '-' }}
-        </div>
-        <div
-          v-else-if="column === tablesEnumConfig.entityType"
-          class="executive-table__wrapper"
-        >
-          <Badges
-            class="executive-table__badges"
-            disabled
-            :text="row.cells[column] || '-'"
-            :type="BadgesTypeEnum.contrastBlue"
-          />
-        </div>
-        <TableNameCell
-          v-else-if="column === tablesEnumConfig.name"
-          :is-link="Boolean(row.taskLocation)"
-          :is-show-readness="false"
-        >
-          <RouterLink v-if="row.taskLocation" :to="row.taskLocation">
-            {{ row.cells[column] }}
-          </RouterLink>
-          <template v-else>{{ row.cells[column] || '-' }}</template>
-        </TableNameCell>
+        {{ row.cells[column] || '-' }}
+      </div>
+      <div
+        v-else-if="column === tablesEnumConfig.entityType"
+        class="executive-table__wrapper"
+      >
+        <Badges
+          class="executive-table__badges"
+          disabled
+          :text="row.cells[column] || '-'"
+          :type="BadgesTypeEnum.contrastBlue"
+        />
+      </div>
+      <TableNameCell
+        v-else-if="column === tablesEnumConfig.name"
+        :is-link="Boolean(row.projectId)"
+        :is-show-readness="false"
+      >
         <button
-          v-else-if="
-            column === tablesEnumConfig.responsibleUserName && executorName
-          "
-          v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
+          v-if="row.projectId"
           class="executor-board-task__executor link"
           type="button"
-          @click.stop="openExecutor"
+          @click.stop="emit('openTask', row)"
         >
-          {{ executorName }}
+          {{ row.cells[column] }}
         </button>
-        <template v-else>{{
-          column === tablesEnumConfig.number
-            ? offset + index + 1
-            : row.cells[column] || '-'
-        }}</template>
-      </YTableTd>
-    </YTableRow>
-  </tbody>
-  <Teleport to="body">
-    <ModalUserInfo
-      :id="executorId"
-      :open="isExecutorOpen"
-      @unmount-close="isExecutorOpen = false"
-    />
-  </Teleport>
+        <template v-else>{{ row.cells[column] || '-' }}</template>
+      </TableNameCell>
+      <TableImage
+        v-else-if="column === tablesEnumConfig.image"
+        :ava-alt="row.cells[tablesEnumConfig.designation]"
+        :ava-path="row.image"
+      />
+      <div
+        v-else-if="column === tablesEnumConfig.startTime"
+        class="executor-board-task__start-time"
+        @click.stop
+        @dblclick.stop
+      >
+        <span>{{ row.cells[column] || '-' }}</span>
+        <YButton
+          v-if="row.canReadTask !== false"
+          v-permission-disabled="PROJECTS_PERMISSIONS.update"
+          aria-label="Изменить дату начала работ задачи"
+          class="executor-board-task__start-time-button"
+          data-tour-id="ExecutorBoardTaskRows-StartTime"
+          :size="SizesEnum.little"
+          :type="ButtonTypeEnum.ghost"
+          @click.stop="emit('editStartTime', row)"
+        >
+          <ManualStartTimeCalendarIcon />
+        </YButton>
+      </div>
+      <button
+        v-else-if="
+          column === tablesEnumConfig.responsibleUserName && executorName
+        "
+        v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
+        class="executor-board-task__executor link"
+        type="button"
+        @click.stop="openExecutor"
+      >
+        {{ executorName }}
+      </button>
+      <template v-else>{{
+        column === tablesEnumConfig.number
+          ? offset + index + 1
+          : row.cells[column] || '-'
+      }}</template>
+    </YTableTd>
+  </template>
 </template>
 
 <script setup lang="ts">
 import { tablesEnumConfig } from '@pksep/zod-shared';
-import { Badges, BadgesTypeEnum } from '@pksep/yui';
-import { ref } from 'vue';
+import {
+  Badges,
+  BadgesTypeEnum,
+  Button as YButton,
+  ButtonTypeEnum,
+  SizesEnum
+} from '@pksep/yui';
+import ManualStartTimeCalendarIcon from '@/components/ProductionTask/ManualStartTimeCalendarIcon.vue';
+import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import TableImage from '@/UI/TableImage.vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
-import type { IExecutorBoardTaskRowsProps } from './interface/executor-board-tasks';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
+import type {
+  IExecutorBoardTaskRowsEmit,
+  IExecutorBoardTaskRowsProps
+} from './interface/executor-board-tasks';
 
 const props = defineProps<IExecutorBoardTaskRowsProps>();
+const emit = defineEmits<IExecutorBoardTaskRowsEmit>();
 const permissionsStore = usePermissionsStore();
-const isExecutorOpen = ref(false);
+const router = useRouter();
 
-/** Открывает штатную карточку выбранного исполнителя с прежней проверкой прав ERP. */
+/** Открывает задания выбранного исполнителя с прежней проверкой прав ERP. */
 const openExecutor = (): void => {
   // ID пользователя Board не используется как ID сотрудника ERP.
   if (
@@ -99,7 +129,10 @@ const openExecutor = (): void => {
   )
     return;
 
-  isExecutorOpen.value = true;
+  void router.push({
+    name: 'task-by-user',
+    params: { taskId: 'null', userId: props.executorId }
+  });
 };
 
 // Повторяем выравнивание числовых и календарных колонок производственных строк.
@@ -125,6 +158,24 @@ const centeredColumns = new Set<tablesEnumConfig>([
 </script>
 
 <style scoped>
+.executor-board-task__start-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  white-space: pre-line;
+}
+
+button.executor-board-task__start-time-button {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 3px;
+  color: var(--text-brand);
+}
+
 .executor-board-task {
   /* В макете строка задачи имеет ту же высоту, что и производственные строки. */
   height: 136px;

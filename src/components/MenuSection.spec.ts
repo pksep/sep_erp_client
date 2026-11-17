@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
 import MenuSection from '@/components/MenuSection.vue';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
+
+enableAutoUnmount(afterEach);
 
 describe('main menu sections', () => {
   /** Разделяет сохранённые состояния между проверками. */
@@ -10,12 +12,13 @@ describe('main menu sections', () => {
     vi.restoreAllMocks();
   });
 
-  /** Проверяет порядок групп и сохранность прежних ссылок сверх макета. */
-  it('keeps the design order and existing links', (): void => {
+  /** Проверяет сохранность текущих групп и ссылок при восстановлении сворачивания. */
+  it('keeps the current order and existing links', (): void => {
     expect(useMenuItems.map(item => item.name || item.label)).toEqual([
       'leftMenu.basics',
       'main',
       'resultwork',
+      'time-tracking',
       'projects',
       'calendar',
       'knowledge-base',

@@ -3,10 +3,7 @@ import {
   TRecourceType
 } from '@/components/Recources/interface/interface';
 import useSwitch from '@/extensions/use-switch';
-import { useEquipmentStore } from '@/stores/equipment';
-import { useInstrumentStore } from '@/stores/instrument';
-import { useInventaryStore } from '@/stores/inventary';
-import { useMaterialStore } from '@/stores/material';
+
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { isAbortError, showMessage } from '@/utils';
@@ -16,8 +13,13 @@ import {
   InstansMaterial,
   InstansTypeInstrument
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { reactive, toValue, watch } from 'vue';
+import { useMaterialTable } from '@/extensions/use-material-table';
+import { useInventaryTable } from '@/extensions/use-inventary-table';
+import { useInstrumentTable } from '@/extensions/use-instrument-table';
+import { useEquipmentTable } from '@/extensions/use-equipment-table';
+import { toRefs } from 'vue';
 
 const useRecourcesTypeTable = (
   filters: {
@@ -26,18 +28,18 @@ const useRecourcesTypeTable = (
   },
   options?: IExtenstionOptions
 ) => {
-  const materialStore = useMaterialStore();
-  const instumentStore = useInstrumentStore();
-  const equipmentStore = useEquipmentStore();
-  const inventaryStore = useInventaryStore();
+  const materialTable = useMaterialTable();
 
-  const { allTypeMaterials, getMaterialTypesCount } =
-    storeToRefs(materialStore);
-  const { allTypeInstrument, allTypeInstrumentCount } =
-    storeToRefs(instumentStore);
-  const { allEquipmentType, allEquipmentTypeCount } =
-    storeToRefs(equipmentStore);
-  const { getTypeInventary, getInventaryCount } = storeToRefs(inventaryStore);
+  const instrumentTable = useInstrumentTable();
+
+  const equipmentTable = useEquipmentTable();
+
+  const inventaryTable = useInventaryTable();
+
+  const { allTypeMaterials, getMaterialTypesCount } = toRefs(materialTable);
+  const { allTypeInstrument, allTypeInstrumentCount } = toRefs(instrumentTable);
+  const { allEquipmentType, allEquipmentTypeCount } = toRefs(equipmentTable);
+  const { getTypeInventary, getInventaryCount } = toRefs(inventaryTable);
 
   const { types: switchMaterialTypes, handleSwitch: handleSwitchMaterial } =
     useSwitch([
@@ -122,7 +124,7 @@ const useRecourcesTypeTable = (
 
       switch (toValue(filters.type)) {
         case EnumEntityDeliveryItem.material:
-          await materialStore.fetchAllTypeMaterialPagination({
+          await materialTable.fetchAllTypeMaterialPagination({
             instans: toValue(filters.instance),
             page: state.page,
             searchString: state.searchString
@@ -132,7 +134,7 @@ const useRecourcesTypeTable = (
           break;
 
         case EnumEntityDeliveryItem.equipment:
-          await equipmentStore.fetchEquipmentTypePagination({
+          await equipmentTable.fetchEquipmentTypePagination({
             page: state.page,
             searchString: state.searchString
           });
@@ -145,7 +147,7 @@ const useRecourcesTypeTable = (
             filters.instance
           ) as InstansTypeInstrument;
 
-          await instumentStore.fetchAllTypeInstrumentPagination({
+          await instrumentTable.fetchAllTypeInstrumentPagination({
             instans,
             page: state.page,
             searchString: state.searchString
@@ -156,7 +158,7 @@ const useRecourcesTypeTable = (
         }
 
         case EnumEntityDeliveryItem.inventary:
-          await inventaryStore.fetchInventaryTypePagination({
+          await inventaryTable.fetchInventaryTypePagination({
             page: state.page,
             searchString: state.searchString
           });

@@ -252,7 +252,8 @@ const authStore = useAuthStore();
 const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   totalCount: 0,
   items: () => [],
-  isTypeChanged: true
+  isTypeChanged: true,
+  syncQuery: true
 });
 const emit = defineEmits<IRevisionEmits>();
 
@@ -343,12 +344,16 @@ const setObjectDblClick = (item): void | false => {
   emit('unmount-dbl-click', item);
 };
 
+/** Выполняет поиск, сохраняя query только для самостоятельной страницы. */
 const keySearch = async (str: string): Promise<void> => {
+  // Модальное окно использует локальный поиск и не меняет URL комплектации.
   clearPaginationData();
   state.searchString = str.trim();
-  setQueries({
-    [props.queryKey || 'q']: state.searchString || undefined
-  });
+  if (props.syncQuery) {
+    setQueries({
+      [props.queryKey || 'q']: state.searchString || undefined
+    });
+  }
   if (str !== '') {
     state.searchString = str.trim();
   }
@@ -449,6 +454,7 @@ defineExpose({
   background-color: var(--surface-overlay);
   padding: 12px;
   gap: 10px;
+  border-radius: 15px;
 
   & h4 {
     color: var(--text-brand);
@@ -457,7 +463,7 @@ defineExpose({
 }
 
 .revision__table-pagination {
-  height: calc(100vh - 312px);
+  height: calc(100vh - 295px);
   --th-vertical-padding: 6.5px;
   --th-horizontal-padding: 8px;
 

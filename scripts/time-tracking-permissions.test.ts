@@ -6,8 +6,10 @@ import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue';
 import ts from 'typescript';
 import * as time from '../src/views/TimeTracking/time-tracking';
 import {
+  EMPLOYEES_VIEW_PERMISSION,
   PROJECTS_PERMISSIONS,
   TIME_TRACKING_VIEW_PERMISSION,
+  TIME_TRACKING_CREATE_PERMISSION,
   WORK_RESULTS_VIEW_PERMISSION
 } from '../src/utils/permissions/permission-policies';
 import type { IPermissionRequirement } from '../src/stores/interfaces/permissions/interface';
@@ -19,6 +21,7 @@ import type {
   ITimeHarnessPermissions,
   ITimeHarnessCalendar,
   ITimeHarnessCalendarOptions,
+  ITimeHarnessStorageOptions,
   ITimeHarnessRoute,
   ITimeHarnessRouter
 } from './interface/time-permission-harness';
@@ -26,7 +29,12 @@ import type {
 /** Исполняет загрузку настоящей страницы с реактивной матрицей ролей и запросами в памяти. */
 function fixture(
   keys: string[],
-  workResult?: Promise<ITimeEntry[]>
+  workResult?: Promise<ITimeEntry[]>,
+  directory = [
+    { id: 11, login: 'Алексеев А.А.', tabel: '011' },
+    { id: 12, login: 'Борисов Б.Б.', tabel: '012' }
+  ],
+  options: ITimeHarnessStorageOptions = {}
 ): ITimePermissionFixture {
   const source = readFileSync(
     new URL('../src/views/TimeTracking/TimeTrackingPage.vue', import.meta.url),
@@ -34,6 +42,21 @@ function fixture(
   );
   const script = parse(source).descriptor.scriptSetup?.content;
   if (!script) throw new Error('Time tracking setup missing');
+  const preferences = readFileSync(
+    new URL(
+      '../src/views/TimeTracking/use-time-tracking-preferences.ts',
+      import.meta.url
+    ),
+    'utf8'
+  )
+    .replace(/^import[\s\S]*?;\r?\n/gm, '')
+    .replace(/^export /gm, '');
+  const auth = reactive<ITimeHarnessAuth>({
+    getAuth: { id: 17 },
+    _sessionRevision: 1
+  });
+  const memory = options.storage ?? new Map<string, string>();
+  const requestedPeriods: ITimePermissionFixture['requestedPeriods'] = [];
   const granted = reactive(new Set(keys));
   const calls = { work: 0, task: 0 };
   const route = reactive<ITimeHarnessRoute>({
@@ -42,7 +65,7 @@ function fixture(
   });
   const scope = effectScope();
   const code = ts.transpileModule(
-    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selection, selectedEntries, selectedTotal, range, openCell, changeSource, openRecord, sourceRecord });`,
+    `${preferences}\n${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selectedEmployeeKeys, selection, selectedEntries, selectedTotal, range, sourceMode, viewMode, openCell, changeSource, changeView, openRecord, sourceRecord, goToday });`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
@@ -53,8 +76,13 @@ function fixture(
       computed,
       ref,
       watch,
+      nextTick,
       PROJECTS_PERMISSIONS,
+      EMPLOYEES_VIEW_PERMISSION,
       TIME_TRACKING_VIEW_PERMISSION,
+      TIME_TRACKING_CREATE_PERMISSION,
+      useBoardApi: () => ({}),
+      useBoardNotifications: () => ({ showError: (): void => {} }),
       WORK_RESULTS_VIEW_PERMISSION,
       useRoute: (): ITimeHarnessRoute => route,
       useRouter: (): ITimeHarnessRouter => ({
@@ -62,7 +90,21 @@ function fixture(
           route.query = query;
         }
       }),
-      useAuthStore: (): ITimeHarnessAuth => reactive({ _sessionRevision: 1 }),
+      useAuthStore: (): ITimeHarnessAuth => auth,
+      localStorage: {
+        getItem: (key: string): string | null => {
+          if (options.storageBlocked) throw new Error('Storage blocked');
+
+          return memory.get(key) ?? null;
+        },
+        setItem: (key: string, value: string): void => {
+          if (options.storageBlocked) throw new Error('Storage blocked');
+          memory.set(key, value);
+        }
+      },
+      useUsersStore: () => ({
+        getAllUsersList: async (): Promise<typeof directory> => directory
+      }),
       usePermissionsStore: (): ITimeHarnessPermissions => ({
         canRequirement: (permission: IPermissionRequirement): boolean =>
           granted.has(`${permission.resource}:${permission.action}`)
@@ -70,26 +112,232 @@ function fixture(
       useOnboardingStore: (): Record<string, never> => ({}),
       useCalendar: ({
         defaultRange
-      }: ITimeHarnessCalendarOptions): ITimeHarnessCalendar => ({
-        range: ref(defaultRange),
-        handleChange: (): void => {}
-      }),
+      }: ITimeHarnessCalendarOptions): ITimeHarnessCalendar => {
+        const range = ref(defaultRange);
+
+        return {
+          range,
+          handleChange: value => {
+            range.value = value;
+          }
+        };
+      },
+      onMounted: (): void => {},
+      scrollTimeDayIntoView: (): void => {},
       onBeforeUnmount: (): void => {},
-      loadWorkTime: (): Promise<ITimeEntry[]> => {
+      loadWorkTime: (start: Date, end: Date): Promise<ITimeEntry[]> => {
         calls.work += 1;
+        requestedPeriods.push({ start, end });
         return workResult ?? Promise.resolve([]);
       },
-      loadTaskTime: (): Promise<ITimeEntry[]> => {
-        calls.task += 1;
+      loadTaskTime: (
+        _start: Date,
+        _end: Date,
+        _current: () => boolean,
+        standalone = false
+      ): Promise<ITimeEntry[]> => {
+        if (!standalone) calls.task += 1;
         return Promise.resolve([]);
       }
     })
   ) as ITimePermissionHarness;
 
-  return { page, granted, calls, scope, route };
+  return { auth, page, granted, calls, scope, route, requestedPeriods };
 }
 
+describe('time tracking preferences', () => {
+  it('restores the last period and both switches before the first request', async (): Promise<void> => {
+    const storage = new Map<string, string>();
+    const keys = ['general.time-tracking:view', 'general.work-results:view'];
+    const first = fixture(keys, undefined, [], { storage });
+    first.page.range.value = {
+      start: new Date(2026, 9, 5),
+      end: new Date(2026, 9, 22)
+    };
+    first.page.changeSource({ value: 'Результаты работ', index: 2 });
+    first.page.changeView({ value: 'Таблица', index: 0 });
+    await nextTick();
+    first.scope.stop();
+
+    const reopened = fixture(keys, undefined, [], { storage });
+    expect(reopened.page.sourceMode.value).toBe('Результаты работ');
+    expect(reopened.page.viewMode.value).toBe('Таблица');
+    expect(time.timeDateKey(reopened.requestedPeriods[0].start!)).toBe(
+      '2026-10-05'
+    );
+    expect(time.timeDateKey(reopened.requestedPeriods[0].end!)).toBe(
+      '2026-10-23'
+    );
+    expect(reopened.calls.work).toBe(1);
+    reopened.scope.stop();
+  });
+
+  it('remembers returning to all records and analytics without reloading data', async (): Promise<void> => {
+    const storage = new Map<string, string>();
+    const state = fixture(
+      ['general.time-tracking:view', 'general.work-results:view'],
+      undefined,
+      [],
+      { storage }
+    );
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    state.page.changeView({ value: 'Таблица', index: 0 });
+    state.page.changeSource({ value: 'Все записи', index: 0 });
+    state.page.changeView({ value: 'Аналитика', index: 1 });
+    await nextTick();
+    expect(state.calls.work).toBe(1);
+    state.scope.stop();
+
+    const reopened = fixture([], undefined, [], { storage });
+    expect(reopened.page.sourceMode.value).toBe('Все записи');
+    expect(reopened.page.viewMode.value).toBe('Аналитика');
+    expect(reopened.calls).toEqual({ work: 0, task: 0 });
+    reopened.scope.stop();
+  });
+
+  it('keeps each account choice separate and restores it when switching back', (): void => {
+    const storage = new Map<string, string>();
+    const state = fixture([], undefined, [], { storage });
+    state.page.range.value = {
+      start: new Date(2026, 9, 1),
+      end: new Date(2026, 9, 31)
+    };
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    state.page.changeView({ value: 'Таблица', index: 0 });
+    state.auth.getAuth = { id: 28 };
+    state.auth._sessionRevision += 1;
+    expect(state.page.sourceMode.value).toBe('Все записи');
+    expect(state.page.viewMode.value).toBe('Аналитика');
+    expect(state.page.range.value).toEqual(time.getTimeMonthRange());
+    state.page.changeSource({ value: 'Результаты работ', index: 2 });
+    state.auth.getAuth = { id: 17 };
+    state.auth._sessionRevision += 1;
+    expect(state.page.sourceMode.value).toBe('Задачи');
+    expect(state.page.viewMode.value).toBe('Таблица');
+    expect(time.timeDateKey(state.page.range.value.start!)).toBe('2026-10-01');
+    state.auth.getAuth = { id: 28 };
+    expect(state.page.sourceMode.value).toBe('Результаты работ');
+    state.auth.getAuth = null;
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    expect(storage.has('time-tracking-preferences:undefined')).toBe(false);
+    state.scope.stop();
+  });
+
+  it.each([
+    '{broken',
+    'null',
+    '{"range":{"start":"2026-02-30","end":"2026-03-01"},"sourceMode":"unknown","viewMode":"unknown"}',
+    '{"range":{"start":"2026-11-20","end":"2026-11-01"}}'
+  ])(
+    'falls back to the standard defaults for invalid settings: %s',
+    (saved): void => {
+      const storage = new Map([['time-tracking-preferences:17', saved]]);
+      const state = fixture([], undefined, [], { storage });
+      expect(state.page.range.value).toEqual(time.getTimeMonthRange());
+      expect(state.page.sourceMode.value).toBe('Все записи');
+      expect(state.page.viewMode.value).toBe('Аналитика');
+      state.scope.stop();
+    }
+  );
+
+  it('restores cleared date boundaries without requesting a different period', (): void => {
+    const storage = new Map<string, string>();
+    const state = fixture([], undefined, [], { storage });
+    state.page.range.value = { start: new Date(2026, 9, 1), end: null };
+    state.scope.stop();
+
+    const reopened = fixture(
+      ['general.time-tracking:view', 'general.work-results:view'],
+      undefined,
+      [],
+      { storage }
+    );
+    expect(time.timeDateKey(reopened.page.range.value.start!)).toBe(
+      '2026-10-01'
+    );
+    expect(reopened.page.range.value.end).toBeNull();
+    expect(reopened.calls.work).toBe(0);
+    reopened.page.range.value = { start: null, end: null };
+    reopened.scope.stop();
+    const cleared = fixture([], undefined, [], { storage });
+    expect(cleared.page.range.value).toEqual({ start: null, end: null });
+    cleared.scope.stop();
+  });
+
+  it('keeps filters usable when browser storage is unavailable', (): void => {
+    const state = fixture([], undefined, [], { storageBlocked: true });
+    expect(() => {
+      state.page.changeSource({ value: 'Задачи', index: 1 });
+      state.page.changeView({ value: 'Таблица', index: 0 });
+      state.page.range.value = {
+        start: new Date(2026, 9, 1),
+        end: new Date(2026, 9, 31)
+      };
+    }).not.toThrow();
+    expect(state.page.sourceMode.value).toBe('Задачи');
+    expect(state.page.viewMode.value).toBe('Таблица');
+    state.scope.stop();
+  });
+});
+
 describe('time tracking role access', () => {
+  it('shows staff without entries and applies the employee selection', async (): Promise<void> => {
+    const test = fixture([
+      `${TIME_TRACKING_VIEW_PERMISSION.resource}:view`,
+      `${EMPLOYEES_VIEW_PERMISSION.resource}:view`
+    ]);
+    await nextTick();
+    // Promise из отдельного VM-контекста завершает загрузку после Vue nextTick.
+    await Bun.sleep(0);
+    expect(test.page.rows.value.map(row => [row.key, row.total])).toEqual([
+      ['erp:11', 0],
+      ['erp:12', 0]
+    ]);
+    test.page.selectedEmployeeKeys.value = ['erp:12'];
+    expect(test.page.rows.value.map(row => row.key)).toEqual(['erp:12']);
+    test.page.selectedEmployeeKeys.value = [];
+    expect(test.page.rows.value).toHaveLength(2);
+    test.scope.stop();
+  });
+  it('Today keeps an existing period and does not reload either source', async (): Promise<void> => {
+    const state = fixture([
+      'general.time-tracking:view',
+      'general.work-results:view',
+      'general.projects:view'
+    ]);
+    await state.page.load();
+    const periodBefore = state.page.range.value;
+    const callsBefore = { ...state.calls };
+
+    await state.page.goToday();
+    expect(state.page.range.value).toBe(periodBefore);
+    expect(state.calls).toEqual(callsBefore);
+    state.scope.stop();
+  });
+
+  it('Today returns from a past period to the current month without widening access', async (): Promise<void> => {
+    const state = fixture([
+      'general.time-tracking:view',
+      'general.projects:view'
+    ]);
+    state.page.range.value = {
+      start: new Date(2000, 0, 1),
+      end: new Date(2000, 0, 31)
+    };
+    await nextTick();
+    const callsBefore = { ...state.calls };
+
+    await state.page.goToday();
+    const month = time.getTimeMonthRange();
+    expect(state.page.range.value.start?.getTime()).toBe(
+      month.start?.getTime()
+    );
+    expect(state.page.range.value.end?.getTime()).toBe(month.end?.getTime());
+    expect(state.calls.task).toBe(callsBefore.task + 1);
+    expect(state.calls.work).toBe(0);
+    state.scope.stop();
+  });
+
   it('opens the employees full period with both comments and respects the source filter', async (): Promise<void> => {
     const state = fixture([
       'general.time-tracking:view',

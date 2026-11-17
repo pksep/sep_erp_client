@@ -6,7 +6,6 @@
     <div v-if="state.renderApplication" id="nav">
       <HeadersNav @exit="unAuth" />
       <MenuItem :active-menu="activeMenu" />
-      <UserActionNotificationsVue />
       <div
         class="main-layout__content container"
         :class="{
@@ -44,9 +43,10 @@
           </div>
         </div>
 
+        <!-- YUI запоминает текст при монтировании: имя проекта входит в ключ. -->
         <YBreadCrumbs
           v-if="breadcrumbs"
-          :key="route.path"
+          :key="`${route.path}:${projectBreadcrumbTitle}`"
           :items="breadcrumbs"
           @click="routesSelect"
         />
@@ -64,11 +64,10 @@ import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft.vue';
 import Authorization from '@/views/Authorization';
-import UserActionNotificationsVue from '@/UI/UserActionNotifications.vue';
 import PushNotification from '@/UI/NotificationPortal.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
-import { useNavigationStore } from '@/stores/navigation';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import {
   hideUnstableConnectionWarning,
@@ -87,8 +86,8 @@ useCentralSessionHeartbeat();
 
 const route = useRoute();
 const router = useRouter();
-const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
+const projectsStore = useTaskBoardProjectsStore();
 
 // Родительский маршрут охватывает все подразделы, включая общие онлайн-табло.
 const isRecalculationNotificationEnabled = computed(
@@ -108,6 +107,22 @@ const state = reactive({
   isCollapsed: computed(() => globalStore.getCollapsedMenu)
 });
 
+/** Берёт актуальное имя проекта; до загрузки сохраняет название из ссылки. */
+const projectBreadcrumbTitle = computed<string>(() => {
+  // Окно задачи поверх списка проектов не меняет крошки самого списка.
+  if (route.name !== 'project') return '';
+
+  const project = projectsStore.projects.find(
+    item => item.id === Number(route.params.id)
+  );
+
+  return (
+    project?.title ||
+    (typeof route.query.title === 'string' && route.query.title) ||
+    'Проект'
+  );
+});
+
 const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
 const activeMenu = computed<string>(() =>
   breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
@@ -120,7 +135,9 @@ const classPageLoader = computed(() => [
   }
 ]);
 
+/** Формирует хлебные крошки из текущего маршрута. */
 const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
+  // Состав и порядок крошек определяются метаданными маршрутов.
   const routesWithBreadcrumbs = route.matched.filter(m => m.meta?.title);
 
   const firstItem = {
@@ -132,9 +149,12 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
     return defaultItem;
   }
 
-  const items = routesWithBreadcrumbs.map(route => ({
-    title: route.meta.title,
-    path: route.path
+  const items = routesWithBreadcrumbs.map(record => ({
+    title:
+      record.name === 'project'
+        ? projectBreadcrumbTitle.value
+        : record.meta.title,
+    path: record.path
   }));
 
   if (route.name === 'actions' && route.query.fromSettings === 'true') {
@@ -145,7 +165,6 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
   }
 
   const result = [firstItem, ...items];
-  navigationStore.setCacheBreadcrumbs(result);
 
   return result;
 };

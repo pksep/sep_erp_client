@@ -63,7 +63,7 @@
                   @click="unmountsDownloadDb"
                 >
                   <template #left-icon>
-                    <YIcon name="uploadCloud" :height="16" :width="16" />
+                    <YIcon name="download" :height="16" :width="16" />
                   </template>
 
                   <template #default> Скачать </template>
@@ -81,7 +81,7 @@
           <div class="save-base-data__row">
             <YInputNumber
               v-model="inaction"
-              class="save-base-data__input minor"
+              class="save-base-data__input"
               :min="0"
             />
 
@@ -251,7 +251,9 @@ const { startThisTour } = useTour('save-base-data-tour', saveBaseDataTour);
 }
 
 .save-base-data__button_long {
-  padding: 10.5px 72px;
+  width: 289px;
+  display: flex;
+  justify-content: center;
 }
 
 .save-base-data__buttons {

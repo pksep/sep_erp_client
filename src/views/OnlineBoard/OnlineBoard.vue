@@ -133,6 +133,7 @@ import { printTableSafely } from '@/utils/print/print-html-safely';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import {
   ModelOperation,
+  type OnlineBoardWorkingDtoZodType,
   ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
@@ -160,7 +161,6 @@ import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import {
   buildOnlineBoardQueries,
-  IOnlineBoardQueryProps,
   parseOnlineBoardFilters
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
@@ -196,6 +196,7 @@ const { types, handleSwitch } = useSwitch(swtichItems);
 const props = withDefaults(
   defineProps<{
     orderType?: StockOrderType;
+    assemblyType?: string;
     q?: string;
     rangeStart?: string;
     rangeEnd?: string;
@@ -213,9 +214,7 @@ const props = withDefaults(
   }
 );
 
-const initialFilters = parseOnlineBoardFilters(
-  props as unknown as IOnlineBoardQueryProps
-);
+const initialFilters = parseOnlineBoardFilters(props);
 
 /**
  * Создает дефолтные настройки колонок для текущего типа работ.
@@ -788,8 +787,15 @@ const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
 };
 
 /** Общие фильтры сохраняют поиск, порядок и принадлежность текущей таблицы. */
-const getTableFilters = () => ({
+const getTableFilters = (): Omit<
+  OnlineBoardWorkingDtoZodType,
+  'page' | 'productionIds'
+> => ({
   workingType: state.workingType,
+  assemblyType:
+    state.workingType === StockOrderType.ass
+      ? state.filters.assemblyType
+      : undefined,
 
   typeOperationIds: state.filters.typeOperationIds,
   employeIds: state.filters.employeIds,

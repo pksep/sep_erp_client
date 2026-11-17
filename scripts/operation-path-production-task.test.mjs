@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import ts from 'typescript';
-import { compile } from '@vue/compiler-dom';
+import { compile, parse } from '@vue/compiler-dom';
 import * as Vue from 'vue';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 
 for (const [file, start, processField, entityField] of [
   ['components/Assembly/ModalOperationPath.vue', '<div data-testid="ModalOperationPath-OperationTable-Wrapper">', 'fetchedAssembleTechProcess', 'fetchedAssemble'],
@@ -25,7 +25,7 @@ for (const [file, start, processField, entityField] of [
     const productionTasks = Vue.ref(null);
     const component = {
       render,
-      setup: () => ({ state, productionTasks, metaloworkingId: 2,
+      setup: () => ({ state, productionTasks, requiredQuantity: 0, metaloworkingId: 2,
         unmountChangeOperations: () => {}, unmountBanMark: () => {},
         unmountSelectMark: () => {}, unmountSelectOperation: () => {}, initialize: () => {} }),
       components: {
@@ -61,7 +61,8 @@ test('header and task slot stay available while completeness is pending or faile
   const pending = new Promise(resolve => { resolvePercent = resolve; });
   const state = { loadingShipments: true, perecentCreated: null };
   const props = { entity: { id: 66 }, entityType: 'product' };
-  const { loadComplectationPercent } = loadFunctions('components/Assembly/Information.vue', ['loadComplectationPercent'], {
+  const { loadComplectationPercent } = loadFunctions('components/Assembly/Information.vue', ['complectationPercentRequestVersion', 'loadComplectationPercent'], {
+    GetPercentCreatedByProductionTasksDtoZod: shared.GetPercentCreatedByProductionTasksDtoZod,
     props, state, ordered: { value: 5 },
     productionTaskStore: { fetchCalculatePercentByProductionTask: () => pending }
   });
@@ -76,7 +77,8 @@ test('header and task slot stay available while completeness is pending or faile
 
   state.loadingShipments = true;
   state.perecentCreated = null;
-  const failed = loadFunctions('components/Assembly/Information.vue', ['loadComplectationPercent'], {
+  const failed = loadFunctions('components/Assembly/Information.vue', ['complectationPercentRequestVersion', 'loadComplectationPercent'], {
+    GetPercentCreatedByProductionTasksDtoZod: shared.GetPercentCreatedByProductionTasksDtoZod,
     props, state, ordered: { value: 5 },
     productionTaskStore: { fetchCalculatePercentByProductionTask: async () => { throw new Error('offline'); } }
   });
@@ -229,35 +231,43 @@ test('new task list request aborts the previous HTTP request and ignores its res
 });
 
 for (const [file, load, entityField, processField, storeName, methodName, result] of [
-  ['components/Assembly/ModalOperationPath.vue', 'loadAssemble', 'fetchedAssemble', 'fetchedAssembleTechProcess', 'assembleStore', 'fetchAssembleById', { type_izd: 'cbed', cbed: { techProcesses: { id: 10 } } }],
-  ['components/Metalloworking/ModalOperationPathMetaloworking.vue', 'loadMetalworking', 'fetchedMetaloworking', 'fetchedMetaloworkingProcess', 'metalworkingStore', 'fetchMetaloworkingById', { number_order: '51_1', detal: { techProcesses: { id: 10 } } }]
+  ['components/Assembly/ModalOperationPath.vue', 'loadAssemble', 'fetchedAssemble', 'fetchedAssembleTechProcess', 'assembleApi', 'fetchAssembleById', { type_izd: 'cbed', cbed: { techProcesses: { id: 10 } } }],
+  ['components/Metalloworking/ModalOperationPathMetaloworking.vue', 'loadMetalworking', 'fetchedMetaloworking', 'fetchedMetaloworkingProcess', 'metalworkingApi', 'fetchById', { number_order: '51_1', detal: { techProcesses: { id: 10 } } }]
 ]) {
-  test(`${file}: only the opening task context enables the task view`, () => {
-    const props = { productionTaskId: undefined };
-    const state = { selectedProductionTaskId: 51 };
-    const { isProductionTaskView } = loadFunctions(file, ['isProductionTaskView'], {
-      props, state, computed: getter => getter
+  test(`${file}: required quantity follows the selected task or the full warehouse order`, () => {
+    const state = {
+      selectedProductionTaskId: 51,
+      selectedProductionTaskQuantity: 4,
+      [entityField]: { kolvo_shipments: 15, kolvo_create: 3 }
+    };
+    const { requiredQuantity } = loadFunctions(file, ['requiredQuantity'], {
+      state, computed: getter => getter
     });
-    // Даже существующее ПЗ не включает новый вид без контекста открытия.
-    for (const taskId of [undefined, null, 0]) {
-      props.productionTaskId = taskId;
-      assert.equal(isProductionTaskView(), false);
-    }
-    props.productionTaskId = 51;
-    assert.equal(isProductionTaskView(), true);
-    // Выбор склада в модалке по ПЗ оставляет таблицу для возврата к заданию.
+    assert.equal(requiredQuantity(), 4);
+    state.selectedProductionTaskQuantity = 0;
+    assert.equal(requiredQuantity(), 0);
+    state.selectedProductionTaskQuantity = null;
+    assert.equal(requiredQuantity(), null);
     state.selectedProductionTaskId = null;
-    assert.equal(isProductionTaskView(), true);
-    // Переоткрытие той же модалки без ПЗ возвращает стандартный вид.
-    props.productionTaskId = undefined;
-    assert.equal(isProductionTaskView(), false);
+    assert.equal(requiredQuantity(), 15);
+  });
+
+  test(`${file}: task selection is available from warehouse and task contexts`, () => {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    const template = parse(source.slice(source.indexOf('<Information'), source.indexOf('</Information>') + '</Information>'.length));
+    const information = template.children[0];
+    const selectorSlot = information.children.find(node => node.type === 1 && node.tag === 'template');
+    assert.ok(selectorSlot, 'The header must expose the production-task selector');
+    assert.ok(selectorSlot.props.some(prop => prop.type === 7 && prop.name === 'slot' && prop.arg.content === 'production-tasks'));
+    assert.ok(!selectorSlot.props.some(prop => prop.type === 7 && prop.name === 'if'), 'Warehouse opening must also allow selecting a task');
   });
 
   test(`${file}: selected task survives refresh and warehouse explicitly clears the context`, async () => {
-    const state = { selectedProductionTaskId: 51, selectedProductionTaskQuantity: 10 };
+    const state = { selectedProductionTaskId: 51, selectedProductionTaskQuantity: 10, openedTables: {} };
     const calls = [];
     const { handleSelectProductionTask } = loadFunctions(file, ['handleSelectProductionTask'], {
       state,
+      resetComplectationTable: () => {},
       initialize: async () => { calls.push(state.selectedProductionTaskId); }
     });
     await handleSelectProductionTask({ id: 51, quantity: 11 });
@@ -267,6 +277,28 @@ for (const [file, load, entityField, processField, storeName, methodName, result
     await handleSelectProductionTask(null);
     assert.deepEqual(calls, [52, null]);
     assert.equal(state.selectedProductionTaskQuantity, null);
+  });
+
+  test(`${file}: switching tasks reloads open complectation and invalidates closed cache`, async () => {
+    const state = {
+      selectedProductionTaskId: 51, selectedProductionTaskQuantity: 4,
+      openedTables: { detals: true }, isComplectationLoaded: true
+    };
+    const loads = [];
+    const { handleSelectProductionTask } = loadFunctions(file, ['handleSelectProductionTask'], {
+      state, initialize: async () => {}, resetComplectationTable: () => {},
+      loadComplectation: async () => { loads.push(state.selectedProductionTaskId); }
+    });
+    await handleSelectProductionTask({ id: 52, quantity: 8 });
+    assert.deepEqual(loads, [52]);
+    assert.equal(state.isComplectationLoaded, false);
+    await handleSelectProductionTask({ id: 52, quantity: 9 });
+    assert.deepEqual(loads, [52, 52]);
+    state.openedTables.detals = false;
+    state.isComplectationLoaded = true;
+    await handleSelectProductionTask(null);
+    assert.deepEqual(loads, [52, 52]);
+    assert.equal(state.isComplectationLoaded, false);
   });
 
   test(`${file}: stale and closed requests cannot replace the current task`, async () => {
@@ -390,9 +422,10 @@ function reorderScenario(overrides = {}) {
   let reads = 0;
   const calculation = new Promise(resolve => { finishCalculation = resolve; });
   const functions = loadFunctions('components/ProductionTask/OperationPathTasks.vue', [
-    'loadController', 'reorderController', 'loadTasks', 'refreshTasks', 'reorderTask', 'cancelReordering'
+    'loadController', 'reorderController', 'loadTasks', 'refresh', 'refreshTasks', 'reorderTask', 'cancelReordering'
   ], {
     state,
+    orders: { value: null },
     props: { entityId: 5, entityType: 'detal', productionTaskId: 51 },
     permissions: { canRequirement: () => true },
     PRODUCTION_TASKS_VIEW_PERMISSION: {},

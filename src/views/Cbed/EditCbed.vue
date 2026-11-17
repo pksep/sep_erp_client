@@ -45,14 +45,14 @@ import { getFileReadUrl } from '@/utils/file-source';
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 
 const router = useRouter();
 const route = useRoute();
 const cbedStore = useCbedStore();
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 
 const state = reactive({
   id: null,
@@ -155,7 +155,7 @@ const saveCbed = async (
   done: () => void
 ): Promise<void> => {
   if (route.params.copy === 'false') {
-    const count = await assembleStore.fetchСountActiveKitsById(
+    const count = await assembleApi.fetchCountActiveKitsById(
       Number(route.params.id),
       IzdType.cbed
     );

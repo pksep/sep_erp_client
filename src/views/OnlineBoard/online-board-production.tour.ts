@@ -31,6 +31,15 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BoardFilters-AssemblyType"]' },
+    content: {
+      title: 'Тип',
+      description:
+        'Фильтрует по типу позиции: «Сборка» или «Изделие». «Все» показывает оба типа.'
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
     attachTo: { element: '[data-tour-id="BoardFilters-Operations"]' },
     content: {
       title: 'Тип операции',
@@ -184,17 +193,6 @@ export const onlineBoardProductionTour: TourStep[] = [
       title: 'Просрочка изготовления, ч',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTableProduction-thWorkStartReadinessDelay"]'
-    },
-    content: {
-      title: 'Просрочка готовности начала работ, ч',
-      description:
-        'Начало работ первой операции минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации. Без исходных дат отображается прочерк.'
     }
   },
   {
@@ -354,8 +352,6 @@ export const onlineBoardProductionColumnTourSelectors: ColumnTourSelectors<table
       '[data-tour-id="OperationTableProduction-calculateNeedsTime"]',
     [tablesEnumConfig.calculateNeedsTime]:
       '[data-tour-id="OperationTableProduction-calculatedCreateTime"]',
-    [tablesEnumConfig.workStartReadinessDelay]:
-      '[data-tour-id="OperationTableProduction-thWorkStartReadinessDelay"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:

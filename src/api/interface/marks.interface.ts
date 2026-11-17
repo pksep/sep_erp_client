@@ -1,4 +1,5 @@
 import type {
+  CreateMarkDto,
   GetMarkForModalDto,
   GetMarkForOperationType,
   GetResultWorkingPaginationDto,
@@ -20,8 +21,16 @@ export interface IMarkByIdResponse extends GetMarkForOperationType {
   execution_time: number;
 }
 
+/** DTO создания допускает исходную дату формы до JSON-сериализации. */
+export type TCreateMarkRequest = Omit<CreateMarkDto, 'date_build'> & {
+  date_build: string | Date;
+};
+
 /** Методы существующих маршрутов отметок. */
 export interface IMarksApi {
+  fetchCreateMarks(
+    data: TCreateMarkRequest
+  ): Promise<QueueResponseType<ModelMarks>>;
   fetchGetDataModelMarkObject(
     data: GetMarkForModalDto
   ): Promise<GetMarkForOperationType>;

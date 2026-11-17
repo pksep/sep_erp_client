@@ -3,34 +3,29 @@ import useProductionTask from '@/api/production-task';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
-import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
+
 import {
   ChangeDueDateDto,
   CreateProductionOperationPosZodType,
   CreateProductionTaskDtoZodType,
-  EnumSubdivision,
   GetDeficitsDetalByProductionTaskDtoZodType,
   GetPercentCreatedByProductionTasksDtoZodType,
   GetProductionTaskByEquipmentDtoZodType,
   GetProductionTaskByUserDtoZodType,
-  GetProductionTaskDtoZodType,
   GetResultWorksDtoZodType,
   GetTOperationsListDtoZodType,
   IGetDeficitsDetalByProductionTask,
   IPaginationReturnData,
   ITotalTimeForOnlineBoard,
-  IUnicalUsers,
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
   ModelProductionTask,
   OnlineBoardWorkingDtoZodType,
-  PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   QueueResponseType,
   ResultWorksData,
   SetStartTimeDtoZodType,
-  StockOrderType,
   UpdateProductionTaskDtoZodType
 } from '@pksep/zod-shared';
 
@@ -44,17 +39,9 @@ export const useProductionTaskStore = defineStore('production_task', {
     _onlineBoardProductionCount: 0,
     _onlineBoardProductionMOItems: [],
     _onlineBoardProductionMOCount: 0,
-    _planProductionTaskMo: [],
-    _planProductionTaskMoCount: 0,
-    _planProductionTaskAss: [],
-    _planProductionTaskAssCount: 0,
     _planSelected: [],
-    _productionTask: [],
-    _countProductionTask: 0,
     _countOnlineBoardReandessToComplectation: 0,
-    _countOnlineBoardProductionReandessToComplectation: 0,
-    _allTaskForAllUser: [],
-    _allTaskForAllEquipment: []
+    _countOnlineBoardProductionReandessToComplectation: 0
   }),
   getters: {
     getOnlineBoardItems: state => state._onlineBoardItems,
@@ -65,15 +52,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       state._onlineBoardProductionMOItems,
     getOnlineBoardProductionMOCount: state =>
       state._onlineBoardProductionMOCount,
-    getProductionTaskMo: state => state._planProductionTaskMo,
-    getProductionTaskAss: state => state._planProductionTaskAss,
-    getProductionTaskMoCount: state => state._planProductionTaskMoCount,
-    getProductionTaskAssCount: state => state._planProductionTaskAssCount,
-    getProductionTask: state => state._productionTask,
-    getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
-    getAllTaskForAllUser: state => state._allTaskForAllUser,
-    getAllTaskForAllEquipment: state => state._allTaskForAllEquipment,
     getOnlineBoardReandessToComplectation: state =>
       state._countOnlineBoardReandessToComplectation,
     getOnlineBoardProductionReandessToComplectation: state =>
@@ -150,27 +129,6 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-
-    async fetchPlanForProductionTask(
-      data: PlanForProductionTaskDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> {
-      // Получаем позиции плана через API-слой на базе serverApi.
-      const result = await useProductionTask().fetchPlanForProductionTask(data);
-
-      // Не обновляем store при отсутствии ответа.
-      if (!result) return null;
-
-      if (data.page) {
-        // Добавляем следующую страницу к уже загруженным позициям.
-        this.pushPlanProductionTask(result, data.workingType);
-      } else {
-        // Заменяем позиции при загрузке первой страницы.
-        this.refreshPlanProductionTask(result, data.workingType);
-      }
-
-      // Возвращаем ответ для вычисления готовности к комплектации.
-      return result;
-    },
     /** Создаёт ПЗ и передаёт причину отказа сервера вызывающей форме. */
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType
@@ -188,18 +146,6 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result.data;
     },
-    /** Загружает страницу ПЗ с операциями. */
-    async fetchGetProductionTaskWithOperationsPagination(
-      data: GetProductionTaskDtoZodType
-    ): Promise<IPaginationReturnData<ModelProductionTask>> {
-      // Загружаем задания с операциями через API-слой.
-      const result =
-        await productionTaskApi.fetchProductionTasksWithOperations(data);
-
-      if (!result) return null;
-      this.refreshProductionTask(result);
-      return result;
-    },
 
     /**
      * Архивирует ПЗ и меняет локальный статус только после успешного ответа.
@@ -210,8 +156,7 @@ export const useProductionTaskStore = defineStore('production_task', {
         parsed: true
       });
 
-      // Ошибки 4xx/5xx выбрасываются до локальной мутации store.
-      this.refreshStatusProductionTask(productionTaskId);
+      // Ошибки 4xx/5xx передаются вызывающей таблице до её перезагрузки.
     },
     /**
      * Меняем дату готовности для ПЗ
@@ -224,8 +169,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       // Меняем срок через прежний серверный endpoint.
       const result =
         await productionTaskApi.fetchUpdateProductionTaskDueDate(data);
-
-      if (result) this.refreshDueDateProductionTask(data);
 
       return result;
     },
@@ -312,10 +255,16 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     /** Возвращает процент готовности ПЗ. */
     async fetchCalculatePercentByProductionTask(
-      data: GetPercentCreatedByProductionTasksDtoZodType
+      data: GetPercentCreatedByProductionTasksDtoZodType,
+      productionTaskId?: number | null,
+      requiredQuantity?: number | null
     ): Promise<number> {
-      // Процент рассчитывается прежним серверным методом.
-      const result = await productionTaskApi.fetchProductionTaskPercent(data);
+      // Шапка и строки пути используют одно выбранное ПЗ.
+      const result = await productionTaskApi.fetchProductionTaskPercent(
+        data,
+        productionTaskId,
+        requiredQuantity
+      );
       if (!result) return 0;
 
       return result;
@@ -335,31 +284,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       // Переиспользуем существующий метод получения одной задачи.
       const result =
         await productionTaskApi.fetchProductionTaskById(productionTaskId);
-      return result;
-    },
-    /** Загружает задачи сотрудников подразделения. */
-    async fetchGetTaskForAllUser(
-      subdivisonType: EnumSubdivision
-    ): Promise<IUnicalUsers[]> {
-      // Сохраняем выбор подразделения через параметр пути.
-      const result =
-        await productionTaskApi.fetchTasksForAllUsers(subdivisonType);
-      if (result) this.refreshAllTaskForAllUser(result);
-
-      return result;
-    },
-
-    /** Загружает задачи оборудования. */
-    async fetchGetTaskForAllEquipment(
-      typeOperationId?: string | number
-    ): Promise<IProductionTaskEquipmentOverview> {
-      // API-метод добавляет фильтр только при его наличии.
-      const result =
-        await productionTaskApi.fetchTasksForAllEquipment(typeOperationId);
-
-      if (result)
-        this.refreshAllTaskForAllEquipment(result.unicalEquipmentsArray);
-
       return result;
     },
 
@@ -439,26 +363,6 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-    refreshPlanProductionTask(result: any, wType: StockOrderType) {
-      if (wType === StockOrderType.ass) {
-        this._planProductionTaskAss = result.rows;
-        this._planProductionTaskAssCount = result.count;
-      } else {
-        this._planProductionTaskMo = result.rows;
-        this._planProductionTaskMoCount = result.count;
-      }
-    },
-    pushPlanProductionTask(result: any, wType: StockOrderType) {
-      if (wType === StockOrderType.ass) {
-        this._planProductionTaskAss = this._planProductionTaskAss.concat(
-          result.rows
-        );
-      } else {
-        this._planProductionTaskMo = this._planProductionTaskMo.concat(
-          result.rows
-        );
-      }
-    },
     refreshOnlineBoardItems(
       result: ModelMetaloworking[] | ModelAssemble[],
       count = 0
@@ -504,10 +408,6 @@ export const useProductionTaskStore = defineStore('production_task', {
         this._onlineBoardProductionMOCount = 0;
       }
     },
-    cleanProductionTask() {
-      this._productionTask = [];
-      this._countProductionTask = 0;
-    },
     clearOnlineBoardProductionItems() {
       this._onlineBoardProductionItems = [];
       this._onlineBoardProductionCount = 0;
@@ -520,68 +420,8 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._onlineBoardProductionMOItems = [];
       this._onlineBoardProductionMOCount = 0;
     },
-    refreshProductionTask(result: any) {
-      this._productionTask = this._productionTask.concat(result.rows);
-      this._countProductionTask = result.rows.length
-        ? result.count
-        : this._countProductionTask.length;
-    },
-    refreshStatusProductionTask(productionTaskId: number) {
-      const findProductionTask = this._productionTask.find(
-        el => el.id === productionTaskId
-      );
-      if (!findProductionTask) return;
-      findProductionTask.ban = true;
-    },
-    refreshDueDateProductionTask(result: any) {
-      const findProductionTask = this._productionTask.find(
-        el => el.id === result.productionTaskId
-      );
-      if (!findProductionTask) return;
-      findProductionTask.dueDate = result.dueDate;
-    },
     setSelectedPlan(selectedPlan: any) {
       this._planSelected = selectedPlan;
-    },
-    refreshAllTaskForAllUser(result: any) {
-      this._allTaskForAllUser = result;
-    },
-    refreshAllTaskForAllEquipment(result: any) {
-      this._allTaskForAllEquipment = result;
-    },
-    /**
-     * Устанавливает новую дату выполнения для задачи по id
-     * @param id
-     * @param date
-     * @returns
-     */
-    setDueDateProductionTask(id: number, date: Date): void {
-      const task = this._productionTask.find(task => task.id === id);
-
-      if (!task) return;
-
-      task.due_data = date.toString();
-    },
-    addItemsForGoals(newItem: any, type: StockOrderType) {
-      const items =
-        type === StockOrderType.ass
-          ? this._planProductionTaskAss
-          : this._planProductionTaskMo;
-
-      items.push(newItem);
-    },
-    removeItemsForGoals(removeItem: any, type: StockOrderType) {
-      if (type === StockOrderType.ass) {
-        this._planProductionTaskAss = this._planProductionTaskAss.filter(
-          el => el.id !== removeItem.id
-        );
-      }
-
-      if (type === StockOrderType.metall) {
-        this._planProductionTaskMo = this._planProductionTaskMo.filter(
-          el => el.id !== removeItem.id
-        );
-      }
     },
 
     /**

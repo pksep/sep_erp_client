@@ -1,5 +1,5 @@
 import { useStockOrderStore } from '@/stores/stock-order';
-import { useSupplyStore } from '@/stores/supply';
+import useSupplyApi from '@/api/supply';
 import { showMessage } from '@/utils';
 import {
   CreateStockOrderDtoZodType,
@@ -12,7 +12,7 @@ import {
 
 const useStartProduction = () => {
   const stockOrderStore = useStockOrderStore();
-  const supplyStore = useSupplyStore();
+  const { getNewNumberOrder } = useSupplyApi();
 
   const dateOrder = new Date().toLocaleDateString('ru-RU');
   let numberOrder = '';
@@ -22,7 +22,7 @@ const useStartProduction = () => {
    * @returns
    */
   const getNumberOrder = async (): Promise<string> => {
-    const res = await supplyStore.getNewNumberOrder();
+    const res = await getNewNumberOrder();
 
     const [year, number] = res.split('-');
 

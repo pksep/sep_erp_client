@@ -116,25 +116,22 @@
       <draggableComponent
         v-model="state.positions"
         class="executive-table__body"
-        group="tasks"
         handle=".drag-handle_active"
-        item-key="operationPosId"
         tag="tbody"
+        :disabled="props.queueBusy"
+        :group="
+          props.resourceQueueEnabled
+            ? { name: 'local-equipment-queue', pull: false, put: false }
+            : 'tasks'
+        "
+        :item-key="getEquipmentQueueKey"
+        :move="canMoveEquipmentRow"
         @change="handleChangeOrder"
       >
         <template #item="{ element: item, index: idx }">
           <YTableRow
             class="executive-table__row"
             is-observed
-            :class="{
-              'executive-table__row_automatic':
-                item.workStartCalcType === WorkStartCalcType.automatic &&
-                !item.isManualStartTime,
-              'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
-                item.workStartCalcType,
-                item.isManualStartTime
-              )
-            }"
             :data-testid="`${dataTestid}-Row${item.id}`"
             :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
           >
@@ -142,6 +139,10 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle no-print"
+                :class="{
+                  'drag-handle_active':
+                    props.resourceQueueEnabled && canMoveQueuePosition(item)
+                }"
                 :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
               >
                 <div
@@ -292,6 +293,12 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalUserInfo
+          :id="state.selectedId"
+          :open="state.isShowUserModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalProduct
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
@@ -365,15 +372,26 @@
 </template>
 
 <script setup lang="ts">
+import type { IOption } from '@/components/interface';
+import type {
+  IExecutiveEquipmentState,
+  TaskDelaySortField,
+  ExecutiveEquipmentColumn,
+  ExecutiveEquipmentHeaderItem,
+  ExecutiveEquipmentResultCell,
+  ExecutiveEquipmentRenderData
+} from './interface/executive-equipment-render';
 import {
   isProductionTaskCompletionColumn,
   productionTaskCompletionColumns as markColumns
 } from '@/utils/production-task-completion-columns';
 import {
+  EMPLOYEES_VIEW_PERMISSION,
   ORDERS_LIST_VIEW_POLICY,
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useRouter } from 'vue-router';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
@@ -389,6 +407,8 @@ import {
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import useUsersFilter from '@/extensions/users/use-users-filter';
+import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -396,8 +416,10 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
-import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import './operation-path-work-start.css';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -423,16 +445,20 @@ import {
   useTemplateRef,
   withDirectives,
   type VNodeChild,
+  type VNode,
+  type Component,
   watch
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
+import type {
+  IEquipmentQueueMoveEvent,
+  IResourceQueueOrderChange
+} from './interface/resource-production-queue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
-import useTablesStore from '@/stores/tables';
-import { storeToRefs } from 'pinia';
 import {
   Badges,
   BadgesTypeEnum,
@@ -450,7 +476,6 @@ import {
 import {
   ITableHeaderRenderData,
   ITableItemPopoverOption,
-  ITableSortItem,
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
@@ -508,6 +533,7 @@ const ModalMaterialInformation = defineAsyncComponent(
 );
 
 const permissionsStore = usePermissionsStore();
+const router = useRouter();
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -534,8 +560,31 @@ const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
   if (!props.manageManualStartTime || !item.operationPosId) return false;
 
   // Сервер принимает ручную дату только для automatic-типа.
-  return item.workStartCalcType === WorkStartCalcType.automatic;
+  return (
+    (!props.resourceQueueEnabled ||
+      item.productionOperationType === ProductionOperationType.metalworking) &&
+    item.workStartCalcType === WorkStartCalcType.automatic
+  );
 };
+
+/** Ручные даты и сборочные операции не являются участниками очереди станка. */
+const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
+  canManageManualStartTime(item) &&
+  !item.isManualStartTime &&
+  permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
+
+/** Несколько долей одной операции имеют независимые строки на одном станке. */
+const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
+  `${item.operationPosId}:${item.assignmentId ?? 0}`;
+
+/** Не позволяет вставить автоматическую строку относительно неучастника очереди. */
+const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
+  !props.resourceQueueEnabled ||
+  (canMoveQueuePosition(event.draggedContext.element) &&
+    Boolean(
+      event.relatedContext.element &&
+        canMoveQueuePosition(event.relatedContext.element)
+    ));
 
 /**
  * Передаёт выбранную строку в модальное окно страницы.
@@ -545,10 +594,24 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
   // Защищаем emit от строк без допустимой позиции операции.
   if (!canManageManualStartTime(item) || !item.operationPosId) return;
 
+  // Берём фактический порядок таблицы, учитывая долю разделённой операции.
+  const positionIndex = state.positions.findIndex(
+    position =>
+      position.operationPosId === item.operationPosId &&
+      (position.assignmentId ?? null) === (item.assignmentId ?? null)
+  );
+  const startTime = props.resourceQueueEnabled
+    ? item.startTimeValue
+    : getManualStartTimeEditorValue(
+        item.startTimeValue,
+        Boolean(item.isManualStartTime),
+        state.positions[positionIndex - 1]?.calculatedTime
+      );
+
   emit(
     'unmount-edit-start-time',
     item.operationPosId,
-    item.startTimeValue || null,
+    startTime,
     Boolean(item.isManualStartTime),
     item.assignmentId ?? null
   );
@@ -564,6 +627,7 @@ const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
   const indicator = h(WorkStartCalcTypeIcon, {
     workStartCalcType: item.workStartCalcType,
     isManualStartTime: item.isManualStartTime,
+    isManualQueuePosition: item.isManualQueuePosition,
     dataTestid: `${props.dataTestid}-Row${item.id}-WorkStartCalcType`
   });
 
@@ -715,40 +779,13 @@ const {
   getEquipmentById
 } = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
-const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
-const state = reactive<{
-  selectedId: number | null;
-  selectedType: IzdType | null;
-  selectedMarkItem: IExecutiveTableItem | null;
-  selectedMarkId: number | null;
-  isShowCbedModal: boolean;
-  isShowProductModal: boolean;
-  isShowDetalModal: boolean;
-  isShowMetalloworkingOperationModal: boolean;
-  isShowAssembleOperationModal: boolean;
-  isShowPTByParentModal: boolean;
-  isShowOrdersModal: boolean;
-  isShowEquipmentModal: boolean;
-  isShowMaterialModal: boolean;
-  isShowMarkModal: boolean;
-  isShowOperationByPtModal: boolean;
-  oldPositions: IExecutiveTableItem[];
-  positions: IExecutiveTableItem[];
-  selectedEntityId: number | null;
-  selecteEntityType: StockOrderType | null;
-  selectProductionTaskId: number | null;
-  searchString: string;
-  sortThColumns: Record<
-    Exclude<ProductionPlanSortField, ProductionPlanSortField.startTimeDelay>,
-    ITableSortThItemWithNumber<ProductionPlanSortField>
-  >;
-}>({
+const state = reactive<IExecutiveEquipmentState>({
   isShowCbedModal: false,
   isShowDetalModal: false,
   isShowProductModal: false,
@@ -757,6 +794,7 @@ const state = reactive<{
   isShowPTByParentModal: false,
   isShowOrdersModal: false,
   isShowEquipmentModal: false,
+  isShowUserModal: false,
   isShowMaterialModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
@@ -784,14 +822,11 @@ const state = reactive<{
   }
 });
 
-type ExecutiveEquipmentColumn = ITableSortItem<tablesEnumConfig> & {
-  colClass?: string;
-};
-
 const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.number]: 'executive-table__th_number',
   [tablesEnumConfig.productionTaskId]: 'executive-table__th_pt',
   [tablesEnumConfig.responsibleEquipment]: 'executive-table__th_equipment',
+  [tablesEnumConfig.responsibleUserName]: 'executive-table__th_equipment',
   [tablesEnumConfig.productionTaskDueDate]: 'executive-table__th_date-execute',
   [tablesEnumConfig.description]: 'executive-table__th_description',
   [tablesEnumConfig.createMarkLabel]: 'executive-table__th_mark',
@@ -824,30 +859,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.totalTimePerItem]: 'executive-table__th_date-execution',
   [tablesEnumConfig.totalTime]: 'executive-table__th_time-execution',
   [tablesEnumConfig.totalRemainingTime]: 'executive-table__th_count-complited'
-};
-
-type ExecutiveEquipmentHeaderItem =
-  | {
-      column: ExecutiveEquipmentColumn;
-      dataTestid?: string;
-      key: tablesEnumConfig;
-      type: 'column';
-    }
-  | {
-      key: 'marks';
-      type: 'marks';
-    };
-
-type ExecutiveEquipmentResultCell = {
-  classes: string[];
-  colspan: number;
-  key: string;
-  value: number | string;
-};
-
-type ExecutiveEquipmentRenderData = {
-  idx: number;
-  item: IExecutiveTableItem;
 };
 
 /**
@@ -949,7 +960,7 @@ const renderSortableEquipmentHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTourId: string,
-  sortType: ProductionPlanSortField,
+  sortType: TaskDelaySortField,
   withTooltip = true
 ): VNodeChild => {
   return h(
@@ -991,13 +1002,10 @@ const dynamicCountColumn = computed<number>(() => {
 });
 
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
-  const columns =
-    configTables.value?.production_task_by_equipment
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig;
-
-  // Старые настройки не должны возвращать удалённый блок истории отметок.
-  return columns.filter(column => !isProductionTaskCompletionColumn(column));
+  // Страница уже применила видимость и добавила новые колонки в старые настройки.
+  return props.sortArr.filter(
+    column => !isProductionTaskCompletionColumn(column)
+  );
 });
 
 /**
@@ -1011,7 +1019,7 @@ const renderSimpleCell = (
   classes: string | string[],
   testId: string,
   value: VNodeChild
-) => {
+): VNode => {
   // TableTd используется как компонент yui, чтобы основной template рендерил component.
   return h(
     TableTd,
@@ -1031,6 +1039,9 @@ const renderSimpleCell = (
 const renderEquipmentCell = (
   data: ExecutiveEquipmentRenderData
 ): VNodeChild => {
+  // h принимает публичный Vue-компонент; внутренние default-пропы YUI не обязательны.
+  const filterComponent: Component = BaseFilter;
+
   return h(
     ProductionTaskExecuterCell,
     {
@@ -1040,7 +1051,7 @@ const renderEquipmentCell = (
     },
     () =>
       h(
-        BaseFilter as any,
+        filterComponent,
         {
           class: 'executive-table__equipment-filter',
           isSearch: true,
@@ -1114,6 +1125,128 @@ const renderEquipmentCell = (
   );
 };
 
+/** Рендерит выбор сотрудника и его карточку по образцу таблицы пользователя. */
+const renderResponsibleUserCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
+  const typeOperationId = data.item.currentOperation?.typeOperationId ?? 0;
+
+  return h(
+    ProductionTaskExecuterCell,
+    {
+      class: 'executive-table__td',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser`,
+      // Обе ресурсные ячейки открывают штатное разделение текущей операции.
+      ...getExecuterSplitBindings(data.item)
+    },
+    () =>
+      h(
+        BaseFilter,
+        {
+          class: 'executive-table__equipment-filter',
+          dataTestid: `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Filter`,
+          title: '',
+          isSearch: true,
+          isUseAnchor: true,
+          options: stateUsers.optionsByTypeOperationId[typeOperationId] || [],
+          onChange: (id: string): void => {
+            const user = getUserById(id);
+
+            if (!user || !data.item.operationPosId) return;
+
+            // Передаём долю, чтобы смена сотрудника не затронула соседнее назначение.
+            emit(
+              'unmount-change-responsible',
+              data.item.operationPosId,
+              user.id,
+              data.item.assignmentId
+            );
+          },
+          onUnmountOpenOnce: (): void => {
+            if (!stateUsers.optionsByTypeOperationId[typeOperationId]?.length) {
+              void loadUsersForFilter(typeOperationId);
+            }
+          }
+        },
+        {
+          body: slotBodyProps =>
+            data.item.responsibleUser?.login
+              ? h(
+                  'div',
+                  {
+                    class:
+                      'executive-table__executer-wrapper executive-table__executer-wrapper_responsible',
+                    'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Wrapper`
+                  },
+                  [
+                    withDirectives(
+                      h(
+                        'div',
+                        {
+                          class: 'executive-table__executer link',
+                          'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Label`,
+                          onClick: (): void => {
+                            // Переход к заданиям сотрудника сохраняет проверку права просмотра.
+                            if (
+                              !data.item.responsibleUser ||
+                              !permissionsStore.canRequirement(
+                                EMPLOYEES_VIEW_PERMISSION
+                              )
+                            )
+                              return;
+
+                            void router.push({
+                              name: 'task-by-user',
+                              params: {
+                                taskId: 'null',
+                                userId: data.item.responsibleUser.id
+                              }
+                            });
+                          }
+                        },
+                        data.item.responsibleUser.login
+                      ),
+                      [[vPermissionDisabled, EMPLOYEES_VIEW_PERMISSION]]
+                    ),
+                    h(
+                      Button,
+                      {
+                        class: 'executive-table__executer-button',
+                        size: SizesEnum.little,
+                        type: ButtonTypeEnum.secondary,
+                        'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Reset`,
+                        onClick: slotBodyProps.closeOpenList
+                      },
+                      () =>
+                        h(Icon, {
+                          class: 'executive-table__executer-icon',
+                          height: 16,
+                          name: IconNameEnum.reset,
+                          width: 16
+                        })
+                    )
+                  ]
+                )
+              : h(
+                  'div',
+                  {
+                    class: 'executive-table__responsible-user-empty',
+                    'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Empty`
+                  },
+                  h(Button, {
+                    class: 'executive-table__executer-button',
+                    size: SizesEnum.little,
+                    type: ButtonTypeEnum.secondary,
+                    'aria-label': 'Выбрать исполнителя',
+                    'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Choose`,
+                    onClick: slotBodyProps.closeOpenList
+                  })
+                )
+        }
+      )
+  );
+};
+
 /**
  * Проверяет, нужно ли заблокировать оборудование для строки.
  * @param item - Строка производственного задания.
@@ -1142,7 +1275,9 @@ const isEquipmentOptionDisabled = (
  * @param item - Строка производственного задания.
  * @returns Опции оборудования с учетом занятости по детали.
  */
-const getEquipmentFilterOptions = (item: IExecutiveTableItem) => {
+const getEquipmentFilterOptions = (
+  item: IExecutiveTableItem
+): IOption<string>[] => {
   // Берем options по типу текущей операции.
   const equipmentOptions =
     stateEquipment.optionsByTypeOperationId[
@@ -1178,7 +1313,9 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки создания отметки.
  */
-const renderCreateMarkCell = (data: ExecutiveEquipmentRenderData) => {
+const renderCreateMarkCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1219,7 +1356,9 @@ const renderCreateMarkCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки типа.
  */
-const renderEntityTypeCell = (data: ExecutiveEquipmentRenderData) => {
+const renderEntityTypeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1249,7 +1388,7 @@ const renderEntityTypeCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки изображения.
  */
-const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
+const renderImageCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1279,7 +1418,7 @@ const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки наименования.
  */
-const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
+const renderNameCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
   return withDirectives(
     h(
       TableTd,
@@ -1317,7 +1456,9 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки параметров заготовки.
  */
-const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
+const renderWorkpieceParametersCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   // У детали используем параметры самой заготовки; для других типов — прежний источник.
   const characteristics =
     data.item.workpieceCharacteristics === undefined
@@ -1357,7 +1498,15 @@ const renderStartTimeCell = (
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', alert.className],
+      class: [
+        'executive-table__td center',
+        alert.className,
+        getOperationPathWorkStartBorderClass(
+          data.item.workStartCalcType,
+          data.item.isManualStartTime,
+          data.item.isManualQueuePosition
+        )
+      ],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
     },
     () => [
@@ -1378,7 +1527,9 @@ const renderStartTimeCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки требуемой готовности.
  */
-const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
+const renderRequiredTimeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return renderSimpleCell(
     'executive-table__td center',
     `${props.dataTestid}-Row${data.item.id}-DateShipment`,
@@ -1393,7 +1544,9 @@ const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки планируемой готовности.
  */
-const renderCalculatedTimeCell = (data: ExecutiveEquipmentRenderData) => {
+const renderCalculatedTimeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1474,7 +1627,7 @@ const renderDelayCell = (
 const renderOperationCell = (
   data: ExecutiveEquipmentRenderData,
   key: tablesEnumConfig
-) => {
+): VNodeChild => {
   const operation =
     key === tablesEnumConfig.prevOperation
       ? data.item.prevOperation
@@ -1492,6 +1645,7 @@ const renderOperationCell = (
   return h(
     TableTdOperationExtension,
     {
+      operationDelays: operation?.operationDelays,
       id: operation?.id,
       class: 'executive-table__td',
       count: operation?.total,
@@ -1539,7 +1693,7 @@ const renderOperationCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки отметок.
  */
-const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
+const renderMarksCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1660,6 +1814,22 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Equipment',
           render: renderEquipmentCell
+        });
+        break;
+
+      case tablesEnumConfig.responsibleUserName:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Исполнитель',
+              'ExecutiveTable-Th-ResponsibleUser',
+              false
+            ),
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-ResponsibleUser',
+          render: renderResponsibleUserCell
         });
         break;
 
@@ -2082,7 +2252,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-PrevOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-PrevOperation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderOperationCell(data, tablesEnumConfig.prevOperation)
@@ -2099,7 +2269,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-CurrentOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-CurrentOperation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderOperationCell(data, tablesEnumConfig.currentOperation)
@@ -2116,7 +2286,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-NextOperation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderOperationCell(data, tablesEnumConfig.nextOperation)
@@ -2436,7 +2606,7 @@ const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeThSort = (sortType: ProductionPlanSortField): void => {
+const handleChangeThSort = (sortType: TaskDelaySortField): void => {
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
@@ -2556,6 +2726,7 @@ const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowOrdersModal = false;
   state.isShowEquipmentModal = false;
+  state.isShowUserModal = false;
   state.isShowMaterialModal = false;
   state.isShowMarkModal = false;
   state.isShowOperationByPtModal = false;
@@ -2720,10 +2891,29 @@ const handleClickMark = (
   handleClickCreateMark(item);
 };
 
-const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveTableItem };
-}): void => {
+/** Передаёт перенос одной строки в локальную очередь выбранного оборудования. */
+const handleChangeOrder = (
+  val: IResourceQueueOrderChange<IExecutiveTableItem>
+): void => {
   const target = props.items[val.moved.newIndex];
+
+  if (props.resourceQueueEnabled) {
+    const source = val.moved.element;
+    if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
+    emit('resource-queue-move', {
+      source: {
+        operationPositionId: source.operationPosId,
+        assignmentId: source.assignmentId ?? null
+      },
+      target: {
+        operationPositionId: target.operationPosId,
+        assignmentId: target.assignmentId ?? null
+      },
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+
+    return;
+  }
 
   if (val.moved.element.productionTaskId !== target.productionTaskId) {
     emit('reorder-production-tasks', {
@@ -2751,18 +2941,21 @@ const handleLoadOptionsEquipment = (typeOperationId: number): void => {
 };
 
 /**
- * Обрабатывает клик по исполнителю
- *
- * Открывает модально окно исполнителя (пользователя / оборудования)
- * @param position
+ * Открывает страницу заданий выбранного оборудования.
+ * @param position - Строка с назначенным оборудованием.
  */
 const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
   if (!position.executerEntity) return;
 
-  state.selectedId = position.executerEntity.id;
-
+  // Используем общий список заданий оборудования без ограничения по одному ПЗ.
   if (position.executerType === ExecutiveTypeEnum.equipment) {
-    state.isShowEquipmentModal = true;
+    void router.push({
+      name: 'task-by-equipment',
+      params: {
+        taskId: 'null',
+        equipmentId: position.executerEntity.id
+      }
+    });
   }
 };
 
@@ -3031,6 +3224,14 @@ button.executive-table__button {
   align-items: center;
   gap: 5px;
 }
+
+/* Исполнитель повторяет расположение имени и кнопки в ExecutiveContent. */
+.executive-table__executer-wrapper_responsible {
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 10px;
+}
+
 .executive-table__executer-empty {
   display: flex;
   justify-content: center;

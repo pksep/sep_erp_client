@@ -16,6 +16,7 @@ export const useMainCreateProductionTask = (
 
   const {
     unmountPosition,
+    handleAddPositions,
     unmountRefreshFilter,
     handleSearch,
     saveProductionTask,
@@ -36,13 +37,6 @@ export const useMainCreateProductionTask = (
     originalUpdateOperationList();
   };
 
-  const enhancedHandleAddPositions = (): void => {
-    state.selectedPositionPO = state.selectedPositionPO.concat(
-      state.items.filter(item => item.isSelected)
-    );
-    state.items = state.items.map(item => ({ ...item, isSelected: false }));
-  };
-
   const enhancedDeletePosition = (
     selectedItems: IProductionTaskItem[]
   ): void => {
@@ -52,7 +46,7 @@ export const useMainCreateProductionTask = (
   return {
     state,
     unmountPosition,
-    handleAddPositions: enhancedHandleAddPositions,
+    handleAddPositions,
     deletePosition: enhancedDeletePosition,
     unmountRefreshFilter,
     handleSearch,

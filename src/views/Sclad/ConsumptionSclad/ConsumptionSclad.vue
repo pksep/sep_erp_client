@@ -239,7 +239,6 @@ const { startThisTour } = useTour(
 }
 
 .consumption-sclad__table-wrapper {
-  height: calc(100vh + 24px - 300px);
   padding: 12px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
@@ -250,7 +249,7 @@ const { startThisTour } = useTour(
 }
 
 .consumption-sclad__table {
-  height: calc(100vh - 300px);
+  height: calc(100vh - 310px);
 }
 
 .consumption-sclad__button {

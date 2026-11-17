@@ -1,4 +1,3 @@
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -55,7 +54,6 @@ const useComplectMetalloworkingTable = (
     };
   }
 ) => {
-  const metalloworkinStore = useMetalworkingStore();
   const { fetchMetalloworkingComplectation } = useMetalloworking();
   const { setQueries } = useFilters();
   const { signal, createUpdateDataSignal } = useSignal();
@@ -338,7 +336,6 @@ const useComplectMetalloworkingTable = (
     const func = () => {
       state.page = 0;
       state.items = [];
-      metalloworkinStore.clearMetallworking();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -456,6 +453,7 @@ const useComplectMetalloworkingTable = (
     }
 
     return {
+      operationDelays: operation,
       id: operation.id,
       typeOperationId: operation.tOperationId,
       name: operation.full_name,

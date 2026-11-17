@@ -7,7 +7,6 @@ import {
   IzdType,
   ModelStockOrder,
   ModelStockOrderItem,
-  ShipmentsListPaginationResponseDto,
   UpdateStockOrderItemDtoZodType,
   StockOrderItemByEntityResponse
 } from '@pksep/zod-shared';
@@ -69,7 +68,7 @@ const useStockOrder = () => {
    */
   const fetchAllStockOrdersPagination = async (
     data: AllStockOrderPaginationDtoZodType
-  ): Promise<ShipmentsListPaginationResponseDto> => {
+  ): Promise<IPaginationReturnData<ModelStockOrder>> => {
     const res = serverApi.post(
       `/stock-order/pagination/${data.isArchive || false}`,
       data,

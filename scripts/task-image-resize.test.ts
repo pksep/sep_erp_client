@@ -3,6 +3,11 @@ import { JSDOM } from 'jsdom';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import TaskImage from '../src/components/TiptapEditor/TaskImage';
+import {
+  getEmbeddedImageSources,
+  uploadEmbeddedTaskImages
+} from '../src/components/TiptapEditor/utils/embedded-images';
+import { TASK_DESCRIPTION_MAX_LENGTH } from '../src/views/TaskBoard/utils/task-description';
 
 const { window } = new JSDOM('<!doctype html><html><body></body></html>');
 
@@ -52,6 +57,7 @@ const createEditor = (content = `<img src="${source}" alt="Фото">`): Editor 
     extensions: [
       StarterKit,
       TaskImage.configure({
+        allowBase64: true,
         resize: {
           enabled: true,
           directions: ['bottom-right'],
@@ -89,6 +95,172 @@ const loadImage = (
 afterEach((): void => {
   editors.splice(0).forEach(editor => editor.destroy());
   document.body.replaceChildren();
+});
+
+describe('legacy task photo uploads', (): void => {
+  const embedded = `data:image/png;base64,${Buffer.alloc(160000, 42).toString('base64')}`;
+  const publicUrl = 'https://files.example/task/photo.png';
+
+  it('makes a resized legacy description fit the server limit without changing its image bytes or formatting', async (): Promise<void> => {
+    const editor = createEditor(
+      `<p><strong>Текст задачи</strong></p><img src="${embedded}" alt="Фото" title="Подпись">`
+    );
+    expect(editor.getHTML().length).toBeGreaterThan(TASK_DESCRIPTION_MAX_LENGTH);
+    editor.commands.setNodeSelection(editor.state.doc.child(0).nodeSize);
+    editor.commands.updateAttributes('image', { width: 480, height: 270 });
+    const uploads: File[] = [];
+
+    await uploadEmbeddedTaskImages(editor, {
+      uploadedSources: new Map(),
+      canApply: (): boolean => true,
+      uploadFile: async (file: File): Promise<string> => {
+        uploads.push(file);
+
+        return publicUrl;
+      }
+    });
+
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0].type).toBe('image/png');
+    expect(new Uint8Array(await uploads[0].arrayBuffer())).toEqual(
+      new Uint8Array(Buffer.alloc(160000, 42))
+    );
+    expect(editor.getHTML().length).toBeLessThan(TASK_DESCRIPTION_MAX_LENGTH);
+    expect(editor.getHTML()).toContain('<strong>Текст задачи</strong>');
+    expect(editor.getHTML()).toContain(publicUrl);
+    expect(editor.getHTML()).toContain('alt="Фото"');
+    expect(editor.getHTML()).toContain('title="Подпись"');
+    expect(editor.getHTML()).toContain('width="480"');
+    expect(editor.getHTML()).toContain('height="270"');
+  });
+
+  it('keeps newer edits and image dimensions made while an upload is pending', async (): Promise<void> => {
+    const editor = createEditor(`<img src="${embedded}" width="320" height="180">`);
+    let finishUpload: (url: string) => void = (): void => {};
+    let uploadStarted: () => void = (): void => {};
+    const started = new Promise<void>(resolve => { uploadStarted = resolve; });
+    const upload = uploadEmbeddedTaskImages(editor, {
+      uploadedSources: new Map(),
+      canApply: (): boolean => true,
+      uploadFile: (): Promise<string> => new Promise(resolve => {
+        finishUpload = resolve;
+        uploadStarted();
+      })
+    });
+    await started;
+    editor.commands.updateAttributes('image', { width: 640, height: 360 });
+    editor.commands.insertContentAt(editor.state.doc.content.size, '<p>Дополнение</p>');
+    finishUpload(publicUrl);
+    await upload;
+
+    expect(editor.getHTML()).toContain('width="640"');
+    expect(editor.getHTML()).toContain('height="360"');
+    expect(editor.getHTML()).toContain('Дополнение');
+    expect(editor.getHTML()).toContain(publicUrl);
+  });
+
+  it('does not reinsert a photo removed during upload or write to another document', async (): Promise<void> => {
+    const editor = createEditor(`<img src="${embedded}">`);
+    let current = true;
+
+    await uploadEmbeddedTaskImages(editor, {
+      uploadedSources: new Map(),
+      canApply: (): boolean => current,
+      uploadFile: async (): Promise<string> => {
+        editor.commands.setContent('<p>Другая задача</p>', { emitUpdate: false });
+        current = false;
+
+        return publicUrl;
+      }
+    });
+
+    expect(editor.getHTML()).toBe('<p>Другая задача</p>');
+  });
+
+  it('uploads repeated images once and reuses the result when an embedded source returns', async (): Promise<void> => {
+    const editor = createEditor(`<img src="${embedded}"><img src="${embedded}">`);
+    const uploadedSources = new Map<string, string>();
+    let calls = 0;
+    const options = {
+      uploadedSources,
+      canApply: (): boolean => true,
+      uploadFile: async (): Promise<string> => { calls += 1; return publicUrl; }
+    };
+
+    await uploadEmbeddedTaskImages(editor, options);
+    editor.commands.setContent(`<img src="${embedded}">`, { emitUpdate: false });
+    await uploadEmbeddedTaskImages(editor, options);
+
+    expect(calls).toBe(1);
+    expect(getEmbeddedImageSources(editor)).toEqual([]);
+    expect(editor.getHTML()).toContain(publicUrl);
+  });
+
+  it('keeps resizing undo and redo available after replacing the embedded source', async (): Promise<void> => {
+    const editor = createEditor(`<img src="${embedded}">`);
+    editor.commands.setNodeSelection(0);
+    editor.commands.updateAttributes('image', { width: 480, height: 270 });
+    const options = {
+      uploadedSources: new Map<string, string>(),
+      canApply: (): boolean => true,
+      uploadFile: async (): Promise<string> => publicUrl
+    };
+
+    await uploadEmbeddedTaskImages(editor, options);
+    expect(editor.commands.undo()).toBe(true);
+    await uploadEmbeddedTaskImages(editor, options);
+    expect(editor.getHTML()).not.toContain('width="480"');
+    expect(editor.commands.redo()).toBe(true);
+    await uploadEmbeddedTaskImages(editor, options);
+    expect(editor.getHTML()).toContain('width="480"');
+    expect(editor.getHTML()).toContain(publicUrl);
+  });
+
+  it('does not restore a deleted photo when its upload completes', async (): Promise<void> => {
+    const editor = createEditor(`<img src="${embedded}">`);
+
+    await uploadEmbeddedTaskImages(editor, {
+      uploadedSources: new Map(),
+      canApply: (): boolean => true,
+      uploadFile: async (): Promise<string> => {
+        editor.commands.setContent('<p>Фото удалено</p>', { emitUpdate: false });
+
+        return publicUrl;
+      }
+    });
+
+    expect(editor.getHTML()).toBe('<p>Фото удалено</p>');
+  });
+
+  it('preserves the entire original description when the storage rejects a file', async (): Promise<void> => {
+    const editor = createEditor(`<p>Описание</p><img src="${embedded}" width="480" height="270">`);
+    const before = editor.getHTML();
+
+    await expect(uploadEmbeddedTaskImages(editor, {
+      uploadedSources: new Map(),
+      canApply: (): boolean => true,
+      uploadFile: async (): Promise<string> => { throw new Error('storage unavailable'); }
+    })).rejects.toThrow('storage unavailable');
+
+    expect(editor.getHTML()).toBe(before);
+  });
+
+  it('leaves ordinary image URLs and untouched or inactive editors unchanged', async (): Promise<void> => {
+    const editor = createEditor();
+    let calls = 0;
+    const options = {
+      uploadedSources: new Map<string, string>(),
+      canApply: (): boolean => false,
+      uploadFile: async (): Promise<string> => { calls += 1; return publicUrl; }
+    };
+
+    await uploadEmbeddedTaskImages(editor, options);
+    editor.commands.setContent(`<img src="${embedded}">`, { emitUpdate: false });
+    await uploadEmbeddedTaskImages(editor, options);
+
+    expect(calls).toBe(0);
+    expect(editor.getHTML()).toContain(embedded);
+  });
 });
 
 describe('task description photos', (): void => {

@@ -1,4 +1,38 @@
-import type { ITaskFormPayload } from '@/stores/task-board';
+import type {
+  ITaskBoardTask,
+  ITaskFormPayload
+} from '@/stores/interface/task-board';
+
+/** Независимый снимок формы использует строки дат и полностью определённые списки ролей. */
+export interface ITaskSyncSnapshot
+  extends Omit<
+    ITaskBoardTask,
+    'createdById' | 'order' | 'parentTaskId' | 'dueDate' | 'startDate'
+  > {
+  dueDate: string | null;
+  startDate: string | null;
+  controllerIds: string[];
+  responsibleIds: string[];
+  timeNormMinutes: number | null;
+}
+
+/** Частичное обновление API не добавляет отсутствующие в форме поля. */
+export interface ITaskApiPayload
+  extends Record<string, unknown>,
+    Omit<
+      Partial<ITaskFormPayload>,
+      | 'controllerIds'
+      | 'responsibleIds'
+      | 'assigneeIds'
+      | 'tags'
+      | 'customAttributeValues'
+    > {
+  controllerIds?: number[];
+  responsibleIds?: number[];
+  assigneeIds?: number[];
+  tagIds?: number[];
+  customAttributeValues?: Record<string, unknown>;
+}
 
 /** Сохранение существующей задачи затрагивает только явно изменённые поля. */
 export type ITaskFormPatch = Partial<ITaskFormPayload>;

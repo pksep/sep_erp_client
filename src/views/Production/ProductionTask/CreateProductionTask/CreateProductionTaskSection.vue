@@ -72,7 +72,7 @@
     <YButton
       class="create-production-task__button"
       size="small"
-      :disabled="!state.items.filter(item => item.isSelected).length"
+      :disabled="!state.selectedAvailablePositions.length"
       @click="handleAddPositionsWithEmit"
     >
       <template v-slot:left-icon>

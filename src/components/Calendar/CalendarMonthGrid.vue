@@ -244,7 +244,7 @@ const emit = defineEmits<ICalendarMonthGridEmits>();
   background: var(--tag-blue-bg);
   border: solid 0.5px transparent;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   letter-spacing: 0;
 }
 

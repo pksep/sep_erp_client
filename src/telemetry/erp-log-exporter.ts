@@ -157,6 +157,24 @@ export const toClientTelemetryEvent = (
   ) {
     event.duration = duration;
   }
+  // Дополнительные интервалы не создают новых событий и не меняют failure rate.
+  if (name === 'http.client.response' || name === 'http.client.error') {
+    for (const [field, attribute] of [
+      ['serverDuration', 'http.server.duration_ms'],
+      ['authDuration', 'http.auth.duration_ms']
+    ] as const) {
+      const value = attributes[attribute];
+
+      if (
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        value >= 0 &&
+        value <= 86400000
+      ) {
+        event[field] = value;
+      }
+    }
+  }
   // Агрегатные поля принимаем только у известного события и в заданных границах.
   if (name === 'http.client.failure_rate') {
     if (

@@ -575,6 +575,10 @@ const { startThisTour } = useTour('base-oborud-tour', baseOborudTour);
   padding: 10px 1px 10px 10px;
 }
 
+:deep(.base-oborud__table .base-pagination-table__th) {
+  height: 66px;
+}
+
 :deep(.base-oborud__table .table__body) {
   min-height: 300px;
 }

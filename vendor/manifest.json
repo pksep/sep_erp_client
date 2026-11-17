@@ -23,66 +23,70 @@
     },
     {
       "name": "zod-shared-readiness",
-      "file": "zod-shared-readiness-088d82256ffcff95.tgz",
-      "sha256": "088d82256ffcff95c80e90975bbb5543431660c437da28b6ae5ada852c3cc0f2",
+      "file": "zod-shared-readiness-37e7a0ea700ae75f.tgz",
+      "sha256": "37e7a0ea700ae75f2d2aef7bee62d8574a984f6c5f03ffe06da188ed7a12d33c",
       "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "a0ea19f2bc4667bf3a2a4cf25545981f647b4bd0",
+      "sourceRevision": "155e8da71355df329d77de804ce49ca1efc69923",
       "sourceDirty": true,
-      "baseArtifact": "zod-shared-start-filter-db2da818e46d0ba5.tgz",
+      "basePackage": "@pksep/zod-shared@0.0.597",
       "changedFiles": [
+        "dist/utils/operation.js",
+        "dist/utils/operation.d.ts",
+        "dist/excel-export/deficit-complectation-values.js",
+        "dist/excel-export/deficit-complectation-values.d.ts",
+        "dist/assemble/interfaces/complectation-readiness.js",
+        "dist/assemble/interfaces/complectation-readiness.d.ts",
+        "dist/assemble/index.js",
+        "dist/assemble/index.d.ts",
         "dist/assemble/schemas/assemble.schema.js",
         "dist/assemble/schemas/assemble.schema.d.ts",
+        "dist/utils/types/production-readiness.js",
+        "dist/utils/types/production-readiness.d.ts",
+        "dist/excel-export/interfaces/deficit-complectation.js",
+        "dist/excel-export/interfaces/deficit-complectation.d.ts"
+      ]
+    },
+    {
+      "name": "zod-shared-excel-readiness",
+      "file": "zod-shared-excel-readiness-cb77386fe07d6666.tgz",
+      "sha256": "cb77386fe07d6666e5755ded091bdf2d4776c84bbaedee2fecb427fe9c7ef10f",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "e6377740b9739d2c9a216e665ccb5fa2b3b94c78",
+      "sourceDirty": true,
+      "baseArtifact": "zod-shared-readiness-37e7a0ea700ae75f.tgz",
+      "changedFiles": [
         "dist/excel-export/excel-export.dto.js",
-        "dist/excel-export/excel-export.dto.d.ts",
-        "dist/excel-export/production-page-excel-export.js",
-        "dist/excel-export/production-page-excel-export.d.ts",
-        "dist/metaloworking/schemas/metaloworking.schema.js",
-        "dist/metaloworking/schemas/metaloworking.schema.d.ts",
-        "dist/production-tasks/interfaces/online-board-rows.js",
-        "dist/production-tasks/interfaces/online-board-rows.d.ts",
-        "dist/production-tasks/interfaces/production-tasks.js",
+        "dist/excel-export/excel-export.dto.d.ts"
+      ]
+    },
+    {
+      "name": "zod-shared-resource-queue",
+      "file": "zod-shared-resource-queue-6e1c18718b5aa287.tgz",
+      "sha256": "6e1c18718b5aa287d1f370a6f5c0874927a78c30d0cc0cc4ee4acff83e2830b3",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "f412a5efb9d9f3c0eaf4cbad7be81b2a36b97f03",
+      "sourceDirty": true,
+      "basePackage": "@pksep/zod-shared@0.0.597",
+      "changedFiles": [
+        "dist/production-tasks/dto/resource-queue.dto.js",
+        "dist/production-tasks/dto/resource-queue.dto.d.ts",
         "dist/production-tasks/interfaces/production-tasks.d.ts",
-        "dist/utils/tables-config/tables-array.js",
-        "dist/utils/tables-config/tables-array.d.ts"
+        "dist/index.js",
+        "dist/index.d.ts"
       ]
     },
     {
-      "name": "zod-shared-crm",
-      "file": "zod-shared-crm-b502409df0151ce3.tgz",
-      "sha256": "b502409df0151ce37ac90bb93eb2868a436b5486e2d82feeb924f6a495ef96ff",
+      "name": "zod-shared-time-and-queue",
+      "file": "zod-shared-time-and-queue-6aa110e50139452f.tgz",
+      "sha256": "6aa110e50139452f6a7b973edd655094e1f923e53b5e32abaf458607c1d67d95",
       "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "db76ce6cb70be7fe971dcf34fcedeb91e12976e8",
-      "sourceDirty": false
-    },
-    {
-      "name": "zod-shared-main-sync",
-      "file": "zod-shared-main-sync-1205f84043f136d0.tgz",
-      "sha256": "1205f84043f136d0b569d7ef0be7311bd68781f2ebfe71ee4dcaa84843a2d209",
-      "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "93615fa3c210bc0536994c1809096cde1e7c3311",
-      "sourceDirty": false
-    },
-    {
-      "name": "zod-shared-time-export",
-      "file": "zod-shared-time-export-2b2e307dbfa3bf42.tgz",
-      "sha256": "2b2e307dbfa3bf42d43d33d0c40d48b75add13fe1e2e5646ae4191fa6c6d8613",
-      "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "8a9542d2e037d2141bfbf61876983c78b6ac5c84",
+      "sourceRevision": "69d38a79bc6a58f2d8dd9bffe764b5dc587e4ee9",
       "sourceDirty": false,
-      "baseArtifact": "zod-shared-crm-b502409df0151ce3.tgz",
-      "overlayModules": [
-        "excel-export",
-        "role/enums/permission.enum",
-        "ai-mcp/schemas/ai-mcp.schema"
+      "basePackage": "@pksep/zod-shared@0.0.597",
+      "includes": [
+        "standalone-time-entries",
+        "resource-production-queue"
       ]
-    },
-    {
-      "name": "zod-shared-time-export-main",
-      "file": "zod-shared-time-export-main-94f1fa98d094423e.tgz",
-      "sha256": "94f1fa98d094423e72409ea80ac520d258d3f89066147d9f8bc9ae1081babd4d",
-      "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "cb6cdbdcd2a992bfe206ae17646a56831a138db7",
-      "sourceDirty": false
     }
   ]
 }

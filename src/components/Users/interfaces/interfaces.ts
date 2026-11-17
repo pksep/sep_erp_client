@@ -62,7 +62,8 @@ export interface IUserTableListNewProps
     ITableLoadProps,
     ITableProps {
   isLight?: boolean;
-  users: IFullUser[];
+  // Таблица использует только отображаемые поля, без зависимости от формата last_online.
+  users: Pick<IFullUser, 'id' | 'tabel' | 'initial' | 'role'>[];
   searchStr: string;
   selectId?: number | null;
 }

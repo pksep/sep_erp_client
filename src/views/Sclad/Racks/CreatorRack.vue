@@ -25,7 +25,8 @@
             <YInputNumber
               id="deept"
               v-model="state.deept"
-              class="racks-creator__inputs-input minor"
+              class="racks-creator__inputs-input secondary"
+              data-tour-id="CreatorRack-Depth"
               :data-testid="`${props.dataTestid}-Input-Depth`"
               :min="1"
               @keyup.enter="validateDeeptSize"
@@ -39,7 +40,8 @@
             {{ $tt('creator.racks.inputs.xSize') }}
             <YInputNumber
               id="x-size"
-              class="racks-creator__inputs-input minor"
+              class="racks-creator__inputs-input secondary"
+              data-tour-id="CreatorRack-Columns"
               :data-testid="`${props.dataTestid}-Input-XSize`"
               :max="MAX_RACK_AXIS_SIZE"
               :min="1"
@@ -56,7 +58,8 @@
             {{ $tt('creator.racks.inputs.ySize') }}
             <YInputNumber
               id="y-size"
-              class="racks-creator__inputs-input minor"
+              class="racks-creator__inputs-input secondary"
+              data-tour-id="CreatorRack-Rows"
               :data-testid="`${props.dataTestid}-Input-YSize`"
               :max="MAX_RACK_AXIS_SIZE"
               :min="1"
@@ -81,6 +84,7 @@
           >
             <table
               class="table-yui-kit racks-creator-table"
+              data-tour-id="CreatorRack-Layout"
               :data-testid="`${props.dataTestid}-Table`"
             >
               <thead :data-testid="`${props.dataTestid}-Thead`">
@@ -99,7 +103,8 @@
                         №{{ index - 1 }}
                         <YInputNumber
                           id="y-size"
-                          class="minor"
+                          class="secondary"
+                          data-tour-id="CreatorRack-Width"
                           size="small"
                           is-integer
                           :data-testid="`${props.dataTestid}-Input-Width`"
@@ -128,11 +133,13 @@
                     :key="`${xIndex}-x`"
                     class="racks-creator__td"
                     :data-testid="`${props.dataTestid}-Td${yIndex}-Body${xIndex}`"
+                    :data-tour-id="xIndex > 1 ? 'CreatorRack-Cell' : undefined"
                   >
                     <template v-if="xIndex === 1">
                       <YInputNumber
                         id="y-size"
-                        class="table-input minor"
+                        class="table-input secondary"
+                        data-tour-id="CreatorRack-Height"
                         size="small"
                         :data-testid="`${props.dataTestid}-Input-Height`"
                         :min="1"
@@ -176,7 +183,7 @@
 </template>
 <script setup lang="ts">
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { useRackStore } from '@/stores/rack';
+import useRackApi from '@/api/rack';
 import { reactive, watch, onBeforeMount, computed } from 'vue';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
@@ -190,7 +197,7 @@ import type { ICreatorRackProps } from './interfaces/interfaces';
 import { isNaN } from 'lodash';
 
 const MAX_RACK_AXIS_SIZE = 1000;
-const rackStore = useRackStore();
+const rackApi = useRackApi();
 const route = useRoute();
 const router = useRouter();
 
@@ -207,8 +214,7 @@ const state = reactive({
   },
   isPrint: false,
   shelfs: [returnEmptyShelf()],
-  rackRouterId: computed(() => Number(route.params.id)),
-  oneRack: computed(() => rackStore.oneRack)
+  rackRouterId: computed(() => Number(route.params.id))
 });
 
 watch([() => state.size.x, () => state.size.y], value => {
@@ -313,10 +319,11 @@ const validateWidth = (value: number, indexToChangeWidth: number): void => {
   }
 };
 
+/** Создаёт или обновляет стеллаж через существующий серверный сценарий. */
 const createRack = async (): Promise<void> => {
   state.loader = true;
   if (props.type === ActionsEnum.create) {
-    const res = await rackStore.createRack({
+    const res = await rackApi.createRack({
       is_active: true,
       shelf: compressJson(JSON.stringify(state.shelfs)),
       deept: state.deept
@@ -334,7 +341,7 @@ const createRack = async (): Promise<void> => {
       }, 3000);
     }
   } else if (props.type === ActionsEnum.update) {
-    const res = await rackStore.updateRack({
+    const res = await rackApi.updateRack({
       id: state.rackRouterId,
       is_active: true,
       shelf: compressJson(JSON.stringify(state.shelfs)),
@@ -360,7 +367,7 @@ const printRack = (): void => {
 onBeforeMount(async () => {
   if (props.type === ActionsEnum.update) {
     state.loader = true;
-    const res = await rackStore.getOneRack(Number(route.params.id));
+    const res = await rackApi.getOneRack(Number(route.params.id));
     if (!res) {
       router.push({ name: 'not-found' });
       return;

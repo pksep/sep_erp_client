@@ -1,5 +1,5 @@
-import type { IBoardProjectItem } from '@/stores/task-board-projects';
-import type { ITaskBoardTask } from '@/stores/task-board';
+import type { IBoardProjectItem } from '@/stores/interface/task-board-projects';
+import type { ITaskBoardTask } from '@/stores/interface/task-board';
 import type { TColumnStatus } from './column-status';
 import type { Ref } from 'vue';
 
@@ -23,6 +23,7 @@ export interface IGanttTaskSummary {
   columnId: number;
   boardId: number;
   columnStatus: TColumnStatus | null;
+  columnColor: string | null;
   createdById: number;
   order: number;
   updatedAt: string;
@@ -64,6 +65,7 @@ export interface IGanttTask {
   task: ITaskBoardTask;
   boardId: number;
   columnStatus: TColumnStatus | null;
+  columnColor: string | null;
 }
 
 export interface IGanttProjectState {

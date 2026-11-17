@@ -1,9 +1,19 @@
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
+import type { ITaskLocationOption } from './task-location';
+
+/** Подписи текущего расположения без загрузки каталогов недоступного проекта. */
+export interface ITaskReadOnlyContext {
+  project: ITaskLocationOption;
+  board: ITaskLocationOption;
+  column: ITaskLocationOption;
+  parentTask?: ITaskParentOption;
+}
 
 /** Контекст расположения, с которым открывается конкретное окно задачи. */
 export interface ITaskModalLocationContext {
   projectId: number | null;
   boardId: number | null;
+  columnId?: number | null;
 }
 
 /** Параметры открытия задачи поверх текущей страницы проекта. */

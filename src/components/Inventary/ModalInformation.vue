@@ -15,78 +15,81 @@
       <h3 class="short-information__headings">
         Краткая информация о технике и инвентаре
       </h3>
-      <div class="short-information__information">
-        <span class="short-information__information-title">
-          Наименование:
-        </span>
-        <div class="short-information__information-text">
-          <span>{{ state.inventary.name }}</span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.inventary.name" />
-          </YTooltip>
-        </div>
-      </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Тип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.inventary.parent_type.name }}
+      <div class="short-information__informations">
+        <div class="short-information__information">
+          <span class="short-information__information-title">
+            Наименование:
           </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.inventary.parent_type.name" />
-          </YTooltip>
+          <div class="short-information__information-text">
+            <span>{{ state.inventary.name }}</span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.inventary.name" />
+            </YTooltip>
+          </div>
+        </div>
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Тип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.inventary.parent_type.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.inventary.parent_type.name" />
+            </YTooltip>
+          </div>
+        </div>
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Подтип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.inventary.parent_pt.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.inventary.parent_pt.name" />
+            </YTooltip>
+          </div>
         </div>
       </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Подтип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.inventary.parent_pt.name }}
-          </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.inventary.parent_pt.name" />
-          </YTooltip>
-        </div>
-      </div>
-
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы
       </h4>
-      <div class="short-information__btns">
-        <YButton
-          v-if="state.inventary"
-          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
-          type="outline"
-          @click="
-            $router.push({
-              name: 'inventary-edit',
-              params: { copy: 'false', id: state.inventary.id }
-            })
-          "
-        >
-          Полная информация
-        </YButton>
+      <div class="short-information__media-content">
+        <div class="short-information__btns">
+          <YButton
+            v-if="state.inventary"
+            data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
+            type="outline"
+            @click="
+              $router.push({
+                name: 'inventary-edit',
+                params: { copy: 'false', id: state.inventary.id }
+              })
+            "
+          >
+            Полная информация
+          </YButton>
+        </div>
+        <MediaSlider
+          ref="mediaSliderRef"
+          class="short-information__slider"
+          :data="state.inventary.documents"
+        />
       </div>
-      <MediaSlider
-        ref="mediaSliderRef"
-        class="short-information__slider"
-        :data="state.inventary.documents"
-      />
       <TableDocument
         class="short-information__document"
         permission-resource="files.attachments.inventory"

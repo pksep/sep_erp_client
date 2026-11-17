@@ -13,6 +13,7 @@
       <main class="order-complect__main">
         <YCalendar
           class="order-complect__calendar"
+          data-tour-id="OrderComplit-Filter-ShipmentDate"
           is-range
           :range
           @change="handleRange"
@@ -28,9 +29,11 @@
               :search-value="stateOrderComplitTable.searchString"
               :selected-columns="selectedExcelColumns"
               :sh-complits="stateOrderComplitTable.items"
+              @unmount-comeback="removeShipment"
               @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
+              @unmount-update="updateShipment"
             />
           </div>
 
@@ -98,6 +101,8 @@ const props = defineProps<{
 
 const {
   fetchShComplitPagination,
+  updateShipment,
+  removeShipment,
   callPagination,
   clearPagination,
   range,
@@ -184,7 +189,7 @@ const { startThisTour } = useTour('order-complit-tour', orderComplitTour);
 }
 
 .order-complect__table {
-  height: calc(100vh - 290px);
+  height: calc(100vh - 295px);
 }
 
 :deep(.order-complect__calendar button button) {

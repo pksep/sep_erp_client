@@ -161,6 +161,7 @@
       >
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_checkbox no-print"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Checkbox"
           :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
@@ -180,11 +181,13 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_popover no-print"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Popover"
           :data-testid="`${props.dataTestid}-HeadRow-Popover`"
         />
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_number"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Number"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('number'),
@@ -197,6 +200,7 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_image"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Image"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('image'),
@@ -209,6 +213,7 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_designation"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Designation"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('designation'),
@@ -221,6 +226,7 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_name"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Name"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('name'),
@@ -269,6 +275,7 @@
               .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-required"
+          data-tour-id="MetalloworkingScladTable-HeadRow-RequiredDate"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('requiredDate'),
@@ -310,6 +317,7 @@
               .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_calculated-need-time"
+          data-tour-id="MetalloworkingScladTable-HeadRow-CalculatedNeedTime"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('calculatedNeedTime'),
@@ -330,6 +338,7 @@
               .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
+          data-tour-id="MetalloworkingScladTable-HeadRow-ProductionDelay"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('delayProduction'),
@@ -350,6 +359,7 @@
               .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_ordered-by-production"
+          data-tour-id="MetalloworkingScladTable-HeadRow-OrderedByProduction"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('orderedByProduction'),
@@ -366,6 +376,7 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_orderd"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Ordered"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('ordered'),
@@ -378,6 +389,7 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
+          data-tour-id="MetalloworkingScladTable-HeadRow-Demand"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('demand'),
@@ -397,6 +409,7 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_remaining-deficit"
+          data-tour-id="MetalloworkingScladTable-HeadRow-MinRemainingDeficit"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('minRemainingDeficit'),
@@ -415,6 +428,7 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_count-on-warehouse"
+          data-tour-id="MetalloworkingScladTable-HeadRow-CountOnWarehouse"
           :class="{
             'metalloworking-sclad-table__th_selected':
               props.selectedColumns.has('countOnWarehouse'),
@@ -431,6 +445,7 @@
       <YSearch
         v-model="state.searchValue"
         class="metalloworking-sclad-table__search"
+        data-tour-id="MetalloworkingScladTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"

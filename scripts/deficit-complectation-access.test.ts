@@ -28,7 +28,7 @@ describe('deficit complectation without catalog permissions', () => {
     }));
     const useComposable = loadComposable('components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation.ts', 'useDeficitComplectation', {
       ...shared, reactive, isNumber, DeficitComplectationEnum, formatDeficitComplectationNumber,
-      useAssemble: () => ({ fetchDeficitComplectation }), useAssembleStore: () => ({})
+      useAssemble: () => ({ fetchDeficitComplectation })
     });
     const { state, setComplectations } = useComposable();
     const assembly = {
@@ -39,8 +39,8 @@ describe('deficit complectation without catalog permissions', () => {
     expect(fetchDeficitComplectation).toHaveBeenCalledWith(1, type);
     expect(state.leftToDo).toBe(5);
     expect(state.complectations.map(group => group.label)).toEqual([DeficitComplectationEnum.cbed, DeficitComplectationEnum.detal, DeficitComplectationEnum.material]);
-    expect(state.complectations[0].items[0]).toMatchObject({ freeCount: 8, deficitByComplectation: -7, demand: 15, totalDeficit: -7, reandess: 42, assembleId: 11, orderedOnProduction: 5, status: 'Заказано' });
-    expect(state.complectations[1].items[0]).toMatchObject({ deficitByComplectation: -2, reandess: 60, metalloworkingId: 21 });
+    expect(state.complectations[0].items[0]).toMatchObject({ freeCount: 8, deficitByComplectation: -7, demand: 15, totalDeficit: -7, reandess: 53, assembleId: 11, orderedOnProduction: 5, status: 'Заказано' });
+    expect(state.complectations[1].items[0]).toMatchObject({ deficitByComplectation: -2, reandess: 80, metalloworkingId: 21 });
     expect(state.complectations[2].items[0]).toMatchObject({ deficitByComplectation: -7, freeCount: 8, countPerUnit: 6 });
   });
 

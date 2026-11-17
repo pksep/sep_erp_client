@@ -10,7 +10,13 @@ import type { IPermissionRequirement } from '../../src/stores/interfaces/permiss
 import type { ISwitchEmitItem } from '../../src/extensions/interface/interface';
 
 export interface ITimeHarnessAuth {
+  getAuth: { id: number } | null;
   _sessionRevision: number;
+}
+
+export interface ITimeHarnessStorageOptions {
+  storage?: Map<string, string>;
+  storageBlocked?: boolean;
 }
 
 export interface ITimeHarnessPermissions {
@@ -19,7 +25,7 @@ export interface ITimeHarnessPermissions {
 
 export interface ITimeHarnessCalendar {
   range: Ref<IRangeForDatePicker>;
-  handleChange: () => void;
+  handleChange: (range: IRangeForDatePicker) => void;
 }
 
 export interface ITimeHarnessCalendarOptions {
@@ -32,14 +38,19 @@ export interface ITimePermissionHarness {
   error: Ref<string>;
   load: (keepSelection?: boolean) => Promise<void>;
   rows: ComputedRef<ITimeRow[]>;
+  selectedEmployeeKeys: Ref<string[]>;
   selection: Ref<ITimeSelection | null>;
   selectedEntries: ComputedRef<ITimeEntry[]>;
   selectedTotal: ComputedRef<number>;
   range: Ref<IRangeForDatePicker>;
+  sourceMode: Ref<string>;
+  viewMode: Ref<string>;
   openCell: (row: ITimeRow) => void;
   changeSource: (item: ISwitchEmitItem<string>) => void;
+  changeView: (item: ISwitchEmitItem<string>) => void;
   openRecord: (entry: ITimeEntry) => Promise<void>;
   sourceRecord: Ref<ITimeRecord | null>;
+  goToday: () => Promise<void>;
 }
 
 export interface ITimeHarnessRoute {
@@ -52,9 +63,11 @@ export interface ITimeHarnessRouter {
 }
 
 export interface ITimePermissionFixture {
+  auth: ITimeHarnessAuth;
   page: ITimePermissionHarness;
   granted: Set<string>;
   calls: { work: number; task: number };
   scope: EffectScope;
   route: ITimeHarnessRoute;
+  requestedPeriods: IRangeForDatePicker[];
 }

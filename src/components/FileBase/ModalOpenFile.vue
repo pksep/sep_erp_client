@@ -43,7 +43,7 @@
           @click="handleDownload(state.fileName)"
         >
           <template v-slot:left-icon>
-            <YIcon height="16" name="upload-cloud" width="16" />
+            <YIcon height="16" name="download" width="16" />
           </template>
           Скачать
         </YButton>

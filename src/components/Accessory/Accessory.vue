@@ -176,7 +176,7 @@ import {
   ModelProduct,
   type ModelCompany
 } from '@pksep/zod-shared';
-import { useSpecificationStore } from '@/stores/specification';
+import useSpecification from '@/api/specification';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
 import type { IAccessoryProps } from './interface/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
@@ -208,7 +208,7 @@ const ModalInventaryInformation = defineAsyncComponent(
   () => import('@/components/Inventary/ModalInformation.vue')
 );
 
-const specificationStore = useSpecificationStore();
+const { fetchGetAttributesFromIds } = useSpecification();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 
@@ -348,7 +348,7 @@ onMounted(async () => {
   const detalIds =
     state.infoAccessories[2]?.entries?.map(item => item.id) || [];
   if (cbedIds.length || detalIds.length) {
-    const attributes = await specificationStore.getAttributesFromIds({
+    const attributes = await fetchGetAttributesFromIds({
       cbedIds,
       detalIds,
       materialIds: [],

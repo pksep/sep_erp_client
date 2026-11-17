@@ -1,24 +1,33 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import {
-  compileScript,
-  compileStyle,
-  compileTemplate,
-  parse
-} from '@vue/compiler-sfc';
-import { JSDOM } from 'jsdom';
+import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { getTaskFieldPermissions } from '../src/views/TaskBoard/utils/task-field-permissions';
 import { getGanttSelfUser } from '../src/views/TaskBoard/utils/projects-gantt';
 import { normalizeTaskEntity } from '../src/views/TaskBoard/utils/task-entity';
 import type { ITaskFieldPermissions } from '../src/views/TaskBoard/interface/task-field-permissions';
-import type { ITiptapMediaSliderItem } from '../src/components/TiptapEditor/interface/tiptap-editor.interface';
 
 const task = { id: 151, createdById: 3, assigneeIds: ['5', '7'] };
 
 describe('task controller permissions', () => {
+  it('keeps every field read-only even for a controller, executor or open project attributes', (): void => {
+    expect(
+      Object.values(
+        getTaskFieldPermissions(
+          {
+            ...task,
+            controllerIds: ['5'],
+            responsibleIds: ['5']
+          },
+          '5',
+          false,
+          true
+        )
+      )
+    ).toEqual([false, false, false, false, false, false]);
+  });
   it.each([{ ids: undefined }, { ids: [] }, { ids: ['9'] }])(
     'does not replace automatic controllers with an empty draft: %j',
     ({ ids }): void => {
@@ -75,6 +84,7 @@ describe('task controller permissions', () => {
     const controlled = { ...task, controllerIds: ['5', '9'] };
     expect(getTaskFieldPermissions(controlled, '3')).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
       canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
@@ -82,6 +92,7 @@ describe('task controller permissions', () => {
     });
     expect(getTaskFieldPermissions(controlled, '9')).toEqual({
       canEditFields: true,
+      canEditAssignees: true,
       canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
@@ -89,6 +100,7 @@ describe('task controller permissions', () => {
     });
     expect(getTaskFieldPermissions(controlled, '7')).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
       canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
@@ -188,6 +200,7 @@ describe('task field permissions', () => {
   it('allows creators all fields even without assignment and does not confuse ERP and Board IDs', (): void => {
     expect(getTaskFieldPermissions(task, '3')).toEqual({
       canEditFields: true,
+      canEditAssignees: true,
       canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
@@ -195,6 +208,7 @@ describe('task field permissions', () => {
     });
     expect(getTaskFieldPermissions(task, '1')).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
       canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
@@ -207,6 +221,7 @@ describe('task field permissions', () => {
     const access = computed(() => getTaskFieldPermissions(identity, '5'));
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
       canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
@@ -216,6 +231,7 @@ describe('task field permissions', () => {
     identity.assigneeIds = ['7'];
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
       canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
@@ -256,6 +272,7 @@ describe('task field permissions', () => {
   it('keeps protected fields closed during identity loading without restricting descriptions', (): void => {
     expect(getTaskFieldPermissions(task, null)).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
       canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
@@ -267,6 +284,7 @@ describe('task field permissions', () => {
     ).toBe(false);
     expect(getTaskFieldPermissions(null, null)).toEqual({
       canEditFields: true,
+      canEditAssignees: true,
       canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
@@ -301,6 +319,8 @@ describe('task field permissions', () => {
       id: task.id,
       controllerIds: ['3'],
       description: '<p>Server text</p>',
+      responsibleIds: [],
+      timeNormMinutes: null,
       assigneeIds: [...task.assigneeIds],
       dueDate: '2026-10-20T00:00:00.000Z',
       startDate: '2026-10-10T00:00:00.000Z',
@@ -425,9 +445,23 @@ describe('task field permissions', () => {
       ':inert="!fieldPermissions.canEditStartDate || undefined"'
     );
     const card = readFileSync('src/views/TaskBoard/TaskCard.vue', 'utf8');
-    expect(card).toContain(
-      ':inert="!fieldPermissions.canEditDueDate || undefined"'
-    );
+    const deadlineInert = card.match(
+      /class="task-card__date"[\s\S]*?:inert="([^"]+)"/
+    )?.[1];
+    expect(deadlineInert).toBeDefined();
+    // Строка личного списка не открывает редактор, даже если права разрешают правку.
+    for (const test of [
+      { readOnly: true, canEditDueDate: true, inert: true },
+      { readOnly: false, canEditDueDate: false, inert: true },
+      { readOnly: false, canEditDueDate: true, inert: undefined }
+    ]) {
+      expect(
+        runInNewContext(deadlineInert!, {
+          props: { readOnly: test.readOnly },
+          fieldPermissions: { canEditDueDate: test.canEditDueDate }
+        })
+      ).toBe(test.inert);
+    }
     expect(card).toContain('!fieldPermissions.canEditAttributes');
   });
 });

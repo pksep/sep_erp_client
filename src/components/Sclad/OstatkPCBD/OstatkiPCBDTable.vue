@@ -1,6 +1,10 @@
 <template>
   <div class="ostatkipcbd-table" :data-testid="props.dataTestid">
-    <h3 class="ostatkipcbd-table__title" data-testid="OstatkiPCBDTable-Title">
+    <h3
+      class="ostatkipcbd-table__title"
+      data-testid="OstatkiPCBDTable-Title"
+      :data-tour-id="`OstatkiPCBDTable-${props.type}-Title`"
+    >
       {{ props.title }}
     </h3>
 
@@ -19,9 +23,9 @@
             >
               <YTableTh
                 v-if="item.show === props.isShowInKit || item.show === 'both'"
-                data-tour-id="OstatkiPCBDTable-Column-Stolbec1-1"
                 :class="`${transformToClasses(item.label, ['ostatki', 'table'])}`"
                 :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+                :data-tour-id="`OstatkiPCBDTable-${props.type}-Column-${item.label.split('.').pop()}`"
               >
                 {{ $tt(item.label) }}
               </YTableTh>
@@ -33,8 +37,8 @@
           <YSearch
             v-model="state.searchString"
             data-testid="OstatkiPCBDTable-SearchInput"
-            data-tour-id="OstatkiPCBDTable-Filter-Filtr1-1"
             show-history
+            :data-tour-id="`OstatkiPCBDTable-${props.type}-Search`"
             :placeholder="props.keySearchText"
             @choosed="search"
             @enter="search"
@@ -264,7 +268,7 @@ onMounted(async () => {
 </script>
 <style scoped>
 .ostatkipcbd-table__table {
-  height: calc(100vh - 221px);
+  height: calc(100vh - 240px);
   width: 100%;
 }
 

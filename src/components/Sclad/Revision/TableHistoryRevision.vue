@@ -153,7 +153,7 @@ import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
 import { RevisionEntityTypes } from '@pksep/zod-shared';
-import { useScladStore } from '@/stores/sclad';
+
 import { useRoute } from 'vue-router';
 import { toPascalCase } from '@/utils';
 import { $tt, transformToClasses } from '@/utils/translate';
@@ -166,8 +166,9 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { nextTick } from 'process';
 import useFilters from '@/extensions/filters/use-filter';
+import { useRevisionHistoryTable } from '@/extensions/use-warehouse-table';
 
-const scladStore = useScladStore();
+const historyTable = useRevisionHistoryTable();
 const usersStore = useUsersStore();
 const route = useRoute();
 const props = withDefaults(defineProps<ITableRevisionProps>(), {});
@@ -199,8 +200,8 @@ const state = reactive({
   isPaginating: false,
   revisionHistoryTableItems,
   revisionTableItems,
-  getRevisions: computed(() => scladStore.getRevisions),
-  getRevisionCount: computed(() => scladStore.getRevisionCount),
+  getRevisions: computed(() => historyTable.rows.value),
+  getRevisionCount: computed(() => historyTable.count.value),
   getUsers: computed(() => usersStore.getUsers),
   selectedObject: computed(() => currentObject())
 });
@@ -234,7 +235,7 @@ const currentObject = (): RevisionEntityTypes => {
 };
 
 const clearPaginationData = (): void => {
-  scladStore.clearRevision();
+  historyTable.clear();
   state.page = 0;
 };
 
@@ -249,7 +250,7 @@ const keySearch = async (key: string): Promise<void> => {
 };
 
 const updateData = async (): Promise<void> => {
-  await scladStore.fetchHistoryRevision({
+  await historyTable.fetchHistoryRevision({
     page: state.page,
     entityId: props.entityId,
     searchString: state.searchString,
@@ -323,7 +324,7 @@ defineExpose({
 }
 
 .revision__history__table-pagination {
-  height: calc(100vh - 312px);
+  height: calc(100vh - 295px);
   --th-vertical-padding: 16px;
   --th-horizontal-padding: 8px;
 }

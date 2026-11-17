@@ -1,18 +1,19 @@
 import { IStockOrderSupplyItem } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { useScladStore } from '@/stores/sclad';
+
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { EntityTypes, ModelRemain } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { reactive, toValue, watch } from 'vue';
+import { useRemainsTable } from '@/extensions/use-warehouse-table';
 
 const useStockOrderSupplyTable = (
   type: () => EntityTypes,
   options?: IExtenstionOptions
 ) => {
-  const useSclad = useScladStore();
+  const remainsTable = useRemainsTable();
 
-  const { getRemains, getRemainsCount } = storeToRefs(useSclad);
+  const { rows: getRemains, count: getRemainsCount } = remainsTable;
 
   const state = reactive<{
     isScrolling: boolean;
@@ -42,7 +43,7 @@ const useStockOrderSupplyTable = (
    */
   const fetchEntities = async (): Promise<ModelRemain[] | null> => {
     const func = async (): Promise<ModelRemain[] | null> => {
-      const res = await useSclad.fetchRemainsPagination({
+      const res = await remainsTable.fetchRemainsPagination({
         entityId: null,
         page: state.page,
         searchString: state.searchString,
@@ -88,7 +89,7 @@ const useStockOrderSupplyTable = (
 
   const clearPagination = (): void => {
     const func = () => {
-      useSclad.clearRemains();
+      remainsTable.clear();
       state.page = 0;
     };
 

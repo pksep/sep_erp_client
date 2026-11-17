@@ -71,7 +71,7 @@ const goBack = () => {
   justify-content: flex-start;
   align-items: center;
   gap: 9px;
-  font-family: 'UniversLTCYR-55Roman', sans-serif;
+  font-family: var(--font-family);
   font-size: 25px;
 }
 

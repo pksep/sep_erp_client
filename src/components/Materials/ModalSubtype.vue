@@ -34,7 +34,7 @@
 
           <YInput
             v-model="state.nameType"
-            class="minor"
+            class="secondary"
             data-testid="ModalSubtype-Content-NameInput"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
@@ -119,7 +119,7 @@
                 >
                   <YInputNumber
                     v-model="state.density"
-                    class="minor modal-subtype__input"
+                    class="modal-subtype__input secondary"
                     min="0"
                     size="small"
                   />
@@ -292,7 +292,7 @@ const checkNameExistingHandle = async (): Promise<boolean> => {
 const setData = () => {
   state.hashObjet = {};
   const parentNames = props.subtypeMaterial
-    ? props.subtypeMaterial.typeMaterials
+    ? props.subtypeMaterial.typeMaterials || []
     : props.typeMaterial
       ? [props.typeMaterial]
       : null;

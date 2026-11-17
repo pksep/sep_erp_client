@@ -1,18 +1,20 @@
-import { IFullUser } from '@/stores/interfaces/users';
-import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationReturnData, ModelUser } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { onMounted } from 'vue';
 import { ref, watch } from 'vue';
+import useUsersApi from '@/api/users';
+import { useTableRows } from '@/extensions/use-table-rows';
 
 const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
-  const usersStore = useUsersStore();
-
-  const { getUsersPaginate, getUserBan, getUsersCount } =
-    storeToRefs(usersStore);
+  const usersApi = useUsersApi();
+  const {
+    rows: getUsersPaginate,
+    count: getUsersCount,
+    clear: clearUsers
+  } = useTableRows<ModelUser>();
   const currentPage = ref<number>(1);
-  const users = ref<IFullUser[]>([]);
+  const users = ref<ModelUser[]>([]);
   const searchStr = ref<string>('');
   const totalCount = ref<number>(0);
   const state = ref<{
@@ -35,7 +37,7 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     async newSearchString => {
       searchStr.value = newSearchString;
       currentPage.value = 1;
-      usersStore.clearUsersFromPagination();
+      clearUsers();
       await fetchUsersWithSkeleton();
       await callbacks.search?.();
     }
@@ -46,7 +48,7 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     async () => {
       searchStr.value = '';
       currentPage.value = 1;
-      usersStore.clearUsersFromPagination();
+      clearUsers();
       await fetchUsersWithSkeleton();
       await callbacks.search?.();
     }
@@ -62,7 +64,7 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
 
       try {
         // Запрашиваем страницу сотрудников с текущими фильтрами.
-        const res = await usersStore.getAllUsersPagination({
+        const res = await usersApi.fetchGetAllUsersPagination({
           light: false,
           searchSring: searchStr.value,
           ban: state.value.isArchiveUsers,
@@ -71,6 +73,18 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
           roleId: roleId.value
         });
 
+        if (!res) {
+          state.value.isErrorFetch = true;
+          return null;
+        }
+
+        // Сохраняем дедупликацию страниц по id в пределах текущей таблицы.
+        const newUsers = res.rows.filter(
+          user =>
+            !getUsersPaginate.value.some(existing => existing.id === user.id)
+        );
+        getUsersPaginate.value = getUsersPaginate.value.concat(newUsers);
+        getUsersCount.value = res.count;
         totalCount.value = res.count;
 
         // Заменяем отображаемый список только после успешного ответа с валидными строками.
@@ -143,7 +157,7 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
   };
 
   onMounted(() => {
-    usersStore.clearUsersFromPagination();
+    clearUsers();
   });
 
   return {
@@ -154,7 +168,6 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     searchStr,
     roleId,
     getUsersCount,
-    getUserBan,
     getUsersPaginate,
     state,
     totalCount,

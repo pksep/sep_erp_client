@@ -66,7 +66,10 @@
 
   <NotificationPushMessage
     :notifications="pushNotifications"
-    :open="isNotificationPushVisible"
+    :open="
+      isNotificationPushVisible || taskActivity.pushNotifications.length > 0
+    "
+    :task-notifications="taskActivity.pushNotifications"
     @read="handleNotificationRead"
   />
 
@@ -104,6 +107,7 @@ import {
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNotificationStore } from '@/stores/erp-notifications';
+import { useTaskActivityStore } from '@/stores/task-activity';
 import { useThemeStore } from '@/stores/theme';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
@@ -123,11 +127,14 @@ import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
 import DownloadProgress from '@/components/Downloads/DownloadProgress.vue';
 import type { IQrLoginCodeResponse } from './QrAuth/interfaces/interfaces';
+import { isHttpError, isUnauthorizedError } from '@pksep/reqi';
+import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
 const notificationStore = useNotificationStore();
+const taskActivity = useTaskActivityStore();
 const themeStore = useThemeStore();
 const downloads = useExcelDownloadsStore();
 
@@ -200,6 +207,7 @@ const loadQrLoginCode = async (): Promise<boolean> => {
   cancelQrRefresh();
 
   const revision = qrRequestRevision;
+  const sessionRevision = authStore._sessionRevision;
   const organization = CHAT_SERVER_URL
     ? new URL(CHAT_SERVER_URL)
         .toString()
@@ -241,12 +249,21 @@ const loadQrLoginCode = async (): Promise<boolean> => {
     result = { code: data.code, expires_at: data.expires_at };
   } catch (error) {
     // Ошибка отменённого запроса не должна закрывать уже заново открытый QR.
-    if (revision !== qrRequestRevision) return false;
+    if (
+      revision !== qrRequestRevision ||
+      sessionRevision !== authStore._sessionRevision
+    )
+      return false;
 
     throw error;
   }
 
-  if (revision !== qrRequestRevision) return false;
+  if (
+    revision !== qrRequestRevision ||
+    sessionRevision !== authStore._sessionRevision ||
+    !authStore.getAuth
+  )
+    return false;
 
   const expiresAt = Date.parse(result.expires_at);
 
@@ -276,13 +293,18 @@ const refreshQrLoginCode = async (): Promise<void> => {
   if (isQrDisposed || !state.authQrModalOpen) return;
 
   const revision = qrRequestRevision;
+  const sessionRevision = authStore._sessionRevision;
 
   try {
     // Таймер QR может пережить срок access-токена ERP, поэтому обновляем его штатно.
     try {
       await authStore.refreshAuth();
     } catch (error) {
-      if (revision !== qrRequestRevision) return;
+      if (
+        revision !== qrRequestRevision ||
+        sessionRevision !== authStore._sessionRevision
+      )
+        return;
 
       throw error;
     }
@@ -291,13 +313,20 @@ const refreshQrLoginCode = async (): Promise<void> => {
     if (
       isQrDisposed ||
       !state.authQrModalOpen ||
-      revision !== qrRequestRevision
+      revision !== qrRequestRevision ||
+      sessionRevision !== authStore._sessionRevision ||
+      !authStore.getAuth
     )
       return;
 
     await loadQrLoginCode();
   } catch {
-    if (isQrDisposed || !state.authQrModalOpen) return;
+    if (
+      isQrDisposed ||
+      !state.authQrModalOpen ||
+      sessionRevision !== authStore._sessionRevision
+    )
+      return;
 
     state.authQrModalOpen = false;
     showMessage('', 'Не удалось обновить QR-код. Откройте его ещё раз.', 'e');
@@ -311,18 +340,40 @@ const handleQrModalVisibility = (isOpen: boolean): void => {
 
 watch(toRef(state, 'authQrModalOpen'), handleQrModalVisibility);
 
+/** Убирает QR прежнего аккаунта и отменяет его поздние ответы при смене сессии. */
+const handleQrSessionChange = (): void => {
+  state.authQrModalOpen = false;
+  qrChatUrl.value = '';
+  cancelQrRefresh();
+};
+
+watch(() => authStore._sessionRevision, handleQrSessionChange);
+
 /**
  * Переход в чат с проверкой и обновлением токена
  */
 const goToChat = async (): Promise<void> => {
+  const revision = authStore._sessionRevision;
+
   try {
     await authStore.refreshAuth();
+
+    // Ответ старого входа не открывает чат с токеном нового аккаунта.
+    if (revision !== authStore._sessionRevision || !authStore.getAuth) return;
+
     const freshToken = authStore.getAuth?.token;
     const url = buildChatUrl(freshToken);
     window.open(url, '_blank');
   } catch (error) {
-    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
-    authStore.unAuth();
+    // Только auth store завершает сессию при подтверждённом отказе refresh.
+    if (isUnauthorizedError(error) || revision !== authStore._sessionRevision)
+      return;
+
+    showMessage(
+      '',
+      getSafeApiErrorMessage(isHttpError(error) ? error.status : 0, '', error),
+      'e'
+    );
   }
 };
 
@@ -433,26 +484,34 @@ const unmountQrAuth = async (): Promise<void> => {
   if (isQrOpening) return;
 
   isQrOpening = true;
+  const revision = authStore._sessionRevision;
 
   try {
-    try {
-      // Сохраняем прежнюю обработку истёкшей ERP-сессии до выдачи QR.
-      await authStore.refreshAuth();
-    } catch {
-      if (isQrDisposed) return;
+    await authStore.refreshAuth();
 
-      showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
-      authStore.unAuth();
-
+    // Поздний ответ не показывает QR другого аккаунта после смены входа.
+    if (
+      isQrDisposed ||
+      revision !== authStore._sessionRevision ||
+      !authStore.getAuth
+    )
       return;
-    }
 
     // Ошибка выдачи QR не должна завершать действующий сеанс ERP.
     if (await loadQrLoginCode()) state.authQrModalOpen = true;
-  } catch {
-    if (isQrDisposed) return;
+  } catch (error) {
+    if (
+      isQrDisposed ||
+      isUnauthorizedError(error) ||
+      revision !== authStore._sessionRevision
+    )
+      return;
 
-    showMessage('', 'Не удалось создать QR-код. Повторите попытку.', 'e');
+    showMessage(
+      '',
+      getSafeApiErrorMessage(isHttpError(error) ? error.status : 0, '', error),
+      'e'
+    );
   } finally {
     isQrOpening = false;
   }
@@ -623,7 +682,7 @@ onUnmounted(() => {
 }
 
 .logo__title {
-  font-family: 'Rubic Mono One', serif;
+  font-family: var(--font-family);
   font-weight: 400;
   font-size: 8.6px;
   line-height: 11px;

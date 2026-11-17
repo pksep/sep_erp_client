@@ -8,8 +8,21 @@ import {
   ModelUserTableConfig,
   UpdateUserTableConfigDtoType
 } from '@pksep/zod-shared';
+import { IGetArchiveEntities } from '@pksep/zod-shared';
 
 const useUsers = () => {
+  /** Загружает архивных сотрудников без изменения общего справочника. */
+  const fetchArchivedUsers = async (
+    dto: IGetArchiveEntities
+  ): Promise<ModelUser[]> => {
+    // Сохраняем исходный маршрут и параметры поиска архива.
+    const response = await serverApi.post<ModelUser[]>('/users/archive/', dto, {
+      parsed: true
+    });
+
+    // Архив возвращает JSON-массив; пустой ответ сохраняет прежний null-контракт.
+    return Array.isArray(response) ? response : null;
+  };
   /**
    * Возвзращает всех пользователей
    * @param dto
@@ -126,6 +139,7 @@ const useUsers = () => {
   };
 
   return {
+    fetchArchivedUsers,
     fetchGetAllUsers,
     fetchGetAllUsersPagination,
     fetchGetTableConfigByUserId,

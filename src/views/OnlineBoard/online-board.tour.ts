@@ -9,6 +9,10 @@ export const onlineBoardHeaderServiceTourSelectors = {
   entityPopover: '[data-tour-id="OperationTable-Popover"]'
 };
 
+/**
+ * @title Онлайн табло
+ * @type Страница
+ */
 export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Main"]' },
@@ -32,6 +36,15 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Фильтр по сотрудникам',
       description: 'Фильтр позиций по выбранным сотрудникам.'
     }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BoardFilters-AssemblyType"]' },
+    content: {
+      title: 'Тип',
+      description:
+        'Фильтрует по типу позиции: «Сборка» или «Изделие». «Все» показывает оба типа.'
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Operations"]' },
@@ -163,16 +176,6 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Расчётная дата изготовления',
       description:
         'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationTable-thWorkStartReadinessDelay"]'
-    },
-    content: {
-      title: 'Просрочка готовности начала работ, ч',
-      description:
-        'Начало работ первой операции минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации. Без исходных дат отображается прочерк.'
     }
   },
   {
@@ -311,8 +314,6 @@ export const onlineBoardColumnTourSelectors: ColumnTourSelectors<tablesEnumConfi
       '[data-tour-id="OperationTable-thNeedTime"]',
     [tablesEnumConfig.calculateNeedsTime]:
       '[data-tour-id="OperationTable-thEstimateDate"]',
-    [tablesEnumConfig.workStartReadinessDelay]:
-      '[data-tour-id="OperationTable-thWorkStartReadinessDelay"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTable-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:

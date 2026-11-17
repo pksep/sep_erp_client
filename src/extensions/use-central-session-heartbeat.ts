@@ -11,6 +11,7 @@ export function useCentralSessionHeartbeat(): void {
   const check = async (): Promise<void> => {
     if (!authStore.getAuth || inFlight) return;
     const revision = authStore._sessionRevision;
+    const token = authStore.getAuth.token;
     inFlight = true;
 
     try {
@@ -19,7 +20,11 @@ export function useCentralSessionHeartbeat(): void {
         signal: AbortSignal.timeout(5000)
       });
       // A delayed 401 from another account must not log out the new session.
-      if (response.status === 401 && revision === authStore._sessionRevision) {
+      if (
+        response.status === 401 &&
+        revision === authStore._sessionRevision &&
+        token === authStore.getAuth?.token
+      ) {
         authStore.handleUnauthorized();
       }
 
@@ -29,6 +34,7 @@ export function useCentralSessionHeartbeat(): void {
         if (
           revision === authStore._sessionRevision &&
           authStore.getAuth &&
+          token === authStore.getAuth.token &&
           typeof result === 'object' &&
           result !== null &&
           'token' in result &&

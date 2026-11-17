@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { effectScope, reactive, watch } from 'vue';
+import { normalizeColumnStatus } from '../src/views/TaskBoard/utils/column-status';
 import type { IProjectsSectionPreferences } from '../src/views/TaskBoard/interface/projects-section';
 
 const memory = new Map<string, string>();
@@ -31,6 +32,7 @@ function preferences(): IProjectsSectionPreferences {
       {
         reactive,
         watch,
+        normalizeColumnStatus,
         useAuthStore: (): typeof auth => auth,
         HTMLDetailsElement: Details,
         localStorage: {
@@ -69,17 +71,58 @@ beforeEach(() => {
 afterEach(() => scope.stop());
 
 describe('projects section preferences', () => {
-  it('restores all four independent blocks after remount without making favourites collapsible', (): void => {
+  it('restores multiple statuses for each task block and remembers clearing to all', (): void => {
+    const first = preferences();
+    first.rememberStatuses('created', ['queued', 'in_progress']);
+    first.rememberStatuses('assigned', ['completed']);
+
+    const restored = preferences();
+    expect(restored.statuses('created')).toEqual(['queued', 'in_progress']);
+    expect(restored.statuses('assigned')).toEqual(['completed']);
+    restored.rememberStatuses('created', []);
+    expect(preferences().statuses('created')).toEqual([]);
+    expect(preferences().statuses('assigned')).toEqual(['completed']);
+  });
+
+  it('keeps each account status selection separate during account switches', (): void => {
+    const state = preferences();
+    state.rememberStatuses('created', ['in_progress']);
+    auth.getAuth.id = 2;
+    auth._sessionRevision += 1;
+    expect(state.statuses('created')).toEqual([]);
+    state.rememberStatuses('created', ['archived']);
+    auth.getAuth.id = 1;
+    auth._sessionRevision += 1;
+    expect(state.statuses('created')).toEqual(['in_progress']);
+    expect(state.statuses('assigned')).toEqual([]);
+  });
+
+  it('normalizes legacy statuses and ignores corrupt or inaccessible storage', (): void => {
+    memory.set(
+      'task-board-projects-statuses:1:created',
+      '["in_review","completed","bad",7,"queued"]'
+    );
+    memory.set('task-board-projects-statuses:1:assigned', '{broken');
+    const state = preferences();
+    expect(state.statuses('created')).toEqual(['completed', 'queued']);
+    expect(state.statuses('assigned')).toEqual([]);
+    blocked = true;
+    expect(() =>
+      state.rememberStatuses('assigned', ['in_progress'])
+    ).not.toThrow();
+    expect(state.statuses('assigned')).toEqual(['in_progress']);
+    expect(preferences().statuses('created')).toEqual([]);
+  });
+
+  it('restores the unified projects list and both task blocks independently after remount', (): void => {
     const first = preferences();
     const second = preferences();
     first.remember('AllProjects', toggle(false));
     second.remember('created', toggle(false));
     second.remember('assigned', toggle(true));
-    first.remember('MyProjects', toggle(false));
 
     const restored = preferences();
     expect(restored.isOpen('AllProjects')).toBe(false);
-    expect(restored.isOpen('MyProjects')).toBe(false);
     expect(restored.isOpen('created')).toBe(false);
     expect(restored.isOpen('assigned')).toBe(true);
     restored.remember('created', toggle(true));

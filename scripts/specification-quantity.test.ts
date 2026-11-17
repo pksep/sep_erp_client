@@ -191,7 +191,9 @@ describe('Creator: сохранение нормы спецификации', ()
         list,
         documents: []
       };
-      const emits = mock((..._args: unknown[]): void => {});
+      const emits = mock((...args: unknown[]): void => {
+        void args;
+      });
       const showMessage = mock(() => undefined);
       const checkDesignationUniq = mock(async (): Promise<void> => {});
       const save = loadSave({

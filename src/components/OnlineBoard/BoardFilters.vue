@@ -28,6 +28,16 @@
           :options="usersOptions"
           @change="handleSelectUser"
         />
+        <YFilterTag
+          v-if="props.workingType === StockOrderType.ass"
+          data-testid="BoardFilters-AssemblyType"
+          data-tour-id="BoardFilters-AssemblyType"
+          title="Тип:"
+          :multiply="false"
+          :options="assemblyTypeOptions"
+          :selected-values="[state.filterObject.assemblyType]"
+          @change="handleAssemblyTypeChange"
+        />
         <YBaseFilter
           id="board-filter-operations"
           v-model="state.defaultSelectedOperations"
@@ -105,6 +115,7 @@ import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
+  AssembleIzdEnum,
   EntityTypes,
   EnumSubdivision,
   StockOrderType
@@ -117,7 +128,7 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import Chip from '@/UI/Chips/Chip.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { OnlineBoardEnum } from '@/utils/enums';
-import type { IRangeForDatePicker } from '@pksep/yui';
+import { BadgesTypeEnum, type IRangeForDatePicker } from '@pksep/yui';
 import { OptionsObject } from '@/utils/types/types';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import useUsers from '@/api/users';
@@ -142,6 +153,19 @@ const countProductionReandessToComplectation = computed(
 
 const settingsModel = defineModel<boolean>('settings');
 
+const assemblyTypeOptions = [
+  {
+    label: 'Сборка',
+    value: AssembleIzdEnum.cbed,
+    type: BadgesTypeEnum.contrastBlue
+  },
+  {
+    label: 'Изделие',
+    value: AssembleIzdEnum.product,
+    type: BadgesTypeEnum.contrastBlue
+  }
+];
+
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
   defaultOption: [],
@@ -151,6 +175,7 @@ const state = reactive<IStateBoardFilter>({
   filterObject: {
     range: props.initialFilters?.range || { start: null, end: null },
     productionWorkType: props.workingType,
+    assemblyType: props.initialFilters?.assemblyType || AssembleIzdEnum.all,
     typeOperationIds: props.initialFilters?.typeOperationIds || [],
     employeIds: props.initialFilters?.employeIds || [],
     searchStr: '',
@@ -258,6 +283,18 @@ const fetchOperations = async (): Promise<void> => {
   }));
 };
 
+/** Обновляет тип позиций и возвращает «Все» при очистке фильтра. */
+const handleAssemblyTypeChange = (values: string[]): void => {
+  // Принимаем только два типа сборочного производства из штатного фильтра.
+  const value = values[0];
+  state.filterObject.assemblyType =
+    value === AssembleIzdEnum.cbed || value === AssembleIzdEnum.product
+      ? value
+      : AssembleIzdEnum.all;
+
+  emit('unmount', state.filterObject);
+};
+
 watch(
   () => props.workingType,
   async () => {
@@ -315,7 +352,10 @@ const handleSelectUser = (val: string) => {
   state.keyModalUser = null;
 };
 
+/** Согласует выбор панели и фильтр табло, включая автоматический сброс отгрузок. */
 const unmountSelectOrderFilter = (ids: number[]): void => {
+  // Возвращаем панели актуальные ID после ручного или автоматического изменения.
+  state.selectedOrderIds = [...ids];
   state.filterObject.byOrder.orderId = ids.length ? ids : null;
   if (!state.filterObject.byOrder.customer) {
     state.filterObject.byOrder.customer = OrderTypeEnum.buyer;

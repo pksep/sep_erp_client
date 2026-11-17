@@ -158,7 +158,7 @@ import {
   IModalUpComingEmit,
   IModalUpComingProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { useWaybillsStore } from '@/stores/waybills';
+import useWaybill from '@/api/waybill';
 import UpComingTable from '@/components/Sclad/ComingToSclad/UpComingTable.vue';
 import {
   ModelDocuments,
@@ -177,7 +177,7 @@ import {
   getWaybillPositionsExcelColumnDefinitions
 } from '@pksep/zod-shared';
 
-const waybillsStore = useWaybillsStore();
+const { updateWaybill: fetchUpdateWaybill, fetchWaybillById } = useWaybill();
 
 const props = withDefaults(defineProps<IModalUpComingProps>(), {
   dataTestid: 'modal-up-coming'
@@ -312,7 +312,7 @@ const updateWaybill = async (): Promise<void | null> => {
   if (!isEqual(state.oldDocuments, state.documents))
     documentsIds = state.documents.map(document => document.id);
 
-  const res = await waybillsStore.fetchUpdateWaybill({
+  const res = await fetchUpdateWaybill({
     waybillId: state.waybill.id,
     description: state.description,
     documentsIds
@@ -336,7 +336,7 @@ const editVariable = (): void => {
 const initOrder = async (): Promise<void> => {
   if (props.order) state.waybill = props.order;
   else if (props.waybillId) {
-    const waybill = await waybillsStore.fetchWaybillById(props.waybillId);
+    const waybill = await fetchWaybillById(props.waybillId);
     state.loader = false;
 
     state.waybill = waybill;

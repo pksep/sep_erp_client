@@ -582,7 +582,7 @@ import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, reactive, ref } from 'vue';
 import { useOperationStore } from '@/stores/operation';
-import { useMarkStore } from '@/stores/marks';
+import useMarksApi from '@/api/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
@@ -591,6 +591,7 @@ import {
   moreMinusNum,
   openInNewTab,
   ProductionOperationType,
+  QueueStatusEnum,
   returnKolvoCreateWorking,
   worksHors
 } from '@pksep/zod-shared';
@@ -599,14 +600,14 @@ import ModalRight from '@/UI/ModalRight.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
-import { isHttpError } from '@pksep/reqi';
+import { BadRequestError, isHttpError } from '@pksep/reqi';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { watch } from 'vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
-const marksStore = useMarkStore();
+const marksApi = useMarksApi();
 const router = useRouter();
 
 const props = withDefaults(defineProps<IModalMarkProps>(), {
@@ -769,6 +770,7 @@ const historyActions = (): void => {
   state.isShowHistory = true;
 };
 
+/** Создаёт отметку и передаёт результат очереди потребителю формы. */
 const save = async (): Promise<void> => {
   if (!state.minDet) return showMessage('', 'Вы выполнили все', 'w');
   if (state.objMaxDet < state.kol)
@@ -795,8 +797,18 @@ const save = async (): Promise<void> => {
 
   state.loader = true;
   try {
-    const res = await marksStore.fetchCreateMarks(data);
-    emit('unmount', res);
+    const res = await marksApi.fetchCreateMarks(data);
+
+    // Ошибку очереди обрабатывает прежний catch формы; модель передаём только при успехе.
+    if (res && res.status !== QueueStatusEnum.completed) {
+      throw new BadRequestError(
+        res.message || 'Произошла ошибка при создании отметки'
+      );
+    }
+
+    if (res) showMessage('', 'Отметка успешно создана', 's');
+
+    emit('unmount', res ? res.data : null);
   } catch (error) {
     if (isHttpError) showMessage('', error.message, 'e');
   } finally {
@@ -805,10 +817,11 @@ const save = async (): Promise<void> => {
   closeModal();
 };
 
+/** Обновляет отметку, закрывая форму только после успешного завершения. */
 const fethUpdate = async (): Promise<void> => {
   if (!props.markId) return showMessage('', 'Произошла ошибка', 'e');
   state.loader = true;
-  const res = await marksStore.fetchUpdateMarks({
+  const res = await marksApi.fetchUpdateMarks({
     id: props.markId,
     kol: +state.actualKol,
     date_build: getFirstTime(state.date).toISOString(),
@@ -819,9 +832,18 @@ const fethUpdate = async (): Promise<void> => {
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
     execution_time: Math.round(+state.executionTime)
   });
+
+  // Сохраняем прежние уведомления и оставляем форму открытой при ошибке очереди.
+  if (res?.status === QueueStatusEnum.completed) {
+    showMessage('', 'Отметка успешно обновлена', 's');
+  } else if (res) {
+    showMessage('', 'Произошла ошибка при обновлении отметки', 'e');
+  }
+
   state.loader = false;
-  if (!res) return;
-  emit('unmount', res);
+  if (res?.status !== QueueStatusEnum.completed || !res.data) return;
+
+  emit('unmount', res.data);
   return closeModal();
 };
 
@@ -838,13 +860,14 @@ const markActualisation = (): void => {
   state.executionTime = state.currentMark.execution_time || 0;
 };
 
+/** Загружает пользователей и данные формы через прежние API-маршруты. */
 const init = async (): Promise<void> => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCache: false });
 
   if (props.update) {
     if (!props.markId) return closeModal();
-    state.izd = await marksStore.fetchOneMark(props.markId, false);
+    state.izd = await marksApi.fetchOneMark(props.markId, false);
 
     if (!state.izd || !state.izd.current) {
       state.loader = false;
@@ -859,7 +882,7 @@ const init = async (): Promise<void> => {
       markActualisation();
     }
   } else {
-    state.izd = await marksStore.fetchGetDataModelMarkObject({
+    state.izd = await marksApi.fetchGetDataModelMarkObject({
       operationId: props.operationId,
       id: props.id,
       typeIzd: props.typeIzd,

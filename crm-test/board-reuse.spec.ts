@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { h } from 'vue';
-import { BaseFilter, Calendar } from '@pksep/yui';
+import { BaseFilter, Calendar, Tooltip } from '@pksep/yui';
 import { KanbanColumnHeader, KanbanColumnSettings } from '@pksep/erp-widgets';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
@@ -41,7 +41,7 @@ const users = [
 ];
 
 describe('Original project components remain canonical', () => {
-  it('uses the original column palette and preserves project action slots and readonly', async (): Promise<void> => {
+  it('recognizes saved column colors in the semantic palette and preserves action slots and readonly', async (): Promise<void> => {
     const color = 'var(--tag-pink, #FE3A8B)';
     const wrapper = mount(KanbanColumnSettings, {
       props: { color, colorTourId: 'ProjectPage-Button-DobavitKolonku-7' },
@@ -143,12 +143,91 @@ describe('Original project components remain canonical', () => {
     expect(wrapper.emitted('update:assigneeIds')).toEqual([[['19']]]);
     await wrapper.setProps({ view: 'list', readOnly: true });
     expect(wrapper.classes()).toContain('task-card--list');
-    expect(wrapper.get('.task-card__bottom').attributes('inert')).toBeDefined();
+    // Подсказки доступны в строке просмотра, но сами редакторы остаются заблокированы.
+    expect(
+      wrapper.get('.task-card__bottom').attributes('inert')
+    ).toBeUndefined();
+    expect(
+      wrapper.get('.task-card__priority').attributes('inert')
+    ).toBeDefined();
+    expect(wrapper.get('.task-card__tags').attributes('inert')).toBeDefined();
+    expect(wrapper.findComponent(Calendar).exists()).toBe(false);
+    expect(wrapper.getComponent(BoardUserFilter).props('readOnly')).toBe(true);
+    const hints = wrapper.findAllComponents(Tooltip);
+    expect(hints.map(hint => hint.props('hint'))).toEqual([
+      'Требуемое время готовности',
+      'Исполнители: Иван Петров',
+      'Комментарии: 0, новых: 0'
+    ]);
+    expect(hints.every(hint => hint.props('type') === 'black')).toBe(true);
+    expect(hints[2].classes()).toContain('task-card__comments');
     await wrapper.setProps({ summaryOnly: true });
     expect(wrapper.findComponent(BoardUserFilter).exists()).toBe(false);
     expect(wrapper.findComponent(TaskTagsSelect).exists()).toBe(false);
     expect(wrapper.findComponent(Calendar).exists()).toBe(false);
     expect(wrapper.findComponent(TaskPrioritySelect).exists()).toBe(true);
+  });
+
+  it('shows the deadline in the header and keeps zero comments visible', async (): Promise<void> => {
+    const wrapper = mount(TaskCard, { props: { task, users } });
+
+    expect(
+      wrapper.get('.task-card__top').findComponent(Calendar).exists()
+    ).toBe(true);
+    expect(
+      wrapper.get('.task-card__bottom').findComponent(Calendar).exists()
+    ).toBe(false);
+    expect(wrapper.findAllComponents(Calendar)).toHaveLength(1);
+    expect(wrapper.get('.task-card__comments').text()).toBe('0');
+    expect(wrapper.find('.task-card__subtasks').exists()).toBe(false);
+
+    // Перенесённая дата сохраняет запрет редактирования архивной карточки.
+    await wrapper.setProps({ readOnly: true });
+    expect(wrapper.get('.task-card__date').attributes('inert')).toBeDefined();
+    await wrapper.setProps({ task: { ...task, dueDate: null } });
+    expect(wrapper.findComponent(Calendar).exists()).toBe(false);
+    expect(wrapper.get('.task-card__comments').text()).toBe('0');
+    await wrapper.setProps({ hideBottom: true });
+    expect(wrapper.find('.task-card__comments').exists()).toBe(false);
+  });
+
+  it('updates subtask progress and uses an icon alone for a separately displayed subtask', async (): Promise<void> => {
+    const wrapper = mount(TaskCard, {
+      props: {
+        task: { ...task, commentsCount: 7 },
+        subtaskCounter: { completed: 2, total: 10 },
+        commentCounter: { total: 99, unread: 1 }
+      }
+    });
+
+    expect(wrapper.get('.task-card__subtasks').text()).toBe('2/10');
+    expect(wrapper.get('.task-card__subtasks').attributes('aria-label')).toBe(
+      'Подзадачи: выполнено 2 из 10'
+    );
+    expect(wrapper.get('.comment-counter__total').text()).toBe('7');
+    // Ноль из ответа задачи не подменяется старым отдельным счётчиком.
+    await wrapper.setProps({ task: { ...task, commentsCount: 0 } });
+    expect(wrapper.get('.comment-counter__total').text()).toBe('0');
+    expect(
+      wrapper.get('.task-card__bottom-right').findAll('[role="img"]')
+    ).toHaveLength(2);
+
+    await wrapper.setProps({ subtaskCounter: { completed: 3, total: 10 } });
+    expect(wrapper.get('.task-card__subtasks').text()).toBe('3/10');
+    await wrapper.setProps({ task: { ...task, parentTaskId: 42 } });
+    expect(wrapper.get('.task-card__subtasks').text()).toBe('');
+    expect(wrapper.get('.task-card__subtasks').attributes('aria-label')).toBe(
+      'Подзадача'
+    );
+    expect(wrapper.get('.task-card__subtasks svg').exists()).toBe(true);
+
+    await wrapper.setProps({ view: 'list' });
+    expect(wrapper.get('.task-card__subtasks').attributes('aria-label')).toBe(
+      'Подзадача'
+    );
+    await wrapper.setProps({ summaryOnly: true });
+    expect(wrapper.find('.task-card__subtasks').exists()).toBe(false);
+    expect(wrapper.find('.task-card__comments').exists()).toBe(false);
   });
 
   it('restores and clears the original project filters and storage', async (): Promise<void> => {

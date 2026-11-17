@@ -1,5 +1,5 @@
 import { ITableTaskByEntityItem } from '@/components/Production/interface';
-import { useProductionTaskStore } from '@/stores/production-task';
+
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -9,16 +9,20 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { onMounted, onUnmounted, reactive } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import useProductionTaskApi from '@/api/production-task';
+import { useTableRows } from '@/extensions/use-table-rows';
 
 const useTableTaskByUser = (options?: IExtenstionOptions) => {
-  const productionTaskStore = useProductionTaskStore();
-
-  const { getProductionTask, getProductionTaskCount } =
-    storeToRefs(productionTaskStore);
+  const productionTaskApi = useProductionTaskApi();
+  const {
+    rows: getProductionTask,
+    count: getProductionTaskCount,
+    clear: clearTasks
+  } = useTableRows<ModelProductionTask>();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -43,14 +47,11 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
     state.isFetchError = false;
 
     const func = async (): Promise<any | null> => {
-      const res =
-        await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
-          {
-            page: state.page,
-            isBan: state.status === StatusProductionTaskEnum.archive,
-            responsibleUserIds: state.responsibleUserIds
-          }
-        );
+      const res = await productionTaskApi.fetchProductionTasksWithOperations({
+        page: state.page,
+        isBan: state.status === StatusProductionTaskEnum.archive,
+        responsibleUserIds: state.responsibleUserIds
+      });
 
       if (!res) {
         // Показываем уведомление и сохраняем текущие строки ПЗ пользователя.
@@ -58,6 +59,10 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
         state.isFetchError = true;
         return;
       }
+
+      // Раньше эти данные записывал store внутри запроса, в том числе без декоратора.
+      getProductionTask.value = getProductionTask.value.concat(res.rows);
+      getProductionTaskCount.value = res.rows.length ? res.count : undefined;
 
       return res;
     };
@@ -93,7 +98,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
   const clearPagination = (): void => {
     const func = (): void => {
       state.page = 0;
-      productionTaskStore.cleanProductionTask();
+      clearTasks();
     };
 
     if (options?.decorators?.clearPagination) {

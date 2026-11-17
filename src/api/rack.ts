@@ -1,5 +1,5 @@
 import serverApi from '@/utils/api/server-api';
-import type { IRackApi } from '@/api/interface/rack.interface';
+import type { IRackApi, IRackListItem } from '@/api/interface/rack.interface';
 import type {
   CreateRackDto,
   GetAllRacksDto,
@@ -60,7 +60,7 @@ const useRackApi = (): IRackApi => {
 
   /** Заменяет данные выбранной ячейки. */
   const updateCell = async (data: UpdateRackDto): Promise<ModelRack> => {
-    // Сохраняем публичный контракт store и прежнее тело запроса.
+    // Сохраняем публичный контракт вызова и прежнее тело запроса.
     const result = await serverApi.put('/rack/update/cell', data, {
       parsed: true
     });
@@ -71,7 +71,7 @@ const useRackApi = (): IRackApi => {
   /** Загружает страницу активных стеллажей. */
   const getAllRacks = async (
     data: GetAllRacksDto
-  ): Promise<IPaginationReturnData<ModelRack>> => {
+  ): Promise<IPaginationReturnData<IRackListItem>> => {
     // Сервер применяет поиск и пагинацию к тому же DTO.
     const result = await serverApi.post('/rack/pagination', data, {
       parsed: true
@@ -96,7 +96,7 @@ const useRackApi = (): IRackApi => {
     return result;
   };
 
-  // Публикуем только операции, которые использует существующий store.
+  // Публикуем существующие операции работы со стеллажами.
   return {
     createRack,
     updateRack,

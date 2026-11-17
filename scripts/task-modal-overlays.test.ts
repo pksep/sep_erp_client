@@ -34,7 +34,8 @@ function filterComponent(): Vue.Component {
     '</script>',
     `
 defineExpose({ wrapperRef, optionsRef, optionsTarget, usesFixedOptions, overlayStyle,
-  state, filteredUsers, handleOpenChange, toggleTaskCardFilter, toggleUser });
+  state, filteredUsers, handleOpenChange, toggleTaskCardFilter, toggleUser,
+  handleTaskCardClick, showSummary });
 </script>`
   );
   const { descriptor, errors } = parse(testSource, { filename });
@@ -142,6 +143,7 @@ async function withFilter(
     modelValue: ['1'],
     fixedOptions: layout.fixed ?? true,
     variant: layout.card ? 'task-card' : 'default',
+    readOnly: layout.readOnly ?? false,
     options: [
       {
         key: '1',
@@ -231,6 +233,40 @@ function declarations(
 }
 
 describe('task modal overlay layers', () => {
+  it('keeps the task scroll containers stable when field menus or editor menus open', (): void => {
+    const layoutSource = readFileSync(
+      'src/views/TaskBoard/TaskDetailLayout.vue',
+      'utf8'
+    );
+    expect(
+      declarations(layoutSource, '.task-modal__left[data-v-overlay-test]')[
+        'overflow-y'
+      ]
+    ).toBe('auto');
+
+    for (const style of parse(modalSource).descriptor.styles) {
+      const compiled = compileStyle({
+        filename: 'ModalTask.vue',
+        id: 'data-v-overlay-test',
+        scoped: style.scoped,
+        source: style.content
+      });
+      expect(compiled.errors).toEqual([]);
+      postcss.parse(compiled.code).walkRules(rule => {
+        if (
+          !/:has\([^)]*(priority-select__dropdown|tags-select__dropdown|popover-show|content-editor-slash-menu)/.test(
+            rule.selector
+          )
+        )
+          return;
+
+        rule.walkDecls(declaration => {
+          expect(declaration.prop.startsWith('overflow')).toBe(false);
+        });
+      });
+    }
+  });
+
   it('raises teleported tooltips above dates/footer but below the upload overlay', (): void => {
     const tooltip = declarations(
       modalSource,
@@ -270,11 +306,12 @@ describe('task modal overlay layers', () => {
     const filters =
       descriptor.template!.content.match(/<BoardUserFilter\b[\s\S]*?\/>/g) ??
       [];
-    expect(filters).toHaveLength(3);
+    expect(filters).toHaveLength(4);
     for (const filter of filters) expect(filter).toContain('fixed-options');
     expect(filters[0]).toContain(':model-value="state.form.controllerIds"');
-    expect(filters[1]).toContain('v-model="state.form.assigneeIds"');
-    expect(filters[2]).toContain(
+    expect(filters[1]).toContain('v-model="state.form.responsibleIds"');
+    expect(filters[2]).toContain('v-model="state.form.assigneeIds"');
+    expect(filters[3]).toContain(
       'value => setCustomAttributeValue(definition.id, value)'
     );
     expect(
@@ -426,6 +463,38 @@ describe('task modal overlay layers', () => {
       expect(controls.optionsTarget).toBe('body');
       expect(controls.overlayStyle).toEqual({ left: '516px', top: '219px' });
       controls.toggleTaskCardFilter();
+    });
+  });
+
+  it('shows the same selected-user summary in read-only rows without changing assignments or swallowing row clicks', async (): Promise<void> => {
+    await withFilter(
+      { card: true, readOnly: true },
+      async (controls, updates) => {
+        controls.showSummary();
+        await Vue.nextTick();
+        expect(controls.state.isSummaryOpened).toBe(true);
+
+        const click = new Event('click', { bubbles: true });
+        controls.handleTaskCardClick(click);
+        controls.toggleTaskCardFilter();
+        controls.toggleUser('2');
+        await Vue.nextTick();
+        expect(click.cancelBubble).toBe(false);
+        expect(controls.state.isOpened).toBe(false);
+        expect(updates).toEqual([]);
+      }
+    );
+  });
+
+  it('keeps editable avatar clicks inside the user editor instead of opening the task', async (): Promise<void> => {
+    await withFilter({ card: true }, async (controls, updates) => {
+      const click = new Event('click', { bubbles: true });
+      controls.handleTaskCardClick(click);
+      await Vue.nextTick();
+      expect(click.cancelBubble).toBe(true);
+      expect(controls.state.isOpened).toBe(true);
+      controls.toggleUser('2');
+      expect(updates).toEqual([['1', '2']]);
     });
   });
 });

@@ -18,15 +18,17 @@
           class="deficit-material-table__th deficit-material-table__th_checkbox"
           :data-testid="`${dataTestid}-HeadRow-CheckboxTh`"
         >
-          <YCheckbox
-            v-model="state.isAllSelected"
-            class="deficit-material-table__checkbox"
-            data-tour-id="DeficitMaterial-HeadRow-CheckAllCheckbox"
-            size="small"
-            :data-testid="`${dataTestid}-HeadRow-CheckboxTh-Checkbox`"
-            :disabled="isAllSelectDiabled"
-            @change="(isSelect: boolean) => handleChangeAllSelect(isSelect)"
-          />
+          <div class="deficit-material-table__wrapper">
+            <YCheckbox
+              v-model="state.isAllSelected"
+              class="deficit-material-table__checkbox"
+              data-tour-id="DeficitMaterial-HeadRow-CheckAllCheckbox"
+              size="small"
+              :data-testid="`${dataTestid}-HeadRow-CheckboxTh-Checkbox`"
+              :disabled="isAllSelectDiabled"
+              @change="(isSelect: boolean) => handleChangeAllSelect(isSelect)"
+            />
+          </div>
         </YTableTh>
 
         <YTableTh
@@ -441,8 +443,10 @@
 
             <!-- Дефицит -->
             <YTableTd
-              v-number-colored
               class="deficit-material-table__td center"
+              :class="{
+                'deficit-material-table__td_deficit': unit.deficit < 0
+              }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdDeficit`"
             >
               {{ unit.deficit }}
@@ -503,7 +507,7 @@
             >
               <YInputNumber
                 v-model="unit.myQuantity"
-                class="deficit-material-table__input minor"
+                class="deficit-material-table__input secondary"
                 size="small"
                 :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdMyQuantity-Input`"
                 @update:modelValue="value => handleInputCount(unit, value)"
@@ -520,8 +524,11 @@
 
             <!-- Дефицит с учетом прихода -->
             <YTableTd
-              v-number-colored
               class="deficit-material-table__td center"
+              :class="{
+                'deficit-material-table__td_deficit':
+                  unit.deficitWithProduction < 0
+              }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdDeficitWithProduction`"
             >
               {{ unit.deficitWithProduction }}
@@ -529,8 +536,10 @@
 
             <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
             <YTableTd
-              v-number-colored
               class="deficit-material-table__td center"
+              :class="{
+                'deficit-material-table__td_deficit': unit.realReamining < 0
+              }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdRealRemaining`"
             >
               {{ unit.realReamining }}

@@ -297,20 +297,23 @@ import {
 } from '@/utils/permissions/permission-policies';
 import { computed, reactive, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import { useUsersStore } from '@/stores/users';
-import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import type {
+  IModalComplectKitProps,
+  IModalComplectKitEmits
+} from '@/components/Sclad/Complect/interfaces/interfaces';
 import { ModelUser, openInNewTab } from '@pksep/zod-shared';
 import { ModelAssembleKit } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useRouter } from 'vue-router';
 
 const usersStore = useUsersStore();
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const permissionsStore = usePermissionsStore();
 const router = useRouter();
 
-const emit = defineEmits(['unmount']);
+const emit = defineEmits<IModalComplectKitEmits>();
 const props = withDefaults(defineProps<IModalComplectKitProps>(), {});
 
 const state = reactive({
@@ -370,16 +373,18 @@ const startToWokring = async (): Promise<void> => {
       formData.append('addedQuantity', setValue);
 
       state.loader = true;
-      const res = await assembleStore.fetchUpdateAssembleKit(formData);
+      const res = await assembleApi.updateAssembleKit(formData);
       state.loader = false;
 
       if (res) {
+        // Обновляем набор в локальной таблице до закрытия модального окна.
+        emit('kit-updated', res);
         showMessage('', 'Сборочный набор изменен', 's');
       } else {
         showMessage('', 'Произошла ошибка при обновлении', 'e');
       }
 
-      return res;
+      return Boolean(res);
     });
 
   const results = await Promise.all(updatePromises);

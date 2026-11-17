@@ -1,0 +1,23 @@
+purpose:
+  stands_in_for: Local Board executor list and ERP attached-entity reads, using synthetic records.
+  unblocks: Verification of executor tasks without modifying real tasks or ERP data.
+assumptions:
+  - id: executor-task-contract
+    status: supported
+    claim: Executor pages expose the task column status, timeNormMinutes and linkedEntity, while keeping project access checks.
+    reason: The Board service reuses the personal-list access query and adds the entity reference only for ERP executor calls.
+    verification: On 2026-11-05, 29 integration tests passed on an isolated PostgreSQL database, including exclusion before pagination and preservation of existing personal lists.
+    source: ../board_server/src/modules/tasks/tasks.service.ts; ../board_server/src/modules/tasks/tests/tasks-gantt.integration.spec.ts
+    updated_at: "2026-11-05"
+  - id: client-refresh-and-entity-metadata
+    status: supported
+    claim: In the simulated scenarios, the client loads all pages, reads actual attached-entity metadata once per entity per reload, refreshes after a saved task change, and rejects stale executor responses.
+    reason: The real Board HTTP client and ERP entity API wrappers ran against the local simulation; log events confirm both dependencies received requests.
+    verification: On 2026-11-05, bun scripts/verify-executor-board-tasks.ts passed against Postman CLI 1.75.0 on port 4907. GET executor pages, POST detal/one, a completed-task refresh, 503 failure, retry and concurrent executor switches were exercised. This does not establish behavior of deployed services.
+    source: scripts/verify-executor-board-tasks.ts; postman/mocks/executor-tasks/default.js; postman/mocks/executor-tasks/erp-entities.js
+    updated_at: "2026-11-05"
+fingerprints:
+  - id: local-executor-task-check
+    date: "2026-11-05"
+    commit: null
+    cli: "1.75.0"

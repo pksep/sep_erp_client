@@ -10,6 +10,7 @@ import type {
   ITimeEntry,
   ITimePeriod,
   ITimeRow,
+  ITimeSelection,
   ITimeWeek
 } from './interface/time-tracking';
 
@@ -110,3 +111,18 @@ export const buildTimeRows = (entries: ITimeEntry[]): ITimeRow[] =>
 /** Единое представление времени на экране и в Excel. */
 export const formatTrackedTime = (minutes: number): string =>
   formatTimeTrackingMinutes(minutes);
+
+/** Расшифровывает ячейку или сегмент графика только среди доступных записей отчёта. */
+export function filterTimeSelection(
+  entries: ITimeEntry[],
+  selection: ITimeSelection | null
+): ITimeEntry[] {
+  if (!selection) return [];
+
+  return entries.filter(
+    entry =>
+      (!selection.employeeKey || entry.employeeKey === selection.employeeKey) &&
+      (!selection.date || entry.date === selection.date) &&
+      (!selection.source || entry.source === selection.source)
+  );
+}

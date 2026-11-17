@@ -1,8 +1,6 @@
 import { acceptHMRUpdate, defineStore } from 'pinia';
-import useBoardApi, {
-  extractBoardApiError,
-  IBoardActionResult
-} from '@/api/board';
+import useBoardApi, { extractBoardApiError } from '@/api/board';
+import type { IBoardActionResult } from '@/api/interface/board';
 import {
   generateProjectPrefix,
   getProjectPrefixCandidate,
@@ -13,47 +11,18 @@ import { useAuthStore } from '@/stores/auth';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { getGanttSelfUser } from '@/views/TaskBoard/utils/projects-gantt';
 
-export interface IBoardTagItem {
-  value: string;
-  label: string;
-  color: string;
-  bg: string;
-  description: string;
-}
-
-export interface IBoardUserOption {
-  key: string;
-  value: string;
-  hint: string;
-  fullName: string;
-  serviceNumber: string;
-  image: string | null;
-}
-
-export interface IBoardProjectItem {
-  id: number;
-  title: string;
-  prefix: string;
-  createdById: number;
-  membersCount: number;
-  membersIds: string[];
-  createdAt: string;
-  isFavorite: boolean;
-  description: string;
-  tags: IBoardTagItem[];
-  attributesOwnerOnly?: boolean;
-  taskAttributeDefinitions: ITaskAttributeDefinition[];
-}
-
-export interface IBoardProjectForm {
-  name: string;
-  prefix: string;
-  description: string;
-  membersIds: string[];
-  tags: IBoardTagItem[];
-  attributesOwnerOnly?: boolean;
-  taskAttributeDefinitions: ITaskAttributeDefinition[];
-}
+import type {
+  IBoardTagItem,
+  IBoardUserOption,
+  IBoardProjectItem,
+  IBoardProjectForm
+} from '@/stores/interface/task-board-projects';
+export type {
+  IBoardTagItem,
+  IBoardUserOption,
+  IBoardProjectItem,
+  IBoardProjectForm
+} from '@/stores/interface/task-board-projects';
 
 const boardApi = useBoardApi();
 
@@ -126,6 +95,7 @@ function mapProject(project: any): IBoardProjectItem {
     isFavorite: Boolean(project.favorites?.length),
     description: project.description || '',
     attributesOwnerOnly: project.attributesOwnerOnly !== false,
+    showInProduction: project.showInProduction === true,
     tags: (project.tags || []).map(mapProjectTag),
     taskAttributeDefinitions: Array.isArray(project.taskAttributeDefinitions)
       ? project.taskAttributeDefinitions.map(
@@ -271,6 +241,7 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
         const payload = {
           title: form.name,
           attributesOwnerOnly: form.attributesOwnerOnly ?? true,
+          showInProduction: form.showInProduction ?? false,
           description: form.description,
           membersIds: form.membersIds.map(Number),
           taskAttributeDefinitions: form.taskAttributeDefinitions

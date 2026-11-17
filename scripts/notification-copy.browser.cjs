@@ -3,11 +3,7 @@ const assert = require('node:assert/strict');
 
 /** Настоящие YModal/YPushNotification: проверяет выделение мышью и событие Ctrl+C. */
 async function main() {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    executablePath: process.env.CHROME_EXECUTABLE,
-    headless: true
-  });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({
     viewport: { width: 1440, height: 1000 }
   });
@@ -19,9 +15,7 @@ async function main() {
       })
     );
     await page.route('**/dev-erp-api/**', route => route.fulfill({ json: [] }));
-    await page.goto(
-      `${process.env.FIXTURE_ORIGIN || 'http://127.0.0.1:8180'}/erp398-notification-copy`
-    );
+    await page.goto('http://127.0.0.1:8180/erp398-notification-copy');
     await page.evaluate(async () => {
       const source = await (await fetch('/src/main.ts')).text();
       const dep = name =>
@@ -96,7 +90,7 @@ async function main() {
         [first, second]
       );
       const text = page.locator(
-        '.push-notification-yui-kit .notification-yui-kit__block-text'
+        '.push-notification-yui-kit:popover-open .notification-yui-kit__block-text'
       );
       await text.waitFor();
       await page.waitForFunction(expected => {

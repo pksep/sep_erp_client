@@ -1,14 +1,17 @@
 <template>
-  <span
+  <YTooltip
     class="workload-hours-badge"
+    hint="Загрузка по дате начала / продолжительность рабочего дня, ч"
+    position="top-center"
+    title=""
     :class="{
-      'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES,
-      'workload-hours-badge_overloaded': totalMinutes > WORKDAY_MINUTES
+      'workload-hours-badge_overdue': hasReadinessDelay
     }"
-    :title="workloadTitle"
   >
-    {{ formatWorkloadHours(totalMinutes) }}
-  </span>
+    {{ formatWorkloadHours(totalMinutes) }}/{{
+      formatWorkloadHours(workdayMinutes)
+    }}
+  </YTooltip>
 </template>
 
 <script setup lang="ts">
@@ -19,31 +22,20 @@ defineOptions({
   name: 'WorkloadHoursBadge'
 });
 
-// Норма определяет перегрузку, но не ограничивает назначенную трудоёмкость.
-const WORKDAY_MINUTES = 8 * 60;
-
 const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
-  minutes: 0
+  minutes: 0,
+  workdayMinutes: 8 * 60
 });
 
 const totalMinutes = computed<number>(() => Math.round(props.minutes));
 
-const workloadTitle = computed<string>(() => {
-  const overloadMinutes = totalMinutes.value - WORKDAY_MINUTES;
-  const title = 'Назначено по дате начала. Норма: 8:00 ч';
-
-  return overloadMinutes > 0
-    ? `${title}. Перегрузка: ${formatWorkloadHours(overloadMinutes)}`
-    : title;
-});
-
-/** Возвращает загрузку в формате «часы:минуты ч», включая дни без работ. */
+/** Показывает целые часы как в макете, сохраняя минуты при неполном часе. */
 const formatWorkloadHours = (minutes: number): string => {
   // Выделяем часы и оставшиеся минуты из заранее округлённой суммы.
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = String(minutes % 60).padStart(2, '0');
 
-  return `${hours}:${remainingMinutes} ч`;
+  return `${hours}${minutes % 60 ? `:${remainingMinutes}` : ''} ч`;
 };
 </script>
 
@@ -53,16 +45,13 @@ const formatWorkloadHours = (minutes: number): string => {
   padding: 5px;
   border-radius: 5px;
   background-color: var(--surface-main-modal);
-  color: var(--text-primary);
+  color: var(--status-success);
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.workload-hours-badge_full {
-  color: var(--status-success);
-}
-
-.workload-hours-badge_overloaded {
+.workload-hours-badge_overdue {
   color: var(--status-errorDark);
 }
 </style>

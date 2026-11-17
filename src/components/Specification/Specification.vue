@@ -132,11 +132,11 @@ import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import { useRoute } from 'vue-router';
-import { useSpecificationStore } from '@/stores/specification';
+import useSpecification from '@/api/specification';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const route = useRoute();
-const specificationStore = useSpecificationStore();
+const { fetchGetAttributesFromIds } = useSpecification();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -481,7 +481,7 @@ const initFetch = async () => {
     return;
   }
   if (props.tableSpecification?.length) {
-    const attributes = await specificationStore.getAttributesFromIds({
+    const attributes = await fetchGetAttributesFromIds({
       cbedIds:
         state.tableSpecification[0]?.entities?.map(cbed => cbed.id) || [],
       detalIds:

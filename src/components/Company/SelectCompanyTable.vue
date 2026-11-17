@@ -147,15 +147,16 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { useCompanyStore } from '@/stores/company';
+
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interface';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
 import { ModelCompany, EnumCompanyType } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useCompanyTable } from '@/extensions/use-company-table';
 
-const companyStore = useCompanyStore();
+const companyTable = useCompanyTable();
 
 const emit = defineEmits(['select']);
 const props = withDefaults(defineProps<ISelectCompanyTableProps>(), {
@@ -166,8 +167,8 @@ const state = reactive({
   currentPage: 0,
   searchString: '',
   loader: false,
-  allCompanies: computed(() => companyStore.allCompanies),
-  allCompaniesCount: computed(() => companyStore.allCompaniesCount),
+  allCompanies: computed(() => companyTable.allCompanies),
+  allCompaniesCount: computed(() => companyTable.allCompaniesCount),
   checkedCompanies: [],
   selectedCompanies: [],
   params: null
@@ -195,7 +196,7 @@ const unmountFilterParams = async (params): Promise<void> => {
     ...state.params,
     ...params
   };
-  companyStore.clearCompanyPagination();
+  companyTable.clearCompanyPagination();
   await updateData();
 };
 
@@ -205,7 +206,7 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
     ...state.params,
     filterByTypes: types
   };
-  companyStore.clearCompanyPagination();
+  companyTable.clearCompanyPagination();
   await updateData();
 };
 
@@ -248,12 +249,12 @@ const setSelected = () => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
-  companyStore.clearCompanyPagination();
+  companyTable.clearCompanyPagination();
   await updateData();
 };
 
 const updateData = async () => {
-  await companyStore.fetchAllCompaniesPagination({
+  await companyTable.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
     ...state.params
@@ -284,7 +285,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   state.selectedCompanies = props.selectedCompanies;
-  companyStore.clearCompanyPagination();
+  companyTable.clearCompanyPagination();
   await updateData();
   state.loader = false;
 });

@@ -13,6 +13,7 @@
     <h3
       v-else-if="localState.isNoProductionTask"
       class="operation-path-additional-process__empty"
+      data-tour-id="OperationPathAdditionalProcess-NoProductionTask"
       :data-testid="`${dataTestid}-Empty`"
     >
       У сущности нет ПЗ
@@ -20,6 +21,7 @@
 
     <OperationByPTTable
       v-else-if="localState.isLoaded || processState.isFetchError"
+      operation-path
       :data-testid="`${dataTestid}-Table`"
       :entity-id="entityId"
       :is-fetch-error="processState.isFetchError"
@@ -27,7 +29,7 @@
       :production-task-id="localState.activeProductionTaskId || undefined"
       :type="entityType"
       @unmount-change-executer="handleChangeExecuter"
-      @unmount-refresh="loadProcess(true)"
+      @unmount-refresh="handleProcessUpdated"
     />
   </Accordion>
 </template>
@@ -47,7 +49,7 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
-import { reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'OperationPathAdditionalProcess'
@@ -226,14 +228,51 @@ const handleToggle = (isOpen: boolean): void => {
   }
 };
 
+/** Обновляет связанные блоки после сохранения долей или начала работ. */
+const handleProcessUpdated = async (): Promise<void> => {
+  await loadProcess(true);
+  emit('unmount-refresh', localState.activeProductionTaskId);
+};
+
 /**
  * Повторно загружает таблицу только тогда, когда пользователь её раскрыл.
  */
 const refreshIfOpen = async (): Promise<void> => {
   // Закрытый аккордеон сохраняет ленивое поведение без лишнего запроса.
-  if (!localState.isOpen) return;
+  if (!localState.isOpen) {
+    // Изменённые даты нельзя повторно показать из кеша при следующем раскрытии.
+    localState.isLoaded = false;
+    return;
+  }
 
   await loadProcess(true);
+};
+
+/** Раскрывает раздел и дожидается штатной загрузки таблицы для тура. */
+const openForTour = async (): Promise<void> => {
+  // Содержимое аккордеона существует в DOM только после раскрытия.
+  localState.isOpen = true;
+
+  if (!localState.isLoaded) {
+    if (localState.isLoading) {
+      // Не дублируем запрос, уже запущенный ручным раскрытием.
+      await new Promise<void>(resolve => {
+        watch(
+          () => localState.isLoading,
+          isLoading => {
+            if (!isLoading) resolve();
+          },
+          { once: true }
+        );
+      });
+    } else {
+      // Используем тот же запрос, что и при ручном раскрытии раздела.
+      await loadProcess();
+    }
+  }
+
+  // После ответа серверных запросов ждём рендер заголовков таблицы.
+  await nextTick();
 };
 
 /**
@@ -332,7 +371,8 @@ watch(
 );
 
 defineExpose<IOperationPathAdditionalProcessExpose>({
-  refreshIfOpen
+  refreshIfOpen,
+  openForTour
 });
 </script>
 

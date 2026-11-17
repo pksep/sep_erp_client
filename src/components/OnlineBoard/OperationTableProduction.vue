@@ -222,11 +222,10 @@
           />
 
           <ModalShipmentsToIzed
-            v-if="state.shipmentKey"
             :id="state.entityIdForShipment"
-            :key="state.shipmentKey"
+            :open="state.isShowOrdersModal"
             :type="state.entityTypeForShipment"
-            @unmount-close="state.shipmentKey = null"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalOperationPathMetaloworking
@@ -255,6 +254,7 @@
             :operation-id="state.selectedId"
             :production-task-id="state.selectProductionTaskId"
             @unmount-close="unmountCloseModal"
+            @unmount-end-animation="clearOperationByPtSelection"
           />
 
           <ModalOneProductionTaskNew
@@ -284,7 +284,8 @@ import {
   withDirectives,
   type VNode,
   type VNodeChild,
-  watch
+  watch,
+  nextTick
 } from 'vue';
 import {
   dateToFormat,
@@ -411,7 +412,7 @@ const state = reactive({
   openProduct: false,
   openDetal: false,
   openCbed: false,
-  shipmentKey: null,
+  isShowOrdersModal: false,
   entityTypeForShipment: null,
   entityIdForShipment: null,
   searchString: props.searchString,
@@ -1147,6 +1148,7 @@ const renderOperationListCell = (
       h(
         TableTdOperationExtension,
         {
+          operationDelays: data.productionItem.operations?.[operInx],
           id: data.productionItem.operations?.[operInx]?.id,
           key: `oper_${data.productionItem.id}_${operInx}`,
           class: 'operation-table-production__td operation-table__td_operation',
@@ -1630,7 +1632,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 135,
+          width: 162,
           dataTestId: 'OperationTableProduction-thOperations',
           dataTourId: 'OperationTableProduction-thOperations',
           render: renderOperationListCell
@@ -1836,7 +1838,7 @@ const sortedColgroupItems = computed<OperationProductionColgroupItem[]>(() => {
           columnKey: column.key,
           key: `${column.key}_${index}`,
           type: 'column',
-          width: column.width || 135
+          width: column.width || 162
         });
       }
 
@@ -2036,12 +2038,24 @@ const resultRowCells = computed<OperationResultRowCell[]>(() => {
  * Закрывает модальные окна, которые открываются из строки таблицы.
  */
 const unmountCloseModal = (): void => {
+  // При закрытии операции сохраняем ее тип до окончания анимации выхода.
+  const isOperationClosing = state.isShowOperationByPtModal;
+
   // Сначала закрываем флаги отображения, затем очищаем выбранные сущности.
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
   state.openCbed = false;
   state.openDetal = false;
   state.openProduct = false;
+  state.isShowOrdersModal = false;
+
+  if (!isOperationClosing) clearOperationByPtSelection();
+};
+
+/** Очищает выбранную операцию после завершения анимации закрытия. */
+const clearOperationByPtSelection = (): void => {
+  // Повторно открытое окно должно сохранить новый контекст.
+  if (state.isShowOperationByPtModal) return;
 
   state.selectedId = null;
   state.selecteEntityType = null;
@@ -2207,7 +2221,9 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+  nextTick(() => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**
@@ -2315,14 +2331,16 @@ const openModal = item => {
  * Открывает список отгрузок для строки.
  * @param item - Строка таблицы.
  */
-const openShipments = item => {
+const openShipments = (item: IOnlineBoardProductionItem): void => {
   // Для МО тип сущности всегда деталировка, иначе берем тип из строки.
   if (props.workingType === StockOrderType.metall) {
     state.entityTypeForShipment = ActionEntityTypes.detal;
   } else state.entityTypeForShipment = item?.type_izd;
 
-  state.shipmentKey = random(1, 999);
   state.entityIdForShipment = item.entity.id;
+
+  // Открываем список заказов для выбранной строки через существующий экземпляр модалки.
+  state.isShowOrdersModal = true;
 };
 
 /**
@@ -2379,7 +2397,7 @@ td {
 
 .operation-table__row:not(.operation-table__row_result)
   > td.table-td-operation {
-  height: var(--table-td-operation-min-height, 125px);
+  height: var(--table-td-operation-min-height, 155px);
 }
 
 .operation-table__row:not(.operation-table__row_result)
@@ -2424,14 +2442,15 @@ td.operation-table__cell_left,
   transition: all 0.2s ease;
 }
 
+/* Подсветка нейтральных ячеек сохраняет статусные цвета операций. */
 .operation-table__row:hover
-  :is(
-    td.operation-table__cell_total,
-    td.operation-table__cell_per-item,
-    td.operation-table__cell_left,
-    .operation-table__row_result > *
-  ) {
-  background-color: var(--table-surface-hover);
+  > td:not(
+    .table-td-operation_started,
+    .table-td-operation_finished,
+    .table-td-operation_queue
+  ),
+.operation-table__row:hover > td.table-td-operation_empty {
+  background-color: var(--action-secondary-pressed-bg);
 }
 
 .operation-table__th_time,

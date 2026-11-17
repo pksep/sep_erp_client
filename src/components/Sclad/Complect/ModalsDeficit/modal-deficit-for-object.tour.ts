@@ -48,7 +48,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование сущности',
       description:
-        'Название сущности. Нажмите на значение, чтобы открыть модальное окно с информацией по сущности.'
+        'Название сущности открывает информацию по ней. Иконка операций и их количество открывают производственный путь.'
     }
   },
   {
@@ -95,17 +95,6 @@ export const modalDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalDeficitForObject-ComplectationPopoverColumn"]'
-    },
-    content: {
-      title: 'Меню действий',
-      description:
-        'При клике по троеточию доступно открытие модального окна: производственный путь.'
-    }
-  },
-  {
-    attachTo: {
-      element:
         '[data-tour-id="ModalDeficitForObject-ComplectationBelongingColumns"]'
     },
     content: {
@@ -132,7 +121,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование принадлежности',
       description:
-        'Название родительской сущности. Нажмите на значение, чтобы открыть модальное окно родительской сущности.'
+        'Название родительской сущности открывает её карточку. Иконка операций и их количество открывают производственный путь родителя.'
     }
   },
   {
@@ -152,7 +141,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование сущности',
       description:
-        'Название наименование сущности. Нажмите на значение, чтобы открыть модальное окно по выбранной сущности.'
+        'Название сущности открывает её карточку. У сборок и деталей иконка операций и их количество открывают производственный путь.'
     }
   },
   {
@@ -308,7 +297,17 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Процент готовности',
-      description: ' (число сделанных отметок / "Заказано на складе") * 100%'
+      description:
+        ' Свободный остаток / потребность для необходимого количества наборов × 100%, не более 100%.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeficitForObject-CloseButton"]'
+    },
+    content: {
+      title: 'Закрыть',
+      description: 'Закрывает окно краткого дефицита.'
     }
   },
   {

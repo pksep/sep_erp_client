@@ -5,7 +5,7 @@ import { mock } from 'bun:test';
 import { createPinia, defineStore, setActivePinia } from 'pinia';
 import * as vue from 'vue';
 import { compileScript, parse, registerTS } from '@vue/compiler-sfc';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 import ts from 'typescript';
 import type {
   ITaskActivityEvent,
@@ -638,6 +638,8 @@ const sockets: IActivityTestSocket[] = [];
 const channelAuth = vue.reactive({ _sessionRevision: 0, getAuth: { id: 1 } });
 const allowed = vue.ref(true);
 let refreshes = 0;
+let notificationRefreshes = 0;
+const invalidatedNotifications: Array<[number | undefined, boolean]> = [];
 const refreshedFeeds: boolean[] = [];
 let resets = 0;
 let disposeChannel!: () => void;
@@ -674,6 +676,15 @@ runInNewContext(connectionCode, {
       return {
         useTaskActivityStore: () => ({
           invalidateEvent: (): void => {},
+          invalidateNotification: (
+            eventId?: number,
+            readOnly = false
+          ): void => {
+            invalidatedNotifications.push([eventId, readOnly]);
+          },
+          refreshNotifications: async (): Promise<void> => {
+            notificationRefreshes += 1;
+          },
           refresh: async (includeFeed = true): Promise<void> => {
             refreshes += 1;
             refreshedFeeds.push(includeFeed);
@@ -716,17 +727,21 @@ runInNewContext(connectionCode, {
 const channelScope = vue.effectScope();
 channelScope.run(connectionModule.exports.useTaskActivityConnection);
 await vue.nextTick();
-await Promise.resolve();
+await new Promise(resolve => setTimeout(resolve, 0));
 assert.equal(sockets.length, 1);
+assert.equal(notificationRefreshes, 1);
 const initialRefreshes = refreshes;
 sockets[0].handlers.get('activity:ready')?.();
-sockets[0].handlers.get('activity:changed')?.();
+sockets[0].handlers.get('activity:changed')?.({ eventId: 11 });
 await new Promise(resolve => setTimeout(resolve, 300));
 assert.equal(refreshes, initialRefreshes + 1); // Серия сообщений объединяется, подписка сверяется после join.
+assert.deepEqual(invalidatedNotifications.at(-1), [11, false]);
+assert.equal(notificationRefreshes, 2);
 // Даже realtime прочтения не перезагружает список; новая правка рядом имеет приоритет.
 sockets[0].handlers.get('activity:changed')?.({ readOnly: true });
 await new Promise(resolve => setTimeout(resolve, 300));
 assert.equal(refreshedFeeds.at(-1), false);
+assert.deepEqual(invalidatedNotifications.at(-1), [undefined, true]);
 sockets[0].handlers.get('activity:changed')?.({ readOnly: true });
 sockets[0].handlers.get('activity:changed')?.();
 await new Promise(resolve => setTimeout(resolve, 300));
@@ -735,7 +750,7 @@ const previousCallback = sockets[0].handlers.get('activity:changed')!;
 previousCallback(); // Незавершённый debounce старого аккаунта должен быть отменён.
 channelAuth._sessionRevision += 1;
 await vue.nextTick();
-await Promise.resolve();
+await new Promise(resolve => setTimeout(resolve, 0));
 assert.equal(sockets[0].closed, true);
 assert.equal(sockets[0].handlers.size, 0);
 assert.equal(sockets.length, 2);

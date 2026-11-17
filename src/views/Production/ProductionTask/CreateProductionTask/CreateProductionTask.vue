@@ -129,7 +129,7 @@
                   data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                   maxlength="250"
                   placeholder="Введите описание"
-                  type="minor"
+                  type="secondary"
                 />
               </div>
             </div>
@@ -290,6 +290,7 @@ const synchronizeDecompositionPosition = (
   if (!isDecomposition.value) return;
 
   // Очищаем прежний выбор перед повторным открытием мастера.
+  state.selectedAvailablePositions = [];
   state.selectedPositionPO = [];
   state.items = copyObject(positions);
   isOperationStep.value = false;

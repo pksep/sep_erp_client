@@ -241,9 +241,9 @@
                       >
                         <YCircularProgress
                           :data-testid="`${props.dataTestid}-CircleProgress`"
-                          :percent="getPrecentComplect(state.ass)"
+                          :percent="complectationReadiness"
                         />
-                        {{ getPrecentComplect(state.ass) + '%' }}
+                        {{ complectationReadiness + '%' }}
                       </div>
                     </YTableTd>
                   </YTableRow>
@@ -800,10 +800,6 @@
                           function: () => openDescription(cbed.description)
                         },
                         {
-                          value: 'Операции',
-                          function: () => openOperationPathAssembly(cbed)
-                        },
-                        {
                           value: 'Список заказов',
                           permission: ORDERS_LIST_VIEW_POLICY,
                           function: () => returnShipmentsDateModal(cbed)
@@ -954,7 +950,7 @@
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(cbed.id, ActionEntityTypes.cbed);
+                        openRevisionModal(cbed.id, RevisionEntityTypes.cbed);
                       }
                     "
                   >
@@ -1322,10 +1318,6 @@
                           function: () => openDescription(det.description)
                         },
                         {
-                          value: 'Операции',
-                          function: () => openOperationPathMetall(det)
-                        },
-                        {
                           value: 'Список заказов',
                           permission: ORDERS_LIST_VIEW_POLICY,
                           function: () =>
@@ -1480,7 +1472,7 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(det.id, ActionEntityTypes.detal);
+                        openRevisionModal(det.id, RevisionEntityTypes.detal);
                       }
                     "
                   >
@@ -1922,7 +1914,7 @@
                     :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(mat.id, ActionEntityTypes.material);
+                        openRevisionModal(mat.id, RevisionEntityTypes.material);
                       }
                     "
                   >
@@ -2374,7 +2366,7 @@
                     :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(mat.id, ActionEntityTypes.material);
+                        openRevisionModal(mat.id, RevisionEntityTypes.material);
                       }
                     "
                   >
@@ -2546,6 +2538,13 @@
     </template>
 
     <!-- Modals -->
+    <ModalRevision
+      :entity-id="state.revisionEntityId"
+      :open="state.isShowRevisionModal"
+      :type-object="state.revisionTypeObject"
+      @unmount-close="closeRevisionModal"
+      @unmount-update="state.isRevisionChanged = true"
+    />
     <ModalOperationPathMetaloworking
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps?.id}`"
       :metaloworkingId="state.metalProps?.id"
@@ -2648,6 +2647,7 @@ import {
   ExcelExportReportType,
   ComplectationWaybillExcelColumnDefinitions,
   createComplectationMaterialCalculations,
+  calculateComplectationReadiness,
   mergeMaterialWithSpecification
 } from '@pksep/zod-shared';
 import { isAbortError, showMessage } from '@/utils/';
@@ -2655,6 +2655,7 @@ import { random } from 'lodash';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import ModalRevision from '@/components/Sclad/Revision/ModalRevision.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -2664,9 +2665,13 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import type {
+  WaybillChildReadiness,
+  WaybillPlannedDelivery
+} from './interfaces/readiness';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
   IModalAddNewWaybillEmits,
@@ -2689,7 +2694,8 @@ import {
   moreMinusNum,
   Neo4jEntityTypes,
   openInNewTab,
-  PromisePoolService
+  PromisePoolService,
+  RevisionEntityTypes
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -2724,7 +2730,7 @@ const permissionsStore = usePermissionsStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 const { startThisTour } = useTour('modal-add-waybill', modalAddWaybillTour);
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
@@ -2800,6 +2806,10 @@ const state = reactive({
   modalCbedId: null,
   modalDetalId: null,
   modalMaterialId: null,
+  revisionEntityId: null as number | null,
+  revisionTypeObject: RevisionEntityTypes.cbed,
+  isShowRevisionModal: false,
+  isRevisionChanged: false,
   isShowDetalModal: false,
   isShowCbedModal: false,
   isShowShipmentModal: false,
@@ -2967,6 +2977,8 @@ watch(
       state.avaPath = '';
 
       // Сбрасываем состояние вложенных модальных окон и таблиц спецификации.
+      state.isShowRevisionModal = false;
+      state.isRevisionChanged = false;
       state.comingModal = false;
       state.activeShipmentId = null;
       state.modalDescription = false;
@@ -3062,12 +3074,22 @@ const handleUpdateComment = (comment: ModelComment): void => {
   emits('unmount-update-comment', comment);
 };
 
-const getPrecentComplect = (ass: any): number => {
-  if (!ass?.collected) return 0;
+/** Объединяет строки материалов один раз до изменения состава таблиц. */
+const materialRows = computed(() => state.materialPok.concat(state.material));
 
-  const result = (ass.collected / ass.kolvo_shipments) * 100;
-  return Math.ceil(result);
+/** Показывает долю уже скомплектованного количества в потребности заказов склада. */
+const getPrecentComplect = (): number => {
+  // Числитель и знаменатель совпадают с двумя количествами в шапке накладной.
+  return calculateComplectationReadiness([
+    {
+      available: Number(state.ass?.collected || 0),
+      required: Number(state.allKolvoLeftToDo || 0)
+    }
+  ]);
 };
+
+/** Кэширует общий процент между чтениями в одном рендере. */
+const complectationReadiness = computed(getPrecentComplect);
 
 const openNeedsShipmentsToSclad = (izd, type) => {
   state.selectIzd = izd;
@@ -3093,29 +3115,44 @@ const {
   getMaterialComplectationDeficit
 } = createComplectationMaterialCalculations(() => ({
   count: Number(state.myCount || 0),
-  rows: state.materialPok.concat(state.material)
+  rows: materialRows.value
 }));
 
-const getMaterialPlannedDeliveryDateLabel = (item: {
-  plannedDeliveryDate?: string | Date;
-}): string => getLocalDate(item?.plannedDeliveryDate, '-') || '-';
+/** Форматирует загруженную дату поставки материала. */
+const getMaterialPlannedDeliveryDateLabel = (
+  item: WaybillPlannedDelivery
+): string => getLocalDate(item?.plannedDeliveryDate, '-') || '-';
 
 const returnFirstDate = shipments => {
   return compareShipmentWorkingDate({ shipment: shipments[0] });
 };
 
-const openRevisionPage = (
+/** Открывает ревизию выбранной позиции поверх окна комплектации. */
+const openRevisionModal = (
   entityId: number,
-  entityType: ActionEntityTypes
+  entityType: RevisionEntityTypes
 ): void => {
-  const route = router.resolve({
-    name: 'revision',
-    params: {
-      entityId,
-      entityType
-    }
-  });
-  openInNewTab(route.fullPath);
+  // Сохраняем проверку просмотра, ранее выполнявшуюся guard страницы ревизии.
+  if (!permissionsStore.can('warehouse.revision', 'view')) {
+    showMessage('', 'Нет доступа к ревизии на складе', 'w');
+    return;
+  }
+
+  state.revisionEntityId = entityId;
+  state.revisionTypeObject = entityType;
+  state.isRevisionChanged = false;
+  state.isShowRevisionModal = true;
+};
+
+/** После сохранения ревизии актуализирует данные открытой комплектации. */
+const closeRevisionModal = async (): Promise<void> => {
+  // Обычное закрытие без изменений не запускает дополнительных запросов.
+  const shouldRefresh = state.isRevisionChanged;
+  state.isShowRevisionModal = false;
+  state.isRevisionChanged = false;
+
+  // Используем прежнюю загрузку остатков, дефицитов и доступности комплектации.
+  if (shouldRefresh && props.open) await initFetch();
 };
 
 const falseStatus = () => {
@@ -3136,8 +3173,15 @@ const getCbedOperations = cbed => {
   );
 };
 
-const getCbedReadiness = cbed => {
-  return Number(getCbedAssemble(cbed)?.precentCreated || 0);
+/** Готовность ребёнка — свободное количество относительно потребности комплектации. */
+const getCbedReadiness = (cbed: WaybillChildReadiness): number => {
+  // Резерв в наборах не входит в свободный остаток.
+  return calculateComplectationReadiness([
+    {
+      available: moreMinusNum(cbed.quantity - cbed.in_kit),
+      required: Number(cbed.kolForIzd || 0) * Number(state.myCount || 0)
+    }
+  ]);
 };
 
 const getCbedIsOrderedByStockOrder = cbed => {
@@ -3166,8 +3210,10 @@ const getDetalOperations = detal => {
   );
 };
 
-const getDetalReadiness = detal => {
-  return Number(getDetalMetalworking(detal)?.precentCreated || 0);
+/** Использует тот же расчёт потребности для деталей и сборок. */
+const getDetalReadiness = (detal: WaybillChildReadiness): number => {
+  // Количество по последней производственной операции здесь не заменяет складской остаток.
+  return getCbedReadiness(detal);
 };
 
 const getDetalIsOrderedByStockOrder = detal => {
@@ -3395,7 +3441,7 @@ const createComplectKit = async () => {
 
   state.loader = true;
   try {
-    const res = await assembleStore.fetchCreateAssembleKit(payload);
+    const res = await assembleApi.createAssembleKit(payload);
     if (res) showMessage('', 'Собрано!', 's');
   } catch (error) {
     if (isClientError(error)) {
@@ -3596,7 +3642,7 @@ const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
  */
 const initByAssembleId = async (): Promise<void> => {
   // Загружаем комплектацию по идентификатору сборки.
-  state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+  state.ass = await assembleApi.fetchAssembleWaybill(props.assemblyId);
 
   // Пустой ответ обрабатывается общим загрузчиком основных таблиц.
   if (!state.ass) {

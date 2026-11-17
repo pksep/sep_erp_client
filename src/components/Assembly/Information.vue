@@ -8,7 +8,10 @@
       class="information__operation"
       :data-testid="`${props.dataTestid}-OperationInfo`"
     >
-      <RowLabel :data-testid="`${props.dataTestid}-OperationName`">
+      <RowLabel
+        data-tour-id="Information-Operation"
+        :data-testid="`${props.dataTestid}-OperationName`"
+      >
         <template #title>Операция:</template>
         <template #default>
           <span class="link">{{ props.operation?.full_name || '-' }}</span>
@@ -17,6 +20,7 @@
 
       <RowLabel
         class="information__executer-row"
+        data-tour-id="Information-Executer"
         :data-testid="`${props.dataTestid}-OperationExecuter`"
       >
         <template #title>{{ executerTitle }}:</template>
@@ -24,6 +28,7 @@
           <YBaseFilter
             v-if="canChangeExecuter"
             class="information__executer-filter"
+            data-tour-id="Information-ExecuterFilter"
             is-search
             is-use-anchor
             :data-testid="`${props.dataTestid}-OperationExecuter-Filter`"
@@ -83,12 +88,18 @@
         </template>
       </RowLabel>
 
-      <RowLabel :data-testid="`${props.dataTestid}-Ordered`">
+      <RowLabel
+        data-tour-id="Information-Ordered"
+        :data-testid="`${props.dataTestid}-Ordered`"
+      >
         <template #title>Заказано:</template>
         <template #default>{{ ordered }}</template>
       </RowLabel>
 
-      <RowLabel :data-testid="`${props.dataTestid}-OrderedByProductionTask`">
+      <RowLabel
+        data-tour-id="Information-OrderedByProductionTask"
+        :data-testid="`${props.dataTestid}-OrderedByProductionTask`"
+      >
         <template #title>Заказано по ПЗ:</template>
         <template #default>{{ orderedByProductionTask ?? '—' }}</template>
       </RowLabel>
@@ -112,25 +123,31 @@
           >
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
+              data-tour-id="Information-Designation"
             >
               Обозначение
             </YTableTh>
-            <YTableTh data-testid="ModalAddWaybill-WaybillDetails-NameColumn">
+            <YTableTh
+              data-testid="ModalAddWaybill-WaybillDetails-NameColumn"
+              data-tour-id="Information-Name"
+            >
               Наименование
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
+              data-tour-id="Information-RequiredQuantity"
             >
               <YTooltip
                 class="information__tooltip"
-                hint="Необходимое кол-во по заказу склада"
+                hint="Необходимое кол-во"
                 position="top-center"
               >
-                Необходимое кол-во по заказу склада
+                Необходимое кол-во
               </YTooltip>
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
+              data-tour-id="Information-ComplectationReadiness"
             >
               <YTooltip
                 class="information__tooltip"
@@ -174,7 +191,7 @@
               class="center"
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityCell"
             >
-              {{ ordered || '-' }}
+              {{ props.requiredQuantity ?? '—' }}
             </YTableTd>
             <!-- Необходимое кол-во -->
             <YTableTd
@@ -211,6 +228,7 @@
       v-if="state.izd?.documents?.length"
       class="information__slider"
       data-testid="ModalAddWaybill-MainImgContainer"
+      data-tour-id="Information-Media"
     >
       <h3 data-testid="ModalAddWaybilld-Title">Медиа</h3>
       <MediaSlider
@@ -267,13 +285,22 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  reactive,
+  watch
+} from 'vue';
 import {
   IComplectationTableProps,
   IInformationEmit,
   ILegacyOperationEquipment
 } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  GetPercentCreatedByProductionTasksDtoZod
+} from '@pksep/zod-shared';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -620,10 +647,18 @@ const getTypeObject = (is: string): string => {
   }
 };
 
-/** Загружает процент независимо от уже доступной шапки и списка ПЗ. */
+let complectationPercentRequestVersion = 0;
+
+/** Перечитывает процент, не блокируя шапку и не применяя устаревшие ответы. */
 const loadComplectationPercent = async (): Promise<void> => {
+  // Повторный запрос или закрытие модалки делают предыдущий ответ неактуальным.
+  const requestVersion = ++complectationPercentRequestVersion;
+  state.loadingShipments = true;
+  state.perecentCreated = null;
+
   if (!props.entity) {
     // Пустые входные данные не должны оставлять локальный loader активным.
+    state.izd = null;
     state.loadingShipments = false;
     return;
   }
@@ -633,22 +668,56 @@ const loadComplectationPercent = async (): Promise<void> => {
   state.izd = props.entity;
   state.allKolvoLeftToDo = ordered.value;
 
+  if (props.requiredQuantity === null) {
+    // Пока количество выбранного ПЗ неизвестно, общий процент вводил бы в заблуждение.
+    state.loadingShipments = false;
+    return;
+  }
+
   try {
     // Этот запрос больше не задерживает монтирование слота со списком ПЗ.
+    // Общая схема согласует тип каталога с DTO запроса без приведения через any.
+    const request = GetPercentCreatedByProductionTasksDtoZod.parse({
+      id: props.entity.id,
+      productionType: props.entityType
+    });
     const perecentCreated = Number(
-      await productionTaskStore.fetchCalculatePercentByProductionTask({
-        id: props.entity.id,
-        productionType: props.entityType as any
-      })
+      await productionTaskStore.fetchCalculatePercentByProductionTask(
+        request,
+        props.productionTaskId,
+        props.requiredQuantity
+      )
     );
+
+    // Быстрое обновление пути не позволяет старому ответу вернуть прежний процент.
+    if (requestVersion !== complectationPercentRequestVersion) return;
+
     state.perecentCreated = perecentCreated >= 100 ? 100 : perecentCreated;
   } finally {
     // Ошибка процента не оставляет шапку и выбор ПЗ за вечным loader.
-    state.loadingShipments = false;
+    if (requestVersion === complectationPercentRequestVersion) {
+      state.loadingShipments = false;
+    }
   }
 };
 
-onMounted(loadComplectationPercent);
+// Процент использует то же количество, которое показано в соседней ячейке.
+watch(
+  [
+    () => props.entity,
+    () => props.entityType,
+    () => props.productionTaskId,
+    () => props.productionTaskQuantity,
+    () => props.requiredQuantity
+  ],
+  loadComplectationPercent,
+  { immediate: true }
+);
+
+/** Не применяет результат запроса к уже закрытой шапке. */
+onBeforeUnmount((): void => {
+  complectationPercentRequestVersion += 1;
+});
 
 defineExpose({
   openHistory
@@ -738,9 +807,10 @@ h3 {
 }
 
 .header-waybill_with-tasks {
-  grid-template-columns: 550px 610px 400px;
+  /* Пропорции верхнего блока ПП из макета 47280:60415. */
+  grid-template-columns: 778px 667px 400px;
   grid-template-rows: 1fr auto;
-  min-height: 296px;
+  min-height: 356px;
 }
 
 .header-waybill_with-tasks .information__entity :deep(table col:nth-child(1)) {
@@ -759,6 +829,11 @@ h3 {
 .header-waybill_with-tasks .information__entity {
   grid-column: 1;
   grid-row: 2;
+  width: 590px;
+}
+
+.header-waybill_with-tasks .information__entity :deep(tbody td) {
+  height: 48px !important;
 }
 
 .information__tasks {

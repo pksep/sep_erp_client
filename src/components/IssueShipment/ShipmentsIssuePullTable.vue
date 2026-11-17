@@ -187,6 +187,16 @@
               </YTableTh>
 
               <YTableTh
+                v-if="props.isSclad"
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-ReadyToShipQuantity"
+                width="105"
+                :data-testid="`${props.dataTestid}-Thead-ReadyToShipQuantity`"
+              >
+                Кол-во готовое к отгрузке
+              </YTableTh>
+
+              <YTableTh
                 class="table-yui-kit__th colored"
                 data-excel-column="startTime"
                 data-tour-id="IssueShipment-Table-StartTime"
@@ -390,7 +400,11 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 23" :key="i" class="shipments-table__td">
+                <YTableTd
+                  v-for="i in props.isSclad ? 24 : 23"
+                  :key="i"
+                  class="shipments-table__td"
+                >
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -589,6 +603,8 @@
                     <YBadges
                       v-if="
                         shipments.product?.quantity <= 0 ||
+                        shipments.available_ready_to_ship_quantity === 0 ||
+                        changingReadyStatuses[shipments.id] ||
                         shipments.status === statusShipment.ban ||
                         shipments.status === statusShipment.done
                       "
@@ -614,24 +630,7 @@
                       disallow-null
                       :icon-name="null"
                       :multiply="false"
-                      :options="[
-                        {
-                          value: shipments.status,
-                          label: shipments.status,
-                          type: {
-                            Удалено: 'pink',
-                            Отгружено: 'green',
-                            Заказано: 'orange',
-                            Просрочено: 'red',
-                            'Готово к отгрузке': 'green'
-                          }[shipments.status]
-                        },
-                        shipments.status !== statusShipment.readyToShip && {
-                          value: statusShipment.readyToShip,
-                          label: statusShipment.readyToShip,
-                          type: 'green'
-                        }
-                      ]"
+                      :options="getShipmentStatusOptions(shipments)"
                       :selected-values="[shipments.status]"
                       :show-clear-button="
                         shipments.status === statusShipment.readyToShip
@@ -646,6 +645,40 @@
                       "
                       @click.stop
                     />
+                  </div>
+                </YTableTd>
+
+                <YTableTd
+                  v-if="props.isSclad"
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-ReadyToShipQuantity${shipments.id}`"
+                  @click.stop
+                >
+                  <div class="center_block">
+                    <span
+                      v-if="shipments.status !== statusShipment.readyToShip"
+                    >
+                      -
+                    </span>
+                    <button
+                      v-else-if="(shipments.ready_to_ship_quantity ?? 0) > 0"
+                      class="shipments-table__ready-quantity-link"
+                      type="button"
+                      :aria-label="`Изменить готовое к отгрузке количество: ${shipments.ready_to_ship_quantity}`"
+                      :data-testid="`${props.dataTestid}-ReadyToShipQuantity-Edit${shipments.id}`"
+                      @click="openReadyToShipQuantityModal(shipments)"
+                    >
+                      {{ shipments.ready_to_ship_quantity }}
+                    </button>
+                    <YButton
+                      v-else
+                      size="little"
+                      type="secondary"
+                      :data-testid="`${props.dataTestid}-ReadyToShipQuantity-Add${shipments.id}`"
+                      @click="openReadyToShipQuantityModal(shipments)"
+                    >
+                      Добавить
+                    </YButton>
                   </div>
                 </YTableTd>
 
@@ -689,6 +722,7 @@
                     :data-testid="`${props.dataTestid}-Tbody-WarehouseReadinessDateLink${shipments.id}`"
                   >
                     <PlannedDateLink
+                      is-select-time
                       :date="shipments.warehouse_readiness_date"
                       @change="
                         value =>
@@ -701,6 +735,10 @@
                 <!-- Расчётная дата изготовления -->
                 <YTableTd
                   class="table-yui-kit__td center"
+                  :class="{
+                    'shipments-content__td_calculated-readiness-date_missing':
+                      !shipments.calculateNeedsTime
+                  }"
                   :data-testid="`${props.dataTestid}-Tbody-DatePlanReadiness${shipments.id}`"
                   @click.stop
                 >
@@ -795,7 +833,11 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 23" :key="i" class="shipments-table__td">
+              <YTableTd
+                v-for="i in props.isSclad ? 24 : 23"
+                :key="i"
+                class="shipments-table__td"
+              >
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -807,7 +849,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="20"
+                :colspan="props.isSclad ? 21 : 20"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -853,8 +895,8 @@
         @unmount-close="unmountCloseModal"
       />
       <ModalShipmentComplect
-        v-if="state.showShipmentComplectModal"
         :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
+        :open="state.showShipmentComplectModal"
         :shipment="state.selectedShipment"
         @close="state.showShipmentComplectModal = false"
       />
@@ -863,6 +905,7 @@
         :idShipments="state.selectedShipment?.id"
         :open="state.showModalShipments"
         :shipmentSclad="props.isSclad"
+        @shipment-dispatched="updateClearPagination"
         @unmount-close="unmountCloseShipmentModal"
         @unmount_shpment="unmount_shpment"
       />
@@ -907,6 +950,17 @@
         @unmount-close="unmountCloseModal"
         @unmount-update="handleUpdateWorkersForIzd"
       />
+      <ModalReadyToShipQuantity
+        v-if="selectedReadyToShipShipment"
+        :available-quantity="availableReadyToShipQuantity"
+        :data-testid="`${props.dataTestid}-ModalReadyToShipQuantity`"
+        :loading="isLoadingReadyToShipQuantity"
+        :open="true"
+        :selected-quantity="selectedReadyToShipShipment.ready_to_ship_quantity"
+        :submitting="isSavingReadyToShipQuantity"
+        @unmount-close="closeReadyToShipQuantityModal"
+        @unmount-submit="applyReadyToShipQuantity"
+      />
     </div>
   </div>
 </template>
@@ -924,6 +978,7 @@ import {
   ModelComment,
   ProductionPlanSortField,
   ExcelExportReportType,
+  DateMethods,
   type CreateWarehouseShipmentExcelExport
 } from '@pksep/zod-shared';
 import {
@@ -942,7 +997,7 @@ import {
 } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import {
   getTimeForRequest,
   getTimeHoursFromMinutes
@@ -952,11 +1007,11 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import useAssemble from '@/api/assemble';
 import useShipments from '@/api/shipments';
 import useSignal from '@/extensions/use-signal';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import type { IFilterTypeOption } from '@/UI/Filters/interface';
 import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
 import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 import { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
@@ -966,6 +1021,11 @@ import {
   SHIPMENT_COMPLECTATION_VIEW_POLICY
 } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import type { TShipmentWithReadyToShipQuantity } from './interface/ready-to-ship-quantity';
+
+const ModalReadyToShipQuantity = defineAsyncComponent(
+  () => import('./ModalReadyToShipQuantity.vue')
+);
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -1003,11 +1063,12 @@ const shipmentsStore = useShipmentStore();
 const {
   fetchShipmentsPagination,
   fetchUpdateReadyToShipStatus,
-  fetchOneShipment,
+  fetchSetReadyToShipQuantity,
+  fetchReadyToShipQuantityAvailability,
   fetchSetWarehouseReadinessDate
 } = useShipments();
-const assembleStore = useAssembleStore();
-const { fetchAssembleByIzdId } = useAssemble();
+const assembleApi = useAssemble();
+const { fetchAssembleByIzdId } = assembleApi;
 
 const { signal, createUpdateDataSignal } = useSignal();
 
@@ -1096,9 +1157,16 @@ const state = reactive({
 });
 
 const rawShipments = ref<
-  (ModelShipments &
+  (TShipmentWithReadyToShipQuantity &
     Pick<ICalculatedStartTimeDelay, 'calculatedStartTimeDelay'>)[]
 >([]);
+const selectedReadyToShipShipment =
+  ref<TShipmentWithReadyToShipQuantity | null>(null);
+const isSavingReadyToShipQuantity = ref(false);
+const isLoadingReadyToShipQuantity = ref(false);
+const availableReadyToShipQuantity = ref(0);
+const changingReadyStatuses = ref<Record<number, boolean>>({});
+let readyToShipQuantityRequestId = 0;
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
 
@@ -1201,7 +1269,9 @@ const unmount_shpment = async () => {
   shipmentsStore.pushAddShipments(state.arrShipmentsState);
 };
 
-const updateClearPagination = async () => {
+/** Загружает актуальную первую страницу после изменения задач на сервере. */
+const updateClearPagination = async (): Promise<void> => {
+  // Фильтры и сортировку оставляем прежними; новая выборка заменит старые строки.
   state.loader = true;
   state.currentPage = 0;
   await updateData();
@@ -1297,6 +1367,194 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
   }
 };
 
+/** Обновляет доступность видимых ЗО изделия после назначения или освобождения остатка. */
+const refreshReadyToShipAvailability = async (
+  productId: number
+): Promise<void> => {
+  const rows = rawShipments.value.filter(
+    row =>
+      row.productId === productId &&
+      !row.ban &&
+      ![statusShipment.ban, statusShipment.done].includes(
+        row.status as statusShipment
+      )
+  );
+
+  // Каждый запрос учитывает также заказы вне текущей страницы и фильтров.
+  const results = await Promise.allSettled(
+    rows.map(async (row): Promise<void> => {
+      const current = await fetchReadyToShipQuantityAvailability(row.id);
+      row.status = current.status;
+      row.ready_to_ship_quantity = current.ready_to_ship_quantity;
+      row.available_ready_to_ship_quantity = current.availableQuantity;
+
+      if (
+        current.availableQuantity === 0 &&
+        current.status === statusShipment.readyToShip
+      ) {
+        const updated = await fetchUpdateReadyToShipStatus(row.id, false);
+        Object.assign(row, updated);
+      }
+    })
+  );
+
+  if (results.some(result => result.status === 'rejected')) {
+    showMessage(
+      '',
+      'Изменение сохранено. Не удалось обновить доступность других заказов',
+      'w'
+    );
+  }
+};
+
+/** Открывает отдельный редактор количества у готовой задачи. */
+const openReadyToShipQuantityModal = async (
+  shipment: TShipmentWithReadyToShipQuantity
+): Promise<void> => {
+  // Остальные статусы отображают прочерк и не позволяют редактировать количество.
+  if (
+    shipment.status !== statusShipment.readyToShip ||
+    isSavingReadyToShipQuantity.value ||
+    isLoadingReadyToShipQuantity.value
+  ) {
+    return;
+  }
+
+  selectedReadyToShipShipment.value = shipment;
+  availableReadyToShipQuantity.value = 0;
+  isLoadingReadyToShipQuantity.value = true;
+  const requestId = ++readyToShipQuantityRequestId;
+
+  try {
+    // Сервер учитывает все ЗО изделия, включая скрытые фильтрами и пагинацией.
+    const current = await fetchReadyToShipQuantityAvailability(shipment.id);
+    if (requestId !== readyToShipQuantityRequestId) return;
+
+    shipment.status = current.status;
+    shipment.kol = current.kol;
+    shipment.ready_to_ship_quantity = current.ready_to_ship_quantity;
+    shipment.available_ready_to_ship_quantity = current.availableQuantity;
+    availableReadyToShipQuantity.value = current.availableQuantity;
+
+    if (
+      current.availableQuantity === 0 &&
+      current.status === statusShipment.readyToShip
+    ) {
+      const updated = await fetchUpdateReadyToShipStatus(shipment.id, false);
+      if (requestId !== readyToShipQuantityRequestId) return;
+
+      Object.assign(shipment, updated);
+    }
+
+    if (shipment.status !== statusShipment.readyToShip) {
+      selectedReadyToShipShipment.value = null;
+      showMessage('', 'Готовность заказа изменилась. Данные обновлены', 'w');
+    }
+  } catch (error) {
+    if (requestId !== readyToShipQuantityRequestId) return;
+
+    selectedReadyToShipShipment.value = null;
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось загрузить доступное количество',
+      'e'
+    );
+  } finally {
+    if (requestId === readyToShipQuantityRequestId) {
+      isLoadingReadyToShipQuantity.value = false;
+    }
+  }
+};
+
+/** Закрывает редактор, не применяя введённое количество. */
+const closeReadyToShipQuantityModal = (): void => {
+  if (isSavingReadyToShipQuantity.value) return;
+
+  // Поздний ответ закрытого окна не должен затронуть следующее открытие.
+  readyToShipQuantityRequestId++;
+  isLoadingReadyToShipQuantity.value = false;
+  // Удаление выбранной строки размонтирует окно и сбрасывает его черновик.
+  selectedReadyToShipShipment.value = null;
+};
+
+/** Сохраняет количество на сервере и обновляет строку только при успехе. */
+const applyReadyToShipQuantity = async (quantity: number): Promise<void> => {
+  const shipment = selectedReadyToShipShipment.value;
+
+  // Повторно проверяем состояние строки и пределы перед применением черновика.
+  if (
+    !shipment ||
+    isSavingReadyToShipQuantity.value ||
+    isLoadingReadyToShipQuantity.value ||
+    shipment.status !== statusShipment.readyToShip ||
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    quantity > availableReadyToShipQuantity.value
+  ) {
+    return;
+  }
+
+  isSavingReadyToShipQuantity.value = true;
+
+  try {
+    const saved = await fetchSetReadyToShipQuantity(shipment.id, quantity);
+
+    // При обновлении таблицы во время запроса выбранный объект может смениться.
+    shipment.ready_to_ship_quantity = saved.ready_to_ship_quantity;
+    const currentShipment = rawShipments.value.find(row => row.id === saved.id);
+    if (currentShipment) {
+      currentShipment.ready_to_ship_quantity = saved.ready_to_ship_quantity;
+    }
+
+    selectedReadyToShipShipment.value = null;
+    await refreshReadyToShipAvailability(shipment.productId);
+    showMessage('', 'Количество готовое к отгрузке сохранено', 's');
+  } catch (error) {
+    // Не закрываем форму при ошибке: пользователь может исправить число и повторить.
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось сохранить количество готовое к отгрузке',
+      'e'
+    );
+  } finally {
+    isSavingReadyToShipQuantity.value = false;
+  }
+};
+
+/**
+ * Возвращает текущий статус и доступный вариант установки или снятия готовности.
+ */
+const getShipmentStatusOptions = (
+  shipment: ModelShipments
+): IFilterTypeOption<string>[] => {
+  // При снятии готовности показываем статус по тому же правилу срока, что и сервер.
+  const alternativeStatus =
+    shipment.status === statusShipment.readyToShip
+      ? new DateMethods().dayFrom(null, new Date(shipment.date_shipments)) < 1
+        ? statusShipment.overbue
+        : statusShipment.order
+      : statusShipment.readyToShip;
+
+  const statusColors: Record<string, IFilterTypeOption<string>['type']> = {
+    [statusShipment.ban]: 'pink',
+    [statusShipment.done]: 'green',
+    [statusShipment.order]: 'orange',
+    [statusShipment.overbue]: 'red',
+    [statusShipment.readyToShip]: 'green'
+  };
+
+  // Оба пункта всегда содержат подпись и значение, чтобы не создавать пустую опцию.
+  return [shipment.status, alternativeStatus].map(status => ({
+    value: status,
+    label: status,
+    type: statusColors[status]
+  }));
+};
+
 /**
  * Меняет статус готовности к отгрузке и синхронизирует значение выбранного статуса в строке таблицы.
  *
@@ -1309,6 +1567,9 @@ const handleChangeStatusShipment = async (
   newValue: statusShipment[],
   oldValue: statusShipment
 ): Promise<void> => {
+  if (changingReadyStatuses.value[id]) return;
+  changingReadyStatuses.value[id] = true;
+
   try {
     // Получаем строку текущей отгрузки, чтобы обновить selected-values через shipments.status.
     const changedShipment = state.getShipments.find(p => p.id === id);
@@ -1320,23 +1581,19 @@ const handleChangeStatusShipment = async (
     const isReadyToShip = newValue[0] === statusShipment.readyToShip;
 
     // Сохраняем изменение статуса на сервере.
-    await fetchUpdateReadyToShipStatus(id, isReadyToShip);
+    const updated = await fetchUpdateReadyToShipStatus(id, isReadyToShip);
+    Object.assign(changedShipment, updated);
 
-    // При снятии готовности получаем фактический статус с сервера.
-    if (oldValue === statusShipment.readyToShip) {
-      const shipment = await fetchOneShipment(id);
-
-      // Если сервер не вернул отгрузку, оставляем локальное состояние без изменений.
-      if (!shipment) return;
-
-      // Обновляем статус текущей строки, от которого зависит selected-values.
-      changedShipment.status = shipment.status;
+    if (isReadyToShip && updated.status !== statusShipment.readyToShip) {
+      showMessage(
+        '',
+        'Нет доступного количества для прикрепления к заказу',
+        'w'
+      );
     } else {
-      // При установке готовности сразу обновляем статус текущей строки.
-      changedShipment.status = newValue[0];
+      showMessage('', 'Статус изменен', 's');
     }
-
-    showMessage('', 'Статус изменен', 's');
+    await refreshReadyToShipAvailability(changedShipment.productId);
   } catch (error) {
     // На ошибке возвращаем старый статус текущей строки.
     const shipment = state.getShipments.find(p => p.id === id);
@@ -1348,6 +1605,8 @@ const handleChangeStatusShipment = async (
     }
 
     throw error;
+  } finally {
+    changingReadyStatuses.value[id] = false;
   }
 };
 
@@ -1535,10 +1794,15 @@ const unmountRefresh = async (): Promise<void> => {
   await updateData();
 };
 
+/** Заменяет первую страницу при обновлении, последующие добавляет при прокрутке. */
 const concatShipmentsPagination = (
   result: IPaginationReturnData<ModelShipments>
-) => {
-  rawShipments.value = [...rawShipments.value, ...result.rows];
+): void => {
+  // После отгрузки старые количества и исчезнувшие по фильтру ЗО не сохраняются.
+  rawShipments.value =
+    state.currentPage === 0
+      ? result.rows
+      : [...rawShipments.value, ...result.rows];
   state.getShipmentsCount = result.rows.length ? result.count : 0;
 };
 
@@ -1584,10 +1848,10 @@ const openWaybillModal = async shipments => {
     showMessage('', 'Невозможно открыть продукт', 'w');
     return;
   }
-  const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: productId,
-    typeIzd: IzdType.product
-  });
+  const assembly = await assembleApi.fetchAssembleByIzdId(
+    productId,
+    IzdType.product
+  );
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;
@@ -1677,6 +1941,16 @@ defineExpose({
 </script>
 
 <style scoped>
+.shipments-table__ready-quantity-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 div.shipments-content {
   &:not(:has(.in-modal)).is-sclad {
     height: fit-content;
@@ -1684,12 +1958,12 @@ div.shipments-content {
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
-    height: calc(100vh - 290px);
+    height: calc(100vh - 310px);
     background-color: var(--surface-overlay);
     border-radius: 10px;
 
     .shipments-table {
-      height: calc(100vh - 300px);
+      height: calc(100vh - 310px);
     }
   }
 
@@ -1752,7 +2026,8 @@ div.shipments-content {
   width: 100px;
 }
 
-.shipments-content__td_warehouse-readiness-date_attention {
+.shipments-content__td_warehouse-readiness-date_attention,
+.shipments-content__td_calculated-readiness-date_missing {
   background-color: var(--table-surface-ban);
   color: var(--status-errorDark);
 }

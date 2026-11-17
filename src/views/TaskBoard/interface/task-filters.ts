@@ -1,7 +1,7 @@
 import type {
   IBoardTagItem,
   IBoardUserOption
-} from '@/stores/task-board-projects';
+} from '@/stores/interface/task-board-projects';
 import type { TBoardArchiveMode } from './archive';
 import type { IRangeForDatePicker } from '@pksep/yui';
 

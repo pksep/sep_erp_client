@@ -186,7 +186,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   height: 19px;
   margin: 0;
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 16px;
   font-style: normal;
   font-weight: 700;
@@ -216,7 +216,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   width: 40px;
   height: 40px;
   color: var(--text-brand);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
@@ -258,7 +258,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   border: none;
   border-radius: 0;
   cursor: default;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
@@ -356,7 +356,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
 
 .calendar-year-popover__title {
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 16px;
   font-weight: 700;
   line-height: 19px;
@@ -457,7 +457,7 @@ const emit = defineEmits<ICalendarYearGridEmits>();
   border-left: 2px solid transparent;
   border-radius: 0 10px 10px 0;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   letter-spacing: 0;
 }
 

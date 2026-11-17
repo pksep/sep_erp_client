@@ -41,6 +41,11 @@ td.td-popover {
   opacity: 0.65;
 }
 
+/* Запрет по правам сохраняет нативный disabled выключенным ради подсказки. */
+fieldset.input-yui-kit.permission-disabled > textarea.input-yui-kit__input {
+  color: var(--text-input-disabled);
+}
+
 .permission-role-tooltip {
   position: fixed;
   z-index: 20;
@@ -54,7 +59,7 @@ td.td-popover {
     var(--tooltip-neutral-bg, #262a38)
   );
   color: var(--tooltip-color, var(--text-white, #fff));
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   font-size: var(--tooltip-font-size, 14px);
   font-weight: 400;
   line-height: initial;

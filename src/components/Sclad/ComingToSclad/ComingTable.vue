@@ -19,7 +19,7 @@
               class="coming-table__checkbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
-              :disabled="!isTotalAvailable"
+              :disabled="props.isLoading || !isTotalAvailable"
               @change="handleChangeAllSelected"
             />
           </div>
@@ -96,12 +96,24 @@
           Процент готовности
         </YTableTh>
 
-        <YTableTh
-          class="coming-table__th coming-table__th_plane"
-          data-tour-id="ComingTable-Column-PlanDataPrihoda-11"
-          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
+        <TableThSort
+          class="coming-table__th coming-table__th_required-date"
+          data-tour-id="ComingTable-Column-RequiredDate-11"
+          :data-testid="`${dataTestid}-HeadRow-ThRequiredDate`"
+          :disabled="props.isLoading || props.isPaginating"
+          :model-value="props.requiredDateSortDesc"
+          @unmount-change="unmountRequiredDateSort"
         >
-          План. дата прихода
+          Дата требуемой готовности
+        </TableThSort>
+
+        <YTableTh
+          class="coming-table__th coming-table__th_production-delay"
+          data-tour-id="ComingTable-Column-ProductionDelay-12"
+          hint="Просрочка изготовления, ч"
+          :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
+        >
+          Просрочка изготовления
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -120,7 +132,7 @@
 
     <template #body>
       <YTableRow
-        v-for="coming in state.comings"
+        v-for="coming in props.isLoading ? [] : state.comings"
         :key="coming.id"
         class="coming-table__row"
         :class="{ 'coming-table__row_disabled': !coming.maxCreateKol }"
@@ -237,7 +249,7 @@
         >
           <YInputNumber
             v-model="coming.countParish"
-            class="coming-table__input minor"
+            class="coming-table__input secondary"
             size="small"
             is-integer
             :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
@@ -274,31 +286,51 @@
           <TableProgressCell :percent="+precentWorksAsOperation(coming)" />
         </YTableTd>
 
-        <!-- План. дата прихода -->
+        <!-- Требуемая дата последней производственной операции со временем. -->
         <YTableTd
-          class="coming-table__td"
-          :data-testid="`${dataTestid}-Row${coming.id}-TdPlanDate`"
+          class="coming-table__td coming-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdRequiredDate`"
         >
-          {{ compareShipmentWorkingDate(coming) }}
+          {{ getLocalDateAndTime(coming.calculatedCreateTime, true) }}
+        </YTableTd>
+
+        <!-- Сервер рассчитывает просрочку в минутах; показываем часы. -->
+        <YTableTd
+          v-number-colored.isPositive
+          class="coming-table__td coming-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdProductionDelay`"
+        >
+          {{
+            typeof coming.productionDelay === 'number'
+              ? getTimeHoursFromMinutes(coming.productionDelay)
+              : '-'
+          }}
         </YTableTd>
       </YTableRow>
 
-      <YTableRow
-        v-if="props.isPaginating"
-        class="coming-table__row"
-        :data-testid="`${dataTestid}-PaginationRow`"
-      >
-        <YTableTd
-          v-for="column in isCbed ? 11 : 10"
-          :key="column"
-          class="coming-table__td"
+      <template v-if="props.isLoading || props.isPaginating">
+        <YTableRow
+          v-for="row in props.isLoading ? 5 : 1"
+          :key="`skeleton-${row}`"
+          class="coming-table__row"
+          :data-testid="
+            props.isLoading
+              ? `${dataTestid}-SkeletonRow${row}`
+              : `${dataTestid}-PaginationRow`
+          "
         >
-          <YSkeleton
-            class="coming-table__skeleton"
-            :class="{ 'coming-table__skeleton_image': column === 4 }"
-          />
-        </YTableTd>
-      </YTableRow>
+          <YTableTd
+            v-for="column in isCbed ? 12 : 11"
+            :key="column"
+            class="coming-table__td"
+          >
+            <YSkeleton
+              class="coming-table__skeleton"
+              :class="{ 'coming-table__skeleton_image': column === 4 }"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <Teleport to="body">
         <ModalShipmentsToIzed
@@ -366,10 +398,12 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import {
-  compareShipmentWorkingDate,
   ModelCbed,
   ModelDetal,
   ModelProduct,
@@ -393,7 +427,9 @@ const isTotalAvailable = computed(() =>
 
 const props = withDefaults(defineProps<IComingTableProps>(), {
   dataTestid: 'comingTable',
-  isPaginating: false
+  isLoading: false,
+  isPaginating: false,
+  requiredDateSortDesc: undefined
 });
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -440,7 +476,15 @@ const unmountSearch = (value: string): void => {
   emit('unmount-search', value);
 };
 
+/** Передаёт выбранное направление для сортировки всей серверной выборки. */
+const unmountRequiredDateSort = (sortDesc: boolean | undefined): void => {
+  emit('unmount-sort', sortDesc);
+};
+
+/** Не запускает пагинацию по старому числу строк во время поиска. */
 const unmountScroll = (event: Event): void => {
+  if (props.isLoading) return;
+
   emit('unmount-scroll', event);
 };
 
@@ -645,7 +689,11 @@ th.coming-table__th {
 .coming-table__th_counts {
   width: 80px;
 }
-.coming-table__th_plane {
+.coming-table__th_required-date {
+  width: 105px;
+}
+
+.coming-table__th_production-delay {
   width: 90px;
 }
 

@@ -107,7 +107,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
 
   const clearPagination = (): void => {
     const func = (): void => {
-      productionTaskStore.cleanProductionTask();
+      state.items = [];
     };
 
     if (options?.decorators?.clearPagination) {

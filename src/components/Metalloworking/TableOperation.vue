@@ -123,14 +123,14 @@
       <col
         style="width: 120px"
         :class="{
-          'no-print': !selectedColumns.has('material')
+          'no-print': !selectedColumns.has('workpiece')
         }"
         :data-testid="`${props.dataTestid}-Table-Columnmaterial`"
       />
 
       <!-- Предыдущая операция -->
       <col
-        style="width: 134px"
+        style="width: 162px"
         :class="{
           'no-print': !selectedColumns.has('prevOperation')
         }"
@@ -202,7 +202,7 @@
 
       <!-- Следущая операция -->
       <col
-        style="width: 140px"
+        style="width: 162px"
         :class="{
           'no-print': !selectedColumns.has('nextOperation')
         }"
@@ -409,8 +409,9 @@
           class="table-operation-new__th table-operation-new__th_workpiece"
           data-tour-id="TableOperation-Column-Zagotovka-11"
           :class="{
-            'table-operation-new__th_selected': selectedColumns.has('material'),
-            'no-print': !selectedColumns.has('material')
+            'table-operation-new__th_selected':
+              selectedColumns.has('workpiece'),
+            'no-print': !selectedColumns.has('workpiece')
           }"
           :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
         >
@@ -806,7 +807,7 @@
           <YTableTd
             class="table-operation-new__td"
             :class="{
-              'no-print': !selectedColumns.has('material'),
+              'no-print': !selectedColumns.has('workpiece'),
               link: item.material
             }"
             :data-testid="`${props.dataTestid}-TdWorkpiece-${item.id}`"
@@ -836,6 +837,7 @@
             :is-has-material="item.prevOperation.isHasMaterial"
             :is-show-material-info="item.prevOperation.idx === 1"
             :main-time="item.prevOperation.mainTime"
+            :operation-delays="item.prevOperation.operationDelays"
             @click.stop="handleClickNewOperation(item.prevOperation)"
           >
             {{ item.prevOperation.name }}
@@ -957,6 +959,7 @@
             :is-has-material="item.nextOperation.isHasMaterial"
             :is-show-material-info="item.nextOperation.idx === 1"
             :main-time="item.nextOperation.mainTime"
+            :operation-delays="item.nextOperation.operationDelays"
             @click.stop="handleClickNewOperation(item.nextOperation)"
           >
             {{ item.nextOperation.name }}

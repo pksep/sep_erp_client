@@ -35,7 +35,15 @@ export const useTaskActivityStore = defineStore('task-activity', {
     pendingReadIds: {} as Record<number, number>,
     readBoundaries: {} as Record<number, ITaskActivityReadBoundary>,
     projectReadBoundaries: {} as Record<number, ITaskActivityReadBoundary>,
-    deferredFeedRefresh: false
+    deferredFeedRefresh: false,
+    pushNotifications: [] as ITaskActivityEvent[],
+    notificationCursor: null as number | null,
+    notificationBaseline: null as number | null,
+    pendingNotificationCursor: null as number | null,
+    notificationRefreshing: false,
+    hasMoreNotifications: false,
+    seenNotificationIds: [] as number[],
+    requestedNotificationIds: [] as number[]
   }),
   actions: {
     /** Смена аккаунта очищает счётчики и отменяет применение старых ответов. */
@@ -61,6 +69,159 @@ export const useTaskActivityStore = defineStore('task-activity', {
       this.readBoundaries = {};
       this.projectReadBoundaries = {};
       this.deferredFeedRefresh = false;
+      this.pushNotifications = [];
+      this.notificationCursor = null;
+      this.notificationBaseline = null;
+      this.pendingNotificationCursor = null;
+      this.notificationRefreshing = false;
+      this.hasMoreNotifications = false;
+      this.seenNotificationIds = [];
+      this.requestedNotificationIds = [];
+    },
+
+    /** Возвращает курсор к конкретному commit либо к видимым событиям после чужого прочтения. */
+    invalidateNotification(eventId?: number, readOnly = false): void {
+      const cursor = readOnly
+        ? this.pushNotifications.length
+          ? Math.min(...this.pushNotifications.map(event => event.id)) - 1
+          : undefined
+        : eventId && Number.isSafeInteger(eventId) && eventId > 0
+          ? eventId - 1
+          : undefined;
+
+      if (cursor === undefined) return;
+
+      if (
+        !readOnly &&
+        eventId &&
+        !this.requestedNotificationIds.includes(eventId)
+      )
+        this.requestedNotificationIds.push(eventId);
+
+      // Поздний commit с меньшим ID также должен попасть во всплывающие карточки.
+      this.pendingNotificationCursor = Math.min(
+        this.pendingNotificationCursor ?? cursor,
+        cursor
+      );
+    },
+
+    /** Читает новые личные события через штатный feed, не меняя выбранный режим истории. */
+    async refreshNotifications(): Promise<void> {
+      if (this.notificationRefreshing || this.pendingReads) return;
+
+      const revision = this.revision;
+      const sessionRevision = useAuthStore()._sessionRevision;
+      const readRequestId = this.readRequestId;
+      const initializing = this.notificationCursor === null;
+      const afterId = initializing
+        ? undefined
+        : Math.min(
+            this.notificationCursor ?? 0,
+            this.pendingNotificationCursor ?? this.notificationCursor ?? 0
+          );
+      this.pendingNotificationCursor = null;
+      this.notificationRefreshing = true;
+      this.hasMoreNotifications = false;
+
+      try {
+        const result = await api.fetchTaskActivity({ scope: 'mine', afterId });
+
+        if (
+          revision !== this.revision ||
+          sessionRevision !== useAuthStore()._sessionRevision
+        )
+          return;
+
+        if (result.status === 401 || result.status === 403) {
+          this.resetSessionState();
+
+          return;
+        }
+        if (
+          !result.ok ||
+          !result.data ||
+          this.pendingReads ||
+          readRequestId !== this.readRequestId
+        ) {
+          if (afterId !== undefined)
+            this.pendingNotificationCursor = Math.min(
+              this.pendingNotificationCursor ?? afterId,
+              afterId
+            );
+
+          // Ответ, начатый до PATCH, не должен восстанавливать уже прочитанные карточки.
+          this.hasMoreNotifications =
+            result.ok &&
+            !this.pendingReads &&
+            readRequestId !== this.readRequestId;
+
+          return;
+        }
+
+        const { items, accessibleProjectIds, nextCursor } = result.data;
+        const received = new Map(items.map(event => [event.id, event]));
+        const seen = new Set(this.seenNotificationIds);
+        const retained = this.pushNotifications.filter(event => {
+          // Прочтение в другой вкладке и отзыв доступа убирают уже показанную карточку.
+          const current = received.get(event.id);
+
+          return (
+            !current?.readAt &&
+            current?.isRecipient !== false &&
+            (!accessibleProjectIds ||
+              (accessibleProjectIds.includes(event.projectId) &&
+                accessibleProjectIds.includes(event.taskProjectId)))
+          );
+        });
+        const additions = initializing
+          ? []
+          : items.filter(event => {
+              return (
+                !seen.has(event.id) &&
+                // До начальной границы показываем только явно доставленный поздний commit.
+                (event.id > (this.notificationBaseline ?? 0) ||
+                  this.requestedNotificationIds.includes(event.id)) &&
+                !event.readAt &&
+                event.isRecipient !== false
+              );
+            });
+
+        // Начальная страница задаёт границу: старые события не заполняют экран при входе.
+        this.notificationCursor = Math.max(
+          this.notificationCursor ?? 0,
+          ...items.map(event => event.id)
+        );
+        if (initializing) this.notificationBaseline = this.notificationCursor;
+        this.seenNotificationIds = [
+          ...new Set([...seen, ...items.map(event => event.id)])
+        ];
+        this.requestedNotificationIds = this.requestedNotificationIds.filter(
+          id => !received.has(id)
+        );
+        this.pushNotifications = [...additions, ...retained]
+          .sort((left, right) => right.id - left.id)
+          .slice(0, 20);
+        this.hasMoreNotifications =
+          this.pendingNotificationCursor !== null ||
+          (!initializing && nextCursor !== null);
+
+        if (!initializing && nextCursor !== null && items.length) {
+          const cursor = items[items.length - 1].id;
+          this.pendingNotificationCursor = Math.min(
+            this.pendingNotificationCursor ?? cursor,
+            cursor
+          );
+        }
+      } catch {
+        // Сетевой сбой не теряет границу новых событий; штатное обновление повторит чтение.
+        if (revision === this.revision && afterId !== undefined)
+          this.pendingNotificationCursor = Math.min(
+            this.pendingNotificationCursor ?? afterId,
+            afterId
+          );
+      } finally {
+        if (revision === this.revision) this.notificationRefreshing = false;
+      }
     },
 
     /** Поздний commit более раннего ID не теряется за уже продвинувшимся курсором. */
@@ -334,6 +495,15 @@ export const useTaskActivityStore = defineStore('task-activity', {
             throughEventId ?? 0,
             result.data?.throughEventId ?? 0
           );
+          // Всплывающая карточка закрывается только после подтверждения того же PATCH.
+          this.pushNotifications = this.pushNotifications.filter(
+            event =>
+              (taskId
+                ? event.taskId !== taskId
+                : event.projectId !== projectId) ||
+              !confirmedThrough ||
+              event.id > confirmedThrough
+          );
           const boundary = taskId ? this.readBoundaries[taskId] : undefined;
           if (
             taskId &&
@@ -401,6 +571,8 @@ export const useTaskActivityStore = defineStore('task-activity', {
             this.deferredFeedRefresh = false;
             // Сервер также учитывает более старые события этой задачи, ещё не загруженные в ленту.
             await this.refresh(includeFeed);
+            if (this.notificationCursor !== null)
+              void this.refreshNotifications();
           }
         }
       }

@@ -1,6 +1,12 @@
 import { ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 
+/** Редактируемая дата в таблице с необязательным выбором времени. */
+export interface IPlannedDateLinkProps extends IDataTestidProp {
+  date: Date | null | string;
+  isSelectTime?: boolean;
+}
+
 export interface ITableProgressCellProps extends IDataTestidProp {
   percent: number;
 }
@@ -20,6 +26,20 @@ export interface ITableTdOperationProps extends IDataTestidProp {
   finishedCount: number | undefined;
 }
 
+/** Просрочки конкретной операции в минутах, рассчитанные сервером. */
+export interface ITableOperationDelays {
+  workStartReadinessDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
+  productionDelay?: number | null;
+}
+
+export interface ITableOperationDelayItem {
+  field: keyof ITableOperationDelays;
+  label: string;
+  shortLabel: string;
+  value?: number | null;
+}
+
 export interface ITableTdOperationExtensionProps
   extends ITableTdOperationProps {
   id: number | undefined;
@@ -33,6 +53,7 @@ export interface ITableTdOperationExtensionProps
   isShowMaterialInfo?: boolean;
   isHasMaterial?: boolean;
   positionTooltip?: string;
+  operationDelays?: ITableOperationDelays | null;
 }
 
 export interface ITableTdOperationEmit {
@@ -89,6 +110,8 @@ export interface ITableOrderCountObject {
 
 export interface ITableNameCellProps extends ITableItemState, IDataTestidProp {
   operations?: number;
+  /** Показывает встроенную иконку операций, даже если их число не загружено. */
+  isShowOperations?: boolean;
   readness?: number | string;
   isShowReadness?: boolean;
   operationsTooltip?: string;
@@ -103,6 +126,8 @@ export interface ITableNameCellEmit {
 
 export interface ITableNameFooterStatusProps extends IDataTestidProp {
   operations?: number;
+  /** Показывает встроенную иконку операций, даже если их число не загружено. */
+  isShowOperations?: boolean;
   readness?: number | string;
   isOrderedByStockOrder?: boolean;
   isShowReadness?: boolean;

@@ -100,7 +100,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useMaterialStore } from '@/stores/material';
 import {
   computed,
   defineAsyncComponent,
@@ -128,12 +127,13 @@ import {
   setQueryBoolean,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import { useMaterialTable } from '@/extensions/use-material-table';
 
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
 );
 
-const materialStore = useMaterialStore();
+const materialTable = useMaterialTable();
 const route = useRoute();
 const { setQueries } = useFilters();
 
@@ -209,17 +209,17 @@ const state = reactive({
   selectTypeEntity: null,
   materialModalId: null,
 
-  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
-  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
+  allTypeMaterials: computed(() => materialTable.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialTable.allSubTypeMaterial),
   getAllMaterials: computed(() =>
-    materialStore.getAllMaterials.filter(
+    materialTable.getAllMaterials.filter(
       item => !props.hiddenIds.includes(item.id)
     )
   ),
-  getAllMaterialsCount: computed(() => materialStore.getMaterialCount),
-  getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
+  getAllMaterialsCount: computed(() => materialTable.getMaterialCount),
+  getMaterialTypesCount: computed(() => materialTable.getMaterialTypesCount),
   getSubtypeMaterialsCount: computed(
-    () => materialStore.getSubtypeMaterialsCount
+    () => materialTable.getSubtypeMaterialsCount
   )
 });
 
@@ -294,15 +294,15 @@ const saveSearchQuery = (
 };
 
 const clearSubtypeMaterial = () => {
-  materialStore.clearSubtypeMaterial();
+  materialTable.clearSubtypeMaterial();
 };
 
 const clearMaterial = () => {
-  materialStore.clearMaterial();
+  materialTable.clearMaterial();
 };
 
 const clearTypeMaterial = () => {
-  materialStore.clearTypeMaterial();
+  materialTable.clearTypeMaterial();
 };
 
 const updateDataFetch = async (data, fn) =>
@@ -384,17 +384,17 @@ const updateFunction = {
   type: type =>
     updateTableData('type', type, {
       fetch: async parametrs =>
-        await materialStore.fetchAllTypeMaterialPagination(parametrs)
+        await materialTable.fetchAllTypeMaterialPagination(parametrs)
     }),
   subType: subType =>
     updateTableData('subType', subType, {
       fetch: async parametrs =>
-        await materialStore.fetchAllSubtypeMaterialPagination(parametrs)
+        await materialTable.fetchAllSubtypeMaterialPagination(parametrs)
     }),
   material: material =>
     updateTableData('material', material, {
       fetch: async parametrs =>
-        await materialStore.fetchGetAllMaterialsPagination(parametrs)
+        await materialTable.fetchGetAllMaterialsPagination(parametrs)
     })
 };
 
@@ -513,7 +513,9 @@ const closeMaterialInformation = (): void => {
 };
 
 onMounted(async () => {
-  materialStore.clearCascheMaterial();
+  materialTable.clearTypeMaterial();
+  materialTable.clearSubtypeMaterial();
+  materialTable.clearMaterial();
 });
 </script>
 

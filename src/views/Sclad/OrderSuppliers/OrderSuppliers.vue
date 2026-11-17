@@ -21,6 +21,7 @@
             <YCalendar
               class="order-suppliers__calendar"
               data-testid="OrderSuppliers-Main-Filters-Tooltip-Calendar"
+              data-tour-id="OrderSuppliers-Filter-CreationDate"
               is-range
               :range
               @change="handleRange"
@@ -40,6 +41,7 @@
           <Chip
             class="order-suppliers__warehouse-readiness"
             data-testid="OrderSuppliers-Main-Filters-WarehouseReadinessDate"
+            data-tour-id="OrderSuppliers-Filter-WarehouseReadinessDate"
             name="warehouseReadinessDateFilter"
             :model-value="
               stateOrderSuppliersTable.warehouseReadinessDateFilter ===
@@ -71,6 +73,7 @@
           <YSwitch
             class="order-suppliers__switch"
             data-testid="OrderSuppliers-Main-Content-Switch"
+            data-tour-id="OrderSuppliers-SupplierType"
             theme="contrast"
             :default-value="selecteSwitchLabel"
             :disabled="disabledFilters"
@@ -332,7 +335,7 @@ const { startThisTour } = useTour('order-suppliers-tour', orderSuppliersTour);
 }
 
 .order-suppliers__table-wrapper {
-  height: max(calc(100vh - 273px), 300px);
+  height: max(calc(100vh - 283px), 300px);
   gap: 10px;
   padding: 12px 3px 12px 12px;
   background-color: var(--surface-overlay);

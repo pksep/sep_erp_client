@@ -97,6 +97,12 @@ export const TIME_TRACKING_VIEW_PERMISSION = {
   action: 'view'
 } as const satisfies IPermissionRequirement;
 
+/** Независимое управление добавлением самостоятельных записей времени. */
+export const TIME_TRACKING_CREATE_PERMISSION = {
+  resource: 'general.time-tracking',
+  action: 'create'
+} as const satisfies IPermissionRequirement;
+
 /** Разрешение на просмотр истории изменений. */
 export const ACTION_HISTORY_VIEW_PERMISSION = {
   resource: 'control.actions',
@@ -112,6 +118,14 @@ export const PRODUCTION_TASKS_VIEW_PERMISSION = {
   reason:
     'Кнопка заблокирована: у текущей роли нет разрешения на просмотр производственных заданий'
 } as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
+
+/** Межпроектная загрузка доступна читателям производства или ПЗ без участия в проектах. */
+export const EXECUTOR_PLANNING_VIEW_POLICY = {
+  anyOf: [
+    { resource: 'production.overview', action: 'view' },
+    PRODUCTION_TASKS_VIEW_PERMISSION
+  ]
+} as const satisfies TPermissionPolicy;
 
 /** Разрешение на просмотр общего онлайн-табло производства. */
 export const PRODUCTION_ONLINE_BOARD_VIEW_PERMISSION = {

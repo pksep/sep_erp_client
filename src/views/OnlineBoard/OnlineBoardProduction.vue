@@ -138,6 +138,7 @@ import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
+  type OnlineBoardWorkingDtoZodType,
   ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
@@ -173,7 +174,6 @@ import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import {
   buildOnlineBoardQueries,
-  IOnlineBoardQueryProps,
   parseOnlineBoardFilters
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
@@ -204,6 +204,7 @@ const { signal, createUpdateDataSignal } = useSignal();
 const props = withDefaults(
   defineProps<{
     orderType?: StockOrderType;
+    assemblyType?: string;
     q?: string;
     rangeStart?: string;
     rangeEnd?: string;
@@ -220,9 +221,7 @@ const props = withDefaults(
     orderType: StockOrderType.metall
   }
 );
-const initialFilters = parseOnlineBoardFilters(
-  props as unknown as IOnlineBoardQueryProps
-);
+const initialFilters = parseOnlineBoardFilters(props);
 
 /**
  * Создает дефолтные настройки колонок для текущего типа работ.
@@ -812,7 +811,6 @@ const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
 const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
   // Каждое изделие становится единственной самостоятельной строкой таблицы.
   (state.items as IOnlineBoardProductionTask[]).flatMap((item, itemIndex) => {
-    console.log(item.production);
     // Копия массива сохраняет исходный порядок данных в состоянии страницы.
     return [...item.production]
       .sort((firstItem, secondItem) => firstItem.idx - secondItem.idx)
@@ -921,8 +919,15 @@ const unmountRefresh = async (): Promise<void> => {
  * @returns Строки текущей страницы для локального state.
  */
 /** Общие фильтры сохраняют поиск, порядок и принадлежность текущей таблицы. */
-const getTableFilters = () => ({
+const getTableFilters = (): Omit<
+  OnlineBoardWorkingDtoZodType,
+  'page' | 'productionIds'
+> => ({
   workingType: state.workingType,
+  assemblyType:
+    state.workingType === StockOrderType.ass
+      ? state.filters.assemblyType
+      : undefined,
 
   typeOperationIds: state.filters.typeOperationIds,
   employeIds: state.filters.employeIds,

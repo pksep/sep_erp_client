@@ -406,7 +406,7 @@ const { startThisTour } = useTour(
   --calendar-mark-filled-date-width: 348px;
   --calendar-mark-filled-date-part-width: 161px;
   --calendar-mark-active-date-part-width: 93px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
 }
 
 .calendar-mark-modal:has(.calendar-mark-form__date-range--filled) {
@@ -448,9 +448,7 @@ const { startThisTour } = useTour(
   flex: 0 0 50px;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-table);
-  font:
-    400 16px/20px 'Inter',
-    sans-serif;
+  font: 400 16px/20px var(--font-family);
 }
 
 .calendar-mark-form__toolbar {
@@ -482,9 +480,7 @@ const { startThisTour } = useTour(
   background: transparent;
   border: 0;
   outline: 0;
-  font:
-    400 20px/24px 'Inter',
-    sans-serif;
+  font: 400 20px/24px var(--font-family);
 }
 
 .calendar-mark-form__title::placeholder {
@@ -521,9 +517,7 @@ const { startThisTour } = useTour(
   height: 34px;
   gap: 8px;
   color: #757d8a;
-  font:
-    700 14px/17px 'Inter',
-    sans-serif;
+  font: 700 14px/17px var(--font-family);
 }
 
 .calendar-mark-field__label-icon--type {

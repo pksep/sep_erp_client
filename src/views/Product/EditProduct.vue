@@ -44,7 +44,7 @@ import {
 import { ModuleInclude } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import Creator from '@/layouts/Creator.vue';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import useProduct from '@/api/product';
 import { isClientError } from '@pksep/reqi';
@@ -54,7 +54,7 @@ const productStore = useProductStore();
 const { createProduct } = useProduct();
 const route = useRoute();
 const router = useRouter();
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 
 const state = reactive({
   id: null,
@@ -154,7 +154,7 @@ const saveProduct = async (
 ): Promise<void> => {
   try {
     if (route.params.copy === 'false') {
-      const count = await assembleStore.fetchСountActiveKitsById(
+      const count = await assembleApi.fetchCountActiveKitsById(
         Number(route.params.id),
         IzdType.product
       );

@@ -1,24 +1,18 @@
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
-import { EntityTypes } from '@pksep/zod-shared';
+import {
+  AssembleIzdEnum,
+  EntityTypes,
+  StockOrderType
+} from '@pksep/zod-shared';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 
-type TQueryValue = string | string[] | undefined;
-
-export interface IOnlineBoardQueryProps {
-  q?: string;
-  rangeStart?: string;
-  rangeEnd?: string;
-  typeOperationIds?: string | string[];
-  employeIds?: string | string[];
-  parentIds?: string;
-  ordersIds?: string | string[];
-  orderFilterType?: OrderTypeEnum;
-  childrenByProductionTaskIds?: string | string[];
-  userIdByProductionTask?: string;
-  isReadnessToComplectation?: string;
-}
+import type {
+  IOnlineBoardQueryProps,
+  TQueryValue,
+  IOnlineBoardQueryOptions
+} from './interface/query';
 
 /**
  * Приводит query параметр к массиву строк.
@@ -69,6 +63,11 @@ export const parseOnlineBoardFilters = (
   const orderIds = toNumberArray(query.ordersIds);
 
   return {
+    assemblyType:
+      query.assemblyType === AssembleIzdEnum.cbed ||
+      query.assemblyType === AssembleIzdEnum.product
+        ? query.assemblyType
+        : AssembleIzdEnum.all,
     range: {
       start: query.rangeStart ? new Date(query.rangeStart) : null,
       end: query.rangeEnd ? new Date(query.rangeEnd) : null
@@ -77,7 +76,11 @@ export const parseOnlineBoardFilters = (
     employeIds: toNumberArray(query.employeIds),
     byParents,
     byOrder: {
-      customer: query.orderFilterType || null,
+      customer:
+        query.orderFilterType === OrderTypeEnum.buyer ||
+        query.orderFilterType === OrderTypeEnum.sclad
+          ? query.orderFilterType
+          : null,
       orderId: orderIds.length ? orderIds : null
     },
     childrenByProductionTaskIds: toNumberArray(
@@ -123,11 +126,9 @@ const serializeParents = (
 /**
  * Приводит фильтры онлайн-табло к query параметрам маршрута.
  */
-export const buildOnlineBoardQueries = (options: {
-  searchString: string;
-  filters: IFilterObject | null;
-  orderType?: string;
-}): Record<string, string | string[] | undefined> => {
+export const buildOnlineBoardQueries = (
+  options: IOnlineBoardQueryOptions
+): Record<string, string | string[] | undefined> => {
   const { filters, searchString, orderType } = options;
 
   if (!filters) {
@@ -146,6 +147,12 @@ export const buildOnlineBoardQueries = (options: {
   return {
     q: searchString || undefined,
     orderType,
+    assemblyType:
+      orderType === StockOrderType.ass &&
+      filters.assemblyType &&
+      filters.assemblyType !== AssembleIzdEnum.all
+        ? filters.assemblyType
+        : undefined,
     rangeStart: filters.range.start?.toString() || undefined,
     rangeEnd: filters.range.end?.toString() || undefined,
     typeOperationIds: filters.typeOperationIds?.length

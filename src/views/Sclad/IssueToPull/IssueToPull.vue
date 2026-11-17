@@ -64,6 +64,7 @@
 
         <YButton
           data-testid="IssueToPull-Button-Print"
+          data-tour-id="IssueToPull-Button-Pechat-3"
           size="small"
           type="primary"
           :disabled="
@@ -81,6 +82,7 @@
         <TableExcelExportControl
           ref="excelExportControlRef"
           data-testid="IssueToPull-ExcelExport"
+          data-tour-id="IssueToPull-ExcelExport"
           selection-key="views/Sclad/IssueToPull/IssueToPull:excel"
           side-panel-target=".shipments-table-block__table-wrapper"
           side-panel
@@ -115,7 +117,7 @@
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments?.id}`"
       :open="state.showShipmentModal"
       :shipments-id="state.selectShipments?.id"
-      @close="state.showShipmentModal = false"
+      @close="handleCloseShipmentModal"
     />
     <ModalShComplitList
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
@@ -213,6 +215,14 @@ const state = reactive({
   shipmentComplit: computed(() => shipmentsTableBlockRef.value?.shipmentComplit)
 });
 const shipmentsTableBlockRef = ref(null);
+
+/** Обновляет количества и статусы после подтверждённой сервером отгрузки. */
+const handleCloseShipmentModal = async (changed = false): Promise<void> => {
+  state.showShipmentModal = false;
+
+  // Отмена формы не меняет данные и не требует повторного запроса.
+  if (changed) await shipmentsTableBlockRef.value?.refreshShipments();
+};
 
 /**
  * Сохраняет текущий набор фильтров страницы в query-параметры.
@@ -446,7 +456,7 @@ const printPage = async (): Promise<void> => {
         body {
           margin: 0;
           color: #1f2937;
-          font-family: Inter, Arial, sans-serif;
+          font-family: var(--font-family);
           font-size: 8pt;
         }
 

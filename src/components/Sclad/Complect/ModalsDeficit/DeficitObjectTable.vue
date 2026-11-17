@@ -132,7 +132,7 @@
         <!-- Наименование -->
         <YTableTd
           v-permission-disabled="getCatalogEntityViewPermission(item.type)"
-          class="deficit-object-table__td link"
+          class="deficit-object-table__td deficit-object-table__td_name link"
           :data-testid="`${dataTestid}-Row-Name`"
           @click="handleClickName"
         >
@@ -142,6 +142,9 @@
             :description="item.description"
             :discontinued="item.discontinued"
             :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+            :is-show-operations="true"
+            :operations="item.operations"
+            @unmount-click-operation="handleClickOperation"
           >
             {{ item.name }}
           </TableNameCell>
@@ -199,6 +202,13 @@
       </YTableRow>
 
       <Teleport to="body">
+        <ModalOperationPath
+          :assemble-id="item?.assemblyId"
+          :data-testid="`${dataTestid}-ModalOperationPath`"
+          :open="state.isShowOperationModal"
+          @unmount-close="unmountCloseModals"
+        />
+
         <ModalProduct
           :id="item?.id"
           :data-testid="`${dataTestid}-ModalProduct`"
@@ -219,10 +229,12 @@
 
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
   IDeficitObjectTableEmit,
-  IDeficitObjectTableProps
+  IDeficitObjectTableProps,
+  IDeficitObjectTableState
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -255,17 +267,26 @@ const countColumn = computed<number>(() => {
   return count;
 });
 
-const state = reactive<{
-  isShowProductModal: boolean;
-  isShowCbedModal: boolean;
-}>({
+const state = reactive<IDeficitObjectTableState>({
   isShowCbedModal: false,
-  isShowProductModal: false
+  isShowProductModal: false,
+  isShowOperationModal: false
 });
 
+/** Закрывает вложенные окна объекта, сохраняя окно дефицита. */
 const unmountCloseModals = (): void => {
+  // Все окна используют единый обработчик закрытия.
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
+  state.isShowOperationModal = false;
+};
+
+/** Открывает существующий производственный путь исходной сборки. */
+const handleClickOperation = (): void => {
+  // Идентификатор сущности базы отличается от идентификатора сборки.
+  if (!props.item?.assemblyId) return;
+
+  state.isShowOperationModal = true;
 };
 
 const handleClickName = (): void => {
@@ -338,6 +359,11 @@ th.deficit-object-table__th {
   height: 85px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+td.deficit-object-table__td_name {
+  /* Нижний блок TableNameCell позиционируется внутри ячейки наименования. */
+  position: relative;
 }
 
 .deficit-object-table__image {

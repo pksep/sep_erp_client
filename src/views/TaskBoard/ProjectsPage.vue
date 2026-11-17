@@ -26,50 +26,22 @@
       />
       <div v-else class="projects-main-layout">
         <div class="projects-page" data-testid="ProjectsPage-Main">
-          <div
-            v-for="group in projectSectionGroups"
-            :key="group.id"
-            :class="
-              group.id === 'favorites'
-                ? 'projects-page__favorites'
-                : 'projects-page__sections'
-            "
-          >
-            <component
-              :is="section.id === 'Favorites' ? 'section' : 'YAccordion'"
-              v-for="section in group.sections"
+          <div class="projects-page__sections">
+            <YAccordion
+              v-for="section in projectSections"
               :key="section.id"
               class="projects-section"
-              :aria-label="
-                section.id === 'Favorites' ? section.title : undefined
-              "
-              :class="{
-                'projects-section--favorites': section.id === 'Favorites'
-              }"
               :data-testid="`ProjectsPage-${section.id}`"
-              :open="
-                section.id === 'Favorites'
-                  ? undefined
-                  : sectionPreferences.isOpen(section.id)
-              "
-              @toggle="
-                section.id !== 'Favorites' &&
-                  sectionPreferences.remember(section.id, $event)
-              "
+              :open="sectionPreferences.isOpen(section.id)"
+              @toggle="sectionPreferences.remember(section.id, $event)"
             >
               <template #summary>
                 <span class="projects-section__title">{{ section.title }}</span>
               </template>
               <div class="projects-section__body">
-                <div
-                  class="projects-grid"
-                  :class="{
-                    'projects-grid--favorites': section.id === 'Favorites'
-                  }"
-                >
+                <div class="projects-grid">
                   <!-- Карточка создания нового проекта -->
                   <div
-                    v-if="section.id === 'MyProjects'"
                     v-permission-disabled="{
                       resource: 'general.projects',
                       action: 'create'
@@ -91,6 +63,7 @@
                     v-for="project in section.projects"
                     :key="project.id"
                     class="project-card"
+                    data-testid="ProjectsPage-ProjectCard"
                     draggable="true"
                     :aria-grabbed="state.draggedProjectId === project.id"
                     :class="{
@@ -99,11 +72,6 @@
                       'project-card--drag-over':
                         state.projectDropTargetId === project.id
                     }"
-                    :data-testid="
-                      section.id === 'Favorites'
-                        ? 'ProjectsPage-FavoriteCard'
-                        : 'ProjectsPage-ProjectCard'
-                    "
                     @click="openProject(project)"
                     @dragend="onProjectDragEnd"
                     @dragover.prevent="onProjectDragOver(project)"
@@ -115,21 +83,15 @@
                         resource: 'general.projects',
                         action: 'update'
                       }"
+                      data-testid="ProjectsPage-StarToggle"
                       :class="[
                         'project-card__star',
                         { 'project-card__star--active': project.isFavorite }
                       ]"
-                      :data-testid="
-                        section.id === 'Favorites'
-                          ? 'ProjectsPage-StarBtn'
-                          : 'ProjectsPage-StarToggle'
-                      "
                       :data-tour-id="
-                        section.id === 'Favorites'
+                        project.isFavorite
                           ? 'ProjectsPage-Button-Deistvie1-1'
-                          : section.id === 'MyProjects'
-                            ? 'ProjectsPage-Button-Deistvie3-3'
-                            : undefined
+                          : 'ProjectsPage-Button-Deistvie3-3'
                       "
                       @click.stop="toggleFavorite(project)"
                     >
@@ -154,11 +116,9 @@
                       class="project-card__edit"
                       data-testid="ProjectsPage-EditBtn"
                       :data-tour-id="
-                        section.id === 'Favorites'
+                        project.isFavorite
                           ? 'ProjectsPage-Button-Deistvie2-2'
-                          : section.id === 'MyProjects'
-                            ? 'ProjectsPage-Button-Deistvie4-4'
-                            : undefined
+                          : 'ProjectsPage-Button-Deistvie4-4'
                       "
                       @click.stop="openEditModal(project)"
                     >
@@ -170,6 +130,35 @@
                       />
                     </button>
 
+                    <YTooltip
+                      v-else-if="
+                        taskBoardProjectsStore.currentBoardUserId &&
+                        Number(taskBoardProjectsStore.currentBoardUserId) !==
+                          project.createdById
+                      "
+                      class="project-card__creator"
+                      data-testid="ProjectsPage-CreatorAvatar"
+                      position="bottom-right"
+                      size="small"
+                      type="black"
+                      :hint="
+                        projectCreators.get(project.createdById)?.value ||
+                        `Пользователь №${project.createdById}`
+                      "
+                      @click.stop
+                    >
+                      <BoardUserAvatar
+                        border-radius="5px"
+                        title=""
+                        :image="projectCreators.get(project.createdById)?.image"
+                        :name="
+                          projectCreators.get(project.createdById)?.value ||
+                          `Пользователь №${project.createdById}`
+                        "
+                        :size="20"
+                      />
+                    </YTooltip>
+
                     <div class="project-card__center">
                       <div class="project-card__name">
                         {{ project.title }}
@@ -179,12 +168,8 @@
 
                     <div class="project-card__footer">
                       <ProjectMembersBadge
+                        data-testid="ProjectsPage-MembersBadge"
                         :count="project.membersCount"
-                        :data-testid="
-                          section.id === 'Favorites'
-                            ? 'ProjectsPage-Members'
-                            : 'ProjectsPage-MembersBadge'
-                        "
                         :error="state.usersLoadError"
                         :loading="state.isUsersLoading"
                         :member-ids="project.membersIds"
@@ -192,11 +177,7 @@
                       />
                       <span
                         class="project-card__date"
-                        :data-testid="
-                          section.id === 'Favorites'
-                            ? 'ProjectsPage-Date'
-                            : 'ProjectsPage-DateLabel'
-                        "
+                        data-testid="ProjectsPage-DateLabel"
                       >
                         {{ formatDate(project.createdAt) }}
                       </span>
@@ -204,16 +185,14 @@
                   </div>
                 </div>
               </div>
-            </component>
+            </YAccordion>
             <ProjectsTasksSection
-              v-if="group.id === 'sections'"
               key="created"
               scope="created"
               title="Задачи, созданные мной"
               @open-task="openPersonalTask"
             />
             <ProjectsTasksSection
-              v-if="group.id === 'sections'"
               key="assigned"
               scope="assigned"
               title="Задачи для меня"
@@ -259,6 +238,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ProjectMembersBadge from '@/views/TaskBoard/ProjectMembersBadge.vue';
+import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
 import ProjectsGantt from '@/views/TaskBoard/ProjectsGantt.vue';
 import ProjectPage from '@/views/TaskBoard/ProjectPage.vue';
 import ProjectsActivity from '@/views/TaskBoard/ProjectsActivity.vue';
@@ -275,58 +255,37 @@ import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
 import {
   type IBoardProjectForm,
   type IBoardProjectItem,
+  type IBoardUserOption,
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
 import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import { useAuthStore } from '@/stores/auth';
 import type { TProjectsView } from './interface/projects-view';
-import type {
-  IProjectsSection,
-  IProjectsSectionGroup
-} from './interface/projects-section';
+import type { IProjectsSection } from './interface/projects-section';
 import { resolveProjectsView } from './utils/projects-view';
 import { useProjectsSectionPreferences } from './composables/useProjectsSectionPreferences';
 
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const sectionPreferences = useProjectsSectionPreferences();
-const { projects, favoriteProjects, myProjects, usersOptions } = storeToRefs(
-  taskBoardProjectsStore
+const { projects, usersOptions } = storeToRefs(taskBoardProjectsStore);
+
+/** Находит создателей по ID доски в уже загруженном справочнике без новых запросов. */
+const projectCreators = computed<Map<number, IBoardUserOption>>(
+  () => new Map(usersOptions.value.map(user => [Number(user.key), user]))
 );
 
-/** Разделы независимы: избранное и собственные проекты остаются также в общем списке. */
-const projectSections = computed<IProjectsSection[]>(() => {
-  const sections: IProjectsSection[] = [
-    { id: 'Favorites', title: 'Избранное', projects: favoriteProjects.value },
-    { id: 'AllProjects', title: 'Все проекты', projects: projects.value },
-    { id: 'MyProjects', title: 'Мои проекты', projects: myProjects.value }
-  ];
-
-  // Как и прежде, пустое избранное не занимает место; остальные блоки всегда доступны.
-  return sections.filter(
-    section => section.id !== 'Favorites' || section.projects.length > 0
-  );
-});
-
-/** Общая полоса прокрутки не проходит через ленту избранного и её угловые плашки. */
-const projectSectionGroups = computed<IProjectsSectionGroup[]>(() => {
-  const groups: IProjectsSectionGroup[] = [
-    {
-      id: 'favorites',
-      sections: projectSections.value.filter(
-        section => section.id === 'Favorites'
-      )
-    },
-    {
-      id: 'sections',
-      sections: projectSections.value.filter(
-        section => section.id !== 'Favorites'
-      )
-    }
-  ];
-
-  return groups.filter(group => group.sections.length > 0);
-});
+/** Показывает каждый проект один раз, сохраняя персональный порядок внутри двух групп. */
+const projectSections = computed<IProjectsSection[]>(() => [
+  {
+    id: 'AllProjects',
+    title: 'Все проекты',
+    // Сортируем копию: избранное не перезаписывает порядок store, API или диаграммы.
+    projects: [...projects.value].sort(
+      (left, right) => Number(right.isFavorite) - Number(left.isFavorite)
+    )
+  }
+]);
 
 const { showError, showSuccess, showWarnings } = useBoardNotifications();
 
@@ -729,15 +688,9 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
   min-height: 0;
   min-width: 0;
   height: 100%;
-  /* Избранное и остальные разделы прокручиваются вместе, отдельно от истории. */
+  /* Проекты и списки задач прокручиваются вместе, отдельно от истории. */
   overflow-x: hidden;
   overflow-y: auto;
-}
-
-.projects-page__favorites {
-  flex-shrink: 0;
-  min-width: 0;
-  overflow: visible;
 }
 
 .projects-page__sections {
@@ -795,39 +748,11 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
   padding: 0 16px 0 15px;
 }
 
-/* Лента в родительском блоке, без белой панели и сворачивания. */
-.projects-section--favorites {
-  flex-shrink: 0;
-  min-width: 0;
-}
-
-.projects-section--favorites .projects-section__body {
-  padding: 0;
-}
-
 /* Грид карточек */
 .projects-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-
-/* Полоса скрыта, но горизонтальная прокрутка доступна; запас сохраняет плашки на углах. */
-.projects-grid--favorites {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  padding: 16px 16px 10px 0;
-}
-
-.projects-grid--favorites::-webkit-scrollbar {
-  display: none;
-}
-
-.projects-grid--favorites .project-card {
-  flex-shrink: 0;
-  background: var(--surface-overlay);
 }
 
 /* Карточка проекта */
@@ -908,6 +833,32 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 
 .project-card:hover .project-card__edit {
   opacity: 1;
+}
+
+/* В чужом проекте место карандаша занимает тот же аватар, что и в карточке задачи. */
+.project-card__creator {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
+}
+
+.project-card:hover .project-card__creator {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Подсказка телепортируется в body; только здесь сохраняем чёрный фон в обеих темах. */
+:global(
+    .tooltip-yui-kit__hint.tooltip-yui-kit__hint_black[data-testid='ProjectsPage-CreatorAvatar']
+  ) {
+  --tooltip-background-color: var(--text-black);
+  --tooltip-color: var(--text-white);
 }
 
 /* Центральный блок */

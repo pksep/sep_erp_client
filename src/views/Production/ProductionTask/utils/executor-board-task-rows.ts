@@ -1,11 +1,20 @@
 import { tablesEnumConfig } from '@pksep/zod-shared';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
+import { getTimeFromMinute } from '@/utils/time';
+import { addBoardTaskWorkloadDays } from '@/components/ProductionTask/Workload/extension/board-task-workload';
+import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
+import { getTaskFieldPermissions } from '@/views/TaskBoard/utils/task-field-permissions';
+import type { IWorkloadExecuter } from '@/components/ProductionTask/Workload/interface';
 import type { IRangeForDatePicker } from '@/utils/interface';
 import type {
   IExecutorBoardTask,
   IExecutorBoardTaskRow
 } from '../interface/executor-board-tasks';
+
+/** Формирует ключ локального календарного дня без времени и сдвига в UTC. */
+const getWorkDateKey = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 /** Проверяет дату задачи по включительным границам календаря общей таблицы. */
 const matchesRange = (
@@ -34,7 +43,8 @@ export const getExecutorBoardTaskRows = (
   tasks: IExecutorBoardTask[],
   search: string,
   startRange: IRangeForDatePicker | null,
-  readyRange: IRangeForDatePicker | null
+  readyRange: IRangeForDatePicker | null,
+  currentBoardUserId: string | null = null
 ): IExecutorBoardTaskRow[] => {
   const query = search.trim().toLocaleLowerCase();
 
@@ -43,8 +53,14 @@ export const getExecutorBoardTaskRows = (
     const description = removeTagOverContent(task.description || '').trim();
 
     if (
+      task.deletedAt ||
+      ['completed', 'in_review', 'archived'].includes(
+        task.columnStatus || ''
+      ) ||
       (query &&
-        !`${task.title} ${description}`.toLocaleLowerCase().includes(query)) ||
+        !`${task.title} ${description} ${task.linkedEntity?.designation || ''}`
+          .toLocaleLowerCase()
+          .includes(query)) ||
       !matchesRange(task.startDate, startRange) ||
       !matchesRange(task.dueDate, readyRange)
     ) {
@@ -54,14 +70,36 @@ export const getExecutorBoardTaskRows = (
     return [
       {
         id: task.id,
-        // Открываем существующий экран задачи, который сам проверяет доступ к проекту.
-        taskLocation: task.projectId
-          ? `/projects?view=main&taskProject=${task.projectId}&task=${task.id}`
-          : undefined,
+        // Контекст нужен штатной карточке поверх текущей страницы.
+        projectId: task.projectId,
+        canReadTask: task.canReadTask,
+        image: task.linkedEntityImage,
+        timeNormMinutes: task.timeNormMinutes || 0,
+        startTimeValue: task.startDate,
+        // Общая политика карточки: контроллер, исполнитель либо открытые атрибуты проекта.
+        canEditStartDate:
+          task.canReadTask !== false &&
+          getTaskFieldPermissions(
+            {
+              id: task.id,
+              createdById: task.createdById,
+              controllerIds: task.controllerIds?.map(String),
+              responsibleIds: task.responsibleIds?.map(String),
+              assigneeIds: task.assignees.map(assignment =>
+                String(assignment.userId)
+              )
+            },
+            currentBoardUserId,
+            task.attributesOwnerOnly
+          ).canEditStartDate,
         cells: {
           [tablesEnumConfig.name]: task.title,
           [tablesEnumConfig.description]: description,
-          [tablesEnumConfig.entityType]: 'ДЗ',
+          [tablesEnumConfig.entityType]: 'З',
+          [tablesEnumConfig.designation]: task.linkedEntity?.designation || '',
+          [tablesEnumConfig.timeToProduction]: task.timeNormMinutes
+            ? getTimeFromMinute(task.timeNormMinutes)
+            : '-',
           [tablesEnumConfig.responsibleUserName]: task.assignees
             .map(
               assignment =>
@@ -69,11 +107,64 @@ export const getExecutorBoardTaskRows = (
             )
             .join(', '),
           // Макет не приравнивает срок задачи к производственным датам операции.
-          [tablesEnumConfig.startTime]: getLocalDate(task.startDate, '-'),
+          [tablesEnumConfig.startTime]: task.startDate
+            ? getLocalDateAndTime(task.startDate, true).replace(' ', '\n')
+            : '-',
           [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
             getLocalDateAndTime(task.dueDate, true)
         }
       }
     ];
+  });
+};
+
+/** Добавляет норму к готовности и началу задачи, как в двух показателях загрузки ERP. */
+export const addExecutorBoardTaskWorkload = (
+  executers: IWorkloadExecuter[],
+  tasks: IExecutorBoardTask[],
+  executorId: number,
+  executorName = ''
+): IWorkloadExecuter[] => {
+  const activeTasks = tasks.filter(
+    task =>
+      !task.deletedAt &&
+      !['completed', 'in_review', 'archived'].includes(
+        task.columnStatus || ''
+      ) &&
+      Boolean(task.timeNormMinutes)
+  );
+  const rows = [...executers];
+
+  // У сотрудника с одними задачами досок может ещё не быть производственной строки.
+  if (
+    activeTasks.length &&
+    !rows.some(item => item.executer.id === executorId)
+  ) {
+    rows.push({
+      executer: { id: executorId, label: executorName },
+      isDebt: false,
+      // Повторяем двухнедельное окно штатного запроса, без чужих смен и дельт.
+      days: Array.from({ length: WORKLOAD_PAGE_DAYS }, (_, index) => {
+        const date = new Date();
+        date.setDate(date.getDate() + index);
+
+        return {
+          workDate: getWorkDateKey(date),
+          normHours: 0,
+          startWorkloadMinutes: 0,
+          deltaTime: 0,
+          datesToCheck: []
+        };
+      })
+    });
+  }
+
+  // Копируем дни: повторный пересчёт не должен накапливать норму в исходных данных.
+  return rows.map(executer => {
+    if (executer.executer.id !== executorId) return executer;
+
+    const days = addBoardTaskWorkloadDays(executer.days, activeTasks);
+
+    return { ...executer, days };
   });
 };

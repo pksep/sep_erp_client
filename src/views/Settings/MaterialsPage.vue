@@ -144,7 +144,7 @@
             data-testid="MaterialsPage-Content-Buttons-Button-4"
             data-tour-id="MaterialsPage-Button-Arhiv-4"
             size="small"
-            :disabled="isEditDisabled"
+            :disabled="isSelectionDisabled"
             @click="showConfirmRemove"
           >
             <template #left-icon>
@@ -321,10 +321,20 @@ const isTypeMaterialId = computed<boolean>(() =>
   Boolean(!state.typeMaterialId)
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
-const isEditDisabled = computed<boolean>(
+const isSelectionDisabled = computed<boolean>(
   () =>
     (isTypeMaterialId.value && isSubtypeId.value) || state.isSelectionFetchError
 );
+
+/** Блокирует редактирование до загрузки выбранного подтипа материала. */
+const isEditDisabled = computed<boolean>(() => {
+  // Проверяем ID, чтобы ответ для предыдущего выбора не разблокировал кнопку.
+  const isSubtypeNotLoaded = Boolean(
+    state.subtypeId && state.subtype?.id !== state.subtypeId
+  );
+
+  return isSelectionDisabled.value || isSubtypeNotLoaded;
+});
 
 /** Обрабатывает штатные ошибки API-запросов страницы материалов. */
 const handleKnownRequestError = (error: unknown): boolean => {
@@ -404,7 +414,7 @@ const hasSubtypeMaterialChanges = (
 ): boolean => {
   if (!currentSubtypeMaterial) return true;
 
-  const currentTypeIds = currentSubtypeMaterial.typeMaterials
+  const currentTypeIds = (currentSubtypeMaterial.typeMaterials || [])
     .filter(type => !type.ban)
     .map(type => Number(type.id))
     .sort((left, right) => left - right);
@@ -438,7 +448,7 @@ const unmountUpdate = async (): Promise<void> => {
       // Обновляем тип материала напрямую через API.
       const updatedType = await fetchUpdateTypeMaterial(state.dataToUpdate);
       // Приводим ответ API к локальному типу строки страницы.
-      const localUpdatedType = updatedType as unknown as ITypeMaterial;
+      const localUpdatedType = updatedType;
 
       // Заменяем обновлённый тип в локальном списке таблицы.
       state.allTypeMaterials = state.allTypeMaterials.map(type =>
@@ -458,8 +468,7 @@ const unmountUpdate = async (): Promise<void> => {
           state.subtypeId
         );
         // Приводим ответ API к локальному типу строки страницы.
-        const localUpdatedSubtype =
-          updatedSubtype as unknown as ISubtypeMaterial;
+        const localUpdatedSubtype = updatedSubtype;
 
         // Заменяем обновлённый подтип в локальном списке таблицы.
         state.allSubTypeMaterial = state.allSubTypeMaterial.map(subtype =>
@@ -524,7 +533,7 @@ const unmount = async (res): Promise<void> => {
         // Создаём тип материала напрямую через API.
         const createdType = await fetchCreateTypeMaterial(state.dataToUpdate);
         // Добавляем созданный тип в локальный список таблицы.
-        state.allTypeMaterials.push(createdType as unknown as ITypeMaterial);
+        state.allTypeMaterials.push(createdType);
         // Показываем успешное сообщение только после ответа сервера.
         showMessage('', 'Тип создался успешно', 's');
       }
@@ -561,9 +570,7 @@ const unmount = async (res): Promise<void> => {
           state.dataToUpdate
         );
         // Добавляем созданный подтип в локальный список таблицы.
-        state.allSubTypeMaterial.push(
-          createdSubtype as unknown as ISubtypeMaterial
-        );
+        state.allSubTypeMaterial.push(createdSubtype);
         // Показываем успешное сообщение только после ответа сервера.
         showMessage('', 'Подтип создался успешно', 's');
       }
@@ -600,7 +607,7 @@ const paginationFunction = {
       // Загружаем типы материалов с текущими параметрами пагинации.
       const result = await fetchAllTypeMaterialPagination(data);
       // Преобразуем ответ API в локальный тип строк таблицы.
-      const rows = result.rows as unknown as ITypeMaterial[];
+      const rows = result.rows;
 
       if (data.page === 0) {
         // Первая страница полностью заменяет локальные строки таблицы.
@@ -631,7 +638,7 @@ const paginationFunction = {
       // Загружаем подтипы материалов с текущими параметрами пагинации.
       const result = await fetchAllSubtypeMaterialPagination(data);
       // Преобразуем ответ API в локальный тип строк таблицы.
-      const rows = result.rows as unknown as ISubtypeMaterial[];
+      const rows = result.rows;
 
       if (data.page === 0) {
         // Первая страница полностью заменяет локальные строки таблицы.
@@ -838,7 +845,7 @@ const clickMat = async (parametrs: {
           state.typeMaterialId
         );
         // Сохраняем успешно загруженный объект локально.
-        state.type = selectedType as unknown as ITypeMaterial;
+        state.type = selectedType;
       } catch (error) {
         // Блокируем редактирование выбранной строки после ошибки запроса.
         state.isSelectionFetchError = true;
@@ -868,7 +875,7 @@ const clickMat = async (parametrs: {
           state.subtypeId
         );
         // Сохраняем успешно загруженный объект локально.
-        state.subtype = selectedSubtype as unknown as ISubtypeMaterial;
+        state.subtype = selectedSubtype;
       } catch (error) {
         // Блокируем редактирование выбранной строки после ошибки запроса.
         state.isSelectionFetchError = true;
@@ -981,14 +988,14 @@ onMounted(async () => {
     if (state.typeMaterialId) {
       const selectedType = await fetchGetOneTypeMaterial(state.typeMaterialId);
       // Сохраняем успешно восстановленный тип локально.
-      state.type = selectedType as unknown as ITypeMaterial;
+      state.type = selectedType;
     }
 
     // Подтип подгружается отдельно, потому что в query хранится только id.
     if (state.subtypeId) {
       const selectedSubtype = await fetchGetOneSubtypeMaterial(state.subtypeId);
       // Сохраняем успешно восстановленный подтип локально.
-      state.subtype = selectedSubtype as unknown as ISubtypeMaterial;
+      state.subtype = selectedSubtype;
     }
   } catch (error) {
     // Блокируем редактирование, если восстановить выбранный объект не удалось.
@@ -1030,6 +1037,10 @@ const { startThisTour } = useTour('materials-page-tour', materialsPageTour);
   height: 100%;
   width: 100%;
   padding: 10px 1px 10px 10px;
+}
+
+:deep(.materials-page__table .base-pagination-table__th) {
+  height: 66px;
 }
 
 :deep(.materials-page__table .table__body) {

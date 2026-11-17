@@ -207,7 +207,6 @@
           :id="state.entityIdForShipment"
           :key="state.shipmentKey"
           :type="state.entityTypeForShipment"
-          @unmount-close="state.shipmentKey = null"
         />
 
         <ModalOperationPath
@@ -236,6 +235,7 @@
           :operation-id="state.selectedId"
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
+          @unmount-end-animation="clearOperationByPtSelection"
         />
 
         <ModalOneProductionTaskNew
@@ -261,6 +261,7 @@ import {
   defineAsyncComponent,
   Fragment,
   h,
+  nextTick,
   reactive,
   withDirectives,
   type VNodeChild,
@@ -1048,6 +1049,7 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
       h(
         TableTdOperationExtension,
         {
+          operationDelays: operation,
           id: operation.id,
           key: `oper_${data.item.id}_${operInx}`,
           class: 'operation-table__td operation-table__td_operation',
@@ -1404,7 +1406,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thOperations',
               false
             ),
-          width: 134,
+          width: 162,
           render: renderOperationListCell
         });
         break;
@@ -1571,7 +1573,7 @@ const sortedColgroupItems = computed<OperationColgroupItem[]>(() => {
         items.push({
           columnKey: column.key,
           key: `${column.key}_${index}`,
-          width: column.width || 135
+          width: column.width || 162
         });
       }
 
@@ -1786,16 +1788,28 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
  * Закрывает все связанные модальные окна таблицы.
  */
 const unmountCloseModal = (): void => {
-  // Сбрасываем флаги и выбранные сущности, чтобы не переиспользовать старые id.
+  // Операция должна сохранить тип до завершения анимации выхода.
+  const isOperationClosing = state.isShowOperationByPtModal;
+
+  // Как и раньше, закрываем все окна, открываемые из строки таблицы.
   state.isShowOperationByPtModal = false;
-  state.selectedId = null;
-  state.selecteEntityType = null;
-  state.selectedEntityId = null;
-  state.selectProductionTaskId = null;
   state.isShowProductionTaskModal = false;
   state.openProduct = false;
   state.openCbed = false;
   state.openDetal = false;
+
+  if (!isOperationClosing) clearOperationByPtSelection();
+};
+
+/** Очищает контекст операции после завершения анимации закрытия. */
+const clearOperationByPtSelection = (): void => {
+  // Повторное открытие до окончания перехода сохраняет новый контекст.
+  if (state.isShowOperationByPtModal) return;
+
+  state.selectedId = null;
+  state.selecteEntityType = null;
+  state.selectedEntityId = null;
+  state.selectProductionTaskId = null;
 };
 
 /**
@@ -1924,7 +1938,11 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+
+  // Сначала монтируем окно с open=false, чтобы переход отработал при открытии.
+  nextTick((): void => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**
@@ -2163,7 +2181,7 @@ td {
 
 .operation-table__row:not(.operation-table__row_result)
   > td.table-td-operation {
-  height: var(--table-td-operation-min-height, 125px);
+  height: var(--table-td-operation-min-height, 155px);
 }
 
 .operation-table__row:not(.operation-table__row_result)
@@ -2217,14 +2235,15 @@ td.operation-table__cell_left,
   transition: all 0.2s ease;
 }
 
+/* Подсветка нейтральных ячеек сохраняет статусные цвета операций. */
 .operation-table__row:hover
-  :is(
-    td.operation-table__cell_total,
-    td.operation-table__cell_per-item,
-    td.operation-table__cell_left,
-    .operation-table__row_result > *
-  ) {
-  background-color: var(--table-surface-hover);
+  > td:not(
+    .table-td-operation_started,
+    .table-td-operation_finished,
+    .table-td-operation_queue
+  ),
+.operation-table__row:hover > td.table-td-operation_empty {
+  background-color: var(--action-secondary-pressed-bg);
 }
 
 .operation-table__th_time,

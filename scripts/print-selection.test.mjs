@@ -399,7 +399,7 @@ test('прежний Excel ставится в ту же очередь с вы�
   assert.equal(control.isColumnSelectionOpen.value, false);
 });
 
-test('оба блока ПЗ оборудования используют ту же панель, что и Excel', () => {
+test('единый блок ПЗ оборудования использует ту же панель, что и Excel', () => {
   for (const file of [
     'src/views/Production/ProductionTask/TaskByEquipment.vue',
     'src/components/ProductionTask/ExecutiveEquipment.vue',
@@ -428,8 +428,8 @@ test('оба блока ПЗ оборудования используют ту 
     'src/views/Production/ProductionTask/TaskByEquipment.vue'
   );
 
-  assert.equal((source.match(/submit-label="Печать"/g) || []).length, 2);
-  assert.equal((source.match(/:submit-selection=/g) || []).length, 2);
+  assert.equal((source.match(/submit-label="Печать"/g) || []).length, 1);
+  assert.equal((source.match(/:submit-selection=/g) || []).length, 1);
   assert.ok(source.includes('columnSelection: new Set(columns)'));
 });
 
@@ -1095,6 +1095,44 @@ test('печать изображения использует адрес BaseIm
   assert.equal(textOnly.querySelector('img'), null);
 });
 
+test('мини-таблица заготовки пропускает пустые параметры и безопасно выводит значения', t => {
+  const window = shipmentWindow(t);
+  const { createTableZagPrintTable } = loadModule(
+    'src/components/Metalloworking/extensions/table-zag.ts',
+    window
+  );
+
+  // Отсутствующие, нулевые и непоказываемые в TableZag параметры не создают строки.
+  for (const characteristics of [
+    undefined,
+    null,
+    {},
+    { length: 0, width: 0, mass: 10, trash: 1, dxl: { d: 2, l: 3 } }
+  ]) {
+    const printable = createTableZagPrintTable(characteristics);
+
+    assert.equal(printable.textContent, '-');
+    assert.equal(printable.nodeType, window.Node.TEXT_NODE);
+  }
+
+  const table = createTableZagPrintTable({
+    length: '<img src="bad.png">',
+    width: 0,
+    height: 2.5
+  });
+
+  assert.deepEqual(
+    Array.from(table.rows, row =>
+      Array.from(row.cells, cell => cell.textContent)
+    ),
+    [
+      ['Д', '<img src="bad.png"> мм'],
+      ['В', '2.5 мм']
+    ]
+  );
+  assert.equal(table.querySelector('img'), null);
+});
+
 test('BaseImage и печать одинаково обрабатывают CDN, локальные превью и неподходящие файлы', t => {
   const window = shipmentWindow(t);
   const { getImageSource } = loadModule('src/utils/image-source.ts', window, {
@@ -1326,20 +1364,42 @@ test('настоящий запуск МО печатает выбранные �
     'src/utils/print/print-element-in-page.ts',
     window
   );
+  const { createTableZagPrintTable } = loadModule(
+    'src/components/Metalloworking/extensions/table-zag.ts',
+    window
+  );
   const exports = {};
   const state = {
     selectColumns: new Set(),
     items: [
-      { designation: 'A-001', name: 'Вал', ordered: 4, image: 'part.jpg' }
+      {
+        designation: 'A-001',
+        name: 'Вал',
+        ordered: 4,
+        image: 'part.jpg',
+        workpieceParameters: {
+          length: 1000,
+          width: 200,
+          height: 30,
+          wallThickness: 2,
+          outsideDiameter: 25,
+          thickness: 3,
+          areaCrossSectional: 0.25,
+          mass: 10,
+          trash: 1
+        }
+      }
     ],
     optionsSelectColumn: [
       { field: 'number', label: '№' },
       { field: 'image', label: 'Изображение' },
       { field: 'designation', label: 'Обозначение' },
       { field: 'name', label: 'Наименование' },
-      { field: 'ordered', label: 'Количество' }
+      { field: 'ordered', label: 'Количество' },
+      { field: 'workpieceParameters', label: 'Параметры заготовки' }
     ]
   };
+  const originalItems = JSON.stringify(state.items);
   let printed = 0;
   let closed = 0;
 
@@ -1352,6 +1412,7 @@ test('настоящий запуск МО печатает выбранные �
     state,
     tablesEnumConfig,
     createJsonPrintTable,
+    createTableZagPrintTable,
     printElementInPage,
     waitForPrintImages,
     $tt: value => value,
@@ -1404,6 +1465,41 @@ test('настоящий запуск МО печатает выбранные �
   assert.equal(printed, 2);
   window.dispatchEvent(new window.Event('afterprint'));
   assert.equal(closed, 2);
+
+  // Проверяем настоящий обработчик со сложной ячейкой вместе с обычным столбцом.
+  state.selectColumns = new Set(['workpieceParameters', 'designation']);
+  await exports.handlePrint();
+
+  const parametersHost = window.document.getElementById('in-page-print-host');
+  const printedTable = parametersHost.querySelector('table');
+  const parametersCell = printedTable.tBodies[0].rows[0].cells[1];
+  const miniTable = parametersCell.querySelector('table');
+
+  assert.deepEqual(
+    Array.from(printedTable.tHead.rows[0].cells, cell => cell.textContent),
+    ['Обозначение', 'Параметры заготовки']
+  );
+  assert.equal(printedTable.tBodies[0].rows[0].cells[0].textContent, 'A-001');
+  assert.ok(miniTable);
+  assert.deepEqual(
+    Array.from(miniTable.rows, row =>
+      Array.from(row.cells, cell => cell.textContent)
+    ),
+    [
+      ['Д', '1000 мм'],
+      ['Ш', '200 мм'],
+      ['В', '30 мм'],
+      ['ТС', '2 мм'],
+      ['НД', '25 мм'],
+      ['Т', '3 мм'],
+      ['ПС', '0.25 м.кв']
+    ]
+  );
+  assert.equal(parametersCell.textContent.includes('[object Object]'), false);
+  assert.equal(JSON.stringify(state.items), originalItems);
+  assert.equal(printed, 3);
+  window.dispatchEvent(new window.Event('afterprint'));
+  assert.equal(closed, 3);
 });
 
 const pageSource = sourceOf('src/views/Sclad/IssueToPull/IssueToPull.vue');

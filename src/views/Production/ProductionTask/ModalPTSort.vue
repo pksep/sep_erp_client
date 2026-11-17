@@ -1,9 +1,17 @@
 <template>
   <ModalRight
     class="modal-pt-sort"
-    v-bind="props"
     data-tour-id="ModalPTSort-Main"
+    :animate-type="props.animateType"
     :data-testid="props.dataTestid"
+    :display-close-btn="props.displayCloseBtn"
+    :height="props.height"
+    :is-error="props.isError"
+    :is-reset-focus="props.isResetFocus"
+    :on-unmount-support="props.onUnmountSupport"
+    :open="props.open"
+    :position="props.position"
+    :width="props.width"
     @unmount-close="closeModal"
     @unmount-support="startThisTour"
   >

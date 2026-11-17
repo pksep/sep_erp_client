@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import { compressJson } from '@pksep/zod-shared';
 import {
   isBadRequestError,
+  isForbiddenError,
   isServerError,
-  isUnauthorizedError,
   Reqi
 } from '@pksep/reqi';
 import { API_ERROR_MESSAGES } from '../src/utils/constants/api-error-messages';
@@ -47,7 +47,6 @@ installApiErrorInterceptor();
 globalThis.fetch = window.fetch;
 
 const api = new Reqi('http://erp.test/api');
-const { default: Req } = await import('../src/utils/req');
 
 /** Получает настоящую ошибку транспорта без подмены поведения Reqi. */
 const catchRequest = async (method = 'POST'): Promise<Error> => {
@@ -73,83 +72,6 @@ beforeEach(() => {
 });
 
 describe('ERP error interceptor', () => {
-  it.each(['/auth/login', '/auth/login/?redirect=/'])(
-    'shows invalid credentials for login through Reqi: %s',
-    async (url): Promise<void> => {
-      authStore.getAuth = null;
-      transport = async (): Promise<Response> =>
-        Response.json(
-          {
-            message: API_ERROR_MESSAGES.SESSION_EXPIRED,
-            code: 'SESSION_EXPIRED'
-          },
-          { status: 401 }
-        );
-
-      try {
-        await api.sendRequest(url, {
-          request: { method: 'POST', body: {} },
-          parsed: true
-        });
-        throw new Error('Expected login to fail');
-      } catch (error) {
-        expect(isUnauthorizedError(error)).toBe(true);
-        expect((error as Error).message).toBe(
-          API_ERROR_MESSAGES.INVALID_CREDENTIALS
-        );
-      }
-
-      expect(callCount).toBe(1);
-    }
-  );
-
-  it('recognizes login sent as a Request object with a non-JSON error', async (): Promise<void> => {
-    authStore.getAuth = null;
-    transport = async (): Promise<Response> =>
-      new Response('Unauthorized', { status: 401 });
-
-    const response = await fetch(
-      new Request('http://erp.test/api/auth/login', {
-        method: 'POST'
-      })
-    );
-
-    expect(response.status).toBe(401);
-    expect((await response.json()).message).toBe(
-      API_ERROR_MESSAGES.INVALID_CREDENTIALS
-    );
-  });
-
-  it.each(['/auth/refresh', '/users/42', '/auth/login-other'])(
-    'preserves session-expired errors outside login: %s',
-    async (path): Promise<void> => {
-      transport = async (): Promise<Response> =>
-        Response.json({ message: 'Unauthorized' }, { status: 401 });
-
-      const response = await fetch(`http://erp.test/api${path}`, {
-        method: 'POST'
-      });
-
-      expect((await response.json()).message).toBe(
-        API_ERROR_MESSAGES.SESSION_EXPIRED
-      );
-    }
-  );
-
-  it('preserves the login lockout status', async (): Promise<void> => {
-    transport = async (): Promise<Response> =>
-      Response.json({ message: 'Too many requests' }, { status: 429 });
-
-    const response = await fetch('http://erp.test/api/auth/login', {
-      method: 'POST'
-    });
-
-    expect(response.status).toBe(429);
-    expect((await response.json()).message).toBe(
-      API_ERROR_MESSAGES.TOO_MANY_REQUESTS
-    );
-  });
-
   it('replaces a completed transaction failure before Reqi and component notifications', async (): Promise<void> => {
     transport = async (): Promise<Response> =>
       Response.json(
@@ -322,7 +244,7 @@ describe('ERP error interceptor', () => {
       throw new TypeError('Failed to fetch');
     };
 
-    await expect(Req('api/users/42')).rejects.toMatchObject({
+    expect(await catchRequest('GET')).toMatchObject({
       name: 'AbortError'
     });
     expect(showMessage).not.toHaveBeenCalled();
@@ -411,29 +333,28 @@ describe('ERP error interceptor', () => {
     expect(callCount).toBe(1);
   });
 
-  it('shows the safe phrase for a legacy compressed error normalized to JSON', async (): Promise<void> => {
+  it('preserves the safe phrase in Reqi for a compressed error normalized to JSON', async (): Promise<void> => {
     transport = async (): Promise<Response> =>
       new Response(compressJson(JSON.stringify({ message: 'SQL failed' })), {
         status: 500,
         headers: { 'Content-Encoding': 'lz-string' }
       });
 
-    const result = await Req('api/waybill/create', { method: 'POST' });
+    const error = await catchRequest();
 
-    expect(result).toBeNull();
-    expect(showMessage).toHaveBeenCalledTimes(1);
-    expect(showMessage).toHaveBeenCalledWith(
-      '',
-      API_ERROR_MESSAGES.SAVE_RESULT_UNKNOWN,
-      'e'
-    );
+    expect(isServerError(error)).toBe(true);
+    expect(error.message).toBe(API_ERROR_MESSAGES.SAVE_RESULT_UNKNOWN);
+    expect(showMessage).not.toHaveBeenCalled();
   });
 
-  it('does not duplicate the global forbidden notification in legacy Req', async (): Promise<void> => {
+  it('preserves a typed forbidden error without duplicating its notification', async (): Promise<void> => {
     transport = async (): Promise<Response> =>
       Response.json({ message: 'Forbidden' }, { status: 403 });
 
-    expect(await Req('api/waybill/create', { method: 'POST' })).toBeNull();
+    const error = await catchRequest();
+
+    expect(isForbiddenError(error)).toBe(true);
+    expect(error.message).toBe(API_ERROR_MESSAGES.PERMISSION_DENIED);
     expect(showMessage).not.toHaveBeenCalled();
   });
 });

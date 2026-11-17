@@ -369,7 +369,7 @@ import {
   defaultParametrsCbedProduct,
   defaultParametrsDetal
 } from '@/extensions/items/default-values';
-import { useTechProcess } from '@/stores/techprocess';
+import useTechProcess from '@/api/tech-process';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
@@ -378,7 +378,7 @@ import {
 } from '@/layouts/extensions/detal-payload';
 
 const usersStore = useUsersStore();
-const techProcessStore = useTechProcess();
+const { fetchGetTechProcess } = useTechProcess();
 const route = useRoute();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {
@@ -611,7 +611,7 @@ const save = async (): Promise<void> => {
           state.entity.list.pokDet,
           state.entity.list.material
         ];
-  const invalidItem = specificationLists.flat().find(item => {
+  const invalidItem = specificationLists.flat().find((item): boolean => {
     // В старых JSON-спецификациях норма может храниться числовой строкой.
     const quantity =
       typeof item.quantity === 'string' ? Number(item.quantity) : item.quantity;
@@ -970,9 +970,7 @@ onBeforeMount(async () => {
 
 onMounted(async () => {
   if (state.entity.techProcesses?.id) {
-    const res = await techProcessStore.fetchTechProcess(
-      state.entity.techProcesses.id
-    );
+    const res = await fetchGetTechProcess(state.entity.techProcesses.id);
     unmountTechProcess({
       id: state.entity.techProcesses?.id,
       opers: res.operations,

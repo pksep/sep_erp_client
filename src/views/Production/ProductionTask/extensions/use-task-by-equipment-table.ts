@@ -45,6 +45,7 @@ import {
 } from '@/views/Production/ProductionTask/interfaces/task-by-equipment-table';
 import { ProductTypeEnum } from '@/utils/enums';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import { useUsersStore } from '@/stores/users';
 
 /**
  * Создает независимую модель таблицы заданий по оборудованию.
@@ -139,6 +140,9 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     totalInfo: createEmptyTotalInfo()
   });
 
+  let requestRevision = 0;
+  let isRefreshing = false;
+
   /**
    * Возвращает taskId из текущего маршрута.
    * @returns Id производственного задания или null.
@@ -196,7 +200,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     searchString: state.searchString,
     sort: state.sort.length ? state.sort : undefined,
     workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
-    isShowCbed: options.filters.isShowCbed
+    isShowCbed: options.filters.isShowCbed,
+    includeAllEntityTypes: options.filters.includeAllEntityTypes
   });
 
   /** Выгружает все страницы текущего раздела, не только уже показанные строки. */
@@ -214,30 +219,62 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     });
 
   /** Загружает одну порцию строк для оборудования из маршрута. */
-  const getData = async (equipmentId: number): Promise<void> => {
-    // Без оборудования запрос не имеет смысла.
-    if (!equipmentId) return;
-
+  const getData = async (
+    equipmentId: number,
+    page: number
+  ): Promise<ITaskByEquipmentResponse> => {
     // Локальная переменная позволяет передать page без расширения shared DTO-типа.
     const requestData: TaskByEquipmentRequest = {
       ...getTableFilters(equipmentId),
-      page: state.page
+      page
     };
 
     // Получаем данные только для фильтра расчета текущего accordion.
-    state.data = await fetchGetTaskByEquipment(requestData);
+    const data = await fetchGetTaskByEquipment(requestData);
 
-    // count приходит с API для остановки бесконечной прокрутки.
-    state.itemsCount = state.data.count || 0;
+    // Старые серверы возвращают только userId, в том числе после переназначения.
+    if (
+      data.positions?.some(
+        item => item.responsibleUser === undefined && item.userId != null
+      )
+    ) {
+      // Переиспользуем тот же справочник и кеш, что и селектор исполнителя.
+      const users = await useUsersStore().getAllUsers({
+        light: true,
+        checkedCache: true
+      });
+      const usersById = new Map(
+        users.map(user => [user.id, { id: user.id, login: user.login }])
+      );
+
+      data.positions = data.positions.map(item => ({
+        ...item,
+        // Явный null нового API сохраняем: исполнитель действительно отсутствует.
+        responsibleUser:
+          item.responsibleUser === undefined
+            ? usersById.get(item.userId) ?? null
+            : item.responsibleUser
+      }));
+    }
+
+    // Чтение не меняет видимые строки до завершения всей загрузки.
+    return data;
   };
 
   /**
    * Добавляет строки таблицы по последнему ответу API.
    * @param equipmentId - Id оборудования из маршрута.
    */
-  const setData = async (equipmentId: number): Promise<void> => {
-    // Сначала обновляем сырой ответ.
-    await getData(equipmentId);
+  const setData = async (equipmentId: number, page: number): Promise<void> => {
+    const revision = requestRevision;
+    const data = await getData(equipmentId, page);
+
+    // Ответ старой пагинации не добавляется к обновлённой очереди.
+    if (revision !== requestRevision) return;
+
+    state.data = data;
+    state.itemsCount = data.count || 0;
+    state.page = page;
 
     // Затем добавляем преобразованные позиции к уже загруженным строкам.
     state.tasks = state.tasks.concat(
@@ -302,6 +339,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   ): IShortOperationItem => {
     // Собираем только поля, которые реально читает таблица.
     return {
+      operationDelays: dataOperation,
       id: dataOperation.id,
       typeOperationId: Number(dataOperation.name),
       name: String(dataOperation.fullName || dataOperation.name),
@@ -415,6 +453,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       idxByCurrentEquipment: item.detalIdx,
       entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),
       executerType: ExecutiveTypeEnum.equipment,
+      responsibleUser: item.responsibleUser ?? undefined,
       executerEntity: {
         id: equipment.id,
         label: equipment.name
@@ -473,6 +512,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         : '-',
       startTimeValue: item.startTime,
       isManualStartTime: item.isManualStartTime,
+      isManualQueuePosition: item.isManualQueuePosition,
       assignmentId: item.assignmentId ?? null,
       workStartCalcType: item.workStartCalcType,
       workStartReadinessDelay:
@@ -497,22 +537,55 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   };
 
   /**
-   * Полностью перезагружает текущую таблицу.
+   * Перечитывает таблицу, сохраняя видимые строки при фоновом обновлении.
    * @param equipmentId - Id оборудования из маршрута.
+   * @param preservePosition - Сохраняет строки и все подгруженные страницы.
    */
-  const reload = async (equipmentId: number): Promise<void> => {
+  const reload = async (
+    equipmentId: number,
+    preservePosition = false
+  ): Promise<void> => {
+    if (!equipmentId) return;
+
+    const revision = ++requestRevision;
+    const lastPage = preservePosition ? state.page : 0;
+    isRefreshing = true;
+
     try {
-      // Loader включается только для этой таблицы.
-      state.loader = true;
+      // При смене приоритета сохраняем строки и высоту прокрученной таблицы.
+      state.loader = !preservePosition;
+      if (!preservePosition) clearPagination();
 
-      // Новая загрузка всегда начинается с первой страницы.
-      clearPagination();
+      const pages = await Promise.all(
+        Array.from({ length: lastPage + 1 }, (_, page) =>
+          getData(equipmentId, page)
+        )
+      );
 
-      // Загружаем первую страницу свежих данных.
-      await setData(equipmentId);
+      // Фильтры или ресурс могли измениться, пока перечитывались страницы.
+      if (revision !== requestRevision) return;
+
+      state.data = pages[0];
+      state.itemsCount = state.data.count || 0;
+      state.page = pages.reduce(
+        (last, data, page) => (data.positions?.length ? page : last),
+        0
+      );
+
+      // Применяем все страницы одновременно: промежуточного пустого списка нет.
+      state.tasks = pages.flatMap(
+        data =>
+          data.positions?.map(item =>
+            getTaskByEquipmentItem(item, data.equipment as ModelEquipment)
+          ) || []
+      );
+      setTotalTime();
     } finally {
-      // Снимаем loader при любом результате запроса.
-      state.loader = false;
+      // Старый запрос не снимает блокировку более нового обновления.
+      if (revision === requestRevision) {
+        state.loader = false;
+        isRefreshing = false;
+      }
     }
   };
 
@@ -521,14 +594,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
    */
   const paginationFetch = async (): Promise<void> => {
     try {
-      // Переходим к следующей странице.
-      state.page += 1;
-
       // Загружаем следующую страницу текущего оборудования.
-      await setData(Number(route.params.equipmentId));
+      await setData(Number(route.params.equipmentId), state.page + 1);
     } catch {
-      // При ошибке возвращаем номер страницы назад.
-      state.page -= 1;
+      // Номер страницы меняется только после успешного ответа: доступен повтор.
     }
   };
 
@@ -537,6 +606,9 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
    * @param event - Scroll event из таблицы.
    */
   const callPagination = (event: Event): void => {
+    // Не добавляем старую страницу во время перечитывания очереди.
+    if (isRefreshing) return;
+
     // Общий helper сам проверяет достижение нижней границы.
     handleScroll({
       event,
@@ -640,6 +712,11 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
    * Сбрасывает данные таблицы.
    */
   const reset = (): void => {
+    // Запоздавшие запросы закрытой страницы больше не меняют её состояние.
+    requestRevision++;
+    isRefreshing = false;
+    state.loader = false;
+
     // Возвращаем сырой ответ к начальному состоянию.
     state.data = createEmptyResponse();
 

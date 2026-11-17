@@ -1,7 +1,15 @@
-import type { ITaskBoardTask } from '@/stores/task-board';
+import type { ITaskBoardTask } from '@/stores/interface/task-board';
 import type { TColumnStatus } from './column-status';
+import type { ITaskCardSubtaskCounter } from './task-card';
 
 export type TPersonalTaskScope = 'created' | 'assigned';
+
+export type TPersonalTaskSortField = 'dueDate' | 'startDate';
+
+export interface IPersonalTaskSort {
+  field: TPersonalTaskSortField;
+  descending: boolean;
+}
 
 export interface IPersonalTaskSectionProps {
   scope: TPersonalTaskScope;
@@ -13,6 +21,7 @@ export interface IPersonalTaskItem {
   projectId: number;
   projectPrefix: string;
   columnStatus?: TColumnStatus | null;
+  subtaskCounter?: ITaskCardSubtaskCounter;
 }
 
 export interface IPersonalTaskRawItem {
@@ -20,15 +29,22 @@ export interface IPersonalTaskRawItem {
   projectId: number;
   projectPrefix: string;
   columnStatus?: TColumnStatus | null;
+  subtaskCounter?: ITaskCardSubtaskCounter;
+}
+
+export interface IPersonalTaskSortOption extends IPersonalTaskSort {
+  label: string;
 }
 
 export interface IPersonalTaskPage {
+  total?: number;
   items: IPersonalTaskRawItem[];
   offset: number;
   hasMore: boolean;
 }
 
 export interface IPersonalTaskListState {
+  total: number | null;
   items: IPersonalTaskItem[];
   offset: number;
   hasMore: boolean;

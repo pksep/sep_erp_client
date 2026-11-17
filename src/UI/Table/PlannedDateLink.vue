@@ -1,13 +1,18 @@
 <template>
   <div ref="plannedDateLinkRef" class="delivery-planned-date-link">
     <span class="delivery-planned-date-link__text">
-      {{ getLocalDate(props.date, '-') }}
+      {{
+        props.isSelectTime
+          ? getLocalDateAndTime(props.date, true)
+          : getLocalDate(props.date, '-')
+      }}
     </span>
 
     <YCalendar
       :key="calendarKey"
       class="delivery-planned-date-link__calendar"
       :data-testid="props.dataTestid"
+      :is-select-time="props.isSelectTime"
       :set-date="props.date"
       @change="handleChange"
       @click="handleCalendarClick"
@@ -16,23 +21,19 @@
 </template>
 
 <script setup lang="ts">
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { isDate } from 'lodash';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import type { IPlannedDateLinkProps } from './interface';
 
 defineOptions({
   name: 'PlannedDateLink'
 });
 
-const props = withDefaults(
-  defineProps<{
-    date: Date | null | string;
-    dataTestid?: string;
-  }>(),
-  {
-    dataTestid: 'DeliveryPlannedDateLink'
-  }
-);
+const props = withDefaults(defineProps<IPlannedDateLinkProps>(), {
+  dataTestid: 'DeliveryPlannedDateLink',
+  isSelectTime: false
+});
 
 const emit = defineEmits<{
   (e: 'change', value: Date): void;
@@ -55,13 +56,18 @@ const isCalendarPopoverClick = (event: MouseEvent): boolean => {
     // Проверяем только DOM-элементы, чтобы безопасно читать classList.
     if (!(pathItem instanceof Element)) continue;
 
-    // Клик по самому календарю считается внутренним кликом.
-    if (pathItem.classList.contains('date-picker-yui-kit')) return true;
+    // Оба редактора должны оставаться открытыми при выборе дня и времени.
+    if (
+      pathItem.matches('.date-picker-yui-kit, .date-time-picker-yui-kit__panel')
+    )
+      return true;
 
     // Попап телепортируется в body, поэтому ищем календарь внутри popover.
     if (
       pathItem.classList.contains('popover-content') &&
-      pathItem.querySelector('.date-picker-yui-kit')
+      pathItem.querySelector(
+        '.date-picker-yui-kit, .date-time-picker-yui-kit__panel'
+      )
     ) {
       return true;
     }
@@ -197,5 +203,26 @@ onBeforeUnmount(removeDocumentClickListener);
 .delivery-planned-date-link__calendar :deep(.button-yui-kit) {
   min-height: auto;
   padding: 0;
+}
+
+/* В режиме даты и времени ссылка целиком открывает общий редактор. */
+.delivery-planned-date-link__calendar :deep(.date-time-picker-yui-kit__header) {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.delivery-planned-date-link__calendar
+  :deep(.date-time-picker-yui-kit__header > button:first-child) {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.delivery-planned-date-link__calendar
+  :deep(.date-time-picker-yui-kit__header > button:not(:first-child)) {
+  display: none;
 }
 </style>

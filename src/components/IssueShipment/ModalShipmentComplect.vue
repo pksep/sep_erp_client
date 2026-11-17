@@ -5,15 +5,18 @@
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
-    :open="state.openModal"
+    :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="init"
     @unmount-support="startThisTour"
   >
-    <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
+    <div
+      v-if="props.open && props.shipment"
+      :data-testid="`${props.dataTestid}-WrapperComplect1`"
+    >
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
         <h3 :data-testid="`${props.dataTestid}-Complectation-Title`">
-          Комплектация заказа {{ props.shipment.number_order }}
+          Комплектация заказа {{ props.shipment?.number_order }}
         </h3>
 
         <YButton
@@ -42,7 +45,10 @@
       </div>
     </div>
     <template #bottom>
-      <div class="shipment-short-information__buttons">
+      <div
+        v-if="props.open && props.shipment"
+        class="shipment-short-information__buttons"
+      >
         <HtmlTablePrintControl
           button-size="small"
           class="print-btn"
@@ -75,8 +81,8 @@
       </div>
     </template>
     <ModalComplect
-      v-if="state.showComplectModal"
-      :id="props.shipment.productId"
+      v-if="props.open && state.showComplectModal"
+      :id="props.shipment?.productId"
       :data-testid="`${props.dataTestid}-ModalComplect`"
       :type="ActionEntityTypes.product"
       @unmount="state.showComplectModal = false"
@@ -94,9 +100,8 @@ import { modalShipmentComplectTour } from './modal-shipment-complect.tour';
  * Кликнул на ячейку "иконка крестик" в колонке Комплектация/особенности заказа
  */
 
-import { random } from 'lodash';
-import { onMounted, reactive, ref } from 'vue';
-import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { reactive, ref, watch } from 'vue';
+import type { IModalShipmentComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
@@ -119,34 +124,42 @@ import ModalRight from '@/UI/ModalRight.vue';
 const { fetchShipmentComplectation } = useShipments();
 const permissionsStore = usePermissionsStore();
 const emits = defineEmits(['close']);
-const props = withDefaults(defineProps<IModalComplectProps>(), {
+const props = withDefaults(defineProps<IModalShipmentComplectProps>(), {
   dataTestid: 'ModalShipmentComplect'
 });
 
 const state = reactive({
-  openModal: false,
-  parametrs_cbed: null,
-  cbedModalKey: random(1, 999),
-  parametrs_detal: null,
-  detalModalKey: random(1, 999),
   tableSpecification: [],
   showComplectModal: false,
   loader: false,
   isFetchError: false
 });
+let loadRequestId = 0;
 
 /** Загружает состав конкретного заказа, не запрашивая полную карточку изделия. */
 const init = async (): Promise<void> => {
+  const shipmentId = props.shipment?.id;
+
+  // Скрытое окно не загружает заказ и не обращается к серверу без его ID.
+  if (!props.open || !shipmentId) return;
+
   if (!permissionsStore.canRequirement(SHIPMENT_COMPLECTATION_VIEW_POLICY)) {
     closeModal();
     return;
   }
-  state.openModal = true;
+
+  const requestId = ++loadRequestId;
+
   state.isFetchError = false;
   state.loader = true;
+  state.tableSpecification = [];
 
   try {
-    const shipment = await fetchShipmentComplectation(props.shipment.id);
+    const shipment = await fetchShipmentComplectation(shipmentId);
+
+    // Ответ закрытого окна или ранее выбранного заказа больше не актуален.
+    if (requestId !== loadRequestId) return;
+
     const product = shipment?.product;
     if (!product) {
       state.isFetchError = true;
@@ -166,13 +179,11 @@ const init = async (): Promise<void> => {
     }));
   } catch {
     // Глобальный перехватчик сообщает об ошибке; окно остаётся для повторной загрузки.
-    state.isFetchError = true;
+    if (requestId === loadRequestId) state.isFetchError = true;
   } finally {
-    state.loader = false;
+    if (requestId === loadRequestId) state.loader = false;
   }
 };
-
-onMounted(init);
 
 const printComplit = async (
   columnSelection: ReadonlySet<string>
@@ -182,7 +193,7 @@ const printComplit = async (
     printable: 'table',
     type: 'html',
     targetStyles: ['*'],
-    documentTitle: `Комплектация заказа ${props.shipment.product.articl}`,
+    documentTitle: `Комплектация заказа ${props.shipment?.product?.articl ?? ''}`,
     font_size: '10pt'
   });
 };
@@ -192,7 +203,7 @@ const createExcelRequest = (columns: string[]) =>
   CreateShipmentSpecificationExcelExportSchema.parse({
     reportType: ExcelExportReportType.shipmentSpecification,
     columns,
-    filters: { shipmentId: props.shipment.id }
+    filters: { shipmentId: props.shipment?.id }
   });
 
 /** Полная спецификация по-прежнему требует просмотра базы изделий. */
@@ -201,11 +212,36 @@ const openModalComplect = (): void => {
   state.showComplectModal = true;
 };
 
-const closeModal = () => {
-  state.openModal = false;
-
+/** Сообщает родителю о закрытии, оставляя управление open у него. */
+const closeModal = (): void => {
   emits('close');
 };
+
+/** Открытие и смена заказа запускают новую загрузку; закрытие сбрасывает данные окна. */
+watch(
+  [() => props.open, () => props.shipment?.id],
+  ([isOpen, shipmentId]): void => {
+    if (isOpen && shipmentId) {
+      // Новый заказ не наследует вложенное окно и подсветку столбцов предыдущего.
+      state.showComplectModal = false;
+      selectedExcelColumns.value = new Set();
+      void init();
+      return;
+    }
+
+    // Сбрасываем результат и отменяем применение ответа предыдущего запроса.
+    loadRequestId += 1;
+    state.loader = false;
+    state.isFetchError = false;
+    state.tableSpecification = [];
+    state.showComplectModal = false;
+    selectedExcelColumns.value = new Set();
+
+    if (isOpen) closeModal();
+  },
+  { immediate: true }
+);
+
 const { startThisTour } = useTour(
   'modal-shipment-complect-tour',
   modalShipmentComplectTour

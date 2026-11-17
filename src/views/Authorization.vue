@@ -191,7 +191,11 @@ import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
-import { isClientError, isTooManyRequestsError } from '@pksep/reqi';
+import {
+  isClientError,
+  isTooManyRequestsError,
+  isUnauthorizedError
+} from '@pksep/reqi';
 import { useBrowserLoginBlock } from '@/extensions/use-browser-login-block';
 
 const usersStore = useUsersStore();
@@ -230,11 +234,15 @@ const getAuth = computed(() => authStore.getAuth);
 
 const unAuth = (): void => authStore.unAuth();
 
+/** Выполняет вход и показывает ошибки авторизации в контексте формы. */
 const login = async (data: {
   tabel: string;
   password: string;
   saveSession: boolean;
 }): Promise<void | NavigationFailure> => {
+  // Сохранённый аккаунт использует тот же запрет Enter, что обычная форма.
+  if (isLoginBlocked.value) return;
+
   try {
     await authStore.loginAuth(data);
 
@@ -275,11 +283,15 @@ const login = async (data: {
   } catch (error) {
     if (isClientError(error)) {
       state.loginData.password = '';
-      const fallbackMessage = error.message;
-      // Reqi replaces a 429 response message with its default English text.
-      const message = isTooManyRequestsError(error)
-        ? 'Слишком много попыток входа, повторите через 1 минуту'
-        : fallbackMessage;
+      let message = error.message;
+
+      if (isUnauthorizedError(error)) {
+        // На форме входа 401 означает отказ в авторизации, а не истечение сеанса.
+        message = 'Неверный табельный номер или пароль';
+      } else if (isTooManyRequestsError(error)) {
+        // Reqi заменяет текст ответа 429 стандартным английским сообщением.
+        message = 'Слишком много попыток входа, повторите через 1 минуту';
+      }
 
       showMessage('', message, 'e');
       return;

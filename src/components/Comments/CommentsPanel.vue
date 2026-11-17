@@ -23,6 +23,7 @@
 
     <div class="modal-comment__content">
       <CommentsContent
+        :scroll-container-selector="props.scrollContainerSelector"
         @unmount-change-first-comment="handleChangeFirstComment"
         @unmount-paginate="handleFetchPaginate"
         @unmount-reply="handleSend"

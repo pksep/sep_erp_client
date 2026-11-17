@@ -8,18 +8,21 @@ import { useBoardNotifications } from './useBoardNotifications';
 import type {
   IPersonalTaskList,
   IPersonalTaskListState,
+  IPersonalTaskSort,
   TPersonalTaskScope
 } from '../interface/personal-task';
 
 /** Независимый список не меняет выбранный проект, доску и страницы её колонок. */
 export function usePersonalTaskList(
   scope: TPersonalTaskScope,
-  columnStatus: Ref<TColumnStatus | null> = ref(null)
+  columnStatuses: Ref<TColumnStatus[]> = ref([]),
+  sort: Ref<IPersonalTaskSort | null> = ref(null)
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
   const { showError } = useBoardNotifications();
   const state = reactive<IPersonalTaskListState>({
+    total: null,
     items: [],
     offset: 0,
     hasMore: true,
@@ -40,7 +43,8 @@ export function usePersonalTaskList(
         scope,
         state.offset,
         50,
-        columnStatus.value
+        columnStatuses.value,
+        sort.value
       );
       if (currentGeneration !== generation) return;
       if (!result.ok)
@@ -58,6 +62,9 @@ export function usePersonalTaskList(
             task: mapTaskBoardTask(item.task)
           }))
       );
+      // Общее число приходит с той же страницей, без отдельного запроса.
+      if (state.offset === 0 && result.data.total !== undefined)
+        state.total = result.data.total;
       state.offset = result.data.offset;
       state.hasMore = result.data.hasMore;
     } catch (error) {
@@ -78,6 +85,7 @@ export function usePersonalTaskList(
   async function reload(): Promise<void> {
     generation += 1;
     Object.assign(state, {
+      total: null,
       items: [],
       offset: 0,
       hasMore: true,
@@ -89,7 +97,7 @@ export function usePersonalTaskList(
   }
 
   watch(
-    [() => auth._sessionRevision, () => columnStatus.value],
+    [() => auth._sessionRevision, columnStatuses, sort],
     () => {
       void reload();
     },
