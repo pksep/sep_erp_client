@@ -136,6 +136,8 @@ const {
   fetchNextDays,
   state: stateTable
 } = useWorkloadTable({
+  // В режиме исполнителей задачи скрытых проектов не добавляют строки и часы.
+  onlyProductionProjects: true,
   decorators: {
     fetch: calle => {
       return async () => {

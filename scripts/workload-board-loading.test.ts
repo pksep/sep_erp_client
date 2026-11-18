@@ -16,11 +16,19 @@ const source = readFileSync(
   ),
   'utf8'
 );
+const workloadBodySource = readFileSync(
+  new URL(
+    '../src/components/ProductionTask/Workload/WorkloadBody.vue',
+    import.meta.url
+  ),
+  'utf8'
+);
 
 /** Исполняет настоящий загрузчик с настоящим Vue lifecycle и управляемыми ответами API. */
 function harness(
   allowPlanning = true,
-  includePzEmployee = true
+  includePzEmployee = true,
+  onlyProductionProjects = false
 ): IWorkloadBoardHarness {
   const calls: IWorkloadBoardHarness['calls'] = [];
   const replies: IWorkloadBoardHarness['replies'] = [];
@@ -61,9 +69,16 @@ function harness(
           ids: number[] | undefined,
           start: string,
           end: string,
-          debtBefore?: string
+          debtBefore?: string,
+          productionProjectsOnly?: boolean
         ): Promise<IWorkloadBoardHarness['replies'][number]> => {
-          calls.push({ ids, start, end, debtBefore });
+          calls.push({
+            ids,
+            start,
+            end,
+            debtBefore,
+            onlyProductionProjects: productionProjectsOnly
+          });
 
           return replies.shift() ?? { ok: true, data: [] };
         }
@@ -116,12 +131,30 @@ function harness(
     }
   });
   const scope = Vue.effectScope();
-  const model = scope.run(module.exports.default)!;
+  const model = scope.run(() =>
+    module.exports.default({ onlyProductionProjects })
+  )!;
 
   return { model, scope, calls, replies, erpCalls };
 }
 
 describe('Large workload Board loading', () => {
+  it('WorkloadBody enables the production-project filter', (): void => {
+    expect(workloadBodySource).toContain('onlyProductionProjects: true');
+  });
+
+  it('forwards the production-project filter to Board', async (): Promise<void> => {
+    const test = harness(true, true, true);
+
+    try {
+      await test.model.fetchWorkload(StockOrderType.ass);
+      expect(test.calls).toHaveLength(1);
+      expect(test.calls[0].onlyProductionProjects).toBe(true);
+    } finally {
+      test.scope.stop();
+    }
+  });
+
   it('loads all project workload with production access and merges pages without duplicate projects or hours', async (): Promise<void> => {
     const test = harness();
     const task = {
