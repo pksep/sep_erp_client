@@ -14,26 +14,33 @@
       <span class="task-card__number">{{
         number ?? `${prefix}-${task?.taskNumber}`
       }}</span>
-      <YTooltip
+      <TaskCardDate
+        v-if="
+          showStartDate &&
+          readOnly &&
+          view === 'list' &&
+          !hideBottom &&
+          !summaryOnly &&
+          task
+        "
+        class="task-card__date"
+        data-testid="TaskCard-Metadata-StartDate"
+        label="Дата начала работ"
+        :date="task.startDate"
+      />
+      <TaskCardDate
         v-if="
           !hideBottom &&
           !summaryOnly &&
-          task?.dueDate &&
+          (task?.dueDate || (showStartDate && task)) &&
           readOnly &&
           view === 'list'
         "
         class="task-card__date"
         data-testid="TaskCard-Metadata-DueDate"
-        hint="Требуемое время готовности"
-        position="bottom-center"
-        size="small"
-        type="black"
-      >
-        <span class="task-card__date-label">
-          <YIcon name="calendar" :height="16" :width="16" />
-          {{ dateFormatter.format(task.dueDate) }}
-        </span>
-      </YTooltip>
+        label="Требуемое время готовности"
+        :date="task?.dueDate ?? null"
+      />
       <div
         v-else-if="!hideBottom && !summaryOnly && task?.dueDate"
         class="task-card__date"
@@ -203,6 +210,7 @@ import { computed } from 'vue';
 import { BadgesTypeEnum } from '@pksep/yui';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+import TaskCardDate from './TaskCardDate.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import {
   useTaskBoardProjectsStore,
@@ -235,8 +243,6 @@ const props = withDefaults(defineProps<ITaskCardProps>(), {
   tagOptions: () => [],
   dataTestid: 'TaskCard'
 });
-
-const dateFormatter = new Intl.DateTimeFormat('ru-RU');
 
 const statusOption = computed(() =>
   COLUMN_STATUS_OPTIONS.find(option => option.value === props.columnStatus)
@@ -453,7 +459,6 @@ const assignees = computed(() =>
   flex-shrink: 0;
 }
 
-.task-card__date-label,
 .task-card__date :deep(.date-picker-yui-kit__header-btn) {
   height: 20px;
   padding: 0 6px;
@@ -480,12 +485,6 @@ const assignees = computed(() =>
 
 .task-card__date :deep(.date-picker-yui-kit__header-btn__dash) {
   font-size: 11px;
-}
-
-.task-card__date-label {
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
 }
 
 /* Те же поля и редакторы в одной строке; высота не зависит от длины названия. */

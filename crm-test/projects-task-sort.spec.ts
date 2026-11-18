@@ -35,19 +35,31 @@ describe('Personal tasks sort menu', () => {
     const menu = wrapper.get(
       '[data-testid="ProjectsPage-Tasks-created-SortMenu-OptionsList"]'
     );
+    const startTrigger = wrapper.get(
+      '[data-testid="ProjectsPage-Tasks-created-StartDateSort"]'
+    );
+    const startMenu = wrapper.get(
+      '[data-testid="ProjectsPage-Tasks-created-StartDateSortMenu-OptionsList"]'
+    );
     await flushPromises();
 
     await trigger.trigger('click');
     expect(menu.isVisible()).toBe(true);
     expect(trigger.attributes('aria-expanded')).toBe('true');
     const options = menu.findAll('button');
+    expect(options).toHaveLength(2);
     expect(options[0].attributes('aria-pressed')).toBe('true');
     await options[0].trigger('click');
     expect(menu.isVisible()).toBe(false);
     expect(fetchPersonalTasks).toHaveBeenCalledTimes(1);
 
     await trigger.trigger('click');
-    await options[3].trigger('click');
+    await startTrigger.trigger('click');
+    expect(menu.isVisible()).toBe(false);
+    expect(startMenu.isVisible()).toBe(true);
+    const startOptions = startMenu.findAll('button');
+    expect(startOptions).toHaveLength(2);
+    await startOptions[1].trigger('click');
     await flushPromises();
     expect(fetchPersonalTasks).toHaveBeenNthCalledWith(
       2,
@@ -60,15 +72,16 @@ describe('Personal tasks sort menu', () => {
         descending: true
       }
     );
-    expect(trigger.attributes('aria-expanded')).toBe('false');
+    expect(startTrigger.attributes('aria-expanded')).toBe('false');
     expect(wrapper.get('details').attributes('open')).toBeDefined();
-    expect(document.activeElement).toBe(trigger.element);
+    expect(document.activeElement).toBe(startTrigger.element);
 
-    await trigger.trigger('click');
-    expect(options[3].attributes('aria-pressed')).toBe('true');
-    await options[3].trigger('keydown', { key: 'Escape' });
-    expect(menu.isVisible()).toBe(false);
-    expect(document.activeElement).toBe(trigger.element);
+    await startTrigger.trigger('click');
+    expect(startOptions[1].attributes('aria-pressed')).toBe('true');
+    expect(options[0].attributes('aria-pressed')).toBe('false');
+    await startOptions[1].trigger('keydown', { key: 'Escape' });
+    expect(startMenu.isVisible()).toBe(false);
+    expect(document.activeElement).toBe(startTrigger.element);
     expect(fetchPersonalTasks).toHaveBeenCalledTimes(2);
   });
 });

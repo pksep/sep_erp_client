@@ -38,64 +38,26 @@
             @change="setStatuses"
           />
         </div>
-        <YSelectList
-          class="projects-tasks-section__sort"
-          is-use-anchor
-          :data-testid="`ProjectsPage-Tasks-${scope}-SortMenu`"
-          :is-opened="isSortMenuOpen"
-          @change="isSortMenuOpen = $event"
-          @click.stop
-          @keydown.esc="handleSortEscape"
-          @keydown.stop
-        >
-          <template #body="{ closeOpenList }">
-            <button
-              ref="sortTrigger"
-              aria-label="Сортировка задач"
-              class="projects-tasks-section__sort-trigger"
-              type="button"
-              :aria-controls="sortOptionsId"
-              :aria-expanded="isSortMenuOpen"
-              :data-testid="`ProjectsPage-Tasks-${scope}-Sort`"
-              :data-tour-id="`ProjectsPage-Tasks-${scope}-Sort`"
-              @click.prevent="closeOpenList"
-            >
-              <YIcon
-                :height="16"
-                :name="activeSort.descending ? 'desc' : 'asc'"
-                :width="16"
-              />
-            </button>
-          </template>
-          <template #options>
-            <li
-              :id="sortOptionsId"
-              class="projects-tasks-section__sort-options"
-            >
-              <button
-                v-for="option in dateSortOptions"
-                :key="option.label"
-                class="projects-tasks-section__sort-option"
-                type="button"
-                :aria-pressed="isCurrentSort(option)"
-                @click.stop.prevent="setDateSort(option)"
-              >
-                <span
-                  aria-hidden="true"
-                  class="projects-tasks-section__sort-mark"
-                >
-                  <YIcon
-                    v-if="isCurrentSort(option)"
-                    name="checked"
-                    :height="14"
-                    :width="14"
-                  />
-                </span>
-                {{ option.label }}
-              </button>
-            </li>
-          </template>
-        </YSelectList>
+        <ProjectsTaskDateSort
+          field="dueDate"
+          label="Срок"
+          title="Сортировка по сроку готовности"
+          :active-sort="activeSort"
+          :data-testid="`ProjectsPage-Tasks-${scope}-Sort`"
+          :is-open="openSortField === 'dueDate'"
+          @change="sort = $event"
+          @open-change="handleSortMenu('dueDate', $event)"
+        />
+        <ProjectsTaskDateSort
+          field="startDate"
+          label="Начало"
+          title="Сортировка по дате начала работ"
+          :active-sort="activeSort"
+          :data-testid="`ProjectsPage-Tasks-${scope}-StartDateSort`"
+          :is-open="openSortField === 'startDate'"
+          @change="sort = $event"
+          @open-change="handleSortMenu('startDate', $event)"
+        />
         <CommentCounter
           v-if="commentCounters.state.scopes[scope].loaded"
           class="projects-tasks-section__comments"
@@ -119,6 +81,7 @@
             tabindex="0"
             view="list"
             read-only
+            show-start-date
             :aria-label="`${item.projectPrefix}-${item.task.taskNumber}: ${item.task.title}`"
             :column-status="item.columnStatus ?? null"
             :comment-counter="commentCounters.taskCounter(item.task.id)"
@@ -161,15 +124,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  useId,
-  watch
-} from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { BadgesTypeEnum } from '@pksep/yui';
 import AccordionButton from '@/UI/AccordionButton.vue';
@@ -179,11 +134,12 @@ import {
 } from '@/stores/task-board-projects';
 import { useTaskBoardStore } from '@/stores/task-board';
 import TaskCard, { type TagOption } from './TaskCard.vue';
+import ProjectsTaskDateSort from './ProjectsTaskDateSort.vue';
 import type {
   IPersonalTaskItem,
   IPersonalTaskSectionProps,
   IPersonalTaskSort,
-  IPersonalTaskSortOption
+  TPersonalTaskSortField
 } from './interface/personal-task';
 import { usePersonalTaskList } from './composables/usePersonalTaskList';
 import { useAuthStore } from '@/stores/auth';
@@ -211,65 +167,15 @@ const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
   type: BadgesTypeEnum[option.type]
 }));
 const sort = ref<IPersonalTaskSort | null>(null);
+const openSortField = ref<TPersonalTaskSortField | null>(null);
 const activeSort = computed(
   (): IPersonalTaskSort => sort.value ?? { field: 'dueDate', descending: false }
 );
-const isSortMenuOpen = ref(false);
-const sortTrigger = ref<HTMLButtonElement | null>(null);
-const sortOptionsId = `personal-task-sort-${useId()}`;
 
-const dateSortOptions: IPersonalTaskSortOption[] = [
-  {
-    label: 'Срок готовности: от ранних к поздним',
-    field: 'dueDate',
-    descending: false
-  },
-  {
-    label: 'Срок готовности: от поздних к ранним',
-    field: 'dueDate',
-    descending: true
-  },
-  {
-    label: 'Дата начала работ: от ранних к поздним',
-    field: 'startDate',
-    descending: false
-  },
-  {
-    label: 'Дата начала работ: от поздних к ранним',
-    field: 'startDate',
-    descending: true
-  }
-];
-
-/** Сравнивает пункт с фактическим порядком, в том числе с порядком по умолчанию. */
-function isCurrentSort({ field, descending }: IPersonalTaskSort): boolean {
-  return (
-    activeSort.value.field === field &&
-    activeSort.value.descending === descending
-  );
-}
-
-/** Закрывает список и возвращает фокус на кнопку без прокрутки. */
-function closeSortOptions(): void {
-  isSortMenuOpen.value = false;
-  sortTrigger.value?.focus({ preventScroll: true });
-}
-
-/** Позволяет уйти из открытого списка с клавиатуры. */
-function handleSortEscape(event: KeyboardEvent): void {
-  if (!isSortMenuOpen.value) return;
-
-  event.preventDefault();
-  closeSortOptions();
-}
-
-/** Применяет новый порядок ко всему списку и закрывает меню после выбора. */
-function setDateSort(option: IPersonalTaskSort): void {
-  closeSortOptions();
-  // Выбор уже активного пункта не сбрасывает загруженные страницы.
-  if (isCurrentSort(option)) return;
-
-  sort.value = { field: option.field, descending: option.descending };
+/** В одном разделе одновременно открывается только одно меню сортировки. */
+function handleSortMenu(field: TPersonalTaskSortField, open: boolean): void {
+  if (open) openSortField.value = field;
+  else if (openSortField.value === field) openSortField.value = null;
 }
 
 const { state, loadMore, reload } = usePersonalTaskList(
@@ -362,6 +268,7 @@ function projectTags(projectId: number): TagOption[] {
 /** Подгружает у нижнего края только раскрытого блока, без внешнего скролла страницы. */
 function handleToggle(event: Event): void {
   sectionPreferences.remember(props.scope, event);
+  if (!sectionPreferences.isOpen(props.scope)) openSortField.value = null;
   void loadVisiblePage();
 }
 
@@ -439,6 +346,7 @@ onUnmounted(() => {
 
 .projects-tasks-section__summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   cursor: pointer;
@@ -454,6 +362,7 @@ onUnmounted(() => {
 
 .projects-tasks-section__title {
   flex: 1;
+  flex-basis: 110px;
   min-width: 0;
   margin: 0;
   font-size: 14px;
@@ -465,8 +374,12 @@ onUnmounted(() => {
 .projects-tasks-section__actions {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: stretch;
+  justify-content: flex-end;
   gap: inherit;
+  margin-inline-start: auto;
 }
 
 .projects-tasks-section__comments {
@@ -555,78 +468,6 @@ onUnmounted(() => {
 .projects-tasks-section__empty {
   color: var(--text-secondary);
   font-size: 14px;
-}
-
-.projects-tasks-section__sort {
-  display: flex;
-  flex: 0 0 24px;
-  width: 24px;
-}
-
-/* Меню открывается к краю секции и получает ширину текста, а не кнопки. */
-.projects-tasks-section__sort :deep(.select-list-yui-kit__list) {
-  --sort-menu-max-width: min(20rem, calc(100vw - 24px));
-
-  box-sizing: border-box;
-  right: clamp(
-    12px,
-    anchor(right),
-    calc(100vw - var(--sort-menu-max-width) - 12px)
-  );
-  left: auto;
-  width: max-content;
-  max-width: var(--sort-menu-max-width);
-  max-height: calc(100vh - 24px);
-  position-try-fallbacks: flip-block;
-  border-color: var(--border-table);
-}
-
-.projects-tasks-section__sort-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  min-height: 24px;
-  padding: 0;
-  border: 0.5px solid var(--border-table);
-  border-radius: 5px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.projects-tasks-section__sort-options {
-  display: flex;
-  flex-direction: column;
-  padding: 4px;
-  background: var(--surface-overlay);
-}
-
-.projects-tasks-section__sort-option {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.projects-tasks-section__sort-mark {
-  display: inline-flex;
-  flex: 0 0 14px;
-  color: var(--text-link);
-}
-
-.projects-tasks-section__sort-option:hover,
-.projects-tasks-section__sort-option[aria-pressed='true'],
-.projects-tasks-section__sort-trigger:hover {
-  background: var(--table-surface-hover);
 }
 
 .projects-tasks-section__sentinel {

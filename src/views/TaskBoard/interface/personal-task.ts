@@ -32,8 +32,13 @@ export interface IPersonalTaskRawItem {
   subtaskCounter?: ITaskCardSubtaskCounter;
 }
 
-export interface IPersonalTaskSortOption extends IPersonalTaskSort {
+export interface IPersonalTaskDateSortProps {
+  activeSort: IPersonalTaskSort;
+  dataTestid: string;
+  field: TPersonalTaskSortField;
+  isOpen: boolean;
   label: string;
+  title: string;
 }
 
 export interface IPersonalTaskPage {
