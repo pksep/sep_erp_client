@@ -45,7 +45,7 @@
           :active-sort="activeSort"
           :data-testid="`ProjectsPage-Tasks-${scope}-Sort`"
           :is-open="openSortField === 'dueDate'"
-          @change="sort = $event"
+          @change="activeSort = $event"
           @open-change="handleSortMenu('dueDate', $event)"
         />
         <ProjectsTaskDateSort
@@ -55,7 +55,7 @@
           :active-sort="activeSort"
           :data-testid="`ProjectsPage-Tasks-${scope}-StartDateSort`"
           :is-open="openSortField === 'startDate'"
-          @change="sort = $event"
+          @change="activeSort = $event"
           @open-change="handleSortMenu('startDate', $event)"
         />
         <CommentCounter
@@ -166,11 +166,11 @@ const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
   label: option.label,
   type: BadgesTypeEnum[option.type]
 }));
-const sort = ref<IPersonalTaskSort | null>(null);
+const activeSort = ref<IPersonalTaskSort>({
+  field: 'dueDate',
+  descending: false
+});
 const openSortField = ref<TPersonalTaskSortField | null>(null);
-const activeSort = computed(
-  (): IPersonalTaskSort => sort.value ?? { field: 'dueDate', descending: false }
-);
 
 /** В одном разделе одновременно открывается только одно меню сортировки. */
 function handleSortMenu(field: TPersonalTaskSortField, open: boolean): void {
@@ -181,7 +181,7 @@ function handleSortMenu(field: TPersonalTaskSortField, open: boolean): void {
 const { state, loadMore, reload } = usePersonalTaskList(
   props.scope,
   selectedStatuses,
-  sort
+  activeSort
 );
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const board = useTaskBoardStore();

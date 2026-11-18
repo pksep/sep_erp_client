@@ -1,66 +1,45 @@
 <template>
-  <YSelectList
+  <YBaseFilter
     class="projects-task-date-sort"
+    default-option=""
+    title=""
     is-use-anchor
     :data-testid="`${dataTestid}Menu`"
     :is-opened="isOpen"
-    @change="emit('openChange', $event)"
-    @click.stop
-    @keydown.esc="handleEscape"
-    @keydown.stop
+    :model-value="direction"
+    :options="options"
+    @change="selectOrder"
+    @click.stop.prevent
+    @keydown.stop="handleMenuKeydown"
+    @unmount-open="emit('openChange', $event)"
   >
     <template #body="{ closeOpenList }">
       <button
         ref="trigger"
         class="projects-task-date-sort__trigger"
         type="button"
-        :aria-controls="optionsId"
         :aria-expanded="isOpen"
         :aria-label="title"
-        :class="{ 'projects-task-date-sort__trigger--selected': isActive }"
         :data-testid="dataTestid"
         :data-tour-id="dataTestid"
         @click.prevent="closeOpenList"
       >
         {{ label }}
         <YIcon
+          class="projects-task-date-sort__icon"
+          :class="{ 'projects-task-date-sort__icon_active': direction }"
           :height="16"
-          :name="isActive && activeSort.descending ? 'desc' : 'asc'"
+          :name="direction || 'reset'"
           :width="16"
         />
       </button>
     </template>
-
-    <template #options>
-      <li :id="optionsId" class="projects-task-date-sort__options">
-        <YButton
-          v-for="option in options"
-          :key="option.label"
-          class="projects-task-date-sort__option"
-          size="small"
-          type="popover"
-          :aria-pressed="
-            isActive && activeSort.descending === option.descending
-          "
-          @click.stop.prevent="selectOrder(option.descending)"
-        >
-          <span aria-hidden="true" class="projects-task-date-sort__mark">
-            <YIcon
-              v-if="isActive && activeSort.descending === option.descending"
-              name="checked"
-              :height="14"
-              :width="14"
-            />
-          </span>
-          {{ option.label }}
-        </YButton>
-      </li>
-    </template>
-  </YSelectList>
+  </YBaseFilter>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, ref, watch } from 'vue';
+import type { OptionsObject } from '@pksep/yui';
 import type {
   IPersonalTaskDateSortProps,
   IPersonalTaskSort
@@ -72,14 +51,19 @@ const emit = defineEmits<{
   openChange: [open: boolean];
 }>();
 const trigger = ref<HTMLButtonElement | null>(null);
-const optionsId = `personal-date-sort-${useId()}`;
-const options = [
-  { label: 'От ранних к поздним', descending: false },
-  { label: 'От поздних к ранним', descending: true }
-];
-const isActive = computed(
-  (): boolean => props.activeSort.field === props.field
-);
+const direction = computed((): 'asc' | 'desc' | '' => {
+  if (props.activeSort.field !== props.field) return '';
+
+  return props.activeSort.descending ? 'desc' : 'asc';
+});
+const options = computed((): OptionsObject[] => [
+  { key: 'asc', value: 'От ранних к поздним', used: direction.value === 'asc' },
+  {
+    key: 'desc',
+    value: 'От поздних к ранним',
+    used: direction.value === 'desc'
+  }
+]);
 
 /** Возвращает фокус на кнопку после выбора или Escape. */
 function closeMenu(): void {
@@ -87,20 +71,48 @@ function closeMenu(): void {
   trigger.value?.focus({ preventScroll: true });
 }
 
-/** Закрывает открытый список с клавиатуры. */
-function handleEscape(event: KeyboardEvent): void {
+/** Оставляет стандартные пункты доступными при навигации клавишей Tab. */
+watch(
+  () => props.isOpen,
+  open => {
+    if (!open) return;
+
+    const menu = trigger.value?.closest('.projects-task-date-sort');
+    menu
+      ?.querySelectorAll<HTMLElement>('.filter__options-option')
+      .forEach(option => {
+        option.tabIndex = 0;
+        option.setAttribute('role', 'button');
+      });
+  },
+  { flush: 'post' }
+);
+
+/** Сохраняет выбор клавишами и закрытие через Escape. */
+function handleMenuKeydown(event: KeyboardEvent): void {
   if (!props.isOpen) return;
 
-  event.preventDefault();
-  closeMenu();
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeMenu();
+  } else if (
+    (event.key === 'Enter' || event.key === ' ') &&
+    event.target instanceof HTMLElement &&
+    event.target.classList.contains('filter__options-option')
+  ) {
+    event.preventDefault();
+    event.target.click();
+  }
 }
 
 /** Обновляет порядок только при выборе нового поля или направления. */
-function selectOrder(descending: boolean): void {
-  closeMenu();
-  if (isActive.value && props.activeSort.descending === descending) return;
+function selectOrder(value: string | string[]): void {
+  if (value !== 'asc' && value !== 'desc') return;
 
-  emit('change', { field: props.field, descending });
+  closeMenu();
+  if (direction.value === value) return;
+
+  emit('change', { field: props.field, descending: value === 'desc' });
 }
 </script>
 
@@ -112,7 +124,7 @@ function selectOrder(descending: boolean): void {
 }
 
 /* Список использует ширину текста и остаётся в окне у правого края. */
-.projects-task-date-sort :deep(.select-list-yui-kit__list) {
+.projects-task-date-sort :deep(.filter__options) {
   --sort-menu-max-width: min(16rem, calc(100vw - 24px));
 
   box-sizing: border-box;
@@ -149,31 +161,12 @@ function selectOrder(descending: boolean): void {
   background: var(--action-secondary-hover-bg);
 }
 
-.projects-task-date-sort__trigger--selected {
-  color: var(--text-primary);
-  background: var(--surface-input-secondary);
+.projects-task-date-sort__icon {
+  flex-shrink: 0;
+  color: var(--text-light-color);
 }
 
-.projects-task-date-sort__options {
-  display: grid;
-  gap: 5px;
-  padding: 5px;
-}
-
-.projects-task-date-sort__option {
-  justify-content: flex-start;
-  gap: 6px;
-  width: 100%;
-  white-space: normal;
-}
-
-.projects-task-date-sort__option[aria-pressed='true'] {
-  background: var(--action-secondary-pressed-bg);
-}
-
-.projects-task-date-sort__mark {
-  display: inline-flex;
-  flex: 0 0 14px;
-  color: var(--text-link);
+.projects-task-date-sort__icon_active {
+  color: var(--text-brand);
 }
 </style>
