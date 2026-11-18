@@ -105,7 +105,7 @@ test('completion keeps a persistent reload notice through idle polls and another
     const completedNotice = { ...notifications.getUserActionNotified[0] };
 
     expect(completedNotice.message).toBe(
-      'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.'
+      'Обновите страницу, чтобы увидеть актуальную информацию'
     );
     expect(completedNotice.persistent).toBe(true);
     await Bun.sleep(3200);
@@ -218,7 +218,7 @@ test('a fast recalculation completed between idle polls still requires reload', 
     await Bun.sleep(3200);
     expect(notifications.getUserActionNotified).toHaveLength(1);
     expect(notifications.getUserActionNotified[0].message).toBe(
-      'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.'
+      'Обновите страницу, чтобы увидеть актуальную информацию'
     );
   } finally {
     scope.stop();

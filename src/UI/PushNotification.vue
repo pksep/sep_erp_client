@@ -9,11 +9,43 @@
       "
     >
       <LoadingNotification
-        v-if="msg.loading"
-        :message="msg.message"
+        v-if="msg.loading || msg.reload"
+        :class="{ 'push-notification_reload': msg.reload }"
+        :loading="Boolean(msg.loading)"
+        :message="
+          msg.message ||
+          (msg.reload
+            ? 'Обновите страницу, чтобы увидеть актуальную информацию'
+            : '')
+        "
         :style="{ marginTop: style(inx).marginTop }"
         :title="msg.title"
-      />
+      >
+        <template v-if="msg.reload" #actions>
+          <div class="push-notification__actions">
+            <YButton
+              class="push-notification__reload"
+              size="little"
+              @click="reloadPage"
+            >
+              Обновить
+            </YButton>
+            <button
+              aria-label="Закрыть уведомление"
+              class="push-notification__close"
+              type="button"
+              @click="destroy(msg.id)"
+            >
+              <YIcon
+                aria-hidden="true"
+                name="cross-large"
+                :height="16"
+                :width="16"
+              />
+            </button>
+          </div>
+        </template>
+      </LoadingNotification>
       <YPushNotification
         v-else
         :class="{
@@ -48,10 +80,16 @@ const props = withDefaults(defineProps<IPushNotificationProps>(), {});
 // При одинаковом тексте и для обычных сообщений ключи остаются стабильными.
 const messages = computed(() => notificationsStore.getUserActionNotified);
 
-/** Закрывает обычное уведомление и очищает его сохранённую копию. */
+/** Закрывает уведомление с ручным закрытием и очищает его сохранённую копию. */
 const destroy = (id: string): void => {
   clearPersistedShowMessage(id);
   notificationsStore.removeUserActionNotified(id);
+};
+
+/** Загружает текущую страницу заново вместе с актуальными расчётными данными. */
+const reloadPage = (): void => {
+  // Полная перезагрузка обновляет все открытые данные и начинает новый опрос.
+  window.location.reload();
 };
 
 /** Размещает сообщения в существующем стандартном стеке. */
@@ -82,6 +120,54 @@ const getMessageType = (type: string): string => {
 </script>
 
 <style scoped>
+/* Плашка завершения повторяет макет, сохраняя размеры статуса связи с доской. */
+.push-notification_reload {
+  border-color: var(--action-primary-bg);
+}
+
+.push-notification_reload :deep(.loading-notification__content) {
+  padding-block: 4px;
+}
+
+.push-notification_reload :deep(.loading-notification__text) {
+  line-height: 19px;
+}
+
+.push-notification__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.push-notification__reload {
+  white-space: nowrap;
+}
+
+.push-notification__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.push-notification__close:hover {
+  background: var(--action-secondary-hover-bg);
+}
+
+.push-notification__reload:focus-visible,
+.push-notification__close:focus-visible {
+  outline: 2px solid var(--text-link);
+  outline-offset: 2px;
+}
+
 /* Синий акцент остаётся у иконки и линии; текст использует основной цвет темы. */
 .push-notification-yui-kit.push-notification_recalculation {
   --text-brand: var(--text-link, #2563eb);

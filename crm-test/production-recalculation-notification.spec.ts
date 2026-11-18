@@ -33,7 +33,7 @@ vi.mock('@/api/production-recalculation', () => ({
 }));
 
 const Fixture = defineComponent({
-  /** Связывает опрос, настоящее хранилище и библиотечный компонент уведомления. */
+  /** Связывает опрос, настоящее хранилище и компоненты уведомлений. */
   setup(): RenderFunction {
     useProductionRecalculationNotification(ref(true));
 
@@ -72,8 +72,8 @@ test('a completed fast job renders a reload notice even without any busy respons
     expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(0);
     queue.revision = 'new-completed-job';
     await vi.advanceTimersByTimeAsync(3000);
-    expect(wrapper.get('.notification-yui-kit__block-text').text()).toContain(
-      'Были произведены расчеты'
+    expect(wrapper.get('[role="status"]').text()).toContain(
+      'Данные могли измениться после выполнения расчётов.'
     );
     await vi.advanceTimersByTimeAsync(6000);
     expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(1);
@@ -94,8 +94,8 @@ test('a completed job before the first successful response is detected after off
     queue.offline = false;
     await vi.advanceTimersByTimeAsync(10000);
     expect(queue.calls).toBe(2);
-    expect(wrapper.get('.notification-yui-kit__block-text').text()).toContain(
-      'Были произведены расчеты'
+    expect(wrapper.get('[role="status"]').text()).toContain(
+      'Данные могли измениться после выполнения расчётов.'
     );
   } finally {
     wrapper.unmount();
@@ -114,8 +114,8 @@ test('reconnecting detects a completed job while an old revision was offline', a
     queue.revision = 'completed-while-offline';
     queue.offline = false;
     await vi.advanceTimersByTimeAsync(10000);
-    expect(wrapper.get('.notification-yui-kit__block-text').text()).toContain(
-      'Были произведены расчеты'
+    expect(wrapper.get('[role="status"]').text()).toContain(
+      'Данные могли измениться после выполнения расчётов.'
     );
   } finally {
     wrapper.unmount();
@@ -165,9 +165,9 @@ test('renders completion after busy queues and keeps it until the next recalcula
   vi.useFakeTimers();
   queue.pending = true;
   const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
-  const description = '.notification-yui-kit__block-text';
-  const completed =
-    'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.';
+  const description =
+    '.notification-yui-kit__block-text, .loading-notification__text span:last-child';
+  const completed = 'Обновите страницу, чтобы увидеть актуальную информацию';
 
   try {
     await flushPromises();
@@ -177,6 +177,16 @@ test('renders completion after busy queues and keeps it until the next recalcula
     queue.pending = false;
     await vi.advanceTimersByTimeAsync(3000);
     expect(wrapper.get(description).text()).toBe(completed);
+    const notice = wrapper.get('[role="status"]');
+    expect(notice.attributes('popover')).toBe('manual');
+    expect(notice.text()).toContain(
+      'Данные могли измениться после выполнения расчётов.'
+    );
+    expect(notice.get('.push-notification__reload').text()).toBe('Обновить');
+    expect(notice.find('[aria-label="Закрыть уведомление"]').exists()).toBe(
+      true
+    );
+    expect(notice.find('.loader__circle').exists()).toBe(false);
     const completedElement = wrapper.get(description).element;
 
     // Одинаковые ответы не пересоздают popover и не сбрасывают выделенный текст.
@@ -192,6 +202,103 @@ test('renders completion after busy queues and keeps it until the next recalcula
     queue.pending = false;
     await vi.advanceTimersByTimeAsync(3000);
     expect(wrapper.get(description).text()).toBe(completed);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('closing completion keeps it hidden through idle polls and network recovery, then a new revision shows it again', async () => {
+  vi.useFakeTimers();
+  const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
+
+  try {
+    await flushPromises();
+    queue.pending = false;
+    await vi.advanceTimersByTimeAsync(3000);
+    await wrapper.get('[aria-label="Закрыть уведомление"]').trigger('click');
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(wrapper.find('.push-notification-yui-kit').exists()).toBe(false);
+
+    queue.offline = true;
+    await vi.advanceTimersByTimeAsync(3000);
+    queue.offline = false;
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(wrapper.find('.push-notification-yui-kit').exists()).toBe(false);
+
+    // Даже короткий новый расчёт без busy-ответа снова требует обновления данных.
+    queue.revision = 'completed-after-dismissal';
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.findAll('[role="status"]')).toHaveLength(1);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('closing completion preserves other notifications and the next busy-to-idle transition', async () => {
+  vi.useFakeTimers();
+  const pinia = createPinia();
+  const wrapper = mount(Fixture, { global: { plugins: [pinia] } });
+  const notifications = useNotificationsStore(pinia);
+
+  try {
+    await flushPromises();
+    queue.pending = false;
+    await vi.advanceTimersByTimeAsync(3000);
+    notifications.addUserActionNotified({
+      id: 'other-operation',
+      title: 'Уведомление',
+      message: 'Другая операция',
+      type: 'i',
+      persistent: true
+    });
+    await flushPromises();
+    await wrapper.get('[aria-label="Закрыть уведомление"]').trigger('click');
+    expect(notifications.getUserActionNotified.map(item => item.id)).toEqual([
+      'other-operation'
+    ]);
+
+    // Проверяем переход даже с той же ревизией в ответе сервера.
+    queue.pending = true;
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.text()).toContain(
+      'Выполняется перерасчёт производственных заданий'
+    );
+    queue.pending = false;
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.findAll('[aria-label="Закрыть уведомление"]')).toHaveLength(
+      1
+    );
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('a reload preview with an empty message still shows the full update instruction', async () => {
+  const pinia = createPinia();
+  const wrapper = mount(PushNotification, { global: { plugins: [pinia] } });
+  const notifications = useNotificationsStore(pinia);
+
+  try {
+    // Вызов из консоли может передать только заголовок плашки обновления.
+    notifications.addUserActionNotified({
+      id: 'recalculation-preview',
+      title: 'Данные могли измениться после выполнения расчётов.',
+      message: '',
+      type: 'i',
+      persistent: true,
+      reload: true
+    });
+    await flushPromises();
+    const notice = wrapper.get('[role="status"]');
+    expect(notice.text()).toContain(
+      'Данные могли измениться после выполнения расчётов.'
+    );
+    expect(
+      notice.get('.loading-notification__text span:last-child').text()
+    ).toBe('Обновите страницу, чтобы увидеть актуальную информацию');
+    await notice.get('[aria-label="Закрыть уведомление"]').trigger('click');
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
   } finally {
     wrapper.unmount();
   }
