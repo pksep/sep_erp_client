@@ -181,6 +181,35 @@
             <button
               v-permission-disabled="{
                 resource: 'files.library',
+                action: 'update'
+              }"
+              role="menuitem"
+              type="button"
+              :data-testid="`${props.dataTestid}-Move`"
+              :disabled="!canDrag"
+              @click="handleAction('move')"
+            >
+              <YIcon :height="16" :name="IconNameEnum.move" :width="16" />
+              Переместить
+            </button>
+            <button
+              v-if="(props.file.folder_id ?? 0) > 0"
+              v-permission-disabled="{
+                resource: 'files.library',
+                action: 'update'
+              }"
+              role="menuitem"
+              type="button"
+              :data-testid="`${props.dataTestid}-RemoveFromFolder`"
+              :disabled="!canDrag"
+              @click="handleAction('removeFromFolder')"
+            >
+              <YIcon :height="16" :name="IconNameEnum.folder" :width="16" />
+              Убрать из папки
+            </button>
+            <button
+              v-permission-disabled="{
+                resource: 'files.library',
                 action: 'archive'
               }"
               role="menuitem"

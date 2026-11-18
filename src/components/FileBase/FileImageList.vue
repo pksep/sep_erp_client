@@ -47,7 +47,9 @@
               @archive="emit('action', 'archive', file)"
               @assign="emit('action', 'assign', file)"
               @edit="emit('action', 'edit', file)"
+              @move="emit('action', 'move', file)"
               @open="emit('action', 'open', file)"
+              @remove-from-folder="emit('action', 'removeFromFolder', file)"
               @update:model-value="setSelected(file, $event)"
             />
           </div>

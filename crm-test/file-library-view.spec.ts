@@ -49,6 +49,7 @@ const api = vi.hoisted(() => ({
   archiveFolder: vi.fn(),
   fetchGetAllUsers: vi.fn(),
   moveFileToFolder: vi.fn(),
+  removeFileFromFolder: vi.fn(),
   moveFolder: vi.fn(),
   checkNameUniq: vi.fn(),
   pushDocuments: vi.fn(),
@@ -2954,6 +2955,589 @@ describe('Nested folder navigation and dragging', (): void => {
           dataTransfer: fileTransfer(3, FOLDER_CARD_DRAG_TYPE)
         });
       expect(api.moveFolder).not.toHaveBeenCalled();
+    }
+  );
+});
+
+describe('Removing files from folders through the card menu', (): void => {
+  const card = '[data-testid="BaseFile-FileWindow-Grid-Card1"]';
+  const remove =
+    '[data-testid="BaseFile-FileWindow-Grid-Card1-RemoveFromFolder"]';
+  const dialog = '[data-testid="BaseFile-RemoveFromFolder"]';
+  const confirm = '[data-testid="BaseFile-RemoveFromFolder-Confirm"]';
+  const cancel = '[data-testid="BaseFile-RemoveFromFolder-Cancel"]';
+
+  beforeEach((): void => {
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: [
+        { ...fileDocument(1), folder_id: 1, has_ties: true },
+        { ...fileDocument(2), folder_id: null }
+      ],
+      count: 2
+    });
+    api.fetchFolderFiles.mockResolvedValue({
+      rows: [{ ...fileDocument(1), folder_id: 1, has_ties: true }],
+      count: 1
+    });
+    api.fetchFolders.mockResolvedValue([folder(1, { files_count: 1 })]);
+    api.removeFileFromFolder.mockResolvedValue({
+      document_id: 1,
+      folder_id: null,
+      previous_folder_id: 1
+    });
+  });
+
+  it.each([null, undefined, 0])(
+    'hides removal for folder_id=%s and confirms removal only for a file in a folder',
+    async (folderId): Promise<void> => {
+      api.fetchFilesByParams.mockResolvedValue({
+        rows: [
+          { ...fileDocument(1), folder_id: 1 },
+          { ...fileDocument(2), folder_id: folderId }
+        ],
+        count: 2
+      });
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        fileQ: ''
+      });
+
+      expect(wrapper.find(remove).exists()).toBe(true);
+      expect(
+        wrapper
+          .find(
+            '[data-testid="BaseFile-FileWindow-Grid-Card2-RemoveFromFolder"]'
+          )
+          .exists()
+      ).toBe(false);
+      wrapper
+        .getComponent(FileImageList)
+        .vm.$emit('action', 'removeFromFolder', {
+          ...fileDocument(2),
+          folder_id: folderId
+        });
+      await flushPromises();
+      expect(wrapper.find(dialog).exists()).toBe(false);
+      await wrapper.get(remove).trigger('click');
+
+      expect(wrapper.get(dialog).text()).toContain('Изображение 1.jpg');
+      expect(wrapper.get(dialog).text()).toContain(
+        'Файл останется в общих файлах'
+      );
+      expect(api.removeFileFromFolder).not.toHaveBeenCalled();
+      await wrapper.get(cancel).trigger('click');
+
+      expect(wrapper.find(dialog).exists()).toBe(false);
+      expect(
+        wrapper.get(card).getComponent(FileImageCard).props('file').folder_id
+      ).toBe(1);
+      expect(api.removeFileFromFolder).not.toHaveBeenCalled();
+      expect(api.bannedFiles).not.toHaveBeenCalled();
+    }
+  );
+
+  it('keeps the root card and its links, resets its membership and updates folder counts after confirmation', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(remove).trigger('click');
+    api.fetchFolders.mockResolvedValue([folder(1, { files_count: 0 })]);
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+
+    expect(api.removeFileFromFolder).toHaveBeenCalledOnce();
+    expect(api.removeFileFromFolder).toHaveBeenCalledWith(1, 1);
+    expect(wrapper.find(dialog).exists()).toBe(false);
+    expect(
+      wrapper.get(card).getComponent(FileImageCard).props('file')
+    ).toMatchObject({ folder_id: null, has_ties: true });
+    expect(wrapper.find(remove).exists()).toBe(false);
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
+        .exists()
+    ).toBe(true);
+    expect(
+      wrapper.get('[data-testid="FileFolderList-Card1"]').text()
+    ).toContain('0 файлов');
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+    expect(api.bannedFiles).not.toHaveBeenCalled();
+  });
+
+  it('removes the card and its selection from the open source folder after success', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { folderId: '1', fileQ: '' });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
+      .setValue(true);
+    await wrapper.get(remove).trigger('click');
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+
+    expect(api.removeFileFromFolder).toHaveBeenCalledWith(1, 1);
+    expect(wrapper.find(dialog).exists()).toBe(false);
+    expect(wrapper.find(card).exists()).toBe(false);
+    expect(wrapper.getComponent(FileImageList).props('modelValue').has(1)).toBe(
+      false
+    );
+  });
+
+  it('blocks duplicate confirmations and closing while the confirmed removal is pending', async (): Promise<void> => {
+    let complete!: (result: IFileFolderMoveResult) => void;
+    api.removeFileFromFolder.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolderMoveResult>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(remove).trigger('click');
+    await wrapper.get(confirm).trigger('click');
+    await wrapper.get(confirm).trigger('click');
+    await wrapper.get(cancel).trigger('click');
+    await wrapper.get(dialog).trigger('cancel');
+
+    expect(wrapper.find(dialog).exists()).toBe(true);
+    expect(wrapper.get(confirm).attributes('disabled')).toBeDefined();
+    expect(wrapper.get(cancel).attributes('disabled')).toBeDefined();
+    expect(api.removeFileFromFolder).toHaveBeenCalledOnce();
+    complete({ document_id: 1, folder_id: null, previous_folder_id: 1 });
+    await flushPromises();
+
+    expect(wrapper.find(dialog).exists()).toBe(false);
+  });
+
+  it('keeps the dialog, source file and selection on failure and allows retrying', async (): Promise<void> => {
+    api.removeFileFromFolder.mockRejectedValueOnce(new Error('offline'));
+    const { wrapper } = await page(undefined, { folderId: '1', fileQ: '' });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
+      .setValue(true);
+    await wrapper.get(remove).trigger('click');
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+
+    expect(
+      wrapper.get('[data-testid="BaseFile-RemoveFromFolder-Error"]').text()
+    ).toContain('Не удалось убрать файл из папки');
+    expect(
+      wrapper.get(card).getComponent(FileImageCard).props('file').folder_id
+    ).toBe(1);
+    expect(wrapper.getComponent(FileImageList).props('modelValue').has(1)).toBe(
+      true
+    );
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+
+    expect(api.removeFileFromFolder).toHaveBeenCalledTimes(2);
+    expect(wrapper.find(dialog).exists()).toBe(false);
+    expect(wrapper.find(card).exists()).toBe(false);
+  });
+
+  it('keeps a late response in its original window when the user navigates during removal', async (): Promise<void> => {
+    let complete!: (result: IFileFolderMoveResult) => void;
+    api.removeFileFromFolder.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolderMoveResult>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper, router } = await page(undefined, {
+      folderId: '1',
+      fileQ: ''
+    });
+    await wrapper.get(remove).trigger('click');
+    await wrapper.get(confirm).trigger('click');
+    api.fetchFolderFiles.mockResolvedValue({
+      rows: [{ ...fileDocument(2), folder_id: 2 }],
+      count: 1
+    });
+    api.fetchFolderById.mockResolvedValue(folder(2));
+    await router.push('/files?folderId=2&viewMode=grid');
+    await flushPromises();
+    complete({ document_id: 1, folder_id: null, previous_folder_id: 1 });
+    await flushPromises();
+
+    expect(wrapper.find(dialog).exists()).toBe(false);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-Grid-Card2"]')
+        .getComponent(FileImageCard)
+        .props('file').folder_id
+    ).toBe(2);
+    expect(wrapper.find(card).exists()).toBe(false);
+  });
+
+  it.each([
+    'archived file',
+    'no update permission',
+    'shared source',
+    'archived source'
+  ])(
+    'preserves removal restrictions for %s',
+    async (restriction): Promise<void> => {
+      const file = {
+        ...fileDocument(1, restriction === 'archived file'),
+        folder_id: 1
+      };
+      api.fetchFilesByParams.mockResolvedValue({ rows: [file], count: 1 });
+      api.fetchFolderFiles.mockResolvedValue({ rows: [file], count: 1 });
+      api.fetchFolderById.mockResolvedValue(
+        folder(1, {
+          can_edit: restriction !== 'shared source',
+          ban: restriction === 'archived source'
+        })
+      );
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        fileQ: '',
+        ...(restriction.endsWith('source') ? { folderId: '1' } : {})
+      });
+      if (restriction === 'no update permission') {
+        usePermissionsStore().$patch({
+          _permissionKeys: ['files.library:view']
+        });
+        await flushPromises();
+        expect(wrapper.get(remove).attributes('aria-disabled')).toBe('true');
+      } else expect(wrapper.get(remove).attributes('disabled')).toBeDefined();
+      wrapper
+        .getComponent(FileImageList)
+        .vm.$emit('action', 'removeFromFolder', file);
+      await flushPromises();
+
+      expect(wrapper.find(dialog).exists()).toBe(false);
+      expect(api.removeFileFromFolder).not.toHaveBeenCalled();
+    }
+  );
+
+  it('rechecks update permission when confirming a previously opened dialog', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(remove).trigger('click');
+    usePermissionsStore().$patch({ _permissionKeys: ['files.library:view'] });
+    await flushPromises();
+    await wrapper.get(confirm).trigger('click');
+
+    expect(wrapper.find(dialog).exists()).toBe(true);
+    expect(api.removeFileFromFolder).not.toHaveBeenCalled();
+  });
+});
+
+describe('Moving files through the card menu', (): void => {
+  const dialog = '[data-testid="BaseFile-MoveFile"]';
+  const submit = '[data-testid="BaseFile-MoveFile-Submit"]';
+  const move = '[data-testid="BaseFile-FileWindow-Grid-Card1-Move"]';
+  const search = '[data-testid="BaseFile-MoveFile-Search-Dropdown-Input"]';
+
+  beforeEach((): void => {
+    api.fetchFolders.mockImplementation(
+      async (
+        _archived: boolean,
+        _parent?: number,
+        includeNested = false
+      ): Promise<IFileFolder[]> =>
+        includeNested
+          ? [folder(2), folder(3, { parent_id: 2, name: 'Фото деталей' })]
+          : [folder(2)]
+    );
+  });
+
+  it('opens the picker without moving and selects just one active writable destination across all levels', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: [{ ...fileDocument(1), folder_id: 1 }],
+      count: 1
+    });
+    api.fetchFolders.mockResolvedValue([
+      folder(1),
+      folder(2),
+      folder(3, { parent_id: 2 }),
+      folder(4, { can_edit: false }),
+      folder(5, { ban: true })
+    ]);
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(move).trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find(dialog).exists()).toBe(true);
+    expect(api.fetchFolders).toHaveBeenLastCalledWith(false, undefined, true);
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    expect(
+      wrapper
+        .findAll(`${dialog} input[type="radio"]`)
+        .map(row => row.attributes('aria-label'))
+    ).toEqual(['Папка 1', 'Папка 2', 'Папка 3']);
+    expect(
+      wrapper.get<HTMLInputElement>('[data-testid="BaseFile-MoveFile-Select1"]')
+        .element.checked
+    ).toBe(true);
+    await wrapper.get(`${dialog} form`).trigger('submit');
+    await flushPromises();
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select2"]')
+      .setValue(true);
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select3"]')
+      .setValue(true);
+
+    expect(wrapper.findAll(`${dialog} input:checked`)).toHaveLength(1);
+    expect(
+      wrapper.get<HTMLInputElement>('[data-testid="BaseFile-MoveFile-Select3"]')
+        .element.checked
+    ).toBe(true);
+    expect(wrapper.get(submit).attributes('disabled')).toBeUndefined();
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Close"]')
+      .trigger('click');
+
+    expect(wrapper.find(dialog).exists()).toBe(false);
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+  });
+
+  it('preselects a nested current folder and restores its check after clearing search', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: [{ ...fileDocument(1), folder_id: 3 }],
+      count: 1
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(move).trigger('click');
+    await flushPromises();
+
+    expect(
+      wrapper.get<HTMLInputElement>('[data-testid="BaseFile-MoveFile-Select3"]')
+        .element.checked
+    ).toBe(true);
+    expect(wrapper.findAll(`${dialog} input:checked`)).toHaveLength(1);
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    await wrapper.get(search).setValue('Папка 2');
+    expect(wrapper.findAll(`${dialog} input:checked`)).toHaveLength(0);
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    await wrapper.get(search).setValue('');
+    expect(
+      wrapper.get<HTMLInputElement>('[data-testid="BaseFile-MoveFile-Select3"]')
+        .element.checked
+    ).toBe(true);
+
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select2"]')
+      .setValue(true);
+    expect(wrapper.findAll(`${dialog} input:checked`)).toHaveLength(1);
+    expect(wrapper.get(submit).attributes('disabled')).toBeUndefined();
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select3"]')
+      .setValue(true);
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+  });
+
+  it.each([null, undefined])(
+    'opens without a selected folder for a root file with folder_id=%s',
+    async (folderId): Promise<void> => {
+      api.fetchFilesByParams.mockResolvedValue({
+        rows: [{ ...fileDocument(1), folder_id: folderId }],
+        count: 1
+      });
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        fileQ: ''
+      });
+      await wrapper.get(move).trigger('click');
+      await flushPromises();
+
+      expect(wrapper.findAll(`${dialog} input:checked`)).toHaveLength(0);
+      expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+      expect(api.moveFileToFolder).not.toHaveBeenCalled();
+    }
+  );
+
+  it('searches by folder name without case sensitivity and disables choices hidden by search', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(move).trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select2"]')
+      .setValue(true);
+    await wrapper.get(search).setValue('  фОТО  ');
+
+    expect(wrapper.findAll(`${dialog} input[type="radio"]`)).toHaveLength(1);
+    expect(
+      wrapper.get('[data-testid="BaseFile-MoveFile-Folder3"]').text()
+    ).toContain('Папка 2');
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    await wrapper.get(search).setValue('Нет такого названия');
+    expect(wrapper.get(dialog).text()).toContain('Папки не найдены');
+    await wrapper.get(search).setValue('');
+    expect(wrapper.get(submit).attributes('disabled')).toBeUndefined();
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+  });
+
+  it('moves through the existing handler once, blocks closing during save and keeps the root card', async (): Promise<void> => {
+    let complete!: (result: IFileFolderMoveResult) => void;
+    api.moveFileToFolder.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolderMoveResult>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(move).trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select3"]')
+      .setValue(true);
+    await wrapper.get(submit).trigger('click');
+    await wrapper.get(`${dialog} form`).trigger('submit');
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Close"]')
+      .trigger('click');
+    await wrapper.get(dialog).trigger('cancel');
+
+    expect(api.moveFileToFolder).toHaveBeenCalledOnce();
+    expect(api.moveFileToFolder).toHaveBeenCalledWith(3, 1);
+    expect(wrapper.find(dialog).exists()).toBe(true);
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    expect(
+      wrapper.get(`${dialog} fieldset`).attributes('disabled')
+    ).toBeDefined();
+    complete({ document_id: 1, folder_id: 3, previous_folder_id: null });
+    await flushPromises();
+
+    expect(wrapper.find(dialog).exists()).toBe(false);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-Grid-Card1"]')
+        .getComponent(FileImageCard)
+        .props('file').folder_id
+    ).toBe(3);
+    expect(api.fetchFolders).toHaveBeenLastCalledWith(false);
+  });
+
+  it('keeps the file and selection on failure and allows retrying the same destination', async (): Promise<void> => {
+    api.moveFileToFolder.mockRejectedValueOnce(new Error('offline'));
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(move).trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select2"]')
+      .setValue(true);
+    await wrapper.get(submit).trigger('click');
+    await flushPromises();
+
+    expect(
+      wrapper.get('[data-testid="BaseFile-MoveFile-Error"]').text()
+    ).toContain('Не удалось переместить');
+    expect(
+      wrapper.get<HTMLInputElement>('[data-testid="BaseFile-MoveFile-Select2"]')
+        .element.checked
+    ).toBe(true);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-Grid-Card1"]')
+        .getComponent(FileImageCard)
+        .props('file').folder_id
+    ).toBeUndefined();
+    await wrapper.get(submit).trigger('click');
+    await flushPromises();
+
+    expect(api.moveFileToFolder).toHaveBeenCalledTimes(2);
+    expect(wrapper.find(dialog).exists()).toBe(false);
+  });
+
+  it('removes the moved card and its selection from the open source folder', async (): Promise<void> => {
+    api.fetchFolderFiles.mockResolvedValue({
+      rows: [{ ...fileDocument(1), folder_id: 1 }],
+      count: 1
+    });
+    api.moveFileToFolder.mockResolvedValue({
+      document_id: 1,
+      folder_id: 3,
+      previous_folder_id: 1
+    });
+    const { wrapper } = await page(undefined, { folderId: '1', fileQ: '' });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
+      .setValue(true);
+    await wrapper.get(move).trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Select3"]')
+      .setValue(true);
+    await wrapper.get(submit).trigger('click');
+    await flushPromises();
+
+    expect(api.moveFileToFolder).toHaveBeenCalledOnce();
+    expect(api.moveFileToFolder).toHaveBeenCalledWith(3, 1);
+    expect(wrapper.find(dialog).exists()).toBe(false);
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
+    ).toBe(false);
+    expect(wrapper.getComponent(FileImageList).props('modelValue').has(1)).toBe(
+      false
+    );
+  });
+
+  it('shows a folder loading failure and retries without moving the file', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    api.fetchFolders.mockRejectedValueOnce(new Error('offline'));
+    await wrapper.get(move).trigger('click');
+    await flushPromises();
+
+    expect(wrapper.get(dialog).text()).toContain('Не удалось загрузить папки');
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    api.fetchFolders.mockResolvedValueOnce([]);
+    await wrapper
+      .get('[data-testid="BaseFile-MoveFile-Retry"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(wrapper.get(dialog).text()).toContain(
+      'Нет доступных папок для перемещения'
+    );
+    expect(wrapper.get(submit).attributes('disabled')).toBeDefined();
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+  });
+
+  it.each(['archived', 'no update permission', 'shared source'])(
+    'preserves the move restrictions for %s',
+    async (restriction): Promise<void> => {
+      if (restriction === 'archived')
+        api.fetchFilesByParams.mockResolvedValue({
+          rows: [fileDocument(1, true)],
+          count: 1
+        });
+      if (restriction === 'shared source') {
+        api.fetchFolderById.mockResolvedValue(folder(1, { can_edit: false }));
+        api.fetchFolderFiles.mockResolvedValue({
+          rows: [{ ...fileDocument(1), folder_id: 1 }],
+          count: 1
+        });
+      }
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        fileQ: '',
+        ...(restriction === 'shared source' ? { folderId: '1' } : {})
+      });
+      if (restriction === 'no update permission') {
+        usePermissionsStore().$patch({
+          _permissionKeys: ['files.library:view']
+        });
+        await flushPromises();
+      }
+
+      if (restriction === 'no update permission') {
+        expect(wrapper.get(move).attributes('aria-disabled')).toBe('true');
+      } else {
+        expect(wrapper.get(move).attributes('disabled')).toBeDefined();
+      }
+      wrapper
+        .getComponent(FileImageList)
+        .vm.$emit(
+          'action',
+          'move',
+          fileDocument(1, restriction === 'archived')
+        );
+      await flushPromises();
+
+      expect(wrapper.find(dialog).exists()).toBe(false);
+      expect(api.moveFileToFolder).not.toHaveBeenCalled();
     }
   );
 });

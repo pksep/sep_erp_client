@@ -34,6 +34,29 @@ export const presignDocumentPut = async (
  * Возвращает методы API для работы с документами.
  */
 const useDocuments = () => {
+  /** Снимает привязку к указанной папке через общий серверный перенос файла. */
+  const removeFileFromFolder = async (
+    folderId: number,
+    documentId: number
+  ): Promise<IFileFolderMoveResult> => {
+    const response = await serverApi.delete<IFileFolderMoveResult>(
+      `/documents/folders/${folderId}/files/${documentId}`,
+      { parsed: true }
+    );
+
+    // Неподтверждённый ответ не должен убирать карточку из текущего списка.
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      response.document_id !== documentId ||
+      response.folder_id !== null ||
+      response.previous_folder_id !== folderId
+    )
+      throw new Error('Некорректный результат переноса файла');
+
+    return response;
+  };
+
   /** Переносит существующий файл в папку с серверной проверкой владельца. */
   const moveFileToFolder = async (
     folderId: number,
@@ -56,13 +79,15 @@ const useDocuments = () => {
     return response;
   };
 
-  /** Возвращает доступные папки одного уровня; без родителя — корневые. */
+  /** Возвращает папки выбранного уровня или всех уровней для выбора назначения. */
   const fetchFolders = async (
     archived = false,
-    parentId?: number
+    parentId?: number,
+    includeNested = false
   ): Promise<IFileFolder[]> => {
     const query = new URLSearchParams({ archived: String(archived) });
     if (parentId !== undefined) query.set('parent_id', String(parentId));
+    if (includeNested) query.set('include_nested', 'true');
 
     const response = await serverApi.get<IFileFolder[]>(
       `/documents/folders?${query}`,
@@ -327,6 +352,7 @@ const useDocuments = () => {
 
   return {
     moveFileToFolder,
+    removeFileFromFolder,
     moveFolder,
     fetchFolders,
     fetchFolderById,

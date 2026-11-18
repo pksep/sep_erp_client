@@ -250,6 +250,61 @@
         @close="isFolderDialogOpen = false"
         @created="loadFolders"
       />
+      <FileMove
+        v-if="movingFile"
+        :key="movingFile.id"
+        data-testid="BaseFile-MoveFile"
+        :file="movingFile"
+        :move-file="moveFileToFolder"
+        @close="movingFile = null"
+      />
+      <YModal
+        v-if="removingFile"
+        aria-label="Убрать файл из папки"
+        class="base-file-page__file-remove-dialog"
+        data-testid="BaseFile-RemoveFromFolder"
+        position="center"
+        width="490px"
+        open
+        :disable-close-on-outside-click="isRemovingFile"
+        @cancel.prevent="closeFileRemoval"
+        @close="closeFileRemoval"
+      >
+        <div class="base-file-page__file-remove" :aria-busy="isRemovingFile">
+          <strong>Убрать из папки</strong>
+          <span>
+            Убрать файл «{{ removingFile.name }}» из папки? Файл останется в
+            общих файлах.
+          </span>
+          <span
+            v-if="fileRemovalError"
+            data-testid="BaseFile-RemoveFromFolder-Error"
+            role="alert"
+            >{{ fileRemovalError }}</span
+          >
+          <div class="base-file-page__folder-heading">
+            <YButton
+              data-testid="BaseFile-RemoveFromFolder-Cancel"
+              size="small"
+              type="outline"
+              :disabled="isRemovingFile"
+              @click="closeFileRemoval"
+              >Отмена</YButton
+            >
+            <YButton
+              v-permission-disabled="{
+                resource: 'files.library',
+                action: 'update'
+              }"
+              data-testid="BaseFile-RemoveFromFolder-Confirm"
+              size="small"
+              :disabled="isRemovingFile || !canMoveFiles"
+              @click="confirmFileRemoval"
+              >{{ isRemovingFile ? 'Перемещение…' : 'Убрать' }}</YButton
+            >
+          </div>
+        </div>
+      </YModal>
       <FileFolderEdit
         v-if="editingFolder"
         :key="editingFolder.id"
@@ -392,6 +447,7 @@ import FileFolderCreate from '@/components/FileBase/FileFolderCreate.vue';
 import FileFolderList from '@/components/FileBase/FileFolderList.vue';
 import FileFolderEdit from '@/components/FileBase/FileFolderEdit.vue';
 import FileFolderNavigation from '@/components/FileBase/FileFolderNavigation.vue';
+import FileMove from '@/components/FileBase/FileMove.vue';
 import {
   FOLDER_CARD_DRAG_TYPE,
   readFolderDragId
@@ -440,6 +496,7 @@ const {
   fetchFolderById,
   archiveFolder,
   moveFolder: moveFolderRequest,
+  removeFileFromFolder: removeFileFromFolderRequest,
   moveFileToFolder: moveFileToFolderRequest
 } = useDocuments();
 const route = useRoute();
@@ -459,6 +516,10 @@ const folderArchivePreviewError = ref('');
 const isFolderArchiveLoading = ref(false);
 const isFolderArchiving = ref(false);
 const movingFolderId = ref<number | null>(null);
+const movingFile = ref<IFileImageCardFile | null>(null);
+const removingFile = ref<IFileImageCardFile | null>(null);
+const isRemovingFile = ref(false);
+const fileRemovalError = ref('');
 const navigationDropTarget = ref<number | null | undefined>();
 const permissionsStore = usePermissionsStore();
 const { downloadFile } = useFile();
@@ -677,17 +738,25 @@ const folderSaved = (folder: IFileFolder): void => {
 
 /** Сохраняет перенос до изменения списка и счётчиков; ошибка оставляет файл на месте. */
 const moveFileToFolder = async (
-  folder: IFileFolder,
-  documentId: number
-): Promise<void> => {
-  if (!canMoveFiles.value || !folder.can_edit || folder.ban) return;
+  folder: IFileFolder | null,
+  documentId: number,
+  previousFolderId: number | null = null
+): Promise<boolean> => {
+  if (!canMoveFiles.value || (folder && (!folder.can_edit || folder.ban)))
+    return false;
 
-  movingFolderId.value = folder.id;
+  // При снятии привязки блокируем исходную папку, а при переносе — назначение.
+  const operationFolderId = folder?.id ?? previousFolderId;
+  if (operationFolderId === null) return false;
+
+  movingFolderId.value = operationFolderId;
   const sourceWindow = fileWindowRef.value;
   const sourceFolderId = folderId.value;
 
   try {
-    const result = await moveFileToFolderRequest(folder.id, documentId);
+    const result = folder
+      ? await moveFileToFolderRequest(folder.id, documentId)
+      : await removeFileFromFolderRequest(operationFolderId, documentId);
 
     // Переход в другую папку во время запроса не должен менять её текущий список.
     if (sourceWindow === fileWindowRef.value) {
@@ -708,22 +777,68 @@ const moveFileToFolder = async (
 
     showMessage(
       '',
-      result.previous_folder_id === result.folder_id
-        ? 'Файл уже находится в этой папке'
-        : `Файл перемещён в папку «${folder.name}»`,
+      folder
+        ? result.previous_folder_id === result.folder_id
+          ? 'Файл уже находится в этой папке'
+          : `Файл перемещён в папку «${folder.name}»`
+        : 'Файл перемещён в общие файлы',
       's'
     );
     await loadFolders();
+
+    return true;
   } catch (error) {
     showMessage(
       '',
       isClientError(error)
         ? error.message
-        : 'Не удалось перенести файл в папку',
+        : folder
+          ? 'Не удалось перенести файл в папку'
+          : 'Не удалось убрать файл из папки',
       'e'
     );
+
+    return false;
   } finally {
     movingFolderId.value = null;
+  }
+};
+
+/** Закрывает подтверждение, сохраняя его на время выполняющегося переноса. */
+const closeFileRemoval = (): void => {
+  if (isRemovingFile.value) return;
+
+  removingFile.value = null;
+  fileRemovalError.value = '';
+};
+
+/** Снимает только подтверждённую привязку через тот же обработчик, что и перенос. */
+const confirmFileRemoval = async (): Promise<void> => {
+  const file = removingFile.value;
+
+  if (
+    !file ||
+    file.id == null ||
+    file.folder_id == null ||
+    file.folder_id <= 0 ||
+    file.ban ||
+    isRemovingFile.value ||
+    !canMoveFiles.value
+  )
+    return;
+
+  isRemovingFile.value = true;
+  fileRemovalError.value = '';
+
+  try {
+    if (await moveFileToFolder(null, file.id, file.folder_id)) {
+      removingFile.value = null;
+    } else {
+      fileRemovalError.value =
+        'Не удалось убрать файл из папки. Обновите список или повторите действие.';
+    }
+  } finally {
+    isRemovingFile.value = false;
   }
 };
 
@@ -1139,6 +1254,20 @@ const handleCardAction = async (
 ): Promise<void> => {
   if (file.id == null) return;
 
+  if (action === 'move') {
+    if (canMoveFiles.value && !file.ban) movingFile.value = { ...file };
+    return;
+  }
+
+  if (action === 'removeFromFolder') {
+    if (canMoveFiles.value && !file.ban && (file.folder_id ?? 0) > 0) {
+      removingFile.value = { ...file };
+      fileRemovalError.value = '';
+    }
+
+    return;
+  }
+
   if (action === 'accessories') {
     const request = ++accessoriesRequest;
 
@@ -1203,7 +1332,8 @@ const exitModalAttach = (): void => {
   overflow-wrap: anywhere;
 }
 
-.base-file-page__folder-archive {
+.base-file-page__folder-archive,
+.base-file-page__file-remove {
   display: grid;
   gap: 25px;
   padding: 20px;
@@ -1211,9 +1341,14 @@ const exitModalAttach = (): void => {
   overflow-wrap: anywhere;
 }
 
-.base-file-page__folder-archive .base-file-page__folder-heading {
+.base-file-page__folder-archive .base-file-page__folder-heading,
+.base-file-page__file-remove .base-file-page__folder-heading {
   justify-content: center;
   margin: 0;
+}
+
+.base-file-page__file-remove-dialog :deep(.modal-yui-kit__modal-content) {
+  max-width: calc(100vw - 32px);
 }
 
 h3.base-file__heading {

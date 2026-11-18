@@ -65,6 +65,6 @@ export type TFileFolderAction = 'edit' | 'archive';
 
 export interface IFileFolderMoveResult {
   document_id: number;
-  folder_id: number;
+  folder_id: number | null;
   previous_folder_id: number | null;
 }

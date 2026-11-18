@@ -22,6 +22,8 @@ export type TFileImageCardAction =
   | 'edit'
   | 'assign'
   | 'accessories'
+  | 'move'
+  | 'removeFromFolder'
   | 'archive';
 
 export interface IFileImageCardEmit {
