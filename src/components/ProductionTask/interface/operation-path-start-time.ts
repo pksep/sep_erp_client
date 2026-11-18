@@ -34,6 +34,7 @@ export interface IOperationPathStartTimeOperation extends ModelOperation {
 export interface IOperationPathStartTimeTarget {
   assignmentId: number | null;
   startTime: Date | string | null;
+  workStartReadinessDelay?: number | null;
   isManualStartTime: boolean;
   isRelevant: boolean;
   label: string;
@@ -48,6 +49,7 @@ export interface IOperationPathStartTimeControlProps {
     | 'isManualStartTime'
     | 'startTimeAssignments'
     | 'startTime'
+    | 'workStartReadinessDelay'
   > & { workStartCalcType?: string | null };
 }
 

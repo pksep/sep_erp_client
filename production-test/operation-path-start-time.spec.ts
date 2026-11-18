@@ -64,6 +64,98 @@ beforeEach((): void => {
 });
 
 describe('Начало работ в производственном пути', () => {
+  it.each([-90, -61])(
+    'подставляет модуль просрочки %s минут с округлением вверх до тысячных часа',
+    async (delay): Promise<void> => {
+      const value = { ...operation(), workStartReadinessDelay: delay };
+      const wrapper = mountControl(value);
+
+      await wrapper
+        .get('[data-testid="OperationPathStartTime-Edit"]')
+        .trigger('click');
+      const modal = wrapper.getComponent(ManualStartTimeModal);
+      const input = modal.get<HTMLInputElement>(
+        '[data-testid="ManualStartTimeModal-Additional-time"] input'
+      );
+
+      expect(Number(input.element.value)).toBe(delay === -90 ? 1.5 : 1.017);
+      expect(api.save).not.toHaveBeenCalled();
+      await modal
+        .get('.manual-start-time-modal__actions button:last-child')
+        .trigger('click');
+      await flushPromises();
+
+      expect(api.save).toHaveBeenLastCalledWith({
+        operationPositionId: 71,
+        time: new Date(value.startTime!),
+        additionalMinutes: Math.abs(delay)
+      });
+    }
+  );
+
+  it.each([undefined, null, 0, 90, NaN, -Infinity])(
+    'оставляет поле скрытым при просрочке %s',
+    async (workStartReadinessDelay): Promise<void> => {
+      const wrapper = mountControl({ ...operation(), workStartReadinessDelay });
+
+      await wrapper
+        .get('[data-testid="OperationPathStartTime-Edit"]')
+        .trigger('click');
+
+      expect(
+        wrapper
+          .getComponent(ManualStartTimeModal)
+          .find('.manual-start-time-modal__addition-input')
+          .exists()
+      ).toBe(false);
+    }
+  );
+
+  it('подставляет просрочку выбранной доли и не заменяет отсутствующую просрочкой всей операции', async (): Promise<void> => {
+    const value = operation();
+    const wrapper = mountControl({
+      ...value,
+      workStartReadinessDelay: -300,
+      startTimeAssignments: [-90, null].map(
+        (workStartReadinessDelay, index) => ({
+          id: 81 + index,
+          quantity: 2,
+          startTime: value.startTime!,
+          workStartReadinessDelay,
+          isManualStartTime: false,
+          isRelevant: true,
+          userLogin: null,
+          equipmentName: null
+        })
+      )
+    });
+
+    await wrapper
+      .findAll('[data-testid="OperationPathStartTime-Edit"]')[0]
+      .trigger('click');
+    const modal = wrapper.getComponent(ManualStartTimeModal);
+
+    expect(modal.props('initialAdditionalHours')).toBe(1.5);
+    await modal
+      .findAll('button')
+      .find(button => button.text() === 'Отменить')!
+      .trigger('click');
+    expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
+      false
+    );
+    await wrapper
+      .findAll('[data-testid="OperationPathStartTime-Edit"]')[1]
+      .trigger('click');
+
+    const nextModal = wrapper.getComponent(ManualStartTimeModal);
+
+    expect(nextModal.props('initialAdditionalHours')).toBeUndefined();
+    expect(
+      nextModal.find('.manual-start-time-modal__addition-input').exists()
+    ).toBe(false);
+    expect(api.save).not.toHaveBeenCalled();
+  });
+
   it('передаёт прибавку выбранной доле и сохраняет черновик после ошибки API', async (): Promise<void> => {
     const selectedOperation = {
       ...operation(),
@@ -72,6 +164,7 @@ describe('Начало работ в производственном пути',
           id: 82,
           quantity: 2,
           startTime: operation().startTime,
+          workStartReadinessDelay: -90,
           isManualStartTime: false,
           isRelevant: true
         }
@@ -109,11 +202,12 @@ describe('Начало работ в производственном пути',
     });
     expect(modal.props('open')).toBe(true);
     expect(
-      (
-        modal.get('[data-testid="ManualStartTimeModal-Additional-time"] input')
-          .element as HTMLInputElement
-      ).value
-    ).toBe('1.5');
+      Number(
+        modal.get<HTMLInputElement>(
+          '[data-testid="ManualStartTimeModal-Additional-time"] input'
+        ).element.value
+      )
+    ).toBe(1.5);
 
     // Повтор сохраняет исходную дату и ту же прибавку ровно один раз.
     expect(modal.props('submitting')).toBe(false);

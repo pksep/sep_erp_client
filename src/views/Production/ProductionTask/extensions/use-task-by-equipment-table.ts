@@ -1,3 +1,4 @@
+import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import {
   CreateProductionTaskEquipmentExcelExportSchema,
   ExcelExportReportType,
@@ -515,6 +516,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       isManualQueuePosition: item.isManualQueuePosition,
       assignmentId: item.assignmentId ?? null,
       workStartCalcType: item.workStartCalcType,
+      // Прибавка рассчитывается до округления просрочки для столбца таблицы.
+      initialAdditionalHours: getManualStartTimeAdditionalHours(
+        item.workStartReadinessDelay
+      ),
       workStartReadinessDelay:
         item.workStartReadinessDelay == null
           ? '-'

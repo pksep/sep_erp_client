@@ -23,11 +23,14 @@ export interface IManualStartTimeEditorState {
   assignmentId: number | null;
   startTime: Date | string | null;
   isManualStartTime: boolean;
+  initialAdditionalHours?: number;
 }
 
 export interface IManualStartTimeModalProps extends IYModal {
   isManualStartTime?: boolean;
   startTime?: Date | string | null;
+  /** Начальная прибавка в дробных часах; переданное значение сразу раскрывает поле. */
+  initialAdditionalHours?: number | null;
   title?: string;
   showReset?: boolean;
   submitting?: boolean;

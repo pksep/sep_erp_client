@@ -298,6 +298,9 @@
         <ManualStartTimeModal
           queue-enabled
           use-work-calendar
+          :initial-additional-hours="
+            manualStartTimeModal.initialAdditionalHours
+          "
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :queue-snapshot="resourceQueue.snapshot.value"
@@ -1212,18 +1215,21 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
  * @param assignmentId - Доля текущего оборудования для разделённой операции.
+ * @param initialAdditionalHours - Положительная просрочка готовности, округлённая вверх до тысячных часа.
  */
 const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
-  assignmentId: number | null = null
+  assignmentId: number | null = null,
+  initialAdditionalHours?: number
 ): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.initialAdditionalHours = initialAdditionalHours;
   manualStartTimeModal.isOpen = true;
   try {
     await resourceQueue.load({ operationPositionId, assignmentId });
@@ -1302,6 +1308,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.initialAdditionalHours = undefined;
 };
 
 /**

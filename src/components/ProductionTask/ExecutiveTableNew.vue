@@ -241,6 +241,9 @@
       <Teleport to="body">
         <ManualStartTimeModal
           use-work-calendar
+          :initial-additional-hours="
+            manualStartTimeModal.initialAdditionalHours
+          "
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :start-time="manualStartTimeModal.startTime"
@@ -583,6 +586,7 @@ const openManualStartTimeEditor = (position: IExecutiveTableItemNew): void => {
   manualStartTimeModal.operationPositionId = position.operationPosId;
   manualStartTimeModal.assignmentId = position.assignmentId ?? null;
   manualStartTimeModal.isManualStartTime = Boolean(position.isManualStartTime);
+  manualStartTimeModal.initialAdditionalHours = position.initialAdditionalHours;
   manualStartTimeModal.isOpen = true;
 };
 
@@ -594,6 +598,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.initialAdditionalHours = undefined;
 };
 
 /** Сохраняет или сбрасывает ручное начало через общий endpoint с пересчётом очереди. */

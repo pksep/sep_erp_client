@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { TimePicker } from '@pksep/yui';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { StockOrderType, type ResourceQueueSnapshot } from '@pksep/zod-shared';
@@ -299,6 +299,91 @@ describe('Прямой выбор ручного начала работ', () =>
     await wrapper.get('.manual-start-time-modal__clock').trigger('click');
     expect(wrapper.find('.clock-face').exists()).toBe(true);
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+  });
+
+  it.each([0, 1.5, 61 / 60])(
+    'сразу раскрывает переданную прибавку %s часов и сохраняет её рабочими минутами',
+    async (initialAdditionalHours): Promise<void> => {
+      const date = new Date(2026, 10, 16, 15);
+      const wrapper = mount(ManualStartTimeModal, {
+        props: {
+          open: true,
+          startTime: date,
+          useWorkCalendar: true,
+          initialAdditionalHours
+        },
+        global: { stubs: { teleport: true } }
+      });
+      const input = wrapper.get<HTMLInputElement>(
+        '[data-testid="ManualStartTimeModal-Additional-time"] input'
+      );
+
+      expect(Number(input.element.value)).toBe(initialAdditionalHours);
+      expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+      await wrapper
+        .get('.manual-start-time-modal__actions button:last-child')
+        .trigger('click');
+      const minutes = Math.round(initialAdditionalHours * 60);
+
+      expect(wrapper.emitted('unmount-submit')).toEqual([
+        minutes ? [date, minutes] : [date]
+      ]);
+    }
+  );
+
+  it.each([undefined, null, -1, NaN, Infinity, 8761])(
+    'не раскрывает поле для отсутствующего или недопустимого начального значения %s',
+    async (initialAdditionalHours): Promise<void> => {
+      const wrapper = mount(ManualStartTimeModal, {
+        props: {
+          open: true,
+          startTime: new Date(2026, 10, 16, 15),
+          initialAdditionalHours
+        },
+        global: { stubs: { teleport: true } }
+      });
+
+      expect(
+        wrapper.find('.manual-start-time-modal__addition-input').exists()
+      ).toBe(false);
+      // Даём календарному web component закончить подключение перед размонтированием.
+      await flushPromises();
+    }
+  );
+
+  it('не перезаписывает изменённую прибавку при отправке и подставляет актуальную при новом открытии', async (): Promise<void> => {
+    const wrapper = mountEditor(new Date(2026, 10, 16, 15), false, true);
+
+    // Web component календаря должен завершить подключение до закрытия окна.
+    await flushPromises();
+    await wrapper.setProps({ open: false, initialAdditionalHours: 1.5 });
+    await wrapper.setProps({ open: true });
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Additional-time"] input')
+      .setValue('2,25');
+    await wrapper.setProps({ submitting: true });
+    await wrapper.setProps({ submitting: false });
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="ManualStartTimeModal-Additional-time"] input'
+      ).element.value
+    ).toBe('2.25');
+
+    await wrapper.setProps({ open: false, initialAdditionalHours: 0.5 });
+    await wrapper.setProps({ open: true });
+    await flushPromises();
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="ManualStartTimeModal-Additional-time"] input'
+      ).element.value
+    ).toBe('0.5');
+    await wrapper.setProps({ open: false, initialAdditionalHours: undefined });
+    await wrapper.setProps({ open: true });
+    await flushPromises();
+    expect(
+      wrapper.find('.manual-start-time-modal__addition-input').exists()
+    ).toBe(false);
   });
 
   it('раскрывает одно поле из заголовка и сохраняет его значение при повторном нажатии', async (): Promise<void> => {

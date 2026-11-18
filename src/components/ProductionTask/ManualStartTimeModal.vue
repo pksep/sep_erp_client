@@ -562,6 +562,20 @@ watch(
       ? queueKey(props.queueSnapshot.sourceAfter)
       : 'start';
     clearAdditionalTime();
+
+    const initialHours = props.initialAdditionalHours;
+
+    // Подставляем предложение только при открытии, сохраняя дальнейший ввод пользователя.
+    if (
+      isOpen &&
+      typeof initialHours === 'number' &&
+      Number.isFinite(initialHours) &&
+      initialHours >= 0 &&
+      initialHours <= 8760
+    ) {
+      state.additionalHours = initialHours;
+      state.isAdditionOpen = true;
+    }
   },
   { immediate: true }
 );

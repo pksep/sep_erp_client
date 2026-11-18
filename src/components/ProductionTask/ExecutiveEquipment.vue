@@ -613,7 +613,8 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
     item.operationPosId,
     startTime,
     Boolean(item.isManualStartTime),
-    item.assignmentId ?? null
+    item.assignmentId ?? null,
+    item.initialAdditionalHours
   );
 };
 
