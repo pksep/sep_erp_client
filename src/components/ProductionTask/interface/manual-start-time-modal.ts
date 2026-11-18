@@ -10,18 +10,11 @@ export interface IManualStartTimeCalendarChange {
 
 export type ManualStartTimeMode = 'automatic' | 'manual';
 
-export type ManualStartTimeUnit = 'hours' | 'minutes';
-
-export interface IManualStartTimeField {
-  unit: ManualStartTimeUnit;
-  label: string;
-  inputLabel: string;
-  max: number;
-}
-
 export interface IManualStartTimeDraft {
   selectedDate: Date | null;
-  additions: Record<ManualStartTimeUnit, { isOpen: boolean; value: number }>;
+  isAdditionOpen: boolean;
+  /** Длительность в дробных часах: 1,50 = 1 час 30 минут. */
+  additionalHours: number;
 }
 
 export interface IManualStartTimeEditorState {

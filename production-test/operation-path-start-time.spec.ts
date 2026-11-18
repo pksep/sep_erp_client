@@ -88,11 +88,11 @@ describe('Начало работ в производственном пути',
     const modal = wrapper.getComponent(ManualStartTimeModal);
     expect(modal.props('useWorkCalendar')).toBe(true);
     await modal
-      .get('[data-testid="ManualStartTimeModal-Add-hours"]')
+      .get('[data-testid="ManualStartTimeModal-Add-time"]')
       .trigger('click');
     await modal
-      .get('[data-testid="ManualStartTimeModal-Additional-hours"] input')
-      .setValue('3');
+      .get('[data-testid="ManualStartTimeModal-Additional-time"] input')
+      .setValue('1,50');
     api.save.mockRejectedValueOnce(new ClientError(409, 'Ошибка сохранения'));
 
     // Сохраняем через кнопку модалки; ошибку перехватывает её родитель.
@@ -105,15 +105,15 @@ describe('Начало работ в производственном пути',
       operationPositionId: 71,
       assignmentId: 82,
       time: new Date(operation().startTime!),
-      additionalMinutes: 180
+      additionalMinutes: 90
     });
     expect(modal.props('open')).toBe(true);
     expect(
       (
-        modal.get('[data-testid="ManualStartTimeModal-Additional-hours"] input')
+        modal.get('[data-testid="ManualStartTimeModal-Additional-time"] input')
           .element as HTMLInputElement
       ).value
-    ).toBe('3');
+    ).toBe('1.5');
 
     // Повтор сохраняет исходную дату и ту же прибавку ровно один раз.
     expect(modal.props('submitting')).toBe(false);
