@@ -9,6 +9,10 @@ export const onlineBoardHeaderServiceTourSelectors = {
   entityPopover: '[data-tour-id="OperationTable-Popover"]'
 };
 
+/**
+ * @title Онлайн табло
+ * @type Страница
+ */
 export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Main"]' },
@@ -32,6 +36,15 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Фильтр по сотрудникам',
       description: 'Фильтр позиций по выбранным сотрудникам.'
     }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BoardFilters-AssemblyType"]' },
+    content: {
+      title: 'Тип',
+      description:
+        'Фильтрует по типу позиции: «Сборка» или «Изделие». «Все» показывает оба типа.'
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Operations"]' },

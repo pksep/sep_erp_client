@@ -342,6 +342,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     totalInfo: createEmptyTotalInfo()
   });
 
+  let requestRevision = 0;
+  let isRefreshing = false;
+
   /**
    * Возвращает taskId из текущего маршрута.
    * @returns Id производственного задания или null.
@@ -424,33 +427,40 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   /** Загружает одну порцию строк для пользователя из маршрута. */
-  const getData = async (userId: number): Promise<void> => {
-    // Без пользователя запрос не имеет смысла.
-    if (!userId) return;
-
+  const getData = async (
+    userId: number,
+    page: number
+  ): Promise<ITaskByUserResponse> => {
     // Получаем данные строго для фильтра расчета этого accordion.
-    state.data = await fetchGetTaskByUser({
+    const data = await fetchGetTaskByUser({
       ...getTableFilters(userId),
-      page: state.page
+      page
     });
 
     // Сохраняем имя исполнителя и при прямом открытии ссылки «Доска задач».
     // Производственные строки, итоги и пагинация в этот выбор не входят.
     if (options.filters.boardTasksOnly) {
-      state.data = { user: state.data.user, positions: [], count: 0 };
+      return { user: data.user, positions: [], count: 0 };
     }
 
-    // count приходит с API для пагинации.
-    state.itemsCount = state.data.count || 0;
+    // Чтение не меняет видимые строки до завершения всей загрузки.
+    return data;
   };
 
   /**
    * Добавляет загруженную страницу к текущим строкам.
    * @param userId - Id пользователя из маршрута.
    */
-  const setData = async (userId: number): Promise<void> => {
-    // Сначала обновляем сырой ответ.
-    await getData(userId);
+  const setData = async (userId: number, page: number): Promise<void> => {
+    const revision = requestRevision;
+    const data = await getData(userId, page);
+
+    // Ответ старой пагинации не добавляется к обновлённой очереди.
+    if (revision !== requestRevision) return;
+
+    state.data = data;
+    state.itemsCount = data.count || 0;
+    state.page = page;
 
     // Затем добавляем преобразованные строки в таблицу.
     state.positions = state.positions.concat(
@@ -476,22 +486,50 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   /**
-   * Полностью перезагружает таблицу.
+   * Перечитывает таблицу, сохраняя видимые строки при фоновом обновлении.
    * @param userId - Id пользователя из маршрута.
+   * @param preservePosition - Сохраняет строки и все подгруженные страницы.
    */
-  const reload = async (userId: number): Promise<void> => {
+  const reload = async (
+    userId: number,
+    preservePosition = false
+  ): Promise<void> => {
+    if (!userId) return;
+
+    const revision = ++requestRevision;
+    const lastPage = preservePosition ? state.page : 0;
+    isRefreshing = true;
+
     try {
-      // Показываем loader только для этой таблицы.
-      state.loader = true;
+      // При смене приоритета сохраняем строки и высоту прокрученной таблицы.
+      state.loader = !preservePosition;
+      if (!preservePosition) clearPagination();
 
-      // Новая загрузка всегда начинается с первой страницы.
-      clearPagination();
+      const pages = await Promise.all(
+        Array.from({ length: lastPage + 1 }, (_, page) => getData(userId, page))
+      );
 
-      // Загружаем первую страницу данных.
-      await setData(userId);
+      // Фильтры или ресурс могли измениться, пока перечитывались страницы.
+      if (revision !== requestRevision) return;
+
+      state.data = pages[0];
+      state.itemsCount = state.data.count || 0;
+      state.page = pages.reduce(
+        (last, data, page) => (data.positions?.length ? page : last),
+        0
+      );
+
+      // Применяем все страницы одновременно: промежуточного пустого списка нет.
+      state.positions = pages.flatMap(
+        data => data.positions?.map(getProductionTaskProps) || []
+      );
+      setTotalTime();
     } finally {
-      // Снимаем loader при любом исходе запроса.
-      state.loader = false;
+      // Старый запрос не снимает блокировку более нового обновления.
+      if (revision === requestRevision) {
+        state.loader = false;
+        isRefreshing = false;
+      }
     }
   };
 
@@ -500,14 +538,10 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    */
   const paginationFetch = async (): Promise<void> => {
     try {
-      // Переходим к следующей странице.
-      state.page += 1;
-
       // Загружаем следующую страницу текущего пользователя.
-      await setData(Number(route.params.userId));
+      await setData(Number(route.params.userId), state.page + 1);
     } catch {
-      // При ошибке возвращаем номер страницы назад.
-      state.page -= 1;
+      // Номер страницы меняется только после успешного ответа: доступен повтор.
     }
   };
 
@@ -516,6 +550,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    * @param event - Scroll event из таблицы.
    */
   const callPagination = (event: Event): void => {
+    // Не добавляем старую страницу во время перечитывания очереди.
+    if (isRefreshing) return;
+
     // Прокрутка задач досок не запрашивает дополнительные страницы ПЗ.
     if (options.filters.boardTasksOnly) return;
 
@@ -624,6 +661,11 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    * Сбрасывает состояние таблицы.
    */
   const reset = (): void => {
+    // Запоздавшие запросы закрытой страницы больше не меняют её состояние.
+    requestRevision++;
+    isRefreshing = false;
+    state.loader = false;
+
     // Сбрасываем сырой ответ.
     state.data = {
       positions: [],

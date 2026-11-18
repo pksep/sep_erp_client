@@ -47,7 +47,7 @@
         <template v-else>
           <YInput
             v-model="user.tabel"
-            class="stable-contact-info__row-input"
+            class="stable-contact-info__row-input secondary"
             data-tour-id="StableContactInfo-Field-VvediteTn-1"
             placeholder="Введите ТН"
             :class="errorClass.tabel"
@@ -73,7 +73,7 @@
         <template v-else>
           <YInput
             v-model="user.login"
-            class="stable-contact-info__row-input"
+            class="stable-contact-info__row-input secondary"
             data-tour-id="StableContactInfo-Field-VvediteLogin-2"
             placeholder="Введите логин"
             :class="errorClass.login"
@@ -154,7 +154,7 @@
         <template v-else>
           <YInput
             v-model="user.newPassword"
-            class="stable-contact-info__row-input"
+            class="stable-contact-info__row-input secondary"
             data-tour-id="StableContactInfo-Field-VvediteParol-3"
             placeholder="Введите пароль"
             :class="errorClass.newPassword"

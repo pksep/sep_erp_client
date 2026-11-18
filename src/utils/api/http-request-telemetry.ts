@@ -61,15 +61,20 @@ export const recordHttpResponse = (
 
   failureRate.record(response.status >= 400);
 
-  const responseRequestId = requestId ?? response.headers.get('x-request-id');
+  // Ответ содержит ID, под которым ERP фактически обработал запрос после proxy.
+  const responseRequestId = [
+    response.headers.get('x-request-id'),
+    requestId
+  ].find(
+    (value): value is string =>
+      typeof value === 'string' && /^[a-zA-Z0-9_.:-]{1,128}$/.test(value)
+  );
 
   const attributes = {
     'http.request.method': method.toUpperCase(),
     'http.route': route,
     'http.response.status_code': response.status,
-    ...(responseRequestId && /^[a-zA-Z0-9_.:-]{1,128}$/.test(responseRequestId)
-      ? { 'http.request_id': responseRequestId }
-      : {}),
+    ...(responseRequestId ? { 'http.request_id': responseRequestId } : {}),
     ...readServerTiming(response),
     duration_ms: Math.min(Math.max(0, duration), 86400000)
   };

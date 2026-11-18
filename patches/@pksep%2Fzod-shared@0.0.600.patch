@@ -1,0 +1,348 @@
+diff --git a/dist/excel-export/excel-export.dto.d.ts b/dist/excel-export/excel-export.dto.d.ts
+index 8310aae89c8a949570fb54d6acf37e7c588dd597..650b8c33672eef3e3a89c20c6b22242755bbc14d 100644
+--- a/dist/excel-export/excel-export.dto.d.ts
++++ b/dist/excel-export/excel-export.dto.d.ts
+@@ -1,5 +1,5 @@
+ import { z } from 'zod';
+-import { WaybilTypeComingEnums, StockOrderType } from '../utils';
++import { AssembleIzdEnum, WaybilTypeComingEnums, StockOrderType } from '../utils';
+ import { EnumSubdivision } from '../user';
+ export declare enum ExcelExportReportType {
+     timeTracking = "general.time-tracking",
+@@ -3164,6 +3164,7 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
+     filters: z.ZodObject<Omit<{
+         page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+         workingType: z.ZodNativeEnum<typeof StockOrderType>;
++        assemblyType: z.ZodOptional<z.ZodNativeEnum<typeof AssembleIzdEnum>>;
+         range: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+             start: z.ZodAny;
+             end: z.ZodAny;
+@@ -3201,6 +3202,7 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -3217,6 +3219,7 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
+         readyToComplectOnly?: boolean | undefined;
+     }, {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -3243,6 +3246,7 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -3263,6 +3267,7 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
+ }, {
+     filters: {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -3291,6 +3296,7 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
+     filters: z.ZodObject<Omit<{
+         page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+         workingType: z.ZodNativeEnum<typeof StockOrderType>;
++        assemblyType: z.ZodOptional<z.ZodNativeEnum<typeof AssembleIzdEnum>>;
+         range: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+             start: z.ZodAny;
+             end: z.ZodAny;
+@@ -3328,6 +3334,7 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -3344,6 +3351,7 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
+         readyToComplectOnly?: boolean | undefined;
+     }, {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -3370,6 +3378,7 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -3390,6 +3399,7 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
+ }, {
+     filters: {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -6149,6 +6159,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+     filters: z.ZodObject<Omit<{
+         page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+         workingType: z.ZodNativeEnum<typeof StockOrderType>;
++        assemblyType: z.ZodOptional<z.ZodNativeEnum<typeof AssembleIzdEnum>>;
+         range: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+             start: z.ZodAny;
+             end: z.ZodAny;
+@@ -6186,6 +6197,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -6202,6 +6214,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+         readyToComplectOnly?: boolean | undefined;
+     }, {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -6228,6 +6241,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -6248,6 +6262,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+ }, {
+     filters: {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -6275,6 +6290,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+     filters: z.ZodObject<Omit<{
+         page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+         workingType: z.ZodNativeEnum<typeof StockOrderType>;
++        assemblyType: z.ZodOptional<z.ZodNativeEnum<typeof AssembleIzdEnum>>;
+         range: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+             start: z.ZodAny;
+             end: z.ZodAny;
+@@ -6312,6 +6328,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -6328,6 +6345,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+         readyToComplectOnly?: boolean | undefined;
+     }, {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -6354,6 +6372,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+         }[];
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         employeIds: number[] | null;
+         isComplect: boolean;
+         productionIds: number[] | null;
+@@ -6374,6 +6393,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+ }, {
+     filters: {
+         workingType: StockOrderType;
++        assemblyType?: AssembleIzdEnum | undefined;
+         sort?: {
+             sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             sortDesc?: boolean | undefined;
+@@ -9093,6 +9113,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+         filters: z.ZodObject<Omit<{
+             page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+             workingType: z.ZodNativeEnum<typeof StockOrderType>;
++            assemblyType: z.ZodOptional<z.ZodNativeEnum<typeof AssembleIzdEnum>>;
+             range: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                 start: z.ZodAny;
+                 end: z.ZodAny;
+@@ -9130,6 +9151,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             }[];
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             employeIds: number[] | null;
+             isComplect: boolean;
+             productionIds: number[] | null;
+@@ -9146,6 +9168,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             readyToComplectOnly?: boolean | undefined;
+         }, {
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             sort?: {
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+                 sortDesc?: boolean | undefined;
+@@ -9172,6 +9195,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             }[];
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             employeIds: number[] | null;
+             isComplect: boolean;
+             productionIds: number[] | null;
+@@ -9192,6 +9216,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+     }, {
+         filters: {
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             sort?: {
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+                 sortDesc?: boolean | undefined;
+@@ -9219,6 +9244,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+         filters: z.ZodObject<Omit<{
+             page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+             workingType: z.ZodNativeEnum<typeof StockOrderType>;
++            assemblyType: z.ZodOptional<z.ZodNativeEnum<typeof AssembleIzdEnum>>;
+             range: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                 start: z.ZodAny;
+                 end: z.ZodAny;
+@@ -9256,6 +9282,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             }[];
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             employeIds: number[] | null;
+             isComplect: boolean;
+             productionIds: number[] | null;
+@@ -9272,6 +9299,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             readyToComplectOnly?: boolean | undefined;
+         }, {
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             sort?: {
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+                 sortDesc?: boolean | undefined;
+@@ -9298,6 +9326,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             }[];
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             employeIds: number[] | null;
+             isComplect: boolean;
+             productionIds: number[] | null;
+@@ -9318,6 +9347,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+     }, {
+         filters: {
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             sort?: {
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+                 sortDesc?: boolean | undefined;
+@@ -10217,6 +10247,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             }[];
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             employeIds: number[] | null;
+             isComplect: boolean;
+             productionIds: number[] | null;
+@@ -10241,6 +10272,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+             }[];
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             employeIds: number[] | null;
+             isComplect: boolean;
+             productionIds: number[] | null;
+@@ -10797,6 +10829,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+     } | {
+         filters: {
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             sort?: {
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+                 sortDesc?: boolean | undefined;
+@@ -10821,6 +10854,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+     } | {
+         filters: {
+             workingType: StockOrderType;
++            assemblyType?: AssembleIzdEnum | undefined;
+             sort?: {
+                 sortField?: import("../utils").ProductionPlanSortField | null | undefined;
+                 sortDesc?: boolean | undefined;
+diff --git a/dist/production-tasks/dto/online-board-working.dto.d.ts b/dist/production-tasks/dto/online-board-working.dto.d.ts
+index d7a1e2c9fabf20ee41032d2448485a09835ff6d9..511d30806a95bc23652b9256c6673839d1e5675c 100644
+--- a/dist/production-tasks/dto/online-board-working.dto.d.ts
++++ b/dist/production-tasks/dto/online-board-working.dto.d.ts
+@@ -1,9 +1,10 @@
+ import { z } from 'zod';
+-import { StockOrderType } from '../../utils';
++import { AssembleIzdEnum, StockOrderType } from '../../utils';
+ import { IFiltersByByOrder, IFiltersByParents, IFiltersByUserProductionTask } from '../interfaces/online-board';
+ export declare const OnlineBoardWorkingDtoZod: z.ZodObject<{
+     page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+     workingType: z.ZodNativeEnum<typeof StockOrderType>;
++    assemblyType: z.ZodOptional<z.ZodNativeEnum<typeof AssembleIzdEnum>>;
+     range: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+         start: z.ZodAny;
+         end: z.ZodAny;
+@@ -43,14 +44,15 @@ export declare const OnlineBoardWorkingDtoZod: z.ZodObject<{
+     isComplect: boolean;
+     productionIds: number[] | null;
+     page?: number | null | undefined;
++    assemblyType?: AssembleIzdEnum | undefined;
+     range?: {
+         start?: any;
+         end?: any;
+     } | null | undefined;
+-    byParents?: IFiltersByParents | null | undefined;
+-    byOrder?: IFiltersByByOrder | null | undefined;
+     typeOperationIds?: number[] | null | undefined;
+     searchStr?: string | undefined;
++    byParents?: IFiltersByParents | null | undefined;
++    byOrder?: IFiltersByByOrder | null | undefined;
+     userByProductioinTask?: IFiltersByUserProductionTask | null | undefined;
+     childrenByProductionTaskIds?: number[] | null | undefined;
+ }, {
+@@ -60,15 +62,16 @@ export declare const OnlineBoardWorkingDtoZod: z.ZodObject<{
+         sortDesc?: boolean | undefined;
+     }[] | undefined;
+     page?: number | null | undefined;
++    assemblyType?: AssembleIzdEnum | undefined;
+     range?: {
+         start?: any;
+         end?: any;
+     } | null | undefined;
+-    byParents?: IFiltersByParents | null | undefined;
+-    byOrder?: IFiltersByByOrder | null | undefined;
+     typeOperationIds?: number[] | null | undefined;
+     employeIds?: number[] | null | undefined;
+     searchStr?: string | undefined;
++    byParents?: IFiltersByParents | null | undefined;
++    byOrder?: IFiltersByByOrder | null | undefined;
+     userByProductioinTask?: IFiltersByUserProductionTask | null | undefined;
+     childrenByProductionTaskIds?: number[] | null | undefined;
+     isComplect?: boolean | undefined;
+diff --git a/dist/production-tasks/dto/online-board-working.dto.js b/dist/production-tasks/dto/online-board-working.dto.js
+index be6fbe2376e13533239845a48ec8495583b7ea00..288b82eb424f8da43dafe32d3838a58e584bcee6 100644
+--- a/dist/production-tasks/dto/online-board-working.dto.js
++++ b/dist/production-tasks/dto/online-board-working.dto.js
+@@ -6,6 +6,7 @@ const utils_1 = require("../../utils");
+ exports.OnlineBoardWorkingDtoZod = zod_1.z.object({
+     page: zod_1.z.number().int().nullable().optional(),
+     workingType: zod_1.z.nativeEnum(utils_1.StockOrderType),
++    assemblyType: zod_1.z.nativeEnum(utils_1.AssembleIzdEnum).optional(),
+     range: zod_1.z
+         .object({
+         start: zod_1.z.any(),

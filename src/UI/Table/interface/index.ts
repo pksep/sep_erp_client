@@ -1,6 +1,12 @@
 import { ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 
+/** Редактируемая дата в таблице с необязательным выбором времени. */
+export interface IPlannedDateLinkProps extends IDataTestidProp {
+  date: Date | null | string;
+  isSelectTime?: boolean;
+}
+
 export interface ITableProgressCellProps extends IDataTestidProp {
   percent: number;
 }

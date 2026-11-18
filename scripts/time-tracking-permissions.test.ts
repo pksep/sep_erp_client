@@ -4,6 +4,8 @@ import { runInNewContext } from 'node:vm';
 import { parse } from '@vue/compiler-sfc';
 import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue';
 import ts from 'typescript';
+import { parseQuery, stringifyQuery } from 'vue-router';
+import * as queryFilters from '../src/extensions/filters/query-filter-utils';
 import * as time from '../src/views/TimeTracking/time-tracking';
 import {
   EMPLOYEES_VIEW_PERMISSION,
@@ -21,6 +23,7 @@ import type {
   ITimeHarnessPermissions,
   ITimeHarnessCalendar,
   ITimeHarnessCalendarOptions,
+  ITimeHarnessStorageOptions,
   ITimeHarnessRoute,
   ITimeHarnessRouter
 } from './interface/time-permission-harness';
@@ -32,7 +35,8 @@ function fixture(
   directory = [
     { id: 11, login: 'Алексеев А.А.', tabel: '011' },
     { id: 12, login: 'Борисов Б.Б.', tabel: '012' }
-  ]
+  ],
+  options: ITimeHarnessStorageOptions = {}
 ): ITimePermissionFixture {
   const source = readFileSync(
     new URL('../src/views/TimeTracking/TimeTrackingPage.vue', import.meta.url),
@@ -40,15 +44,39 @@ function fixture(
   );
   const script = parse(source).descriptor.scriptSetup?.content;
   if (!script) throw new Error('Time tracking setup missing');
+  const preferences = readFileSync(
+    new URL(
+      '../src/views/TimeTracking/use-time-tracking-preferences.ts',
+      import.meta.url
+    ),
+    'utf8'
+  )
+    .replace(/^import[\s\S]*?;\r?\n/gm, '')
+    .replace(/^export /gm, '');
+  const auth = reactive<ITimeHarnessAuth>({
+    getAuth: { id: 17 },
+    _sessionRevision: 1
+  });
+  const memory = options.storage ?? new Map<string, string>();
+  const queryWriter = readFileSync(
+    new URL('../src/extensions/filters/use-filter.ts', import.meta.url),
+    'utf8'
+  )
+    .replace(/^import[\s\S]*?;\r?\n/gm, '')
+    .replace(/^export default useFilters;\r?\n?/m, '');
+  const requestedPeriods: ITimePermissionFixture['requestedPeriods'] = [];
   const granted = reactive(new Set(keys));
   const calls = { work: 0, task: 0 };
   const route = reactive<ITimeHarnessRoute>({
+    name: 'time-tracking',
+    params: {},
     path: '/time-tracking',
-    query: {}
+    query: options.query ?? {}
   });
   const scope = effectScope();
+  let navigation = 0;
   const code = ts.transpileModule(
-    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selectedEmployeeKeys, selection, selectedEntries, selectedTotal, range, openCell, changeSource, openRecord, sourceRecord, goToday });`,
+    `${queryWriter}\n${preferences}\n${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selectedEmployeeKeys, selection, selectedEntries, selectedTotal, range, sourceMode, viewMode, openCell, changeSource, changeView, openRecord, sourceRecord, goToday });`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
@@ -56,6 +84,7 @@ function fixture(
   const page = scope.run(() =>
     runInNewContext(code, {
       ...time,
+      ...queryFilters,
       computed,
       ref,
       watch,
@@ -70,10 +99,24 @@ function fixture(
       useRoute: (): ITimeHarnessRoute => route,
       useRouter: (): ITimeHarnessRouter => ({
         replace: async ({ query }): Promise<void> => {
-          route.query = query;
+          const current = ++navigation;
+          await Promise.resolve();
+          if (current !== navigation) return;
+          route.query = parseQuery(stringifyQuery(query));
         }
       }),
-      useAuthStore: (): ITimeHarnessAuth => reactive({ _sessionRevision: 1 }),
+      useAuthStore: (): ITimeHarnessAuth => auth,
+      localStorage: {
+        getItem: (key: string): string | null => {
+          if (options.storageBlocked) throw new Error('Storage blocked');
+
+          return memory.get(key) ?? null;
+        },
+        setItem: (key: string, value: string): void => {
+          if (options.storageBlocked) throw new Error('Storage blocked');
+          memory.set(key, value);
+        }
+      },
       useUsersStore: () => ({
         getAllUsersList: async (): Promise<typeof directory> => directory
       }),
@@ -97,8 +140,9 @@ function fixture(
       onMounted: (): void => {},
       scrollTimeDayIntoView: (): void => {},
       onBeforeUnmount: (): void => {},
-      loadWorkTime: (): Promise<ITimeEntry[]> => {
+      loadWorkTime: (start: Date, end: Date): Promise<ITimeEntry[]> => {
         calls.work += 1;
+        requestedPeriods.push({ start, end });
         return workResult ?? Promise.resolve([]);
       },
       loadTaskTime: (
@@ -113,10 +157,372 @@ function fixture(
     })
   ) as ITimePermissionHarness;
 
-  return { page, granted, calls, scope, route };
+  return { auth, page, granted, calls, scope, route, requestedPeriods };
 }
 
+describe('time tracking shared filter links', () => {
+  it('keeps a shared period and selection when the same account refreshes its profile or session', (): void => {
+    const storage = new Map([
+      [
+        'time-tracking-preferences:17',
+        JSON.stringify({
+          range: { start: '2026-11-01', end: '2026-11-30' },
+          sourceMode: 'Все записи',
+          viewMode: 'Аналитика'
+        })
+      ]
+    ]);
+    const state = fixture([], undefined, undefined, {
+      storage,
+      query: {
+        startDate: '2026-10-01',
+        endDate: '2026-10-31',
+        source: 'task',
+        view: 'table',
+        employeeKeys: 'erp:11'
+      }
+    });
+    state.auth.getAuth = { id: 17 };
+    state.auth._sessionRevision += 1;
+    expect(time.timeDateKey(state.page.range.value.start!)).toBe('2026-10-01');
+    expect(time.timeDateKey(state.page.range.value.end!)).toBe('2026-10-31');
+    expect(state.page.sourceMode.value).toBe('Задачи');
+    expect(state.page.viewMode.value).toBe('Таблица');
+    expect(state.page.selectedEmployeeKeys.value).toEqual(['erp:11']);
+    state.scope.stop();
+  });
+
+  it('restores dates, employees and both switches before the first request despite other local preferences', async (): Promise<void> => {
+    const storage = new Map([
+      [
+        'time-tracking-preferences:17',
+        JSON.stringify({
+          range: { start: '2025-01-01', end: '2025-01-31' },
+          sourceMode: 'Задачи',
+          viewMode: 'Аналитика'
+        })
+      ]
+    ]);
+    const state = fixture(
+      [
+        'general.time-tracking:view',
+        'general.work-results:view',
+        `${EMPLOYEES_VIEW_PERMISSION.resource}:view`
+      ],
+      undefined,
+      undefined,
+      {
+        storage,
+        query: {
+          startDate: '2026-10-05',
+          endDate: '2026-10-22',
+          employeeKeys: ['erp:11', 'erp:12'],
+          source: 'work',
+          view: 'table'
+        }
+      }
+    );
+    expect(state.page.sourceMode.value).toBe('Результаты работ');
+    expect(state.page.viewMode.value).toBe('Таблица');
+    expect(state.page.selectedEmployeeKeys.value).toEqual(['erp:11', 'erp:12']);
+    expect(time.timeDateKey(state.requestedPeriods[0].start!)).toBe(
+      '2026-10-05'
+    );
+    expect(time.timeDateKey(state.requestedPeriods[0].end!)).toBe('2026-10-23');
+    await nextTick();
+    await Bun.sleep(0);
+    expect(state.page.selectedEmployeeKeys.value).toEqual(['erp:11', 'erp:12']);
+    state.scope.stop();
+  });
+
+  it('shares the last combined selection and restores it in another browser storage', async (): Promise<void> => {
+    const first = fixture([]);
+    first.page.range.value = {
+      start: new Date(2026, 8, 3),
+      end: new Date(2026, 8, 15)
+    };
+    first.page.selectedEmployeeKeys.value = ['erp:11', 'board:7'];
+    first.page.changeSource({ value: 'Задачи', index: 1 });
+    first.page.changeView({ value: 'Таблица', index: 0 });
+    await nextTick();
+    await Bun.sleep(0);
+    const copied = parseQuery(stringifyQuery(first.route.query));
+    first.scope.stop();
+
+    const second = fixture([], undefined, undefined, {
+      storage: new Map(),
+      query: copied
+    });
+    expect(second.page.selectedEmployeeKeys.value).toEqual([
+      'erp:11',
+      'board:7'
+    ]);
+    expect(second.page.sourceMode.value).toBe('Задачи');
+    expect(second.page.viewMode.value).toBe('Таблица');
+    expect(time.timeDateKey(second.page.range.value.start!)).toBe('2026-09-03');
+    expect(time.timeDateKey(second.page.range.value.end!)).toBe('2026-09-15');
+    second.scope.stop();
+  });
+
+  it('shares cleared dates and all employees explicitly, without restoring the recipients old period', async (): Promise<void> => {
+    const first = fixture([]);
+    first.page.selectedEmployeeKeys.value = ['erp:11'];
+    await nextTick();
+    first.page.selectedEmployeeKeys.value = [];
+    first.page.range.value = { start: null, end: null };
+    await nextTick();
+    await Bun.sleep(0);
+    expect(first.route.query).toMatchObject({
+      startDate: '',
+      endDate: '',
+      source: 'all',
+      view: 'analytics'
+    });
+    expect(first.route.query.employeeKeys).toBeUndefined();
+    const copied = parseQuery(stringifyQuery(first.route.query));
+    first.scope.stop();
+
+    const second = fixture(
+      ['general.time-tracking:view', 'general.work-results:view'],
+      undefined,
+      undefined,
+      { query: copied }
+    );
+    expect(second.page.range.value).toEqual({ start: null, end: null });
+    expect(second.page.selectedEmployeeKeys.value).toEqual([]);
+    expect(second.calls.work).toBe(0);
+    second.scope.stop();
+  });
+
+  it('updates from external navigation and preserves unrelated query fields during rapid changes', async (): Promise<void> => {
+    const state = fixture([], undefined, undefined, {
+      query: { task: '52', taskProject: '1', unrelated: 'keep' }
+    });
+    await nextTick();
+    await Bun.sleep(0);
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    state.page.changeSource({ value: 'Результаты работ', index: 2 });
+    state.page.selectedEmployeeKeys.value = ['erp:12'];
+    state.page.changeView({ value: 'Таблица', index: 0 });
+    await nextTick();
+    await Bun.sleep(0);
+    expect(state.route.query).toMatchObject({
+      source: 'work',
+      view: 'table',
+      employeeKeys: 'erp:12',
+      task: '52',
+      taskProject: '1',
+      unrelated: 'keep'
+    });
+
+    state.route.query = {
+      startDate: '2026-09-01',
+      endDate: '2026-09-30',
+      source: 'all',
+      view: 'analytics'
+    };
+    expect(state.page.sourceMode.value).toBe('Все записи');
+    expect(state.page.viewMode.value).toBe('Аналитика');
+    expect(state.page.selectedEmployeeKeys.value).toEqual([]);
+    expect(time.timeDateKey(state.page.range.value.start!)).toBe('2026-09-01');
+    state.scope.stop();
+  });
+
+  it('normalizes legacy date links, duplicate employees and invalid choices without expanding access', async (): Promise<void> => {
+    const state = fixture([], undefined, undefined, {
+      query: {
+        startDate: new Date(2026, 9, 1).toString(),
+        endDate: new Date(2026, 9, 31).toString(),
+        employeeKeys: ['erp:999999', 'erp:999999', 'bad', 'erp:0'],
+        source: 'invalid',
+        view: 'invalid'
+      }
+    });
+    expect(time.timeDateKey(state.page.range.value.start!)).toBe('2026-10-01');
+    expect(state.page.selectedEmployeeKeys.value).toEqual(['erp:999999']);
+    expect(state.page.sourceMode.value).toBe('Все записи');
+    expect(state.page.viewMode.value).toBe('Аналитика');
+    await nextTick();
+    await Bun.sleep(0);
+    expect(state.calls).toEqual({ work: 0, task: 0 });
+    expect(state.route.query.startDate).toBe('2026-10-01');
+    state.scope.stop();
+  });
+});
+
+describe('time tracking preferences', () => {
+  it('restores the last period and both switches before the first request', async (): Promise<void> => {
+    const storage = new Map<string, string>();
+    const keys = ['general.time-tracking:view', 'general.work-results:view'];
+    const first = fixture(keys, undefined, [], { storage });
+    first.page.range.value = {
+      start: new Date(2026, 9, 5),
+      end: new Date(2026, 9, 22)
+    };
+    first.page.changeSource({ value: 'Результаты работ', index: 2 });
+    first.page.changeView({ value: 'Таблица', index: 0 });
+    await nextTick();
+    first.scope.stop();
+
+    const reopened = fixture(keys, undefined, [], { storage });
+    expect(reopened.page.sourceMode.value).toBe('Результаты работ');
+    expect(reopened.page.viewMode.value).toBe('Таблица');
+    expect(time.timeDateKey(reopened.requestedPeriods[0].start!)).toBe(
+      '2026-10-05'
+    );
+    expect(time.timeDateKey(reopened.requestedPeriods[0].end!)).toBe(
+      '2026-10-23'
+    );
+    expect(reopened.calls.work).toBe(1);
+    reopened.scope.stop();
+  });
+
+  it('remembers returning to all records and analytics without reloading data', async (): Promise<void> => {
+    const storage = new Map<string, string>();
+    const state = fixture(
+      ['general.time-tracking:view', 'general.work-results:view'],
+      undefined,
+      [],
+      { storage }
+    );
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    state.page.changeView({ value: 'Таблица', index: 0 });
+    state.page.changeSource({ value: 'Все записи', index: 0 });
+    state.page.changeView({ value: 'Аналитика', index: 1 });
+    await nextTick();
+    expect(state.calls.work).toBe(1);
+    state.scope.stop();
+
+    const reopened = fixture([], undefined, [], { storage });
+    expect(reopened.page.sourceMode.value).toBe('Все записи');
+    expect(reopened.page.viewMode.value).toBe('Аналитика');
+    expect(reopened.calls).toEqual({ work: 0, task: 0 });
+    reopened.scope.stop();
+  });
+
+  it('keeps each account choice separate and restores it when switching back', (): void => {
+    const storage = new Map<string, string>();
+    const state = fixture([], undefined, [], { storage });
+    state.page.range.value = {
+      start: new Date(2026, 9, 1),
+      end: new Date(2026, 9, 31)
+    };
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    state.page.changeView({ value: 'Таблица', index: 0 });
+    state.auth.getAuth = { id: 28 };
+    state.auth._sessionRevision += 1;
+    expect(state.page.sourceMode.value).toBe('Все записи');
+    expect(state.page.viewMode.value).toBe('Аналитика');
+    expect(state.page.range.value).toEqual(time.getTimeMonthRange());
+    state.page.changeSource({ value: 'Результаты работ', index: 2 });
+    state.auth.getAuth = { id: 17 };
+    state.auth._sessionRevision += 1;
+    expect(state.page.sourceMode.value).toBe('Задачи');
+    expect(state.page.viewMode.value).toBe('Таблица');
+    expect(time.timeDateKey(state.page.range.value.start!)).toBe('2026-10-01');
+    state.auth.getAuth = { id: 28 };
+    expect(state.page.sourceMode.value).toBe('Результаты работ');
+    state.auth.getAuth = null;
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    expect(storage.has('time-tracking-preferences:undefined')).toBe(false);
+    state.scope.stop();
+  });
+
+  it.each([
+    '{broken',
+    'null',
+    '{"range":{"start":"2026-02-30","end":"2026-03-01"},"sourceMode":"unknown","viewMode":"unknown"}',
+    '{"range":{"start":"2026-11-20","end":"2026-11-01"}}'
+  ])(
+    'falls back to the standard defaults for invalid settings: %s',
+    (saved): void => {
+      const storage = new Map([['time-tracking-preferences:17', saved]]);
+      const state = fixture([], undefined, [], { storage });
+      expect(state.page.range.value).toEqual(time.getTimeMonthRange());
+      expect(state.page.sourceMode.value).toBe('Все записи');
+      expect(state.page.viewMode.value).toBe('Аналитика');
+      state.scope.stop();
+    }
+  );
+
+  it('restores cleared date boundaries without requesting a different period', (): void => {
+    const storage = new Map<string, string>();
+    const state = fixture([], undefined, [], { storage });
+    state.page.range.value = { start: new Date(2026, 9, 1), end: null };
+    state.scope.stop();
+
+    const reopened = fixture(
+      ['general.time-tracking:view', 'general.work-results:view'],
+      undefined,
+      [],
+      { storage }
+    );
+    expect(time.timeDateKey(reopened.page.range.value.start!)).toBe(
+      '2026-10-01'
+    );
+    expect(reopened.page.range.value.end).toBeNull();
+    expect(reopened.calls.work).toBe(0);
+    reopened.page.range.value = { start: null, end: null };
+    reopened.scope.stop();
+    const cleared = fixture([], undefined, [], { storage });
+    expect(cleared.page.range.value).toEqual({ start: null, end: null });
+    cleared.scope.stop();
+  });
+
+  it('keeps filters usable when browser storage is unavailable', (): void => {
+    const state = fixture([], undefined, [], { storageBlocked: true });
+    expect(() => {
+      state.page.changeSource({ value: 'Задачи', index: 1 });
+      state.page.changeView({ value: 'Таблица', index: 0 });
+      state.page.range.value = {
+        start: new Date(2026, 9, 1),
+        end: new Date(2026, 9, 31)
+      };
+    }).not.toThrow();
+    expect(state.page.sourceMode.value).toBe('Задачи');
+    expect(state.page.viewMode.value).toBe('Таблица');
+    state.scope.stop();
+  });
+});
+
 describe('time tracking role access', () => {
+  it('restores recorded time when clearing an employee without entries without another request', async (): Promise<void> => {
+    const firstDay = time.getTimeMonthRange().start;
+    if (!firstDay) throw new Error('Expected current month');
+    const recorded: ITimeEntry = {
+      key: 'work:15',
+      employeeKey: 'erp:11',
+      employee: 'Алексеев А.А.',
+      serviceNumber: '011',
+      date: time.timeDateKey(firstDay),
+      minutes: 45,
+      source: 'work',
+      title: 'Отметка',
+      context: '',
+      comment: '',
+      record: { kind: 'work', markId: 15 }
+    };
+    const state = fixture(
+      [
+        'general.time-tracking:view',
+        'general.work-results:view',
+        `${EMPLOYEES_VIEW_PERMISSION.resource}:view`
+      ],
+      Promise.resolve([recorded])
+    );
+    await state.page.load();
+    const requestsBefore = { ...state.calls };
+
+    state.page.selectedEmployeeKeys.value = ['erp:12'];
+    await nextTick();
+    expect(state.page.rows.value.map(row => row.total)).toEqual([0]);
+    state.page.selectedEmployeeKeys.value = [];
+    await nextTick();
+    expect(state.page.rows.value.map(row => row.total)).toEqual([45, 0]);
+    expect(state.calls).toEqual(requestsBefore);
+    state.scope.stop();
+  });
+
   it('shows staff without entries and applies the employee selection', async (): Promise<void> => {
     const test = fixture([
       `${TIME_TRACKING_VIEW_PERMISSION.resource}:view`,
@@ -226,7 +632,10 @@ describe('time tracking role access', () => {
     await state.page.openRecord(work);
     expect(state.page.sourceRecord.value).toEqual({ kind: 'work', markId: 42 });
     expect(state.route.path).toBe('/time-tracking');
-    expect(state.route.query).toEqual({});
+    expect(state.route.query).toMatchObject({
+      source: 'all',
+      view: 'analytics'
+    });
     await state.page.openRecord(task);
     expect(state.page.sourceRecord.value).toEqual({
       kind: 'task',
@@ -234,7 +643,12 @@ describe('time tracking role access', () => {
       taskId: 24
     });
     expect(state.route.path).toBe('/time-tracking');
-    expect(state.route.query).toEqual({ taskProject: '1', task: '24' });
+    expect(state.route.query).toMatchObject({
+      taskProject: '1',
+      task: '24',
+      source: 'all',
+      view: 'analytics'
+    });
     expect(state.page.selectedEntries.value).toHaveLength(2);
 
     state.page.changeSource({ value: 'Задачи', index: 1 });

@@ -6,6 +6,7 @@ const boardProductionRoute: RouteRecordRaw = {
   component: () => import('@/views/OnlineBoard/OnlineBoardProduction.vue'),
   props: route => ({
     q: route.query.q,
+    assemblyType: route.query.assemblyType,
     rangeStart: route.query.rangeStart,
     rangeEnd: route.query.rangeEnd,
     typeOperationIds: route.query.typeOperationIds,

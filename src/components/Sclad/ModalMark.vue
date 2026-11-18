@@ -503,12 +503,11 @@
         <span data-testid="ModalMark-Note-Title">Описание/Примечание</span>
         <YTextarea
           v-model="state.description"
-          class="description-textarea"
+          class="description-textarea secondary"
           data-testid="ModalMark-Note-TextArea"
           data-tour-id="ModalMark-Field-VvediteOpisaniePrimechanie-1"
           maxlength="250"
           placeholder="Введите описание / примечание"
-          type="minor"
         />
       </div>
       <div

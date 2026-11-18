@@ -167,7 +167,7 @@
                   <span>{{ field.label }}</span>
                   <YButton
                     class="manual-start-time-modal__add"
-                    :aria-controls="`${editorId}-${field.unit}`"
+                    :aria-controls="`${editorId}-hours ${editorId}-minutes`"
                     :aria-expanded="state.additions[field.unit].isOpen"
                     :aria-label="field.inputLabel"
                     :data-testid="`ManualStartTimeModal-Add-${field.unit}`"
@@ -207,6 +207,7 @@
 
       <div class="manual-start-time-modal__actions">
         <YButton
+          v-if="!isAutomaticQueue"
           aria-label="Переключить ввод времени"
           class="manual-start-time-modal__clock"
           :aria-pressed="timePicker?.isClockOpen ?? false"
@@ -414,12 +415,15 @@ const calendarIcons = [
   { slot: 'years-icon-right', name: IconNameEnum.chevronRight }
 ];
 
-/** Раскрывает выбранное поле и переводит фокус на его числовой инпут. */
+/** Раскрывает обе прибавки и переводит фокус в выбранное числовое поле. */
 const openAdditionalTime = async (unit: ManualStartTimeUnit): Promise<void> => {
   if (props.submitting) return;
 
-  // Повторный клик не создаёт новый инпут и не сбрасывает его значение.
-  state.additions[unit].isOpen = true;
+  // Часы и минуты редактируются вместе; повторный клик сохраняет обе прибавки.
+  for (const addition of Object.values(state.additions)) {
+    addition.isOpen = true;
+  }
+
   await nextTick();
 
   // Ждём появления инпута, не возвращая фокус в уже закрытое окно.

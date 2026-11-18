@@ -515,7 +515,7 @@
             </div>
             <YInput
               v-else-if="definition.type === 'text'"
-              class="minor task-modal__custom-input"
+              class="secondary task-modal__custom-input"
               maxlength="5000"
               placeholder="Введите значение"
               hide-clear-button
@@ -526,7 +526,7 @@
             />
             <YInputNumber
               v-else
-              class="minor task-modal__custom-number"
+              class="secondary task-modal__custom-number"
               :min="Number.NEGATIVE_INFINITY"
               :model-value="getNumberAttributeValue(definition.id)"
               @update:model-value="

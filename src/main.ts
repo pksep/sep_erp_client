@@ -62,7 +62,10 @@ const fatalRootErrorPhases = new Set([
 
 // Для логов берём шаблон Vue Router, чтобы не передавать значения URL-параметров.
 installGlobalErrorTelemetry(
-  () => router.currentRoute.value.matched.at(-1)?.path || '/unknown'
+  (): string =>
+    router.currentRoute.value.matched.at(-1)?.path ||
+    router.resolve(window.location.pathname).matched.at(-1)?.path ||
+    '/unknown'
 );
 
 /** Обновляет разрешения после серверного 403 без повторной отправки запроса. */
@@ -124,7 +127,7 @@ const handleGlobalError = (err: unknown): boolean => {
 // глобальная обработка ошибок
 // Сработает, если ошибка не была обработана в компоненте
 app.config.errorHandler = (err, instance, trace) => {
-  // Сохраняем контекст компонента без сообщения ошибки и пользовательских данных.
+  // Имя компонента дополняет диагностику ошибки безопасным контекстом интерфейса.
   const componentName =
     instance?.$options?.name || instance?.$options?.__name || 'unknown';
 
@@ -161,7 +164,7 @@ installAuthSessionInterceptor();
  * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
  */
 window.addEventListener('unhandledrejection', event => {
-  // Логируем причину через существующий обработчик, не добавляя второй listener.
+  // Общий сборщик сохраняет причину, cause, доступный stack и связанный requestId.
   telemetryError('browser.unhandled_rejection', event.reason);
 
   // Передаём причину отклонения Promise в общий обработчик.

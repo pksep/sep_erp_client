@@ -595,6 +595,7 @@ const openEditModal = (project: IBoardProjectItem): void => {
     id: project.id,
     createdById: project.createdById,
     attributesOwnerOnly: project.attributesOwnerOnly ?? true,
+    showInProduction: project.showInProduction ?? false,
     title: project.title,
     prefix: project.prefix,
     description: project.description || '',

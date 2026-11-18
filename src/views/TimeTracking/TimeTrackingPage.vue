@@ -410,7 +410,6 @@ import TimeTrackingAnalytics from './TimeTrackingAnalytics.vue';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import type { ICreateTaskTimeEntryPayload } from '@/views/TaskBoard/interface/task-time';
-import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -435,6 +434,11 @@ import {
 } from './time-tracking';
 import { timeTrackingTour } from './time-tracking.tour';
 import { scrollTimeDayIntoView } from './time-table-navigation';
+import {
+  sourceModes,
+  viewModes,
+  useTimeTrackingPreferences
+} from './use-time-tracking-preferences';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type {
   ITimeDay,
@@ -459,20 +463,20 @@ const route = useRoute();
 const router = useRouter();
 const permissions = usePermissionsStore();
 const onboarding = useOnboardingStore();
-const { range, handleChange } = useCalendar({
-  defaultRange: getTimeMonthRange()
-});
-const sourceModes = ['Все записи', 'Задачи', 'Результаты работ'];
-const sourceMode = ref('Все записи');
-const viewModes = ['Таблица', 'Аналитика'];
-const viewMode = ref('Аналитика');
+const {
+  range,
+  handleChange,
+  sourceMode,
+  viewMode,
+  selectedEmployeeKeys,
+  getFilterQuery
+} = useTimeTrackingPreferences();
 const tableWrapper = ref<HTMLElement | null>(null);
 const todayKey = ref(timeDateKey(new Date()));
 const entries = ref<ITimeEntry[]>([]);
 const directory = ref<Pick<ITimeRow, 'key' | 'employee' | 'serviceNumber'>[]>(
   []
 );
-const selectedEmployeeKeys = ref<string[]>([]);
 const loading = ref(false);
 const error = ref('');
 const selection = ref<ITimeSelection | null>(null);
@@ -584,15 +588,22 @@ const employees = computed(() => {
       left.key.localeCompare(right.key)
   );
 });
-const employeeOptions = computed(() =>
-  employees.value.map(employee => ({
+const employeeOptions = computed(() => [
+  ...employees.value.map(employee => ({
     key: employee.key,
     value: employee.employee,
     hint: employee.serviceNumber
       ? `${employee.employee} (${employee.serviceNumber})`
       : employee.employee
-  }))
-);
+  })),
+  ...selectedEmployeeKeys.value
+    .filter(key => !employees.value.some(employee => employee.key === key))
+    .map(key => ({
+      key,
+      value: 'Сотрудник недоступен',
+      hint: 'Нет доступных данных о выбранном сотруднике'
+    }))
+]);
 const employeeSelection = computed(() => new Set(selectedEmployeeKeys.value));
 
 const visibleEntries = computed(() =>
@@ -802,6 +813,7 @@ async function openRecord(entry: ITimeEntry): Promise<void> {
   await router.replace({
     query: {
       ...route.query,
+      ...getFilterQuery(),
       taskProject: String(entry.record.projectId),
       task: String(entry.record.taskId)
     }
@@ -850,13 +862,17 @@ async function goToday(): Promise<void> {
 
 let hasCenteredTable = false;
 
-watch(viewMode, async (view): Promise<void> => {
-  if (view !== 'Таблица' || hasCenteredTable) return;
-  // При первом показе таблица уже видима и может измерить положение сегодняшнего дня.
-  await nextTick();
-  scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'instant');
-  hasCenteredTable = true;
-});
+watch(
+  viewMode,
+  async (view): Promise<void> => {
+    if (view !== 'Таблица' || hasCenteredTable) return;
+    // Восстановленная таблица центрируется после появления её содержимого.
+    await nextTick();
+    scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'instant');
+    hasCenteredTable = true;
+  },
+  { immediate: true }
+);
 
 /** Запускает подсказки для экрана учёта времени. */
 function startTour(): void {
@@ -880,7 +896,6 @@ watch(
       active = false;
     });
     directory.value = [];
-    selectedEmployeeKeys.value = [];
     if (!canReadDirectory.value) return;
 
     try {

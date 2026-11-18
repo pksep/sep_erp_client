@@ -138,6 +138,7 @@ import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
+  type OnlineBoardWorkingDtoZodType,
   ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
@@ -203,6 +204,7 @@ const { signal, createUpdateDataSignal } = useSignal();
 const props = withDefaults(
   defineProps<{
     orderType?: StockOrderType;
+    assemblyType?: string;
     q?: string;
     rangeStart?: string;
     rangeEnd?: string;
@@ -917,8 +919,15 @@ const unmountRefresh = async (): Promise<void> => {
  * @returns Строки текущей страницы для локального state.
  */
 /** Общие фильтры сохраняют поиск, порядок и принадлежность текущей таблицы. */
-const getTableFilters = () => ({
+const getTableFilters = (): Omit<
+  OnlineBoardWorkingDtoZodType,
+  'page' | 'productionIds'
+> => ({
   workingType: state.workingType,
+  assemblyType:
+    state.workingType === StockOrderType.ass
+      ? state.filters.assemblyType
+      : undefined,
 
   typeOperationIds: state.filters.typeOperationIds,
   employeIds: state.filters.employeIds,

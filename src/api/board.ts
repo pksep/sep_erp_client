@@ -94,7 +94,8 @@ const useBoardApi = () => {
     erpUserIds: number[] | undefined,
     start: string,
     end: string,
-    debtBefore?: string
+    debtBefore?: string,
+    onlyProductionProjects?: boolean
   ): ReturnType<typeof boardApi.get<IExecutorWorkloadTask[]>> => {
     const query = new URLSearchParams({
       start,
@@ -104,6 +105,7 @@ const useBoardApi = () => {
     // Без фильтра Board возвращает также назначения сотрудников без операций ПЗ.
     if (erpUserIds) query.set('erpUserIds', erpUserIds.join(','));
     if (debtBefore) query.set('debtBefore', debtBefore);
+    if (onlyProductionProjects) query.set('onlyProductionProjects', 'true');
 
     return boardApi.get<IExecutorWorkloadTask[]>(
       `/tasks/executor-workload?${query.toString()}`
