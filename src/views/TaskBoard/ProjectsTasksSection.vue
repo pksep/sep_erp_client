@@ -167,7 +167,7 @@ const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
   type: BadgesTypeEnum[option.type]
 }));
 const activeSort = ref<IPersonalTaskSort>({
-  field: 'dueDate',
+  field: 'startDate',
   descending: false
 });
 const openSortField = ref<TPersonalTaskSortField | null>(null);

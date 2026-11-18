@@ -56,14 +56,10 @@ const direction = computed((): 'asc' | 'desc' | '' => {
 
   return props.activeSort.descending ? 'desc' : 'asc';
 });
-const options = computed((): OptionsObject[] => [
-  { key: 'asc', value: 'От ранних к поздним', used: direction.value === 'asc' },
-  {
-    key: 'desc',
-    value: 'От поздних к ранним',
-    used: direction.value === 'desc'
-  }
-]);
+const options: OptionsObject[] = [
+  { key: 'asc', value: 'От ранних к поздним' },
+  { key: 'desc', value: 'От поздних к ранним' }
+];
 
 /** Возвращает фокус на кнопку после выбора или Escape. */
 function closeMenu(): void {

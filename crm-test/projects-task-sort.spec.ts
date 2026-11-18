@@ -30,10 +30,10 @@ describe('Personal tasks sort menu', () => {
       attachTo: document.body,
       props: { scope: 'created', title: 'Задачи, созданные мной' }
     });
-    const trigger = wrapper.get(
+    const dueTrigger = wrapper.get(
       '[data-testid="ProjectsPage-Tasks-created-Sort"]'
     );
-    const menu = wrapper.get(
+    const dueMenu = wrapper.get(
       '[data-testid="ProjectsPage-Tasks-created-SortMenu-OptionsList"]'
     );
     const startTrigger = wrapper.get(
@@ -52,32 +52,33 @@ describe('Personal tasks sort menu', () => {
       50,
       [],
       {
-        field: 'dueDate',
+        field: 'startDate',
         descending: false
       }
     );
     const sortIcons = wrapper
       .findAllComponents(Icon)
       .filter(icon => icon.classes().includes('projects-task-date-sort__icon'));
-    expect(sortIcons.map(icon => icon.props('name'))).toEqual(['asc', 'reset']);
+    expect(sortIcons.map(icon => icon.props('name'))).toEqual(['reset', 'asc']);
 
-    await trigger.trigger('click');
-    expect(menu.isVisible()).toBe(true);
-    expect(trigger.attributes('aria-expanded')).toBe('true');
-    const options = menu.findAll('.filter__options-option');
-    expect(options).toHaveLength(2);
-    expect(options[0].find('.options__used').exists()).toBe(true);
-    await options[0].trigger('click');
-    expect(menu.isVisible()).toBe(false);
-    expect(fetchPersonalTasks).toHaveBeenCalledTimes(1);
-
-    await trigger.trigger('click');
     await startTrigger.trigger('click');
-    expect(menu.isVisible()).toBe(false);
     expect(startMenu.isVisible()).toBe(true);
+    expect(startTrigger.attributes('aria-expanded')).toBe('true');
     const startOptions = startMenu.findAll('.filter__options-option');
     expect(startOptions).toHaveLength(2);
-    await startOptions[1].trigger('keydown', { key: 'Enter' });
+    expect(startOptions[0].classes()).toContain('active');
+    expect(startMenu.find('.options__used').exists()).toBe(false);
+    await startOptions[0].trigger('click');
+    expect(startMenu.isVisible()).toBe(false);
+    expect(fetchPersonalTasks).toHaveBeenCalledTimes(1);
+
+    await startTrigger.trigger('click');
+    await dueTrigger.trigger('click');
+    expect(startMenu.isVisible()).toBe(false);
+    expect(dueMenu.isVisible()).toBe(true);
+    const dueOptions = dueMenu.findAll('.filter__options-option');
+    expect(dueOptions).toHaveLength(2);
+    await dueOptions[1].trigger('keydown', { key: 'Enter' });
     await flushPromises();
     expect(fetchPersonalTasks).toHaveBeenNthCalledWith(
       2,
@@ -86,24 +87,24 @@ describe('Personal tasks sort menu', () => {
       50,
       [],
       {
-        field: 'startDate',
+        field: 'dueDate',
         descending: true
       }
     );
-    expect(startTrigger.attributes('aria-expanded')).toBe('false');
+    expect(dueTrigger.attributes('aria-expanded')).toBe('false');
     expect(wrapper.get('details').attributes('open')).toBeDefined();
-    expect(document.activeElement).toBe(startTrigger.element);
+    expect(document.activeElement).toBe(dueTrigger.element);
 
-    await startTrigger.trigger('click');
-    expect(startOptions[1].find('.options__used').exists()).toBe(true);
-    expect(options[0].find('.options__used').exists()).toBe(false);
+    await dueTrigger.trigger('click');
+    expect(dueOptions[1].classes()).toContain('active');
+    expect(dueMenu.find('.options__used').exists()).toBe(false);
     expect(sortIcons.map(icon => icon.props('name'))).toEqual([
-      'reset',
-      'desc'
+      'desc',
+      'reset'
     ]);
-    await startOptions[1].trigger('keydown', { key: 'Escape' });
-    expect(startMenu.isVisible()).toBe(false);
-    expect(document.activeElement).toBe(startTrigger.element);
+    await dueOptions[1].trigger('keydown', { key: 'Escape' });
+    expect(dueMenu.isVisible()).toBe(false);
+    expect(document.activeElement).toBe(dueTrigger.element);
     expect(fetchPersonalTasks).toHaveBeenCalledTimes(2);
   });
 });
