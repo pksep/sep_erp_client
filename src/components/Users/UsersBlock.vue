@@ -86,7 +86,7 @@
             <YInput
               v-if="(isCreated || isEdit) && hasAccess"
               v-model="user.initial"
-              class="users-block__input"
+              class="users-block__input secondary"
               data-testid="UsersBlock-Block-1-Header-Head-input"
               placeholder="Введите ФИО"
               required
@@ -223,7 +223,7 @@
 
           <YTextarea
             v-model="user.primetch"
-            class="users-block__textarea"
+            class="users-block__textarea secondary"
             data-testid="UsersBlock-Block-3-Info-Textarea"
             data-tour-id="UsersBlock-Field-VveditePrimechanie-2"
             placeholder="Введите примечание"
@@ -248,7 +248,7 @@
 
           <YTextarea
             v-model="user.haracteristic"
-            class="users-block__textarea"
+            class="users-block__textarea secondary"
             data-testid="UsersBlock-Block-3-Info-2-textarea"
             data-tour-id="UsersBlock-Field-VvediteHarakteristiki-3"
             placeholder="Введите характеристики"

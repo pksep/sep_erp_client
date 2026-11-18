@@ -27,7 +27,7 @@
 
               <YInputNumber
                 v-model="state.model.minRemainder"
-                class="diff-sclad__input"
+                class="diff-sclad__input secondary"
                 data-testid="diffSclad-Content-Column-Main-Attr-1-Input"
                 min="0"
               />
@@ -46,7 +46,7 @@
 
               <YInputNumber
                 v-model="state.model.recommendedRemainder"
-                class="diff-sclad__input"
+                class="diff-sclad__input secondary"
                 data-testid="diffSclad-Content-Column-Main-Attr-2-Input"
                 min="0"
               />
