@@ -19,86 +19,91 @@
           >{{ state.total }}</span
         >
       </h3>
-      <div
-        class="projects-tasks-section__filter"
-        :style="{ '--status-filter-anchor': `--personal-status-${scope}` }"
-        @click.stop.prevent
-        @keydown.stop
-      >
-        <YFilterTag
-          default-value="Все статусы"
-          title=""
-          show-clear-button
-          :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
-          :icon-name="''"
-          :max-show-count="1"
-          :options="statusOptions"
-          :selected-values="selectedStatuses"
-          @change="setStatuses"
+      <div class="projects-tasks-section__actions">
+        <div
+          class="projects-tasks-section__filter"
+          :style="{ '--status-filter-anchor': `--personal-status-${scope}` }"
+          @click.stop.prevent
+          @keydown.stop
+        >
+          <YFilterTag
+            default-value="Все статусы"
+            title=""
+            show-clear-button
+            :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
+            :icon-name="''"
+            :max-show-count="1"
+            :options="statusOptions"
+            :selected-values="selectedStatuses"
+            @change="setStatuses"
+          />
+        </div>
+        <YSelectList
+          class="projects-tasks-section__sort"
+          is-use-anchor
+          :data-testid="`ProjectsPage-Tasks-${scope}-SortMenu`"
+          :is-opened="isSortMenuOpen"
+          @change="isSortMenuOpen = $event"
+          @click.stop
+          @keydown.esc="handleSortEscape"
+          @keydown.stop
+        >
+          <template #body="{ closeOpenList }">
+            <button
+              ref="sortTrigger"
+              aria-label="Сортировка задач"
+              class="projects-tasks-section__sort-trigger"
+              type="button"
+              :aria-controls="sortOptionsId"
+              :aria-expanded="isSortMenuOpen"
+              :data-testid="`ProjectsPage-Tasks-${scope}-Sort`"
+              :data-tour-id="`ProjectsPage-Tasks-${scope}-Sort`"
+              @click.prevent="closeOpenList"
+            >
+              <YIcon
+                :height="16"
+                :name="activeSort.descending ? 'desc' : 'asc'"
+                :width="16"
+              />
+            </button>
+          </template>
+          <template #options>
+            <li
+              :id="sortOptionsId"
+              class="projects-tasks-section__sort-options"
+            >
+              <button
+                v-for="option in dateSortOptions"
+                :key="option.label"
+                class="projects-tasks-section__sort-option"
+                type="button"
+                :aria-pressed="isCurrentSort(option)"
+                @click.stop.prevent="setDateSort(option)"
+              >
+                <span
+                  aria-hidden="true"
+                  class="projects-tasks-section__sort-mark"
+                >
+                  <YIcon
+                    v-if="isCurrentSort(option)"
+                    name="checked"
+                    :height="14"
+                    :width="14"
+                  />
+                </span>
+                {{ option.label }}
+              </button>
+            </li>
+          </template>
+        </YSelectList>
+        <CommentCounter
+          v-if="commentCounters.state.scopes[scope].loaded"
+          class="projects-tasks-section__comments"
+          :data-tour-id="`ProjectsPage-Comments-${scope}`"
+          :total="commentCounters.state.scopes[scope].total"
+          :unread="commentCounters.state.scopes[scope].unread"
         />
       </div>
-      <YSelectList
-        class="projects-tasks-section__sort"
-        is-use-anchor
-        :data-testid="`ProjectsPage-Tasks-${scope}-SortMenu`"
-        :is-opened="isSortMenuOpen"
-        @change="isSortMenuOpen = $event"
-        @click.stop
-        @keydown.esc="handleSortEscape"
-        @keydown.stop
-      >
-        <template #body="{ closeOpenList }">
-          <button
-            ref="sortTrigger"
-            aria-label="Сортировка задач"
-            class="projects-tasks-section__sort-trigger"
-            type="button"
-            :aria-controls="sortOptionsId"
-            :aria-expanded="isSortMenuOpen"
-            :data-testid="`ProjectsPage-Tasks-${scope}-Sort`"
-            :data-tour-id="`ProjectsPage-Tasks-${scope}-Sort`"
-            @click.prevent="closeOpenList"
-          >
-            <YIcon
-              :height="16"
-              :name="activeSort.descending ? 'desc' : 'asc'"
-              :width="16"
-            />
-          </button>
-        </template>
-        <template #options>
-          <li :id="sortOptionsId" class="projects-tasks-section__sort-options">
-            <button
-              v-for="option in dateSortOptions"
-              :key="option.label"
-              class="projects-tasks-section__sort-option"
-              type="button"
-              :aria-pressed="isCurrentSort(option)"
-              @click.stop.prevent="setDateSort(option)"
-            >
-              <span
-                aria-hidden="true"
-                class="projects-tasks-section__sort-mark"
-              >
-                <YIcon
-                  v-if="isCurrentSort(option)"
-                  name="checked"
-                  :height="14"
-                  :width="14"
-                />
-              </span>
-              {{ option.label }}
-            </button>
-          </li>
-        </template>
-      </YSelectList>
-      <CommentCounter
-        v-if="commentCounters.state.scopes[scope].loaded"
-        class="projects-tasks-section__comments"
-        :data-tour-id="`ProjectsPage-Comments-${scope}`"
-        :total="commentCounters.state.scopes[scope].total"
-        :unread="commentCounters.state.scopes[scope].unread"
-      />
     </summary>
     <div class="projects-tasks-section__body">
       <div
@@ -456,6 +461,14 @@ onUnmounted(() => {
   color: var(--text-primary);
 }
 
+/* Правые элементы выравниваются по счётчику даже при переносе заголовка. */
+.projects-tasks-section__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: inherit;
+}
+
 .projects-tasks-section__comments {
   flex-shrink: 0;
   padding: 5px;
@@ -470,6 +483,7 @@ onUnmounted(() => {
 }
 
 .projects-tasks-section__filter {
+  display: flex;
   flex-shrink: 0;
 }
 
@@ -477,11 +491,11 @@ onUnmounted(() => {
   anchor-name: var(--status-filter-anchor);
 }
 
-/* Компактный тег сохраняет высоту соседних заголовков вместо фильтра панели на 44px. */
+/* Фильтр тянется вместе с правой группой и сохраняет минимум до загрузки счётчика. */
 .projects-tasks-section
   .projects-tasks-section__filter
   :deep(.filter-yui-kit__wrapper) {
-  height: 24px;
+  height: auto;
   min-height: 24px;
   padding: 0 8px;
   border-radius: 5px;
@@ -544,6 +558,7 @@ onUnmounted(() => {
 }
 
 .projects-tasks-section__sort {
+  display: flex;
   flex: 0 0 24px;
   width: 24px;
 }
@@ -571,7 +586,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   width: 24px;
-  height: 24px;
+  min-height: 24px;
   padding: 0;
   border: 0.5px solid var(--border-table);
   border-radius: 5px;
