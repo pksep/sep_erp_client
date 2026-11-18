@@ -406,7 +406,7 @@ describe('personal task lists', () => {
       {
         computed,
         selectedStatuses: ref([]),
-        sort: ref(null),
+        activeSort: ref({ field: 'dueDate', descending: false }),
         state,
         board,
         props: { scope: 'assigned' },
