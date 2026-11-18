@@ -11,7 +11,9 @@ import { showUnstableConnectionWarningOnce } from '@/telemetry/unstable-connecti
 
 const MAX_EVENTS = 50;
 const MAX_BYTES = 64 * 1024;
-const DEFAULT_RETRY_SECONDS = 60;
+const MAX_PENDING_EVENTS = 512;
+const DEFAULT_RETRY_SECONDS = 2;
+const MAX_TIMER_DELAY = 2 ** 31 - 1;
 const encoder = new TextEncoder();
 const allowedMessages = new Set([
   'Application started',
@@ -22,16 +24,19 @@ const allowedMessages = new Set([
   'HTTP request failure rate',
   'VPN assessment'
 ]);
-const allowedEventNames = new Set([
-  'app.started',
-  'app.bootstrap_failed',
+const clientErrorEventNames = new Set([
   'vue.error',
   'browser.error',
   'browser.unhandled_rejection',
   'http.client.error',
+  'websocket.connect_error'
+]);
+const allowedEventNames = new Set([
+  ...clientErrorEventNames,
+  'app.started',
+  'app.bootstrap_failed',
   'http.client.response',
   'http.client.failure_rate',
-  'websocket.connect_error',
   'websocket.reconnect_failed',
   'client.vpn_assessment'
 ]);
@@ -97,7 +102,7 @@ export const toClientTelemetryEvent = (
   const attributes = record.attributes;
   const name = attributes['event.name'];
 
-  // Не пропускаем произвольные имена, сообщения или атрибуты SDK.
+  // Принимаем только известные события собственного логгера приложения.
   if (
     record.instrumentationScope.name !== 'sep-erp-client' ||
     typeof name !== 'string' ||
@@ -121,6 +126,10 @@ export const toClientTelemetryEvent = (
   const failureRate = attributes['http.failure_rate'];
   const windowMs = attributes['http.window_ms'];
   const requestId = attributes['http.request_id'];
+  const stack = attributes['exception.stacktrace'];
+  const exceptionType = attributes['exception.type'];
+  const vueComponent = attributes['vue.component'];
+  const socketService = attributes['socket.service'];
   const geoTimeZone = attributes['geo.time_zone'];
   const geoStatus = attributes['geo.status'];
   const vpnUsed = attributes['vpn.used'];
@@ -128,9 +137,43 @@ export const toClientTelemetryEvent = (
   const longitude = attributes['geo.longitude'];
   const traceId = record.spanContext?.traceId;
 
-  // Исключаем произвольные тексты, URL, stack и неизвестные атрибуты.
-  if (typeof message === 'string' && allowedMessages.has(message))
+  // Текст ошибок ограничен контрактом; сервер очищает секреты и query перед записью.
+  if (clientErrorEventNames.has(name)) {
+    event.message =
+      (typeof message === 'string' ? message.trim().slice(0, 2048) : '') ||
+      'Client error';
+
+    if (typeof stack === 'string' && stack.trim()) {
+      event.stack = stack.trim().slice(0, 8192);
+    }
+
+    // Сохраняем выбранные имена отдельно от текста, без произвольных атрибутов.
+    if (
+      typeof exceptionType === 'string' &&
+      /^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(exceptionType)
+    ) {
+      event.exceptionType = exceptionType;
+    }
+
+    if (
+      name === 'vue.error' &&
+      typeof vueComponent === 'string' &&
+      /^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(vueComponent)
+    ) {
+      event.vueComponent = vueComponent;
+    }
+
+    if (
+      name === 'websocket.connect_error' &&
+      socketService === 'notifications'
+    ) {
+      event.socketService = socketService;
+    }
+  } else if (typeof message === 'string' && allowedMessages.has(message)) {
     event.message = message;
+  }
+
+  // Неизвестные атрибуты и URL с query по-прежнему не включаются в маршрут.
   if (
     name !== 'http.client.failure_rate' &&
     typeof route === 'string' &&
@@ -266,6 +309,10 @@ const retryDelay = (header: string | null): number => {
 /** Отправляет JSON batches в ERP без повторной инструментализации fetch. */
 export class ErpLogExporter implements LogRecordExporter {
   private retryAfter = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
+  private pendingBatches: IClientTelemetryEvent[][] = [];
+  private pendingEventCount = 0;
+  private sending: Promise<void> | undefined;
   private unauthorized = false;
   private stopped = false;
   private sessionGeneration = 0;
@@ -277,7 +324,7 @@ export class ErpLogExporter implements LogRecordExporter {
     records: ReadableLogRecord[],
     callback: (result: ExportResult) => void
   ): void {
-    if (this.stopped || this.unauthorized || Date.now() < this.retryAfter) {
+    if (this.stopped || this.unauthorized) {
       callback({ code: ExportResultCode.SUCCESS });
 
       return;
@@ -285,17 +332,21 @@ export class ErpLogExporter implements LogRecordExporter {
 
     const events = records
       .map(toClientTelemetryEvent)
-      .filter((event): event is IClientTelemetryEvent => event !== undefined);
+      .filter((event): event is IClientTelemetryEvent => event !== undefined)
+      .slice(0, MAX_PENDING_EVENTS - this.pendingEventCount);
 
-    // Принятый callback освобождает очередь SDK даже при сетевом сбое.
-    void this.send(events).then(
+    // Во время 429 сохраняем события, но не растим очередь без ограничения.
+    this.enqueue(events);
+
+    // Пауза не удерживает callback SDK дольше его exportTimeoutMillis.
+    void this.forceFlush().then(
       () => callback({ code: ExportResultCode.SUCCESS }),
       () => callback({ code: ExportResultCode.SUCCESS })
     );
   }
 
-  /** Формирует очередной batch с учётом числа событий и UTF-8 байт. */
-  private async send(events: IClientTelemetryEvent[]): Promise<void> {
+  /** Сохраняет batches с учётом числа событий и UTF-8 байт. */
+  private enqueue(events: IClientTelemetryEvent[]): void {
     let batch: IClientTelemetryEvent[] = [];
 
     for (const event of events) {
@@ -305,7 +356,10 @@ export class ErpLogExporter implements LogRecordExporter {
       ).byteLength;
 
       if (candidate.length > MAX_EVENTS || bytes > MAX_BYTES) {
-        if (batch.length && !(await this.post(batch))) return;
+        if (batch.length) {
+          this.pendingBatches.push(batch);
+          this.pendingEventCount += batch.length;
+        }
 
         batch = [event];
 
@@ -321,7 +375,78 @@ export class ErpLogExporter implements LogRecordExporter {
       }
     }
 
-    if (batch.length) await this.post(batch);
+    if (batch.length) {
+      this.pendingBatches.push(batch);
+      this.pendingEventCount += batch.length;
+    }
+  }
+
+  /** Последовательно отправляет очередь, сохраняя отклонённый при 429 batch. */
+  private async send(): Promise<void> {
+    while (this.pendingBatches.length && !this.stopped && !this.unauthorized) {
+      if (Date.now() < this.retryAfter) {
+        this.scheduleRetry();
+
+        return;
+      }
+
+      if (this.retryTimer !== undefined) clearTimeout(this.retryTimer);
+
+      this.retryTimer = undefined;
+      this.retryAfter = 0;
+
+      const batch = this.pendingBatches[0];
+      const sessionGeneration = this.sessionGeneration;
+      const accepted = await this.post(batch);
+
+      // Завершение старого запроса не удаляет события новой ERP-сессии.
+      if (this.stopped) return;
+
+      if (sessionGeneration !== this.sessionGeneration) continue;
+
+      if (!accepted && this.retryAfter > 0) {
+        this.scheduleRetry();
+
+        return;
+      }
+
+      if (!accepted) {
+        // Остальные ошибки сохраняют прежнее поведение best effort без повтора.
+        this.clearPending();
+
+        return;
+      }
+
+      this.pendingBatches.shift();
+      this.pendingEventCount -= batch.length;
+    }
+  }
+
+  /** Планирует один повтор; новые события не сокращают паузу сервера. */
+  private scheduleRetry(): void {
+    if (this.retryTimer !== undefined || this.stopped || this.unauthorized)
+      return;
+
+    // Длинный Retry-After разбиваем на допустимые для браузера интервалы.
+    const delay = Math.min(
+      Math.max(this.retryAfter - Date.now(), 0),
+      MAX_TIMER_DELAY
+    );
+
+    this.retryTimer = setTimeout((): void => {
+      this.retryTimer = undefined;
+      void this.forceFlush();
+    }, delay);
+  }
+
+  /** Освобождает память и отменяет повтор при остановке или смене сессии. */
+  private clearPending(): void {
+    this.pendingBatches = [];
+    this.pendingEventCount = 0;
+
+    if (this.retryTimer !== undefined) clearTimeout(this.retryTimer);
+
+    this.retryTimer = undefined;
   }
 
   /** Публикует один batch на ERP API с обычными сессионными cookies. */
@@ -347,9 +472,16 @@ export class ErpLogExporter implements LogRecordExporter {
       ) {
         this.unauthorized = true;
       }
-      if (response.status === 429) {
+      if (
+        response.status === 429 &&
+        sessionGeneration === this.sessionGeneration
+      ) {
         this.retryAfter =
-          Date.now() + retryDelay(response.headers.get('Retry-After'));
+          Date.now() +
+          Math.max(
+            DEFAULT_RETRY_SECONDS * 1000,
+            retryDelay(response.headers.get('Retry-After'))
+          );
       }
 
       if (response.status !== 200) return false;
@@ -388,13 +520,24 @@ export class ErpLogExporter implements LogRecordExporter {
   resumeAfterLogin(): void {
     this.sessionGeneration += 1;
     this.unauthorized = false;
+    // Старые события нельзя отправлять с cookies другого пользователя.
+    this.clearPending();
   }
 
-  /** SDK не хранит дополнительные записи внутри exporter. */
-  async forceFlush(): Promise<void> {}
+  /** Запускает одну отправку очереди, сохраняя паузу после 429. */
+  forceFlush(): Promise<void> {
+    if (!this.sending) {
+      this.sending = this.send().finally((): void => {
+        this.sending = undefined;
+      });
+    }
+
+    return this.sending;
+  }
 
   /** Останавливает отправку при завершении работы SDK. */
   async shutdown(): Promise<void> {
     this.stopped = true;
+    this.clearPending();
   }
 }

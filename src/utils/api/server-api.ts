@@ -9,6 +9,7 @@ import {
 } from '@pksep/reqi';
 import { notifyForbiddenResponse } from '@/utils/api/forbidden-interceptor';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { rememberTelemetryRequestContext } from '@/telemetry/error-diagnostics';
 import {
   isTelemetryEnabled,
   telemetryError,
@@ -63,7 +64,7 @@ class LoggedServerApi extends Reqi {
             request: { ...options.request, headers }
           };
         }
-      } else if (/^[a-f\d-]{36}$/i.test(existingId)) {
+      } else if (/^[a-zA-Z0-9_.:-]{1,128}$/.test(existingId)) {
         requestId = existingId;
       }
     }
@@ -82,6 +83,15 @@ class LoggedServerApi extends Reqi {
     } catch (error) {
       // HTTP-статусы уже записаны при получении ответа; сетевые и прочие сбои остаются здесь.
       const hasLoggedHttpStatus = isClientError(error) || isServerError(error);
+
+      // Reqi сохраняет только message/status: связываем будущий rejection с запросом.
+      rememberTelemetryRequestContext(error, {
+        'http.request.method': method,
+        ...(isHttpError(error)
+          ? { 'http.response.status_code': error.status }
+          : {}),
+        ...(requestId ? { 'http.request_id': requestId } : {})
+      });
 
       if (!isAbortError(error) && !hasLoggedHttpStatus) {
         telemetryError('http.client.error', error, {

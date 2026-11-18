@@ -54,6 +54,138 @@ test('uses the configured ERP backend instead of the frontend origin', (): void 
   expect(resolveErpTelemetryEndpoint('javascript:alert(1)')).toBeUndefined();
 });
 
+test('preserves the exception type and Vue component without unrelated attributes', (): void => {
+  expect(
+    toClientTelemetryEvent(
+      record({
+        'event.name': 'vue.error',
+        'exception.type': 'TypeError',
+        'vue.component': 'ModalProductionTask',
+        'socket.service': 'notifications',
+        'request.body': 'private',
+        authorization: 'private'
+      })
+    )
+  ).toEqual({
+    name: 'vue.error',
+    level: 'error',
+    message: 'Client error',
+    exceptionType: 'TypeError',
+    vueComponent: 'ModalProductionTask'
+  });
+});
+
+test('preserves only an allowlisted WebSocket service on connect errors', (): void => {
+  expect(
+    toClientTelemetryEvent(
+      record({
+        'event.name': 'websocket.connect_error',
+        'exception.type': 'Error',
+        'socket.service': 'notifications',
+        'vue.component': 'ModalProductionTask'
+      })
+    )
+  ).toEqual({
+    name: 'websocket.connect_error',
+    level: 'error',
+    message: 'Client error',
+    exceptionType: 'Error',
+    socketService: 'notifications'
+  });
+});
+
+test.each([
+  { 'exception.type': 'Error private text' },
+  { 'vue.component': 'https://private.example/' },
+  { 'socket.service': 'private arbitrary service' }
+])('drops invalid diagnostic names: %j', (attributes): void => {
+  expect(
+    toClientTelemetryEvent(record({ 'event.name': 'vue.error', ...attributes }))
+  ).toEqual({ name: 'vue.error', level: 'error', message: 'Client error' });
+});
+
+test.each([
+  'vue.error',
+  'browser.error',
+  'browser.unhandled_rejection',
+  'http.client.error',
+  'websocket.connect_error'
+])('exports the error message for %s', (name): void => {
+  expect(
+    toClientTelemetryEvent({
+      ...record({ 'event.name': name }),
+      body: '  Не удалось установить соединение  '
+    })
+  ).toMatchObject({ name, message: 'Не удалось установить соединение' });
+});
+
+test.each([undefined, null, '', ' \n\t ', 42, { message: 'nested' }])(
+  'uses Client error when the log body has no text: %j',
+  (body): void => {
+    expect(
+      toClientTelemetryEvent({
+        ...record({ 'event.name': 'vue.error' }),
+        body
+      })
+    ).toHaveProperty('message', 'Client error');
+  }
+);
+
+test('bounds error messages without allowing arbitrary text in other events', (): void => {
+  expect(
+    toClientTelemetryEvent({
+      ...record({ 'event.name': 'vue.error' }),
+      body: 'я'.repeat(3000)
+    })
+  ).toHaveProperty('message', 'я'.repeat(2048));
+  expect(
+    toClientTelemetryEvent({
+      ...record({ 'event.name': 'app.started' }),
+      body: 'arbitrary text'
+    })
+  ).not.toHaveProperty('message');
+});
+
+test('sends a bounded rejection stack with its existing requestId', async (): Promise<void> => {
+  const requests: Request[] = [];
+
+  globalThis.fetch = async (input, init): Promise<Response> => {
+    requests.push(new Request(input, init));
+
+    return new Response(null, { status: 200 });
+  };
+
+  await exportRecords(
+    new ErpLogExporter('https://erp.example/api/telemetry/events'),
+    [
+      {
+        ...record({
+          'event.name': 'browser.unhandled_rejection',
+          'app.route': '/production/:id',
+          'exception.stacktrace': 's'.repeat(10000),
+          'http.request_id': 'request-rejected',
+          'request.body': 'private',
+          'exception.cause': 'private'
+        }),
+        body: 'Rejected operation\nCaused by: Failed to fetch'
+      }
+    ]
+  );
+
+  expect(await requests[0].json()).toEqual({
+    events: [
+      {
+        name: 'browser.unhandled_rejection',
+        level: 'error',
+        message: 'Rejected operation\nCaused by: Failed to fetch',
+        stack: 's'.repeat(8192),
+        requestId: 'request-rejected',
+        route: '/production/:id'
+      }
+    ]
+  });
+});
+
 test('sends only allowed fields to ERP with session credentials', async (): Promise<void> => {
   const requests: Request[] = [];
   let credentials: RequestCredentials | undefined;
@@ -432,6 +564,7 @@ test('honors Retry-After and resumes after a new session', async (): Promise<voi
   await exportRecords(exporter, records);
   await exportRecords(exporter, records);
   expect(calls).toBe(1);
+  await exporter.shutdown();
 
   // Для отдельной сессии проверяем прекращение и возобновление после 401.
   const nextExporter = new ErpLogExporter('/api/telemetry/events');
