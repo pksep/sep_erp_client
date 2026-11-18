@@ -65,11 +65,11 @@
 
         <div
           class="table-td-operation__name"
-          :class="{ link: !isEmpty }"
-          @click="!isEmpty && handleClickOnOperation()"
+          :class="{ link: props.id }"
+          @click="props.id && handleClickOnOperation()"
         >
           <div class="table-td-operation__name-content">
-            <slot v-if="!isEmpty"></slot>
+            <slot v-if="props.id"></slot>
 
             <template v-else> - </template>
           </div>
@@ -140,7 +140,7 @@
             </template>
           </div>
 
-          <div v-if="id && !isEmpty" class="table-td-operation__delays">
+          <div v-if="id" class="table-td-operation__delays">
             <div class="table-td-operation__delays-title">Просрочка:</div>
 
             <div
@@ -318,7 +318,12 @@ const isQueueOperation = computed(
 /** Пустой столбец может получить количество изделия без самой операции. */
 const isEmpty = computed((): boolean => {
   // В табло по ПЗ count общий для строки, поэтому проверяем также id операции.
-  return !props.id || props.count === undefined || props.count === null;
+  return (
+    !props.id ||
+    props.count === undefined ||
+    props.count === null ||
+    props.count === 0
+  );
 });
 
 /** Объединяет причины подкраски и текст предупреждения окончания операции. */
