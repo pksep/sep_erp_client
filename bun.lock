@@ -122,6 +122,9 @@
       }
     }
   },
+  "patchedDependencies": {
+    "@pksep/zod-shared@0.0.600": "patches/document-folders/@pksep%2Fzod-shared@0.0.600.patch"
+  },
   "overrides": {
     "prosemirror-model": "1.25.11"
   },
