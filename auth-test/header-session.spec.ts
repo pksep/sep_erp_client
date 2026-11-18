@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowMount, flushPromises } from '@vue/test-utils';
+import { reactive } from 'vue';
 import { HttpError } from '@pksep/reqi';
 import HeaderNav from '@/UI/HeaderNav.vue';
 
@@ -28,6 +29,9 @@ vi.mock('@/stores/erp-notifications', () => ({
     clearPushNotifications: vi.fn(),
     initCrossTabSync: vi.fn()
   })
+}));
+vi.mock('@/stores/task-activity', () => ({
+  useTaskActivityStore: () => ({ pushNotifications: [] })
 }));
 vi.mock('@/stores/theme', () => ({
   useThemeStore: () => ({ isDarkTheme: false })
@@ -72,9 +76,22 @@ vi.mock('@/UI/QrAuth/QrAuth.vue', () => ({
 }));
 
 let wrapper: ReturnType<typeof shallowMount>;
+const qrCode = 'A'.repeat(22);
+
+/** Возвращает ответ штатного endpoint выдачи короткого QR. */
+function qrResponse(code = qrCode): Response {
+  return new Response(
+    JSON.stringify({
+      code,
+      expires_at: new Date(Date.now() + 90_000).toISOString()
+    }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } }
+  );
+}
 
 beforeEach((): void => {
   vi.clearAllMocks();
+  fixture.auth = reactive(fixture.auth);
   fixture.auth._sessionRevision = 1;
   fixture.auth.getAuth = {
     id: 42,
@@ -84,6 +101,11 @@ beforeEach((): void => {
   };
   fixture.auth.refreshAuth.mockResolvedValue(undefined);
   vi.stubEnv('VITE_CHAT_URL', 'https://chat.example.test');
+  vi.stubEnv('VITE_CHAT_SERVER_URL', 'https://chat-api.example.test/api');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (): Promise<Response> => qrResponse())
+  );
   vi.spyOn(window, 'open').mockImplementation(() => null);
   wrapper = shallowMount(HeaderNav, {
     global: {
@@ -104,6 +126,91 @@ afterEach((): void => {
   wrapper.unmount();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('короткий QR профиля', (): void => {
+  it('передаёт только одноразовый код, сохраняя обычный переход в чат', async (): Promise<void> => {
+    await act('qr');
+    const qr = wrapper.findComponent({ name: 'QrAuth' });
+
+    expect(qr.props('open')).toBe(true);
+    expect(qr.props('value')).toBe(
+      'https://chat-api.example.test/api/v2/q#qr=' + qrCode
+    );
+    expect(qr.props('value')).not.toContain('synthetic');
+    expect(fetch).toHaveBeenCalledWith(
+      'https://chat-api.example.test/api/v2/auth/qr',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { Authorization: 'Bearer synthetic' }
+      })
+    );
+
+    await act('chat');
+    expect(window.open).toHaveBeenCalledWith(
+      expect.stringContaining('token=synthetic'),
+      '_blank'
+    );
+  });
+
+  it('ошибка выдачи кода сохраняет действующую ERP-сессию', async (): Promise<void> => {
+    vi.mocked(fetch).mockResolvedValue(new Response('', { status: 503 }));
+    await act('qr');
+    expect(wrapper.findComponent({ name: 'QrAuth' }).props('open')).toBe(false);
+    expect(fixture.auth.unAuth).not.toHaveBeenCalled();
+    expect(fixture.showMessage).toHaveBeenCalled();
+  });
+
+  it('не показывает поздний код после смены аккаунта', async (): Promise<void> => {
+    let finish!: (response: Response) => void;
+    vi.mocked(fetch).mockImplementation(
+      (): Promise<Response> =>
+        new Promise(resolve => {
+          finish = resolve;
+        })
+    );
+    await act('qr');
+    fixture.auth._sessionRevision += 1;
+    finish(qrResponse());
+    await flushPromises();
+    expect(wrapper.findComponent({ name: 'QrAuth' }).props('open')).toBe(false);
+    expect(fixture.auth.unAuth).not.toHaveBeenCalled();
+  });
+
+  it('обновляет QR перед истечением и останавливает таймер после закрытия', async (): Promise<void> => {
+    vi.useFakeTimers();
+    vi.mocked(fetch).mockImplementationOnce(
+      async (): Promise<Response> => qrResponse()
+    );
+    vi.mocked(fetch).mockImplementationOnce(
+      async (): Promise<Response> => qrResponse('B'.repeat(22))
+    );
+    await act('qr');
+    await vi.advanceTimersByTimeAsync(80_000);
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(wrapper.findComponent({ name: 'QrAuth' }).props('value')).toContain(
+      'B'.repeat(22)
+    );
+
+    wrapper.findComponent({ name: 'QrAuth' }).vm.$emit('unmount-close');
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(100_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('смена аккаунта убирает открытый QR и останавливает его обновление', async (): Promise<void> => {
+    vi.useFakeTimers();
+    await act('qr');
+    fixture.auth._sessionRevision += 1;
+    await flushPromises();
+    expect(wrapper.findComponent({ name: 'QrAuth' }).props('open')).toBe(false);
+    expect(wrapper.findComponent({ name: 'QrAuth' }).props('value')).toBe('');
+    await vi.advanceTimersByTimeAsync(100_000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });
 
 /** Exercises the actual click handlers through their public component events. */
