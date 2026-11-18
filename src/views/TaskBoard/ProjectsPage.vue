@@ -24,7 +24,11 @@
         v-else-if="activeView === 'Диаграмма'"
         :projects="projects"
       />
-      <div v-else class="projects-main-layout">
+      <div
+        v-else
+        class="projects-main-layout"
+        :class="{ 'projects-main-layout--activity-open': isActivityOpen }"
+      >
         <div class="projects-page" data-testid="ProjectsPage-Main">
           <div class="projects-page__sections">
             <YAccordion
@@ -201,7 +205,42 @@
           </div>
         </div>
 
-        <ProjectsActivity @open-task="openActivityTask" />
+        <div class="projects-history">
+          <button
+            aria-controls="projects-activity-panel"
+            class="projects-history__toggle"
+            type="button"
+            :aria-expanded="isActivityOpen"
+            :aria-label="
+              isActivityOpen
+                ? 'Свернуть историю изменений'
+                : 'Развернуть историю изменений'
+            "
+            @click="isActivityOpen = !isActivityOpen"
+          >
+            <YIcon
+              :name="isActivityOpen ? 'chevron-right' : 'chevron-left'"
+              :width="16"
+            />
+          </button>
+          <div
+            v-show="isActivityOpen"
+            id="projects-activity-panel"
+            class="projects-history__panel"
+          >
+            <ProjectsActivity
+              v-if="isActivityOpen"
+              @open-task="openActivityTask"
+            />
+          </div>
+          <span
+            v-if="!isActivityOpen"
+            aria-hidden="true"
+            class="projects-history__label"
+          >
+            История изменений
+          </span>
+        </div>
         <ProjectPage
           v-if="mainTaskContext"
           :key="`${taskBoardProjectsStore.sessionRevision}:${mainTaskContext.projectId}`"
@@ -296,6 +335,7 @@ const viewStorageKey = computed<string>(
   () => `task-board-projects-view:${authStore.getAuth?.id ?? 'anonymous'}`
 );
 const savedView = ref<TProjectsView>('main');
+const isActivityOpen = ref(false);
 
 /** Читает только предпочтение вида; права, проекты и задачи в нём не хранятся. */
 function readViewPreference(): TProjectsView {
@@ -704,19 +744,87 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 }
 
 .projects-main-layout {
+  position: relative;
   display: grid;
   flex: 1;
   min-height: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  grid-template-columns: minmax(0, 1fr) 40px;
   gap: 20px;
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
 }
 
+.projects-main-layout--activity-open {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+}
+
+.projects-history {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--surface-overlay);
+  border-radius: 10px;
+}
+
+.projects-history__toggle {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: -12px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--surface-overlay);
+  box-shadow: 0 0 22px 0 #00000012;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.projects-history__toggle:hover {
+  background-color: var(--action-secondary-hover-bg);
+}
+
+.projects-history__panel {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.projects-history__label {
+  margin-top: 56px;
+  color: var(--text-primary);
+  font-size: 14px;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
 @media (max-width: 1100px) {
-  .projects-main-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+  .projects-main-layout--activity-open {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+
+  /* На узком экране история раскрывается справа поверх списка проектов. */
+  .projects-main-layout--activity-open .projects-history {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 0 auto;
+    width: min(420px, calc(100% - 16px));
+  }
+}
+
+@media (max-width: 640px) {
+  /* Открытое основное меню не сжимает ленту на телефоне. */
+  .projects-main-layout--activity-open .projects-history {
+    position: fixed;
+    z-index: 12;
+    inset: 60px 12px 12px auto;
+    width: min(420px, calc(100% - 24px));
   }
 }
 

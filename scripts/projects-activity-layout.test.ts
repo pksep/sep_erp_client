@@ -5,6 +5,7 @@ import { compileStyle, compileTemplate, parse } from '@vue/compiler-sfc';
 import postcss from 'postcss';
 import ts from 'typescript';
 import { effectScope, nextTick, reactive, ref, watch } from 'vue';
+import type { ISwitchEmitItem } from '../src/extensions/interface/interface';
 import type { ITaskHistoryEvent } from '../src/views/TaskBoard/interface/task-history';
 
 /** Читает только проверяемую поверхность интерфейса. */
@@ -92,6 +93,12 @@ describe('projects activity layout and visible read state', () => {
     );
     expect(grid['min-height']).toBe('0');
     expect(grid.overflow).toBe('hidden');
+    expect(grid['grid-template-columns']).toBe('minmax(0, 1fr) 40px');
+    const railLabel = declarations(
+      'views/TaskBoard/ProjectsPage.vue',
+      '.projects-history__label['
+    );
+    expect(railLabel['writing-mode']).toBe('vertical-rl');
     for (const [path, selector] of [
       ['views/TaskBoard/ProjectsPage.vue', '.projects-page['],
       ['views/TaskBoard/ProjectsActivity.vue', '.projects-activity__content[']
@@ -297,7 +304,7 @@ describe('projects activity layout and visible read state', () => {
       activity
     }) as {
       loadVisiblePage: () => Promise<void>;
-      handleScopeChange: (label: string) => Promise<void>;
+      handleScopeChange: (event: ISwitchEmitItem<string>) => Promise<void>;
     };
     await controls.loadVisiblePage();
     expect(pages).toBe(0);
@@ -311,8 +318,8 @@ describe('projects activity layout and visible read state', () => {
     activity.nextCursor = null;
     await controls.loadVisiblePage();
     expect(pages).toBe(1);
-    await controls.handleScopeChange('Общие');
-    await controls.handleScopeChange('Мои');
+    await controls.handleScopeChange({ index: 1, value: 'Общие' });
+    await controls.handleScopeChange({ index: 0, value: 'Мои' });
     expect(scopes).toEqual(['all', 'mine']);
     expect(element.scrollTop).toBe(0);
     expect(source('views/TaskBoard/ProjectsActivity.vue')).toContain(
