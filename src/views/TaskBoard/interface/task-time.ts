@@ -24,6 +24,7 @@ export interface ITaskTimeEntry {
 export interface ITaskTimeEntryPage {
   items: ITaskTimeEntry[];
   nextCursor: number | null;
+  totalMinutes?: number;
 }
 
 export interface ICreateTaskTimeEntryPayload {
