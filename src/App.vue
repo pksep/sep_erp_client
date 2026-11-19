@@ -267,7 +267,7 @@ const isTableHeaderFullyVisible = (
 };
 
 /**
- * Сохраняет рамки блоков и разделяет соседние цели со sticky-позиционированием.
+ * Сохраняет рамки блоков и разделяет перекрывающиеся заголовки одной таблицы.
  * @param highlights - Рамки, рассчитанные по текущему положению DOM-целей.
  * @returns Полные рамки блоков с приоритетом вложенных целей.
  */
@@ -297,9 +297,30 @@ const separateOverlappingTourStepHighlights = (
   }));
 
   for (const highlight of separatedHighlights) {
+    // Только заголовки таблицы могут перекрываться из-за sticky-колонок.
+    if (
+      !(highlight.target instanceof HTMLTableCellElement) ||
+      highlight.target.tagName !== 'TH'
+    ) {
+      continue;
+    }
+
+    const table = highlight.target.closest('table');
+
+    if (!table) continue;
+
     let right = highlight.left + highlight.width;
 
     for (const neighbor of separatedHighlights) {
+      // Цели других таблиц и рамки целых блоков не влияют на ширину заголовка.
+      if (
+        !(neighbor.target instanceof HTMLTableCellElement) ||
+        neighbor.target.tagName !== 'TH' ||
+        neighbor.target.closest('table') !== table
+      ) {
+        continue;
+      }
+
       // Вложенные цели не обрезают блок, а блок не изменяет размеры своих целей.
       if (
         highlight.target.contains(neighbor.target) ||
