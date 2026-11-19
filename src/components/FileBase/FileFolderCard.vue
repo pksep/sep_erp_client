@@ -120,6 +120,7 @@ import {
 import { useRoute, useRouter } from 'vue-router';
 import { IconNameEnum, VueToolsCore } from '@pksep/yui';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { useFileCardMenu } from './extenstions/use-file-card-menu';
 import {
   FILE_CARD_DRAG_TYPE,
   FOLDER_CARD_DRAG_TYPE,
@@ -142,7 +143,7 @@ const nameElement = useTemplateRef('nameElement');
 const menuElement = useTemplateRef('menuElement');
 const menuButton = useTemplateRef('menuButton');
 const isTruncated = ref(false);
-const isMenuOpen = ref(false);
+const { isMenuOpen } = useFileCardMenu();
 const isDragOver = ref(false);
 const isDragging = ref(false);
 const canDragFolder = computed((): boolean =>
@@ -284,7 +285,10 @@ const toggleMenu = async (): Promise<void> => {
   if (!isMenuOpen.value) return;
 
   await nextTick();
-  menuElement.value?.querySelector<HTMLButtonElement>('button')?.focus();
+
+  // Фокус остаётся у нового меню, если эта карточка уже успела закрыться.
+  if (isMenuOpen.value)
+    menuElement.value?.querySelector<HTMLButtonElement>('button')?.focus();
 };
 
 /** Передаёт изменение владельцу списка, сохраняя карточку презентационной. */

@@ -244,6 +244,7 @@ import { getFileReadUrl } from '@/utils/file-source';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 import useFile from '@/extensions/file/use-file';
 import { FILE_CARD_DRAG_TYPE } from './extenstions/file-drag';
+import { useFileCardMenu } from './extenstions/use-file-card-menu';
 import type {
   IFileImageCardEmit,
   IFileImageCardProps,
@@ -256,7 +257,7 @@ const props = withDefaults(defineProps<IFileImageCardProps>(), {
 });
 const emit = defineEmits<IFileImageCardEmit>();
 const selected = defineModel<boolean>({ default: false });
-const isMenuOpen = ref(false);
+const { isMenuOpen } = useFileCardMenu();
 const isDragging = ref(false);
 const canDrag = computed((): boolean =>
   Boolean(props.draggable && !props.file.ban && props.file.id)
@@ -392,7 +393,10 @@ const toggleMenu = async (): Promise<void> => {
 
   // Пункты находятся в teleport, поэтому ждём его отрисовки перед фокусировкой.
   await nextTick();
-  menuElementRef.value?.querySelector<HTMLButtonElement>('button')?.focus();
+
+  // За время отрисовки пользователь мог открыть меню другой карточки.
+  if (isMenuOpen.value)
+    menuElementRef.value?.querySelector<HTMLButtonElement>('button')?.focus();
 };
 
 /** Передаёт существующий сценарий работы с файлом владельцу карточки. */

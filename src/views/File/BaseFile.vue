@@ -431,6 +431,7 @@ import {
   computed,
   defineAsyncComponent,
   reactive,
+  provide,
   ref,
   watch,
   useTemplateRef
@@ -448,6 +449,8 @@ import FileFolderList from '@/components/FileBase/FileFolderList.vue';
 import FileFolderEdit from '@/components/FileBase/FileFolderEdit.vue';
 import FileFolderNavigation from '@/components/FileBase/FileFolderNavigation.vue';
 import FileMove from '@/components/FileBase/FileMove.vue';
+import { FILE_CARD_MENU_GROUP_KEY } from '@/components/FileBase/interfaces/file-card-menu';
+import usePopover from '@/extensions/popover/use-popover';
 import {
   FOLDER_CARD_DRAG_TYPE,
   readFolderDragId
@@ -502,6 +505,10 @@ const {
 const route = useRoute();
 const router = useRouter();
 const { setQueries } = useFilters();
+
+// Файлы и папки разделяют одну группу: одновременно открыто только одно меню.
+provide(FILE_CARD_MENU_GROUP_KEY, usePopover());
+
 const folders = ref<IFileFolder[]>([]);
 const foldersError = ref('');
 const isFoldersLoading = ref(false);
@@ -1359,7 +1366,7 @@ h3.base-file__heading {
 
 section.base-file-page {
   display: grid;
-  grid-template-columns: minmax(min-content, 1fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, 0.5fr);
   gap: 20px;
 }
 
@@ -1380,7 +1387,7 @@ section.base-file-page_grid {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Фильтры сохраняют ширину колонки списка; действия занимают место справа. */
+/* Фильтры занимают левую часть панели; действия располагаются справа. */
 section.base-file-page_grid :deep(.file-window__toolbar) {
   grid-template-columns: minmax(min-content, 7fr) minmax(0, 10fr);
   column-gap: 20px;
@@ -1446,6 +1453,26 @@ div.base-file-page__btns {
     font-size: 14px;
     padding: 11.5px 13px;
     gap: 10px;
+  }
+}
+
+@media screen and (width > 1300px) {
+  section.base-file-page_grid :deep(.file-window__filters) {
+    width: calc(100% + 100px);
+  }
+
+  section.base-file-page_grid :deep(.file-window__switch) {
+    width: max-content;
+  }
+
+  /* Сохраняем вклад поиска при сжатии, добавляя 100px только ему. */
+  section.base-file-page_grid :deep(.file-window__toolbar-search) {
+    flex-basis: 280px;
+    flex-shrink: calc(180 / 280);
+  }
+
+  section.base-file-page_grid :deep(.file-window__selection) {
+    margin-left: 100px;
   }
 }
 

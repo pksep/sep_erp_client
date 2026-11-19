@@ -2959,6 +2959,122 @@ describe('Nested folder navigation and dragging', (): void => {
   );
 });
 
+describe('File library card menus', (): void => {
+  const file1 = '[data-testid="BaseFile-FileWindow-Grid-Card1-MenuButton"]';
+  const file2 = '[data-testid="BaseFile-FileWindow-Grid-Card2-MenuButton"]';
+  const folder1 = '[data-testid="FileFolderList-Card1-MenuButton"]';
+  const folder2 = '[data-testid="FileFolderList-Card2-MenuButton"]';
+
+  beforeEach((): void => {
+    api.fetchFolders.mockResolvedValue([folder(1), folder(2)]);
+  });
+
+  it('closes the previous file menu when another file menu opens and toggles the current menu', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(file1).trigger('click');
+    expect(wrapper.get(file1).attributes('aria-expanded')).toBe('true');
+    await wrapper.get(file2).trigger('click');
+
+    expect(wrapper.get(file1).attributes('aria-expanded')).toBe('false');
+    expect(wrapper.get(file2).attributes('aria-expanded')).toBe('true');
+    expect(
+      wrapper.findAll('button[aria-haspopup="menu"][aria-expanded="true"]')
+    ).toHaveLength(1);
+    await wrapper.get(file2).trigger('click');
+
+    expect(wrapper.get(file2).attributes('aria-expanded')).toBe('false');
+    await wrapper.get(file1).trigger('click');
+    expect(wrapper.get(file1).attributes('aria-expanded')).toBe('true');
+  });
+
+  it('closes the previous folder menu when another folder menu opens', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(folder1).trigger('click');
+    await wrapper.get(folder2).trigger('click');
+
+    expect(wrapper.get(folder1).attributes('aria-expanded')).toBe('false');
+    expect(wrapper.get(folder2).attributes('aria-expanded')).toBe('true');
+    expect(
+      wrapper.findAll('button[aria-haspopup="menu"][aria-expanded="true"]')
+    ).toHaveLength(1);
+  });
+
+  it('shares one open menu across files and folders even when their IDs match', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(file1).trigger('click');
+    await wrapper.get(folder1).trigger('click');
+
+    expect(wrapper.get(file1).attributes('aria-expanded')).toBe('false');
+    expect(wrapper.get(folder1).attributes('aria-expanded')).toBe('true');
+    await wrapper.get(file2).trigger('click');
+
+    expect(wrapper.get(folder1).attributes('aria-expanded')).toBe('false');
+    expect(wrapper.get(file2).attributes('aria-expanded')).toBe('true');
+    expect(
+      wrapper.findAll('button[aria-haspopup="menu"][aria-expanded="true"]')
+    ).toHaveLength(1);
+  });
+
+  it('preserves Escape and focus behavior when switching from a file menu to a folder menu', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(file1).trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Menu"]')
+      .trigger('keydown', { key: 'Escape' });
+
+    expect(wrapper.get(file1).attributes('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(wrapper.get(file1).element);
+    await wrapper.get(folder1).trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-testid="FileFolderList-Card1-Share"]').element
+    );
+    await wrapper.get(folder1).trigger('keydown', { key: 'Escape' });
+
+    expect(wrapper.get(folder1).attributes('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(wrapper.get(folder1).element);
+  });
+
+  it('keeps focus in the latest menu when two triggers are clicked before the render finishes', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    wrapper
+      .get(file1)
+      .element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    wrapper
+      .get(folder1)
+      .element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+
+    expect(wrapper.get(file1).attributes('aria-expanded')).toBe('false');
+    expect(wrapper.get(folder1).attributes('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-testid="FileFolderList-Card1-Share"]').element
+    );
+  });
+
+  it('starts with closed menus when grid cards remount after changing view mode', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper.get(file1).trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-ViewSwitch-Item1"]')
+      .trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(wrapper.get(file1).attributes('aria-expanded')).toBe('false');
+    expect(wrapper.get(folder1).attributes('aria-expanded')).toBe('false');
+    await wrapper.get(file2).trigger('click');
+    expect(wrapper.get(file2).attributes('aria-expanded')).toBe('true');
+    expect(
+      wrapper.findAll('button[aria-haspopup="menu"][aria-expanded="true"]')
+    ).toHaveLength(1);
+  });
+});
+
 describe('Removing files from folders through the card menu', (): void => {
   const card = '[data-testid="BaseFile-FileWindow-Grid-Card1"]';
   const remove =
