@@ -1,3 +1,4 @@
+import { startPageRequest } from '@/extensions/loader/use-page-loader';
 import {
   EXECUTOR_PLANNING_VIEW_POLICY,
   PROJECTS_PERMISSIONS
@@ -96,50 +97,60 @@ async function boardApiFetch<T = unknown>(
   );
   if (deniedResult) return deniedResult;
 
-  let res: Response;
+  // Общий Loader ждёт также чтения тела и проверки начального ответа.
+  const finishPageRequest = startPageRequest();
+
   try {
-    res = await trackedServiceFetch(
-      getServiceTelemetryRoute('/board-api', path),
-      `${BOARD_BASE}${path}`,
-      {
-        credentials: 'include',
-        headers: {
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-          ...headers
-        },
-        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-        ...rest
-      }
-    );
-  } catch {
-    // Сетевая ошибка (обрыв соединения, DNS, timeout и т.п.)
-    return {
-      ok: false,
-      status: 0,
-      data: {
-        message:
-          'Произошла ошибка при выполнении запроса. Проверьте соединение с сервером.'
-      } as T
-    };
-  }
+    let res: Response;
+    try {
+      res = await trackedServiceFetch(
+        getServiceTelemetryRoute('/board-api', path),
+        `${BOARD_BASE}${path}`,
+        {
+          credentials: 'include',
+          headers: {
+            ...(body !== undefined
+              ? { 'Content-Type': 'application/json' }
+              : {}),
+            ...headers
+          },
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+          ...rest
+        }
+      );
+    } catch {
+      // Сетевая ошибка (обрыв соединения, DNS, timeout и т.п.)
+      return {
+        ok: false,
+        status: 0,
+        data: {
+          message:
+            'Произошла ошибка при выполнении запроса. Проверьте соединение с сервером.'
+        } as T
+      };
+    }
 
-  // Не повторяем запрос старого аккаунта с cookie уже нового пользователя.
-  if (sessionRevision !== authStore._sessionRevision) {
-    return { ok: false, status: 0, data: null };
-  }
-
-  if (res.status === 401 && retryAfterDevLogin && (await loginToDevErp())) {
+    // Не повторяем запрос старого аккаунта с cookie уже нового пользователя.
     if (sessionRevision !== authStore._sessionRevision) {
       return { ok: false, status: 0, data: null };
     }
-    return boardApiFetch<T>(path, options, false);
-  }
 
-  const data = await res.json().catch(() => null);
-  if (sessionRevision !== authStore._sessionRevision) {
-    return { ok: false, status: 0, data: null };
+    if (res.status === 401 && retryAfterDevLogin && (await loginToDevErp())) {
+      if (sessionRevision !== authStore._sessionRevision) {
+        return { ok: false, status: 0, data: null };
+      }
+      return boardApiFetch<T>(path, options, false);
+    }
+
+    const data = await res.json().catch(() => null);
+    if (sessionRevision !== authStore._sessionRevision) {
+      return { ok: false, status: 0, data: null };
+    }
+    return { ok: res.ok, status: res.status, data };
+  } finally {
+    // Успех, отказ, отмена и исключение одинаково завершают ожидание Loader.
+    finishPageRequest();
   }
-  return { ok: res.ok, status: res.status, data };
 }
 
 export const boardApi = {

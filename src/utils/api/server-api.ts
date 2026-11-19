@@ -1,4 +1,5 @@
 import PATH_TO_SERVER from '@/utils/path';
+import { startPageRequest } from '@/extensions/loader/use-page-loader';
 import {
   isClientError,
   isForbiddenError,
@@ -69,6 +70,9 @@ class LoggedServerApi extends Reqi {
       }
     }
 
+    // Учитываем весь разбор ответа Reqi, а не только получение HTTP-заголовков.
+    const finishPageRequest = startPageRequest();
+
     try {
       // Используем соответствующую перегрузку Reqi без преобразования результата.
       const result =
@@ -106,6 +110,9 @@ class LoggedServerApi extends Reqi {
       }
 
       throw error;
+    } finally {
+      // Ошибки и отмена запроса также завершают загрузку страницы.
+      finishPageRequest();
     }
   }
 }
