@@ -58,7 +58,14 @@
         @click.stop
         @dblclick.stop
       >
-        <span>{{ row.cells[column] || '-' }}</span>
+        <span :class="row.startTimeAlert?.className">{{
+          row.cells[column] || '-'
+        }}</span>
+        <TableTimeAttentionIcon
+          v-if="row.startTimeAlert?.tooltip"
+          class="executive-table__icon_time"
+          :tooltip="row.startTimeAlert.tooltip"
+        />
         <YButton
           v-if="row.canReadTask !== false"
           v-permission-disabled="PROJECTS_PERMISSIONS.update"
@@ -72,6 +79,23 @@
           <ManualStartTimeCalendarIcon />
         </YButton>
       </div>
+      <div
+        v-else-if="column === tablesEnumConfig.calculateNeedsTime"
+        :class="row.calculatedTimeAlert?.className"
+      >
+        {{ row.cells[column] || '-' }}
+        <TableTimeAttentionIcon
+          v-if="row.calculatedTimeAlert?.tooltip"
+          class="executive-table__icon_time"
+          :tooltip="row.calculatedTimeAlert.tooltip"
+        />
+      </div>
+      <span
+        v-else-if="delayColumns.has(column)"
+        v-number-colored.isPositive="row.cells[column]"
+      >
+        {{ row.cells[column] || '-' }}
+      </span>
       <button
         v-else-if="
           column === tablesEnumConfig.responsibleUserName && executorName
@@ -105,6 +129,8 @@ import ManualStartTimeCalendarIcon from '@/components/ProductionTask/ManualStart
 import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   EMPLOYEES_VIEW_PERMISSION,
@@ -119,6 +145,13 @@ const props = defineProps<IExecutorBoardTaskRowsProps>();
 const emit = defineEmits<IExecutorBoardTaskRowsEmit>();
 const permissionsStore = usePermissionsStore();
 const router = useRouter();
+
+// Просрочки задач имеют те же знак, единицы и цвет, что и операции ПЗ.
+const delayColumns = new Set<tablesEnumConfig>([
+  tablesEnumConfig.workStartReadinessDelay,
+  tablesEnumConfig.calculatedStartTimeDelay,
+  tablesEnumConfig.productionDelay
+]);
 
 /** Открывает задания выбранного исполнителя с прежней проверкой прав ERP. */
 const openExecutor = (): void => {

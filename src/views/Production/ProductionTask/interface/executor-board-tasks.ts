@@ -5,6 +5,7 @@ import type {
   TTaskAttributeValues
 } from '@/views/TaskBoard/interface/task-attribute';
 import type { ITaskParentOption } from '@/views/TaskBoard/interface/task-modal';
+import type { IOperationDateAlert } from '@/utils/date/interface/operation-date-alert';
 
 /** Только подписи и выбранные участники карточки, разрешённой в планировании. */
 export interface IExecutorTaskDisplayContext {
@@ -74,6 +75,8 @@ export interface IExecutorBoardTaskRow {
   image?: string;
   timeNormMinutes: number;
   startTimeValue?: string | null;
+  startTimeAlert?: IOperationDateAlert;
+  calculatedTimeAlert?: IOperationDateAlert;
   canEditStartDate?: boolean;
   canReadTask?: boolean;
   cells: Partial<Record<tablesEnumConfig, string>>;

@@ -1,7 +1,16 @@
-import { tablesEnumConfig } from '@pksep/zod-shared';
+import {
+  calculateEndDate,
+  calculateStartDate,
+  DateMethods,
+  tablesEnumConfig
+} from '@pksep/zod-shared';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import {
+  getOperationEndAlert,
+  getOperationStartAlert
+} from '@/utils/date/get-operation-date-alert';
 import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
-import { getTimeFromMinute } from '@/utils/time';
+import { getTimeFromMinute, getTimeHoursFromMinutes } from '@/utils/time';
 import { addBoardTaskWorkloadDays } from '@/components/ProductionTask/Workload/extension/board-task-workload';
 import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
 import { getTaskFieldPermissions } from '@/views/TaskBoard/utils/task-field-permissions';
@@ -38,7 +47,7 @@ const matchesRange = (
   );
 };
 
-/** Заполняет только доступные из задачи ячейки, не создавая фиктивных производственных данных. */
+/** Заполняет сроки задачи по её норме и общему рабочему календарю ERP. */
 export const getExecutorBoardTaskRows = (
   tasks: IExecutorBoardTask[],
   search: string,
@@ -47,6 +56,7 @@ export const getExecutorBoardTaskRows = (
   currentBoardUserId: string | null = null
 ): IExecutorBoardTaskRow[] => {
   const query = search.trim().toLocaleLowerCase();
+  const dateMethods = new DateMethods();
 
   return tasks.flatMap(task => {
     // HTML описания преобразуем в текст; разметка задач не исполняется в таблице.
@@ -67,6 +77,18 @@ export const getExecutorBoardTaskRows = (
       return [];
     }
 
+    // Норма задачи — полная длительность, она не умножается на число исполнителей.
+    const norm = task.timeNormMinutes;
+    const hasNorm = norm != null && Number.isFinite(norm) && norm > 0;
+    const start = task.startDate ? new Date(task.startDate) : null;
+    const due = task.dueDate ? new Date(task.dueDate) : null;
+    const validStart = start && Number.isFinite(start.getTime()) ? start : null;
+    const validDue = due && Number.isFinite(due.getTime()) ? due : null;
+    const finish =
+      hasNorm && validStart ? calculateEndDate(validStart, norm) : null;
+    const calculatedStart =
+      hasNorm && validDue ? calculateStartDate(validDue, norm) : null;
+
     return [
       {
         id: task.id,
@@ -76,6 +98,11 @@ export const getExecutorBoardTaskRows = (
         image: task.linkedEntityImage,
         timeNormMinutes: task.timeNormMinutes || 0,
         startTimeValue: task.startDate,
+        startTimeAlert: getOperationStartAlert(validStart),
+        calculatedTimeAlert: getOperationEndAlert(
+          finish,
+          finish && validDue ? finish <= validDue : undefined
+        ),
         // Общая политика карточки: контроллер, исполнитель либо открытые атрибуты проекта.
         canEditStartDate:
           task.canReadTask !== false &&
@@ -106,7 +133,28 @@ export const getExecutorBoardTaskRows = (
                 assignment.user?.login || assignment.user?.initial || '-'
             )
             .join(', '),
-          // Макет не приравнивает срок задачи к производственным датам операции.
+          // У самостоятельной задачи нет предыдущей технологической операции.
+          [tablesEnumConfig.workStartReadinessDelay]: '-',
+          [tablesEnumConfig.calculatedStartTimeDelay]:
+            calculatedStart && validStart
+              ? getTimeHoursFromMinutes(
+                  dateMethods.calculateDeltaTime(validStart, calculatedStart)
+                )
+              : '-',
+          [tablesEnumConfig.calculateNeedsTime]: getLocalDateAndTime(
+            finish || undefined,
+            true
+          ),
+          [tablesEnumConfig.productionDelay]:
+            finish && validDue
+              ? getTimeHoursFromMinutes(
+                  dateMethods.calculateDeltaTime(finish, validDue)
+                )
+              : '-',
+          [tablesEnumConfig.calculatedCreateTime]: getLocalDateAndTime(
+            validDue || undefined,
+            true
+          ),
           [tablesEnumConfig.startTime]: task.startDate
             ? getLocalDateAndTime(task.startDate, true).replace(' ', '\n')
             : '-',
