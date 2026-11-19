@@ -735,9 +735,7 @@ describe('projects Gantt calendar', () => {
     expect(dayStyle).not.toContain('border-right');
     expect(gridBackground).toContain('var(--border-table) 1px,');
     for (const style of [headerDaysStyle, gridStyle, barGridStyle]) {
-      expect(style).toContain(
-        'background-image: var(--gantt-grid-background);'
-      );
+      expect(style).toContain('var(--gantt-grid-background)');
       expect(style).toContain('background-size: var(--gantt-day-width)');
     }
     expect(gantt).toContain('width: 1.5px;');

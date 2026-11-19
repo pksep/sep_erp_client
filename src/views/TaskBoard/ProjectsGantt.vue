@@ -804,8 +804,15 @@ onUnmounted(() => {
 .projects-gantt__timeline--panning .projects-gantt__bar {
   cursor: grabbing;
 }
+/* Границы строк совпадают с нижними разделителями списка, включая пустую область. */
 .projects-gantt__grid {
-  background-image: var(--gantt-grid-background);
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent calc(var(--gantt-row-height) - 1px),
+      var(--border-table) 0
+    ),
+    var(--gantt-grid-background);
   background-size: var(--gantt-day-width) var(--gantt-row-height);
 }
 .projects-gantt__month-line {

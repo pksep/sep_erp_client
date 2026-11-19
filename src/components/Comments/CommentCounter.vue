@@ -11,7 +11,7 @@
       :width="16"
     />
     <span class="comment-counter__total">{{ total }}</span>
-    <YBadges v-if="unread > 0" type="blue" :text="`+${unread}`" />
+    <span v-if="unread > 0" class="comment-counter__unread">+{{ unread }}</span>
   </span>
 </template>
 
@@ -32,5 +32,9 @@ defineProps<ICommentCounter>();
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
+}
+
+.comment-counter__unread {
+  color: var(--text-brand);
 }
 </style>

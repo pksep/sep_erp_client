@@ -290,6 +290,7 @@
           >
             <template #label
               ><YIcon
+                class="task-modal__status-icon"
                 color="var(--text-secondary)"
                 name="task-status"
                 :height="16"
@@ -471,6 +472,7 @@
               ></span>
               <YIcon
                 v-else
+                class="task-modal__status-icon"
                 color="var(--text-secondary)"
                 name="task-status"
                 :height="16"
@@ -3084,6 +3086,11 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   font-size: 14px;
   font-weight: bold;
   color: var(--text-secondary);
+}
+
+/* В YUI галочка task-status задана белым; в атрибутах она следует поверхности темы. */
+.task-modal__status-icon :deep(path[stroke='white']) {
+  stroke: var(--surface-overlay);
 }
 
 .task-modal__attr-type-icon {
