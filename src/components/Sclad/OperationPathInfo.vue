@@ -1371,11 +1371,6 @@ defineExpose({
   background-color: var(--table-surface-hover);
 }
 
-/* Выбор строки остаётся видимым поверх цвета типа расчёта. */
-.selected-tr {
-  box-shadow: inset 3px 0 var(--text-link);
-}
-
 tr.operation-path-info__row_ban,
 tr.operation-path-info__row_ban:hover {
   background-color: var(--table-surface-ban);
