@@ -267,15 +267,24 @@ const isTableHeaderFullyVisible = (
 };
 
 /**
- * Убирает охватывающие рамки и разделяет соседние цели со sticky-позиционированием.
+ * Сохраняет рамки блоков и разделяет соседние цели со sticky-позиционированием.
  * @param highlights - Рамки, рассчитанные по текущему положению DOM-целей.
- * @returns Независимые рамки без вложения и горизонтального наложения.
+ * @returns Полные рамки блоков с приоритетом вложенных целей.
  */
 const separateOverlappingTourStepHighlights = (
   highlights: ITourStepHighlight[]
 ): ITourStepHighlight[] => {
-  // Рамка страницы или секции перекрывает вложенные цели и после обрезки превращается в боковую полосу.
-  const independentHighlights = highlights.filter(highlight => {
+  // Блоки доступны по всей площади, включая отступы и свободное место вокруг содержимого.
+  const availableHighlights = highlights.filter(highlight => {
+    if (
+      highlight.target.matches(
+        '.accordion, .base-accordion, .section-block, details'
+      )
+    ) {
+      return true;
+    }
+
+    // Охватывающие рамки страниц и общих контейнеров по-прежнему исключаем.
     return !highlights.some(
       neighbor =>
         neighbor !== highlight && highlight.target.contains(neighbor.target)
@@ -283,7 +292,7 @@ const separateOverlappingTourStepHighlights = (
   });
 
   // Копии позволяют безопасно корректировать ширину после общего расчета целей.
-  const separatedHighlights = independentHighlights.map(highlight => ({
+  const separatedHighlights = availableHighlights.map(highlight => ({
     ...highlight
   }));
 
@@ -291,6 +300,14 @@ const separateOverlappingTourStepHighlights = (
     let right = highlight.left + highlight.width;
 
     for (const neighbor of separatedHighlights) {
+      // Вложенные цели не обрезают блок, а блок не изменяет размеры своих целей.
+      if (
+        highlight.target.contains(neighbor.target) ||
+        neighbor.target.contains(highlight.target)
+      ) {
+        continue;
+      }
+
       // Нас интересуют только цели справа, занимающие ту же вертикальную область.
       if (neighbor.left <= highlight.left) continue;
 
@@ -307,8 +324,18 @@ const separateOverlappingTourStepHighlights = (
     highlight.width = Math.max(0, right - highlight.left);
   }
 
-  // Полностью перекрытые sticky-колонкой цели не должны оставлять кликабельную полосу.
-  return separatedHighlights.filter(highlight => highlight.width > 0);
+  // Потомки рисуются поверх родителей независимо от порядка шагов в туре.
+  return separatedHighlights
+    .filter(highlight => highlight.width > 0)
+    .sort((left, right) => {
+      const position = left.target.compareDocumentPosition(right.target);
+
+      // DOM-порядок ставит блок раньше всех его вложенных рамок.
+      if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+      if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+
+      return 0;
+    });
 };
 
 /**
