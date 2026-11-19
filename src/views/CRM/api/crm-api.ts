@@ -1,3 +1,4 @@
+import { startPageRequest } from '@/extensions/loader/use-page-loader';
 import { z } from 'zod';
 import {
   crmColumnAppearanceSchema,
@@ -43,42 +44,50 @@ async function send<T>(
   method = 'GET',
   body?: unknown
 ): Promise<T> {
-  let response: Response;
+  // Общий Loader ждёт также чтения тела и проверки начального ответа.
+  const finishPageRequest = startPageRequest();
+
   try {
-    response = await fetch(`/crm-api${path}`, {
-      method,
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body)
-    });
-  } catch {
-    throw new CrmApiError(
-      'Не удалось связаться с CRM. Проверьте соединение.',
-      0
-    );
-  }
-  const payload: unknown = await response.json().catch(() => null);
-  if (response.status === 401) unauthorizedHandler?.();
-  if (!response.ok) {
-    const details = z
-      .object({
-        message: z.union([z.string(), z.array(z.string())]).optional(),
-        errors: z.record(z.array(z.string())).optional()
-      })
-      .safeParse(payload);
-    const error: CrmApiErrorDetails = details.success ? details.data : {};
-    const message =
-      typeof error.message === 'string'
-        ? error.message
-        : error.message?.join('. ') || 'Не удалось выполнить действие';
+    let response: Response;
+    try {
+      response = await fetch(`/crm-api${path}`, {
+        method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+    } catch {
+      throw new CrmApiError(
+        'Не удалось связаться с CRM. Проверьте соединение.',
+        0
+      );
+    }
+    const payload: unknown = await response.json().catch(() => null);
+    if (response.status === 401) unauthorizedHandler?.();
+    if (!response.ok) {
+      const details = z
+        .object({
+          message: z.union([z.string(), z.array(z.string())]).optional(),
+          errors: z.record(z.array(z.string())).optional()
+        })
+        .safeParse(payload);
+      const error: CrmApiErrorDetails = details.success ? details.data : {};
+      const message =
+        typeof error.message === 'string'
+          ? error.message
+          : error.message?.join('. ') || 'Не удалось выполнить действие';
 
-    throw new CrmApiError(message, response.status, error.errors);
-  }
-  const result = schema.safeParse(payload);
-  if (!result.success)
-    throw new CrmApiError('CRM вернула некорректные данные', 502);
+      throw new CrmApiError(message, response.status, error.errors);
+    }
+    const result = schema.safeParse(payload);
+    if (!result.success)
+      throw new CrmApiError('CRM вернула некорректные данные', 502);
 
-  return result.data;
+    return result.data;
+  } finally {
+    // Успех, отказ, отмена и исключение одинаково завершают ожидание Loader.
+    finishPageRequest();
+  }
 }
 
 /** Страницы сделок и обращений используют один клиент сохранения и чтения. */

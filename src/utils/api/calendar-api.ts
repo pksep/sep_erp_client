@@ -1,3 +1,4 @@
+import { startPageRequest } from '@/extensions/loader/use-page-loader';
 import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
@@ -49,41 +50,51 @@ async function calendarApiFetch<T = unknown>(
   );
   if (deniedResult) return deniedResult;
 
-  let res: Response;
+  // Общий Loader ждёт также чтения тела и проверки начального ответа.
+  const finishPageRequest = startPageRequest();
+
   try {
-    res = await trackedServiceFetch(
-      '/calendar-api',
-      `${CALENDAR_BASE}${path}`,
-      {
-        credentials: 'include',
-        headers: {
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-          ...headers
-        },
-        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-        ...rest
-      }
-    );
-  } catch {
-    return {
-      ok: false,
-      status: 0,
-      data: {
-        message:
-          'Произошла ошибка при выполнении запроса. Проверьте соединение с сервером календаря.'
-      } as T
-    };
-  }
+    let res: Response;
+    try {
+      res = await trackedServiceFetch(
+        '/calendar-api',
+        `${CALENDAR_BASE}${path}`,
+        {
+          credentials: 'include',
+          headers: {
+            ...(body !== undefined
+              ? { 'Content-Type': 'application/json' }
+              : {}),
+            ...headers
+          },
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+          ...rest
+        }
+      );
+    } catch {
+      return {
+        ok: false,
+        status: 0,
+        data: {
+          message:
+            'Произошла ошибка при выполнении запроса. Проверьте соединение с сервером календаря.'
+        } as T
+      };
+    }
 
-  if (res.status === 401) {
-    const { useAuthStore } = await import('@/stores/auth');
-    const authStore = useAuthStore();
-    authStore.handleUnauthorized();
-    return { ok: false, status: 401, data: null as T };
-  }
+    if (res.status === 401) {
+      const { useAuthStore } = await import('@/stores/auth');
+      const authStore = useAuthStore();
+      authStore.handleUnauthorized();
+      return { ok: false, status: 401, data: null as T };
+    }
 
-  const data = await res.json().catch(() => null);
-  return { ok: res.ok, status: res.status, data };
+    const data = await res.json().catch(() => null);
+    return { ok: res.ok, status: res.status, data };
+  } finally {
+    // Успех, отказ, отмена и исключение одинаково завершают ожидание Loader.
+    finishPageRequest();
+  }
 }
 
 export const calendarApi = {

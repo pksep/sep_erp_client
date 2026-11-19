@@ -1,6 +1,8 @@
 <template>
   <router-view />
 
+  <Loader v-if="isLoading" data-testid="App-PageLoader" page />
+
   <dialog ref="tourDialog" class="tour-dialog" @cancel.prevent @close.prevent>
     <VOnboardingWrapper
       v-if="onboardingStore.isTourRunning"
@@ -110,6 +112,8 @@
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
+import Loader from '@/UI/Loader.vue';
+import usePageLoader from '@/extensions/loader/use-page-loader';
 import {
   VOnboardingStep,
   VOnboardingWrapper,
@@ -126,6 +130,7 @@ import type {
 } from '@/extensions/tour/interface/interface';
 
 const onboardingStore = useOnboardingStore();
+const { isLoading } = usePageLoader();
 const themeStore = useThemeStore();
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);

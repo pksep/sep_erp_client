@@ -221,7 +221,7 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
     },
     content: {
-      title: 'Дата требуемой готовности склада',
+      title: 'Дата планируемой фактической отгрузки',
       description:
         'Дата и время, к которым изделие должно быть готово на складе. Нажмите на значение, выберите дату, укажите часы и минуты и нажмите «Сохранить».'
     }
