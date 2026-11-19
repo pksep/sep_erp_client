@@ -12,7 +12,7 @@
     "
     @unmount-close="destroyModalF"
     @unmount-refresh="computedShipments"
-    @unmount-support="startTour"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ $tt('orderList.title') }}
@@ -146,6 +146,7 @@
         <Accordion
           v-if="hasOrdersSummaryTable"
           v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
+          data-tour-id="ModalShipmentsToIzed-OrdersSummary-Title"
           :open="
             permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
           "
@@ -1017,6 +1018,7 @@
 
         <Accordion
           v-permission-disabled="ORDERS_LIST_VIEW_POLICY"
+          data-tour-id="ModalShipmentsToIzed-Demand-Title"
           title="Потребность"
           :type="AccordionTypeEnum.minor"
           @unmount-toggle="handleDemandToggle"
@@ -1491,6 +1493,7 @@
                     v-model="state.sortDescParentProductionTasks"
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task-calculated-create-time"
                     data-testid="ModalShipmentsToIzed-ParentProductionTask-Row-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-ParentProductionTask-RequiredTime"
                   >
                     Требуемое время готовности текущей сущности
                   </TableThSort>
@@ -1779,7 +1782,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task-calculated-create-time"
                     data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
-                    data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"
+                    data-tour-id="ModalShipmentsToIzed-ProductionTask-RequiredTime"
                   >
                     Требуемое время готовности
                   </YTableTh>
@@ -1928,6 +1931,7 @@
           v-if="!props.onlyByerOrder && type === EntityTypes.material"
           v-permission-disabled="getCatalogEntityViewPermission(props.type)"
           class="modal-shipments-to-ized__accordion_deliveries"
+          data-tour-id="ModalShipmentsToIzed-Deliveries-Title"
           :title="$tt('orderList.blockTitle.deliveries')"
           :type="AccordionTypeEnum.minor"
           @unmount-toggle="handleDeliveriesToggle"
@@ -2296,7 +2300,6 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
-import { useOnboardingStore } from '@/stores/onboarding';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
@@ -2327,7 +2330,6 @@ import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-per
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
-const onboardingStore = useOnboardingStore();
 const permissionsStore = usePermissionsStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -2520,7 +2522,10 @@ const getRelativesStairs = async (): Promise<Neo4jRelativesStairsResponse> => {
   return relativesStairsPromise;
 };
 
-useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
+const { startThisTour } = useTour(
+  'modal-shipments-to-ized',
+  modalShipmentsToIzedTour
+);
 
 /**
  * Считает общее количество материала по активным поставкам в штуках.
@@ -3681,10 +3686,6 @@ const getDeliveriesList = (
   });
 
   return result;
-};
-
-const startTour = () => {
-  onboardingStore.runTour('modal-shipments-to-ized');
 };
 
 /** Преобразует заказ покупателя в строку с общим дефицитом текущей сущности. */

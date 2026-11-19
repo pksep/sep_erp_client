@@ -69,6 +69,7 @@
         <TableThSort
           v-model="state.sortDescWarehouseReadinessDate"
           class="table-shipment-order-parent__th table-shipment-order-parent__th_warehouse-rediness"
+          data-tour-id="TableShipmentOrderParent-WarehouseReadinessDate"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate`"
           :disabled="props.isLoading"
         >
