@@ -69,6 +69,7 @@
               data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
               show-start-workload
               :executers="stateWorkload.items"
+              :is-loading="stateWorkload.isLoading"
               :type="StockOrderType.metall"
               @workday-updated="refreshAfterWorkdayChange"
             />

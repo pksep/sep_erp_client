@@ -111,6 +111,7 @@ export interface IWorkloadTableEmit {
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
   executers: IWorkloadExecuter[];
+  isLoading?: boolean;
   showStartWorkload?: boolean;
   type: StockOrderType;
 }
@@ -121,11 +122,26 @@ export interface IWorkloadHoursBadgeProps {
   hasReadinessDelay?: boolean;
 }
 
-export interface IWorkloadWorkdayEditorProps {
+export interface IWorkloadWorkdayButtonProps {
   resourceId: number;
   entityType: StockOrderType;
   workDate: string;
   workdayMinutes?: number;
+  activeTrigger?: HTMLButtonElement | null;
+}
+
+export interface IWorkloadWorkdaySelection
+  extends Omit<IWorkloadWorkdayButtonProps, 'activeTrigger'> {
+  trigger: HTMLButtonElement;
+}
+
+export interface IWorkloadWorkdayButtonEmit {
+  (e: 'open', selection: IWorkloadWorkdaySelection): void;
+}
+
+export interface IWorkloadWorkdayEditorExpose {
+  activeTrigger: HTMLButtonElement | null;
+  open: (selection: IWorkloadWorkdaySelection) => Promise<void>;
 }
 
 export interface IWorkloadWorkdayEditorEmit {
@@ -144,6 +160,7 @@ export type IWorkloadResourceFilter = Pick<
 export interface IWorkloadExecuterState {
   data: IWorkloadCalendarResponse[];
   items: IWorkloadExecuter[];
+  isLoading: boolean;
 }
 
 export interface IUseWorkloadExecuterTable {
