@@ -135,7 +135,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности по ПЗ',
       description:
-        'Дата, к которой должно быть готово количество из производственного задания.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность в количестве по ПЗ должна быть полностью готова.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.'
     }
   },
   {
@@ -198,7 +198,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности текущей сущности',
       description:
-        'Дата и время, к которым выбранная сущность нужна для ПЗ родителя. При нажатии на дату-ссылку откроется модальное окно «ПЗ по родителям».'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность должна быть полностью готова для ПЗ родителя.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.<br /><br />При нажатии на дату-ссылку откроется модальное окно «ПЗ по родителям».'
     }
   },
   {
@@ -240,7 +240,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности текущей сущности',
       description:
-        'Дата и время, к которым выбранное изделие нужно по заказу покупателя. Нажмите на дату-ссылку, чтобы открыть заказ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранное изделие должно быть полностью готово по потребности заказа покупателя.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.<br /><br />Нажмите на дату-ссылку, чтобы открыть заказ.'
     }
   },
   {
@@ -312,7 +312,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности текущей сущности',
       description:
-        'Дата и время требуемой готовности выбранной сущности, связанные с потребностью заказа покупателя или ПЗ родителя. При нажатии на дату-ссылку откроется модальное окно «ПЗ по родителям», а для изделия — заказ покупателя.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность должна быть полностью готова по потребности заказа покупателя или ПЗ родителя.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.<br /><br />При нажатии на дату-ссылку откроется модальное окно «ПЗ по родителям», а для изделия — заказ покупателя.'
     }
   },
   {
@@ -437,7 +437,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности текущей сущности',
       description:
-        'Дата и время, к которым выбранная сущность нужна для выполнения заказа.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность должна быть полностью готова для выполнения заказа.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.'
     }
   },
   {
@@ -577,7 +577,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности текущей сущности',
       description:
-        'Дата и время, к которым выбранная сущность нужна для выполнения этого заказа покупателя.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность должна быть полностью готова по потребности этого заказа покупателя.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.'
     }
   },
   {
@@ -848,7 +848,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности текущей сущности',
       description:
-        'Дата и время, к которым выбранная сущность нужна для ПЗ родителя. Нажмите на заголовок, чтобы изменить сортировку по этому сроку.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность должна быть полностью готова для ПЗ родителя.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.<br /><br />Нажмите на заголовок, чтобы изменить сортировку по этому сроку.'
     }
   },
   {
@@ -952,7 +952,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время требуемой готовности выбранной сущности по заказу склада.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность должна быть полностью готова по заказу склада.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.'
     }
   },
   {
@@ -1074,7 +1074,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время требуемой готовности по ПЗ. Для изделий, деталей и сборочных единиц срок соответствует сводной таблице.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому выбранная сущность в количестве по ПЗ должна быть полностью готова.<br /><br />Это требуемый срок завершения, а не фактическая дата готовности.<br /><br />Для изделий, деталей и сборочных единиц срок соответствует сводной таблице.'
     }
   },
   {
