@@ -363,7 +363,8 @@ export interface IExecutiveContentEmit
     operationPositionId: number,
     startTime: Date | string | null,
     isManualStartTime: boolean,
-    assignmentId?: number | null
+    assignmentId?: number | null,
+    queueEnabled?: boolean
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
@@ -439,7 +440,8 @@ export interface IExecutiveEquipmentEmit
     operationPositionId: number,
     startTime: Date | string | null,
     isManualStartTime: boolean,
-    assignmentId?: number | null
+    assignmentId?: number | null,
+    queueEnabled?: boolean
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (

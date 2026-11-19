@@ -69,7 +69,6 @@ import {
   SizesEnum,
   Tooltip as YTooltip
 } from '@pksep/yui';
-import { WorkStartCalcType } from '@pksep/zod-shared';
 import { isClientError } from '@pksep/reqi';
 import useProductionTask from '@/api/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -132,14 +131,13 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
   ];
 });
 
-/** Сервер принимает ручное начало только для существующих актуальных automatic-позиций. */
+/** Ручное начало доступно существующей актуальной позиции или её доле любого типа. */
 const canEditTarget = (target: IOperationPathStartTimeTarget): boolean => {
   // Тип расчёта не меняем при закреплении ручной даты.
   return (
     Boolean(props.operation.operationPositionId) &&
     Boolean(props.operation.isRelevance) &&
-    target.isRelevant &&
-    props.operation.workStartCalcType === WorkStartCalcType.automatic
+    target.isRelevant
   );
 };
 

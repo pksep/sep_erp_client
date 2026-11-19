@@ -553,23 +553,20 @@ const emit = defineEmits<IExecutiveEquipmentEmit>();
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
  * @param item - Строка производственного задания.
- * @returns true для automatic-операции с идентификатором позиции.
+ * @returns true для существующей позиции независимо от типа расчёта.
  */
 const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
   // Общие потребители таблицы не получают новый управляющий элемент.
   if (!props.manageManualStartTime || !item.operationPosId) return false;
 
-  // Сервер принимает ручную дату только для automatic-типа.
-  return (
-    (!props.resourceQueueEnabled ||
-      item.productionOperationType === ProductionOperationType.metalworking) &&
-    item.workStartCalcType === WorkStartCalcType.automatic
-  );
+  return true;
 };
 
 /** Ручные даты и сборочные операции не являются участниками очереди станка. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
+  item.productionOperationType === ProductionOperationType.metalworking &&
+  item.workStartCalcType === WorkStartCalcType.automatic &&
   !item.isManualStartTime &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
@@ -613,7 +610,9 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
     item.operationPosId,
     startTime,
     Boolean(item.isManualStartTime),
-    item.assignmentId ?? null
+    item.assignmentId ?? null,
+    item.productionOperationType === ProductionOperationType.metalworking &&
+      item.workStartCalcType === WorkStartCalcType.automatic
   );
 };
 

@@ -575,17 +575,14 @@ const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
  * @param position - Строка производственного задания.
- * @returns true для automatic-операции на целевой странице.
+ * @returns true для существующей позиции на целевой странице независимо от типа расчёта.
  */
 const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
   // Общие потребители таблицы не получают новый управляющий элемент.
   if (!props.manageManualStartTime) return false;
 
-  // Сервер принимает ручную дату только для automatic-типа.
-  return (
-    (!props.resourceQueueEnabled || position.type !== IzdType.detal) &&
-    position.workStartCalcType === WorkStartCalcType.automatic
-  );
+  // Ручная дата адресуется операции или её доле, а не типу сущности.
+  return Boolean(position.operationPositionId);
 };
 
 /**
@@ -593,7 +590,7 @@ const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
  * @param position - Строка производственного задания.
  */
 const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
-  // Не отправляем событие для строки с неподдерживаемым типом расчёта.
+  // Не отправляем событие для строки без существующей позиции операции.
   if (!canManageManualStartTime(position)) return;
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
@@ -615,7 +612,9 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
     position.operationPositionId,
     startTime,
     Boolean(position.isManualStartTime),
-    position.assignmentId ?? null
+    position.assignmentId ?? null,
+    position.type !== IzdType.detal &&
+      position.workStartCalcType === WorkStartCalcType.automatic
   );
 };
 
@@ -686,7 +685,7 @@ const renderStartTimeControl = (
 };
 
 /**
- * Возвращает действие ручного начала только для automatic-операций страницы ПЗ.
+ * Возвращает действие ручного начала для существующих операций страницы ПЗ.
  * @param position - Строка производственного задания.
  * @returns Дополнительные действия меню строки.
  */

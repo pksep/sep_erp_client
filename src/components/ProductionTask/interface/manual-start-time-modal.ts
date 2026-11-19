@@ -25,6 +25,8 @@ export interface IManualStartTimeDraft {
 }
 
 export interface IManualStartTimeEditorState {
+  /** Выбор места в очереди доступен только автоматическим операциям своего ресурса. */
+  queueEnabled?: boolean;
   isOpen: boolean;
   operationPositionId: number | null;
   assignmentId: number | null;

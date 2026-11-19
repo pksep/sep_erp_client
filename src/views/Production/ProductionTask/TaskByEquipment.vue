@@ -296,10 +296,10 @@
         />
 
         <ManualStartTimeModal
-          queue-enabled
           use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
+          :queue-enabled="manualStartTimeModal.queueEnabled"
           :queue-snapshot="resourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
           :submitting="resourceQueue.busy.value"
@@ -1217,14 +1217,19 @@ const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
-  assignmentId: number | null = null
+  assignmentId: number | null = null,
+  queueEnabled = false
 ): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.queueEnabled = queueEnabled;
   manualStartTimeModal.isOpen = true;
+  // Редактор других типов не запрашивает автоматическую очередь станка.
+  if (!queueEnabled) return;
+
   try {
     await resourceQueue.load({ operationPositionId, assignmentId });
   } catch (error) {
@@ -1302,6 +1307,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.queueEnabled = false;
 };
 
 /**

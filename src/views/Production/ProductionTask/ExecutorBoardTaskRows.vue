@@ -10,6 +10,8 @@
       :class="{
         'selected-th': selectedColumns.has(column),
         center: centeredColumns.has(column) || !row.cells[column],
+        'executor-board-task__start-time-cell':
+          column === tablesEnumConfig.startTime,
         'executive-table__td_name': column === tablesEnumConfig.name
       }"
       :data-excel-column="column"
@@ -66,18 +68,30 @@
           class="executive-table__icon_time"
           :tooltip="row.startTimeAlert.tooltip"
         />
-        <YButton
-          v-if="row.canReadTask !== false"
-          v-permission-disabled="PROJECTS_PERMISSIONS.update"
-          aria-label="Изменить дату начала работ задачи"
-          class="executor-board-task__start-time-button"
-          data-tour-id="ExecutorBoardTaskRows-StartTime"
-          :size="SizesEnum.little"
-          :type="ButtonTypeEnum.ghost"
-          @click.stop="emit('editStartTime', row)"
+        <YTooltip
+          class="executor-board-task__start-time-tooltip"
+          position="top-center"
+          size="small"
+          :hint="
+            row.canReadTask === false
+              ? 'Для изменения начала работ нужен доступ к проекту задачи'
+              : 'Изменить дату начала работ задачи'
+          "
         >
-          <ManualStartTimeCalendarIcon />
-        </YButton>
+          <YButton
+            v-permission-disabled="PROJECTS_PERMISSIONS.update"
+            aria-label="Изменить дату начала работ задачи"
+            class="executor-board-task__start-time-button"
+            data-tour-id="ExecutorBoardTaskRows-StartTime"
+            :data-testid="`ExecutorBoardTaskRows-Task${row.id}-EditStartTime`"
+            :disabled="row.canReadTask === false"
+            :size="SizesEnum.little"
+            :type="ButtonTypeEnum.ghost"
+            @click.stop="emit('editStartTime', row)"
+          >
+            <ManualStartTimeCalendarIcon />
+          </YButton>
+        </YTooltip>
       </div>
       <div
         v-else-if="column === tablesEnumConfig.calculateNeedsTime"
@@ -123,7 +137,8 @@ import {
   BadgesTypeEnum,
   Button as YButton,
   ButtonTypeEnum,
-  SizesEnum
+  SizesEnum,
+  Tooltip as YTooltip
 } from '@pksep/yui';
 import ManualStartTimeCalendarIcon from '@/components/ProductionTask/ManualStartTimeCalendarIcon.vue';
 import { useRouter } from 'vue-router';
@@ -131,6 +146,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   EMPLOYEES_VIEW_PERMISSION,
@@ -191,6 +207,11 @@ const centeredColumns = new Set<tablesEnumConfig>([
 </script>
 
 <style scoped>
+.executor-board-task__start-time-cell {
+  /* Календарь остаётся в своей ячейке, даже когда дата ещё не заполнена. */
+  position: relative;
+}
+
 .executor-board-task__start-time {
   display: flex;
   flex-direction: column;
@@ -199,10 +220,14 @@ const centeredColumns = new Set<tablesEnumConfig>([
   white-space: pre-line;
 }
 
-button.executor-board-task__start-time-button {
+.executor-board-task__start-time-tooltip {
   position: absolute;
   right: 4px;
   bottom: 4px;
+  display: flex;
+}
+
+button.executor-board-task__start-time-button {
   min-width: 24px;
   min-height: 24px;
   padding: 3px;

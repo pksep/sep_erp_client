@@ -317,10 +317,10 @@
         />
 
         <ManualStartTimeModal
-          queue-enabled
           use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
+          :queue-enabled="manualStartTimeModal.queueEnabled"
           :queue-snapshot="resourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
           :submitting="resourceQueue.busy.value"
@@ -331,6 +331,7 @@
         />
         <ManualStartTimeModal
           title="Начало работ по задаче"
+          use-work-calendar
           :open="Boolean(boardStartTimeTask)"
           :show-reset="false"
           :start-time="boardStartTimeTask?.startTimeValue ?? null"
@@ -391,6 +392,7 @@ import {
   type IWorkloadByOperationData,
   type WorkStartCalcTypeFilter,
   StockOrderType,
+  calculateEndDate,
   createCorrectColumnConfig,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -461,6 +463,7 @@ const {
   fetchSetEquipmentToProductionTaskItem,
   fetchReorderProductionTasks,
   fetchSetOperationPositionStartTime,
+  fetchResourceWorkCalendar,
   fetchSetStartTimeByUserId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -625,7 +628,10 @@ const closeBoardStartTime = (): void => {
 };
 
 /** Меняет только startDate через штатную очередь сохранения карточки Board. */
-const submitBoardStartTime = async (time: Date | null): Promise<void> => {
+const submitBoardStartTime = async (
+  time: Date | null,
+  additionalMinutes = 0
+): Promise<void> => {
   const selected = boardStartTimeTask.value;
 
   if (
@@ -640,9 +646,24 @@ const submitBoardStartTime = async (time: Date | null): Promise<void> => {
   isBoardStartTimeSaving.value = true;
 
   try {
-    // Сервер повторно проверяет назначение, доступ к проекту и порядок дат.
+    // Читаем актуальные нормы исполнителя, включая закрытые и сокращённые дни.
+    const days = await fetchResourceWorkCalendar({
+      entityType: StockOrderType.ass,
+      resourceId: Number(props.userId)
+    });
+    const calendar = {
+      dailyWorkMinutes: Object.fromEntries(
+        days.map(day => [day.workDate, day.minutes])
+      )
+    };
+    // Сервер повторно проверяет назначение и право изменения поля задачи.
     const result = await taskBoardStore.updateTask(selected.id, {
-      startDate: time
+      // Нормализация начала и прибавка совпадают с ручной датой операции ПЗ.
+      startDate: calculateEndDate(
+        calculateEndDate(time, additionalMinutes, calendar),
+        0,
+        calendar
+      )
     });
 
     if (!result.ok) {
@@ -653,6 +674,15 @@ const submitBoardStartTime = async (time: Date | null): Promise<void> => {
     boardStartTimeTask.value = null;
     // Перечитывание обновляет сортировку, фильтры, строку и малую таблицу загрузки.
     await boardTasks.reload(Number(props.userId));
+  } catch (error) {
+    // Ошибка календаря оставляет выбранную дату в открытом редакторе для повтора.
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось сохранить начало работ',
+      'e'
+    );
   } finally {
     isBoardStartTimeSaving.value = false;
   }
@@ -1320,7 +1350,7 @@ const reloadTables = async (userId: number): Promise<void> => {
 };
 
 /**
- * Открывает редактор ручного начала для выбранной automatic-операции.
+ * Открывает общий редактор ручного начала для операции любого типа.
  * @param operationPositionId - Id позиции операции.
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
@@ -1330,14 +1360,19 @@ const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
-  assignmentId: number | null = null
+  assignmentId: number | null = null,
+  queueEnabled = false
 ): Promise<void> => {
   // Сохраняем контекст строки до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.queueEnabled = queueEnabled;
   manualStartTimeModal.isOpen = true;
+  // Неавтоматическая операция не является участником автоматической очереди.
+  if (!queueEnabled) return;
+
   try {
     await resourceQueue.load({ operationPositionId, assignmentId });
   } catch (error) {
@@ -1415,6 +1450,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.queueEnabled = false;
 };
 
 /**

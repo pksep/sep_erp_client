@@ -50,6 +50,7 @@ import type {
   ResourceQueueReset,
   ResourceQueueSnapshot
 } from '@pksep/zod-shared';
+import type { ResourceQueueScope } from '@pksep/zod-shared';
 import { ResourceQueueSnapshotSchema } from '@pksep/zod-shared';
 import type { IResourceQueueSnapshot } from './interface/resource-queue-snapshot';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
@@ -85,6 +86,19 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /** Читает действующие нормы ресурса для расчёта начала задачи в календаре ПЗ. */
+  const fetchResourceWorkCalendar = async (
+    scope: ResourceQueueScope
+  ): Promise<ResourceWorkday[]> => {
+    const rows = await serverApi.post<ResourceWorkday[]>(
+      '/production-task/resource-work-calendar',
+      scope,
+      { parsed: true }
+    );
+
+    return ResourceWorkdaySchema.array().parse(rows);
+  };
+
   /** Сохраняет норму одного дня через штатный пересчёт календаря ресурса. */
   const fetchSetResourceWorkday = async (
     data: ResourceWorkday
@@ -937,6 +951,7 @@ const useProductionTask = () => {
 
   return {
     fetchSetResourceWorkday,
+    fetchResourceWorkCalendar,
     fetchCreateProductionTask,
     fetchProductionTasksWithOperations,
     fetchUpdateProductionTaskDueDate,
