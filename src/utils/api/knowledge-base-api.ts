@@ -1,3 +1,4 @@
+import { startPageRequest } from '@/extensions/loader/use-page-loader';
 import { IS_KNOWLEDGE_BASE_SERVICE_ENABLED } from '@/utils/development-services';
 import type {
   ICreateKnowledgeBaseContentUploadPayload,
@@ -34,27 +35,35 @@ async function knowledgeBaseRequest<T>(
     return { ok: false, status: 503, data: null };
   }
 
-  // Тело запроса сериализуется централизованно, чтобы создание и обновление документов использовали единый контракт.
-  const { body, headers, ...requestOptions } = options;
+  // Общий Loader ждёт также чтения тела и проверки начального ответа.
+  const finishPageRequest = startPageRequest();
 
-  // Передаём ERP-cookie, чтобы backend мог создать собственную сервисную сессию.
-  const response = await trackedServiceFetch(
-    '/knowledge-base-api',
-    `${KNOWLEDGE_BASE_URL}${path}`,
-    {
-      credentials: 'include',
-      headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...headers
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      ...requestOptions
-    }
-  );
+  try {
+    // Тело запроса сериализуется централизованно, чтобы создание и обновление документов использовали единый контракт.
+    const { body, headers, ...requestOptions } = options;
 
-  // Пустой или ошибочный ответ не должен ломать загрузку самого ERP-раздела.
-  const data = (await response.json().catch(() => null)) as T | null;
-  return { ok: response.ok, status: response.status, data };
+    // Передаём ERP-cookie, чтобы backend мог создать собственную сервисную сессию.
+    const response = await trackedServiceFetch(
+      '/knowledge-base-api',
+      `${KNOWLEDGE_BASE_URL}${path}`,
+      {
+        credentials: 'include',
+        headers: {
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...headers
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        ...requestOptions
+      }
+    );
+
+    // Пустой или ошибочный ответ не должен ломать загрузку самого ERP-раздела.
+    const data = (await response.json().catch(() => null)) as T | null;
+    return { ok: response.ok, status: response.status, data };
+  } finally {
+    // Успех, отказ, отмена и исключение одинаково завершают ожидание Loader.
+    finishPageRequest();
+  }
 }
 
 /** Проверяет, что отдельный сервис и его HTTP API доступны. */

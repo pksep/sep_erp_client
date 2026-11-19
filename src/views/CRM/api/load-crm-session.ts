@@ -1,3 +1,4 @@
+import { startPageRequest } from '@/extensions/loader/use-page-loader';
 import { crmSessionSchema, type CrmSession } from '@pksep/crm-contracts';
 
 export class CrmSessionError extends Error {
@@ -15,20 +16,28 @@ export class CrmSessionError extends Error {
 export async function loadCrmSession(
   signal?: AbortSignal
 ): Promise<CrmSession> {
-  const response = await fetch('/crm-api/session', {
-    credentials: 'include',
-    cache: 'no-store',
-    signal
-  });
+  // Общий Loader ждёт также чтения тела и проверки начального ответа.
+  const finishPageRequest = startPageRequest();
 
-  if (!response.ok) {
-    throw new CrmSessionError(
-      response.status,
-      response.status === 401 ? 'Войдите в ERP' : 'CRM временно недоступна'
-    );
+  try {
+    const response = await fetch('/crm-api/session', {
+      credentials: 'include',
+      cache: 'no-store',
+      signal
+    });
+
+    if (!response.ok) {
+      throw new CrmSessionError(
+        response.status,
+        response.status === 401 ? 'Войдите в ERP' : 'CRM временно недоступна'
+      );
+    }
+
+    const data: unknown = await response.json();
+
+    return crmSessionSchema.parse(data);
+  } finally {
+    // Успех, отказ, отмена и исключение одинаково завершают ожидание Loader.
+    finishPageRequest();
   }
-
-  const data: unknown = await response.json();
-
-  return crmSessionSchema.parse(data);
 }

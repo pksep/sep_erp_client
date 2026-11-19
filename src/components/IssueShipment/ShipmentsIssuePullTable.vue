@@ -249,7 +249,7 @@
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
-                Дата требуемой готовности склада
+                Дата планируемой фактической отгрузки
               </TableThSort>
 
               <TableThSort
