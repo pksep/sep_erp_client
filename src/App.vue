@@ -143,6 +143,7 @@ const CLIPPING_OVERFLOW_VALUES = new Set([
   'overlay',
   'scroll'
 ]);
+const TOUR_SCROLLABLE_OVERFLOW_VALUES = new Set(['auto', 'overlay', 'scroll']);
 let tourStepHighlightAnimationFrame: number | null = null;
 
 // Инициализируем тему на уровне приложения, чтобы восстановить ее до загрузки вложенных компонентов.
@@ -404,6 +405,145 @@ const scheduleTourStepHighlightsRefresh = (): void => {
   );
 };
 
+/**
+ * Находит вложенный scroll-контейнер под курсором за модальным слоем тура.
+ * @param root - Окно текущего шага или корень страницы.
+ * @param event - Координаты колеса мыши или тачпада.
+ * @returns Видимый контейнер под курсором либо null.
+ */
+const findTourScrollContainer = (
+  root: Element,
+  event: WheelEvent
+): HTMLElement | null => {
+  let container: HTMLElement | null = null;
+
+  // showModal делает фон inert: elementsFromPoint не возвращает его элементы.
+  for (const element of [root, ...root.querySelectorAll('*')]) {
+    // Слой тура и скрытые окна не должны перехватывать прокрутку страницы.
+    if (
+      !(element instanceof HTMLElement) ||
+      tourDialog.value?.contains(element) ||
+      element.closest('dialog:not([open]), [hidden], [inert]')
+    ) {
+      continue;
+    }
+
+    // Сначала отсеиваем элементы без переполнения, не вычисляя их стили.
+    const overflowsX = element.scrollWidth > element.clientWidth;
+    const overflowsY = element.scrollHeight > element.clientHeight;
+
+    if (!overflowsX && !overflowsY) continue;
+
+    const style = window.getComputedStyle(element);
+    const isPage = element === document.scrollingElement;
+    const scrollsX =
+      overflowsX &&
+      (isPage || TOUR_SCROLLABLE_OVERFLOW_VALUES.has(style.overflowX));
+    const scrollsY =
+      overflowsY &&
+      (isPage || TOUR_SCROLLABLE_OVERFLOW_VALUES.has(style.overflowY));
+
+    // overflow:hidden и clip не превращаем в доступную пользователю прокрутку.
+    if ((!scrollsX && !scrollsY) || style.visibility === 'hidden') continue;
+
+    const bounds = getTourTargetVisibleBounds(element);
+
+    // Учитываем обрезку родителями, чтобы не прокручивать невидимые таблицы.
+    if (
+      bounds &&
+      event.clientX >= bounds.left &&
+      event.clientX < bounds.right &&
+      event.clientY >= bounds.top &&
+      event.clientY < bounds.bottom
+    ) {
+      // Потомки идут после родителей: вложенная таблица получает приоритет.
+      container = element;
+    }
+  }
+
+  return container;
+};
+
+/**
+ * Передает прокрутку через слой тура, сохраняя блокировку фоновых действий.
+ * @param event - Движение колеса мыши или тачпада поверх тура.
+ * @returns Ничего не возвращает.
+ */
+const handleTourWheel = (event: WheelEvent): void => {
+  // Ctrl+wheel остается масштабированием; карточка подсказки скроллится нативно.
+  if (
+    !onboardingStore.isTourRunning ||
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    (event.target instanceof Element && event.target.closest('.base-tour-step'))
+  ) {
+    return;
+  }
+
+  const step = onboardingStore.activeTour[onboardingStore.currentStep];
+  const target = step && document.querySelector(step.attachTo.element);
+
+  // Исчезнувшая цель не должна разрешать прокрутку произвольной части страницы.
+  if (!target) return;
+
+  const root = target.closest('dialog') ?? document.documentElement;
+  let container = findTourScrollContainer(root, event);
+
+  if (!container) return;
+
+  // Shift+wheel соответствует горизонтальной прокрутке обычной мышью.
+  let deltaX = event.deltaX;
+  let deltaY = event.deltaY;
+
+  if (event.shiftKey && deltaX === 0) {
+    deltaX = deltaY;
+    deltaY = 0;
+  }
+
+  // Firefox может передавать строки или страницы вместо CSS-пикселей.
+  const lineHeight =
+    Number.parseFloat(window.getComputedStyle(container).lineHeight) || 16;
+
+  if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) {
+    deltaX *= lineHeight;
+    deltaY *= lineHeight;
+  } else if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+    deltaX *= container.clientWidth;
+    deltaY *= container.clientHeight;
+  }
+
+  // Не даем браузеру дополнительно прокрутить фон за границами текущего окна.
+  event.preventDefault();
+
+  while (container && root.contains(container) && (deltaX || deltaY)) {
+    const style = window.getComputedStyle(container);
+    const isPage = container === document.scrollingElement;
+    const left = container.scrollLeft;
+    const top = container.scrollTop;
+
+    // На границе вложенной таблицы остаток движения получает ее родитель.
+    container.scrollBy({
+      left:
+        isPage || TOUR_SCROLLABLE_OVERFLOW_VALUES.has(style.overflowX)
+          ? deltaX
+          : 0,
+      top:
+        isPage || TOUR_SCROLLABLE_OVERFLOW_VALUES.has(style.overflowY)
+          ? deltaY
+          : 0,
+      behavior: 'instant'
+    });
+    deltaX -= container.scrollLeft - left;
+    deltaY -= container.scrollTop - top;
+
+    // Уважение overscroll-behavior сохраняет изоляцию вложенных областей.
+    if (style.overscrollBehaviorX !== 'auto') deltaX = 0;
+    if (style.overscrollBehaviorY !== 'auto') deltaY = 0;
+
+    container = container.parentElement;
+  }
+};
+
 const findVisibleTourStepIndex = (startIndex: number, direction: 1 | -1) => {
   for (
     let index = startIndex;
@@ -609,6 +749,10 @@ watch(
   async val => {
     if (val) {
       window.addEventListener('keydown', handleGlobalKeydown, true);
+      document.addEventListener('wheel', handleTourWheel, {
+        capture: true,
+        passive: false
+      });
       window.addEventListener('resize', scheduleTourStepHighlightsRefresh);
       document.addEventListener(
         'scroll',
@@ -626,6 +770,7 @@ watch(
       scheduleTourStepHighlightsRefresh();
     } else {
       window.removeEventListener('keydown', handleGlobalKeydown, true);
+      document.removeEventListener('wheel', handleTourWheel, true);
       window.removeEventListener('resize', scheduleTourStepHighlightsRefresh);
       document.removeEventListener(
         'scroll',
@@ -652,6 +797,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  document.removeEventListener('wheel', handleTourWheel, true);
   window.removeEventListener('resize', scheduleTourStepHighlightsRefresh);
   document.removeEventListener(
     'scroll',

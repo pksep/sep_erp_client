@@ -110,7 +110,7 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
       isRelevant: assignment.isRelevant,
       label: isSplit
         ? [
-            `Доля ${index + 1}: ${assignment.quantity} шт.`,
+            `Часть ${index + 1}: ${assignment.quantity} шт.`,
             assignment.userLogin,
             assignment.equipmentName
           ]
