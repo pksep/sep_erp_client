@@ -99,7 +99,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Необходимое кол-во',
       description:
-        'Количество выбранного ПЗ. Если ПЗ не выбрано — общее количество заказов склада. От этого количества рассчитываются сроки и потребность по спецификации.'
+        'Количество единиц сущности по выбранному ПЗ, а при выборе заказов склада — суммарно по этим заказам.'
     }
   },
   {
@@ -121,7 +121,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Таблица заказов',
       description:
-        'ПЗ, заказы склада и заказы покупателей текущей детали. Выбор ПЗ определяет количество и отметки в производственном пути; флажок в заголовке «Заказы склада» возвращает общий производственный путь.'
+        'ПЗ, заказы склада и заказы покупателей текущей детали. Выбор ПЗ определяет количество и отметки в производственном пути; флажок в заголовке «Заказы склада» отображает общий производственный путь.'
     }
   },
   {
@@ -132,7 +132,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор заказа',
       description:
-        'Флажок выбирает одно ПЗ. Флажок в заголовке «Заказы склада» возвращает общий производственный путь. У отдельных заказов склада и покупателей флажки недоступны.'
+        'Флажок выбирает одно ПЗ. Флажок в заголовке «Заказы склада» отображает общий производственный путь. У отдельных заказов склада и покупателей флажки недоступны.'
     }
   },
   {
@@ -369,7 +369,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        'Дата начала работ по операции: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Дата и время</a> начала текущей операции. Нажмите значок календаря, чтобы изменить начало работ.'
     }
   },
   {
@@ -380,7 +380,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Изменить начало работ',
       description:
-        'Календарь открывает выбор даты и времени для автоматического типа расчёта; кнопка «Сбросить» возвращает автоматический расчёт.'
+        'Календарь открывает выбор даты и времени для автоматического типа расчёта; кнопка «Сбросить» отображает автоматический расчёт.'
     }
   },
   {
@@ -391,7 +391,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, ч',
       description:
-        'Просрочка готовности начала работ, ч показывает, как готовность предыдущего этапа соотносится с началом текущей операции.<br /><br />Для первой операции: начало первой операции − самая поздняя расчётная готовность дефицитных комплектующих первого уровня. Положительное значение означает запас, отрицательное — опоздание комплектующих.<br /><br />Для второй и последующих операций: начало работ текущей - расчётное окончание предыдущей операции.<br />Отрицательное значение — предыдущая операция опаздывает; положительное — есть запас времени.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -402,7 +402,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Для отдельной операции. Разница между расчётным началом работ и началом работ той же операции, выраженная в рабочих часах. Показывает смещение расчётного начала относительно заданного начала этой операции.<br /><br /><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {
@@ -424,7 +424,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности на операцию',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой должно быть изготовлено необходимое количество деталей по операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата и время</a>, к которым текущая операция должна быть завершена. Срок определяется потребностью следующей операции, родительского ПЗ или связанного заказа.'
     }
   },
   {
@@ -435,7 +435,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления на операцию',
       description:
-        'Расчётная дата выполнения операции: начало работ + подготовительное время + (основное время + вспомогательное) × количество выбранного ПЗ или заказа склада.'
+        'Дата и время окончания текущей операции.<br><br>Формула: Начало работ по операции + Время выполнения операции.<br><br>Расчёт учитывает рабочий календарь оборудования или исполнителя. Для разделённой операции берётся количество её части.'
     }
   },
   {
@@ -666,7 +666,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        'Дата начала операции в ПЗ: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Дата и время</a> начала текущей операции. Нажмите значок календаря, чтобы изменить начало работ.'
     }
   },
   {
@@ -677,7 +677,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Изменить начало работ',
       description:
-        'Календарь открывает выбор даты и времени для автоматического типа расчёта; кнопка «Сбросить» возвращает автоматический расчёт.'
+        'Календарь открывает выбор даты и времени для автоматического типа расчёта; кнопка «Сбросить» отображает автоматический расчёт.'
     }
   },
   {
@@ -688,7 +688,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, ч',
       description:
-        'Просрочка готовности начала работ, ч показывает, как готовность предыдущего этапа соотносится с началом текущей операции.<br /><br />Для первой операции: начало первой операции − самая поздняя расчётная готовность дефицитных комплектующих первого уровня. Положительное значение означает запас, отрицательное — опоздание комплектующих.<br /><br />Для второй и последующих операций: начало работ текущей - расчётное окончание предыдущей операции.<br />Отрицательное значение — предыдущая операция опаздывает; положительное — есть запас времени.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -699,7 +699,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Для отдельной операции. Разница между расчётным началом работ и началом работ той же операции, выраженная в рабочих часах. Показывает смещение расчётного начала относительно заданного начала этой операции.<br /><br /><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {
@@ -710,7 +710,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности на операцию',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой должно быть изготовлено необходимое количество деталей по операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата и время</a>, к которым текущая операция должна быть завершена. Срок определяется потребностью следующей операции, родительского ПЗ или связанного заказа.'
     }
   },
   {
@@ -721,7 +721,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления на операцию',
       description:
-        'Расчётная дата выполнения операции: начало работ по операции + подготовительное время + (основное время + вспомогательное) × количество заказанного по ПЗ.'
+        'Дата и время окончания текущей операции.<br><br>Формула: Начало работ по операции + Время выполнения операции.<br><br>Расчёт учитывает рабочий календарь оборудования или исполнителя. Для разделённой операции берётся количество её части.'
     }
   },
   {
@@ -732,7 +732,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой датой готовности и расчётной датой изготовления текущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Дата требуемой готовности на операцию − Расчётная дата изготовления на операцию.'
     }
   },
   {
