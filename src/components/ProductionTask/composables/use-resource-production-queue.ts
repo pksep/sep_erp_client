@@ -6,6 +6,7 @@ import type {
   ResourceQueueDrag
 } from '@pksep/zod-shared';
 import useProductionTask from '@/api/production-task';
+import type { IResourceQueueSnapshot } from '@/api/interface/resource-queue-snapshot';
 import { showMessage } from '@/utils';
 import type { IResourceProductionQueue } from '../interface/resource-production-queue';
 
@@ -19,7 +20,7 @@ export const useResourceProductionQueue = (
     fetchMoveResourceQueue,
     fetchResetResourceQueue
   } = useProductionTask();
-  const snapshot = ref<ResourceQueueSnapshot | null>(null);
+  const snapshot = ref<IResourceQueueSnapshot | null>(null);
   const busy = ref(false);
   const canReset = ref(false);
   let availabilityRequestId = 0;

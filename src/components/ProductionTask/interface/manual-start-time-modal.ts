@@ -12,6 +12,13 @@ export type ManualStartTimeMode = 'automatic' | 'manual';
 
 export type ManualStartTimeUnit = 'hours' | 'minutes';
 
+/** Дата после работы; ключ различает задачи, операции и отдельные доли. */
+export interface IManualStartTimeReference {
+  key: string;
+  label: string;
+  availableStart: Date;
+}
+
 export interface IManualStartTimeField {
   unit: ManualStartTimeUnit;
   label: string;
@@ -45,6 +52,11 @@ export interface IManualStartTimeModalProps extends IYModal {
   /** Включает выбор сохранённой точки только на страницах локальной очереди. */
   queueEnabled?: boolean;
   queueSnapshot?: ResourceQueueSnapshot | null;
+  /** Однократный выбор даты не меняет тип расчёта или порядок очереди. */
+  referenceEnabled?: boolean;
+  referenceOptions?: IManualStartTimeReference[];
+  referencePending?: boolean;
+  referenceError?: string;
 }
 
 export interface IManualStartTimeModalEmit {

@@ -3,8 +3,14 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { resolve } from 'node:path';
 import ts from 'typescript';
-import { reactive, ref } from 'vue';
-import { calculateEndDate, StockOrderType } from '@pksep/zod-shared';
+import { computed, reactive, ref } from 'vue';
+import {
+  calculateEndDate,
+  StockOrderType,
+  tablesEnumConfig
+} from '@pksep/zod-shared';
+import { getExecutorBoardTaskRows } from '@/views/Production/ProductionTask/utils/executor-board-task-rows';
+import type { IManualStartTimeReference } from '@/components/ProductionTask/interface/manual-start-time-modal';
 
 /** Исполняет настоящий обработчик страницы, изолируя только окружающие сервисы. */
 function loadHandler<T>(
@@ -43,11 +49,47 @@ function loadHandler<T>(
 describe.each(['TaskByUser', 'TaskByEquipment'])(
   'Редактор начала: %s',
   page => {
+    it('сохраняет выбранную дату штатной командой и обновляет расчёты без перемещения очереди', async (): Promise<void> => {
+      const time = new Date('2026-11-20T08:00:00Z');
+      const busy = ref(false);
+      const update = vi.fn().mockResolvedValue(undefined);
+      const refresh = vi.fn().mockResolvedValue(undefined);
+      const close = vi.fn();
+      const move = vi.fn();
+      const submit = loadHandler<(time: Date) => Promise<void>>(
+        page,
+        'submitManualStartTime',
+        {
+          manualStartTimeModal: {
+            operationPositionId: 71,
+            assignmentId: 82,
+            queueEnabled: false
+          },
+          resourceQueue: { busy, move },
+          fetchSetOperationPositionStartTime: update,
+          closeManualStartTimeModal: close,
+          handleProductionTaskUpdated: refresh
+        }
+      );
+      await submit(time);
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(update).toHaveBeenCalledWith({
+        operationPositionId: 71,
+        assignmentId: 82,
+        time
+      });
+      expect(move).not.toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(busy.value).toBe(false);
+    });
+
     it.each([false, true])(
-      'запрашивает автоматическую очередь только при её выборе: %s',
+      'читает очередь с источником только для автоматического перемещения: %s',
       async queueEnabled => {
         const state = reactive({ isOpen: false, queueEnabled: false });
         const load = vi.fn().mockResolvedValue(undefined);
+        const loadReferences = vi.fn().mockResolvedValue(undefined);
         const open = loadHandler<
           (
             id: number,
@@ -58,7 +100,8 @@ describe.each(['TaskByUser', 'TaskByEquipment'])(
           ) => Promise<void>
         >(page, 'openManualStartTimeModal', {
           manualStartTimeModal: state,
-          resourceQueue: { load }
+          resourceQueue: { load },
+          loadStartTimeReferences: loadReferences
         });
         await open(71, '2026-11-20T06:00:00Z', true, 82, queueEnabled);
         expect(state).toMatchObject({
@@ -69,7 +112,14 @@ describe.each(['TaskByUser', 'TaskByEquipment'])(
           queueEnabled
         });
         expect(load.mock.calls).toEqual(
-          queueEnabled ? [[{ operationPositionId: 71, assignmentId: 82 }]] : []
+          queueEnabled
+            ? [[{ operationPositionId: 71, assignmentId: 82 }]]
+            : page === 'TaskByEquipment'
+              ? [[undefined]]
+              : []
+        );
+        expect(loadReferences).toHaveBeenCalledTimes(
+          !queueEnabled && page === 'TaskByUser' ? 1 : 0
         );
         const close = loadHandler<() => void>(
           page,
@@ -89,6 +139,140 @@ describe.each(['TaskByUser', 'TaskByEquipment'])(
 );
 
 describe('Ручное начало задачи доски на странице ПЗ', () => {
+  it('предлагает операции и задачи независимо от фильтров, исключая только выбранную долю или задачу', (): void => {
+    const operation = {
+      operationPositionId: 71,
+      assignmentId: 82,
+      label: 'ПЗ №1',
+      availableStart: new Date('2026-11-20T06:00:00Z')
+    };
+    const source = reactive({ operationPositionId: 71, assignmentId: 82 });
+    const task = ref<{ id: number } | null>({ id: 558 });
+    const references = loadHandler<{ value: IManualStartTimeReference[] }>(
+      'TaskByUser',
+      'startTimeReferences',
+      {
+        computed,
+        resourceQueue: {
+          snapshot: ref({
+            dateReferences: [operation, { ...operation, assignmentId: 83 }]
+          })
+        },
+        manualStartTimeModal: source,
+        boardStartTimeTask: task,
+        boardTasks: {
+          state: {
+            tasks: [
+              {
+                id: 558,
+                title: 'Источник',
+                startDate: '2026-11-20T06:00:00Z',
+                timeNormMinutes: 60,
+                assignees: []
+              },
+              {
+                id: 559,
+                title: 'Следующая задача',
+                startDate: '2026-11-20T06:00:00Z',
+                timeNormMinutes: 60,
+                assignees: []
+              },
+              {
+                id: 560,
+                title: 'Архив',
+                columnStatus: 'archived',
+                startDate: '2026-11-20T06:00:00Z',
+                timeNormMinutes: 60,
+                assignees: []
+              },
+              {
+                id: 561,
+                title: 'Нет нормы',
+                startDate: '2026-11-20T06:00:00Z',
+                assignees: []
+              }
+            ]
+          }
+        },
+        startTimeReferenceWorkdays: ref({ '2026-11-20': 0 }),
+        getExecutorBoardTaskRows,
+        calculateEndDate,
+        tablesEnumConfig
+      }
+    );
+    expect(references.value.map(item => item.key)).toEqual([
+      'operation:71:83',
+      'task:559'
+    ]);
+    expect(references.value[1].availableStart).toEqual(
+      calculateEndDate(
+        calculateEndDate(new Date('2026-11-20T06:00:00Z'), 60, {
+          dailyWorkMinutes: { '2026-11-20': 0 }
+        }),
+        0,
+        { dailyWorkMinutes: { '2026-11-20': 0 } }
+      )
+    );
+    task.value = null;
+    expect(references.value.map(item => item.key)).toContain('task:558');
+  });
+
+  it.each([false, true])(
+    'проверяет доступ перед загрузкой дат задачи: доступ=%s',
+    async allowed => {
+      const selected = ref(null);
+      const load = vi.fn().mockResolvedValue(undefined);
+      const open = loadHandler<
+        (row: { id: number; canReadTask: boolean }) => Promise<void>
+      >('TaskByUser', 'openBoardStartTime', {
+        boardStartTimeTask: selected,
+        permissionsStore: { canRequirement: (): boolean => allowed },
+        PROJECTS_PERMISSIONS: { update: {} },
+        loadStartTimeReferences: load
+      });
+      await open({ id: 558, canReadTask: true });
+      expect(load).toHaveBeenCalledTimes(allowed ? 1 : 0);
+      expect(selected.value).toEqual(
+        allowed ? { id: 558, canReadTask: true } : null
+      );
+    }
+  );
+
+  it('не применяет календарь прежнего исполнителя после смены страницы', async (): Promise<void> => {
+    const props = reactive({ userId: '47' });
+    const workdays = ref({});
+    const loading = ref(false);
+    let resolveDays: (
+      days: { workDate: string; minutes: number }[]
+    ) => void = (): void => {};
+    const days = new Promise<{ workDate: string; minutes: number }[]>(
+      resolve => {
+        resolveDays = resolve;
+      }
+    );
+    const load = loadHandler<() => Promise<void>>(
+      'TaskByUser',
+      'loadStartTimeReferences',
+      {
+        props,
+        startTimeReferenceRequest: 0,
+        startTimeReferencesError: ref(''),
+        isStartTimeReferencesLoading: loading,
+        startTimeReferenceWorkdays: workdays,
+        resourceQueue: { load: vi.fn().mockResolvedValue(undefined) },
+        fetchResourceWorkCalendar: vi.fn().mockReturnValue(days),
+        StockOrderType
+      }
+    );
+    const pending = load();
+    expect(loading.value).toBe(true);
+    props.userId = '48';
+    resolveDays([{ workDate: '2026-11-20', minutes: 0 }]);
+    await pending;
+    expect(workdays.value).toEqual({});
+    expect(loading.value).toBe(false);
+  });
+
   it.each(
     [true, false].flatMap(ok => [
       {

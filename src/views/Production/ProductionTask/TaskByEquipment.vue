@@ -301,6 +301,8 @@
           :open="manualStartTimeModal.isOpen"
           :queue-enabled="manualStartTimeModal.queueEnabled"
           :queue-snapshot="resourceQueue.snapshot.value"
+          :reference-enabled="!manualStartTimeModal.queueEnabled"
+          :reference-options="startTimeReferences"
           :start-time="manualStartTimeModal.startTime"
           :submitting="resourceQueue.busy.value"
           @queue-reset="resetLocalQueue"
@@ -314,7 +316,10 @@
 </template>
 
 <script setup lang="ts">
-import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
+import type {
+  IManualStartTimeEditorState,
+  IManualStartTimeReference
+} from '@/components/ProductionTask/interface/manual-start-time-modal';
 import type { ITaskByEquipmentPageProps } from './interface/task-resource-page';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -545,6 +550,20 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
   operationPositionId: null,
   startTime: null
 });
+
+/** Выбирает дату после любой актуальной операции станка, кроме редактируемой доли. */
+const startTimeReferences = computed<IManualStartTimeReference[]>(() =>
+  (resourceQueue.snapshot.value?.dateReferences ?? [])
+    .filter(
+      item =>
+        item.operationPositionId !== manualStartTimeModal.operationPositionId ||
+        item.assignmentId !== manualStartTimeModal.assignmentId
+    )
+    .map(item => ({
+      ...item,
+      key: `operation:${item.operationPositionId}:${item.assignmentId ?? 0}`
+    }))
+);
 
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
@@ -1227,13 +1246,13 @@ const openManualStartTimeModal = async (
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.queueEnabled = queueEnabled;
   manualStartTimeModal.isOpen = true;
-  // Редактор других типов не запрашивает автоматическую очередь станка.
-  if (!queueEnabled) return;
-
+  // Остальные типы используют только даты работ, без изменения порядка очереди.
   try {
-    await resourceQueue.load({ operationPositionId, assignmentId });
+    await resourceQueue.load(
+      queueEnabled ? { operationPositionId, assignmentId } : undefined
+    );
   } catch (error) {
-    closeManualStartTimeModal();
+    if (queueEnabled) closeManualStartTimeModal();
     showMessage(
       '',
       isClientError(error) ? error.message : 'Не удалось загрузить очередь',

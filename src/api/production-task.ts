@@ -558,6 +558,9 @@ const useProductionTask = () => {
     // Старый общий пакет удаляет новое поле при разборе; сохраняем его явно.
     return {
       ...ResourceQueueSnapshotSchema.parse(result),
+      dateReferences: ResourceQueueSnapshotSchema.shape.items.parse(
+        result.dateReferences ?? []
+      ),
       hasResettableChanges: result.hasResettableChanges === true
     };
   };

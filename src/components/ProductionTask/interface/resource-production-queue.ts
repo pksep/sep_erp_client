@@ -1,9 +1,6 @@
 import type { Ref } from 'vue';
-import type {
-  ResourceQueueRef,
-  ResourceQueueSnapshot,
-  ResourceQueueDrag
-} from '@pksep/zod-shared';
+import type { IResourceQueueSnapshot } from '@/api/interface/resource-queue-snapshot';
+import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
 import type { IExecutiveTableItem } from './index';
 import type { IExecutiveDisplayRow } from './executive-display-rows';
 
@@ -17,7 +14,7 @@ export interface IEquipmentQueueMoveEvent {
 }
 
 export interface IResourceProductionQueue {
-  snapshot: Ref<ResourceQueueSnapshot | null>;
+  snapshot: Ref<IResourceQueueSnapshot | null>;
   busy: Ref<boolean>;
   canReset: Ref<boolean>;
   refreshResetAvailability: () => Promise<void>;

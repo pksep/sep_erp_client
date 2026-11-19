@@ -53,7 +53,8 @@ export const getExecutorBoardTaskRows = (
   search: string,
   startRange: IRangeForDatePicker | null,
   readyRange: IRangeForDatePicker | null,
-  currentBoardUserId: string | null = null
+  currentBoardUserId: string | null = null,
+  dailyWorkMinutes?: Record<string, number>
 ): IExecutorBoardTaskRow[] => {
   const query = search.trim().toLocaleLowerCase();
   const dateMethods = new DateMethods();
@@ -85,7 +86,9 @@ export const getExecutorBoardTaskRows = (
     const validStart = start && Number.isFinite(start.getTime()) ? start : null;
     const validDue = due && Number.isFinite(due.getTime()) ? due : null;
     const finish =
-      hasNorm && validStart ? calculateEndDate(validStart, norm) : null;
+      hasNorm && validStart
+        ? calculateEndDate(validStart, norm, { dailyWorkMinutes })
+        : null;
     const calculatedStart =
       hasNorm && validDue ? calculateStartDate(validDue, norm) : null;
 
@@ -98,6 +101,7 @@ export const getExecutorBoardTaskRows = (
         image: task.linkedEntityImage,
         timeNormMinutes: task.timeNormMinutes || 0,
         startTimeValue: task.startDate,
+        endTimeValue: finish,
         startTimeAlert: getOperationStartAlert(validStart),
         calculatedTimeAlert: getOperationEndAlert(
           finish,

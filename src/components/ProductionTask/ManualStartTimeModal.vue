@@ -3,10 +3,13 @@
     aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
     position="center"
-    :class="{ 'manual-start-time-modal_queue': props.queueEnabled }"
+    :class="{
+      'manual-start-time-modal_queue':
+        props.queueEnabled || props.referenceEnabled
+    }"
     :open="props.open"
     :width="
-      props.queueEnabled
+      props.queueEnabled || props.referenceEnabled
         ? 'min(600px, calc(100vw - 32px))'
         : 'min(586px, calc(100vw - 32px))'
     "
@@ -21,7 +24,7 @@
       </h3>
 
       <YBaseFilter
-        v-if="props.queueEnabled"
+        v-if="props.queueEnabled || props.referenceEnabled"
         aria-label="Тип расчёта"
         class="manual-start-time-modal__mode"
         data-testid="ManualStartTimeModal-Mode"
@@ -29,22 +32,34 @@
         title="Тип расчета:"
         :disabled="props.submitting"
         :model-value="queueMode"
-        :options="queueModeOptions"
+        :options="
+          props.referenceEnabled ? referenceModeOptions : queueModeOptions
+        "
         @update:model-value="changeQueueMode"
       />
 
       <div
-        v-if="isAutomaticQueue"
+        v-if="isAutomaticQueue || isReferenceSelection"
         class="manual-start-time-modal__queue-layout"
       >
         <div class="manual-start-time-modal__queue-label">Выбор даты</div>
         <div
-          aria-label="Точка вставки в очередь"
           class="manual-start-time-modal__queue"
           role="radiogroup"
-          :aria-busy="props.queueSnapshot?.pending || !props.queueSnapshot"
+          :aria-busy="selectionPending"
+          :aria-label="
+            isReferenceSelection
+              ? 'Дата после работы'
+              : 'Точка вставки в очередь'
+          "
         >
-          <p v-if="!props.queueSnapshot" role="status">
+          <p v-if="isReferenceSelection && props.referenceError" role="status">
+            {{ props.referenceError }}
+          </p>
+          <p
+            v-else-if="!props.queueSnapshot || props.referencePending"
+            role="status"
+          >
             Загрузка доступных дат…
           </p>
           <template v-else>
@@ -57,7 +72,11 @@
                 v-model="selectedQueueKey"
                 type="radio"
                 value="start"
-                :disabled="props.submitting || props.queueSnapshot.pending"
+                :disabled="
+                  props.submitting ||
+                  selectionPending ||
+                  !props.queueSnapshot.queueStart
+                "
                 :name="editorId"
               />
               <span>
@@ -66,19 +85,19 @@
               </span>
             </label>
             <label
-              v-for="item in props.queueSnapshot.items"
-              :key="queueKey(item)"
+              v-for="item in selectionOptions"
+              :key="item.key"
               class="manual-start-time-modal__queue-option"
-              :class="{ 'is-selected': selectedQueueKey === queueKey(item) }"
+              :class="{ 'is-selected': selectedQueueKey === item.key }"
               :title="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
             >
               <input
                 v-model="selectedQueueKey"
                 type="radio"
                 :aria-label="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
-                :disabled="props.submitting || props.queueSnapshot.pending"
+                :disabled="props.submitting || selectionPending"
                 :name="editorId"
-                :value="queueKey(item)"
+                :value="item.key"
               />
               <span>{{ formatQueueOption(item.availableStart) }}</span>
             </label>
@@ -100,11 +119,11 @@
             }}</span>
           </div>
           <p
-            v-if="props.queueSnapshot?.pending"
+            v-if="selectionPending"
             class="manual-start-time-modal__pending"
             role="status"
           >
-            Пересчёт очереди…
+            {{ isReferenceSelection ? 'Обновление дат…' : 'Пересчёт очереди…' }}
           </p>
         </div>
       </div>
@@ -257,8 +276,8 @@
         <YButton
           :disabled="
             props.submitting ||
-            (props.queueEnabled && queueMode === 'automatic'
-              ? !props.queueSnapshot || props.queueSnapshot.pending
+            (isAutomaticQueue || isReferenceSelection
+              ? selectionPending || !selectedQueueTime
               : !state.selectedDate)
           "
           :size="SizesEnum.little"
@@ -279,6 +298,7 @@ import type {
   IManualStartTimeField,
   IManualStartTimeModalEmit,
   IManualStartTimeModalProps,
+  IManualStartTimeReference,
   ManualStartTimeMode,
   ManualStartTimeUnit
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
@@ -323,8 +343,12 @@ const emit = defineEmits<IManualStartTimeModalEmit>();
 const editorId = useId();
 const queueMode = ref<ManualStartTimeMode>('automatic');
 const queueModeOptions: IOption<ManualStartTimeMode>[] = [
-  { key: 'automatic', value: 'Автоматический' },
+  { key: 'automatic', value: 'Автоматическая' },
   { key: 'manual', value: 'Остальные' }
+];
+const referenceModeOptions: IOption<ManualStartTimeMode>[] = [
+  { key: 'automatic', value: 'Автоматическая' },
+  { key: 'manual', value: 'Дата вручную' }
 ];
 
 /** Принимает только одиночный режим и сохраняет блокировку на время отправки. */
@@ -338,11 +362,31 @@ const changeQueueMode = (value: string | string[]): void => {
 const isAutomaticQueue = computed((): boolean =>
   Boolean(props.queueEnabled && queueMode.value === 'automatic')
 );
+const isReferenceSelection = computed((): boolean =>
+  Boolean(props.referenceEnabled && queueMode.value === 'automatic')
+);
+const selectionPending = computed((): boolean =>
+  Boolean(
+    !props.queueSnapshot ||
+      props.queueSnapshot.pending ||
+      props.referencePending ||
+      (isReferenceSelection.value && props.referenceError)
+  )
+);
 const selectedQueueKey = ref('start');
 
 /** Различает назначения даже при одинаковой дате окончания. */
 const queueKey = (item: ResourceQueueRef): string =>
   `${item.operationPositionId}:${item.assignmentId ?? 0}`;
+/** Один список визуально обслуживает очередь и однократную подстановку даты. */
+const selectionOptions = computed<IManualStartTimeReference[]>(() =>
+  isReferenceSelection.value
+    ? props.referenceOptions ?? []
+    : (props.queueSnapshot?.items ?? []).map(item => ({
+        ...item,
+        key: queueKey(item)
+      }))
+);
 const selectedQueueItem = computed<
   ResourceQueueSnapshot['items'][number] | undefined
 >(() =>
@@ -353,7 +397,10 @@ const selectedQueueItem = computed<
 const selectedQueueTime = computed<Date | null | undefined>(() =>
   selectedQueueKey.value === 'start'
     ? props.queueSnapshot?.queueStart
-    : selectedQueueItem.value?.availableStart
+    : isReferenceSelection.value
+      ? selectionOptions.value.find(item => item.key === selectedQueueKey.value)
+          ?.availableStart
+      : selectedQueueItem.value?.availableStart
 );
 
 /** Показывает дату вместе со временем при переходах на другой рабочий день. */
@@ -510,6 +557,13 @@ const toggleClock = (): void => {
 
 /** Передаёт выбранное ручное время родительской странице. */
 const saveStartTime = (): void => {
+  if (isReferenceSelection.value) {
+    // Это ручной перенос даты: тип операции и порядок очереди остаются прежними.
+    if (props.submitting || selectionPending.value || !selectedQueueTime.value)
+      return;
+    emit('unmount-submit', new Date(selectedQueueTime.value));
+    return;
+  }
   if (props.queueEnabled && queueMode.value === 'automatic') {
     if (
       props.submitting ||
@@ -596,6 +650,12 @@ watch(
 </script>
 
 <style scoped>
+/* Внутренняя ширина учитывает полосу прокрутки самого окна. */
+.manual-start-time-modal :deep(.modal-yui-kit__modal-content) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .manual-start-time-modal__content {
   box-sizing: border-box;
   width: 100%;
@@ -630,10 +690,12 @@ watch(
 
 .manual-start-time-modal__queue {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 10px 6px;
   overflow-y: auto;
+  overflow-x: hidden;
   /* Оставляем место для рамки и фокуса у краёв прокручиваемой области. */
   padding: 3px 8px 3px 3px;
   scrollbar-color: var(--text-link) transparent;
@@ -641,6 +703,7 @@ watch(
 }
 
 .manual-start-time-modal__queue-option {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   justify-content: center;
@@ -651,11 +714,15 @@ watch(
   border: 1px solid var(--border-table);
   color: var(--text-primary);
   font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .manual-start-time-modal__queue-start {
   grid-column: 1 / -1;
+  white-space: normal;
+  text-align: center;
 }
 
 .manual-start-time-modal__queue-option input {

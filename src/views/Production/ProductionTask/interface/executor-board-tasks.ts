@@ -75,6 +75,7 @@ export interface IExecutorBoardTaskRow {
   image?: string;
   timeNormMinutes: number;
   startTimeValue?: string | null;
+  endTimeValue?: Date | null;
   startTimeAlert?: IOperationDateAlert;
   calculatedTimeAlert?: IOperationDateAlert;
   canEditStartDate?: boolean;

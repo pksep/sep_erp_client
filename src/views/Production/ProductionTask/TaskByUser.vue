@@ -322,6 +322,10 @@
           :open="manualStartTimeModal.isOpen"
           :queue-enabled="manualStartTimeModal.queueEnabled"
           :queue-snapshot="resourceQueue.snapshot.value"
+          :reference-enabled="!manualStartTimeModal.queueEnabled"
+          :reference-error="startTimeReferencesError"
+          :reference-options="startTimeReferences"
+          :reference-pending="isStartTimeReferencesLoading"
           :start-time="manualStartTimeModal.startTime"
           :submitting="resourceQueue.busy.value"
           @queue-reset="resetLocalQueue"
@@ -331,8 +335,13 @@
         />
         <ManualStartTimeModal
           title="Начало работ по задаче"
+          reference-enabled
           use-work-calendar
           :open="Boolean(boardStartTimeTask)"
+          :queue-snapshot="resourceQueue.snapshot.value"
+          :reference-error="startTimeReferencesError"
+          :reference-options="startTimeReferences"
+          :reference-pending="isStartTimeReferencesLoading"
           :show-reset="false"
           :start-time="boardStartTimeTask?.startTimeValue ?? null"
           :submitting="isBoardStartTimeSaving"
@@ -362,7 +371,10 @@ import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
-import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
+import type {
+  IManualStartTimeEditorState,
+  IManualStartTimeReference
+} from '@/components/ProductionTask/interface/manual-start-time-modal';
 import type { ITaskByUserPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
@@ -608,9 +620,89 @@ const projectsStore = useTaskBoardProjectsStore();
 const permissionsStore = usePermissionsStore();
 const boardStartTimeTask = ref<IExecutorBoardTaskRow | null>(null);
 const isBoardStartTimeSaving = ref(false);
+const isStartTimeReferencesLoading = ref(false);
+const startTimeReferencesError = ref('');
+const startTimeReferenceWorkdays = ref<Record<string, number>>({});
+let startTimeReferenceRequest = 0;
+
+/** Полный список работ исполнителя не зависит от фильтров и страниц таблицы. */
+const startTimeReferences = computed<IManualStartTimeReference[]>(() => {
+  const operations = (resourceQueue.snapshot.value?.dateReferences ?? [])
+    .filter(
+      item =>
+        item.operationPositionId !== manualStartTimeModal.operationPositionId ||
+        item.assignmentId !== manualStartTimeModal.assignmentId
+    )
+    .map(item => ({
+      ...item,
+      key: `operation:${item.operationPositionId}:${item.assignmentId ?? 0}`
+    }));
+  const tasks = getExecutorBoardTaskRows(
+    boardTasks.state.tasks,
+    '',
+    null,
+    null,
+    null,
+    startTimeReferenceWorkdays.value
+  ).flatMap(row =>
+    row.id !== boardStartTimeTask.value?.id && row.endTimeValue
+      ? [
+          {
+            key: `task:${row.id}`,
+            label: `Задача №${row.id} · ${row.cells[tablesEnumConfig.name]}`,
+            availableStart: calculateEndDate(row.endTimeValue, 0, {
+              dailyWorkMinutes: startTimeReferenceWorkdays.value
+            })
+          }
+        ]
+      : []
+  );
+
+  return [...operations, ...tasks].sort(
+    (left, right) =>
+      left.availableStart.getTime() - right.availableStart.getTime()
+  );
+});
+
+/** Читает актуальные даты и календарь для однократного выбора после другой работы. */
+const loadStartTimeReferences = async (): Promise<void> => {
+  const request = ++startTimeReferenceRequest;
+  const userId = Number(props.userId);
+  isStartTimeReferencesLoading.value = true;
+  startTimeReferencesError.value = '';
+  try {
+    const [, days] = await Promise.all([
+      resourceQueue.load(),
+      fetchResourceWorkCalendar({
+        entityType: StockOrderType.ass,
+        resourceId: userId
+      })
+    ]);
+    // Ответ прежнего исполнителя не должен менять календарь нового редактора.
+    if (
+      request === startTimeReferenceRequest &&
+      userId === Number(props.userId)
+    ) {
+      startTimeReferenceWorkdays.value = Object.fromEntries(
+        days.map(day => [day.workDate, day.minutes])
+      );
+    }
+  } catch (error) {
+    if (request === startTimeReferenceRequest) {
+      startTimeReferencesError.value =
+        'Не удалось загрузить доступные даты. Выберите дату вручную.';
+    }
+    throw error;
+  } finally {
+    if (request === startTimeReferenceRequest)
+      isStartTimeReferencesLoading.value = false;
+  }
+};
 
 /** Открывает общий календарь для разрешённого поля существующей задачи. */
-const openBoardStartTime = (row: IExecutorBoardTaskRow): void => {
+const openBoardStartTime = async (
+  row: IExecutorBoardTaskRow
+): Promise<void> => {
   // Доступ к полю проверяет канонический API при сохранении. Отдельный справочник
   // пользователей Board не должен скрывать календарь доступной строки задачи.
   if (
@@ -620,6 +712,13 @@ const openBoardStartTime = (row: IExecutorBoardTaskRow): void => {
     return;
 
   boardStartTimeTask.value = row;
+  try {
+    await loadStartTimeReferences();
+  } catch {
+    if (boardStartTimeTask.value?.id === row.id) {
+      showMessage('', 'Не удалось загрузить доступные даты', 'e');
+    }
+  }
 };
 
 /** Закрывает черновик даты, когда сохранение завершено. */
@@ -1370,13 +1469,13 @@ const openManualStartTimeModal = async (
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.queueEnabled = queueEnabled;
   manualStartTimeModal.isOpen = true;
-  // Неавтоматическая операция не является участником автоматической очереди.
-  if (!queueEnabled) return;
-
+  // Для остальных типов читаем даты всех работ без включения строки в очередь.
   try {
-    await resourceQueue.load({ operationPositionId, assignmentId });
+    if (queueEnabled)
+      await resourceQueue.load({ operationPositionId, assignmentId });
+    else await loadStartTimeReferences();
   } catch (error) {
-    closeManualStartTimeModal();
+    if (queueEnabled) closeManualStartTimeModal();
     showMessage(
       '',
       isClientError(error) ? error.message : 'Не удалось загрузить очередь',

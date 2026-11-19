@@ -122,7 +122,7 @@ describe('Встраивание в автоматическую очередь'
     expect(wrapper.findComponent(TimePicker).exists()).toBe(false);
     expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3);
     expect(wrapper.get('.manual-start-time-modal__mode').text()).toContain(
-      'Автоматический'
+      'Автоматическая'
     );
   });
 
@@ -144,6 +144,82 @@ describe('Встраивание в автоматическую очередь'
         .get('[data-testid="ManualStartTimeModal-Mode-OptionsList"]')
         .isVisible()
     ).toBe(false);
+  });
+
+  it('подставляет дату после задачи или доли без перемещения автоматической очереди', async (): Promise<void> => {
+    const wrapper = mountEditor();
+    await wrapper.setProps({
+      referenceEnabled: true,
+      queueSnapshot: snapshot,
+      referenceOptions: [
+        {
+          key: 'task:10',
+          label: 'Задача №10',
+          availableStart: snapshot.items[0].availableStart
+        },
+        {
+          key: 'operation:10:22',
+          label: 'ПЗ №101 · доля 2',
+          availableStart: snapshot.items[1].availableStart
+        }
+      ]
+    });
+    expect(wrapper.get('.manual-start-time-modal__mode').text()).toContain(
+      'Автоматическая'
+    );
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3);
+    const tiles = wrapper.findAll('.manual-start-time-modal__queue-option');
+    expect(tiles[1].text()).not.toContain('Задача №10');
+    expect(tiles[1].attributes('title')).toContain('Задача №10');
+    expect(tiles[2].attributes('title')).toContain('ПЗ №101 · доля 2');
+    await wrapper.findAll('input[type="radio"]')[2].setValue();
+    await wrapper
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-submit')).toEqual([
+      [snapshot.items[1].availableStart]
+    ]);
+    expect(wrapper.emitted('queue-submit')).toBeUndefined();
+    expect(wrapper.emitted('queue-reset')).toBeUndefined();
+  });
+
+  it.each(['loading', 'pending', 'missing', 'failed'])(
+    'не сохраняет неподтверждённую дату после работы: %s',
+    async state => {
+      const wrapper = mountEditor();
+      await wrapper.setProps({
+        referenceEnabled: true,
+        referencePending: state === 'loading',
+        referenceError: state === 'failed' ? 'Даты недоступны' : '',
+        queueSnapshot: { ...snapshot, pending: state === 'pending' },
+        referenceOptions: [
+          {
+            key: 'task:1',
+            label: 'Задача',
+            availableStart: snapshot.items[0].availableStart
+          }
+        ]
+      });
+      if (state === 'missing') {
+        await wrapper.findAll('input[type="radio"]')[1].setValue();
+        await wrapper.setProps({ referenceOptions: [] });
+      }
+      const save = wrapper.get(
+        '.manual-start-time-modal__actions button:last-child'
+      );
+      expect(save.attributes('disabled')).toBeDefined();
+      await save.trigger('click');
+      expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+    }
+  );
+
+  it('сохраняет ручной календарь и индивидуальный сброс для неавтоматической строки', async (): Promise<void> => {
+    const wrapper = mountEditor(null, true);
+    await wrapper.setProps({ referenceEnabled: true, queueSnapshot: snapshot });
+    expect(wrapper.find('col-cal').exists()).toBe(true);
+    await wrapper.get('.manual-start-time-modal__reset').trigger('click');
+    expect(wrapper.emitted('unmount-submit')).toEqual([[null]]);
+    expect(wrapper.emitted('queue-reset')).toBeUndefined();
   });
 });
 
