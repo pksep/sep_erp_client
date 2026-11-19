@@ -89,7 +89,10 @@ export const useProductionRecalculationNotification = (
             ? 'Выполняется перерасчёт производственных заданий'
             : 'Обновите страницу, чтобы увидеть актуальную информацию',
           type: 'i',
+          icon: 'info',
           persistent: true,
+          // Активный перерасчёт использует ту же плашку с загрузкой, что и статус доски.
+          loading: status.pending,
           reload: !status.pending
         });
       } else if (!recalculationObserved) {

@@ -21,6 +21,15 @@
         :style="{ marginTop: style(inx).marginTop }"
         :title="msg.title"
       >
+        <template v-if="msg.icon" #icon>
+          <YIcon
+            aria-hidden="true"
+            class="push-notification__info"
+            :height="24"
+            :name="msg.icon"
+            :width="24"
+          />
+        </template>
         <template v-if="msg.reload" #actions>
           <div class="push-notification__actions">
             <YButton
@@ -122,15 +131,18 @@ const getMessageType = (type: string): string => {
 <style scoped>
 /* Плашка завершения повторяет макет, сохраняя размеры статуса связи с доской. */
 .push-notification_reload {
+  box-sizing: border-box;
   border-color: var(--action-primary-bg);
+  font-size: 14px;
 }
 
 .push-notification_reload :deep(.loading-notification__content) {
-  padding-block: 4px;
+  padding-block: 3px;
 }
 
-.push-notification_reload :deep(.loading-notification__text) {
-  line-height: 19px;
+.push-notification__info {
+  flex-shrink: 0;
+  color: #77a6ff;
 }
 
 .push-notification__actions {
@@ -166,6 +178,13 @@ const getMessageType = (type: string): string => {
 .push-notification__close:focus-visible {
   outline: 2px solid var(--text-link);
   outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  /* При переносах сохраняем полный текст; на обычной ширине высота ровно 50 px. */
+  .push-notification_reload {
+    height: auto;
+  }
 }
 
 /* Синий акцент остаётся у иконки и линии; текст использует основной цвет темы. */

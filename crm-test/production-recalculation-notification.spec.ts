@@ -165,8 +165,7 @@ test('renders completion after busy queues and keeps it until the next recalcula
   vi.useFakeTimers();
   queue.pending = true;
   const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
-  const description =
-    '.notification-yui-kit__block-text, .loading-notification__text span:last-child';
+  const description = '.loading-notification__text span:last-child';
   const completed = 'Обновите страницу, чтобы увидеть актуальную информацию';
 
   try {
@@ -174,11 +173,25 @@ test('renders completion after busy queues and keeps it until the next recalcula
     expect(wrapper.get(description).text()).toBe(
       'Выполняется перерасчёт производственных заданий'
     );
+    const pendingNotice = wrapper.get('[role="status"]');
+    expect(pendingNotice.attributes('popover')).toBe('manual');
+    expect(
+      pendingNotice.findAll('.push-notification__info #info')
+    ).toHaveLength(1);
+    expect(pendingNotice.findAll('.loader__circle')).toHaveLength(2);
+    expect(pendingNotice.find('button').exists()).toBe(false);
+
+    // Опрос не пересоздаёт активную плашку и не скрывает её по обычному таймеру.
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(wrapper.get('[role="status"]').element).toBe(pendingNotice.element);
+    expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(1);
+
     queue.pending = false;
     await vi.advanceTimersByTimeAsync(3000);
     expect(wrapper.get(description).text()).toBe(completed);
     const notice = wrapper.get('[role="status"]');
     expect(notice.attributes('popover')).toBe('manual');
+    expect(notice.findAll('.push-notification__info #info')).toHaveLength(1);
     expect(notice.text()).toContain(
       'Данные могли измениться после выполнения расчётов.'
     );
@@ -199,6 +212,10 @@ test('renders completion after busy queues and keeps it until the next recalcula
     expect(wrapper.get(description).text()).toBe(
       'Выполняется перерасчёт производственных заданий'
     );
+    expect(
+      wrapper.get('[role="status"]').findAll('.loader__circle')
+    ).toHaveLength(2);
+    expect(wrapper.find('.push-notification__reload').exists()).toBe(false);
     queue.pending = false;
     await vi.advanceTimersByTimeAsync(3000);
     expect(wrapper.get(description).text()).toBe(completed);
