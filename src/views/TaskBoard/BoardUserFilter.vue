@@ -535,7 +535,7 @@ onUnmounted(() => {
   border-radius: 5px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
 }
