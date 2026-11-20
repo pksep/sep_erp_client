@@ -82,12 +82,15 @@
           :key="user.key"
           class="board-user-filter__option"
         >
-          <button
+          <div
             class="board-user-filter__option-button"
             data-tour-id="BoardUserFilter-Button-Deistvie2-2"
-            type="button"
-            :aria-pressed="isSelected(user.key)"
+            role="checkbox"
+            tabindex="0"
+            :aria-checked="isSelected(user.key)"
             @click.stop="toggleUser(user.key)"
+            @keydown.enter.stop.prevent="toggleUser(user.key)"
+            @keydown.space.stop.prevent="toggleUser(user.key)"
           >
             <BoardUserAvatar
               :image="user.image"
@@ -105,17 +108,14 @@
                 {{ user.serviceNumber }}
               </span>
             </span>
-            <span aria-hidden="true" class="board-user-filter__option-check">
-              <svg
-                v-if="isSelected(user.key)"
-                height="18"
-                viewBox="0 0 18 18"
-                width="18"
-              >
-                <path d="M3.75 9.25 7.25 12.75 14.25 5.75" />
-              </svg>
+            <span
+              aria-hidden="true"
+              class="board-user-filter__option-check"
+              inert
+            >
+              <YCheckbox size="small" :model-value="isSelected(user.key)" />
             </span>
-          </button>
+          </div>
         </li>
 
         <li v-if="!filteredUsers.length" class="board-user-filter__empty">
@@ -639,24 +639,13 @@ onUnmounted(() => {
 }
 
 .board-user-filter__option-check {
+  pointer-events: none;
   display: inline-flex;
   width: 18px;
   height: 18px;
   flex: 0 0 18px;
   align-items: center;
   justify-content: center;
-}
-
-.board-user-filter__option-check svg {
-  color: var(--text-blue, #407bff);
-}
-
-.board-user-filter__option-check path {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
 }
 
 .board-user-filter__empty {
