@@ -69,6 +69,7 @@
               data-testid="TaskByUser-Content-Accordion-WorkloadTable"
               show-start-workload
               :executers="executorWorkload"
+              :is-loading="stateWorkload.isLoading"
               :type="StockOrderType.ass"
               @workday-updated="refreshAfterWorkdayChange"
             />
