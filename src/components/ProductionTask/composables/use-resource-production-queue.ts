@@ -8,7 +8,6 @@ import { ref, watch, onBeforeUnmount } from 'vue';
 import type { ResourceQueueScope } from '@pksep/zod-shared';
 
 import useProductionTask from '@/api/production-task';
-import type { IResourceQueueSnapshot } from '@/api/interface/resource-queue-snapshot';
 import { showMessage } from '@/utils';
 import type { IResourceProductionQueue } from '../interface/resource-production-queue';
 
@@ -20,11 +19,11 @@ export const useResourceProductionQueue = (
   const {
     fetchResourceQueue,
     fetchMoveResourceQueue,
-    fetchResetResourceQueue
+    fetchResetResourceQueue,
+    fetchMakeResourceWorkAutomatic,
+    fetchResourceTaskStart
   } = useProductionTask();
-  const { fetchMakeResourceWorkAutomatic, fetchResourceTaskStart } =
-    useProductionTask();
-  const snapshot = ref<IResourceQueueSnapshot | null>(null);
+  const snapshot = ref<ResourceQueueSnapshot | null>(null);
   const tasks = ref<ResourceQueueTask[]>([]);
   const workdays = ref<Record<string, number>>({});
   const busy = ref(false);

@@ -1,10 +1,10 @@
 import type {
   ResourceQueueDrag,
   ResourceQueueRef,
-  ResourceQueueTask
+  ResourceQueueTask,
+  ResourceQueueSnapshot
 } from '@/api/interface/resource-queue-snapshot';
 import type { Ref } from 'vue';
-import type { IResourceQueueSnapshot } from '@/api/interface/resource-queue-snapshot';
 
 import type { IExecutiveTableItem } from './index';
 import type { IExecutiveDisplayRow } from './executive-display-rows';
@@ -27,7 +27,7 @@ export interface IResourceProductionQueue {
     time: Date | null,
     additionalMinutes?: number
   ) => Promise<void>;
-  snapshot: Ref<IResourceQueueSnapshot | null>;
+  snapshot: Ref<ResourceQueueSnapshot | null>;
   busy: Ref<boolean>;
   canReset: Ref<boolean>;
   refreshResetAvailability: () => Promise<void>;

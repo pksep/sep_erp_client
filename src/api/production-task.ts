@@ -1,4 +1,4 @@
-import { parseResourceQueueSnapshot } from './interface/resource-queue-snapshot';
+import { parseResourceQueueSnapshot } from './extensions/parse-resource-queue-snapshot';
 
 import type {
   ResourceQueueMove,
@@ -57,7 +57,6 @@ import { ResourceWorkdaySchema, type ResourceWorkday } from '@pksep/zod-shared';
 
 import type { ResourceQueueScope } from '@pksep/zod-shared';
 
-import type { IResourceQueueSnapshot } from './interface/resource-queue-snapshot';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
@@ -572,7 +571,7 @@ const useProductionTask = () => {
   /** Получает полную очередь ресурса с точками вставки выбранной строки. */
   const fetchResourceQueue = async (
     data: ResourceQueuePreview
-  ): Promise<IResourceQueueSnapshot> => {
+  ): Promise<ResourceQueueSnapshot> => {
     const result = await serverApi.post(
       '/production-task/resource-queue/preview',
       data,
