@@ -37,7 +37,7 @@ import type {
   ModelShipments,
   ReorderProductionTasksDtoZodType
 } from '@pksep/zod-shared';
-import type { ResourceQueueDrag } from '@pksep/zod-shared';
+import type { ResourceQueueDrag } from '@/api/interface/resource-queue-snapshot';
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
@@ -96,6 +96,8 @@ export interface IExecutiveTableItem {
   remainingByProductionTask?: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
+  initialAdditionalHours?: number;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
   productionDelay?: string;
@@ -161,6 +163,8 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   transferableQuantity: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
+  initialAdditionalHours?: number;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
   productionDelay?: string;
@@ -280,6 +284,8 @@ export interface IExecutiveContentItem
   assignmentId?: number | null;
   workStartCalcType?: string;
   workStartReadinessDelay?: string;
+  /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
+  initialAdditionalHours?: number;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
   productionDelay?: string;
@@ -363,7 +369,9 @@ export interface IExecutiveContentEmit
     operationPositionId: number,
     startTime: Date | string | null,
     isManualStartTime: boolean,
-    assignmentId?: number | null
+    assignmentId?: number | null,
+    initialAdditionalHours?: number,
+    queueEnabled?: boolean
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
@@ -439,7 +447,9 @@ export interface IExecutiveEquipmentEmit
     operationPositionId: number,
     startTime: Date | string | null,
     isManualStartTime: boolean,
-    assignmentId?: number | null
+    assignmentId?: number | null,
+    initialAdditionalHours?: number,
+    queueEnabled?: boolean
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
@@ -510,6 +520,7 @@ export interface ITaskByOperationsWithDelays extends ITaskByOperations {
 }
 
 export interface IOperationByPtAssignment {
+  workStartCalcType?: string | null;
   isManualStartTime?: boolean;
   id: number;
   priority: number;

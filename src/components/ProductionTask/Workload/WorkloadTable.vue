@@ -73,12 +73,21 @@
               : `WorkloadTable-Th-ExecuterDate-${idx}`
           "
         >
-          {{ getWorkloadWeekday(date) }}<br />
-          {{ getLocalDate(date) }}
+          <YSkeleton
+            v-if="pendingDateSet.has(date)"
+            aria-hidden="true"
+            class="workload-table__skeleton"
+            :data-testid="`${dataTestid}-PendingHeadDate-${date}`"
+          />
 
-          <template v-if="getLocalDate(date) === today">
-            <br />
-            (сегодня)
+          <template v-else>
+            {{ getWorkloadWeekday(date) }}<br />
+            {{ getLocalDate(date) }}
+
+            <template v-if="getLocalDate(date) === today">
+              <br />
+              (сегодня)
+            </template>
           </template>
         </YTableTh>
 
@@ -94,7 +103,12 @@
             aria-hidden="true"
             class="workload-table__pagination-sentinel"
             :data-testid="`${dataTestid}-PaginationSentinel`"
-          ></div>
+          >
+            <YSkeleton
+              class="workload-table__skeleton"
+              :data-testid="`${dataTestid}-PaginationHeadPreview`"
+            />
+          </div>
 
           <YButton
             v-if="isPaginationError"
@@ -127,6 +141,12 @@
     </template>
 
     <template #body>
+      <!-- Одна форма на таблицу; ячейки передают ей выбранную кнопку и день. -->
+      <WorkloadWorkdayEditor
+        ref="workdayEditor"
+        @saved="emit('workday-updated')"
+      />
+
       <template v-if="isLoading">
         <YTableRow v-for="i in 5" :key="i" class="workload-table__row">
           <YTableTd
@@ -158,29 +178,24 @@
             >
               {{ executer.executer.label }}
 
-              <YTooltip
+              <button
                 v-if="type === StockOrderType.ass"
-                class="workload-table__executer-plus-tooltip"
-                hint="Создать задачу для исполнителя"
-                position="top-center"
+                v-permission-disabled="PROJECTS_PERMISSIONS.create"
+                aria-label="Создать задачу для исполнителя"
+                class="workload-table__executer-plus"
+                data-tour-id="WorkloadTable-CreateTask"
+                title="Создать задачу для исполнителя"
+                type="button"
+                :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
+                @click.stop="unmountCreateTask(executer.executer)"
               >
-                <button
-                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
-                  aria-label="Создать задачу для исполнителя"
-                  class="workload-table__executer-plus"
-                  data-tour-id="WorkloadTable-CreateTask"
-                  type="button"
-                  :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
-                  @click.stop="unmountCreateTask(executer.executer)"
-                >
-                  <YIcon
-                    aria-hidden="true"
-                    name="plus-cycle"
-                    :height="16"
-                    :width="16"
-                  />
-                </button>
-              </YTooltip>
+                <YIcon
+                  aria-hidden="true"
+                  name="plus-cycle"
+                  :height="16"
+                  :width="16"
+                />
+              </button>
             </YTableTd>
 
             <YTableTd
@@ -292,12 +307,9 @@
 
               <!-- Время и дельта — сверху, загрузка и редактор — строкой ниже. -->
               <span v-else class="workload-table__day-values">
-                <YTooltip
+                <span
                   class="workload-table__timing"
-                  position="top-center"
-                  title=""
-                  type="black"
-                  :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
+                  :title="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
                   @click="handleClickOnExecuter(executer.executer.id, date)"
                 >
                   <template
@@ -325,7 +337,7 @@
                     </span>
                   </template>
                   <template v-else> - </template>
-                </YTooltip>
+                </span>
                 <span class="workload-table__day-details">
                   <WorkloadHoursBadge
                     :has-readiness-delay="
@@ -338,18 +350,27 @@
                     "
                   />
                   <!-- Редактор виден рядом с бейджем, включая нулевые часы. -->
-                  <WorkloadWorkdayEditor
+                  <WorkloadWorkdayButton
+                    :active-trigger="workdayEditor?.activeTrigger"
                     :entity-type="type"
                     :resource-id="executer.executer.id"
                     :work-date="date"
                     :workday-minutes="executer.daysMap[date]?.workdayMinutes"
-                    @saved="emit('workday-updated')"
+                    @open="workdayEditor?.open($event)"
                   />
                 </span>
               </span>
             </YTableTd>
 
-            <YTableTd v-if="canPaginate" class="workload-table__td" />
+            <YTableTd v-if="canPaginate" class="workload-table__td">
+              <!-- Заполняем край заранее, до срабатывания observer и добавления дат. -->
+              <YSkeleton
+                v-if="!isPaginating && !isPaginationError"
+                aria-hidden="true"
+                class="workload-table__skeleton"
+                :data-testid="`${dataTestid}-PaginationPreview-${executer.executer.id}`"
+              />
+            </YTableTd>
           </YTableRow>
         </template>
       </template>
@@ -377,6 +398,8 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
+import WorkloadWorkdayButton from './WorkloadWorkdayButton.vue';
+import type { IWorkloadWorkdayEditorExpose } from './interface';
 import {
   getWorkloadWeekday,
   isWorkloadWeekend
@@ -398,6 +421,7 @@ const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   hasMoreDates: true
 });
 const emit = defineEmits<IWorkloadTableEmit>();
+const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
 const paginationSentinel = ref<HTMLElement | null>(null);
 let paginationObserver: IntersectionObserver | null = null;
 
@@ -682,6 +706,8 @@ th.workload-table__th {
 }
 
 .workload-table__pagination-sentinel {
+  display: grid;
+  align-items: center;
   width: 100%;
   height: 40px;
 }
@@ -734,11 +760,10 @@ th.workload-table__th {
 }
 
 /* Закреплённая ячейка служит опорой для иконки в её правом верхнем углу. */
-.workload-table__td .workload-table__executer-plus-tooltip {
+.workload-table__td .workload-table__executer-plus {
   position: absolute;
   top: 2px;
   right: 2px;
-  display: inline-flex;
 }
 
 /* Оформление кнопки соответствует разделению операции в таблице ПЗ. */

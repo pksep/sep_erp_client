@@ -9,6 +9,10 @@ export interface IExecutiveSortPosition {
 
 /** Внешняя строка остаётся отдельной сущностью без производственных полей. */
 export interface IExecutiveAdditionalRow {
+  isAutomaticStartTime?: boolean;
+  isManualStartTime?: boolean;
+  canEditStartDate?: boolean;
+  canReadTask?: boolean;
   id: number;
   startTimeValue?: Date | string | null;
 }

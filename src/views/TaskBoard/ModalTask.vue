@@ -2340,10 +2340,8 @@ const flushChanges = async (includeDescription = true): Promise<boolean> => {
             'Укажите требуемое время готовности. Изменения пока не сохранены'
           );
 
-        if (
-          (patch.startDate !== undefined || patch.dueDate !== undefined) &&
-          isTaskDateOrderInvalid()
-        ) {
+        // Позднее начало показывает просрочку; порядок проверяется только для нового срока.
+        if (patch.dueDate !== undefined && isTaskDateOrderInvalid()) {
           throw new Error(
             'Требуемое время готовности не может быть раньше даты начала работ'
           );
@@ -2669,10 +2667,14 @@ const handleTaskEscape = (event: KeyboardEvent): void => {
   void handleCancel();
 };
 
-/** Проверяет наличие и порядок дат перед созданием или явным закрытием карточки. */
+/** Проверяет обязательные даты; порядок — при создании или изменении требуемого срока. */
 const validateRequiredTaskDates = (): boolean => {
   if (state.form.startDate && state.form.dueDate) {
-    if (isTaskDateOrderInvalid()) {
+    // Закрытие существующей задачи не должно блокироваться из-за переноса начала за срок.
+    if (
+      (!props.task || getPendingTaskPatch().dueDate !== undefined) &&
+      isTaskDateOrderInvalid()
+    ) {
       showError(
         'Требуемое время готовности не может быть раньше даты начала работ'
       );

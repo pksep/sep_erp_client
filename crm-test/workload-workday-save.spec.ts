@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { StockOrderType } from '@pksep/zod-shared';
-import WorkloadWorkdayEditor from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue';
+import WorkloadWorkdayEditorHarness from './WorkloadWorkdayEditorHarness.vue';
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 
@@ -33,7 +33,7 @@ describe('Сохранение нормы через реальный API-ада
   ])(
     'отправляет %s, %i ч %i мин и обрабатывает ответ',
     async (entityType, hours, minutes, expectedMinutes) => {
-      wrapper = mount(WorkloadWorkdayEditor, {
+      wrapper = mount(WorkloadWorkdayEditorHarness, {
         attachTo: document.body,
         props: {
           entityType,

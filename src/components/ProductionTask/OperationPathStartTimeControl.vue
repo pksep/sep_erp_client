@@ -19,7 +19,7 @@
       <div class="operation-path-start-time__actions">
         <WorkStartCalcTypeIcon
           :is-manual-start-time="target.isManualStartTime"
-          :work-start-calc-type="operation.workStartCalcType"
+          :work-start-calc-type="target.workStartCalcType"
         />
         <YTooltip
           v-if="canEditTarget(target)"
@@ -50,6 +50,7 @@
     <Teleport to="body">
       <ManualStartTimeModal
         use-work-calendar
+        :initial-additional-hours="initialAdditionalHours"
         :is-manual-start-time="selectedTarget?.isManualStartTime ?? false"
         :open="Boolean(selectedTarget)"
         :start-time="selectedTarget?.startTime ?? null"
@@ -69,7 +70,6 @@ import {
   SizesEnum,
   Tooltip as YTooltip
 } from '@pksep/yui';
-import { WorkStartCalcType } from '@pksep/zod-shared';
 import { isClientError } from '@pksep/reqi';
 import useProductionTask from '@/api/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -77,6 +77,7 @@ import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/pe
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { showMessage } from '@/utils';
 import ManualStartTimeModal from './ManualStartTimeModal.vue';
+import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import type {
@@ -92,6 +93,14 @@ const { fetchSetOperationPositionStartTime } = useProductionTask();
 const selectedTarget = ref<IOperationPathStartTimeTarget | null>(null);
 const submitting = ref(false);
 
+/** Предлагает компенсировать только отрицательную просрочку выбранной операции или доли. */
+const initialAdditionalHours = computed((): number | undefined => {
+  // Для операции и выбранной доли используем те же сотые часа, что на страницах ПЗ.
+  return getManualStartTimeAdditionalHours(
+    selectedTarget.value?.workStartReadinessDelay
+  );
+});
+
 /** Применяет ту же политику доступа, что и страницы ПЗ по пользователю и оборудованию. */
 const canUpdate = computed((): boolean =>
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY)
@@ -105,7 +114,10 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
 
     return props.operation.startTimeAssignments.map((assignment, index) => ({
       assignmentId: assignment.id,
+      workStartCalcType:
+        assignment.workStartCalcType ?? props.operation.workStartCalcType,
       startTime: assignment.startTime,
+      workStartReadinessDelay: assignment.workStartReadinessDelay,
       isManualStartTime: assignment.isManualStartTime,
       isRelevant: assignment.isRelevant,
       label: isSplit
@@ -124,7 +136,9 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
   return [
     {
       assignmentId: props.assignmentId ?? null,
+      workStartCalcType: props.operation.workStartCalcType,
       startTime: props.operation.startTime ?? null,
+      workStartReadinessDelay: props.operation.workStartReadinessDelay,
       isManualStartTime: Boolean(props.operation.isManualStartTime),
       isRelevant: Boolean(props.operation.isRelevance),
       label: ''
@@ -132,14 +146,13 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
   ];
 });
 
-/** Сервер принимает ручное начало только для существующих актуальных automatic-позиций. */
+/** Ручное начало доступно существующей актуальной позиции или её доле любого типа. */
 const canEditTarget = (target: IOperationPathStartTimeTarget): boolean => {
   // Тип расчёта не меняем при закреплении ручной даты.
   return (
     Boolean(props.operation.operationPositionId) &&
     Boolean(props.operation.isRelevance) &&
-    target.isRelevant &&
-    props.operation.workStartCalcType === WorkStartCalcType.automatic
+    target.isRelevant
   );
 };
 

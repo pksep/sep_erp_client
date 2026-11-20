@@ -286,3 +286,11 @@ kubectl logs <ERP-pod> --since=10m | jq -R --arg id '<telemetryCheckId>' 'fromjs
 ```
 
 Запись в stdout при отсутствии результата в Loki означает, что отправка клиентом и приём backend работают; затем следует проверить конфигурацию Alloy и задержку доставки. При `CLIENT_TELEMETRY_ENABLED=false` корректный запрос всё равно получает `200`, но записей `client_telemetry` в stdout и Loki не будет.
+
+## Активность пользователей
+
+Активность передаётся отдельным `POST /api/activity/heartbeat` с собственным
+лимитом, через обычные ERP cookies. Запись `user.activity` содержит время
+последнего действия и `activeUntil` через 5 минут после него. В БД и Redis
+сигналы не сохраняются. Контракт, события клиента, запрос Loki и проверки
+описаны в [решении по активности](../../sep_erp_server/doc/decisions/user-activity-telemetry.md).

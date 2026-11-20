@@ -1,7 +1,20 @@
 <template>
   <template v-for="(row, index) in rows" :key="row.id">
     <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->
-    <YTableTd class="executive-table__td" />
+    <YTableTd
+      class="executive-table__td drag-handle"
+      :class="{
+        'drag-handle_active':
+          row.isAutomaticStartTime &&
+          !row.isManualStartTime &&
+          row.canEditStartDate &&
+          permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+      }"
+    >
+      <div v-if="row.isAutomaticStartTime" class="center_block">
+        <YIcon :name="IconNameEnum.move" />
+      </div>
+    </YTableTd>
     <YTableTd class="executive-table__td" />
     <YTableTd
       v-for="column in columns"
@@ -10,6 +23,10 @@
       :class="{
         'selected-th': selectedColumns.has(column),
         center: centeredColumns.has(column) || !row.cells[column],
+        'executor-board-task__start-time-cell':
+          column === tablesEnumConfig.startTime,
+        'executor-board-task__finish-time-cell':
+          column === tablesEnumConfig.calculateNeedsTime,
         'executive-table__td_name': column === tablesEnumConfig.name
       }"
       :data-excel-column="column"
@@ -58,20 +75,61 @@
         @click.stop
         @dblclick.stop
       >
-        <span>{{ row.cells[column] || '-' }}</span>
-        <YButton
-          v-if="row.canReadTask !== false"
-          v-permission-disabled="PROJECTS_PERMISSIONS.update"
-          aria-label="Изменить дату начала работ задачи"
-          class="executor-board-task__start-time-button"
-          data-tour-id="ExecutorBoardTaskRows-StartTime"
-          :size="SizesEnum.little"
-          :type="ButtonTypeEnum.ghost"
-          @click.stop="emit('editStartTime', row)"
+        <span :class="row.startTimeAlert?.className">{{
+          row.cells[column] || '-'
+        }}</span>
+        <WorkStartCalcTypeIcon
+          v-if="row.isAutomaticStartTime"
+          :is-manual-start-time="row.isManualStartTime"
+          :work-start-calc-type="WorkStartCalcType.automatic"
+        />
+        <TableTimeAttentionIcon
+          v-if="row.startTimeAlert?.tooltip"
+          class="executor-board-task__time-alert"
+          :tooltip="row.startTimeAlert.tooltip"
+        />
+        <YTooltip
+          class="executor-board-task__start-time-tooltip"
+          position="top-center"
+          size="small"
+          :hint="
+            row.canReadTask === false
+              ? 'Для изменения начала работ нужен доступ к проекту задачи'
+              : 'Изменить дату начала работ задачи'
+          "
         >
-          <ManualStartTimeCalendarIcon />
-        </YButton>
+          <YButton
+            v-permission-disabled="PROJECTS_PERMISSIONS.update"
+            aria-label="Изменить дату начала работ задачи"
+            class="executor-board-task__start-time-button"
+            data-tour-id="ExecutorBoardTaskRows-StartTime"
+            :data-testid="`ExecutorBoardTaskRows-Task${row.id}-EditStartTime`"
+            :disabled="row.canReadTask === false"
+            :size="SizesEnum.little"
+            :type="ButtonTypeEnum.ghost"
+            @click.stop="emit('editStartTime', row)"
+          >
+            <ManualStartTimeCalendarIcon />
+          </YButton>
+        </YTooltip>
       </div>
+      <div
+        v-else-if="column === tablesEnumConfig.calculateNeedsTime"
+        :class="row.calculatedTimeAlert?.className"
+      >
+        {{ row.cells[column] || '-' }}
+        <TableTimeAttentionIcon
+          v-if="row.calculatedTimeAlert?.tooltip"
+          class="executor-board-task__time-alert"
+          :tooltip="row.calculatedTimeAlert.tooltip"
+        />
+      </div>
+      <span
+        v-else-if="delayColumns.has(column)"
+        v-number-colored.isPositive="row.cells[column]"
+      >
+        {{ row.cells[column] || '-' }}
+      </span>
       <button
         v-else-if="
           column === tablesEnumConfig.responsibleUserName && executorName
@@ -93,18 +151,25 @@
 </template>
 
 <script setup lang="ts">
-import { tablesEnumConfig } from '@pksep/zod-shared';
+import { tablesEnumConfig, WorkStartCalcType } from '@pksep/zod-shared';
+import WorkStartCalcTypeIcon from '@/components/ProductionTask/WorkStartCalcTypeIcon.vue';
 import {
   Badges,
+  Icon as YIcon,
+  IconNameEnum,
   BadgesTypeEnum,
   Button as YButton,
   ButtonTypeEnum,
-  SizesEnum
+  SizesEnum,
+  Tooltip as YTooltip
 } from '@pksep/yui';
 import ManualStartTimeCalendarIcon from '@/components/ProductionTask/ManualStartTimeCalendarIcon.vue';
 import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   EMPLOYEES_VIEW_PERMISSION,
@@ -119,6 +184,13 @@ const props = defineProps<IExecutorBoardTaskRowsProps>();
 const emit = defineEmits<IExecutorBoardTaskRowsEmit>();
 const permissionsStore = usePermissionsStore();
 const router = useRouter();
+
+// Просрочки задач имеют те же знак, единицы и цвет, что и операции ПЗ.
+const delayColumns = new Set<tablesEnumConfig>([
+  tablesEnumConfig.workStartReadinessDelay,
+  tablesEnumConfig.calculatedStartTimeDelay,
+  tablesEnumConfig.productionDelay
+]);
 
 /** Открывает задания выбранного исполнителя с прежней проверкой прав ERP. */
 const openExecutor = (): void => {
@@ -158,6 +230,18 @@ const centeredColumns = new Set<tablesEnumConfig>([
 </script>
 
 <style scoped>
+.executor-board-task__start-time-cell,
+.executor-board-task__finish-time-cell {
+  /* Иконки привязаны к своей ячейке независимо от scoped-стилей таблицы ПЗ. */
+  position: relative;
+}
+
+.executor-board-task__time-alert {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+}
+
 .executor-board-task__start-time {
   display: flex;
   flex-direction: column;
@@ -166,10 +250,14 @@ const centeredColumns = new Set<tablesEnumConfig>([
   white-space: pre-line;
 }
 
-button.executor-board-task__start-time-button {
+.executor-board-task__start-time-tooltip {
   position: absolute;
   right: 4px;
   bottom: 4px;
+  display: flex;
+}
+
+button.executor-board-task__start-time-button {
   min-width: 24px;
   min-height: 24px;
   padding: 3px;

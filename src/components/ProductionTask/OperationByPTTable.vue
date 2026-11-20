@@ -449,6 +449,7 @@
               :operation="{
                 operationPositionId: operation.operationPosId,
                 startTime: operation.startTime,
+                workStartReadinessDelay: operation.workStartReadinessDelay,
                 workStartCalcType: operation.workStartCalcType,
                 isManualStartTime: operation.isManualStartTime,
                 isRelevance: operation.isRelevant
@@ -845,6 +846,8 @@ const getAssignmentRow = (
   return {
     ...operation,
     assignment,
+    workStartCalcType:
+      assignment.workStartCalcType ?? operation.workStartCalcType,
     isManualStartTime: assignment.isManualStartTime,
     isRelevant: assignment.isRelevant,
     userId: assignment.userId,

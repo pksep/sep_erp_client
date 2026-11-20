@@ -2,6 +2,8 @@ import type { ModelOperation } from '@pksep/zod-shared';
 
 /** Контекст ручного начала одной доли разделённой операции. */
 export interface IOperationPathStartTimeAssignment {
+  /** Эффективный тип расчёта конкретного исполнителя или оборудования. */
+  workStartCalcType?: string | null;
   id: number;
   quantity: number;
   countCreated?: number;
@@ -32,8 +34,10 @@ export interface IOperationPathStartTimeOperation extends ModelOperation {
 
 /** Снимок адресата календаря, чтобы дата не попала в другую операцию или долю. */
 export interface IOperationPathStartTimeTarget {
+  workStartCalcType?: string | null;
   assignmentId: number | null;
   startTime: Date | string | null;
+  workStartReadinessDelay?: number | null;
   isManualStartTime: boolean;
   isRelevant: boolean;
   label: string;
@@ -48,6 +52,7 @@ export interface IOperationPathStartTimeControlProps {
     | 'isManualStartTime'
     | 'startTimeAssignments'
     | 'startTime'
+    | 'workStartReadinessDelay'
   > & { workStartCalcType?: string | null };
 }
 

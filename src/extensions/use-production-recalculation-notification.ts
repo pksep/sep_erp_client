@@ -15,6 +15,7 @@ export const useProductionRecalculationNotification = (
   let generation = 0;
   let recalculationObserved = false;
   let revision: string | undefined;
+  let wasPending: boolean | undefined;
   let observationStartedAt = performance.now();
   let observationStartedWallTime = Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -30,6 +31,7 @@ export const useProductionRecalculationNotification = (
     // После выхода из раздела его страницы будут заново загружать данные.
     recalculationObserved = false;
     revision = undefined;
+    wasPending = undefined;
     observationStartedAt = performance.now();
     observationStartedWallTime = Date.now();
     notificationsStore.removeUserActionNotified(NOTIFICATION_ID);
@@ -69,20 +71,31 @@ export const useProductionRecalculationNotification = (
             status.lastActivityAt >= status.checkedAt - observationElapsed - 1
           : status.revision !== revision;
 
+      // Повторный ответ не восстанавливает закрытую пользователем плашку.
+      // Новая ревизия или переход между выполнением и завершением покажет её снова.
+      const statusChanged = changed || status.pending !== wasPending;
+
       if (status.pending || changed) recalculationObserved = true;
       revision = status.revision;
+      wasPending = status.pending;
 
-      if (recalculationObserved) {
+      if (recalculationObserved && statusChanged) {
         notificationsStore.addUserActionNotified({
           id: NOTIFICATION_ID,
-          title: 'Уведомление',
+          title: status.pending
+            ? ''
+            : 'Данные могли измениться после выполнения расчётов.',
           message: status.pending
-            ? 'Выполняется перерасчёт производственных заданий'
-            : 'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.',
+            ? 'Подождите, выполняется перерасчёт производственных заданий…'
+            : 'Обновите страницу, чтобы увидеть актуальную информацию',
           type: 'i',
-          persistent: true
+          icon: 'info',
+          persistent: true,
+          // Активный перерасчёт использует ту же плашку с загрузкой, что и статус доски.
+          loading: status.pending,
+          reload: !status.pending
         });
-      } else {
+      } else if (!recalculationObserved) {
         notificationsStore.removeUserActionNotified(NOTIFICATION_ID);
       }
     } catch {
