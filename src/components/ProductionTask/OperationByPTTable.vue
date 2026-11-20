@@ -449,6 +449,7 @@
               :operation="{
                 operationPositionId: operation.operationPosId,
                 startTime: operation.startTime,
+                workStartReadinessDelay: operation.workStartReadinessDelay,
                 workStartCalcType: operation.workStartCalcType,
                 isManualStartTime: operation.isManualStartTime,
                 isRelevance: operation.isRelevant

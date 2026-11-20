@@ -320,6 +320,9 @@
         <ManualStartTimeModal
           use-work-calendar
           :can-make-automatic="!manualStartTimeModal.queueEnabled"
+          :initial-additional-hours="
+            manualStartTimeModal.initialAdditionalHours
+          "
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :queue-enabled="manualStartTimeModal.queueEnabled"
@@ -1450,12 +1453,15 @@ const reloadTables = async (userId: number): Promise<void> => {
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
  * @param assignmentId - Доля текущего исполнителя для разделённой операции.
+ * @param initialAdditionalHours - Положительная просрочка готовности, округлённая вверх до сотых часа.
+ * @param queueEnabled - Разрешён ли выбор места в автоматической очереди сотрудника.
  */
 const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
   assignmentId: number | null = null,
+  initialAdditionalHours?: number,
   queueEnabled = false
 ): Promise<void> => {
   // Сохраняем контекст строки до открытия модального окна.
@@ -1463,6 +1469,7 @@ const openManualStartTimeModal = async (
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.initialAdditionalHours = initialAdditionalHours;
   manualStartTimeModal.queueEnabled = queueEnabled;
   manualStartTimeModal.isOpen = true;
   // Для остальных типов читаем даты всех работ без включения строки в очередь.
@@ -1614,6 +1621,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.initialAdditionalHours = undefined;
   manualStartTimeModal.queueEnabled = false;
 };
 

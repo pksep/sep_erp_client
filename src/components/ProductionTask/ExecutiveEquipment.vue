@@ -611,6 +611,7 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
     startTime,
     Boolean(item.isManualStartTime),
     item.assignmentId ?? null,
+    item.initialAdditionalHours,
     item.productionOperationType === ProductionOperationType.metalworking &&
       item.workStartCalcType === WorkStartCalcType.automatic
   );

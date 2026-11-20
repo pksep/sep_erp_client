@@ -10,8 +10,6 @@ export interface IManualStartTimeCalendarChange {
 
 export type ManualStartTimeMode = 'automatic' | 'manual';
 
-export type ManualStartTimeUnit = 'hours' | 'minutes';
-
 /** Дата после работы; ключ различает задачи, операции и отдельные доли. */
 export interface IManualStartTimeReference {
   key: string;
@@ -19,16 +17,11 @@ export interface IManualStartTimeReference {
   availableStart: Date;
 }
 
-export interface IManualStartTimeField {
-  unit: ManualStartTimeUnit;
-  label: string;
-  inputLabel: string;
-  max: number;
-}
-
 export interface IManualStartTimeDraft {
   selectedDate: Date | null;
-  additions: Record<ManualStartTimeUnit, { isOpen: boolean; value: number }>;
+  isAdditionOpen: boolean;
+  /** Длительность в дробных часах: 1,50 = 1 час 30 минут. */
+  additionalHours: number;
 }
 
 export interface IManualStartTimeEditorState {
@@ -39,12 +32,15 @@ export interface IManualStartTimeEditorState {
   assignmentId: number | null;
   startTime: Date | string | null;
   isManualStartTime: boolean;
+  initialAdditionalHours?: number;
 }
 
 export interface IManualStartTimeModalProps extends IYModal {
   canMakeAutomatic?: boolean;
   isManualStartTime?: boolean;
   startTime?: Date | string | null;
+  /** Начальная прибавка в дробных часах; переданное значение сразу раскрывает поле. */
+  initialAdditionalHours?: number | null;
   title?: string;
   showReset?: boolean;
   submitting?: boolean;

@@ -299,6 +299,9 @@
         <ManualStartTimeModal
           use-work-calendar
           :can-make-automatic="!manualStartTimeModal.queueEnabled"
+          :initial-additional-hours="
+            manualStartTimeModal.initialAdditionalHours
+          "
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :queue-enabled="manualStartTimeModal.queueEnabled"
@@ -1220,12 +1223,15 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
  * @param assignmentId - Доля текущего оборудования для разделённой операции.
+ * @param initialAdditionalHours - Положительная просрочка готовности, округлённая вверх до сотых часа.
+ * @param queueEnabled - Разрешён ли выбор места в автоматической очереди оборудования.
  */
 const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
   assignmentId: number | null = null,
+  initialAdditionalHours?: number,
   queueEnabled = false
 ): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
@@ -1233,6 +1239,7 @@ const openManualStartTimeModal = async (
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.initialAdditionalHours = initialAdditionalHours;
   manualStartTimeModal.queueEnabled = queueEnabled;
   manualStartTimeModal.isOpen = true;
   // Остальные типы используют только даты работ, без изменения порядка очереди.
@@ -1364,6 +1371,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.initialAdditionalHours = undefined;
   manualStartTimeModal.queueEnabled = false;
 };
 

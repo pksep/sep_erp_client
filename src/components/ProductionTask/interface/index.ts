@@ -96,6 +96,8 @@ export interface IExecutiveTableItem {
   remainingByProductionTask?: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
+  initialAdditionalHours?: number;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
   productionDelay?: string;
@@ -161,6 +163,8 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   transferableQuantity: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
+  initialAdditionalHours?: number;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
   productionDelay?: string;
@@ -280,6 +284,8 @@ export interface IExecutiveContentItem
   assignmentId?: number | null;
   workStartCalcType?: string;
   workStartReadinessDelay?: string;
+  /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
+  initialAdditionalHours?: number;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
   productionDelay?: string;
@@ -364,6 +370,7 @@ export interface IExecutiveContentEmit
     startTime: Date | string | null,
     isManualStartTime: boolean,
     assignmentId?: number | null,
+    initialAdditionalHours?: number,
     queueEnabled?: boolean
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
@@ -441,6 +448,7 @@ export interface IExecutiveEquipmentEmit
     startTime: Date | string | null,
     isManualStartTime: boolean,
     assignmentId?: number | null,
+    initialAdditionalHours?: number,
     queueEnabled?: boolean
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;

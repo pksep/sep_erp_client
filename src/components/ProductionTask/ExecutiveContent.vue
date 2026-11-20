@@ -639,6 +639,7 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
     startTime,
     Boolean(position.isManualStartTime),
     position.assignmentId ?? null,
+    position.initialAdditionalHours,
     position.type !== IzdType.detal &&
       position.workStartCalcType === WorkStartCalcType.automatic
   );

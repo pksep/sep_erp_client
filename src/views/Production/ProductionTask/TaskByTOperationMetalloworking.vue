@@ -192,6 +192,7 @@
 </template>
 
 <script setup lang="ts">
+import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import type { ITaskByOperationPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
@@ -858,6 +859,10 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
     assignmentId: item.assignmentId ?? null,
+    // Прибавка рассчитывается до округления просрочки для столбца таблицы.
+    initialAdditionalHours: getManualStartTimeAdditionalHours(
+      item.workStartReadinessDelay
+    ),
     workStartReadinessDelay:
       item.workStartReadinessDelay == null
         ? '-'

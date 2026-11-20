@@ -50,6 +50,7 @@
     <Teleport to="body">
       <ManualStartTimeModal
         use-work-calendar
+        :initial-additional-hours="initialAdditionalHours"
         :is-manual-start-time="selectedTarget?.isManualStartTime ?? false"
         :open="Boolean(selectedTarget)"
         :start-time="selectedTarget?.startTime ?? null"
@@ -76,6 +77,7 @@ import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/pe
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { showMessage } from '@/utils';
 import ManualStartTimeModal from './ManualStartTimeModal.vue';
+import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import type {
@@ -90,6 +92,14 @@ const permissionsStore = usePermissionsStore();
 const { fetchSetOperationPositionStartTime } = useProductionTask();
 const selectedTarget = ref<IOperationPathStartTimeTarget | null>(null);
 const submitting = ref(false);
+
+/** Предлагает компенсировать только отрицательную просрочку выбранной операции или доли. */
+const initialAdditionalHours = computed((): number | undefined => {
+  // Для операции и выбранной доли используем те же сотые часа, что на страницах ПЗ.
+  return getManualStartTimeAdditionalHours(
+    selectedTarget.value?.workStartReadinessDelay
+  );
+});
 
 /** Применяет ту же политику доступа, что и страницы ПЗ по пользователю и оборудованию. */
 const canUpdate = computed((): boolean =>
@@ -107,6 +117,7 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
       workStartCalcType:
         assignment.workStartCalcType ?? props.operation.workStartCalcType,
       startTime: assignment.startTime,
+      workStartReadinessDelay: assignment.workStartReadinessDelay,
       isManualStartTime: assignment.isManualStartTime,
       isRelevant: assignment.isRelevant,
       label: isSplit
@@ -127,6 +138,7 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
       assignmentId: props.assignmentId ?? null,
       workStartCalcType: props.operation.workStartCalcType,
       startTime: props.operation.startTime ?? null,
+      workStartReadinessDelay: props.operation.workStartReadinessDelay,
       isManualStartTime: Boolean(props.operation.isManualStartTime),
       isRelevant: Boolean(props.operation.isRelevance),
       label: ''

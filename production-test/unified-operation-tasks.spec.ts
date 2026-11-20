@@ -146,6 +146,7 @@ describe('Общая страница ПЗ по операции', () => {
           remainingByProductionTask: 4,
           metalloworkingTime: 0,
           assembleTime: 0,
+          workStartReadinessDelay: -61,
           startTime: null
         })
       ),
@@ -176,6 +177,9 @@ describe('Общая страница ПЗ по операции', () => {
       IzdType.cbed,
       IzdType.product
     ]);
+    expect(
+      table.props('items').map(item => item.initialAdditionalHours)
+    ).toEqual([1.02, 1.02, 1.02]);
     const exportControl = wrapper.findComponent({
       name: 'TableExcelExportControl'
     });

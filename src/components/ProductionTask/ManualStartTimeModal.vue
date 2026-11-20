@@ -155,9 +155,27 @@
         <div aria-labelledby="manual-start-time-time-label" role="group">
           <div
             id="manual-start-time-time-label"
-            class="manual-start-time-modal__label"
+            class="manual-start-time-modal__label manual-start-time-modal__time-label"
           >
             Установка времени
+            <YButton
+              aria-label="Добавить время в часах"
+              class="manual-start-time-modal__add"
+              data-testid="ManualStartTimeModal-Add-time"
+              :aria-controls="`${editorId}-additional-time`"
+              :aria-expanded="state.isAdditionOpen"
+              :disabled="props.submitting"
+              :size="SizesEnum.little"
+              :type="ButtonTypeEnum.ghost"
+              @click="openAdditionalTime"
+            >
+              <YIcon
+                aria-hidden="true"
+                :height="20"
+                :name="IconNameEnum.plus"
+                :width="20"
+              />
+            </YButton>
           </div>
 
           <div
@@ -174,49 +192,18 @@
               @update:model-value="handleTimeChange"
             />
 
-            <div class="manual-start-time-modal__additions">
-              <div v-for="field in additionalTimeFields" :key="field.unit">
-                <div
-                  class="manual-start-time-modal__addition-label"
-                  @click="openAdditionalTime(field.unit)"
-                >
-                  <span>{{ field.label }}</span>
-                  <YButton
-                    class="manual-start-time-modal__add"
-                    :aria-controls="`${editorId}-hours ${editorId}-minutes`"
-                    :aria-expanded="state.additions[field.unit].isOpen"
-                    :aria-label="field.inputLabel"
-                    :data-testid="`ManualStartTimeModal-Add-${field.unit}`"
-                    :disabled="props.submitting"
-                    :size="SizesEnum.little"
-                    :type="ButtonTypeEnum.ghost"
-                  >
-                    <YIcon
-                      aria-hidden="true"
-                      :height="20"
-                      :name="IconNameEnum.plus"
-                      :width="20"
-                    />
-                  </YButton>
-                </div>
-
-                <YInputNumber
-                  v-if="state.additions[field.unit].isOpen"
-                  :id="`${editorId}-${field.unit}`"
-                  class="manual-start-time-modal__addition-input"
-                  is-integer
-                  :data-testid="`ManualStartTimeModal-Additional-${field.unit}`"
-                  :disabled="props.submitting"
-                  :input-message="field.inputLabel"
-                  :max="field.max"
-                  :min="0"
-                  :model-value="state.additions[field.unit].value"
-                  @update:model-value="
-                    value => updateAdditionalTime(field.unit, value)
-                  "
-                />
-              </div>
-            </div>
+            <YInputNumber
+              v-if="state.isAdditionOpen"
+              :id="`${editorId}-additional-time`"
+              class="manual-start-time-modal__addition-input"
+              data-testid="ManualStartTimeModal-Additional-time"
+              input-message="Добавить время в часах"
+              :disabled="props.submitting"
+              :max="8760"
+              :min="0"
+              :model-value="state.additionalHours"
+              @update:model-value="updateAdditionalTime"
+            />
           </div>
         </div>
       </div>
@@ -297,12 +284,10 @@ import type {
 import type {
   IManualStartTimeCalendarChange,
   IManualStartTimeDraft,
-  IManualStartTimeField,
   IManualStartTimeModalEmit,
   IManualStartTimeModalProps,
   IManualStartTimeReference,
-  ManualStartTimeMode,
-  ManualStartTimeUnit
+  ManualStartTimeMode
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import {
   BaseFilter as YBaseFilter,
@@ -426,15 +411,9 @@ const timePicker =
 const timeEditor = useTemplateRef<HTMLDivElement>('timeEditor');
 const state = reactive<IManualStartTimeDraft>({
   selectedDate: null,
-  additions: {
-    hours: { isOpen: false, value: 0 },
-    minutes: { isOpen: false, value: 0 }
-  }
+  isAdditionOpen: false,
+  additionalHours: 0
 });
-const additionalTimeFields: IManualStartTimeField[] = [
-  { unit: 'hours', label: 'Часы', inputLabel: 'Добавить часы', max: 8760 },
-  { unit: 'minutes', label: 'Минуты', inputLabel: 'Добавить минуты', max: 59 }
-];
 const calendarIcons = [
   { slot: 'months-popup-icon', name: IconNameEnum.chevronDown },
   { slot: 'years-popup-icon', name: IconNameEnum.chevronDown },
@@ -444,14 +423,12 @@ const calendarIcons = [
   { slot: 'years-icon-right', name: IconNameEnum.chevronRight }
 ];
 
-/** Раскрывает обе прибавки и переводит фокус в выбранное числовое поле. */
-const openAdditionalTime = async (unit: ManualStartTimeUnit): Promise<void> => {
+/** Раскрывает единственное поле дробных часов и переводит в него фокус. */
+const openAdditionalTime = async (): Promise<void> => {
   if (props.submitting) return;
 
-  // Часы и минуты редактируются вместе; повторный клик сохраняет обе прибавки.
-  for (const addition of Object.values(state.additions)) {
-    addition.isOpen = true;
-  }
+  // Повторный клик сохраняет введённую длительность и не создаёт новый инпут.
+  state.isAdditionOpen = true;
 
   await nextTick();
 
@@ -459,38 +436,33 @@ const openAdditionalTime = async (unit: ManualStartTimeUnit): Promise<void> => {
   if (!props.open || props.submitting) return;
 
   timeEditor.value
-    ?.querySelector<HTMLInputElement>(`[id="${editorId}-${unit}"] input`)
+    ?.querySelector<HTMLInputElement>(
+      `[id="${editorId}-additional-time"] input`
+    )
     ?.focus();
 };
 
 /** Хранит числовую прибавку отдельно от выбранной исходной даты. */
-const updateAdditionalTime = (
-  unit: ManualStartTimeUnit,
-  value: number | string
-): void => {
-  const amount = Number(value);
-  const field = additionalTimeFields.find(item => item.unit === unit);
+const updateAdditionalTime = (value: number | string): void => {
+  const amount = Number(String(value).replace(',', '.'));
 
-  // InputNumber может прислать строку; дробные и отрицательные значения не сохраняем.
+  // Дробные часы допустимы; прежний предел часов и неотрицательность сохранены.
   if (
     props.submitting ||
-    !field ||
-    !Number.isInteger(amount) ||
+    !Number.isFinite(amount) ||
     amount < 0 ||
-    amount > field.max
+    amount > 8760
   )
     return;
 
-  state.additions[unit].value = amount;
+  state.additionalHours = amount;
 };
 
 /** Удаляет прибавку при завершении редактирования или смене строки. */
 const clearAdditionalTime = (): void => {
-  // Новый сеанс начинается с двух скрытых полей и нулевой прибавки.
-  for (const addition of Object.values(state.additions)) {
-    addition.isOpen = false;
-    addition.value = 0;
-  }
+  // Новый сеанс начинается со скрытого поля и нулевой прибавки.
+  state.isAdditionOpen = false;
+  state.additionalHours = 0;
 };
 
 /** Закрывает окно без изменения времени. */
@@ -565,8 +537,8 @@ const saveStartTime = (): void => {
   // Пустую дату нельзя сохранить как ручное значение.
   if (!state.selectedDate || props.submitting) return;
 
-  const additionalMinutes =
-    state.additions.hours.value * 60 + state.additions.minutes.value;
+  // 1,50 часа превращаются в 90 минут; контракт ПЗ принимает целые минуты.
+  const additionalMinutes = Math.round(state.additionalHours * 60);
 
   // ПЗ считает рабочие интервалы на сервере по актуальному графику адресата.
   if (props.useWorkCalendar && additionalMinutes > 0) {
@@ -629,6 +601,20 @@ watch(
       ? queueKey(props.queueSnapshot.sourceAfter)
       : 'start';
     clearAdditionalTime();
+
+    const initialHours = props.initialAdditionalHours;
+
+    // Подставляем предложение только при открытии, сохраняя дальнейший ввод пользователя.
+    if (
+      isOpen &&
+      typeof initialHours === 'number' &&
+      Number.isFinite(initialHours) &&
+      initialHours >= 0 &&
+      initialHours <= 8760
+    ) {
+      state.additionalHours = initialHours;
+      state.isAdditionOpen = true;
+    }
   },
   { immediate: true }
 );
@@ -793,9 +779,16 @@ watch(
 }
 
 .manual-start-time-modal__label {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
   margin-bottom: 16px;
   font-size: 16px;
   line-height: 20px;
+}
+
+.manual-start-time-modal__time-label {
+  gap: 4px;
 }
 
 .manual-start-time-modal__time-editor {
@@ -822,36 +815,13 @@ watch(
   grid-row: 3;
 }
 
-/* Подписи штатных инпутов остаются доступны скринридеру. */
-.manual-start-time-modal__time-picker :deep(.time-picker-header label > span),
+/* Назначение прибавки доступно скринридеру без лишней подписи над полем. */
 .manual-start-time-modal__addition-input :deep(legend) {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-.manual-start-time-modal__additions {
-  display: grid;
-  grid-row: 2;
-  grid-template-columns: 96px 96px;
-  gap: 25px;
-  margin-top: 7px;
-}
-
-.manual-start-time-modal__addition-label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: 14px;
-  line-height: normal;
-}
-
-.manual-start-time-modal__addition-label:has(button:disabled) {
-  cursor: default;
 }
 
 .manual-start-time-modal__content .manual-start-time-modal__add {
@@ -866,11 +836,12 @@ watch(
 
 .manual-start-time-modal__content .manual-start-time-modal__addition-input {
   box-sizing: border-box;
+  grid-row: 2;
   grid-template-columns: minmax(0, 1fr) min-content;
-  width: 96px;
+  width: 100%;
   min-width: 0;
-  max-width: 96px;
-  margin: 8px 0 0;
+  max-width: 217px;
+  margin: 16px 0 0;
   background: var(--surface-input-secondary);
 }
 

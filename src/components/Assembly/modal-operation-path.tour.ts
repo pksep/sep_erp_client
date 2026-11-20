@@ -369,7 +369,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        'Дата начала работ по операции: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
+        'Дата начала работ по операции: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк. Если готовность начала работ имеет отрицательную просрочку, в календаре сразу открывается начальная прибавка на её величину в положительных часах. Её можно изменить; дата изменится после «Сохранить».'
     }
   },
   {
@@ -665,7 +665,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        'Дата начала операции в ПЗ: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
+        'Дата начала операции в ПЗ: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк. Если готовность начала работ имеет отрицательную просрочку, в календаре сразу открывается начальная прибавка на её величину в положительных часах. Её можно изменить; дата изменится после «Сохранить».'
     }
   },
   {

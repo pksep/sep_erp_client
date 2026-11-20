@@ -66,6 +66,7 @@ const primary = (): IOperationByPtAssignment => ({
   equipmentName: 'Основной станок',
   startTime: new Date('2026-10-30T10:00:00Z'),
   calculateStartTime: null,
+  workStartReadinessDelay: -90,
   isManualStartTime: true,
   isRelevant: true
 });
@@ -239,6 +240,7 @@ describe('Отмена разделения в остальном техноло
     expect(calendar.props('operation')).toMatchObject({
       operationPositionId: 71,
       startTime: primary().startTime?.toString(),
+      workStartReadinessDelay: primary().workStartReadinessDelay,
       isManualStartTime: true,
       isRelevance: true
     });

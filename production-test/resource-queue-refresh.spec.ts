@@ -36,6 +36,7 @@ const fixture = {
       productionTaskId: 1,
       operationPositionId: 1,
       operationPostionsId: 1,
+      workStartReadinessDelay: -62,
       assignmentId: null,
       entityType: IzdType.cbed,
       operationPosType: StockOrderType.ass,
@@ -129,6 +130,30 @@ describe.each(['user', 'equipment'])(
       await flushPromises();
       scroll.remove();
     };
+
+    it('подставляет округлённые часы из серверных минут, сохраняя отображение столбца', async (): Promise<void> => {
+      const rows =
+        'positions' in table.state ? table.state.positions : table.state.tasks;
+
+      expect(rows[0].initialAdditionalHours).toBe(1.04);
+      expect(rows[0].workStartReadinessDelay).toBe('-1.03');
+      for (const delay of [0, 61, null]) {
+        api.read.mockResolvedValueOnce({
+          ...response(),
+          positions: response().positions.map(item => ({
+            ...item,
+            workStartReadinessDelay: delay
+          }))
+        });
+        await table.reload(12);
+        const updated =
+          'positions' in table.state
+            ? table.state.positions
+            : table.state.tasks;
+
+        expect(updated[0].initialAdditionalHours).toBeUndefined();
+      }
+    });
 
     it('сохраняет строки и все подгруженные страницы до полного обновления', async (): Promise<void> => {
       await paginate();
