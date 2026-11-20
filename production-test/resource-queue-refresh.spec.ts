@@ -36,7 +36,7 @@ const fixture = {
       productionTaskId: 1,
       operationPositionId: 1,
       operationPostionsId: 1,
-      workStartReadinessDelay: -61,
+      workStartReadinessDelay: -62,
       assignmentId: null,
       entityType: IzdType.cbed,
       operationPosType: StockOrderType.ass,
@@ -135,8 +135,8 @@ describe.each(['user', 'equipment'])(
       const rows =
         'positions' in table.state ? table.state.positions : table.state.tasks;
 
-      expect(rows[0].initialAdditionalHours).toBe(1.017);
-      expect(rows[0].workStartReadinessDelay).toBe('-1.02');
+      expect(rows[0].initialAdditionalHours).toBe(1.04);
+      expect(rows[0].workStartReadinessDelay).toBe('-1.03');
       for (const delay of [0, 61, null]) {
         api.read.mockResolvedValueOnce({
           ...response(),

@@ -65,7 +65,7 @@ beforeEach((): void => {
 
 describe('Начало работ в производственном пути', () => {
   it.each([-90, -61])(
-    'подставляет модуль просрочки %s минут с округлением вверх до тысячных часа',
+    'подставляет модуль просрочки %s минут с округлением вверх до сотых часа',
     async (delay): Promise<void> => {
       const value = { ...operation(), workStartReadinessDelay: delay };
       const wrapper = mountControl(value);
@@ -78,7 +78,7 @@ describe('Начало работ в производственном пути',
         '[data-testid="ManualStartTimeModal-Additional-time"] input'
       );
 
-      expect(Number(input.element.value)).toBe(delay === -90 ? 1.5 : 1.017);
+      expect(Number(input.element.value)).toBe(delay === -90 ? 1.5 : 1.02);
       expect(api.save).not.toHaveBeenCalled();
       await modal
         .get('.manual-start-time-modal__actions button:last-child')

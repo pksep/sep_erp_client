@@ -179,7 +179,7 @@ describe('Общая страница ПЗ по операции', () => {
     ]);
     expect(
       table.props('items').map(item => item.initialAdditionalHours)
-    ).toEqual([1.017, 1.017, 1.017]);
+    ).toEqual([1.02, 1.02, 1.02]);
     const exportControl = wrapper.findComponent({
       name: 'TableExcelExportControl'
     });

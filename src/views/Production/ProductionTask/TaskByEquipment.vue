@@ -1215,7 +1215,7 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
  * @param assignmentId - Доля текущего оборудования для разделённой операции.
- * @param initialAdditionalHours - Положительная просрочка готовности, округлённая вверх до тысячных часа.
+ * @param initialAdditionalHours - Положительная просрочка готовности, округлённая вверх до сотых часа.
  */
 const openManualStartTimeModal = async (
   operationPositionId: number,

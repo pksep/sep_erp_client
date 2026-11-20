@@ -2647,14 +2647,15 @@ function operationManualStartFixture() {
   };
 }
 
-test('negative readiness delays round upwards to thousandths without losing an exact thousandth', () => {
+test('negative readiness delays round upwards to hundredths without losing an exact hundredth', () => {
   for (const [minutes, hours] of [
-    [-61, 1.017],
-    [-1, 0.017],
+    [-61, 1.02],
+    [-62, 1.04],
+    [-1, 0.02],
     [-90, 1.5],
-    [-66.06, 1.101],
-    [-74.04000000000002, 1.234],
-    [-74.0406, 1.235]
+    [-66.06, 1.11],
+    [-74.40000000000002, 1.24],
+    [-74.4006, 1.25]
   ]) {
     assert.equal(getManualStartTimeAdditionalHours(minutes), hours);
   }
@@ -2682,9 +2683,9 @@ for (const page of ['TaskByUser', 'TaskByEquipment']) {
       '2026-10-29T08:00:00Z',
       false,
       82,
-      1.017
+      1.02
     );
-    assert.equal(manualStartTimeModal.initialAdditionalHours, 1.017);
+    assert.equal(manualStartTimeModal.initialAdditionalHours, 1.02);
     assert.equal(manualStartTimeModal.isOpen, true);
     assert.deepEqual(requests, [{ operationPositionId: 71, assignmentId: 82 }]);
     editor.closeManualStartTimeModal();
@@ -2721,10 +2722,10 @@ for (const [component, idKey] of [
       workStartCalcType: 'automatic',
       startTimeValue: '2026-10-29T08:00:00Z',
       isManualStartTime: false,
-      initialAdditionalHours: 1.017
+      initialAdditionalHours: 1.02
     });
     assert.deepEqual(events, [
-      ['unmount-edit-start-time', 71, '2026-10-29T08:00:00Z', false, 82, 1.017]
+      ['unmount-edit-start-time', 71, '2026-10-29T08:00:00Z', false, 82, 1.02]
     ]);
   });
 }
@@ -2757,7 +2758,7 @@ for (const page of ['TaskByTOperation', 'TaskByTOperationMetalloworking']) {
       assembleTime: 0,
       workStartReadinessDelay: -61
     });
-    assert.equal(row.initialAdditionalHours, 1.017);
+    assert.equal(row.initialAdditionalHours, 1.02);
     assert.equal(row.workStartReadinessDelay, '-1.02');
   });
 }
@@ -2769,9 +2770,9 @@ test('ExecutiveTableNew: initial readiness hours are editable and use the existi
     assignmentId: 82,
     workStartCalcType: 'automatic',
     startTimeValue: '2026-10-29T08:00:00Z',
-    initialAdditionalHours: 1.017
+    initialAdditionalHours: 1.02
   });
-  assert.equal(editor.manualStartTimeModal.initialAdditionalHours, 1.017);
+  assert.equal(editor.manualStartTimeModal.initialAdditionalHours, 1.02);
   assert.deepEqual(editor.requests, []);
   await editor.submitManualStartTime(new Date('2026-10-29T08:00:00Z'), 61);
   assert.equal(editor.requests[0].additionalMinutes, 61);

@@ -96,7 +96,7 @@ const submitting = ref(false);
 
 /** Предлагает компенсировать только отрицательную просрочку выбранной операции или доли. */
 const initialAdditionalHours = computed((): number | undefined => {
-  // Для операции и выбранной доли используем те же тысячные часа, что на страницах ПЗ.
+  // Для операции и выбранной доли используем те же сотые часа, что на страницах ПЗ.
   return getManualStartTimeAdditionalHours(
     selectedTarget.value?.workStartReadinessDelay
   );

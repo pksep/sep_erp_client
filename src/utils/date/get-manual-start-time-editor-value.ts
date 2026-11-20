@@ -17,7 +17,7 @@ export const getManualStartTimeEditorValue = (
   return startTime || null;
 };
 
-/** Переводит отрицательную просрочку в положительные часы, округлённые вверх до тысячных. */
+/** Переводит отрицательную просрочку в положительные часы, округлённые вверх до сотых. */
 export const getManualStartTimeAdditionalHours = (
   delay: number | null | undefined
 ): number | undefined => {
@@ -25,8 +25,8 @@ export const getManualStartTimeAdditionalHours = (
   if (typeof delay !== 'number' || !Number.isFinite(delay) || delay >= 0)
     return undefined;
 
-  // Убираем погрешность двоичного представления уже точных тысячных часа.
-  const thousandths = Number(((Math.abs(delay) / 60) * 1000).toPrecision(15));
+  // Убираем погрешность двоичного представления уже точных сотых часа.
+  const hundredths = Number(((Math.abs(delay) / 60) * 100).toPrecision(15));
 
-  return Math.ceil(thousandths) / 1000;
+  return Math.ceil(hundredths) / 100;
 };
