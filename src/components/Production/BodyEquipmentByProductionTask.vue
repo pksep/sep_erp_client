@@ -98,6 +98,7 @@
 
         <TableTaskByEntity
           class="body-equipment-by-production-task__table"
+          data-tour-id="EquipmentTask-ProductionTasks"
           :data-testid="`${dataTestid}-Block-Table`"
           :is-fetch-error="stateTasks.isFetchError"
           :items="stateTasks.items"
@@ -237,5 +238,10 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
   justify-content: flex-end;
   gap: 10px;
   min-height: 32px;
+}
+
+.body-equipment-by-production-task__filter {
+  --width: auto;
+  align-self: flex-start;
 }
 </style>
