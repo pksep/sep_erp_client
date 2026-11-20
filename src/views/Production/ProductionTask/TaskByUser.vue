@@ -1340,10 +1340,8 @@ const handleChangeDate = async (newDate: Date): Promise<void> => {
 
   // Только выбор в календаре сохраняет начало; чтение API не запускает пересчёт.
   await setTime();
-  await Promise.all([
-    reloadWorkload(Number(route.params.userId)),
-    reloadTables(Number(route.params.userId))
-  ]);
+  // Общий сценарий обновляет также персональные даты задач после пересчёта очереди.
+  await handleProductionTaskUpdated();
 };
 
 /** Сохраняет оборудование выбранной операции через штатный API назначения. */
@@ -1428,13 +1426,9 @@ const reloadStartTime = async (userId: number): Promise<void> => {
 
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
-  // Обновляем обе таблицы для текущего пользователя, сохраняя фильтры страницы.
+  // Норма дня меняет интервалы операций и задач одной персональной очереди.
   const userId = Number(route.params.userId);
-  await Promise.all([
-    reloadStartTime(userId),
-    reloadWorkload(userId),
-    reloadTables(userId)
-  ]);
+  await Promise.all([reloadStartTime(userId), handleProductionTaskUpdated()]);
 };
 
 /**

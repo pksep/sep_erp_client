@@ -25,6 +25,8 @@
         center: centeredColumns.has(column) || !row.cells[column],
         'executor-board-task__start-time-cell':
           column === tablesEnumConfig.startTime,
+        'executor-board-task__finish-time-cell':
+          column === tablesEnumConfig.calculateNeedsTime,
         'executive-table__td_name': column === tablesEnumConfig.name
       }"
       :data-excel-column="column"
@@ -83,7 +85,7 @@
         />
         <TableTimeAttentionIcon
           v-if="row.startTimeAlert?.tooltip"
-          class="executive-table__icon_time"
+          class="executor-board-task__time-alert"
           :tooltip="row.startTimeAlert.tooltip"
         />
         <YTooltip
@@ -118,7 +120,7 @@
         {{ row.cells[column] || '-' }}
         <TableTimeAttentionIcon
           v-if="row.calculatedTimeAlert?.tooltip"
-          class="executive-table__icon_time"
+          class="executor-board-task__time-alert"
           :tooltip="row.calculatedTimeAlert.tooltip"
         />
       </div>
@@ -228,9 +230,16 @@ const centeredColumns = new Set<tablesEnumConfig>([
 </script>
 
 <style scoped>
-.executor-board-task__start-time-cell {
-  /* Календарь остаётся в своей ячейке, даже когда дата ещё не заполнена. */
+.executor-board-task__start-time-cell,
+.executor-board-task__finish-time-cell {
+  /* Иконки привязаны к своей ячейке независимо от scoped-стилей таблицы ПЗ. */
   position: relative;
+}
+
+.executor-board-task__time-alert {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 
 .executor-board-task__start-time {
