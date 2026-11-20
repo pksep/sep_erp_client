@@ -380,6 +380,9 @@
 </template>
 
 <script setup lang="ts">
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type {
   TaskDelaySortField,
   ExecutiveHeaderItem,
@@ -556,14 +559,37 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
 /** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
 const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
-/** Разрешает переносить только ПЗ на ПЗ, без попадания задач в производственные команды. */
+/** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
-  event.draggedContext.element.kind === 'production' &&
-  event.relatedContext.element?.kind !== 'additional' &&
-  (!props.resourceQueueEnabled ||
-    (canMoveQueuePosition(event.draggedContext.element.position) &&
-      event.relatedContext.element?.kind === 'production' &&
-      canMoveQueuePosition(event.relatedContext.element.position)));
+  props.resourceQueueEnabled
+    ? canMoveQueueRow(event.draggedContext.element) &&
+      Boolean(
+        event.relatedContext.element &&
+          canMoveQueueRow(event.relatedContext.element)
+      )
+    : event.draggedContext.element.kind === 'production' &&
+      event.relatedContext.element?.kind !== 'additional';
+
+/** Персональная задача переносится той же командой, сохраняя самостоятельную идентичность. */
+const canMoveQueueRow = (row: IExecutiveDisplayRow): boolean =>
+  row.kind === 'production'
+    ? canMoveQueuePosition(row.position)
+    : Boolean(
+        row.row.isAutomaticStartTime &&
+          !row.row.isManualStartTime &&
+          row.row.canEditStartDate &&
+          row.row.canReadTask !== false &&
+          permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+      );
+
+/** Строит ссылку без подстановки ID задачи вместо ID производственной операции. */
+const queueRowRef = (row: IExecutiveDisplayRow): ResourceQueueRef =>
+  row.kind === 'production'
+    ? {
+        operationPositionId: row.position.operationPositionId,
+        assignmentId: row.position.assignmentId ?? null
+      }
+    : { taskId: row.row.id, assignmentId: null };
 
 /** Только automatic-сборка текущего исполнителя участвует в локальной цепочке. */
 const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
@@ -575,17 +601,14 @@ const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
  * @param position - Строка производственного задания.
- * @returns true для automatic-операции на целевой странице.
+ * @returns true для существующей позиции на целевой странице независимо от типа расчёта.
  */
 const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
   // Общие потребители таблицы не получают новый управляющий элемент.
   if (!props.manageManualStartTime) return false;
 
-  // Сервер принимает ручную дату только для automatic-типа.
-  return (
-    (!props.resourceQueueEnabled || position.type !== IzdType.detal) &&
-    position.workStartCalcType === WorkStartCalcType.automatic
-  );
+  // Ручная дата адресуется операции или её доле, а не типу сущности.
+  return Boolean(position.operationPositionId);
 };
 
 /**
@@ -593,7 +616,7 @@ const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
  * @param position - Строка производственного задания.
  */
 const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
-  // Не отправляем событие для строки с неподдерживаемым типом расчёта.
+  // Не отправляем событие для строки без существующей позиции операции.
   if (!canManageManualStartTime(position)) return;
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
@@ -615,7 +638,9 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
     position.operationPositionId,
     startTime,
     Boolean(position.isManualStartTime),
-    position.assignmentId ?? null
+    position.assignmentId ?? null,
+    position.type !== IzdType.detal &&
+      position.workStartCalcType === WorkStartCalcType.automatic
   );
 };
 
@@ -686,7 +711,7 @@ const renderStartTimeControl = (
 };
 
 /**
- * Возвращает действие ручного начала только для automatic-операций страницы ПЗ.
+ * Возвращает действие ручного начала для существующих операций страницы ПЗ.
  * @param position - Строка производственного задания.
  * @returns Дополнительные действия меню строки.
  */
@@ -2615,6 +2640,21 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 /** Передаёт перенос одной строки в локальную очередь выбранного исполнителя. */
 const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
   const targetRow = previousDisplayRows[val.moved.newIndex];
+
+  if (props.resourceQueueEnabled) {
+    if (
+      !targetRow ||
+      !canMoveQueueRow(val.moved.element) ||
+      !canMoveQueueRow(targetRow)
+    )
+      return;
+    emit('resource-queue-move', {
+      source: queueRowRef(val.moved.element),
+      target: queueRowRef(targetRow),
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+    return;
+  }
 
   // Внешняя задача не может стать источником или целью производственной очереди.
   if (

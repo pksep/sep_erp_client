@@ -3,7 +3,9 @@
     aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
     position="center"
-    :class="{ 'manual-start-time-modal_queue': props.queueEnabled }"
+    :class="{
+      'manual-start-time-modal_queue': props.queueEnabled
+    }"
     :open="props.open"
     :width="
       props.queueEnabled
@@ -19,6 +21,16 @@
       >
         {{ props.title }}
       </h3>
+
+      <YButton
+        v-if="props.canMakeAutomatic && !props.queueEnabled"
+        class="manual-start-time-modal__promote"
+        data-testid="ManualStartTimeModal-MakeAutomatic"
+        :disabled="props.submitting"
+        :size="SizesEnum.small"
+        @click="emit('make-automatic')"
+        >Сделать автоматической</YButton
+      >
 
       <YBaseFilter
         v-if="props.queueEnabled"
@@ -42,7 +54,7 @@
           aria-label="Точка вставки в очередь"
           class="manual-start-time-modal__queue"
           role="radiogroup"
-          :aria-busy="props.queueSnapshot?.pending || !props.queueSnapshot"
+          :aria-busy="selectionPending"
         >
           <p v-if="!props.queueSnapshot" role="status">
             Загрузка доступных дат…
@@ -57,7 +69,11 @@
                 v-model="selectedQueueKey"
                 type="radio"
                 value="start"
-                :disabled="props.submitting || props.queueSnapshot.pending"
+                :disabled="
+                  props.submitting ||
+                  selectionPending ||
+                  !props.queueSnapshot.queueStart
+                "
                 :name="editorId"
               />
               <span>
@@ -66,19 +82,19 @@
               </span>
             </label>
             <label
-              v-for="item in props.queueSnapshot.items"
-              :key="queueKey(item)"
+              v-for="item in selectionOptions"
+              :key="item.key"
               class="manual-start-time-modal__queue-option"
-              :class="{ 'is-selected': selectedQueueKey === queueKey(item) }"
+              :class="{ 'is-selected': selectedQueueKey === item.key }"
               :title="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
             >
               <input
                 v-model="selectedQueueKey"
                 type="radio"
                 :aria-label="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
-                :disabled="props.submitting || props.queueSnapshot.pending"
+                :disabled="props.submitting || selectionPending"
                 :name="editorId"
-                :value="queueKey(item)"
+                :value="item.key"
               />
               <span>{{ formatQueueOption(item.availableStart) }}</span>
             </label>
@@ -100,7 +116,7 @@
             }}</span>
           </div>
           <p
-            v-if="props.queueSnapshot?.pending"
+            v-if="selectionPending"
             class="manual-start-time-modal__pending"
             role="status"
           >
@@ -245,7 +261,7 @@
           :size="SizesEnum.little"
           :title="
             props.queueEnabled
-              ? 'Сбросить все ручные даты и порядок текущего исполнителя или станка'
+              ? 'Сбросить ручную дату и положение только выбранной работы, вернуть исходный тип расчёта'
               : undefined
           "
           :type="ButtonTypeEnum.secondary"
@@ -257,8 +273,8 @@
         <YButton
           :disabled="
             props.submitting ||
-            (props.queueEnabled && queueMode === 'automatic'
-              ? !props.queueSnapshot || props.queueSnapshot.pending
+            (isAutomaticQueue
+              ? selectionPending || !selectedQueueTime
               : !state.selectedDate)
           "
           :size="SizesEnum.little"
@@ -274,11 +290,17 @@
 
 <script setup lang="ts">
 import type {
+  ResourceQueueRef,
+  ResourceQueueSnapshot
+} from '@/api/interface/resource-queue-snapshot';
+
+import type {
   IManualStartTimeCalendarChange,
   IManualStartTimeDraft,
   IManualStartTimeField,
   IManualStartTimeModalEmit,
   IManualStartTimeModalProps,
+  IManualStartTimeReference,
   ManualStartTimeMode,
   ManualStartTimeUnit
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
@@ -303,10 +325,6 @@ import {
   useTemplateRef,
   watch
 } from 'vue';
-import type {
-  ResourceQueueRef,
-  ResourceQueueSnapshot
-} from '@pksep/zod-shared';
 
 defineOptions({ name: 'ManualStartTimeModal' });
 
@@ -323,10 +341,9 @@ const emit = defineEmits<IManualStartTimeModalEmit>();
 const editorId = useId();
 const queueMode = ref<ManualStartTimeMode>('automatic');
 const queueModeOptions: IOption<ManualStartTimeMode>[] = [
-  { key: 'automatic', value: 'Автоматический' },
+  { key: 'automatic', value: 'Автоматическая' },
   { key: 'manual', value: 'Остальные' }
 ];
-
 /** Принимает только одиночный режим и сохраняет блокировку на время отправки. */
 const changeQueueMode = (value: string | string[]): void => {
   // Общий dropdown поддерживает множественный выбор; здесь разрешены два режима.
@@ -338,11 +355,23 @@ const changeQueueMode = (value: string | string[]): void => {
 const isAutomaticQueue = computed((): boolean =>
   Boolean(props.queueEnabled && queueMode.value === 'automatic')
 );
+const selectionPending = computed(
+  (): boolean => !props.queueSnapshot || props.queueSnapshot.pending
+);
 const selectedQueueKey = ref('start');
 
 /** Различает назначения даже при одинаковой дате окончания. */
 const queueKey = (item: ResourceQueueRef): string =>
-  `${item.operationPositionId}:${item.assignmentId ?? 0}`;
+  item.taskId
+    ? `task:${item.taskId}`
+    : `${item.operationPositionId}:${item.assignmentId ?? 0}`;
+/** Показывает точки вставки только для уже автоматической работы. */
+const selectionOptions = computed<IManualStartTimeReference[]>(() =>
+  (props.queueSnapshot?.items ?? []).map(item => ({
+    ...item,
+    key: queueKey(item)
+  }))
+);
 const selectedQueueItem = computed<
   ResourceQueueSnapshot['items'][number] | undefined
 >(() =>
@@ -523,7 +552,9 @@ const saveStartTime = (): void => {
       'queue-submit',
       item
         ? {
-            operationPositionId: item.operationPositionId,
+            ...(item.taskId
+              ? { taskId: item.taskId }
+              : { operationPositionId: item.operationPositionId }),
             assignmentId: item.assignmentId
           }
         : null
@@ -566,7 +597,7 @@ const handleTimeEnter = (event: KeyboardEvent): void => {
   saveStartTime();
 };
 
-/** Возвращает операцию в automatic-очередь. */
+/** Снимает настройки только открытой работы; общий сброс находится на странице. */
 const resetStartTime = (): void => {
   if (props.submitting || !props.showReset) return;
   if (props.queueEnabled) {
@@ -579,6 +610,14 @@ const resetStartTime = (): void => {
   // Null является явной командой сброса ручного переопределения.
   emit('unmount-submit', null);
 };
+
+watch(
+  () => props.queueEnabled,
+  (enabled, previous): void => {
+    // Сервер подтвердил перевод: показываем очередь, даже если раньше дата была закреплена вручную.
+    if (enabled && !previous) queueMode.value = 'automatic';
+  }
+);
 
 watch(
   [() => props.open, () => props.startTime],
@@ -596,11 +635,21 @@ watch(
 </script>
 
 <style scoped>
+/* Внутренняя ширина учитывает полосу прокрутки самого окна. */
+.manual-start-time-modal :deep(.modal-yui-kit__modal-content) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .manual-start-time-modal__content {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   padding: 24px;
+}
+
+.manual-start-time-modal__promote {
+  margin-bottom: 16px;
 }
 
 .manual-start-time-modal__mode {
@@ -630,10 +679,12 @@ watch(
 
 .manual-start-time-modal__queue {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 10px 6px;
   overflow-y: auto;
+  overflow-x: hidden;
   /* Оставляем место для рамки и фокуса у краёв прокручиваемой области. */
   padding: 3px 8px 3px 3px;
   scrollbar-color: var(--text-link) transparent;
@@ -641,6 +692,7 @@ watch(
 }
 
 .manual-start-time-modal__queue-option {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   justify-content: center;
@@ -651,11 +703,15 @@ watch(
   border: 1px solid var(--border-table);
   color: var(--text-primary);
   font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .manual-start-time-modal__queue-start {
   grid-column: 1 / -1;
+  white-space: normal;
+  text-align: center;
 }
 
 .manual-start-time-modal__queue-option input {

@@ -19,7 +19,7 @@
       <div class="operation-path-start-time__actions">
         <WorkStartCalcTypeIcon
           :is-manual-start-time="target.isManualStartTime"
-          :work-start-calc-type="operation.workStartCalcType"
+          :work-start-calc-type="target.workStartCalcType"
         />
         <YTooltip
           v-if="canEditTarget(target)"
@@ -69,7 +69,6 @@ import {
   SizesEnum,
   Tooltip as YTooltip
 } from '@pksep/yui';
-import { WorkStartCalcType } from '@pksep/zod-shared';
 import { isClientError } from '@pksep/reqi';
 import useProductionTask from '@/api/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -105,6 +104,8 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
 
     return props.operation.startTimeAssignments.map((assignment, index) => ({
       assignmentId: assignment.id,
+      workStartCalcType:
+        assignment.workStartCalcType ?? props.operation.workStartCalcType,
       startTime: assignment.startTime,
       isManualStartTime: assignment.isManualStartTime,
       isRelevant: assignment.isRelevant,
@@ -124,6 +125,7 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
   return [
     {
       assignmentId: props.assignmentId ?? null,
+      workStartCalcType: props.operation.workStartCalcType,
       startTime: props.operation.startTime ?? null,
       isManualStartTime: Boolean(props.operation.isManualStartTime),
       isRelevant: Boolean(props.operation.isRelevance),
@@ -132,14 +134,13 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
   ];
 });
 
-/** Сервер принимает ручное начало только для существующих актуальных automatic-позиций. */
+/** Ручное начало доступно существующей актуальной позиции или её доле любого типа. */
 const canEditTarget = (target: IOperationPathStartTimeTarget): boolean => {
   // Тип расчёта не меняем при закреплении ручной даты.
   return (
     Boolean(props.operation.operationPositionId) &&
     Boolean(props.operation.isRelevance) &&
-    target.isRelevant &&
-    props.operation.workStartCalcType === WorkStartCalcType.automatic
+    target.isRelevant
   );
 };
 

@@ -296,14 +296,16 @@
         />
 
         <ManualStartTimeModal
-          queue-enabled
           use-work-calendar
+          :can-make-automatic="!manualStartTimeModal.queueEnabled"
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
+          :queue-enabled="manualStartTimeModal.queueEnabled"
           :queue-snapshot="resourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
           :submitting="resourceQueue.busy.value"
-          @queue-reset="resetLocalQueue"
+          @make-automatic="makeSelectedWorkAutomatic"
+          @queue-reset="resetSelectedOperation"
           @queue-submit="submitLocalQueue"
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
@@ -314,6 +316,11 @@
 </template>
 
 <script setup lang="ts">
+import type {
+  ResourceQueueDrag,
+  ResourceQueueRef
+} from '@/api/interface/resource-queue-snapshot';
+
 import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import type { ITaskByEquipmentPageProps } from './interface/task-resource-page';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
@@ -344,7 +351,7 @@ import {
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
-import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
+
 import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
@@ -1217,21 +1224,54 @@ const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
-  assignmentId: number | null = null
+  assignmentId: number | null = null,
+  queueEnabled = false
 ): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.queueEnabled = queueEnabled;
   manualStartTimeModal.isOpen = true;
+  // Остальные типы используют только даты работ, без изменения порядка очереди.
   try {
-    await resourceQueue.load({ operationPositionId, assignmentId });
+    if (queueEnabled)
+      await resourceQueue.load({ operationPositionId, assignmentId });
   } catch (error) {
-    closeManualStartTimeModal();
+    if (queueEnabled) closeManualStartTimeModal();
     showMessage(
       '',
       isClientError(error) ? error.message : 'Не удалось загрузить очередь',
+      'e'
+    );
+  }
+};
+
+/** Явно переводит только выбранную персональную работу в автоматическую очередь. */
+const makeSelectedWorkAutomatic = async (): Promise<void> => {
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
+    return;
+  const source: ResourceQueueRef = {
+    operationPositionId: manualStartTimeModal.operationPositionId,
+    assignmentId: manualStartTimeModal.assignmentId
+  };
+  try {
+    await resourceQueue.makeAutomatic(source);
+    if (
+      manualStartTimeModal.operationPositionId !== source.operationPositionId ||
+      manualStartTimeModal.assignmentId !== source.assignmentId
+    )
+      return;
+    manualStartTimeModal.queueEnabled = true;
+    manualStartTimeModal.isManualStartTime = false;
+    await resourceQueue.load(source);
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось включить автоматический расчёт',
       'e'
     );
   }
@@ -1280,6 +1320,27 @@ const moveLocalQueueByDrag = async (
   }
 };
 
+/** Модальный сброс адресуется одной операции или доле выбранного оборудования. */
+const resetSelectedOperation = async (): Promise<void> => {
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
+    return;
+  try {
+    await resourceQueue.reset({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      assignmentId: manualStartTimeModal.assignmentId
+    });
+    closeManualStartTimeModal();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось сбросить начало выбранной операции',
+      'e'
+    );
+  }
+};
+
 /** Снимает ручные настройки только очереди выбранного оборудования. */
 const resetLocalQueue = async (): Promise<void> => {
   try {
@@ -1302,7 +1363,16 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.queueEnabled = false;
 };
+
+watch(
+  () => route.params.equipmentId,
+  (): void => {
+    // Открытый редактор принадлежит прежнему оборудованию.
+    closeManualStartTimeModal();
+  }
+);
 
 /**
  * Сохраняет ручное начало либо сбрасывает его и перечитывает секции страницы.

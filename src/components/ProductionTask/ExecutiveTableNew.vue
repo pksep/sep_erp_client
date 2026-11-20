@@ -414,7 +414,6 @@ import {
   ProductionOperationType,
   productionTaskByOperationTableConfig,
   StockOrderType,
-  WorkStartCalcType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
@@ -548,16 +547,12 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
   isManualStartTime: false
 });
 
-/** Проверяет прежнее серверное ограничение ручного начала на automatic-операции. */
+/** Разрешает ручное начало существующих позиций любого типа на целевой странице. */
 const canManageManualStartTime = (
   position: IExecutiveTableItemNew
 ): boolean => {
   // Явное включение редактора защищает других потребителей общей таблицы.
-  return Boolean(
-    props.manageManualStartTime &&
-      position.operationPosId &&
-      position.workStartCalcType === WorkStartCalcType.automatic
-  );
+  return Boolean(props.manageManualStartTime && position.operationPosId);
 };
 
 /** Открывает существующий редактор с датой предыдущей строки для ручного начала. */
@@ -632,7 +627,7 @@ const submitManualStartTime = async (
 const getManualStartTimeOptions = (
   position: IExecutiveTableItemNew
 ): ITableItemPopoverOption[] => {
-  // Неавтоматические типы продолжают рассчитываться сервером.
+  // Права и сохранение общие для всех типов расчёта.
   if (!canManageManualStartTime(position)) return [];
 
   return [
