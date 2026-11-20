@@ -90,11 +90,15 @@ export const getExecutorBoardTaskRows = (
         ? calculateEndDate(validStart, norm, { dailyWorkMinutes })
         : null;
     const calculatedStart =
-      hasNorm && validDue ? calculateStartDate(validDue, norm) : null;
+      hasNorm && validDue
+        ? calculateStartDate(validDue, norm, { dailyWorkMinutes })
+        : null;
 
     return [
       {
         id: task.id,
+        isAutomaticStartTime: task.isAutomaticStartTime,
+        isManualStartTime: task.isManualStartTime,
         // Контекст нужен штатной карточке поверх текущей страницы.
         projectId: task.projectId,
         canReadTask: task.canReadTask,

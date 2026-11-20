@@ -20,6 +20,8 @@ export interface IExecutorTaskDisplayContext {
 
 /** Только поля общего списка Board, используемые строками ПЗ по исполнителю. */
 export interface IExecutorBoardTask {
+  isAutomaticStartTime?: boolean;
+  isManualStartTime?: boolean;
   id: number;
   projectId?: number;
   projectPrefix?: string;
@@ -70,6 +72,8 @@ export interface IExecutorBoardTaskPage {
 }
 
 export interface IExecutorBoardTaskRow {
+  isAutomaticStartTime?: boolean;
+  isManualStartTime?: boolean;
   id: number;
   projectId?: number;
   image?: string;

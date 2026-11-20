@@ -1,10 +1,12 @@
-import { ref, watch, onBeforeUnmount } from 'vue';
 import type {
-  ResourceQueueScope,
+  ResourceQueueDrag,
   ResourceQueueRef,
   ResourceQueueSnapshot,
-  ResourceQueueDrag
-} from '@pksep/zod-shared';
+  ResourceQueueTask
+} from '@/api/interface/resource-queue-snapshot';
+import { ref, watch, onBeforeUnmount } from 'vue';
+import type { ResourceQueueScope } from '@pksep/zod-shared';
+
 import useProductionTask from '@/api/production-task';
 import type { IResourceQueueSnapshot } from '@/api/interface/resource-queue-snapshot';
 import { showMessage } from '@/utils';
@@ -20,7 +22,11 @@ export const useResourceProductionQueue = (
     fetchMoveResourceQueue,
     fetchResetResourceQueue
   } = useProductionTask();
+  const { fetchMakeResourceWorkAutomatic, fetchResourceTaskStart } =
+    useProductionTask();
   const snapshot = ref<IResourceQueueSnapshot | null>(null);
+  const tasks = ref<ResourceQueueTask[]>([]);
+  const workdays = ref<Record<string, number>>({});
   const busy = ref(false);
   const canReset = ref(false);
   let availabilityRequestId = 0;
@@ -77,12 +83,19 @@ export const useResourceProductionQueue = (
       isCurrentScope(scope)
     ) {
       canReset.value = result.hasResettableChanges === true && !result.pending;
+      tasks.value = result.tasks ?? [];
+      workdays.value = result.dailyWorkMinutes ?? {};
     }
   };
 
   watch(
     [() => getScope().entityType, () => getScope().resourceId],
     async (): Promise<void> => {
+      // Персональные даты прежнего исполнителя нельзя применять к следующему.
+      tasks.value = [];
+      workdays.value = {};
+      snapshot.value = null;
+      requestId++;
       try {
         // Новый ресурс всегда проверяем до первого доступного сброса.
         await refreshResetAvailability();
@@ -137,6 +150,8 @@ export const useResourceProductionQueue = (
     }
     if (!active || !isCurrentScope(scope)) return;
     snapshot.value = result;
+    tasks.value = result.tasks ?? [];
+    workdays.value = result.dailyWorkMinutes ?? {};
     await onChanged();
     showMessage(
       '',
@@ -188,6 +203,7 @@ export const useResourceProductionQueue = (
       const rows = current.items;
       const targetIndex = rows.findIndex(
         row =>
+          row.taskId === change.target.taskId &&
           row.operationPositionId === change.target.operationPositionId &&
           row.assignmentId === change.target.assignmentId
       );
@@ -205,6 +221,7 @@ export const useResourceProductionQueue = (
           after: predecessor
             ? {
                 operationPositionId: predecessor.operationPositionId,
+                taskId: predecessor.taskId,
                 assignmentId: predecessor.assignmentId
               }
             : null
@@ -215,8 +232,8 @@ export const useResourceProductionQueue = (
     }
   };
 
-  /** Массовый сброс сохраняет базовое начало ресурса и не меняет относительные типы. */
-  const reset = async (): Promise<void> => {
+  /** Source ограничивает сброс одной работой; панель страницы передаёт общий сброс. */
+  const reset = async (source?: ResourceQueueRef): Promise<void> => {
     if (busy.value) return;
     requestId++;
     busy.value = true;
@@ -225,7 +242,11 @@ export const useResourceProductionQueue = (
       const current = await fetchResourceQueue(scope);
       if (!active || !isCurrentScope(scope)) return;
       await settle(
-        await fetchResetResourceQueue({ ...scope, revision: current.revision })
+        await fetchResetResourceQueue({
+          ...scope,
+          revision: current.revision,
+          ...(source ? { source } : {})
+        })
       );
     } finally {
       busy.value = false;
@@ -238,6 +259,41 @@ export const useResourceProductionQueue = (
   });
 
   return {
+    tasks,
+    workdays,
+    /** Перевод сохраняется сервером до открытия автоматического списка. */
+    makeAutomatic: async (source: ResourceQueueRef): Promise<void> => {
+      if (busy.value) return;
+      busy.value = true;
+      try {
+        await settle(
+          await fetchMakeResourceWorkAutomatic({ ...getScope(), source })
+        );
+      } finally {
+        busy.value = false;
+      }
+    },
+    /** Ручная дата персональной задачи не меняет общий срок в карточке Board. */
+    setTaskStart: async (
+      taskId: number,
+      time: Date | null,
+      additionalMinutes?: number
+    ): Promise<void> => {
+      if (busy.value) return;
+      busy.value = true;
+      try {
+        await settle(
+          await fetchResourceTaskStart({
+            ...getScope(),
+            taskId,
+            time,
+            additionalMinutes
+          })
+        );
+      } finally {
+        busy.value = false;
+      }
+    },
     snapshot,
     busy,
     canReset,

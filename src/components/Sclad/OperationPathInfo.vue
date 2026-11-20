@@ -904,6 +904,8 @@ const displayRows = computed((): IOperationPathDisplayRow[] =>
             ? {
                 // Каждая ячейка берётся из одного назначения, без общих дат соседних долей.
                 startTimeAssignments: [assignment],
+                workStartCalcType:
+                  assignment.workStartCalcType ?? operation.workStartCalcType,
                 userId: assignment.userId,
                 userLogin: assignment.userLogin,
                 equipmentId: assignment.equipmentId,

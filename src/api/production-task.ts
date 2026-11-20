@@ -1,3 +1,13 @@
+import { parseResourceQueueSnapshot } from './interface/resource-queue-snapshot';
+
+import type {
+  ResourceQueueMove,
+  ResourceQueuePreview,
+  ResourceQueuePromote,
+  ResourceQueueReset,
+  ResourceQueueSnapshot,
+  ResourceQueueTaskStart
+} from '@/api/interface/resource-queue-snapshot';
 import {
   GetProductionTaskByEquipmentDtoZodType,
   IGetByOperation,
@@ -44,14 +54,9 @@ import {
   ModelStartTime
 } from '@pksep/zod-shared';
 import { ResourceWorkdaySchema, type ResourceWorkday } from '@pksep/zod-shared';
-import type {
-  ResourceQueuePreview,
-  ResourceQueueMove,
-  ResourceQueueReset,
-  ResourceQueueSnapshot
-} from '@pksep/zod-shared';
+
 import type { ResourceQueueScope } from '@pksep/zod-shared';
-import { ResourceQueueSnapshotSchema } from '@pksep/zod-shared';
+
 import type { IResourceQueueSnapshot } from './interface/resource-queue-snapshot';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
@@ -86,6 +91,25 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /** Включает персональную работу в общий автоматический расчёт ресурса. */
+  const fetchMakeResourceWorkAutomatic = async (
+    data: ResourceQueuePromote
+  ): Promise<ResourceQueueSnapshot> =>
+    parseResourceQueueSnapshot(
+      await serverApi.put('/production-task/resource-queue/automatic', data, {
+        parsed: true
+      })
+    );
+
+  /** Сохраняет персональную дату задачи с пересчётом общей очереди. */
+  const fetchResourceTaskStart = async (
+    data: ResourceQueueTaskStart
+  ): Promise<ResourceQueueSnapshot> =>
+    parseResourceQueueSnapshot(
+      await serverApi.put('/production-task/resource-queue/task-start', data, {
+        parsed: true
+      })
+    );
   /** Читает действующие нормы ресурса для расчёта начала задачи в календаре ПЗ. */
   const fetchResourceWorkCalendar = async (
     scope: ResourceQueueScope
@@ -555,14 +579,8 @@ const useProductionTask = () => {
       { parsed: true }
     );
 
-    // Старый общий пакет удаляет новое поле при разборе; сохраняем его явно.
-    return {
-      ...ResourceQueueSnapshotSchema.parse(result),
-      dateReferences: ResourceQueueSnapshotSchema.shape.items.parse(
-        result.dateReferences ?? []
-      ),
-      hasResettableChanges: result.hasResettableChanges === true
-    };
+    // Совместимый parser сохраняет персональные задачи и календарь до обновления shared.
+    return parseResourceQueueSnapshot(result);
   };
 
   /** Вставляет строку в локальную последовательность без перестановки целых ПЗ. */
@@ -575,7 +593,7 @@ const useProductionTask = () => {
       { parsed: true }
     );
 
-    return ResourceQueueSnapshotSchema.parse(result);
+    return parseResourceQueueSnapshot(result);
   };
 
   /** Снимает ручные начала и порядок только выбранной производственной очереди. */
@@ -588,7 +606,7 @@ const useProductionTask = () => {
       { parsed: true }
     );
 
-    return ResourceQueueSnapshotSchema.parse(result);
+    return parseResourceQueueSnapshot(result);
   };
 
   /**
@@ -987,6 +1005,8 @@ const useProductionTask = () => {
     fetchSetStartTimeByUserId,
     fetchSetOperationPositionStartTime,
     fetchResourceQueue,
+    fetchMakeResourceWorkAutomatic,
+    fetchResourceTaskStart,
     fetchMoveResourceQueue,
     fetchResetResourceQueue,
     fetchNeedsByProductionTask,

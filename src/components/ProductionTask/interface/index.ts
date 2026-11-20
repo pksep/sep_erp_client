@@ -37,7 +37,7 @@ import type {
   ModelShipments,
   ReorderProductionTasksDtoZodType
 } from '@pksep/zod-shared';
-import type { ResourceQueueDrag } from '@pksep/zod-shared';
+import type { ResourceQueueDrag } from '@/api/interface/resource-queue-snapshot';
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
@@ -512,6 +512,7 @@ export interface ITaskByOperationsWithDelays extends ITaskByOperations {
 }
 
 export interface IOperationByPtAssignment {
+  workStartCalcType?: string | null;
   isManualStartTime?: boolean;
   id: number;
   priority: number;

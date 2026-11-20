@@ -293,53 +293,18 @@ describe('Начало работ в производственном пути',
     expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
   });
 
-  it.each([{ operationPositionId: null }, { isRelevance: false }])(
-    'не открывает редактор неподдерживаемой позиции %j',
-    (changes): void => {
-      const wrapper = mountControl({ ...operation(), ...changes });
+  it.each([
+    { workStartCalcType: WorkStartCalcType.byStockOrderDate },
+    { operationPositionId: null },
+    { isRelevance: false }
+  ])('не открывает редактор неподдерживаемой позиции %j', (changes): void => {
+    const wrapper = mountControl({ ...operation(), ...changes });
 
-      expect(
-        wrapper
-          .find('button[data-testid="OperationPathStartTime-Edit"]')
-          .exists()
-      ).toBe(false);
-      expect(api.save).not.toHaveBeenCalled();
-    }
-  );
-
-  it.each(Object.values(WorkStartCalcType))(
-    'сохраняет и сбрасывает ручную дату для типа %s без смены типа расчёта',
-    async (workStartCalcType): Promise<void> => {
-      const value = { ...operation(), workStartCalcType };
-      const wrapper = mountControl(value);
-      const button = wrapper.get(
-        'button[data-testid="OperationPathStartTime-Edit"]'
-      );
-      await button.trigger('click');
-      const modal = wrapper.getComponent(ManualStartTimeModal);
-      const time = new Date('2026-11-20T06:00:00Z');
-      modal.vm.$emit('unmount-submit', time, 60);
-      await flushPromises();
-      expect(api.save).toHaveBeenLastCalledWith({
-        operationPositionId: 71,
-        time,
-        additionalMinutes: 60
-      });
-      await wrapper.setProps({
-        operation: { ...value, isManualStartTime: true, startTime: time }
-      });
-      await button.trigger('click');
-      wrapper
-        .getComponent(ManualStartTimeModal)
-        .vm.$emit('unmount-submit', null);
-      await flushPromises();
-      expect(api.save).toHaveBeenLastCalledWith({
-        operationPositionId: 71,
-        time: null
-      });
-      expect(value.workStartCalcType).toBe(workStartCalcType);
-    }
-  );
+    expect(
+      wrapper.find('button[data-testid="OperationPathStartTime-Edit"]').exists()
+    ).toBe(false);
+    expect(api.save).not.toHaveBeenCalled();
+  });
 
   it('сохраняет запрет записи без права редактирования ПЗ', async (): Promise<void> => {
     api.canUpdate = false;

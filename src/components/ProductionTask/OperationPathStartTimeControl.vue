@@ -19,7 +19,7 @@
       <div class="operation-path-start-time__actions">
         <WorkStartCalcTypeIcon
           :is-manual-start-time="target.isManualStartTime"
-          :work-start-calc-type="operation.workStartCalcType"
+          :work-start-calc-type="target.workStartCalcType"
         />
         <YTooltip
           v-if="canEditTarget(target)"
@@ -104,6 +104,8 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
 
     return props.operation.startTimeAssignments.map((assignment, index) => ({
       assignmentId: assignment.id,
+      workStartCalcType:
+        assignment.workStartCalcType ?? props.operation.workStartCalcType,
       startTime: assignment.startTime,
       isManualStartTime: assignment.isManualStartTime,
       isRelevant: assignment.isRelevant,
@@ -123,6 +125,7 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
   return [
     {
       assignmentId: props.assignmentId ?? null,
+      workStartCalcType: props.operation.workStartCalcType,
       startTime: props.operation.startTime ?? null,
       isManualStartTime: Boolean(props.operation.isManualStartTime),
       isRelevant: Boolean(props.operation.isRelevance),

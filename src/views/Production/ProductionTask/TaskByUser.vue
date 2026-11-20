@@ -318,33 +318,33 @@
 
         <ManualStartTimeModal
           use-work-calendar
+          :can-make-automatic="!manualStartTimeModal.queueEnabled"
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :queue-enabled="manualStartTimeModal.queueEnabled"
           :queue-snapshot="resourceQueue.snapshot.value"
-          :reference-enabled="!manualStartTimeModal.queueEnabled"
-          :reference-error="startTimeReferencesError"
-          :reference-options="startTimeReferences"
-          :reference-pending="isStartTimeReferencesLoading"
           :start-time="manualStartTimeModal.startTime"
           :submitting="resourceQueue.busy.value"
-          @queue-reset="resetLocalQueue"
+          @make-automatic="makeSelectedWorkAutomatic"
+          @queue-reset="resetSelectedOperation"
           @queue-submit="submitLocalQueue"
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
         />
         <ManualStartTimeModal
           title="Начало работ по задаче"
-          reference-enabled
           use-work-calendar
+          :can-make-automatic="!boardStartTimeTask?.isAutomaticStartTime"
+          :is-manual-start-time="boardStartTimeTask?.isManualStartTime"
           :open="Boolean(boardStartTimeTask)"
+          :queue-enabled="boardStartTimeTask?.isAutomaticStartTime"
           :queue-snapshot="resourceQueue.snapshot.value"
-          :reference-error="startTimeReferencesError"
-          :reference-options="startTimeReferences"
-          :reference-pending="isStartTimeReferencesLoading"
-          :show-reset="false"
+          :show-reset="Boolean(boardStartTimeTask?.isAutomaticStartTime)"
           :start-time="boardStartTimeTask?.startTimeValue ?? null"
-          :submitting="isBoardStartTimeSaving"
+          :submitting="isBoardStartTimeSaving || resourceQueue.busy.value"
+          @make-automatic="makeBoardTaskAutomatic"
+          @queue-reset="resetSelectedBoardTask"
+          @queue-submit="submitBoardQueue"
           @unmount-close="closeBoardStartTime"
           @unmount-submit="submitBoardStartTime"
         />
@@ -365,16 +365,18 @@
 </template>
 
 <script setup lang="ts">
+import type {
+  ResourceQueueDrag,
+  ResourceQueueRef
+} from '@/api/interface/resource-queue-snapshot';
+
 import type { TaskByUserTable } from './interfaces/task-by-user-table';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
-import type {
-  IManualStartTimeEditorState,
-  IManualStartTimeReference
-} from '@/components/ProductionTask/interface/manual-start-time-modal';
+import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import type { ITaskByUserPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
@@ -396,13 +398,13 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
-import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
+
 import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
 import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import {
   ReorderProductionTasksDtoZodType,
   type IWorkloadByOperationData,
-  type WorkStartCalcTypeFilter,
+  WorkStartCalcTypeFilter,
   StockOrderType,
   calculateEndDate,
   createCorrectColumnConfig,
@@ -618,87 +620,26 @@ const readOnlyBoardTask = computed<IExecutorBoardTask | null>(
 const taskBoardStore = useTaskBoardStore();
 const projectsStore = useTaskBoardProjectsStore();
 const permissionsStore = usePermissionsStore();
-const boardStartTimeTask = ref<IExecutorBoardTaskRow | null>(null);
-const isBoardStartTimeSaving = ref(false);
-const isStartTimeReferencesLoading = ref(false);
-const startTimeReferencesError = ref('');
-const startTimeReferenceWorkdays = ref<Record<string, number>>({});
-let startTimeReferenceRequest = 0;
-
-/** Полный список работ исполнителя не зависит от фильтров и страниц таблицы. */
-const startTimeReferences = computed<IManualStartTimeReference[]>(() => {
-  const operations = (resourceQueue.snapshot.value?.dateReferences ?? [])
-    .filter(
-      item =>
-        item.operationPositionId !== manualStartTimeModal.operationPositionId ||
-        item.assignmentId !== manualStartTimeModal.assignmentId
-    )
-    .map(item => ({
-      ...item,
-      key: `operation:${item.operationPositionId}:${item.assignmentId ?? 0}`
-    }));
-  const tasks = getExecutorBoardTaskRows(
-    boardTasks.state.tasks,
-    '',
-    null,
-    null,
-    null,
-    startTimeReferenceWorkdays.value
-  ).flatMap(row =>
-    row.id !== boardStartTimeTask.value?.id && row.endTimeValue
-      ? [
-          {
-            key: `task:${row.id}`,
-            label: `Задача №${row.id} · ${row.cells[tablesEnumConfig.name]}`,
-            availableStart: calculateEndDate(row.endTimeValue, 0, {
-              dailyWorkMinutes: startTimeReferenceWorkdays.value
-            })
-          }
-        ]
-      : []
+/** Персональная дата ERP не меняет карточку задачи у других исполнителей. */
+const scheduledBoardTasks = computed<IExecutorBoardTask[]>(() => {
+  const settings = new Map(
+    resourceQueue.tasks.value.map(task => [task.taskId, task])
   );
-
-  return [...operations, ...tasks].sort(
-    (left, right) =>
-      left.availableStart.getTime() - right.availableStart.getTime()
-  );
+  return boardTasks.state.tasks.map(task => {
+    const personal = settings.get(task.id);
+    return personal
+      ? {
+          ...task,
+          startDate: personal.startTime?.toISOString() ?? null,
+          isAutomaticStartTime: true,
+          isManualStartTime: personal.isManualStartTime
+        }
+      : task;
+  });
 });
 
-/** Читает актуальные даты и календарь для однократного выбора после другой работы. */
-const loadStartTimeReferences = async (): Promise<void> => {
-  const request = ++startTimeReferenceRequest;
-  const userId = Number(props.userId);
-  isStartTimeReferencesLoading.value = true;
-  startTimeReferencesError.value = '';
-  try {
-    const [, days] = await Promise.all([
-      resourceQueue.load(),
-      fetchResourceWorkCalendar({
-        entityType: StockOrderType.ass,
-        resourceId: userId
-      })
-    ]);
-    // Ответ прежнего исполнителя не должен менять календарь нового редактора.
-    if (
-      request === startTimeReferenceRequest &&
-      userId === Number(props.userId)
-    ) {
-      startTimeReferenceWorkdays.value = Object.fromEntries(
-        days.map(day => [day.workDate, day.minutes])
-      );
-    }
-  } catch (error) {
-    if (request === startTimeReferenceRequest) {
-      startTimeReferencesError.value =
-        'Не удалось загрузить доступные даты. Выберите дату вручную.';
-    }
-    throw error;
-  } finally {
-    if (request === startTimeReferenceRequest)
-      isStartTimeReferencesLoading.value = false;
-  }
-};
-
+const boardStartTimeTask = ref<IExecutorBoardTaskRow | null>(null);
+const isBoardStartTimeSaving = ref(false);
 /** Открывает общий календарь для разрешённого поля существующей задачи. */
 const openBoardStartTime = async (
   row: IExecutorBoardTaskRow
@@ -712,12 +653,57 @@ const openBoardStartTime = async (
     return;
 
   boardStartTimeTask.value = row;
+  if (row.isAutomaticStartTime)
+    await resourceQueue.load({ taskId: row.id, assignmentId: null });
+};
+
+/** Переводит задачу только текущего исполнителя, затем открывает её очередь. */
+const makeBoardTaskAutomatic = async (): Promise<void> => {
+  const selected = boardStartTimeTask.value;
+  if (!selected) return;
   try {
-    await loadStartTimeReferences();
-  } catch {
-    if (boardStartTimeTask.value?.id === row.id) {
-      showMessage('', 'Не удалось загрузить доступные даты', 'e');
-    }
+    await resourceQueue.makeAutomatic({
+      taskId: selected.id,
+      assignmentId: null
+    });
+    if (boardStartTimeTask.value !== selected) return;
+    const updated = boardTaskRows.value.find(row => row.id === selected.id);
+    boardStartTimeTask.value = updated ?? {
+      ...selected,
+      isAutomaticStartTime: true,
+      isManualStartTime: false
+    };
+    await resourceQueue.load({ taskId: selected.id, assignmentId: null });
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось включить автоматический расчёт',
+      'e'
+    );
+  }
+};
+
+/** Сохраняет место задачи в общей очереди наравне с производственными операциями. */
+const submitBoardQueue = async (
+  after: ResourceQueueRef | null
+): Promise<void> => {
+  const selected = boardStartTimeTask.value;
+  if (!selected) return;
+  try {
+    await resourceQueue.move(
+      { taskId: selected.id, assignmentId: null },
+      after
+    );
+    boardStartTimeTask.value = null;
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error ? error.message : 'Не удалось изменить очередь',
+      'e'
+    );
+    await resourceQueue.load({ taskId: selected.id, assignmentId: null });
   }
 };
 
@@ -736,7 +722,7 @@ const submitBoardStartTime = async (
   if (
     !selected ||
     selected.canReadTask === false ||
-    !time ||
+    (!time && !selected.isAutomaticStartTime) ||
     isBoardStartTimeSaving.value ||
     !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
   )
@@ -745,6 +731,11 @@ const submitBoardStartTime = async (
   isBoardStartTimeSaving.value = true;
 
   try {
+    if (selected.isAutomaticStartTime) {
+      await resourceQueue.setTaskStart(selected.id, time, additionalMinutes);
+      boardStartTimeTask.value = null;
+      return;
+    }
     // Читаем актуальные нормы исполнителя, включая закрытые и сокращённые дни.
     const days = await fetchResourceWorkCalendar({
       entityType: StockOrderType.ass,
@@ -839,7 +830,7 @@ const openBoardTask = async (row: IExecutorBoardTaskRow): Promise<void> => {
 const executorWorkload = computed(() =>
   addExecutorBoardTaskWorkload(
     stateWorkload.items,
-    boardTasks.state.tasks,
+    scheduledBoardTasks.value,
     Number(props.userId),
     userLogin.value
   )
@@ -851,11 +842,18 @@ const boardTaskRows = computed<IExecutorBoardTaskRow[]>(() => {
 
   // Поиск и оба диапазона общей таблицы применяются также к задачам Board.
   return getExecutorBoardTaskRows(
-    boardTasks.state.tasks,
+    scheduledBoardTasks.value,
     automaticTable.state.searchString,
     automaticRange.value,
     automaticTable.requiredReadyRange.value,
-    projectsStore.currentBoardUserId
+    projectsStore.currentBoardUserId,
+    resourceQueue.workdays.value
+  ).filter(row =>
+    calcTypeSelection.value === WorkStartCalcTypeFilter.automatic
+      ? row.isAutomaticStartTime && !row.isManualStartTime
+      : calcTypeSelection.value === WorkStartCalcTypeFilter.other
+        ? !row.isAutomaticStartTime || row.isManualStartTime
+        : true
   );
 });
 
@@ -894,6 +892,9 @@ watch(
   () => props.userId,
   userId => {
     // Смена исполнителя очищает прежние задачи до нового запроса.
+    boardStartTimeTask.value = null;
+    manualStartTimeModal.isOpen = false;
+    manualStartTimeModal.operationPositionId = null;
     void boardTasks.reload(Number(userId));
   },
   { immediate: true }
@@ -1473,12 +1474,40 @@ const openManualStartTimeModal = async (
   try {
     if (queueEnabled)
       await resourceQueue.load({ operationPositionId, assignmentId });
-    else await loadStartTimeReferences();
   } catch (error) {
     if (queueEnabled) closeManualStartTimeModal();
     showMessage(
       '',
       isClientError(error) ? error.message : 'Не удалось загрузить очередь',
+      'e'
+    );
+  }
+};
+
+/** Явно переводит только выбранную персональную работу в автоматическую очередь. */
+const makeSelectedWorkAutomatic = async (): Promise<void> => {
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
+    return;
+  const source: ResourceQueueRef = {
+    operationPositionId: manualStartTimeModal.operationPositionId,
+    assignmentId: manualStartTimeModal.assignmentId
+  };
+  try {
+    await resourceQueue.makeAutomatic(source);
+    if (
+      manualStartTimeModal.operationPositionId !== source.operationPositionId ||
+      manualStartTimeModal.assignmentId !== source.assignmentId
+    )
+      return;
+    manualStartTimeModal.queueEnabled = true;
+    manualStartTimeModal.isManualStartTime = false;
+    await resourceQueue.load(source);
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось включить автоматический расчёт',
       'e'
     );
   }
@@ -1527,11 +1556,52 @@ const moveLocalQueueByDrag = async (
   }
 };
 
+/** Модальный сброс сохраняет настройки остальных операций, долей и задач. */
+const resetSelectedOperation = async (): Promise<void> => {
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
+    return;
+  try {
+    await resourceQueue.reset({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      assignmentId: manualStartTimeModal.assignmentId
+    });
+    closeManualStartTimeModal();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось сбросить начало выбранной операции',
+      'e'
+    );
+  }
+};
+
+/** Снимает ручную дату и положение только открытой задачи текущего исполнителя. */
+const resetSelectedBoardTask = async (): Promise<void> => {
+  const selected = boardStartTimeTask.value;
+  if (!selected || resourceQueue.busy.value || isBoardStartTimeSaving.value)
+    return;
+  try {
+    await resourceQueue.reset({ taskId: selected.id, assignmentId: null });
+    boardStartTimeTask.value = null;
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось сбросить начало выбранной задачи',
+      'e'
+    );
+  }
+};
+
 /** Очищает все ручные даты и связи automatic-сборки выбранного исполнителя. */
 const resetLocalQueue = async (): Promise<void> => {
   try {
     await resourceQueue.reset();
     closeManualStartTimeModal();
+    boardStartTimeTask.value = null;
   } catch (error) {
     showMessage(
       '',

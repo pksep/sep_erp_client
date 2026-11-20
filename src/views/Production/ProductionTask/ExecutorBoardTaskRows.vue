@@ -1,7 +1,20 @@
 <template>
   <template v-for="(row, index) in rows" :key="row.id">
     <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->
-    <YTableTd class="executive-table__td" />
+    <YTableTd
+      class="executive-table__td drag-handle"
+      :class="{
+        'drag-handle_active':
+          row.isAutomaticStartTime &&
+          !row.isManualStartTime &&
+          row.canEditStartDate &&
+          permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+      }"
+    >
+      <div v-if="row.isAutomaticStartTime" class="center_block">
+        <YIcon :name="IconNameEnum.move" />
+      </div>
+    </YTableTd>
     <YTableTd class="executive-table__td" />
     <YTableTd
       v-for="column in columns"
@@ -63,6 +76,11 @@
         <span :class="row.startTimeAlert?.className">{{
           row.cells[column] || '-'
         }}</span>
+        <WorkStartCalcTypeIcon
+          v-if="row.isAutomaticStartTime"
+          :is-manual-start-time="row.isManualStartTime"
+          :work-start-calc-type="WorkStartCalcType.automatic"
+        />
         <TableTimeAttentionIcon
           v-if="row.startTimeAlert?.tooltip"
           class="executive-table__icon_time"
@@ -131,9 +149,12 @@
 </template>
 
 <script setup lang="ts">
-import { tablesEnumConfig } from '@pksep/zod-shared';
+import { tablesEnumConfig, WorkStartCalcType } from '@pksep/zod-shared';
+import WorkStartCalcTypeIcon from '@/components/ProductionTask/WorkStartCalcTypeIcon.vue';
 import {
   Badges,
+  Icon as YIcon,
+  IconNameEnum,
   BadgesTypeEnum,
   Button as YButton,
   ButtonTypeEnum,

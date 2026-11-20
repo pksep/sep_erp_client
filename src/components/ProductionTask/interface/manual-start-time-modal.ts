@@ -1,8 +1,8 @@
-import type { IYModal } from '@/UI/interfaces/interfaces';
 import type {
   ResourceQueueRef,
   ResourceQueueSnapshot
-} from '@pksep/zod-shared';
+} from '@/api/interface/resource-queue-snapshot';
+import type { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IManualStartTimeCalendarChange {
   date: Date | null;
@@ -42,6 +42,7 @@ export interface IManualStartTimeEditorState {
 }
 
 export interface IManualStartTimeModalProps extends IYModal {
+  canMakeAutomatic?: boolean;
   isManualStartTime?: boolean;
   startTime?: Date | string | null;
   title?: string;
@@ -52,14 +53,10 @@ export interface IManualStartTimeModalProps extends IYModal {
   /** Включает выбор сохранённой точки только на страницах локальной очереди. */
   queueEnabled?: boolean;
   queueSnapshot?: ResourceQueueSnapshot | null;
-  /** Однократный выбор даты не меняет тип расчёта или порядок очереди. */
-  referenceEnabled?: boolean;
-  referenceOptions?: IManualStartTimeReference[];
-  referencePending?: boolean;
-  referenceError?: string;
 }
 
 export interface IManualStartTimeModalEmit {
+  (e: 'make-automatic'): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-submit', time: Date | null, additionalMinutes?: number): void;
   (e: 'queue-submit', after: ResourceQueueRef | null): void;
