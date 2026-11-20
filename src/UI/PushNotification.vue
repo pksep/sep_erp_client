@@ -10,7 +10,9 @@
     >
       <LoadingNotification
         v-if="msg.loading || msg.reload"
-        :class="{ 'push-notification_reload': msg.reload }"
+        :class="{
+          'push-notification_compact': msg.icon === 'info' || msg.reload
+        }"
         :loading="Boolean(msg.loading)"
         :message="
           msg.message ||
@@ -129,15 +131,31 @@ const getMessageType = (type: string): string => {
 </script>
 
 <style scoped>
-/* Плашка завершения повторяет макет, сохраняя размеры статуса связи с доской. */
-.push-notification_reload {
+/* Оба состояния перерасчёта занимают одинаковое место при смене статуса. */
+.push-notification_compact {
   box-sizing: border-box;
+  width: 605px;
+  height: 50px;
+  min-height: 50px;
   border-color: var(--action-primary-bg);
   font-size: 14px;
 }
 
-.push-notification_reload :deep(.loading-notification__content) {
-  padding-block: 3px;
+.push-notification_compact :deep(.loading-notification__content) {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 46px;
+  padding: 4px 12px;
+}
+
+.push-notification_compact :deep(.loading-notification__text) {
+  flex: 1;
+  line-height: 19px;
+}
+
+.push-notification_compact :deep(.loading-notification__loader) {
+  /* Библиотечные отступы загрузчика не должны увеличивать область плашки. */
+  padding: 0;
 }
 
 .push-notification__info {
@@ -182,7 +200,7 @@ const getMessageType = (type: string): string => {
 
 @media (max-width: 640px) {
   /* При переносах сохраняем полный текст; на обычной ширине высота ровно 50 px. */
-  .push-notification_reload {
+  .push-notification_compact {
     height: auto;
   }
 }

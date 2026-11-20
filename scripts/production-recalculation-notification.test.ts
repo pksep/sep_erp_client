@@ -97,7 +97,7 @@ test('completion keeps a persistent reload notice through idle polls and another
     expect(notifications.getUserActionNotified[0].persistent).toBe(true);
     expect(notifications.getUserActionNotified[0].loading).toBe(true);
     expect(notifications.getUserActionNotified[0].message).toBe(
-      'Выполняется перерасчёт производственных заданий'
+      'Подождите, выполняется перерасчёт производственных заданий…'
     );
     pending = false;
     await Bun.sleep(3200);
@@ -116,7 +116,7 @@ test('completion keeps a persistent reload notice through idle polls and another
     await Bun.sleep(3200);
     expect(notifications.getUserActionNotified).toHaveLength(1);
     expect(notifications.getUserActionNotified[0].message).toBe(
-      'Выполняется перерасчёт производственных заданий'
+      'Подождите, выполняется перерасчёт производственных заданий…'
     );
     expect(notifications.getUserActionNotified[0].loading).toBe(true);
     pending = false;

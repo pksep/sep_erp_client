@@ -83,10 +83,10 @@ export const useProductionRecalculationNotification = (
         notificationsStore.addUserActionNotified({
           id: NOTIFICATION_ID,
           title: status.pending
-            ? 'Уведомление'
+            ? ''
             : 'Данные могли измениться после выполнения расчётов.',
           message: status.pending
-            ? 'Выполняется перерасчёт производственных заданий'
+            ? 'Подождите, выполняется перерасчёт производственных заданий…'
             : 'Обновите страницу, чтобы увидеть актуальную информацию',
           type: 'i',
           icon: 'info',

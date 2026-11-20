@@ -9,7 +9,7 @@
     <div class="loading-notification__content">
       <slot name="icon" />
       <div class="loading-notification__text">
-        <span>{{ props.title }}</span>
+        <span v-if="props.title">{{ props.title }}</span>
         <span>{{ props.message }}</span>
       </div>
       <YLoader

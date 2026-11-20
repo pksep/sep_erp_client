@@ -171,9 +171,12 @@ test('renders completion after busy queues and keeps it until the next recalcula
   try {
     await flushPromises();
     expect(wrapper.get(description).text()).toBe(
-      'Выполняется перерасчёт производственных заданий'
+      'Подождите, выполняется перерасчёт производственных заданий…'
     );
     const pendingNotice = wrapper.get('[role="status"]');
+    expect(
+      pendingNotice.findAll('.loading-notification__text span')
+    ).toHaveLength(1);
     expect(pendingNotice.attributes('popover')).toBe('manual');
     expect(
       pendingNotice.findAll('.push-notification__info #info')
@@ -210,7 +213,7 @@ test('renders completion after busy queues and keeps it until the next recalcula
     queue.pending = true;
     await vi.advanceTimersByTimeAsync(3000);
     expect(wrapper.get(description).text()).toBe(
-      'Выполняется перерасчёт производственных заданий'
+      'Подождите, выполняется перерасчёт производственных заданий…'
     );
     expect(
       wrapper.get('[role="status"]').findAll('.loader__circle')
@@ -279,7 +282,7 @@ test('closing completion preserves other notifications and the next busy-to-idle
     queue.pending = true;
     await vi.advanceTimersByTimeAsync(3000);
     expect(wrapper.text()).toContain(
-      'Выполняется перерасчёт производственных заданий'
+      'Подождите, выполняется перерасчёт производственных заданий…'
     );
     queue.pending = false;
     await vi.advanceTimersByTimeAsync(3000);
