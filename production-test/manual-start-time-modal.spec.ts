@@ -122,7 +122,7 @@ describe('Встраивание в автоматическую очередь'
     expect(wrapper.findComponent(TimePicker).exists()).toBe(false);
     expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3);
     expect(wrapper.get('.manual-start-time-modal__mode').text()).toContain(
-      'Автоматический'
+      'Автоматическая'
     );
   });
 

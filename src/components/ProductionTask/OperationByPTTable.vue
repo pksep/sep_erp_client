@@ -846,6 +846,8 @@ const getAssignmentRow = (
   return {
     ...operation,
     assignment,
+    workStartCalcType:
+      assignment.workStartCalcType ?? operation.workStartCalcType,
     isManualStartTime: assignment.isManualStartTime,
     isRelevant: assignment.isRelevant,
     userId: assignment.userId,

@@ -1,14 +1,21 @@
-import type { IYModal } from '@/UI/interfaces/interfaces';
 import type {
   ResourceQueueRef,
   ResourceQueueSnapshot
-} from '@pksep/zod-shared';
+} from '@/api/interface/resource-queue-snapshot';
+import type { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IManualStartTimeCalendarChange {
   date: Date | null;
 }
 
 export type ManualStartTimeMode = 'automatic' | 'manual';
+
+/** Дата после работы; ключ различает задачи, операции и отдельные доли. */
+export interface IManualStartTimeReference {
+  key: string;
+  label: string;
+  availableStart: Date;
+}
 
 export interface IManualStartTimeDraft {
   selectedDate: Date | null;
@@ -18,6 +25,8 @@ export interface IManualStartTimeDraft {
 }
 
 export interface IManualStartTimeEditorState {
+  /** Выбор места в очереди доступен только автоматическим операциям своего ресурса. */
+  queueEnabled?: boolean;
   isOpen: boolean;
   operationPositionId: number | null;
   assignmentId: number | null;
@@ -27,6 +36,7 @@ export interface IManualStartTimeEditorState {
 }
 
 export interface IManualStartTimeModalProps extends IYModal {
+  canMakeAutomatic?: boolean;
   isManualStartTime?: boolean;
   startTime?: Date | string | null;
   /** Начальная прибавка в дробных часах; переданное значение сразу раскрывает поле. */
@@ -42,6 +52,7 @@ export interface IManualStartTimeModalProps extends IYModal {
 }
 
 export interface IManualStartTimeModalEmit {
+  (e: 'make-automatic'): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-submit', time: Date | null, additionalMinutes?: number): void;
   (e: 'queue-submit', after: ResourceQueueRef | null): void;

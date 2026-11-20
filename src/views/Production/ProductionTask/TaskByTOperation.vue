@@ -48,12 +48,11 @@
               :items="workloadTypes"
               @change="handleWorkloadTypeChange"
             />
-            <YLoader v-if="isWorkloadLoading" />
             <WorkloadExecuterTable
-              v-else
               class="task-by-operation__workload-table"
               data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
+              :is-loading="isWorkloadLoading"
               :type="workloadType"
               @workday-updated="refreshAfterWorkdayChange"
             />
@@ -483,7 +482,7 @@ const {
 );
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const workloadType = ref<StockOrderType>(StockOrderType.ass);
-const isWorkloadLoading = ref(false);
+const isWorkloadLoading = ref(true);
 const { types: workloadTypes, handleSwitch: getWorkloadType } = useSwitch([
   { label: 'По исполнителю', value: StockOrderType.ass },
   { label: 'По оборудованию', value: StockOrderType.metall }

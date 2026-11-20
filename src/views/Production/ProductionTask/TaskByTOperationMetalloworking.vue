@@ -44,6 +44,7 @@
               class="task-by-operation__workload-table"
               data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
+              :is-loading="stateWorkload.isLoading"
               :type="StockOrderType.metall"
               @workday-updated="refreshAfterWorkdayChange"
             />

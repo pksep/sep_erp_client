@@ -387,18 +387,38 @@ describe('Начало работ в производственном пути',
     expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
   });
 
-  it.each([
-    { workStartCalcType: WorkStartCalcType.byStockOrderDate },
-    { operationPositionId: null },
-    { isRelevance: false }
-  ])('не открывает редактор неподдерживаемой позиции %j', (changes): void => {
-    const wrapper = mountControl({ ...operation(), ...changes });
+  it('открывает редактор для расчёта по дате заказа без включения очереди', async (): Promise<void> => {
+    const value = {
+      ...operation(),
+      workStartCalcType: WorkStartCalcType.byStockOrderDate
+    };
+    const wrapper = mountControl(value);
 
-    expect(
-      wrapper.find('button[data-testid="OperationPathStartTime-Edit"]').exists()
-    ).toBe(false);
+    // Тип расчёта сохраняется, а редактор работает с датой выбранной позиции.
+    await wrapper
+      .get('[data-testid="OperationPathStartTime-Edit"]')
+      .trigger('click');
+    const modal = wrapper.getComponent(ManualStartTimeModal);
+
+    expect(modal.props('open')).toBe(true);
+    expect(modal.props('startTime')).toBe(value.startTime);
+    expect(modal.props('queueEnabled')).toBe(false);
     expect(api.save).not.toHaveBeenCalled();
   });
+
+  it.each([{ operationPositionId: null }, { isRelevance: false }])(
+    'не открывает редактор неподдерживаемой позиции %j',
+    (changes): void => {
+      const wrapper = mountControl({ ...operation(), ...changes });
+
+      expect(
+        wrapper
+          .find('button[data-testid="OperationPathStartTime-Edit"]')
+          .exists()
+      ).toBe(false);
+      expect(api.save).not.toHaveBeenCalled();
+    }
+  );
 
   it('сохраняет запрет записи без права редактирования ПЗ', async (): Promise<void> => {
     api.canUpdate = false;
