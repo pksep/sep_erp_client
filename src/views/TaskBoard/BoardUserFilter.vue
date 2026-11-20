@@ -533,8 +533,8 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  background: var(--background-light-color, #f0f0f5);
-  color: var(--text-secondary, var(--text-secondary));
+  background: transparent;
+  color: var(--text-secondary);
   font-size: 8px;
   font-weight: 700;
   line-height: 1;
