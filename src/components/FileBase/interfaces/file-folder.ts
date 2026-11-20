@@ -16,6 +16,8 @@ export interface IFileFolder {
 export interface IFileFolderProps extends IDataTestidProp {
   folder: IFileFolder;
   canReceiveFiles?: boolean;
+  /** Перенос самих папок сохраняет отдельные права владельца. */
+  canMoveFolders?: boolean;
   isMovingFile?: boolean;
   draggingFolderId?: number | null;
 }
@@ -24,6 +26,7 @@ export interface IFileFolderListProps extends IDataTestidProp {
   folders: IFileFolder[];
   isLoading?: boolean;
   canReceiveFiles?: boolean;
+  canMoveFolders?: boolean;
   movingFolderId?: number | null;
   parentId?: number;
 }

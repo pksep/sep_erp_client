@@ -28,6 +28,7 @@
         :maxlength="255"
       />
       <fieldset
+        v-if="!inheritsAccess"
         class="file-folder-create__access"
         :disabled="isSaving || !usersLoaded"
         :inert="isSaving || !usersLoaded || undefined"
@@ -110,12 +111,13 @@ const emit = defineEmits<IFileFolderCreateEmit>();
 const { createFolder } = useDocuments();
 // Переход по папкам во время ввода не меняет выбранное место создания.
 const parentId = props.parentId;
+const inheritsAccess = parentId !== undefined;
 const { fetchGetAllUsers } = useUsers();
 const authStore = useAuthStore();
 const name = ref('');
 const members = ref<string[]>([]);
 const users = ref<IBoardUserOption[]>([]);
-const usersLoaded = ref(false);
+const usersLoaded = ref(inheritsAccess);
 const isSaving = ref(false);
 const errorMessage = ref('');
 
@@ -182,7 +184,10 @@ const save = async (): Promise<void> => {
   }
 };
 
-onMounted(loadUsers);
+onMounted((): void => {
+  // У вложенной папки нет отдельного списка пользователей.
+  if (!inheritsAccess) void loadUsers();
+});
 </script>
 
 <style scoped>

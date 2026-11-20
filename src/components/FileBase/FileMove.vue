@@ -180,9 +180,7 @@ const visibleFolders = computed((): IFileFolder[] => {
 
   return folders.value.filter(
     folder =>
-      folder.can_edit &&
-      !folder.ban &&
-      folder.name.toLocaleLowerCase('ru-RU').includes(query)
+      !folder.ban && folder.name.toLocaleLowerCase('ru-RU').includes(query)
   );
 });
 
@@ -345,7 +343,7 @@ button.button-yui-kit.file-move__close {
   background-color: var(--action-secondary-hover-bg);
 }
 .file-move__icon {
-  color: var(--border-hover);
+  color: var(--action-primary-bg);
 }
 .file-move__details {
   display: grid;
@@ -359,7 +357,7 @@ button.button-yui-kit.file-move__close {
   white-space: nowrap;
 }
 .file-move__count {
-  color: var(--text-light-color);
+  color: var(--text-secondary);
   font-size: 14px;
 }
 .file-move__radio {

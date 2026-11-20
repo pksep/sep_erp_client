@@ -21,6 +21,7 @@
           <FileFolderCard
             v-for="folder in levelFolders"
             :key="folder.id"
+            :can-move-folders="props.canMoveFolders"
             :can-receive-files="props.canReceiveFiles"
             :data-testid="`${props.dataTestid}-Card${folder.id}`"
             :dragging-folder-id="draggingFolderId"
@@ -55,7 +56,8 @@ import type {
 
 const props = withDefaults(defineProps<IFileFolderListProps>(), {
   dataTestid: 'FileFolderList',
-  isLoading: false
+  isLoading: false,
+  canMoveFolders: true
 });
 const emit = defineEmits<IFileFolderEmit>();
 const draggingFolderId = ref<number | null>(null);

@@ -57,7 +57,7 @@ const useDocuments = () => {
     return response;
   };
 
-  /** Переносит существующий файл в папку с серверной проверкой владельца. */
+  /** Переносит файл с серверной проверкой доступа к исходной папке и назначению. */
   const moveFileToFolder = async (
     folderId: number,
     documentId: number

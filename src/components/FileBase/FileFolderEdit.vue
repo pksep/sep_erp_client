@@ -31,6 +31,7 @@
         :maxlength="255"
       />
       <fieldset
+        v-if="!inheritsAccess"
         class="file-folder-edit__access"
         :disabled="isSaving || !usersLoaded"
         :inert="isSaving || !usersLoaded || undefined"
@@ -100,9 +101,12 @@ const emit = defineEmits<IFileFolderEditEmit>();
 const { updateFolder } = useDocuments();
 const { fetchGetAllUsers } = useUsers();
 const name = ref(props.folder.name);
-const members = ref(props.folder.access_user_ids.map(String));
+const inheritsAccess = props.folder.parent_id !== null;
+const members = ref(
+  inheritsAccess ? [] : props.folder.access_user_ids.map(String)
+);
 const users = ref<IBoardUserOption[]>([]);
-const usersLoaded = ref(false);
+const usersLoaded = ref(inheritsAccess);
 const isSaving = ref(false);
 const errorMessage = ref('');
 
@@ -176,7 +180,10 @@ const save = async (): Promise<void> => {
   }
 };
 
-onMounted(loadUsers);
+onMounted((): void => {
+  // Доступ вложенной папки изменяется через корневую папку.
+  if (!inheritsAccess) void loadUsers();
+});
 </script>
 
 <style scoped>

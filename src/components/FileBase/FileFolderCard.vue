@@ -134,7 +134,8 @@ import type {
 } from './interfaces/file-folder';
 
 const props = withDefaults(defineProps<IFileFolderProps>(), {
-  dataTestid: 'FileFolderCard'
+  dataTestid: 'FileFolderCard',
+  canMoveFolders: true
 });
 const emit = defineEmits<IFileFolderEmit>();
 const route = useRoute();
@@ -149,15 +150,25 @@ const isDragging = ref(false);
 const canDragFolder = computed((): boolean =>
   Boolean(
     props.canReceiveFiles &&
+      props.canMoveFolders &&
       props.folder.can_edit &&
       !props.folder.ban &&
       !props.isMovingFile
   )
 );
-const canReceiveFile = computed(
-  (): boolean =>
-    canDragFolder.value && props.draggingFolderId !== props.folder.id
+const canReceiveFile = computed((): boolean =>
+  Boolean(props.canReceiveFiles && !props.folder.ban && !props.isMovingFile)
 );
+
+/** Доступная папка принимает файлы; перенос папок сохраняет проверку владения. */
+const canReceiveCard = (transfer: DataTransfer | null): boolean => {
+  if (transfer?.types.includes(FOLDER_CARD_DRAG_TYPE))
+    return canDragFolder.value && props.draggingFolderId !== props.folder.id;
+
+  return Boolean(
+    transfer?.types.includes(FILE_CARD_DRAG_TYPE) && canReceiveFile.value
+  );
+};
 
 /** Переносит карточку папки целиком с отдельным от файлов типом данных. */
 const startDrag = (event: DragEvent): void => {
@@ -201,8 +212,9 @@ const dragOver = (event: DragEvent): void => {
 
   event.preventDefault();
   event.stopPropagation();
-  event.dataTransfer.dropEffect = canReceiveFile.value ? 'move' : 'none';
-  isDragOver.value = canReceiveFile.value;
+  const allowed = canReceiveCard(event.dataTransfer);
+  event.dataTransfer.dropEffect = allowed ? 'move' : 'none';
+  isDragOver.value = allowed;
 };
 
 /** Не сбрасывает подсветку при переходе между иконкой и названием внутри папки. */
@@ -225,13 +237,7 @@ const clearDropTarget = (): void => {
 /** Передаёт валидный ID владельцу списка; файлы с компьютера остаются загрузчику. */
 const dropCard = (event: DragEvent): void => {
   clearDropTarget();
-  if (
-    !canReceiveFile.value ||
-    !event.dataTransfer?.types.some(type =>
-      [FILE_CARD_DRAG_TYPE, FOLDER_CARD_DRAG_TYPE].includes(type)
-    )
-  )
-    return;
+  if (!event.dataTransfer || !canReceiveCard(event.dataTransfer)) return;
 
   event.preventDefault();
   event.stopPropagation();

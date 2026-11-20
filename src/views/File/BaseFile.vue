@@ -59,6 +59,7 @@
                 @drop="dropOnNavigation"
               />
               <FileFolderList
+                :can-move-folders="canMoveFolders"
                 :can-receive-files="canMoveFiles"
                 :folders="visibleFolders"
                 :is-loading="isFoldersLoading"
@@ -472,7 +473,7 @@ import FileLoader from '@/UI/FileLoader.vue';
 import type { IFileUploadResult } from '@/UI/interfaces/interfaces';
 import useDocuments from '@/api/documents';
 import useFile from '@/extensions/file/use-file';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isForbiddenError } from '@pksep/reqi';
 import { IconNameEnum } from '@pksep/yui';
 import { usePermissionsStore } from '@/stores/permissions';
 
@@ -573,7 +574,12 @@ const canMoveFiles = computed(
     permissionsStore.can('files.library', 'update') &&
     movingFolderId.value === null &&
     (folderId.value === undefined ||
-      Boolean(selectedFolder.value?.can_edit && !selectedFolder.value.ban))
+      Boolean(selectedFolder.value && !selectedFolder.value.ban))
+);
+const canMoveFolders = computed(
+  (): boolean =>
+    canMoveFiles.value &&
+    (folderId.value === undefined || Boolean(selectedFolder.value?.can_edit))
 );
 const isFolderDialogOpen = ref(false);
 const creatingParentId = ref<number | undefined>();
@@ -581,7 +587,7 @@ const canCreateFolder = computed(
   (): boolean =>
     permissionsStore.can('files.library', 'create') &&
     (folderId.value === undefined ||
-      Boolean(selectedFolder.value?.can_edit && !selectedFolder.value.ban))
+      Boolean(selectedFolder.value && !selectedFolder.value.ban))
 );
 
 /** Фиксирует родителя при открытии формы, независимо от последующей навигации. */
@@ -676,7 +682,7 @@ const dragOverNavigation = (
   parentId: number | null
 ): void => {
   if (
-    !canMoveFiles.value ||
+    !canMoveFolders.value ||
     !event.dataTransfer?.types.includes(FOLDER_CARD_DRAG_TYPE)
   )
     return;
@@ -693,7 +699,7 @@ const dropOnNavigation = async (
 ): Promise<void> => {
   navigationDropTarget.value = undefined;
   const sourceId = readFolderDragId(event.dataTransfer);
-  if (!canMoveFiles.value || sourceId === null) return;
+  if (!canMoveFolders.value || sourceId === null) return;
   event.preventDefault();
   event.stopPropagation();
   await moveFolderToParent(
@@ -711,7 +717,7 @@ const moveFolderToParent = async (
 ): Promise<void> => {
   const source = folders.value.find(folder => folder.id === sourceId);
   if (
-    !canMoveFiles.value ||
+    !canMoveFolders.value ||
     !source?.can_edit ||
     source.ban ||
     sourceId === parentId ||
@@ -749,8 +755,7 @@ const moveFileToFolder = async (
   documentId: number,
   previousFolderId: number | null = null
 ): Promise<boolean> => {
-  if (!canMoveFiles.value || (folder && (!folder.can_edit || folder.ban)))
-    return false;
+  if (!canMoveFiles.value || folder?.ban) return false;
 
   // При снятии привязки блокируем исходную папку, а при переносе — назначение.
   const operationFolderId = folder?.id ?? previousFolderId;
@@ -795,6 +800,9 @@ const moveFileToFolder = async (
 
     return true;
   } catch (error) {
+    // Общий обработчик API уже показывает уведомление об отказе в доступе.
+    if (isForbiddenError(error)) return false;
+
     showMessage(
       '',
       isClientError(error)
