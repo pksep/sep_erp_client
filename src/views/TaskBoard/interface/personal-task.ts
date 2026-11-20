@@ -46,11 +46,20 @@ export interface IPersonalTaskPage {
   items: IPersonalTaskRawItem[];
   offset: number;
   hasMore: boolean;
+  columnOptions?: IPersonalTaskColumnOption[];
+}
+
+export interface IPersonalTaskColumnOption {
+  id: number;
+  title: string;
+  boardTitle: string;
+  projectTitle: string;
 }
 
 export interface IPersonalTaskListState {
   total: number | null;
   items: IPersonalTaskItem[];
+  columnOptions: IPersonalTaskColumnOption[];
   offset: number;
   hasMore: boolean;
   loading: boolean;

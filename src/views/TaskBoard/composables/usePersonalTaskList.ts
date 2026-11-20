@@ -16,7 +16,8 @@ import type {
 export function usePersonalTaskList(
   scope: TPersonalTaskScope,
   columnStatuses: Ref<TColumnStatus[]> = ref([]),
-  sort: Ref<IPersonalTaskSort | null> = ref(null)
+  sort: Ref<IPersonalTaskSort | null> = ref(null),
+  columnId: Ref<number | null> = ref(null)
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
@@ -24,6 +25,7 @@ export function usePersonalTaskList(
   const state = reactive<IPersonalTaskListState>({
     total: null,
     items: [],
+    columnOptions: [],
     offset: 0,
     hasMore: true,
     loading: false,
@@ -44,7 +46,8 @@ export function usePersonalTaskList(
         state.offset,
         50,
         columnStatuses.value,
-        sort.value
+        sort.value,
+        columnId.value
       );
       if (currentGeneration !== generation) return;
       if (!result.ok)
@@ -65,6 +68,8 @@ export function usePersonalTaskList(
       // Общее число приходит с той же страницей, без отдельного запроса.
       if (state.offset === 0 && result.data.total !== undefined)
         state.total = result.data.total;
+      if (state.offset === 0)
+        state.columnOptions = result.data.columnOptions ?? [];
       state.offset = result.data.offset;
       state.hasMore = result.data.hasMore;
     } catch (error) {
@@ -97,8 +102,9 @@ export function usePersonalTaskList(
   }
 
   watch(
-    [() => auth._sessionRevision, columnStatuses, sort],
-    () => {
+    [() => auth._sessionRevision, columnStatuses, sort, columnId],
+    ([revision], [previousRevision]) => {
+      if (revision !== previousRevision) state.columnOptions = [];
       void reload();
     },
     { immediate: true, flush: 'sync' }

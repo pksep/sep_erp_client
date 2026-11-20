@@ -24,7 +24,15 @@ describe('Personal tasks sort menu', () => {
   it('applies only a changed order, closes on selection and keeps the task section expanded', async (): Promise<void> => {
     fetchPersonalTasks.mockResolvedValue({
       ok: true,
-      data: { items: [], offset: 0, total: 0, hasMore: false }
+      data: {
+        items: [],
+        offset: 0,
+        total: 0,
+        hasMore: false,
+        columnOptions: [
+          { id: 42, projectTitle: 'ERP', boardTitle: 'Доска', title: 'Работа' }
+        ]
+      }
     });
     const wrapper = mount(ProjectsTasksSection, {
       attachTo: document.body,
@@ -44,7 +52,7 @@ describe('Personal tasks sort menu', () => {
     );
     await flushPromises();
 
-    expect(wrapper.findAllComponents(BaseFilter)).toHaveLength(2);
+    expect(wrapper.findAllComponents(BaseFilter)).toHaveLength(3);
     expect(fetchPersonalTasks).toHaveBeenNthCalledWith(
       1,
       'created',
@@ -54,7 +62,8 @@ describe('Personal tasks sort menu', () => {
       {
         field: 'startDate',
         descending: false
-      }
+      },
+      null
     );
     const sortIcons = wrapper
       .findAllComponents(Icon)
@@ -89,7 +98,8 @@ describe('Personal tasks sort menu', () => {
       {
         field: 'dueDate',
         descending: true
-      }
+      },
+      null
     );
     expect(dueTrigger.attributes('aria-expanded')).toBe('false');
     expect(wrapper.get('details').attributes('open')).toBeDefined();
@@ -106,5 +116,36 @@ describe('Personal tasks sort menu', () => {
     expect(dueMenu.isVisible()).toBe(false);
     expect(document.activeElement).toBe(dueTrigger.element);
     expect(fetchPersonalTasks).toHaveBeenCalledTimes(2);
+
+    const columnFilter = wrapper
+      .findAllComponents(BaseFilter)
+      .find(
+        filter =>
+          filter.props('dataTestid') ===
+          'ProjectsPage-Tasks-created-ColumnFilter'
+      )!;
+    expect(columnFilter.props('options')).toEqual([
+      { key: '42', value: 'Работа · ERP / Доска' }
+    ]);
+    columnFilter.vm.$emit('change', '42');
+    await flushPromises();
+    expect(fetchPersonalTasks).toHaveBeenLastCalledWith(
+      'created',
+      0,
+      50,
+      [],
+      { field: 'dueDate', descending: true },
+      42
+    );
+    columnFilter.vm.$emit('change', '');
+    await flushPromises();
+    expect(fetchPersonalTasks).toHaveBeenLastCalledWith(
+      'created',
+      0,
+      50,
+      [],
+      { field: 'dueDate', descending: true },
+      null
+    );
   });
 });
