@@ -7,6 +7,7 @@ import { telemetryError } from '@/telemetry/otel-logs';
 import { useAuthStore } from './auth';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import { playNotificationSound } from '@/utils/notification-sound';
+import type { INotificationUnreadRefresh } from './interface/notification-unread-refresh';
 
 const api = useNotificationApi();
 const bc = new BroadcastChannel('notifications-channel');
@@ -55,6 +56,7 @@ export const useNotificationStore = defineStore('notification', () => {
   let notificationQueue: INotification[] = [];
   let queueTimer: ReturnType<typeof setTimeout> | null = null;
   let lastUnreadRequestId = 0;
+  let unreadRefresh: INotificationUnreadRefresh | null = null;
   let lastReadAllBefore = Number.NEGATIVE_INFINITY;
   let nextLoadMoreOffset: number | null = null;
   let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -547,27 +549,57 @@ export const useNotificationStore = defineStore('notification', () => {
       return 0;
     }
 
-    // Сохраняем идентификатор текущего запроса для защиты от race condition.
-    const requestId = ++lastUnreadRequestId;
-
-    try {
-      // Запрашиваем количество непрочитанных уведомлений.
-      const result = await api.fetchUnreadCount();
-
-      // Если за время запроса был запущен более новый запрос, не обновляем состояние.
-      if (requestId !== lastUnreadRequestId) {
-        return unreadCount.value;
-      }
-
-      // Обновляем локальное состояние актуальным значением.
-      unreadCount.value = result.count;
-      return result.count;
-    } catch (error) {
-      // Логируем ошибку и возвращаем последнее известное значение.
-      console.error('Ошибка загрузки счётчика непрочитанных:', error);
-
-      return unreadCount.value;
+    const sessionRevision = useAuthStore()._sessionRevision;
+    // Новое событие отменяет применение более раннего снимка счётчика.
+    lastUnreadRequestId += 1;
+    if (
+      unreadRefresh &&
+      unreadRefresh.sessionRevision === sessionRevision &&
+      unreadRefresh.promise
+    ) {
+      unreadRefresh.pending = true;
+      return unreadRefresh.promise;
     }
+
+    const refresh: INotificationUnreadRefresh = {
+      sessionRevision,
+      pending: true,
+      promise: null
+    };
+    unreadRefresh = refresh;
+    refresh.promise = (async (): Promise<number> => {
+      try {
+        while (refresh.pending) {
+          refresh.pending = false;
+          // Старый аккаунт и массовое прочтение не запускают отложенный GET.
+          if (
+            sessionRevision !== useAuthStore()._sessionRevision ||
+            isMarkingAllRead.value
+          )
+            break;
+
+          const requestId = lastUnreadRequestId;
+          try {
+            const result = await api.fetchUnreadCount();
+            if (
+              requestId === lastUnreadRequestId &&
+              sessionRevision === useAuthStore()._sessionRevision
+            )
+              unreadCount.value = result.count;
+          } catch (error) {
+            // Сбой сохраняет последнее значение; новая потребность всё ещё обрабатывается.
+            console.error('Ошибка загрузки счётчика непрочитанных:', error);
+          }
+        }
+
+        return unreadCount.value;
+      } finally {
+        // Ответ прежней сессии не должен освободить запрос новой.
+        if (unreadRefresh === refresh) unreadRefresh = null;
+      }
+    })();
+
+    return refresh.promise;
   };
 
   /**

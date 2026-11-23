@@ -7,6 +7,7 @@ import { useTaskBoardStore } from '@/stores/task-board';
 import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 import type {
   IExecutorBoardTask,
+  IExecutorBoardTaskEntityGroup,
   IExecutorBoardTasksModel,
   IExecutorBoardTasksState
 } from '../interface/executor-board-tasks';
@@ -30,18 +31,25 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
 
   /** Читает каждую прикреплённую сущность один раз за обновление списка. */
   const loadEntities = async (tasks: IExecutorBoardTask[]): Promise<void> => {
-    const entities = new Map(
-      tasks
-        .filter(task => task.linkedEntity)
-        .map(task => [
-          `${task.linkedEntity!.type}:${task.linkedEntity!.id}`,
-          task.linkedEntity!
-        ])
-    );
+    const entities = new Map<string, IExecutorBoardTaskEntityGroup>();
+    for (const task of tasks) {
+      const entity = task.linkedEntity;
+      if (!entity) continue;
+
+      const key = `${entity.type}:${entity.id}`;
+      const group = entities.get(key);
+      if (group) {
+        // Как и прежний Map, сохраняем последний снимок при первом месте ключа.
+        group.entity = entity;
+        group.tasks.push(task);
+      } else {
+        entities.set(key, { entity, tasks: [task] });
+      }
+    }
 
     // Недоступная сущность не должна скрывать задачу и другие строки.
     await Promise.allSettled(
-      [...entities.values()].map(async entity => {
+      [...entities.values()].map(async ({ entity, tasks: entityTasks }) => {
         const data =
           entity.type === 'detal'
             ? await fetchGetDetal({ id: entity.id, modelsInclude: [] })
@@ -53,13 +61,7 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
                 })
               : await fetchProduct({ id: entity.id, modelsInclude: [] });
 
-        for (const task of tasks) {
-          if (
-            task.linkedEntity?.type !== entity.type ||
-            task.linkedEntity.id !== entity.id
-          )
-            continue;
-
+        for (const task of entityTasks) {
           task.linkedEntity = { ...entity, designation: data.designation };
           task.linkedEntityImage = data.ava_path;
         }
