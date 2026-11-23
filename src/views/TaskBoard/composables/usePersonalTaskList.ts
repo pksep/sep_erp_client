@@ -17,7 +17,8 @@ export function usePersonalTaskList(
   scope: TPersonalTaskScope,
   columnStatuses: Ref<TColumnStatus[]> = ref([]),
   sort: Ref<IPersonalTaskSort | null> = ref(null),
-  columnId: Ref<number | null> = ref(null)
+  columnIds: Ref<number[]> = ref([]),
+  search: Ref<string> = ref('')
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
@@ -47,7 +48,8 @@ export function usePersonalTaskList(
         50,
         columnStatuses.value,
         sort.value,
-        columnId.value
+        columnIds.value,
+        search.value
       );
       if (currentGeneration !== generation) return;
       if (!result.ok)
@@ -102,7 +104,7 @@ export function usePersonalTaskList(
   }
 
   watch(
-    [() => auth._sessionRevision, columnStatuses, sort, columnId],
+    [() => auth._sessionRevision, columnStatuses, sort, columnIds, search],
     ([revision], [previousRevision]) => {
       if (revision !== previousRevision) state.columnOptions = [];
       void reload();

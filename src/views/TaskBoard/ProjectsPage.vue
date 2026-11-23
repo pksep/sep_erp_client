@@ -806,25 +806,24 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 
 @media (max-width: 1100px) {
   .projects-main-layout--activity-open {
-    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 38%) minmax(0, 1fr);
+    gap: 12px;
   }
 
-  /* На узком экране история раскрывается справа поверх списка проектов. */
-  .projects-main-layout--activity-open .projects-history {
-    position: absolute;
-    z-index: 2;
-    inset: 0 0 0 auto;
-    width: min(420px, calc(100% - 16px));
+  .projects-main-layout--activity-open .projects-page {
+    grid-row: 2;
   }
-}
 
-@media (max-width: 640px) {
-  /* Открытое основное меню не сжимает ленту на телефоне. */
+  /* История и список занимают разные строки и прокручиваются независимо. */
   .projects-main-layout--activity-open .projects-history {
-    position: fixed;
-    z-index: 12;
-    inset: 60px 12px 12px auto;
-    width: min(420px, calc(100% - 24px));
+    grid-row: 1;
+  }
+
+  .projects-main-layout--activity-open .projects-history__toggle {
+    top: 10px;
+    right: 12px;
+    left: auto;
   }
 }
 

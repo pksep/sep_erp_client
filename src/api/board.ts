@@ -284,7 +284,8 @@ const useBoardApi = () => {
     limit = 50,
     columnStatuses: TColumnStatus[] = [],
     sort: IPersonalTaskSort | null = null,
-    columnId: number | null = null
+    columnIds: number[] = [],
+    search = ''
   ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
     const query = new URLSearchParams({
       scope,
@@ -293,7 +294,8 @@ const useBoardApi = () => {
     });
 
     for (const status of columnStatuses) query.append('columnStatuses', status);
-    if (columnId !== null) query.set('columnId', String(columnId));
+    if (columnIds.length) query.set('columnIds', columnIds.join(','));
+    if (search) query.set('search', search);
     if (offset === 0) query.set('includeColumnOptions', 'true');
     if (sort) {
       query.set('sortBy', sort.field);

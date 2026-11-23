@@ -162,41 +162,14 @@
 
       <div class="task-card__bottom-right">
         <slot name="bottom-right">
-          <span
-            v-if="!summaryOnly && (task?.parentTaskId || subtaskCounter?.total)"
-            class="task-card__subtasks"
-            role="img"
-            :aria-label="
-              task?.parentTaskId
-                ? 'Подзадача'
-                : `Подзадачи: выполнено ${subtaskCounter?.completed} из ${subtaskCounter?.total}`
-            "
-          >
-            <YIcon
-              color="var(--text-secondary)"
-              name="git-pull-request"
-              :height="16"
-              :width="16"
-            />
-            <span v-if="!task?.parentTaskId && subtaskCounter">
-              {{ subtaskCounter.completed }}/{{ subtaskCounter.total }}
-            </span>
-          </span>
-          <YTooltip
-            v-if="!summaryOnly && task"
-            class="task-card__comments"
-            data-testid="TaskCard-Metadata-Comments"
-            position="bottom-center"
-            size="small"
-            type="black"
-            :hint="`Комментарии: ${task.commentsCount ?? 0}, новых: ${commentCounter?.unread ?? 0}`"
-            :is-can-show="readOnly && view === 'list'"
-          >
-            <CommentCounter
-              :total="task.commentsCount ?? 0"
-              :unread="commentCounter?.unread ?? 0"
-            />
-          </YTooltip>
+          <TaskCardCounters
+            v-if="!summaryOnly"
+            :comments-count="task ? task.commentsCount ?? 0 : undefined"
+            :parent-task-id="task?.parentTaskId"
+            :show-comments-tooltip="readOnly && view === 'list'"
+            :subtask-counter="subtaskCounter"
+            :unread-comments="commentCounter?.unread"
+          />
         </slot>
       </div>
     </div>
@@ -210,6 +183,7 @@ import { computed } from 'vue';
 import { BadgesTypeEnum } from '@pksep/yui';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+import TaskCardCounters from './TaskCardCounters.vue';
 import TaskCardDate from './TaskCardDate.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import {
@@ -217,7 +191,6 @@ import {
   type IBoardUserOption
 } from '@/stores/task-board-projects';
 import { getTaskFieldPermissions } from './utils/task-field-permissions';
-import CommentCounter from '@/components/Comments/CommentCounter.vue';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { handleTaskCalendarOpen } from './utils/task-calendar-position';
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
@@ -310,23 +283,6 @@ const assignees = computed(() =>
   flex-shrink: 0;
   gap: 5px;
   margin-left: auto;
-}
-
-.task-card__subtasks,
-.task-card__comments {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 5px;
-  min-height: 20px;
-  padding: 0 5px;
-  box-sizing: border-box;
-  border: 0.5px solid var(--border-table);
-  border-radius: 5px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
 }
 
 .task-card__avatars {
@@ -547,12 +503,12 @@ const assignees = computed(() =>
   margin-left: 12px;
 }
 
-.task-card.task-card--list .task-card__subtasks {
+.task-card.task-card--list :deep(.task-card__subtasks) {
   order: 5;
   margin-left: 12px;
 }
 
-.task-card.task-card--list .task-card__comments {
+.task-card.task-card--list :deep(.task-card__comments) {
   order: 7;
   margin-left: 12px;
 }

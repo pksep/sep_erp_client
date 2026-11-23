@@ -5,6 +5,10 @@ export interface ICommentCounter {
   unread: number;
 }
 
+export interface ICommentCounterProps extends ICommentCounter {
+  unreadOnly?: boolean;
+}
+
 export interface ITaskCommentCounter extends ICommentCounter {
   taskId: number;
 }

@@ -35,7 +35,7 @@ function declarations(path: string, selector: string): Record<string, string> {
 }
 
 describe('projects activity layout and visible read state', () => {
-  it('uses centred borderless counters and anchors the larger badge on the card corner', (): void => {
+  it('uses centred borderless activity counters and aligns comment badges in task sections', (): void => {
     const counter = declarations(
       'views/TaskBoard/ActivityCounter.vue',
       '.activity-counter['
@@ -44,15 +44,29 @@ describe('projects activity layout and visible read state', () => {
     expect(counter.padding).toBe('0');
     expect(counter['align-items']).toBe('center');
     expect(counter['justify-content']).toBe('center');
-    const badge = declarations(
-      'views/TaskBoard/ProjectsPage.vue',
-      '.project-card__counter['
+    const comments = declarations(
+      'views/TaskBoard/ProjectsTasksSection.vue',
+      '.projects-tasks-section__comments['
     );
-    expect(badge.position).toBe('absolute');
-    expect(badge.top).toBe('0');
-    expect(badge.right).toBe('0');
-    expect(badge.transform).toBe('translate(50%, -50%)');
-    expect(badge['z-index']).toBe('1');
+    expect(comments['align-self']).toBe('center');
+    expect(comments.border).toBeUndefined();
+    expect(comments.padding).toBeUndefined();
+  });
+
+  it('places open activity and the task list in distinct rows on a narrow screen', (): void => {
+    const path = 'views/TaskBoard/ProjectsPage.vue';
+    const activity = declarations(
+      path,
+      '.projects-main-layout--activity-open .projects-history['
+    );
+    const projects = declarations(
+      path,
+      '.projects-main-layout--activity-open .projects-page['
+    );
+
+    expect(activity['grid-row']).toBe('1');
+    expect(activity.position).toBeUndefined();
+    expect(projects['grid-row']).toBe('2');
   });
 
   it('aligns activity entries with their title and removes only the final separator in the projects feed', (): void => {

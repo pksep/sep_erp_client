@@ -39,6 +39,15 @@ export interface ITaskCardSubtaskCounter {
   completed: number;
 }
 
+export interface ITaskCardCountersProps {
+  parentTaskId?: number | null;
+  subtaskCounter?: ITaskCardSubtaskCounter;
+  commentsCount?: number;
+  unreadComments?: number;
+  showSubtasksTooltip?: boolean;
+  showCommentsTooltip?: boolean;
+}
+
 export interface ITaskCardDateProps {
   date: Date | null;
   label: string;

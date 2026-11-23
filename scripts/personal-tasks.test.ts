@@ -409,7 +409,7 @@ describe('personal task lists', () => {
       {
         computed,
         selectedStatuses: ref([]),
-        selectedColumnId: ref(null),
+        selectedColumnIds: ref([]),
         activeSort: ref({ field: 'dueDate', descending: false }),
         state,
         board,
