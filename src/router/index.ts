@@ -11,11 +11,15 @@ import { isAuth } from '@/router/modules/auth';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import useTablesStore from '@/stores/tables';
+import { installPageLoader } from '@/extensions/loader/use-page-loader';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: routes as RouteRecordRaw[]
 });
+
+// Подключаем Loader раньше авторизации и загрузки первого компонента маршрута.
+installPageLoader(router);
 
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;

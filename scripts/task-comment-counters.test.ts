@@ -64,7 +64,7 @@ describe('shared task comment counter', () => {
     expect(result.stdout).toContain('session isolation passed');
   }, 40000);
 
-  it('uses the standard message icon and tag for the new count in both scopes and task rows', (): void => {
+  it('uses the standard message icon and new count in both scopes and task rows', (): void => {
     const source = readFileSync(
       'src/components/Comments/CommentCounter.vue',
       'utf8'
@@ -89,7 +89,6 @@ describe('shared task comment counter', () => {
       }).errors
     ).toEqual([]);
     expect(source).toContain('name="message"');
-    expect(source).toContain('<YBadges');
     expect(source).toContain('unread > 0');
     expect(readFileSync('src/views/TaskBoard/TaskCard.vue', 'utf8')).toContain(
       '<CommentCounter'

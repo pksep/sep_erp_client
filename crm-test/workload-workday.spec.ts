@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { StockOrderType } from '@pksep/zod-shared';
 import type { IWorkloadByEntityResponse } from '@pksep/zod-shared';
 import WorkloadWorkdayEditor from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue';
+import WorkloadWorkdayEditorHarness from './WorkloadWorkdayEditorHarness.vue';
 import { mergeWorkloadWorkdays } from '@/components/ProductionTask/Workload/extension/merge-workload-workdays';
 import { getWorkloadExecuters } from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
@@ -11,8 +12,9 @@ import WorkloadExecuterTable from '@/components/ProductionTask/Workload/Workload
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import permissionDisabled from '@/utils/directives/v-permission-disabled';
-import editorSource from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue?raw';
+import buttonSource from '@/components/ProductionTask/Workload/WorkloadWorkdayButton.vue?raw';
 import { compileStyle, parse } from '@vue/compiler-sfc';
+import { createPopper } from '@popperjs/core';
 import type useBoardApi from '@/api/board';
 
 const { saveWorkday, canEdit, fetchWorkload, fetchExecutorWorkload } =
@@ -23,6 +25,13 @@ const { saveWorkday, canEdit, fetchWorkload, fetchExecutorWorkload } =
     fetchExecutorWorkload:
       vi.fn<ReturnType<typeof useBoardApi>['fetchExecutorWorkload']>()
   }));
+
+vi.mock('@popperjs/core', async importOriginal => {
+  const original = await importOriginal<typeof import('@popperjs/core')>();
+
+  // Сохраняем реальное позиционирование и проверяем, к какой кнопке привязана форма.
+  return { ...original, createPopper: vi.fn(original.createPopper) };
+});
 
 vi.mock(
   '@/api/board',
@@ -52,7 +61,7 @@ vi.mock('@/stores/permissions', () => ({
   })
 }));
 
-/** Возвращает настоящую форму из портала штатного YPopover. */
+/** Возвращает единственную открытую форму из портала редактора. */
 const form = (): HTMLFormElement => {
   const element = document.querySelector<HTMLFormElement>(
     '.workload-workday-editor__form'
@@ -84,10 +93,10 @@ describe('Дневная норма загрузки', () => {
   const wrappers: ReturnType<typeof mount>[] = [];
 
   it('после компиляции scoped CSS кнопка часов видна без наведения', (): void => {
-    const { descriptor } = parse(editorSource);
+    const { descriptor } = parse(buttonSource);
     const compiled = compileStyle({
       source: descriptor.styles[0].content,
-      filename: 'WorkloadWorkdayEditor.vue',
+      filename: 'WorkloadWorkdayButton.vue',
       id: 'data-v-workday-visible-test',
       scoped: true
     });
@@ -116,7 +125,7 @@ describe('Дневная норма загрузки', () => {
   });
 
   afterEach(() => {
-    // Снимаем обработчики и порталы реального YPopover между сценариями.
+    // Снимаем обработчики и порталы общего редактора между сценариями.
     wrappers.splice(0).forEach(wrapper => wrapper.unmount());
     document.body.innerHTML = '';
     vi.useRealTimers();
@@ -127,7 +136,7 @@ describe('Дневная норма загрузки', () => {
     minutes = 480,
     entityType = StockOrderType.ass
   ): Promise<ReturnType<typeof mount>> => {
-    const wrapper = mount(WorkloadWorkdayEditor, {
+    const wrapper = mount(WorkloadWorkdayEditorHarness, {
       attachTo: document.body,
       props: {
         resourceId: 7,
@@ -142,6 +151,164 @@ describe('Дневная норма загрузки', () => {
 
     return wrapper;
   };
+
+  /** Монтирует несколько ресурсов и дат с одной формой на всю таблицу. */
+  const mountEditorTable = (
+    size: 'large' | 'mini',
+    type = StockOrderType.ass
+  ): ReturnType<typeof mount> => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: { render: (): null => null } }]
+    });
+    const items = [7, 8].map(id => ({
+      executer: { id, label: `Ресурс ${id}` },
+      operations: [],
+      isDebt: false,
+      days: ['2026-11-07', '2026-11-08'].map(workDate => ({
+        workDate,
+        normHours: 0,
+        deltaTime: 0,
+        datesToCheck: [],
+        workdayMinutes: id === 7 ? 0 : 125
+      }))
+    }));
+    const global = { plugins: [router], directives: { permissionDisabled } };
+    // Проверяем оба настоящих потребителя общего редактора.
+    const wrapper =
+      size === 'large'
+        ? mount(WorkloadTable, {
+            attachTo: document.body,
+            props: { items, type, isLoading: false },
+            global
+          })
+        : mount(WorkloadExecuterTable, {
+            attachTo: document.body,
+            props: { executers: items, type, showStartWorkload: true },
+            global
+          });
+    wrappers.push(wrapper);
+
+    return wrapper;
+  };
+
+  it.each([
+    ['large', StockOrderType.ass],
+    ['large', StockOrderType.metall],
+    ['mini', StockOrderType.ass],
+    ['mini', StockOrderType.metall]
+  ] as const)(
+    'создаёт одну форму для %s таблицы, переключает кнопку и сохраняет выбранный %s',
+    async (size, type): Promise<void> => {
+      const wrapper = mountEditorTable(size, type);
+      const buttons = wrapper.findAll('.workload-workday-editor__trigger');
+      expect(buttons).toHaveLength(4);
+      expect(wrapper.findAllComponents(WorkloadWorkdayEditor)).toHaveLength(1);
+      expect(
+        document.querySelector('.workload-workday-editor__form')
+      ).toBeNull();
+      expect(createPopper).not.toHaveBeenCalled();
+
+      await buttons[0].trigger('click');
+      await flushPromises();
+      const sharedForm = form();
+      expect(sharedForm.querySelector('input').value).toBe('0');
+      expect(sharedForm.textContent).toContain('07.11.2026');
+      expect(buttons[0].attributes('aria-expanded')).toBe('true');
+      expect(createPopper).toHaveBeenLastCalledWith(
+        buttons[0].element,
+        sharedForm,
+        expect.objectContaining({ strategy: 'fixed' })
+      );
+
+      // Несохранённый ввод не переносится в другой ресурс или дату.
+      const hoursInput = sharedForm.querySelector('input');
+      hoursInput.value = '9';
+      hoursInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await buttons[3].trigger('click');
+      await flushPromises();
+      expect(form()).toBe(sharedForm);
+      expect(
+        document.querySelectorAll('.workload-workday-editor__form')
+      ).toHaveLength(1);
+      expect(form().textContent).toContain('08.11.2026');
+      expect(
+        form().querySelector<HTMLInputElement>(
+          '[data-testid="Workday-Hours-Input"]'
+        ).value
+      ).toBe('2');
+      expect(
+        form().querySelector<HTMLInputElement>(
+          '[data-testid="Workday-Minutes-Input"]'
+        ).value
+      ).toBe('5');
+      expect(buttons[0].attributes('aria-expanded')).toBe('false');
+      expect(buttons[0].attributes('title')).toBe('Установка рабочих часов');
+      expect(buttons[3].attributes('aria-expanded')).toBe('true');
+      expect(buttons[3].attributes('title')).toBe('');
+      expect(createPopper).toHaveBeenLastCalledWith(
+        buttons[3].element,
+        sharedForm,
+        expect.objectContaining({ strategy: 'fixed' })
+      );
+
+      await submitDuration('3', '15');
+      expect(saveWorkday).toHaveBeenCalledTimes(1);
+      expect(saveWorkday).toHaveBeenCalledWith({
+        entityType: type,
+        resourceId: 8,
+        workDate: '2026-11-08',
+        minutes: 195
+      });
+      expect(wrapper.emitted('workday-updated')).toHaveLength(1);
+      expect(
+        document.querySelector('.workload-workday-editor__form')
+      ).toBeNull();
+      expect(buttons[3].attributes('aria-expanded')).toBe('false');
+    }
+  );
+
+  it.each(['large', 'mini'] as const)(
+    'не подменяет ресурс незавершённого сохранения в %s таблице',
+    async (size): Promise<void> => {
+      let resolveSave: () => void;
+      saveWorkday.mockImplementationOnce(
+        () =>
+          new Promise<void>(resolve => {
+            resolveSave = resolve;
+          })
+      );
+      const wrapper = mountEditorTable(size);
+      const buttons = wrapper.findAll('.workload-workday-editor__trigger');
+
+      await buttons[0].trigger('click');
+      await flushPromises();
+      await submitDuration('7', '40');
+      await buttons[3].trigger('click');
+      await flushPromises();
+      expect(saveWorkday).toHaveBeenCalledTimes(1);
+      expect(saveWorkday).toHaveBeenCalledWith({
+        entityType: StockOrderType.ass,
+        resourceId: 7,
+        workDate: '2026-11-07',
+        minutes: 460
+      });
+      expect(
+        document.querySelector('.workload-workday-editor__form')
+      ).toBeNull();
+      expect(wrapper.emitted('workday-updated')).toBeUndefined();
+
+      // Закрытие не отменяет запрос, а после его завершения доступна другая дата.
+      resolveSave();
+      await flushPromises();
+      expect(wrapper.emitted('workday-updated')).toHaveLength(1);
+      await buttons[3].trigger('click');
+      await flushPromises();
+      expect(form().textContent).toContain('08.11.2026');
+      expect(form().querySelector('input').value).toBe('2');
+      expect(buttons[3].attributes('aria-expanded')).toBe('true');
+    }
+  );
 
   it.each([0, 480, 460, 449, 960])(
     'читает норму %i минут, включая выходной',
@@ -403,7 +570,7 @@ describe('Дневная норма загрузки', () => {
 
   it('скрывает изменение нормы без права production.tasks:update', async () => {
     canEdit.mockReturnValue(false);
-    const wrapper = mount(WorkloadWorkdayEditor, {
+    const wrapper = mount(WorkloadWorkdayEditorHarness, {
       attachTo: document.body,
       props: {
         resourceId: 7,
@@ -618,7 +785,7 @@ describe('Дневная норма загрузки', () => {
   );
 
   it('сохраняет рабочие дни без операций и не суммирует норму с загрузкой', async () => {
-    // Фиксируем дату только для расчёта периода, не затрагивая сценарии кликов YPopover.
+    // Фиксируем дату только для расчёта периода, не затрагивая клики редактора.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 1, 12));
     const workdays = [
@@ -709,10 +876,17 @@ describe('Дневная норма загрузки', () => {
       });
       wrappers.push(largeWrapper, miniWrapper);
 
+      const largeTiming = largeWrapper.get('.workload-table__timing');
+      expect(largeTiming.classes()).not.toContain('tooltip-yui-kit');
+      expect(largeTiming.attributes('title')).toBe(
+        'Время / дельта, ч. Открыть задания на 03.11.2026'
+      );
+      const miniTiming = miniWrapper.get('.workload-executer-table__timing');
+      expect(miniTiming.classes()).toContain('tooltip-yui-kit');
+      expect(miniTiming.attributes('title')).toBe('');
+
       for (const wrapper of [largeWrapper, miniWrapper]) {
         const timing = wrapper.find('[class$="table__timing"]');
-        expect(timing.classes()).toContain('tooltip-yui-kit');
-        expect(timing.attributes('title')).toBe('');
         expect(timing.element.closest('td').getAttribute('title')).toBeNull();
         expect(wrapper.findAll('.workload-hours-badge_overdue')).toHaveLength(
           1

@@ -48,12 +48,11 @@
               :items="workloadTypes"
               @change="handleWorkloadTypeChange"
             />
-            <YLoader v-if="isWorkloadLoading" />
             <WorkloadExecuterTable
-              v-else
               class="task-by-operation__workload-table"
               data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
+              :is-loading="isWorkloadLoading"
               :type="workloadType"
               @workday-updated="refreshAfterWorkdayChange"
             />
@@ -199,6 +198,7 @@
 </template>
 
 <script setup lang="ts">
+import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import type { ITaskByOperationPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
@@ -482,7 +482,7 @@ const {
 );
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const workloadType = ref<StockOrderType>(StockOrderType.ass);
-const isWorkloadLoading = ref(false);
+const isWorkloadLoading = ref(true);
 const { types: workloadTypes, handleSwitch: getWorkloadType } = useSwitch([
   { label: 'По исполнителю', value: StockOrderType.ass },
   { label: 'По оборудованию', value: StockOrderType.metall }
@@ -914,6 +914,10 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     operations: item.operationsLength || 0,
     quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
+    // Прибавка рассчитывается до округления просрочки для столбца таблицы.
+    initialAdditionalHours: getManualStartTimeAdditionalHours(
+      item.workStartReadinessDelay
+    ),
     workStartReadinessDelay:
       item.workStartReadinessDelay == null
         ? '-'
