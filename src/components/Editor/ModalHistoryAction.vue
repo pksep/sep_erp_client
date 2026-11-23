@@ -166,7 +166,10 @@
                   v-for="(text, idx) in action.parsedActionsText"
                   :key="idx"
                 >
-                  <div v-html="text" class="modal-history-action__text" />
+                  <div
+                    v-html="formatActionDates(text)"
+                    class="modal-history-action__text"
+                  />
 
                   <template v-if="idx !== action.parsedActionsText.length - 1"
                     >, <br
@@ -290,6 +293,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import { areDatesEqual, showMessage } from '@/utils';
+import { formatActionDates } from '@/utils/date/format-action-dates';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
