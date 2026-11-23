@@ -82,12 +82,15 @@
           :key="user.key"
           class="board-user-filter__option"
         >
-          <button
+          <div
             class="board-user-filter__option-button"
             data-tour-id="BoardUserFilter-Button-Deistvie2-2"
-            type="button"
-            :aria-pressed="isSelected(user.key)"
+            role="checkbox"
+            tabindex="0"
+            :aria-checked="isSelected(user.key)"
             @click.stop="toggleUser(user.key)"
+            @keydown.enter.stop.prevent="toggleUser(user.key)"
+            @keydown.space.stop.prevent="toggleUser(user.key)"
           >
             <BoardUserAvatar
               :image="user.image"
@@ -116,7 +119,7 @@
                 :size="CheckboxSizeEnum.small"
               />
             </span>
-          </button>
+          </div>
         </li>
 
         <li v-if="!filteredUsers.length" class="board-user-filter__empty">
@@ -539,9 +542,9 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  background: var(--background-light-color, #f0f0f5);
-  color: var(--text-secondary, var(--text-secondary));
-  font-size: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
 }
@@ -650,6 +653,7 @@ onUnmounted(() => {
 }
 
 .board-user-filter__option-check {
+  pointer-events: none;
   display: inline-flex;
   width: 18px;
   height: 18px;

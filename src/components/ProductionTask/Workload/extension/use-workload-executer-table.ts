@@ -79,8 +79,11 @@ const useWorkloadExecuterTable = (
 
   const state = reactive<IWorkloadExecuterState>({
     data: [],
-    items: []
+    items: [],
+    // Скелетоны видны уже при создании таблицы, до первого вызова fetchWorkload.
+    isLoading: true
   });
+  let pendingRequests = 0;
 
   /** Перечитывает две недели через канонический API без запросов по ячейкам. */
   const fetchWorkload = async (
@@ -113,11 +116,21 @@ const useWorkloadExecuterTable = (
       state.items = getWorkloadExecuters(res);
     };
 
-    if (options?.decorators?.fetch) {
-      return await options.decorators.fetch(func)();
-    }
+    // Загрузка не зависит от количества строк: пустой ответ тоже завершает её.
+    pendingRequests++;
+    state.isLoading = true;
 
-    return await func();
+    try {
+      if (options?.decorators?.fetch) {
+        return await options.decorators.fetch(func)();
+      }
+
+      return await func();
+    } finally {
+      // Ошибка и завершение одного из параллельных запросов не оставляют ложный loader.
+      pendingRequests--;
+      state.isLoading = pendingRequests > 0;
+    }
   };
 
   return {

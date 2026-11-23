@@ -241,6 +241,9 @@
       <Teleport to="body">
         <ManualStartTimeModal
           use-work-calendar
+          :initial-additional-hours="
+            manualStartTimeModal.initialAdditionalHours
+          "
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :start-time="manualStartTimeModal.startTime"
@@ -414,7 +417,6 @@ import {
   ProductionOperationType,
   productionTaskByOperationTableConfig,
   StockOrderType,
-  WorkStartCalcType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
@@ -548,16 +550,12 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
   isManualStartTime: false
 });
 
-/** Проверяет прежнее серверное ограничение ручного начала на automatic-операции. */
+/** Разрешает ручное начало существующих позиций любого типа на целевой странице. */
 const canManageManualStartTime = (
   position: IExecutiveTableItemNew
 ): boolean => {
   // Явное включение редактора защищает других потребителей общей таблицы.
-  return Boolean(
-    props.manageManualStartTime &&
-      position.operationPosId &&
-      position.workStartCalcType === WorkStartCalcType.automatic
-  );
+  return Boolean(props.manageManualStartTime && position.operationPosId);
 };
 
 /** Открывает существующий редактор с датой предыдущей строки для ручного начала. */
@@ -583,6 +581,7 @@ const openManualStartTimeEditor = (position: IExecutiveTableItemNew): void => {
   manualStartTimeModal.operationPositionId = position.operationPosId;
   manualStartTimeModal.assignmentId = position.assignmentId ?? null;
   manualStartTimeModal.isManualStartTime = Boolean(position.isManualStartTime);
+  manualStartTimeModal.initialAdditionalHours = position.initialAdditionalHours;
   manualStartTimeModal.isOpen = true;
 };
 
@@ -594,6 +593,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
+  manualStartTimeModal.initialAdditionalHours = undefined;
 };
 
 /** Сохраняет или сбрасывает ручное начало через общий endpoint с пересчётом очереди. */
@@ -632,7 +632,7 @@ const submitManualStartTime = async (
 const getManualStartTimeOptions = (
   position: IExecutiveTableItemNew
 ): ITableItemPopoverOption[] => {
-  // Неавтоматические типы продолжают рассчитываться сервером.
+  // Права и сохранение общие для всех типов расчёта.
   if (!canManageManualStartTime(position)) return [];
 
   return [

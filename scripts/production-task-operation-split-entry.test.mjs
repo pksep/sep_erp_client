@@ -484,11 +484,12 @@ function loadHandlers(
   )(...Object.values(dependencies));
 }
 
-const { getManualStartTimeEditorValue } = loadHandlers(
-  'utils/date/get-manual-start-time-editor-value.ts',
-  ['getManualStartTimeEditorValue'],
-  {}
-);
+const { getManualStartTimeEditorValue, getManualStartTimeAdditionalHours } =
+  loadHandlers(
+    'utils/date/get-manual-start-time-editor-value.ts',
+    ['getManualStartTimeEditorValue', 'getManualStartTimeAdditionalHours'],
+    {}
+  );
 
 /** Runs the real card refresh and row builders against delayed worker responses. */
 function appendCardFixture(type = 'ass') {
@@ -1077,7 +1078,10 @@ for (const [page, type] of [
     });
     const { init } = loadHandlers(
       `views/Production/ProductionTask/${page}.vue`,
-      ['init', ...(page === 'TaskByTOperation' ? ['loadOperationWorkload'] : [])],
+      [
+        'init',
+        ...(page === 'TaskByTOperation' ? ['loadOperationWorkload'] : [])
+      ],
       {
         workloadType: ref('ass'),
         isWorkloadLoading: ref(false),
@@ -1120,7 +1124,10 @@ for (const [page, routeParam, tableCount] of [
     const date = ref(new Date('2026-11-02T05:00:00Z'));
     const { handleChangeDate } = loadHandlers(
       `views/Production/ProductionTask/${page}.vue`,
-      ['handleChangeDate'],
+      [
+        'handleChangeDate',
+        ...(page === 'TaskByUser' ? ['handleProductionTaskUpdated'] : [])
+      ],
       {
         date,
         route: { params: { [routeParam]: '71' } },
@@ -1128,6 +1135,10 @@ for (const [page, routeParam, tableCount] of [
           date.value = value;
         },
         setTime: async () => calls.push(['save', date.value.toISOString()]),
+        automaticTable: { reload: async id => calls.push(['rows', id]) },
+        resourceQueue: {
+          refreshResetAvailability: async () => calls.push(['reset'])
+        },
         reloadWorkload: async id => calls.push(['workload', id]),
         reloadTables: async id => calls.push(['rows', id])
       }
@@ -1135,8 +1146,12 @@ for (const [page, routeParam, tableCount] of [
     await handleChangeDate(new Date('2026-11-03T05:12:00Z'));
     assert.deepEqual(calls, [
       ['save', '2026-11-03T05:12:00.000Z'],
-      ['workload', 71],
-      ['rows', 71]
+      ...(page === 'TaskByUser'
+        ? [['rows', 71], ['reset'], ['workload', 71]]
+        : [
+            ['workload', 71],
+            ['rows', 71]
+          ])
     ]);
   });
 
@@ -1152,12 +1167,20 @@ for (const [page, routeParam, tableCount] of [
     const stops = [];
     const handlers = loadHandlers(
       `views/Production/ProductionTask/${page}.vue`,
-      ['refreshAfterWorkdayChange', 'reloadStartTime'],
+      [
+        'refreshAfterWorkdayChange',
+        'reloadStartTime',
+        ...(page === 'TaskByUser' ? ['handleProductionTaskUpdated'] : [])
+      ],
       {
         date,
         route,
         fetchGetStartTimeByUserID: readStart,
         fetchGetStartTimeDetalByEquipmentId: readStart,
+        automaticTable: { reload: async id => calls.push(['rows', id]) },
+        resourceQueue: {
+          refreshResetAvailability: async () => calls.push(['reset'])
+        },
         reloadWorkload: async id => calls.push(['workload', id]),
         reloadTables: async id => calls.push(['rows', id]),
         setTime: () => assert.fail('API refresh must not save the start again'),
@@ -1173,8 +1196,12 @@ for (const [page, routeParam, tableCount] of [
       assert.equal(date.value.getTime(), expected.getTime());
       assert.deepEqual(calls, [
         ['start', 71],
-        ['workload', 71],
-        ['rows', 71]
+        ...(page === 'TaskByUser'
+          ? [['rows', 71], ['reset'], ['workload', 71]]
+          : [
+              ['workload', 71],
+              ['rows', 71]
+            ])
       ]);
     } finally {
       stops.forEach(stop => stop());
@@ -1246,6 +1273,7 @@ for (const [page, routeParam, tableCount] of [
     });
     const dependencies = {
       route: { params: { [routeParam]: '71' } },
+      resourceQueue: { refreshResetAvailability: async () => {} },
       StockOrderType: { ass: 'ass', metall: 'metall' },
       fetchWorkload: async (type, resource) => {
         calls.push(['workload', type, resource]);
@@ -2343,7 +2371,7 @@ for (const [component, idKey] of [
   ['ExecutiveContent', 'operationPositionId'],
   ['ExecutiveEquipment', 'operationPosId']
 ]) {
-  test(`${component}: calculation indicators remain visible and automatic calculations keep permission-controlled editing`, () => {
+  test(`${component}: calculation indicators remain visible and all calculation types keep permission-controlled editing`, () => {
     const props = { manageManualStartTime: true, dataTestid: 'MergedTasks' };
     const { renderStartTimeControl } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
@@ -2369,14 +2397,16 @@ for (const [component, idKey] of [
       'byStockOrderDate',
       'byDeficitChildren'
     ]) {
-      const icon = renderStartTimeControl({
+      const control = renderStartTimeControl({
         id: 1,
         [idKey]: 71,
         workStartCalcType
       });
-      assert.equal(icon.component, 'calculation-type-icon');
-      assert.equal(icon.props.workStartCalcType, workStartCalcType);
-      assert.equal(icon.props.onClick, undefined);
+      assert.equal(control[0].component, 'calculation-type-icon');
+      assert.equal(control[0].props.workStartCalcType, workStartCalcType);
+      assert.equal(control[1].component, 'tooltip');
+      assert.equal(control[1].slots.default().props.disabled, true);
+      assert.equal(control[1].props.hint, 'Нет доступа');
     }
 
     const automatic = renderStartTimeControl({
@@ -2408,6 +2438,8 @@ for (const [component, idKey] of [
       {
         props: { manageManualStartTime: true },
         state: { positions: [] },
+        IzdType: { detal: 'detal' },
+        ProductionOperationType: { metalworking: 'metalworking' },
         WorkStartCalcType: { automatic: 'automatic' },
         getManualStartTimeEditorValue,
         emit: (...args) => events.push(args)
@@ -2417,12 +2449,14 @@ for (const [component, idKey] of [
     openManualStartTimeEditor({
       [idKey]: 71,
       assignmentId: 82,
+      type: 'cbed',
+      productionOperationType: 'metalworking',
       workStartCalcType: 'automatic',
       startTimeValue: start,
       isManualStartTime: true
     });
     assert.deepEqual(events, [
-      ['unmount-edit-start-time', 71, start, true, 82]
+      ['unmount-edit-start-time', 71, start, true, 82, undefined, true]
     ]);
   });
 }
@@ -2440,6 +2474,8 @@ for (const [component, idKey, dateKey] of [
     };
     const current = {
       [idKey]: 71,
+      type: 'cbed',
+      productionOperationType: 'metalworking',
       workStartCalcType: 'automatic',
       startTimeValue: '2026-10-29T08:00:00Z',
       isManualStartTime: true,
@@ -2453,6 +2489,8 @@ for (const [component, idKey, dateKey] of [
         // Исходный порядок отличается от отображаемого после перестановки строк.
         props: { manageManualStartTime: true, items: [current, previous] },
         state,
+        IzdType: { detal: 'detal' },
+        ProductionOperationType: { metalworking: 'metalworking' },
         WorkStartCalcType: { automatic: 'automatic' },
         getManualStartTimeEditorValue,
         emit: (...args) => events.push(args)
@@ -2462,7 +2500,15 @@ for (const [component, idKey, dateKey] of [
     // Обработчик получает копию строки: совпадение по ссылке не гарантируется.
     openManualStartTimeEditor({ ...current });
     assert.deepEqual(events, [
-      ['unmount-edit-start-time', 71, previous[dateKey], true, null]
+      [
+        'unmount-edit-start-time',
+        71,
+        previous[dateKey],
+        true,
+        null,
+        undefined,
+        true
+      ]
     ]);
     assert.equal(current.startTimeValue, '2026-10-29T08:00:00Z');
 
@@ -2474,7 +2520,9 @@ for (const [component, idKey, dateKey] of [
       71,
       current.startTimeValue,
       true,
-      null
+      null,
+      undefined,
+      true
     ]);
   });
 
@@ -2488,6 +2536,8 @@ for (const [component, idKey, dateKey] of [
     const selectedShare = {
       [idKey]: 71,
       assignmentId: 82,
+      type: 'cbed',
+      productionOperationType: 'metalworking',
       workStartCalcType: 'automatic',
       startTimeValue: '2026-10-29T08:00:00Z',
       isManualStartTime: true
@@ -2498,6 +2548,8 @@ for (const [component, idKey, dateKey] of [
       {
         props: { manageManualStartTime: true },
         state: { positions: [firstShare, selectedShare] },
+        IzdType: { detal: 'detal' },
+        ProductionOperationType: { metalworking: 'metalworking' },
         WorkStartCalcType: { automatic: 'automatic' },
         getManualStartTimeEditorValue,
         emit: (...args) => events.push(args)
@@ -2507,7 +2559,15 @@ for (const [component, idKey, dateKey] of [
     // Дата берётся у строки выше, но сохранение остаётся привязанным к выбранной доле.
     openManualStartTimeEditor({ ...selectedShare });
     assert.deepEqual(events, [
-      ['unmount-edit-start-time', 71, firstShare[dateKey], true, 82]
+      [
+        'unmount-edit-start-time',
+        71,
+        firstShare[dateKey],
+        true,
+        82,
+        undefined,
+        true
+      ]
     ]);
   });
 
@@ -2537,6 +2597,8 @@ for (const [component, idKey, dateKey] of [
       const events = [];
       const current = {
         [idKey]: 71,
+        type: 'cbed',
+        productionOperationType: 'metalworking',
         workStartCalcType: 'automatic',
         startTimeValue: startTime === null ? null : '2026-10-29T08:00:00Z',
         isManualStartTime: isManualStartTime ?? true
@@ -2557,6 +2619,8 @@ for (const [component, idKey, dateKey] of [
         {
           props: { manageManualStartTime: true },
           state: { positions },
+          IzdType: { detal: 'detal' },
+          ProductionOperationType: { metalworking: 'metalworking' },
           WorkStartCalcType: { automatic: 'automatic' },
           getManualStartTimeEditorValue,
           emit: (...args) => events.push(args)
@@ -2571,7 +2635,9 @@ for (const [component, idKey, dateKey] of [
           71,
           current.startTimeValue,
           current.isManualStartTime,
-          null
+          null,
+          undefined,
+          true
         ]
       ]);
     });
@@ -2640,6 +2706,165 @@ function operationManualStartFixture() {
   };
 }
 
+test('negative readiness delays round upwards to hundredths without losing an exact hundredth', () => {
+  for (const [minutes, hours] of [
+    [-61, 1.02],
+    [-62, 1.04],
+    [-1, 0.02],
+    [-90, 1.5],
+    [-66.06, 1.11],
+    [-74.40000000000002, 1.24],
+    [-74.4006, 1.25]
+  ]) {
+    assert.equal(getManualStartTimeAdditionalHours(minutes), hours);
+  }
+  for (const delay of [undefined, null, 0, 61, NaN, -Infinity]) {
+    assert.equal(getManualStartTimeAdditionalHours(delay), undefined);
+  }
+});
+
+for (const page of ['TaskByUser', 'TaskByEquipment']) {
+  test(`${page}: manual mode receives the selected share's initial hours and clears them before the next row`, async () => {
+    const manualStartTimeModal = {};
+    const requests = [];
+    const editor = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['openManualStartTimeModal', 'closeManualStartTimeModal'],
+      {
+        manualStartTimeModal,
+        resourceQueue: { load: async request => requests.push(request) },
+        isClientError: () => false,
+        showMessage: () => assert.fail('Unexpected error')
+      }
+    );
+    await editor.openManualStartTimeModal(
+      71,
+      '2026-10-29T08:00:00Z',
+      false,
+      82,
+      1.02,
+      true
+    );
+    assert.equal(manualStartTimeModal.initialAdditionalHours, 1.02);
+    assert.equal(manualStartTimeModal.queueEnabled, true);
+    assert.equal(manualStartTimeModal.isOpen, true);
+    assert.deepEqual(requests, [{ operationPositionId: 71, assignmentId: 82 }]);
+    editor.closeManualStartTimeModal();
+    assert.equal(manualStartTimeModal.initialAdditionalHours, undefined);
+    assert.equal(manualStartTimeModal.queueEnabled, false);
+    requests.length = 0;
+    await editor.openManualStartTimeModal(72, null, false, null, 1.5, false);
+    assert.equal(manualStartTimeModal.initialAdditionalHours, 1.5);
+    assert.equal(manualStartTimeModal.queueEnabled, false);
+    assert.deepEqual(requests, []);
+    editor.closeManualStartTimeModal();
+    await editor.openManualStartTimeModal(73, null, false);
+    assert.equal(manualStartTimeModal.initialAdditionalHours, undefined);
+  });
+}
+
+for (const [component, idKey] of [
+  ['ExecutiveContent', 'operationPositionId'],
+  ['ExecutiveEquipment', 'operationPosId']
+]) {
+  test(`${component}: the selected share's suggestion reaches the page with the unchanged date and assignment`, () => {
+    const events = [];
+    const editor = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      {
+        props: { manageManualStartTime: true, resourceQueueEnabled: true },
+        state: { positions: [] },
+        IzdType: { detal: 'detal' },
+        ProductionOperationType: { metalworking: 'metalworking' },
+        WorkStartCalcType: { automatic: 'automatic' },
+        getManualStartTimeEditorValue,
+        emit: (...args) => events.push(args)
+      }
+    );
+    for (const [
+      workStartCalcType,
+      type,
+      productionOperationType,
+      queueEnabled
+    ] of [
+      ['automatic', 'cbed', 'metalworking', true],
+      ['byStockOrderDate', 'cbed', 'metalworking', false],
+      ['automatic', 'detal', 'assembly', false]
+    ]) {
+      editor.openManualStartTimeEditor({
+        [idKey]: 71,
+        assignmentId: 82,
+        type,
+        productionOperationType,
+        workStartCalcType,
+        startTimeValue: '2026-10-29T08:00:00Z',
+        isManualStartTime: false,
+        initialAdditionalHours: 1.02
+      });
+      assert.deepEqual(events.at(-1), [
+        'unmount-edit-start-time',
+        71,
+        '2026-10-29T08:00:00Z',
+        false,
+        82,
+        1.02,
+        queueEnabled
+      ]);
+    }
+  });
+}
+
+for (const page of ['TaskByTOperation', 'TaskByTOperationMetalloworking']) {
+  test(`${page}: rows retain the raw readiness suggestion separately from the two-decimal column`, () => {
+    const mapper = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['getTaskByEquipmentItem'],
+      {
+        getType: () => ['detal', 'Деталь'],
+        IzdType: { detal: 'detal' },
+        ExecutiveTypeEnum: { equipment: 'equipment', user: 'user' },
+        getLocalDateAndTime: () => '-',
+        getLocalDate: () => '-',
+        getTimeFromMinute: () => '0',
+        getTimeHoursFromMinutes: minutes => (minutes / 60).toFixed(2),
+        getManualStartTimeAdditionalHours,
+        getOperation: () => null,
+        getMark: () => null
+      }
+    );
+    const row = mapper.getTaskByEquipmentItem({
+      entityType: 'detal',
+      entity: { id: 1 },
+      operations: [],
+      marks: [],
+      equipmentIds: [],
+      metalloworkingTime: 0,
+      assembleTime: 0,
+      workStartReadinessDelay: -61
+    });
+    assert.equal(row.initialAdditionalHours, 1.02);
+    assert.equal(row.workStartReadinessDelay, '-1.02');
+  });
+}
+
+test('ExecutiveTableNew: initial readiness hours are editable and use the existing save with working minutes', async () => {
+  const editor = operationManualStartFixture();
+  editor.openManualStartTimeEditor({
+    operationPosId: 71,
+    assignmentId: 82,
+    workStartCalcType: 'automatic',
+    startTimeValue: '2026-10-29T08:00:00Z',
+    initialAdditionalHours: 1.02
+  });
+  assert.equal(editor.manualStartTimeModal.initialAdditionalHours, 1.02);
+  assert.deepEqual(editor.requests, []);
+  await editor.submitManualStartTime(new Date('2026-10-29T08:00:00Z'), 61);
+  assert.equal(editor.requests[0].additionalMinutes, 61);
+  assert.equal(editor.requests[0].assignmentId, 82);
+  assert.equal(editor.manualStartTimeModal.initialAdditionalHours, undefined);
+});
+
 test('ExecutiveTableNew: menu and calendar prefill the preceding row date for the selected share without saving', () => {
   const editor = operationManualStartFixture();
   const row = {
@@ -2662,7 +2887,8 @@ test('ExecutiveTableNew: menu and calendar prefill the preceding row date for th
     operationPositionId: 71,
     assignmentId: 82,
     isManualStartTime: true,
-    startTime: previous.calculatedCreateTime
+    startTime: previous.calculatedCreateTime,
+    initialAdditionalHours: undefined
   });
   editor.closeManualStartTimeModal();
   assert.equal(editor.manualStartTimeModal.startTime, null);
@@ -2747,7 +2973,7 @@ test('ExecutiveTableNew: failed saving preserves the form and does not refresh t
   assert.deepEqual(editor.messages, [['', 'Операция изменилась', 'e']]);
 });
 
-test('ExecutiveTableNew: permissions and automatic-only editing remain enforced', () => {
+test('ExecutiveTableNew: permissions remain enforced for every calculation type', () => {
   const editor = operationManualStartFixture();
   const row = {
     operationPosId: 71,
@@ -2777,15 +3003,21 @@ test('ExecutiveTableNew: permissions and automatic-only editing remain enforced'
     'byDeficitChildren',
     undefined
   ]) {
-    const unsupported = { ...row, workStartCalcType };
-    editor.openManualStartTimeEditor(unsupported);
-    assert.equal(editor.manualStartTimeModal.isOpen, false);
-    assert.deepEqual(editor.getManualStartTimeOptions(unsupported), []);
+    const supported = { ...row, workStartCalcType };
+    editor.openManualStartTimeEditor(supported);
+    assert.equal(editor.manualStartTimeModal.isOpen, true);
+    assert.equal(editor.manualStartTimeModal.startTime, row.startTimeValue);
+    assert.equal(editor.getManualStartTimeOptions(supported).length, 1);
     assert.equal(
-      editor.renderStartTimeControl(unsupported).component,
+      editor.renderStartTimeControl(supported)[0].component,
       'calculation-type-icon'
     );
+    editor.closeManualStartTimeModal();
   }
+  const missingPosition = { ...row, operationPosId: null };
+  editor.openManualStartTimeEditor(missingPosition);
+  assert.equal(editor.manualStartTimeModal.isOpen, false);
+  assert.deepEqual(editor.getManualStartTimeOptions(missingPosition), []);
   editor.props.manageManualStartTime = false;
   editor.openManualStartTimeEditor(row);
   assert.equal(editor.manualStartTimeModal.isOpen, false);
@@ -2814,6 +3046,9 @@ for (const [page, routeParam] of [
       ],
       {
         manualStartTimeModal: state,
+        resourceQueue: { busy: { value: false }, load: async () => {} },
+        handleProductionTaskUpdated: async () => reloads.push(9),
+        showMessage: () => assert.fail('Unexpected save error'),
         fetchSetOperationPositionStartTime: async request =>
           requests.push(request),
         reloadTables: async id => reloads.push(id),
@@ -3336,7 +3571,11 @@ for (const assigned of [true, false]) {
         ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' }
       }
     );
-    const resourceCell = { render() { return Vue.h('td', this.$slots.default?.()); } };
+    const resourceCell = {
+      render() {
+        return Vue.h('td', this.$slots.default?.());
+      }
+    };
     const ctx = {
       operationPath: true,
       TableTd: resourceCell,
@@ -3497,7 +3736,9 @@ for (const [path, loader] of [
           {
             state,
             props: { productionTaskId: 50 },
-            productionTasks: { value: { refresh: async () => calls.push(['tasks']) } },
+            productionTasks: {
+              value: { refresh: async () => calls.push(['tasks']) }
+            },
             [loader]: async taskId => calls.push(['entity', taskId]),
             initialize: () =>
               assert.fail('Refresh must keep the table mounted'),
@@ -3524,7 +3765,12 @@ for (const [path, loader] of [
         finish = resolve;
       });
       const calls = [];
-      const state = reactive({ loader: false, activeProductionTaskId: 937, selectedProductionTaskId: 52, openedTables: {} });
+      const state = reactive({
+        loader: false,
+        activeProductionTaskId: 937,
+        selectedProductionTaskId: 52,
+        openedTables: {}
+      });
       const method = `handle${source}ExecuterRefresh`;
       const { [method]: refresh } = loadHandlers(
         `components/${path}`,
@@ -3532,7 +3778,9 @@ for (const [path, loader] of [
         {
           state,
           props: { productionTaskId: 50 },
-          productionTasks: { value: { refresh: async () => calls.push(['tasks']) } },
+          productionTasks: {
+            value: { refresh: async () => calls.push(['tasks']) }
+          },
           [loader]: async taskId => {
             calls.push(['entity', taskId]);
             await response;
@@ -3554,7 +3802,9 @@ for (const [path, loader] of [
       assert.equal(state.loader, false);
       assert.deepEqual(
         calls,
-        source === 'Header' ? [['tasks'], ['entity', 52], ['process']] : [['tasks'], ['entity', 52]]
+        source === 'Header'
+          ? [['tasks'], ['entity', 52], ['process']]
+          : [['tasks'], ['entity', 52]]
       );
     });
   }

@@ -64,6 +64,98 @@ beforeEach((): void => {
 });
 
 describe('Начало работ в производственном пути', () => {
+  it.each([-90, -61])(
+    'подставляет модуль просрочки %s минут с округлением вверх до сотых часа',
+    async (delay): Promise<void> => {
+      const value = { ...operation(), workStartReadinessDelay: delay };
+      const wrapper = mountControl(value);
+
+      await wrapper
+        .get('[data-testid="OperationPathStartTime-Edit"]')
+        .trigger('click');
+      const modal = wrapper.getComponent(ManualStartTimeModal);
+      const input = modal.get<HTMLInputElement>(
+        '[data-testid="ManualStartTimeModal-Additional-time"] input'
+      );
+
+      expect(Number(input.element.value)).toBe(delay === -90 ? 1.5 : 1.02);
+      expect(api.save).not.toHaveBeenCalled();
+      await modal
+        .get('.manual-start-time-modal__actions button:last-child')
+        .trigger('click');
+      await flushPromises();
+
+      expect(api.save).toHaveBeenLastCalledWith({
+        operationPositionId: 71,
+        time: new Date(value.startTime!),
+        additionalMinutes: Math.abs(delay)
+      });
+    }
+  );
+
+  it.each([undefined, null, 0, 90, NaN, -Infinity])(
+    'оставляет поле скрытым при просрочке %s',
+    async (workStartReadinessDelay): Promise<void> => {
+      const wrapper = mountControl({ ...operation(), workStartReadinessDelay });
+
+      await wrapper
+        .get('[data-testid="OperationPathStartTime-Edit"]')
+        .trigger('click');
+
+      expect(
+        wrapper
+          .getComponent(ManualStartTimeModal)
+          .find('.manual-start-time-modal__addition-input')
+          .exists()
+      ).toBe(false);
+    }
+  );
+
+  it('подставляет просрочку выбранной доли и не заменяет отсутствующую просрочкой всей операции', async (): Promise<void> => {
+    const value = operation();
+    const wrapper = mountControl({
+      ...value,
+      workStartReadinessDelay: -300,
+      startTimeAssignments: [-90, null].map(
+        (workStartReadinessDelay, index) => ({
+          id: 81 + index,
+          quantity: 2,
+          startTime: value.startTime!,
+          workStartReadinessDelay,
+          isManualStartTime: false,
+          isRelevant: true,
+          userLogin: null,
+          equipmentName: null
+        })
+      )
+    });
+
+    await wrapper
+      .findAll('[data-testid="OperationPathStartTime-Edit"]')[0]
+      .trigger('click');
+    const modal = wrapper.getComponent(ManualStartTimeModal);
+
+    expect(modal.props('initialAdditionalHours')).toBe(1.5);
+    await modal
+      .findAll('button')
+      .find(button => button.text() === 'Отменить')!
+      .trigger('click');
+    expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
+      false
+    );
+    await wrapper
+      .findAll('[data-testid="OperationPathStartTime-Edit"]')[1]
+      .trigger('click');
+
+    const nextModal = wrapper.getComponent(ManualStartTimeModal);
+
+    expect(nextModal.props('initialAdditionalHours')).toBeUndefined();
+    expect(
+      nextModal.find('.manual-start-time-modal__addition-input').exists()
+    ).toBe(false);
+    expect(api.save).not.toHaveBeenCalled();
+  });
+
   it('передаёт прибавку выбранной доле и сохраняет черновик после ошибки API', async (): Promise<void> => {
     const selectedOperation = {
       ...operation(),
@@ -72,6 +164,7 @@ describe('Начало работ в производственном пути',
           id: 82,
           quantity: 2,
           startTime: operation().startTime,
+          workStartReadinessDelay: -90,
           isManualStartTime: false,
           isRelevant: true
         }
@@ -88,11 +181,11 @@ describe('Начало работ в производственном пути',
     const modal = wrapper.getComponent(ManualStartTimeModal);
     expect(modal.props('useWorkCalendar')).toBe(true);
     await modal
-      .get('[data-testid="ManualStartTimeModal-Add-hours"]')
+      .get('[data-testid="ManualStartTimeModal-Add-time"]')
       .trigger('click');
     await modal
-      .get('[data-testid="ManualStartTimeModal-Additional-hours"] input')
-      .setValue('3');
+      .get('[data-testid="ManualStartTimeModal-Additional-time"] input')
+      .setValue('1,50');
     api.save.mockRejectedValueOnce(new ClientError(409, 'Ошибка сохранения'));
 
     // Сохраняем через кнопку модалки; ошибку перехватывает её родитель.
@@ -105,15 +198,16 @@ describe('Начало работ в производственном пути',
       operationPositionId: 71,
       assignmentId: 82,
       time: new Date(operation().startTime!),
-      additionalMinutes: 180
+      additionalMinutes: 90
     });
     expect(modal.props('open')).toBe(true);
     expect(
-      (
-        modal.get('[data-testid="ManualStartTimeModal-Additional-hours"] input')
-          .element as HTMLInputElement
-      ).value
-    ).toBe('3');
+      Number(
+        modal.get<HTMLInputElement>(
+          '[data-testid="ManualStartTimeModal-Additional-time"] input'
+        ).element.value
+      )
+    ).toBe(1.5);
 
     // Повтор сохраняет исходную дату и ту же прибавку ровно один раз.
     expect(modal.props('submitting')).toBe(false);
@@ -293,18 +387,38 @@ describe('Начало работ в производственном пути',
     expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
   });
 
-  it.each([
-    { workStartCalcType: WorkStartCalcType.byStockOrderDate },
-    { operationPositionId: null },
-    { isRelevance: false }
-  ])('не открывает редактор неподдерживаемой позиции %j', (changes): void => {
-    const wrapper = mountControl({ ...operation(), ...changes });
+  it('открывает редактор для расчёта по дате заказа без включения очереди', async (): Promise<void> => {
+    const value = {
+      ...operation(),
+      workStartCalcType: WorkStartCalcType.byStockOrderDate
+    };
+    const wrapper = mountControl(value);
 
-    expect(
-      wrapper.find('button[data-testid="OperationPathStartTime-Edit"]').exists()
-    ).toBe(false);
+    // Тип расчёта сохраняется, а редактор работает с датой выбранной позиции.
+    await wrapper
+      .get('[data-testid="OperationPathStartTime-Edit"]')
+      .trigger('click');
+    const modal = wrapper.getComponent(ManualStartTimeModal);
+
+    expect(modal.props('open')).toBe(true);
+    expect(modal.props('startTime')).toBe(value.startTime);
+    expect(modal.props('queueEnabled')).toBe(false);
     expect(api.save).not.toHaveBeenCalled();
   });
+
+  it.each([{ operationPositionId: null }, { isRelevance: false }])(
+    'не открывает редактор неподдерживаемой позиции %j',
+    (changes): void => {
+      const wrapper = mountControl({ ...operation(), ...changes });
+
+      expect(
+        wrapper
+          .find('button[data-testid="OperationPathStartTime-Edit"]')
+          .exists()
+      ).toBe(false);
+      expect(api.save).not.toHaveBeenCalled();
+    }
+  );
 
   it('сохраняет запрет записи без права редактирования ПЗ', async (): Promise<void> => {
     api.canUpdate = false;

@@ -1,8 +1,8 @@
-import type { IYModal } from '@/UI/interfaces/interfaces';
 import type {
   ResourceQueueRef,
   ResourceQueueSnapshot
-} from '@pksep/zod-shared';
+} from '@/api/interface/resource-queue-snapshot';
+import type { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IManualStartTimeCalendarChange {
   date: Date | null;
@@ -10,31 +10,37 @@ export interface IManualStartTimeCalendarChange {
 
 export type ManualStartTimeMode = 'automatic' | 'manual';
 
-export type ManualStartTimeUnit = 'hours' | 'minutes';
-
-export interface IManualStartTimeField {
-  unit: ManualStartTimeUnit;
+/** Дата после работы; ключ различает задачи, операции и отдельные доли. */
+export interface IManualStartTimeReference {
+  key: string;
   label: string;
-  inputLabel: string;
-  max: number;
+  availableStart: Date;
 }
 
 export interface IManualStartTimeDraft {
   selectedDate: Date | null;
-  additions: Record<ManualStartTimeUnit, { isOpen: boolean; value: number }>;
+  isAdditionOpen: boolean;
+  /** Длительность в дробных часах: 1,50 = 1 час 30 минут. */
+  additionalHours: number;
 }
 
 export interface IManualStartTimeEditorState {
+  /** Выбор места в очереди доступен только автоматическим операциям своего ресурса. */
+  queueEnabled?: boolean;
   isOpen: boolean;
   operationPositionId: number | null;
   assignmentId: number | null;
   startTime: Date | string | null;
   isManualStartTime: boolean;
+  initialAdditionalHours?: number;
 }
 
 export interface IManualStartTimeModalProps extends IYModal {
+  canMakeAutomatic?: boolean;
   isManualStartTime?: boolean;
   startTime?: Date | string | null;
+  /** Начальная прибавка в дробных часах; переданное значение сразу раскрывает поле. */
+  initialAdditionalHours?: number | null;
   title?: string;
   showReset?: boolean;
   submitting?: boolean;
@@ -46,6 +52,7 @@ export interface IManualStartTimeModalProps extends IYModal {
 }
 
 export interface IManualStartTimeModalEmit {
+  (e: 'make-automatic'): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-submit', time: Date | null, additionalMinutes?: number): void;
   (e: 'queue-submit', after: ResourceQueueRef | null): void;

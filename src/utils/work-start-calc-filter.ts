@@ -84,5 +84,10 @@ export const includesBoardTasksByCalcType = (
   value: WorkStartCalcTypeSelection
 ): boolean => {
   // Частные типы производственных операций не применяются к задачам досок.
-  return value === WorkStartCalcTypeFilter.all || value === 'board';
+  return (
+    value === WorkStartCalcTypeFilter.all ||
+    value === 'board' ||
+    value === WorkStartCalcTypeFilter.automatic ||
+    value === WorkStartCalcTypeFilter.other
+  );
 };

@@ -391,6 +391,12 @@ describe('Строки назначений основного производ�
       expect(modal.props('startTime')).toBe(
         value.startTimeAssignments![1].startTime
       );
+      expect(modal.props('initialAdditionalHours')).toBe(2);
+      expect(
+        modal.get<HTMLInputElement>(
+          '[data-testid="ManualStartTimeModal-Additional-time"] input'
+        ).element.value
+      ).toBe('2');
       modal.vm.$emit('unmount-submit', null);
       await flushPromises();
       expect(api.save).toHaveBeenLastCalledWith({

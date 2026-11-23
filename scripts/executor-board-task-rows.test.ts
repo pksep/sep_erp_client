@@ -99,9 +99,9 @@ describe('Board tasks in executor production table', () => {
     expect(
       rows[0].cells[tablesEnumConfig.productionTaskDueDate]
     ).toBeUndefined();
-    expect(
-      rows[0].cells[tablesEnumConfig.calculatedCreateTime]
-    ).toBeUndefined();
+    expect(rows[0].cells[tablesEnumConfig.calculatedCreateTime]).toBe(
+      '22.10.2026 23:59'
+    );
     expect(rows[0].cells[tablesEnumConfig.startTime]).toBe('21.10.2026\n23:00');
     expect(
       rows[0].cells[tablesEnumConfig.entityCalculatedCreateTimeColumn]
@@ -110,6 +110,111 @@ describe('Board tasks in executor production table', () => {
       rows[1].cells[tablesEnumConfig.productionTaskDueDate]
     ).toBeUndefined();
     expect(rows[1].cells[tablesEnumConfig.startTime]).toBe('-');
+  });
+
+  it('uses the norm rather than the start-to-due interval and preserves delay signs', () => {
+    const base = {
+      ...tasks[0],
+      startDate: '2026-11-19T08:00:00+03:00',
+      dueDate: '2026-11-19T09:00:00+03:00'
+    };
+    const [late, onTime, early] = getExecutorBoardTaskRows(
+      [
+        base,
+        { ...base, timeNormMinutes: 60 },
+        { ...base, timeNormMinutes: 30 }
+      ],
+      '',
+      null,
+      null
+    );
+    expect(late.cells[tablesEnumConfig.calculateNeedsTime]).toBe(
+      new Date('2026-11-19T09:30:00+03:00').toLocaleDateString('ru-RU') +
+        ' ' +
+        new Date('2026-11-19T09:30:00+03:00').toLocaleTimeString('ru-RU', {
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+    );
+    expect(late.cells[tablesEnumConfig.productionDelay]).toBe('-0.50');
+    expect(late.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('-0.50');
+    expect(late.calculatedTimeAlert?.tooltip).toBeTruthy();
+    expect(onTime.cells[tablesEnumConfig.productionDelay]).toBe('0.00');
+    expect(onTime.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe(
+      '0.00'
+    );
+    expect(onTime.calculatedTimeAlert?.tooltip).toBe('');
+    expect(early.cells[tablesEnumConfig.productionDelay]).toBe('0.50');
+    expect(early.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('0.50');
+    // Соседняя строка списка не становится предыдущей технологической операцией.
+    expect(late.cells[tablesEnumConfig.workStartReadinessDelay]).toBe('-');
+    expect(base).not.toHaveProperty('calculateNeedsTime');
+  });
+
+  it('skips lunch and weekends using the production working calendar', () => {
+    const [lunch, weekend] = getExecutorBoardTaskRows(
+      [
+        {
+          ...tasks[0],
+          startDate: '2026-11-19T12:30:00+03:00',
+          dueDate: '2026-11-19T14:00:00+03:00',
+          timeNormMinutes: 60
+        },
+        {
+          ...tasks[0],
+          startDate: '2026-11-20T16:00:00+03:00',
+          dueDate: '2026-11-23T08:30:00+03:00',
+          timeNormMinutes: 60
+        }
+      ],
+      '',
+      null,
+      null
+    );
+    expect(lunch.cells[tablesEnumConfig.productionDelay]).toBe('0.00');
+    expect(lunch.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('0.00');
+    expect(weekend.cells[tablesEnumConfig.productionDelay]).toBe('0.00');
+    expect(weekend.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe(
+      '0.00'
+    );
+  });
+
+  it.each([null, undefined, 0, -1, Number.NaN])(
+    'does not invent a zero-duration finish without a valid norm: %s',
+    timeNormMinutes => {
+      const [row] = getExecutorBoardTaskRows(
+        [{ ...tasks[0], timeNormMinutes }],
+        '',
+        null,
+        null
+      );
+      expect(row.cells[tablesEnumConfig.calculateNeedsTime]).toBe('-');
+      expect(row.cells[tablesEnumConfig.productionDelay]).toBe('-');
+      expect(row.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('-');
+      expect(row.cells[tablesEnumConfig.calculatedCreateTime]).toBe(
+        '22.10.2026 23:59'
+      );
+    }
+  );
+
+  it('keeps missing and invalid dates distinct from zero delay', () => {
+    const rows = getExecutorBoardTaskRows(
+      [
+        { ...tasks[0], startDate: null },
+        { ...tasks[0], dueDate: null },
+        { ...tasks[0], startDate: 'invalid', dueDate: 'invalid' }
+      ],
+      '',
+      null,
+      null
+    );
+    expect(rows[0].cells[tablesEnumConfig.calculateNeedsTime]).toBe('-');
+    expect(rows[1].cells[tablesEnumConfig.calculateNeedsTime]).not.toBe('-');
+    for (const row of rows) {
+      expect(row.cells[tablesEnumConfig.productionDelay]).toBe('-');
+      expect(row.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('-');
+      expect(row.calculatedTimeAlert?.tooltip).toBe('');
+    }
   });
 
   it('excludes completed, legacy review, archived columns and deleted tasks', () => {
