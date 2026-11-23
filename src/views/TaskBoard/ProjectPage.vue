@@ -4264,6 +4264,10 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   cursor: grab;
 }
 
+.board-column--list .board-column__action-btn {
+  color: var(--text-input-disabled);
+}
+
 /* Разделитель не участвует в высоте заголовка и не сдвигает название. */
 .board-column--list:not(.board-column--collapsed):has(
     > .board-column__body:not(:empty)
