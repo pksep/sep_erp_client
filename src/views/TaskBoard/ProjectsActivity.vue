@@ -68,6 +68,7 @@ import { useRoute, type RouteLocationRaw } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
+import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type { ITaskActivityEvent } from './interface/task-activity';
 import { useBoardNotifications } from './composables/useBoardNotifications';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -116,8 +117,10 @@ function openEvent(id: number): void {
 }
 
 /** Переключает стандартный компонент без изменения персонального прочтения. */
-async function handleScopeChange(label: string): Promise<void> {
-  await activity.setScope(label === 'Общие' ? 'all' : 'mine');
+async function handleScopeChange(
+  event: ISwitchEmitItem<string>
+): Promise<void> {
+  await activity.setScope(event.value === 'Общие' ? 'all' : 'mine');
   if (content.value) content.value.scrollTop = 0;
 }
 

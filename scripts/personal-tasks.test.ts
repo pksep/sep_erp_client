@@ -280,10 +280,13 @@ describe('personal task lists', () => {
       }).errors
     ).toEqual([]);
     expect(component).toContain('<details');
-    expect(component).not.toContain('<YTable');
-    expect(component).toContain('<TaskCard');
-    expect(component).toContain('view="list"');
-    expect(component).toContain(':column-status="item.columnStatus ?? null"');
+    expect(component).toContain('<YTable');
+    expect(component).toContain('<YHeadTableRow>');
+    expect(component).toContain('<YTableRow');
+    expect(component).toContain('ColumnFilter');
+    expect(component.indexOf('ColumnFilter')).toBeLessThan(
+      component.indexOf('<YTable')
+    );
     expect(component).toContain('<YSkeleton');
     expect(component).not.toContain('<Loader');
     expect(page).toContain('taskProject: String(item.projectId)');
@@ -406,7 +409,8 @@ describe('personal task lists', () => {
       {
         computed,
         selectedStatuses: ref([]),
-        sort: ref(null),
+        selectedColumnIds: ref([]),
+        activeSort: ref({ field: 'dueDate', descending: false }),
         state,
         board,
         props: { scope: 'assigned' },

@@ -39,6 +39,21 @@ export interface ITaskCardSubtaskCounter {
   completed: number;
 }
 
+export interface ITaskCardCountersProps {
+  parentTaskId?: number | null;
+  subtaskCounter?: ITaskCardSubtaskCounter;
+  commentsCount?: number;
+  unreadComments?: number;
+  showSubtasksTooltip?: boolean;
+  showCommentsTooltip?: boolean;
+}
+
+export interface ITaskCardDateProps {
+  date: Date | null;
+  label: string;
+  dataTestid: string;
+}
+
 export interface ITaskCardProps {
   attributesOwnerOnly?: boolean;
   columnStatus?: TColumnStatus | null;
@@ -50,6 +65,7 @@ export interface ITaskCardProps {
   disallowNullTag?: boolean;
   tagsReadOnly?: boolean;
   summaryOnly?: boolean;
+  showStartDate?: boolean;
   readOnly?: boolean;
   assigneesReadOnly?: boolean;
   task?: ITask;
