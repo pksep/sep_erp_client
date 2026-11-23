@@ -846,11 +846,8 @@ defineExpose({
   & th.uni-table__th.uni-table__description {
     width: 120px;
   }
-  & tr.ban.active {
-    background-color: var(--ban-active-color);
-  }
   & tr.ava.active {
-    background-color: #ffebc1;
+    background-color: var(--table-surface-avaActive);
   }
 }
 
