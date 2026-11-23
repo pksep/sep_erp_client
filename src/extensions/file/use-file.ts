@@ -6,8 +6,41 @@ import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 import type { IUseFile, TExpectedFileType } from './interface/use-file';
 
 const fileLoadCache = createFileLoadCache();
+const fileSizeCache = createFileLoadCache<number>();
 
+/** Читает файлы и метаданные через защищённый файловый маршрут ERP. */
 const useFile = (): IUseFile => {
+  /** Получает реальный размер объекта, не скачивая содержимое файла. */
+  const getFileSize = (filePath: string): Promise<number | null> => {
+    // Локальные превью и отключённый файловый сервис не требуют HEAD-запросов.
+    if (
+      !IS_FILE_SERVICE_ENABLED ||
+      !filePath ||
+      /^(blob:|data:)/i.test(filePath)
+    )
+      return Promise.resolve(null);
+
+    return fileSizeCache.load(filePath, async (): Promise<number | null> => {
+      try {
+        const response = await imageApi.head(filePath);
+
+        if (!response.ok) return null;
+
+        const length = response.headers.get('content-length')?.trim();
+
+        // Пустой заголовок не превращаем в ноль, размер ошибки не показываем.
+        if (!length || !/^\d+$/.test(length)) return null;
+
+        const bytes = Number(length);
+
+        return Number.isSafeInteger(bytes) ? bytes : null;
+      } catch {
+        // Недоступные метаданные не должны мешать просмотру остальных карточек.
+        return null;
+      }
+    });
+  };
+
   /**
    * Возвращает путь до файла по наменованию файла
    * @param filePath
@@ -147,7 +180,7 @@ const useFile = (): IUseFile => {
     });
   };
 
-  return { downloadFile, getCachedFileUrl, getLoadFile };
+  return { downloadFile, getFileSize, getCachedFileUrl, getLoadFile };
 };
 
 export default useFile;

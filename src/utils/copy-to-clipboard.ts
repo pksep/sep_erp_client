@@ -1,11 +1,13 @@
 import i18n from '@/langs/config';
 import { showMessage } from '@/utils';
+import type { ICopyToClipboardOptions } from './interface/copy-to-clipboard';
 
 /**
  * Функция копирования текста в буфер обмена
  * @param {string} value Значение для копирования
  * @param {string} element Название копируемого элемента
- * @param {strign} message Сообщения копируемого элемента
+ * @param {string} message Сообщение копируемого элемента
+ * @param options Вид уведомления об успешном копировании
  *
  * @example
  * ```ts
@@ -15,7 +17,8 @@ import { showMessage } from '@/utils';
 export const copyToClipboard = async (
   value: string,
   element?: string,
-  message?: string
+  message?: string,
+  options: ICopyToClipboardOptions = {}
 ): Promise<void> => {
   const t = i18n.global.t;
 
@@ -60,7 +63,7 @@ export const copyToClipboard = async (
       tempElement.remove();
     }
 
-    showMessage('', `${item} ${msg}`, 'i');
+    showMessage('', `${item} ${msg}`, options.successType ?? 'i');
   } catch {
     showMessage('', t('functions.copyToClipboard.error'), 'e');
   }

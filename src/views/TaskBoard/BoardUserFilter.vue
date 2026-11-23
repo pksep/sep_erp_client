@@ -113,7 +113,11 @@
               class="board-user-filter__option-check"
               inert
             >
-              <YCheckbox size="small" :model-value="isSelected(user.key)" />
+              <YCheckbox
+                :data-testid="`${props.dataTestid}-Checkbox-${user.key}`"
+                :model-value="isSelected(user.key)"
+                :size="CheckboxSizeEnum.small"
+              />
             </span>
           </div>
         </li>
@@ -159,6 +163,7 @@ import {
   useId,
   watch
 } from 'vue';
+import { CheckboxSizeEnum } from '@pksep/yui';
 import BoardUserAvatar from './BoardUserAvatar.vue';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { IBoardUserFilterProps } from './interface/user-filter';
@@ -295,10 +300,14 @@ const updateOverlayPosition = (overlay: HTMLElement | null): void => {
     : 1;
   const originX = styles ? overlayRect.left - state.overlayLeft * scaleX : 0;
   const originY = styles ? overlayRect.top - state.overlayTop * scaleY : 0;
-  const preferredLeft =
-    isTaskCardVariant.value || optionsTarget.value !== 'body'
-      ? triggerRect.right - overlayRect.width
-      : triggerRect.left;
+  // Явная привязка применяется только по запросу потребителя, сохраняя прежнее размещение остальных списков.
+  const alignToEnd =
+    props.optionsAlign === 'end' ||
+    (props.optionsAlign === undefined &&
+      (isTaskCardVariant.value || optionsTarget.value !== 'body'));
+  const preferredLeft = alignToEnd
+    ? triggerRect.right - overlayRect.width
+    : triggerRect.left;
 
   const viewportLeft = Math.min(
     Math.max(viewportGap, preferredLeft),
@@ -581,6 +590,11 @@ onUnmounted(() => {
   padding: 0;
 }
 
+.board-user-filter__option + .board-user-filter__option {
+  padding-top: 5px;
+  border-top: 0.5px solid var(--border-table);
+}
+
 .board-user-filter__option-button {
   display: flex;
   width: 100%;
@@ -646,6 +660,8 @@ onUnmounted(() => {
   flex: 0 0 18px;
   align-items: center;
   justify-content: center;
+  /* Клик по чекбоксу обрабатывает строка, не меняя выбор дважды. */
+  pointer-events: none;
 }
 
 .board-user-filter__empty {

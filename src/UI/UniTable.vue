@@ -46,7 +46,7 @@
           </template>
         </YHeadTableRow>
       </template>
-      <template #search>
+      <template v-if="props.showSearch" #search>
         <YSearch
           v-model="state.searchString"
           class="large-table__search"
@@ -185,7 +185,8 @@ import { computed } from 'vue';
 const props = withDefaults(defineProps<IUniTableProps<T>>(), {
   dataTestid: `UniTable`,
   isLoading: false,
-  isPaginating: false
+  isPaginating: false,
+  showSearch: true
 });
 
 const emits = defineEmits<IUniTableEmits<T>>();

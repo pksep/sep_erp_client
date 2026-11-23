@@ -1,0 +1,46 @@
+diff --git a/dist/action/enums/enums.d.ts b/dist/action/enums/enums.d.ts
+index e485acca23f840b14d9aa86187207397c418cee5..5bb68b810da6487f5e4c4a7c47fd27346ae6d349 100644
+--- a/dist/action/enums/enums.d.ts
++++ b/dist/action/enums/enums.d.ts
+@@ -12,6 +12,7 @@ export declare enum ActionEntityTypes {
+     equipment = "equipment",
+     provider = "provider",
+     document = "document",
++    document_folder = "document_folder",
+     material = "material",
+     instrument = "instrument",
+     name_instrument = "name_instrument",
+@@ -92,6 +93,10 @@ export declare const ActionEntityTypesDB: {
+         readonly name: "documents";
+         readonly attributes: readonly ["name"];
+     };
++    readonly document_folder: {
++        readonly name: "document_folders";
++        readonly attributes: readonly ["name"];
++    };
+     readonly material: {
+         readonly name: "material";
+         readonly attributes: readonly ["name"];
+diff --git a/dist/action/enums/enums.js b/dist/action/enums/enums.js
+index 69a1aa7b449e2dfb4c438f4d1ed49a8e637aa474..85f44640774e70162b7069909eea3563993094bd 100644
+--- a/dist/action/enums/enums.js
++++ b/dist/action/enums/enums.js
+@@ -16,6 +16,7 @@ var ActionEntityTypes;
+     ActionEntityTypes["equipment"] = "equipment";
+     ActionEntityTypes["provider"] = "provider";
+     ActionEntityTypes["document"] = "document";
++    ActionEntityTypes["document_folder"] = "document_folder";
+     ActionEntityTypes["material"] = "material";
+     ActionEntityTypes["instrument"] = "instrument";
+     ActionEntityTypes["name_instrument"] = "name_instrument";
+@@ -75,6 +76,10 @@ exports.ActionEntityTypesDB = {
+     [ActionEntityTypes.equipment]: { name: 'equipment', attributes: ['name'] },
+     [ActionEntityTypes.provider]: { name: 'providers', attributes: ['name'] },
+     [ActionEntityTypes.document]: { name: 'documents', attributes: ['name'] },
++    [ActionEntityTypes.document_folder]: {
++        name: 'document_folders',
++        attributes: ['name']
++    },
+     [ActionEntityTypes.material]: { name: 'material', attributes: ['name'] },
+     [ActionEntityTypes.instrument]: {
+         name: 'instrument',

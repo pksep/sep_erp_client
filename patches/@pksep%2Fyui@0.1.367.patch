@@ -1,0 +1,580 @@
+diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
+--- a/dist/sep-yui.mjs
++++ b/dist/sep-yui.mjs
+@@ -79771,48 +79771,98 @@
+   XfaLayer: gx
+ };
+ no.workerSrc = oqg;
++const __filePdfLoadingTask = async (C, g) => oY(g ? { data: new Uint8Array(await g.arrayBuffer()) } : C);
+ class rgI {
+   constructor() {
+-    Wg(this, "cache", {});
+-    Wg(this, "cachePage", {});
+-    Wg(this, "pending", {});
+-  }
+-  /**
+-   * Записывает в кэш загруженные документ pdf файла
+-   * @param key
+-   * @param value
+-   */
+-  setCache(g, I) {
+-    this.cache[g] = I;
+-  }
+-  /**
+-   * Возвращает документ из кэша
+-   * @param key
+-   * @returns
+-   */
+-  getCache(g) {
+-    return this.cache[g];
+-  }
+-  async getOrLoad(g, I) {
+-    return this.cache[g] ? this.cache[g] : (this.pending[g] || (this.pending[g] = Promise.resolve().then(I).then((e) => (this.cache[g] = e, e)).finally(() => {
+-      delete this.pending[g];
+-    })), this.pending[g]);
+-  }
+-  /**
+-   * Записывает в кэш страницу
+-   * @param key
+-   * @param value
+-   */
+-  setPageCache(g, I) {
+-    this.cachePage[g] = I;
+-  }
+-  /**
+-   * Вовзращает страницу из кэша
+-   * @param key
+-   * @returns
+-   */
+-  getPageCache(g) {
+-    return this.cachePage[g];
++    Wg(this, "entries", /* @__PURE__ */ new Map());
++    Wg(this, "queue", /* @__PURE__ */ new Set());
++    Wg(this, "activeLoads", 0);
++    Wg(this, "liveDocuments", 0);
++  }
++  /** Возвращает общий документ и право использовать его до вызова release. */
++  acquire(g, I) {
++    let e = this.entries.get(g);
++    e || (e = this.createEntry(g, I), this.entries.set(g, e), this.queue.add(e)), e.references += 1, this.entries.delete(g), this.entries.set(g, e), this.pump();
++    const t = e;
++    let i = !1;
++    return {
++      promise: t.promise,
++      release: () => {
++        i || (i = !0, t.references -= 1, t.references === 0 && t.state !== "ready" && (t.cancelled = !0, t.cancel(), t.reject(new DOMException("PDF load cancelled", "AbortError")), this.queue.delete(t), this.forget(t)), this.pump());
++      }
++    };
++  }
++  /** Создаёт заявку без запуска сети или worker до появления свободного места. */
++  createEntry(g, I) {
++    let e, t, i;
++    const n = new Promise((l, s) => {
++      e = l, t = s;
++    }), A = new Promise((l) => {
++      i = l;
++    });
++    return n.catch(() => {
++    }), {
++      key: g,
++      load: I,
++      promise: n,
++      resolve: e,
++      reject: t,
++      cancellation: A,
++      cancel: i,
++      references: 0,
++      cancelled: !1,
++      state: "queued"
++    };
++  }
++  /** Запускает очередь в пределах общего числа документов и загрузок. */
++  pump() {
++    for (; this.activeLoads < 2 && this.queue.size; ) {
++      if (this.liveDocuments >= 4) {
++        const I = [...this.entries.values()].find(
++          (e) => e.state === "ready" && e.references === 0
++        );
++        I && (this.forget(I), this.dispose(I));
++        return;
++      }
++      const g = this.queue.values().next().value;
++      if (!g) return;
++      this.queue.delete(g), g.state = "loading", this.activeLoads += 1, this.liveDocuments += 1, this.loadEntry(g);
++    }
++  }
++  /** Загружает один PDF; отменённый запрос освобождает worker до следующего. */
++  async loadEntry(g) {
++    try {
++      g.task = await g.load();
++      const I = await Promise.race([
++        g.task.promise,
++        g.cancellation.then(() => {
++          throw new DOMException("PDF load cancelled", "AbortError");
++        })
++      ]);
++      if (g.cancelled) return;
++      g.state = "ready", g.resolve(I);
++    } catch (I) {
++      g.reject(I);
++    } finally {
++      g.state !== "ready" && (this.forget(g), await this.destroy(g), this.liveDocuments -= 1), this.activeLoads -= 1, this.pump();
++    }
++  }
++  /** Удаляет только свою заявку, не затрагивая повторный запрос того же URL. */
++  forget(g) {
++    this.entries.get(g.key) === g && this.entries.delete(g.key);
++  }
++  /** Уничтожает PDF вместе с внутренним кэшем страниц и его worker. */
++  async destroy(g) {
++    var I;
++    try {
++      await ((I = g.task) == null ? void 0 : I.destroy());
++    } catch (e) {
++      console.error("Failed to destroy PDF worker", e);
++    }
++  }
++  /** Освобождает слот только после завершения удаления неиспользуемого документа. */
++  async dispose(g) {
++    await this.destroy(g), this.liveDocuments -= 1, this.pump();
+   }
+ }
+ const pp = new rgI(), ZgI = ["src"], WF = 8192, ugI = 16777216, yc = /* @__PURE__ */ Vg({
+@@ -79831,16 +79881,13 @@
+       rotate: 0
+     }), n = K(null);
+     let A, l, s = null, o = null, a = null, d = 0, m = 0;
+-    const Z = async () => {
+-      if (e.file) {
+-        const V = await e.file.arrayBuffer();
+-        return { data: new Uint8Array(V) };
+-      }
+-      return e.src;
++    const Z = /* @__PURE__ */ new Set(), u = () => {
++      for (const y of Z) y.release();
++      Z.clear();
+     };
+     Gg([() => e.src, () => e.page], () => {
+-      A == null || A.disconnect(), d += 1, o == null || o.cancel(), Y(), a = null, m = 0, i.isError = !1, rI(() => {
+-        p();
++      A == null || A.disconnect(), d += 1, o == null || o.cancel(), u(), V(), a = null, m = 0, i.isError = !1, rI(() => {
++        Y();
+       });
+     }), Gg(
+       () => e.src,
+@@ -79850,85 +79897,77 @@
+     ), Gg(
+       () => e.resolutionScale,
+       () => {
+-        a !== null && W(!1);
++        a !== null && w(!1);
+       }
+     );
+-    const u = () => {
+-      var f;
++    const h = () => {
++      var S;
+       if (!n.value) throw new Error("Canvas not found");
+-      const V = n.value.getBoundingClientRect(), y = (f = n.value.parentElement) == null ? void 0 : f.getBoundingClientRect(), H = (y == null ? void 0 : y.width) || n.value.offsetWidth || V.width, R = (y == null ? void 0 : y.height) || n.value.offsetHeight || V.height;
+-      if (H <= 0 || R <= 0)
++      const y = n.value.getBoundingClientRect(), H = (S = n.value.parentElement) == null ? void 0 : S.getBoundingClientRect(), R = (H == null ? void 0 : H.width) || n.value.offsetWidth || y.width, M = (H == null ? void 0 : H.height) || n.value.offsetHeight || y.height;
++      if (R <= 0 || M <= 0)
+         throw new Error("Canvas has no display size");
+-      return { width: H, height: R };
+-    }, h = (V, y, H) => {
+-      const R = Math.min(
+-        WF / V,
+-        WF / y
+-      ), f = Math.sqrt(ugI / (V * y));
+-      return Math.min(H, R, f);
+-    }, G = async () => {
+-      const V = o;
+-      if (V) {
+-        V.cancel();
++      return { width: R, height: M };
++    }, G = (y, H, R) => {
++      const M = Math.min(
++        WF / y,
++        WF / H
++      ), S = Math.sqrt(ugI / (y * H));
++      return Math.min(R, M, S);
++    }, W = async () => {
++      const y = o;
++      if (y) {
++        y.cancel();
+         try {
+-          await V.promise;
++          await y.promise;
+         } catch {
+         }
+-        o === V && (o = null);
++        o === y && (o = null);
+       }
+-    }, W = async (V = !0) => {
+-      const y = ++d;
+-      let H = null;
++    }, w = async (y = !0) => {
++      const H = ++d;
++      let R = null, M = null;
+       try {
+         if (!n.value || !e.src) throw new Error("Canvas not found");
+-        if (await G(), y !== d) return;
+-        const R = await pp.getOrLoad(
+-          e.src,
+-          async () => await oY(await Z()).promise
++        if (await W(), H !== d) return;
++        const S = e.src, v = e.file;
++        M = pp.acquire(S, () => __filePdfLoadingTask(S, v)), Z.add(M);
++        const L = await M.promise;
++        if (H !== d) return;
++        if (!L) throw new Error("Pdf not found");
++        const Ig = e.page ?? 1, lg = await L.getPage(Ig);
++        if (!n.value || H !== d) return;
++        (y || a === null) && (a = h());
++        const j = (lg.rotate + i.rotate + 360) % 360, x = lg.getViewport({ scale: 1, rotation: j }), ig = Math.min(
++          a.width / x.width,
++          a.height / x.height
++        ), ng = lg.getViewport({ scale: ig, rotation: j }), Wg = window.devicePixelRatio || 1, Ng = Number.isFinite(e.resolutionScale) ? Math.max(1, e.resolutionScale) : 1, Hg = G(
++          ng.width,
++          ng.height,
++          Wg * Ng
+         );
+-        if (y !== d) return;
+-        if (!R) throw new Error("Pdf not found");
+-        const f = e.page ?? 1, S = `${e.src}-${f}`, v = pp.getPageCache(S);
+-        let L;
+-        if (v)
+-          L = v;
+-        else {
+-          if (L = await R.getPage(f), y !== d) return;
+-          pp.setPageCache(S, L);
+-        }
+-        if (!n.value || y !== d) return;
+-        (V || a === null) && (a = u());
+-        const Ig = (L.rotate + i.rotate + 360) % 360, lg = L.getViewport({ scale: 1, rotation: Ig }), j = Math.min(
+-          a.width / lg.width,
+-          a.height / lg.height
+-        ), x = L.getViewport({ scale: j, rotation: Ig }), ig = window.devicePixelRatio || 1, ng = Number.isFinite(e.resolutionScale) ? Math.max(1, e.resolutionScale) : 1, hg = h(
+-          x.width,
+-          x.height,
+-          ig * ng
+-        );
+-        m = ig;
+-        const Ng = n.value.getContext("2d");
+-        if (Ng === null) throw new Error("Context not found");
+-        n.value.style.width = `${x.width}px`, n.value.style.height = `${x.height}px`, n.value.width = Math.floor(x.width * hg), n.value.height = Math.floor(x.height * hg), H = L.render({
++        m = Wg;
++        const yg = n.value.getContext("2d");
++        if (yg === null) throw new Error("Context not found");
++        n.value.style.width = `${ng.width}px`, n.value.style.height = `${ng.height}px`, n.value.width = Math.floor(ng.width * Hg), n.value.height = Math.floor(ng.height * Hg), R = lg.render({
+           canvas: n.value,
+-          canvasContext: Ng,
+-          viewport: x,
+-          transform: hg === 1 ? void 0 : [hg, 0, 0, hg, 0, 0]
+-        }), o = H, await H.promise, y === d && t("load");
+-      } catch (R) {
+-        if (R && typeof R == "object" && "name" in R && (R == null ? void 0 : R.name) === "RenderingCancelledException" || y !== d) return;
+-        console.error(R), i.isError = !0, t("error", R);
++          canvasContext: yg,
++          viewport: ng,
++          transform: Hg === 1 ? void 0 : [Hg, 0, 0, Hg, 0, 0]
++        }), o = R, await R.promise, H === d && t("load");
++      } catch (S) {
++        if (S && typeof S == "object" && "name" in S && (S.name === "RenderingCancelledException" || S.name === "AbortError") || H !== d) return;
++        console.error(S), i.isError = !0, t("error", S);
+       } finally {
+-        o === H && (o = null);
++        M && (Z.delete(M), M.release()), o === R && (o = null);
+       }
+-    }, w = async (V) => {
+-      const y = Math.round(V / 90) * 90;
+-      i.rotate += y, await W(!1);
+-    }, p = () => {
++    }, p = async (y) => {
++      const H = Math.round(y / 90) * 90;
++      i.rotate += H, await w(!1);
++    }, Y = () => {
+       n.value && (A = new IntersectionObserver(
+-        (V, y) => {
+-          V.forEach((H) => {
+-            H.isIntersecting && (W(), y.unobserve(H.target));
++        (y, H) => {
++          y.forEach((R) => {
++            R.isIntersecting && (w(), H.unobserve(R.target));
+           });
+         },
+         {
+@@ -79936,24 +79975,24 @@
+         }
+       ), A.observe(n.value), l == null || l.disconnect(), l = new ResizeObserver(() => {
+         if (!n.value || a === null) return;
+-        const V = u(), y = Math.abs(V.width - a.width) > 0.5 || Math.abs(V.height - a.height) > 0.5, H = m !== (window.devicePixelRatio || 1);
+-        !y && !H || (a = V, s !== null && cancelAnimationFrame(s), s = requestAnimationFrame(() => {
+-          s = null, W(!1);
++        const y = h(), H = Math.abs(y.width - a.width) > 0.5 || Math.abs(y.height - a.height) > 0.5, R = m !== (window.devicePixelRatio || 1);
++        !H && !R || (a = y, s !== null && cancelAnimationFrame(s), s = requestAnimationFrame(() => {
++          s = null, w(!1);
+         }));
+       }), l.observe(n.value.parentElement ?? n.value));
+-    }, Y = () => {
++    }, V = () => {
+       if (!n.value) return;
+-      const V = n.value.getContext("2d");
+-      V && V.clearRect(0, 0, n.value.width, n.value.height);
++      const y = n.value.getContext("2d");
++      y && y.clearRect(0, 0, n.value.width, n.value.height);
+     };
+     return g({
+-      clearCanvas: Y,
+-      rotatePdf: w
++      clearCanvas: V,
++      rotatePdf: p
+     }), JI(() => {
+-      p();
++      Y();
+     }), On(() => {
+-      A == null || A.disconnect(), l == null || l.disconnect(), s !== null && cancelAnimationFrame(s), d += 1, o == null || o.cancel(), o = null;
+-    }), (V, y) => i.isError ? (F(), O("img", {
++      A == null || A.disconnect(), l == null || l.disconnect(), s !== null && cancelAnimationFrame(s), d += 1, o == null || o.cancel(), o = null, u();
++    }), (y, H) => i.isError ? (F(), O("img", {
+       key: 1,
+       src: Q(Ta)
+     }, null, 8, ZgI)) : (F(), O("canvas", {
+@@ -81514,6 +81553,7 @@
+       startScrollTop: 0,
+       rotateValue: 0
+     }), n = K(null), A = K(null), l = K(null), s = K(null), o = K(null), a = K(null), d = K(null), m = K(null), Z = K(((Ys = i.file) == null ? void 0 : Ys.path) ?? "");
++    let __pdfLease = null;
+     let u = null, h = null, G = null, W = null, w = null, p = null, Y = null, V = 1, y = 0, H = 0, R = "none", f = 0, S = 1, v = 0, L = 0, Ig = 0, lg = 0, j = null;
+     const x = $(() => i.defaultIndex === 0), ig = $(
+       () => i.defaultIndex === I.items.length - 1
+@@ -81799,6 +81839,8 @@
+       () => I.open,
+       () => {
+         if (!I.open) {
++          __pdfLease?.release();
++          __pdfLease = null;
+           i.isPdfLoading = !1, Le(!1), ht(), Gt(), ce();
+           return;
+         }
+@@ -82056,28 +82098,30 @@
+     }, wI = async () => {
+       var Bg;
+       const gg = i.file;
+-      if (gg)
+-        try {
+-          const Ug = await pp.getOrLoad(gg.path, async () => {
+-            if (gg.file) {
+-              const _g = await gg.file.arrayBuffer();
+-              return await oY({ data: new Uint8Array(_g) }).promise;
+-            }
+-            return await oY(gg.path).promise;
+-          });
+-          if (!I.open || i.file !== gg) return;
+-          if (!Ug) {
+-            et();
+-            return;
+-          }
+-          i.sideBarLength = Ug.numPages, i.sideBarItems = new Array(Ug.numPages).fill(((Bg = i.file) == null ? void 0 : Bg.path) ?? ""), xI(0), i.isErrorFile = !1;
+-        } catch (Ug) {
+-          if (!I.open || i.file !== gg) return;
+-          console.error(Ug), et();
++      if (!gg || !I.open) return;
++      const __source = gg.path, __file = gg.file;
++      const __lease = pp.acquire(__source, () => __filePdfLoadingTask(__source, __file));
++      __pdfLease?.release();
++      __pdfLease = __lease;
++      try {
++        const Ug = await __lease.promise;
++        if (!I.open || i.file !== gg || __pdfLease !== __lease) return;
++        if (!Ug) {
++          et();
++          return;
+         }
++        i.sideBarLength = Ug.numPages, i.sideBarItems = new Array(Ug.numPages).fill(((Bg = i.file) == null ? void 0 : Bg.path) ?? ""), xI(0), i.isErrorFile = !1;
++      } catch (Ug) {
++        if (!I.open || i.file !== gg || __pdfLease !== __lease) return;
++        __lease.release();
++        __pdfLease = null;
++        console.error(Ug), et();
++      }
+     }, xI = async (gg = 0) => {
+       i.sideBarIndex = gg;
+     }, DC = () => {
++      __pdfLease?.release();
++      __pdfLease = null;
+       ht(), Gt(), i.sideBarItems = [], i.sideBarIndex = 0, i.sideBarLength = 0;
+     }, Me = () => {
+       i.isMobile !== t.matches && (ht(), Gt()), i.isMobile = t.matches;
+@@ -84409,58 +84453,55 @@
+     const I = C, e = g, t = Tg({
+       isShow: !1
+     }), i = $(() => {
+-      var H;
+-      const y = (H = s.value) == null ? void 0 : H.closest("dialog");
+-      return y || "body";
++      var f;
++      const R = (f = s.value) == null ? void 0 : f.closest("dialog");
++      return R || "body";
+     }), n = CSS.supports("top", "anchor(bottom)"), A = NZ(), l = $(() => `--anchor-popover-${A}`), s = K(null), o = K(null), a = K(null), d = $(() => ({
+       "popover-yui-kit__wrapper": !0,
+       "active-yui-kit": t.isShow,
+       "empty-yui-kit": I.options.length === 0
+-    })), m = () => t.isShow = !t.isShow, Z = () => {
++    })), m = () => {
++      t.isShow = !t.isShow;
++    }, Z = () => {
+       t.isShow = !1, e("close");
+-    }, u = (y) => {
+-      y.function(), Z();
+-    }, h = () => {
+-      requestAnimationFrame(() => {
+-        if (!s.value || !o.value || !t.isShow) return;
+-        const y = {}, H = s.value.getBoundingClientRect(), R = window.pageYOffset || document.documentElement.scrollTop, f = window.pageXOffset || document.documentElement.scrollLeft;
+-        let S = H.bottom + R, v = H.left + f;
+-        const L = s.value.closest("dialog");
+-        if (L) {
+-          const lg = L.getBoundingClientRect();
+-          S = H.top - lg.top, v = H.left - lg.left;
+-          const j = L.scrollTop, x = L.scrollLeft;
+-          S += j, v += x, S += 10;
++    }, u = (R) => {
++      R.function(), Z();
++    };
++    let h = null, G = !1, W = !1, w = null;
++    const p = () => {
++      !t.isShow || h !== null || (h = requestAnimationFrame(() => {
++        if (h = null, !s.value || !o.value || !t.isShow) return;
++        const R = {}, f = s.value.getBoundingClientRect();
++        if (G && (G = !1, Y(s.value, f), !t.isShow) || n && W) return;
++        const S = window.pageYOffset || document.documentElement.scrollTop, k = window.pageXOffset || document.documentElement.scrollLeft;
++        let L = f.bottom + S, Ig = f.left + k;
++        const lg = s.value.closest("dialog");
++        if (lg) {
++          const x = lg.getBoundingClientRect();
++          L = f.top - x.top, Ig = f.left - x.left;
++          const ig = lg.scrollTop, ng = lg.scrollLeft;
++          L += ig, Ig += ng, L += 10;
+         }
+-        S += 10, y["--popover-top"] = `${S}px`, n || (y["--popover-left"] = `${v}px`), ZC(y, o.value), (() => {
++        L += 10, R["--popover-top"] = `${L}px`, n || (R["--popover-left"] = `${Ig}px`), ZC(R, o.value), (() => {
+           if (!o.value) return;
+-          const lg = o.value.getBoundingClientRect();
+-          lg.right > window.innerWidth && (n ? y["--popover-right"] = "anchor(right) " : y["--popover-right"] = `${H.right - lg.width}px`);
+-        })(), y["--popover-right"] && (y.left = "auto", ZC(y, o.value));
+-      });
+-    }, G = (y) => {
+-      const H = y.getBoundingClientRect(), R = document.elementFromPoint(H.left, H.top), f = document.elementFromPoint(H.right, H.bottom);
+-      !(R && y.contains(R)) && !(f && y.contains(f)) && Z();
+-    }, W = new IntersectionObserver((y) => {
+-      y.forEach((H) => {
+-        H.isIntersecting || Z();
+-      });
+-    }), w = () => {
+-      s.value && o.value && (window.addEventListener("scroll", h, !0), window.addEventListener("resize", h));
+-    }, p = () => {
+-      s.value && o.value && (window.removeEventListener("scroll", h, !0), window.removeEventListener("resize", h));
+-    }, Y = () => {
+-      s.value && window.addEventListener(
+-        "scroll",
+-        G.bind(null, s.value),
+-        !0
+-      );
++          const x = o.value.getBoundingClientRect();
++          x.right > window.innerWidth && (n ? R["--popover-right"] = "anchor(right) " : R["--popover-right"] = `${f.right - x.width}px`);
++        })(), R["--popover-right"] && (R.left = "auto", ZC(R, o.value)), W = !0;
++      }));
++    }, Y = (R, f) => {
++      const S = document.elementFromPoint(f.left, f.top), k = document.elementFromPoint(f.right, f.bottom);
++      !(S && R.contains(S)) && !(k && R.contains(k)) && Z();
+     }, V = () => {
+-      s.value && window.removeEventListener(
+-        "scroll",
+-        G.bind(null, s.value),
+-        !0
+-      );
++      t.isShow && (G = !0, p());
++    }, y = () => {
++      window.addEventListener("scroll", V, {
++        capture: !0,
++        passive: !0
++      }), n || window.addEventListener("resize", p), w = new IntersectionObserver((R) => {
++        t.isShow && R.some((f) => !f.isIntersecting) && Z();
++      }), a.value && w.observe(a.value);
++    }, H = () => {
++      window.removeEventListener("scroll", V, !0), window.removeEventListener("resize", p), w == null || w.disconnect(), w = null, h !== null && (cancelAnimationFrame(h), h = null), G = !1, W = !1;
+     };
+     return Gg(
+       () => I.isShow,
+@@ -84468,7 +84509,7 @@
+     ), Gg(
+       () => t.isShow,
+       () => {
+-        t.isShow ? (h(), Y()) : V(), !n && (t.isShow ? w() : p());
++        t.isShow ? (p(), y()) : H();
+       }
+     ), JI(() => {
+       s.value && ZC(
+@@ -84481,10 +84522,10 @@
+           "position-anchor": `${l.value}`
+         },
+         o.value
+-      ), a.value && W.observe(a.value), n || h();
++      );
+     }), On(() => {
+-      W.disconnect(), V(), n || p();
+-    }), (y, H) => (F(), Og(ni, {
++      H();
++    }), (R, f) => (F(), Og(ni, {
+       hint: I.tooltip,
+       size: "small",
+       type: "black",
+@@ -84506,7 +84547,7 @@
+             "data-testid": `${I.dataTestid}-PopoverShow`,
+             onClick: m
+           }, [
+-            ZI(y.$slots, "trigger", {}, () => [
++            ZI(R.$slots, "trigger", {}, () => [
+               dg(Lg, {
+                 class: "popover-yui-kit__icon",
+                 name: I.iconName,
+@@ -84528,27 +84569,27 @@
+                   ref_key: "floating",
+                   ref: o
+                 }, [
+-                  ZI(y.$slots, "default", {}, () => {
+-                    var R;
++                  ZI(R.$slots, "default", {}, () => {
++                    var S;
+                     return [
+-                      (R = I.options) != null && R.length ? (F(), O("div", {
++                      (S = I.options) != null && S.length ? (F(), O("div", {
+                         key: 0,
+                         class: "popover-yui-kit__options",
+                         "data-testid": `${I.dataTestid}-PopoverShow-Options`
+                       }, [
+-                        (F(!0), O(nI, null, XI(I.options, (f, S) => (F(), O("div", {
++                        (F(!0), O(nI, null, XI(I.options, (k, L) => (F(), O("div", {
+                           class: "popover-yui-kit__options__item",
+-                          key: S,
+-                          style: oC(f.style),
+-                          onClick: II((v) => u(f), ["stop"]),
+-                          "data-testid": `${I.dataTestid}-Item${S}`
++                          key: L,
++                          style: oC(k.style),
++                          onClick: II((Ig) => u(k), ["stop"]),
++                          "data-testid": `${I.dataTestid}-Item${L}`
+                         }, [
+-                          f.iconName ? (F(), Og(Lg, {
++                          k.iconName ? (F(), Og(Lg, {
+                             key: 0,
+-                            name: f.iconName,
+-                            "data-testid": `${I.dataTestid}-Item${S}-Icon`
++                            name: k.iconName,
++                            "data-testid": `${I.dataTestid}-Item${L}-Icon`
+                           }, null, 8, ["name", "data-testid"])) : pg("", !0),
+-                          Ae(" " + qg(f.value), 1)
++                          Ae(" " + qg(k.value), 1)
+                         ], 12, YeI))), 128))
+                       ], 8, peI)) : pg("", !0)
+                     ];
