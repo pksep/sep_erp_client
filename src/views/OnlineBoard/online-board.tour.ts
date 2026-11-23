@@ -19,22 +19,22 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Онлайн табло',
       description:
-        'Страница отображает общее состояние производства. Здесь можно отслеживать ход выполнения заказов.'
+        'Сводная таблица изготовления деталей, сборочных единиц и изделий. Здесь можно отслеживать сроки готовности, заказанное количество, выполнение операций и оставшееся время работ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
     content: {
-      title: 'Фильтр по дате',
+      title: 'Требуемое время готовности',
       description:
-        'Фильтр списка по выбранному периоду требуемое время готовности.'
+        'Фильтрует по дате требуемой готовности детали за выбранный период.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Employees"]' },
     content: {
       title: 'Фильтр по сотрудникам',
-      description: 'Фильтр позиций по выбранным сотрудникам.'
+      description: 'Фильтрует по выбранным сотрудникам.'
     }
   },
   {
@@ -50,7 +50,7 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-Operations"]' },
     content: {
       title: 'Тип операции',
-      description: 'Фильтр позиций по типу операций.'
+      description: 'Фильтрует по выбранным типам технологических операций.'
     }
   },
   {
@@ -58,7 +58,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+        'Фильтрует по готовности к комплектации: оставляет сборочные единицы и изделия, для которых можно скомплектовать хотя бы один набор.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -67,7 +67,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Фильтр по заказу',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
+        'Фильтрует по выбранным заказам склада или заказам покупателей из задач на отгрузку. <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Подробнее о фильтре</a>.'
     }
   },
   {
@@ -75,7 +75,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
+        'Фильтрует по выбранным родительским изделиям, сборочным единицам или деталям: показывает необходимые для них комплектующие. <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">Подробнее о фильтре</a>.'
     }
   },
   {
@@ -90,21 +90,23 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
     content: {
       title: 'Конфигурация таблицы',
-      description: 'Настройка видимости и позиций колонок таблицы.'
+      description: 'Открывает настройку видимости и позиций колонок таблицы.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Switch"]' },
     content: {
       title: 'Тип производства',
-      description: 'Переключение режима между металлообработкой и сборкой.'
+      description:
+        'Переключает таблицу между металлообработкой деталей и сборкой сборочных единиц и изделий.'
     }
   },
   {
     attachTo: { element: onlineBoardSearchTourSelector },
     content: {
       title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию сущности.'
+      description:
+        'Поиск по обозначению и наименованию детали, сборочной единицы или изделия.'
     }
   },
   {
@@ -113,8 +115,7 @@ export const onlineBoardTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description:
-        'При клике по троеточию доступно открытие модального окна: заказы.'
+      description: 'В меню по троеточию доступны: «Список заказов».'
     }
   },
   {
@@ -128,28 +129,29 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-thImage"]' },
     content: {
       title: 'Изображение',
-      description: 'Превью сущности.'
+      description: 'Изображение детали, сборочной единицы или изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thDesignation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности.'
+      description: 'Обозначение детали, сборочной единицы или изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thName"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование сущности.'
+      description:
+        'Наименование детали, сборочной единицы или изделия. Нажмите на название, чтобы открыть карточку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thType"]' },
     content: {
       title: 'Тип',
-      description: 'Тип производственной сущности.'
+      description: 'Тип позиции: СБ — сборочная единица, ИЗД — изделие.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -158,16 +160,15 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        'Начало работ это самая ранняя дата начала работ на самое раннее производственное задание.'
-    },
-    options: { forType: StockOrderType.ass }
+        'Дата и время начала первой операции изготовления детали, сборочной единицы или изделия.'
+    }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thNeedTime"]' },
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
+        'Дата и время, к которым должна быть завершена последняя операция изготовления детали, сборочной единицы или изделия. Нажмите на дату, чтобы открыть «Список заказов».'
     }
   },
   {
@@ -175,7 +176,17 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
+        'Расчётная дата и время завершения последней операции изготовления детали, сборочной единицы или изделия с учётом рабочего календаря.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTable-thWorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции и готовностью комплектующих или материалов, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -185,7 +196,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом первой операции, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {
@@ -195,7 +206,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемым временем готовности и расчётной датой изготовления, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемое время готовности − Расчётная дата изготовления.'
     }
   },
   {
@@ -205,7 +216,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности склада',
       description:
-        'Необходимая дата производства сущности для отгрузки на склад.'
+        'Дата, к которой деталь, сборочная единица или изделие должны быть готовы для передачи на склад.'
     }
   },
   {
@@ -214,15 +225,16 @@ export const onlineBoardTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по ПЗ',
-      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
+      description:
+        'Суммарное количество детали, сборочной единицы или изделия, заказанное по производственным заданиям.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
     content: {
-      title: 'Заказано на складе',
+      title: 'Заказано на производстве',
       description:
-        'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">Количество</a> деталей, сборочных единиц или изделий, заказанное складом у производства и ещё не оприходованное.'
     }
   },
   {
@@ -230,24 +242,18 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thRendessToComplectation"]'
     },
     content: {
-      title: 'Готовность к комплектации',
+      title: 'Готово к комплектации',
       description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+        'Количество сборочных единиц или изделий, для которых уже можно скомплектовать наборы из доступных комплектующих.'
     },
     options: { forType: StockOrderType.ass }
-  },
-  {
-    attachTo: { element: '[data-tour-id="OperationTable-thOperations-count"]' },
-    content: {
-      title: 'Количество операций',
-      description: 'Количество операций в технологический процесс.'
-    }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOperations"]' },
     content: {
       title: 'Операции',
-      description: 'Операции технологического процесса сущности.'
+      description:
+        'Операции технологического процесса в порядке выполнения. В ячейках показаны сроки, время выполнения и готовность по каждой операции. Нажмите на операцию, чтобы открыть её подробности.'
     }
   },
   {
@@ -255,32 +261,33 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thExecutionTime"]'
     },
     content: {
-      title: 'Время выполнения',
+      title: 'Время выполнения, ч/мин',
       description:
-        'Группа столбцов с временем выполнения на единицу, общим временем и оставшимся временем.'
+        'Расчётное время по технологическим операциям: на одну штуку, на весь заказанный объём и на оставшееся количество.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thItemTime"]' },
     content: {
-      title: 'Время выполнения - 1 шт',
-      description: 'Время производства одной операции в формате ч/мин.'
+      title: 'Время выполнения — 1 шт',
+      description:
+        'Суммарное время технологических операций для одной штуки, в часах и минутах.<br><br>Для каждой операции: Подготовительное время + Основное время + Вспомогательное время.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thAllTime"]' },
     content: {
-      title: 'Время выполнения - Все',
+      title: 'Время выполнения — Все',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на количество заказанного на складе.'
+        'Суммарное время технологических операций для всего заказанного количества, в часах и минутах.<br><br>Для каждой операции: Подготовительное время + (Основное время + Вспомогательное время) × Количество по операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thLeftTime"]' },
     content: {
-      title: 'Время выполнения - Оставшиеся',
+      title: 'Время выполнения — Оставшиеся',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество заказанного на складе.'
+        'Суммарное время незавершённых технологических операций, в часах и минутах. Выполненное количество по отметкам вычитается.<br><br>Для каждой незавершённой операции: Подготовительное время + (Основное время + Вспомогательное время) × Оставшееся количество.'
     }
   },
   {
@@ -288,7 +295,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Печать',
       description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». Выбор запоминается сразу, даже при отмене печати. Для металлообработки и сборки сохраняются отдельные наборы. На печать попадут только выбранные столбцы этой таблицы.'
+        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
     }
   },
   {
@@ -296,7 +303,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Экспорт в Excel',
       description:
-        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Выбор запоминается сразу, отдельно от печати. Файл появится в загрузках.'
+        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
@@ -314,6 +321,8 @@ export const onlineBoardColumnTourSelectors: ColumnTourSelectors<tablesEnumConfi
       '[data-tour-id="OperationTable-thNeedTime"]',
     [tablesEnumConfig.calculateNeedsTime]:
       '[data-tour-id="OperationTable-thEstimateDate"]',
+    [tablesEnumConfig.workStartReadinessDelay]:
+      '[data-tour-id="OperationTable-thWorkStartReadinessDelay"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTable-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:
