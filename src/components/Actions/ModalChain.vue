@@ -70,6 +70,7 @@ import type {
 } from './interfaces/interfaces';
 import BlockNumberNode from './BlockNumberNode.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { formatActionDates } from '@/utils/date/format-action-dates';
 import ModalRight from '@/UI/ModalRight.vue';
 import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
 import { isAbortError, showMessage } from '@/utils';
@@ -228,7 +229,7 @@ const setActualData = async (): Promise<void> => {
       id: `${state.selectedAction?.id}`,
       type: 'blockNumber',
       data: {
-        label: `${state.selectedAction?.parsedActionsText?.map(item => removeTagOverContent(item))?.join(', \n')}`,
+        label: `${state.selectedAction?.parsedActionsText?.map(item => removeTagOverContent(formatActionDates(item)))?.join(', \n')}`,
         createdAt: state.selectedAction?.createdAt,
         used: isCurrentUsed
       },
@@ -280,7 +281,7 @@ const calculateTreeLayout = (
       id: `${childAction.id}`,
       type: 'blockNumber',
       data: {
-        label: `${childAction?.parsedActionsText?.map(item => removeTagOverContent(item))?.join(', \n')}`,
+        label: `${childAction?.parsedActionsText?.map(item => removeTagOverContent(formatActionDates(item)))?.join(', \n')}`,
         createdAt: childAction?.createdAt,
         used: isChildUsed
       },
