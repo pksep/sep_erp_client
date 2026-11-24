@@ -201,7 +201,7 @@ const getMessageType = (type: string): string => {
   align-items: center;
   gap: 8px;
   min-height: 46px;
-  padding: 4px 10px 4px 14px;
+  padding: 10px 10px 10px 14px;
   box-shadow: none;
 }
 
@@ -209,7 +209,7 @@ const getMessageType = (type: string): string => {
   :deep(.notification-yui-kit__block) {
   flex: 1;
   grid-template-columns: 24px minmax(0, 1fr);
-  row-gap: 0;
+  row-gap: 5px;
   column-gap: 8px;
   min-width: 0;
   margin: 0;
@@ -226,6 +226,8 @@ const getMessageType = (type: string): string => {
 .push-notification-yui-kit_success :deep(.notification-yui-kit__block-icon) {
   padding: 2px;
   box-sizing: border-box;
+  /* Обводка круга выходит за viewBox на половину толщины линии. */
+  overflow: visible;
 }
 
 .push-notification-yui-kit_success
@@ -280,6 +282,7 @@ const getMessageType = (type: string): string => {
 .push-notification-yui-kit.push-notification
   :deep(.loading-notification__text) {
   flex: 1;
+  row-gap: 5px;
   line-height: 19px;
 }
 
