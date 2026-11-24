@@ -1,5 +1,8 @@
 <template>
-  <YTable class="production-task-family-position-table">
+  <YTable
+    ref="dragTable"
+    class="production-task-family-position-table production-queue-drag-enabled"
+  >
     <template #head>
       <YHeadTableRow>
         <YTableTh class="production-task-family-position-table__th_handle" />
@@ -158,136 +161,170 @@
       </YHeadTableRow>
     </template>
 
-    <template #body>
-      <YTableRow v-for="item of state.items" :key="item.id">
-        <YTableTd
-          class="production-task-family-position-table__td production-task-family-position-table__td_handle"
-          draggable="true"
-          @dragend="resetDrag"
-          @dragover.prevent="handleDragOver(item, $event)"
-          @dragstart="handleDragStart(item)"
-          @drop.prevent="handleDrop(item)"
-        >
-          <YIcon color="var(--text-light-color)" name="move" />
-        </YTableTd>
+    <template #body-group>
+      <Draggable
+        v-bind="productionQueueDragOptions"
+        draggable=".production-task-family-position-table__row"
+        handle=".production-task-family-position-table__drag-handle"
+        item-key="id"
+        tag="tbody"
+        :group="{ name: 'production-task-family', pull: false, put: false }"
+        :model-value="state.items"
+        :move="canMoveFamilyRow"
+        @change="handleFamilyRowOrderChange"
+        @end="
+          stopQueueDrag();
+          resetDrag();
+        "
+        @start="startQueueDrag"
+        @unchoose="stopQueueDrag"
+      >
+        <template #item="{ element: item }">
+          <YTableRow class="production-task-family-position-table__row">
+            <YTableTd
+              class="production-task-family-position-table__td production-task-family-position-table__td_handle"
+              :draggable="false"
+              @click.stop
+            >
+              <!-- Захват запускает Sortable для всей строки, а не HTML drag ячейки. -->
+              <button
+                class="production-task-family-position-table__drag-handle drag-handle_active"
+                type="button"
+                :aria-label="`Изменить порядок: ${item.name}`"
+                :draggable="false"
+                @dragstart.prevent
+              >
+                <YIcon color="var(--text-light-color)" name="move" />
+              </button>
+            </YTableTd>
 
-        <YTableTd
-          class="production-task-family-position-table__td"
-          @click.stop="togglePopover(item.id, $event)"
-        >
-          <div class="production-task-family-position-table__actions-wrapper">
-            <ActionPopover
-              v-if="item.popover.length"
-              tooltip="Список заказов и др."
-              :is-show="statePopover.popoverOpen[item.id]"
-              :options="item.popover"
+            <YTableTd
+              class="production-task-family-position-table__td"
               @click.stop="togglePopover(item.id, $event)"
-              @close="closePopover(item.id)"
-            />
-          </div>
-        </YTableTd>
-
-        <YTableTd class="production-task-family-position-table__td center">
-          <div class="production-task-family-position-table__number">
-            <ProductionTaskNumber :production-task-id="item.productionTaskId" />
-          </div>
-        </YTableTd>
-
-        <YTableTd class="production-task-family-position-table__td">
-          <TableImage
-            class="production-task-family-position-table__image"
-            :ava-alt="item.name"
-            :ava-path="item.image"
-          />
-        </YTableTd>
-
-        <YTableTd class="production-task-family-position-table__td">
-          {{ item.designation }}
-        </YTableTd>
-
-        <YTableTd
-          v-permission-disabled="
-            getCatalogEntityViewPermission(item.entityType)
-          "
-          class="production-task-family-position-table__td production-task-family-position-table__td_name link"
-          @click="handleClickName(item)"
-        >
-          <div class="production-task-family-position-table__name-wrapper">
-            <TableNameCell
-              :attention="item.attention"
-              :description="item.description"
-              :discontinued="item.discontinued"
-              :is-ordered-by-stock-order="item.isOrderedByStockOrder"
-              :is-show-readness="true"
-              :operations="item.operations"
-              :readness="item.readness"
-              @unmount-click-operation="handleOpenOperation(item)"
             >
-              {{ item.name }}
-            </TableNameCell>
-          </div>
-        </YTableTd>
+              <div
+                class="production-task-family-position-table__actions-wrapper"
+              >
+                <ActionPopover
+                  v-if="item.popover.length"
+                  tooltip="Список заказов и др."
+                  :is-show="statePopover.popoverOpen[item.id]"
+                  :options="item.popover"
+                  @click.stop="togglePopover(item.id, $event)"
+                  @close="closePopover(item.id)"
+                />
+              </div>
+            </YTableTd>
 
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ item.numberOrder }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ item.dateShipment }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ item.ordered }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ item.planedByProductionTask }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ item.accessPlaned }}
-        </YTableTd>
-        <YTableTd
-          v-number-colored
-          class="production-task-family-position-table__td center"
-        >
-          {{ item.deficit }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ item.timeToProduction }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ item.myQuantity }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td">
-          <div class="production-task-family-position-table__input-wrapper">
-            <YInputNumber
-              v-if="item.isQuantityEditable"
-              v-model="item.ownQuantity"
-              class="production-task-family-position-table__input secondary"
-              size="small"
-              is-integer
-              :max="getMaxOrderedQuantity(item)"
-              :min="1"
-              @keyup.enter.stop.prevent="handleRequestSaveByEnter"
-              @update:model-value="value => handleInputQuantity(item, value)"
-            />
-            <span
-              v-else
-              class="production-task-family-position-table__quantity"
+            <YTableTd class="production-task-family-position-table__td center">
+              <div class="production-task-family-position-table__number">
+                <ProductionTaskNumber
+                  :production-task-id="item.productionTaskId"
+                />
+              </div>
+            </YTableTd>
+
+            <YTableTd class="production-task-family-position-table__td">
+              <TableImage
+                class="production-task-family-position-table__image"
+                :ava-alt="item.name"
+                :ava-path="item.image"
+              />
+            </YTableTd>
+
+            <YTableTd class="production-task-family-position-table__td">
+              {{ item.designation }}
+            </YTableTd>
+
+            <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(item.entityType)
+              "
+              class="production-task-family-position-table__td production-task-family-position-table__td_name link"
+              @click="handleClickName(item)"
             >
-              {{
-                item.parentProductionTaskId ? item.myQuantity : item.ownQuantity
-              }}
-            </span>
-          </div>
-        </YTableTd>
-        <YTableTd
-          v-if="props.allowSplit"
-          class="production-task-family-position-table__td center"
-        >
-          {{ item.transferableQuantity }}
-        </YTableTd>
-        <YTableTd class="production-task-family-position-table__td center">
-          {{ getDisplayedProductionTime(item) }}
-        </YTableTd>
-      </YTableRow>
+              <div class="production-task-family-position-table__name-wrapper">
+                <TableNameCell
+                  :attention="item.attention"
+                  :description="item.description"
+                  :discontinued="item.discontinued"
+                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
+                  :is-show-readness="true"
+                  :operations="item.operations"
+                  :readness="item.readness"
+                  @unmount-click-operation="handleOpenOperation(item)"
+                >
+                  {{ item.name }}
+                </TableNameCell>
+              </div>
+            </YTableTd>
+
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ item.numberOrder }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ item.dateShipment }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ item.ordered }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ item.planedByProductionTask }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ item.accessPlaned }}
+            </YTableTd>
+            <YTableTd
+              v-number-colored
+              class="production-task-family-position-table__td center"
+            >
+              {{ item.deficit }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ item.timeToProduction }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ item.myQuantity }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td">
+              <div class="production-task-family-position-table__input-wrapper">
+                <YInputNumber
+                  v-if="item.isQuantityEditable"
+                  v-model="item.ownQuantity"
+                  class="production-task-family-position-table__input secondary"
+                  size="small"
+                  is-integer
+                  :max="getMaxOrderedQuantity(item)"
+                  :min="1"
+                  @keyup.enter.stop.prevent="handleRequestSaveByEnter"
+                  @update:model-value="
+                    value => handleInputQuantity(item, value)
+                  "
+                />
+                <span
+                  v-else
+                  class="production-task-family-position-table__quantity"
+                >
+                  {{
+                    item.parentProductionTaskId
+                      ? item.myQuantity
+                      : item.ownQuantity
+                  }}
+                </span>
+              </div>
+            </YTableTd>
+            <YTableTd
+              v-if="props.allowSplit"
+              class="production-task-family-position-table__td center"
+            >
+              {{ item.transferableQuantity }}
+            </YTableTd>
+            <YTableTd class="production-task-family-position-table__td center">
+              {{ getDisplayedProductionTime(item) }}
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </Draggable>
 
       <Teleport to="body">
         <ModalDetal
@@ -352,7 +389,12 @@ import {
   StockOrderType,
   WorkingItemType
 } from '@pksep/zod-shared';
-import { defineAsyncComponent, reactive, watch } from 'vue';
+import { defineAsyncComponent, reactive, useTemplateRef, watch } from 'vue';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
+import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
+import type { IProductionQueueDragMoveEvent } from '@/components/ProductionTask/interface/production-queue-drag';
+import { Table } from '@pksep/yui';
+import Draggable from 'vuedraggable';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
@@ -391,6 +433,37 @@ const emit = defineEmits<IProductionTaskFamilyPositionTableEmit>();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
+
+const dragTable = useTemplateRef<InstanceType<typeof Table>>('dragTable');
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => dragTable.value?.scrollWrapperRef?.slotRef,
+    () => true
+  );
+
+/** Сохраняет запрет переноса позиций между разными ПЗ. */
+const canMoveFamilyRow = (
+  event: IProductionQueueDragMoveEvent<IProductionTaskFamilyPositionRow>
+): boolean => {
+  // Цель должна принадлежать тому же ПЗ, что и переносимая позиция.
+  return (
+    event.relatedContext.element?.productionTaskId ===
+    event.draggedContext.element.productionTaskId
+  );
+};
+
+/** Передаёт перенос в прежний обработчик локального порядка карточки. */
+const handleFamilyRowOrderChange = (
+  change: IResourceQueueOrderChange<IProductionTaskFamilyPositionRow>
+): void => {
+  const target = state.items[change.moved.newIndex];
+
+  if (!target) return;
+
+  handleDragStart(change.moved.element);
+  handleDrop(target);
+};
 
 const state = reactive<{
   items: IProductionTaskFamilyPositionRowWithAction[];
@@ -637,19 +710,6 @@ const handleDragStart = (item: IProductionTaskFamilyPositionRow): void => {
   state.draggedRowId = item.id;
 };
 
-/** Показывает допустимость локальной сортировки позиций открытого ПЗ. */
-const handleDragOver = (
-  target: IProductionTaskFamilyPositionRow,
-  event: DragEvent
-): void => {
-  const source = findRow(state.draggedRowId);
-  const isAllowed = source?.productionTaskId === target.productionTaskId;
-
-  if (event.dataTransfer) {
-    event.dataTransfer.dropEffect = isAllowed ? 'move' : 'none';
-  }
-};
-
 /** Находит строку открытого ПЗ по локальному идентификатору. */
 const findRow = (
   rowId: string | null
@@ -694,6 +754,10 @@ watch(() => props.items, init, { deep: true, immediate: true });
 </script>
 
 <style scoped>
+.production-task-family-position-table {
+  max-height: calc(100dvh - 260px);
+}
+
 :deep(th.selected-th) {
   background-color: var(--table-surface-accent);
 }
@@ -757,7 +821,25 @@ watch(() => props.items, init, { deep: true, immediate: true });
 }
 
 .production-task-family-position-table__td_handle {
-  cursor: move;
+  padding: 0;
+}
+
+.production-task-family-position-table__drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 76px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-light-color);
+  cursor: grab;
+}
+
+/* SVG не должен становиться самостоятельной целью браузерного перетаскивания. */
+.production-task-family-position-table__drag-handle :deep(svg) {
+  pointer-events: none;
 }
 
 .production-task-family-position-table__actions-wrapper {

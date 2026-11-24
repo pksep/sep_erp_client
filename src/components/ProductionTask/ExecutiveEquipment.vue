@@ -2,9 +2,10 @@
   <YTable
     ref="table"
     class="executive-table"
+    :class="{ 'production-queue-drag-enabled': props.resourceQueueEnabled }"
     :column-count="dynamicCountColumn"
     :data-testid
-    @unmount-scroll="$emit('unmount-scroll', $event)"
+    @unmount-scroll="!isPaginationSuspended && $emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <!-- drag -->
@@ -115,6 +116,7 @@
     <template #body-group>
       <draggableComponent
         v-model="state.positions"
+        v-bind="productionQueueDragOptions"
         class="executive-table__body"
         handle=".drag-handle_active"
         tag="tbody"
@@ -127,6 +129,9 @@
         :item-key="getEquipmentQueueKey"
         :move="canMoveEquipmentRow"
         @change="handleChangeOrder"
+        @end="stopQueueDrag"
+        @start="startQueueDrag"
+        @unchoose="stopQueueDrag"
       >
         <template #item="{ element: item, index: idx }">
           <YTableRow
@@ -451,6 +456,7 @@ import {
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
+import { useProductionQueueDrag } from './composables/use-production-queue-drag';
 import type {
   IEquipmentQueueMoveEvent,
   IResourceQueueOrderChange
@@ -2717,6 +2723,16 @@ const resultRowCells = computed<ExecutiveEquipmentResultCell[]>(() => {
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+const {
+  productionQueueDragOptions,
+  isPaginationSuspended,
+  startQueueDrag,
+  stopQueueDrag
+} = useProductionQueueDrag(
+  () => tableRef.value?.scrollWrapperRef?.slotRef,
+  () => props.resourceQueueEnabled
+);
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;

@@ -310,7 +310,8 @@
 
           <YTable
             v-if="state.equipments.length > 0"
-            class="modal-operation-teh__table-list"
+            ref="dragTable"
+            class="modal-operation-teh__table-list production-queue-drag-enabled"
           >
             <template #head>
               <YHeadTableRow class="modal-operation-teh__equipment-head-row">
@@ -329,6 +330,7 @@
 
             <template #body-group>
               <draggableComponent
+                v-bind="productionQueueDragOptions"
                 v-model="state.equipments"
                 class="table-yui-kit__body"
                 handle=".modal-operation-teh__drag-handle"
@@ -336,6 +338,9 @@
                 tag="tbody"
                 :disabled="state.equipments.length < 2"
                 @change="handleEquipmentOrderChange"
+                @end="stopQueueDrag"
+                @start="startQueueDrag"
+                @unchoose="stopQueueDrag"
               >
                 <template #item="{ element: equipment }">
                   <YTableRow
@@ -346,7 +351,7 @@
                       class="modal-operation-teh__equipment-td modal-operation-teh__equipment-td_drag"
                     >
                       <button
-                        class="modal-operation-teh__drag-handle"
+                        class="modal-operation-teh__drag-handle drag-handle_active"
                         type="button"
                         :aria-label="`Изменить порядок: ${equipment.name}`"
                         :data-testid="`ModalOperationTeh-Equipment-Drag${equipment.id}`"
@@ -461,7 +466,9 @@ import {
 } from '@/views/Settings/enum';
 import { isClientError } from '@pksep/reqi';
 import { WorkStartCalcType } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { Table } from '@pksep/yui';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import draggableComponent from 'vuedraggable';
 
 defineOptions({
@@ -493,6 +500,14 @@ const usersOptions = computed<IOptionWithHint[]>(() =>
     value: user.login
   }))
 );
+
+const dragTable = useTemplateRef<InstanceType<typeof Table>>('dragTable');
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => dragTable.value?.scrollWrapperRef?.slotRef,
+    () => props.open
+  );
 
 const optionsStartTime: IOption<WorkStartCalcType>[] = [
   {
@@ -731,6 +746,10 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-operation-teh__table-list {
+  max-height: calc(100dvh - 260px);
+}
+
 .modal-operation-teh__content,
 .modal-operation-teh__block,
 .modal-operation-teh__box {

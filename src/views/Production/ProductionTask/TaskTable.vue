@@ -1,11 +1,13 @@
 <template>
   <YTable
+    ref="table"
     class="task-table"
     data-testid="TaskTable-Table"
+    :class="{ 'production-queue-drag-enabled': !props.inModal }"
     :is-error="props.isErrorFetch"
     @error-handler="unmountRefresh"
-    @unmount-paginate="unmountPaginate"
-    @unmount-scroll="$emit('unmount-scroll', $event)"
+    @unmount-paginate="!isPaginationSuspended && unmountPaginate($event)"
+    @unmount-scroll="!isPaginationSuspended && $emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <col v-if="props.inModal" style="width: 50px" />
@@ -87,8 +89,8 @@
       />
     </template>
 
-    <template #body>
-      <template v-if="props.isLoading">
+    <template #body-group>
+      <tbody v-if="props.isLoading">
         <YTableRow
           v-for="row in SKELETON_ROWS_COUNT"
           :key="row"
@@ -103,145 +105,151 @@
             <YSkeleton class="task-table__skeleton" />
           </YTableTd>
         </YTableRow>
-      </template>
+      </tbody>
 
-      <template v-else>
-        <YTableRow
-          v-for="(item, rowIndex) of props.productionTasks"
-          :key="item.id"
-          data-testid="TaskTable-Tbody-Tr"
-          :class="{
-            'td-row': true,
-            'td-row-all': item.id === state.selectItem?.id,
-            'task-table__row_dragging':
-              item.id === state.draggedProductionTaskId,
-            'task-table__row_draggable': !props.inModal && !item.ban,
-            tooltip: true
-          }"
-          :draggable="!props.inModal && !item.ban"
-          @click="click(item)"
-          @dblclick="dbClick(item)"
-          @dragend="resetProductionTaskDrag"
-          @dragover.prevent="handleProductionTaskDragOver(item, $event)"
-          @dragstart="handleProductionTaskDragStart(item)"
-          @drop.prevent="handleProductionTaskDrop(item)"
-        >
-          <YTableTd
-            v-if="props.inModal"
-            class="center"
-            data-testid="TaskTable-Td-Number"
-            @click.stop
+      <Draggable
+        v-else
+        v-bind="productionQueueDragOptions"
+        handle=".task-table__row_draggable"
+        item-key="id"
+        tag="tbody"
+        :disabled="props.inModal"
+        :group="{ name: 'production-task-list', pull: false, put: false }"
+        :model-value="props.productionTasks"
+        :move="canMoveProductionTask"
+        @change="handleProductionTaskOrderChange"
+        @end="stopQueueDrag"
+        @start="startQueueDrag"
+        @unchoose="stopQueueDrag"
+      >
+        <template #item="{ element: item, index: rowIndex }">
+          <YTableRow
+            data-testid="TaskTable-Tbody-Tr"
+            :class="{
+              'td-row': true,
+              'td-row-all': item.id === state.selectItem?.id,
+              'task-table__row_draggable': !props.inModal && !item.ban,
+              tooltip: true
+            }"
+            @click="click(item)"
+            @dblclick="dbClick(item)"
           >
-            <div class="task-table__wrapper">
-              <YCheckbox
-                size="small"
-                :model-value="state.selectItem?.id === item.id"
-                @update:model-value="() => click(item)"
-              />
-            </div>
-          </YTableTd>
-          <YTableTd
-            v-if="props.inModal"
-            class="center"
-            data-testid="TaskTable-Td-Number"
-          >
-            {{ rowIndex + 1 }}
-          </YTableTd>
-          <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
-            <div class="task-table__number">
-              <YIcon
-                v-if="!props.inModal && !item.ban"
-                class="task-table__drag-handle"
-                color="var(--text-light-color)"
-                name="move"
-              />
-              <ProductionTaskNumber :production-task-id="item.id" />
-            </div>
-          </YTableTd>
-          <YTableTd
-            class="center"
-            data-testid="TaskTable-Td-DateCreate"
-            style="padding-inline: 0"
-          >
-            {{
-              item.createdAt
-                ? new Date(item.createdAt).toLocaleDateString('ru-RU')
-                : '—'
-            }}
-          </YTableTd>
+            <YTableTd
+              v-if="props.inModal"
+              class="center"
+              data-testid="TaskTable-Td-Number"
+              @click.stop
+            >
+              <div class="task-table__wrapper">
+                <YCheckbox
+                  size="small"
+                  :model-value="state.selectItem?.id === item.id"
+                  @update:model-value="() => click(item)"
+                />
+              </div>
+            </YTableTd>
+            <YTableTd
+              v-if="props.inModal"
+              class="center"
+              data-testid="TaskTable-Td-Number"
+            >
+              {{ rowIndex + 1 }}
+            </YTableTd>
+            <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
+              <div class="task-table__number">
+                <YIcon
+                  v-if="!props.inModal && !item.ban"
+                  class="task-table__drag-handle"
+                  color="var(--text-light-color)"
+                  name="move"
+                />
+                <ProductionTaskNumber :production-task-id="item.id" />
+              </div>
+            </YTableTd>
+            <YTableTd
+              class="center"
+              data-testid="TaskTable-Td-DateCreate"
+              style="padding-inline: 0"
+            >
+              {{
+                item.createdAt
+                  ? new Date(item.createdAt).toLocaleDateString('ru-RU')
+                  : '—'
+              }}
+            </YTableTd>
 
-          <YTableTd data-testid="TaskTable-Td-TaskType">
-            <div class="center_block">
-              <YBadges
-                type="contrast-blue"
-                disabled
-                readonly
-                :text="
-                  item.working_type === StockOrderType.metall ? 'МО' : 'СБ'
-                "
-              />
-            </div>
-          </YTableTd>
+            <YTableTd data-testid="TaskTable-Td-TaskType">
+              <div class="center_block">
+                <YBadges
+                  type="contrast-blue"
+                  disabled
+                  readonly
+                  :text="
+                    item.working_type === StockOrderType.metall ? 'МО' : 'СБ'
+                  "
+                />
+              </div>
+            </YTableTd>
 
+            <YTableTd
+              class="center"
+              data-testid="TaskTable-Td-DueDate"
+              @dblclick.stop
+            >
+              <span v-if="!props.showStatus || props.inModal">
+                {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
+              </span>
+              <DueCalendar
+                v-else
+                data-testid="TaskTable-Td-DueCalendar"
+                :date="String(item.due_data)"
+                :production-task-id="item.id"
+              />
+            </YTableTd>
+
+            <YTableTd data-testid="TaskTable-Td-Description">{{
+              item.description
+            }}</YTableTd>
+
+            <YTableTd
+              v-if="props.showStatus"
+              class="center"
+              data-testid="TaskTable-Td-Status"
+              @click.stop
+              @dblclick.stop
+            >
+              <div v-if="props.inModal || item.ban" class="task-table__wrapper">
+                <YBadges
+                  disabled
+                  :text="item.ban ? 'В архиве' : 'Действущий'"
+                  :type="item.ban ? 'pink' : 'green'"
+                />
+              </div>
+              <div v-else class="task-table__wrapper">
+                <SelectStatus
+                  :key="`${item.id}-${state.statusSelectVersions[item.id] || 0}`"
+                  data-testid="TaskTable-Td-StatusSelect"
+                  :model-value="item.ban"
+                  @change="value => changeBan(item, value)"
+                />
+              </div>
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </Draggable>
+
+      <tbody v-if="props.isPaginating && !props.isLoading">
+        <YTableRow data-testid="TaskTable-Tbody-PaginationSkeletonRow">
           <YTableTd
+            v-for="column in skeletonColumnsCount"
+            :key="column"
             class="center"
-            data-testid="TaskTable-Td-DueDate"
-            @dblclick.stop
+            :data-testid="`TaskTable-Tbody-PaginationSkeletonCell${column}`"
           >
-            <span v-if="!props.showStatus || props.inModal">
-              {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
-            </span>
-            <DueCalendar
-              v-else
-              data-testid="TaskTable-Td-DueCalendar"
-              :date="String(item.due_data)"
-              :production-task-id="item.id"
-            />
-          </YTableTd>
-
-          <YTableTd data-testid="TaskTable-Td-Description">{{
-            item.description
-          }}</YTableTd>
-
-          <YTableTd
-            v-if="props.showStatus"
-            class="center"
-            data-testid="TaskTable-Td-Status"
-            @click.stop
-            @dblclick.stop
-          >
-            <div v-if="props.inModal || item.ban" class="task-table__wrapper">
-              <YBadges
-                disabled
-                :text="item.ban ? 'В архиве' : 'Действущий'"
-                :type="item.ban ? 'pink' : 'green'"
-              />
-            </div>
-            <div v-else class="task-table__wrapper">
-              <SelectStatus
-                :key="`${item.id}-${state.statusSelectVersions[item.id] || 0}`"
-                data-testid="TaskTable-Td-StatusSelect"
-                :model-value="item.ban"
-                @change="value => changeBan(item, value)"
-              />
-            </div>
+            <YSkeleton class="task-table__skeleton" />
           </YTableTd>
         </YTableRow>
-      </template>
-
-      <YTableRow
-        v-if="props.isPaginating && !props.isLoading"
-        data-testid="TaskTable-Tbody-PaginationSkeletonRow"
-      >
-        <YTableTd
-          v-for="column in skeletonColumnsCount"
-          :key="column"
-          class="center"
-          :data-testid="`TaskTable-Tbody-PaginationSkeletonCell${column}`"
-        >
-          <YSkeleton class="task-table__skeleton" />
-        </YTableTd>
-      </YTableRow>
+      </tbody>
     </template>
   </YTable>
 </template>
@@ -253,13 +261,20 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
-import { computed, reactive } from 'vue';
+import { computed, reactive, useTemplateRef } from 'vue';
+import { Table } from '@pksep/yui';
+import Draggable from 'vuedraggable';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
+import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import { showMessage } from '@/utils';
-import { ITaskTableProps } from './interfaces/task-table';
+import type {
+  ITaskTableProps,
+  ITaskTableMoveEvent
+} from './interfaces/task-table';
 
 const SKELETON_ROWS_COUNT = 25;
 
@@ -276,89 +291,64 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
 });
 const emits = defineEmits<ITaskTableEmit>();
 
+const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+const {
+  productionQueueDragOptions,
+  isPaginationSuspended,
+  startQueueDrag,
+  stopQueueDrag
+} = useProductionQueueDrag(
+  () => tableRef.value?.scrollWrapperRef?.slotRef,
+  () => !props.inModal && !props.isLoading
+);
+
 const state = reactive({
   selectItem: null,
   currentPage: 0,
   searchValue: props.searchValue || '',
-  draggedProductionTaskId: null as number | null,
   statusSelectVersions: {} as Record<number, number>
 });
 
-/**
- * Начинает перенос любого ПЗ в общей производственной очереди.
- * @param item - переносимое ПЗ
- */
-const handleProductionTaskDragStart = (
-  item: ProductionTaskListItemZodType
-): void => {
-  // Архивные строки и таблицы выбора не участвуют в глобальной очереди drag-and-drop.
-  if (props.inModal || item.ban) return;
-
-  state.draggedProductionTaskId = item.id;
+/** Не допускает архивные ПЗ и модальную таблицу выбора к перестановке. */
+const canMoveProductionTask = (event: ITaskTableMoveEvent): boolean => {
+  // Проверяем источник и цель по тем же признакам, что использовал HTML drag.
+  return (
+    !props.inModal &&
+    !event.draggedContext.element.ban &&
+    Boolean(event.relatedContext.element && !event.relatedContext.element.ban)
+  );
 };
 
 /**
- * Разрешает drop над любым другим ПЗ.
- * @param item - строка под курсором
- * @param event - нативное drag-событие
+ * Передаёт прежнюю серверную команду после визуального переноса строки.
+ * @param change - Исходная строка и её прежняя и выбранная позиции.
  */
-const handleProductionTaskDragOver = (
-  item: ProductionTaskListItemZodType,
-  event: DragEvent
+const handleProductionTaskOrderChange = (
+  change: IResourceQueueOrderChange<ProductionTaskListItemZodType>
 ): void => {
-  const isAllowed =
-    Boolean(state.draggedProductionTaskId) &&
-    !item.ban &&
-    item.id !== state.draggedProductionTaskId;
-
-  // dropEffect визуально сообщает о запрете переноса на архивную либо исходную строку.
-  if (event.dataTransfer)
-    event.dataTransfer.dropEffect = isAllowed ? 'move' : 'none';
-};
-
-/**
- * Передаёт глобальную перестановку одной парой source/target.
- * @param target - ПЗ, относительно которого размещается переносимая строка
- */
-const handleProductionTaskDrop = (
-  target: ProductionTaskListItemZodType
-): void => {
-  const draggedProductionTaskId = state.draggedProductionTaskId;
+  // До ответа сервера сохраняем исходный список: команда меняет ПЗ местами.
+  const source = change.moved.element;
+  const target = props.productionTasks[change.moved.newIndex];
 
   if (
-    !draggedProductionTaskId ||
+    props.inModal ||
+    source.ban ||
+    !target ||
     target.ban ||
-    target.id === draggedProductionTaskId
-  ) {
-    resetProductionTaskDrag();
+    source.id === target.id
+  )
     return;
-  }
 
-  const oldIndex = props.productionTasks.findIndex(
-    item => item.id === draggedProductionTaskId
-  );
-  const newIndex = props.productionTasks.findIndex(
-    item => item.id === target.id
-  );
-
-  if (oldIndex < 0 || newIndex < 0) {
-    resetProductionTaskDrag();
-    return;
-  }
-
-  const change: ReorderProductionTasksDtoZodType = {
-    sourceProductionTaskId: draggedProductionTaskId,
+  const request: ReorderProductionTasksDtoZodType = {
+    sourceProductionTaskId: source.id,
     targetProductionTaskId: target.id,
-    placement: oldIndex < newIndex ? 'after' : 'before'
+    placement:
+      change.moved.oldIndex < change.moved.newIndex ? 'after' : 'before'
   };
 
-  emits('reorder-production-tasks', change);
-  resetProductionTaskDrag();
-};
-
-/** Очищает временное состояние drag-and-drop. */
-const resetProductionTaskDrag = (): void => {
-  state.draggedProductionTaskId = null;
+  // Страница ProductionTask по-прежнему сохраняет и перечитывает общий порядок.
+  emits('reorder-production-tasks', request);
 };
 
 /**
@@ -495,12 +485,9 @@ const handleSearch = (value: string): void => {
   width: 100%;
 }
 
-.task-table__row_dragging {
-  opacity: 0.5;
-}
-
 .task-table__row_draggable {
   cursor: grab;
+  touch-action: none;
 }
 
 .task-table__drag-handle {

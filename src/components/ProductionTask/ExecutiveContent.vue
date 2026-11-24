@@ -3,9 +3,12 @@
     <YTable
       ref="table"
       class="executive-table"
+      :class="{ 'production-queue-drag-enabled': props.resourceQueueEnabled }"
       :column-count="dynamicCountColumn"
       :data-testid="`${dataTestid}-Table`"
-      @unmount-scroll="$emit('unmount-scroll', $event)"
+      @unmount-scroll="
+        !isPaginationSuspended && $emit('unmount-scroll', $event)
+      "
     >
       <template #colspan>
         <!-- drag -->
@@ -109,6 +112,7 @@
       <template #body-group>
         <Draggable
           v-model="displayRows"
+          v-bind="productionQueueDragOptions"
           class="table-yui-kit__body"
           handle=".drag-handle_active"
           style="display: contents"
@@ -123,6 +127,9 @@
           :item-key="getPositionKey"
           :move="canMoveDisplayRow"
           @change="handleChangeOrder"
+          @end="stopQueueDrag"
+          @start="startQueueDrag"
+          @unchoose="stopQueueDrag"
         >
           <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
@@ -436,6 +443,7 @@ import {
   WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
+import { useProductionQueueDrag } from './composables/use-production-queue-drag';
 import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
 import type {
@@ -1076,6 +1084,16 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+const {
+  productionQueueDragOptions,
+  isPaginationSuspended,
+  startQueueDrag,
+  stopQueueDrag
+} = useProductionQueueDrag(
+  () => tableRef.value?.scrollWrapperRef?.slotRef,
+  () => props.resourceQueueEnabled
+);
 
 /**
  * Рендерит ячейку с наименованием через функциональные слоты Vue.
