@@ -1,15 +1,54 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Комплектование набора
+ * @title Передача на сборку
  * @type Modal
  */
 export const modalComplectKitTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalComplectKit-Main"]' },
     content: {
-      title: 'Комплектование набора',
-      description: 'Основные элементы модального окна «Комплектование набора».'
+      title: 'Передача на сборку',
+      description: 'Основные элементы модального окна «Передача на сборку».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalComplectKit-EntityName"]' },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalComplectKit-EntityDesignation"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalComplectKit-Required"]' },
+    content: {
+      title: 'Необходимо',
+      description: 'Количество скомплектованных наборов по выбранной позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalComplectKit-Transferred"]' },
+    content: {
+      title: 'Передано',
+      description:
+        'Количество наборов, переданных на сборку по выбранной позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalComplectKit-Remaining"]' },
+    content: {
+      title: 'Осталось',
+      description:
+        'Количество наборов, которое осталось передать на сборку: «Необходимо» минус «Передано».'
     }
   },
   {
@@ -24,8 +63,8 @@ export const modalComplectKitTour: TourStep[] = [
       element: '[data-tour-id="ModalComplectKit-Column-KolVoVNabore-2"]'
     },
     content: {
-      title: 'Кол-во в наборе',
-      description: 'Кол-во в наборе для текущей записи.'
+      title: 'Количество в наборе',
+      description: 'Количество в наборе для текущей записи.'
     }
   },
   {
@@ -34,7 +73,7 @@ export const modalComplectKitTour: TourStep[] = [
     },
     content: {
       title: 'Передано на сборку',
-      description: 'переданное на сборку кол-во'
+      description: 'Переданное на сборку количество.'
     }
   },
   {
@@ -57,7 +96,7 @@ export const modalComplectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplectKit-Button-Vybrat-1"]' },
     content: {
       title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
+      description: 'Выбрать сотрудника для передачи.'
     }
   },
   {
@@ -65,8 +104,8 @@ export const modalComplectKitTour: TourStep[] = [
       element: '[data-tour-id="ModalComplectKit-Button-Deistvie2-2"]'
     },
     content: {
-      title: 'Действие 2',
-      description: 'Выполняет действие «Действие 2».'
+      title: 'Сбросить получателя',
+      description: 'Снимает выбор получателя для этого набора.'
     }
   },
   {

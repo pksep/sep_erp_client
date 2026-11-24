@@ -14,6 +14,22 @@ export const modalUncomplectKitTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ModalUncomplectKit-EntityName"]' },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalUncomplectKit-EntityDesignation"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение позиции.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="ModalUncomplectKit-Column-Nabora-1"]'
     },
@@ -27,8 +43,8 @@ export const modalUncomplectKitTour: TourStep[] = [
       element: '[data-tour-id="ModalUncomplectKit-Column-KolVoVNabore-2"]'
     },
     content: {
-      title: 'Кол-во в наборе',
-      description: 'Кол-во в наборе для текущей записи.'
+      title: 'Количество в наборе',
+      description: 'Количество в наборе для текущей записи.'
     }
   },
   {
@@ -37,7 +53,7 @@ export const modalUncomplectKitTour: TourStep[] = [
     },
     content: {
       title: 'Передано на сборку',
-      description: 'переданное на сборку кол-во'
+      description: 'Переданное на сборку количество.'
     }
   },
   {

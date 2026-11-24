@@ -21,7 +21,10 @@
             class="head-block"
             data-testid="ModalUncomplectKit-ContentWrapper"
           >
-            <div data-testid="ModalUncomplectKit-AssemblyName">
+            <div
+              data-testid="ModalUncomplectKit-AssemblyName"
+              data-tour-id="ModalUncomplectKit-EntityName"
+            >
               <span
                 class="title"
                 data-testid="ModalUncomplectKit-Cbed-Name-Label"
@@ -36,7 +39,10 @@
                 :content="state.assembly?.cbed?.name"
               />
             </div>
-            <div data-testid="ModalUncomplectKit-AssemblyDesignation">
+            <div
+              data-testid="ModalUncomplectKit-AssemblyDesignation"
+              data-tour-id="ModalUncomplectKit-EntityDesignation"
+            >
               <span
                 class="title"
                 data-testid="ModalUncomplectKit-Cbed-Designation-Label"

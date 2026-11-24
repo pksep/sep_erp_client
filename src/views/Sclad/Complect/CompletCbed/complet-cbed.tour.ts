@@ -17,7 +17,7 @@ export const completCbedTour: TourStep[] = [
     content: {
       title: 'Фильтр по заказу',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
+        'Фильтрует по <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">заказам склада и покупателей</a> из задач на отгрузку.'
     }
   },
   {
@@ -25,15 +25,38 @@ export const completCbedTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
+        'Фильтрует по <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">родительским изделиям, сборкам или деталям</a> и показывает дочерние ПЗ на их комплектующие.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CompletCbed-Switch-AllKits"]' },
+    content: {
+      title: 'Все наборы',
+      description: 'Показывает все наборы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CompletCbed-Switch-ChangedKits"]' },
+    content: {
+      title: 'Измененные наборы',
+      description: 'Показывает измененные наборы и их количество.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="TableComplect-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию сборочных единиц.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableComplect-Column-Stolbec1-1"]' },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступны «Список заказов» и «Дефициты».'
     }
   },
   {
@@ -56,7 +79,7 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'превью детали'
+      description: 'Превью сборочной единицы.'
     }
   },
   {
@@ -65,7 +88,7 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение сборочной единицы.'
     }
   },
   {
@@ -74,7 +97,7 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование сборочной единицы.'
     }
   },
   {
@@ -89,21 +112,68 @@ export const completCbedTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="TableComplect-Column-OrderedByProductionTask"]'
+    },
+    content: {
+      title: 'Заказано по ПЗ',
+      description: 'Количество сборочных единиц, заказанное по этому ПЗ.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="TableComplect-Column-NachaloRabot-8"]'
     },
     content: {
       title: 'Начало работ',
       description:
-        'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на самой первой операции этой сущности.'
+        'Время начала первой операции по самому раннему ПЗ для сборочной единицы.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableComplect-Column-GotovnostKKomplektacii-9"]'
+      element: '[data-tour-id="TableComplect-Column-StartTimeDelay"]'
     },
     content: {
-      title: 'Готовность к комплектации',
-      description: 'Готовность к комплектации для текущей записи.'
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки готовности начала работ по сборочной единице.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableComplect-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableComplect-Column-RequiredTime"]' },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Дата и время, к которым требуется готовность сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableComplect-Column-CalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Расчётная дата изготовления',
+      description: 'Расчётная дата и время изготовления сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableComplect-Column-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
@@ -121,23 +191,14 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Готово к комплектации',
-      description: 'кол-во по текущей сущности, готовое к комплектации'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableComplect-Column-GotovoKKomplektacii-12"]'
-    },
-    content: {
-      title: 'Готово к комплектации',
-      description: 'кол-во по текущей сущности, готовое к комплектации'
+      description: 'Готовое к комплектации количество сборочных единиц.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableComplect-Column-Deficity-14"]' },
     content: {
       title: 'Дефициты',
-      description: 'дефицит сборочной единицы'
+      description: 'Дефицит сборочной единицы.'
     }
   },
   {
@@ -147,8 +208,7 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Уровень готовности к комплектации',
-      description:
-        'Средний процент обеспеченности детей свободными остатками. Каждый ребёнок имеет равную долю, независимо от количества по спецификации. Его обеспеченность учитывается не выше 100%.'
+      description: '("собрано" / "Потребность по ЗС") \\* 100'
     }
   },
   {
@@ -157,7 +217,7 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'собрано'
+      description: 'Количество скомплектованных сборочных единиц.'
     }
   },
   {
@@ -166,7 +226,8 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Осталось, шт',
-      description: '"Потребность по ЗС" - "оприходовано по ЗС" - "собрано"'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82%D0%B0%D1%86%D0%B8%D1%8F-%D1%81%D0%B1%D0%BE%D1%80%D0%BE%D0%BA-%D0%BD%D0%B0-%D0%BF%D0%BB%D0%B0%D0%BD" target="_blank" rel="noopener noreferrer">Количество</a> сборочных единиц, которые нужно скомплектовать.'
     }
   },
   {
@@ -190,9 +251,9 @@ export const completCbedTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TableComplect-Column-Stolbec20-20"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Меню действий',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'В меню по троеточию доступны «Примечание» и «История изменения».'
     }
   },
   {
@@ -208,7 +269,7 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Дата исполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Фактическая дата комплектации.'
     }
   },
   {
@@ -216,8 +277,8 @@ export const completCbedTour: TourStep[] = [
       element: '[data-tour-id="TableComplect-Column-KolVoSobrano-23"]'
     },
     content: {
-      title: 'Кол-во, собрано',
-      description: 'Кол-во, собрано для текущей записи.'
+      title: 'Количество, собрано',
+      description: 'Количество, собрано для текущей записи.'
     }
   },
   {
@@ -226,26 +287,7 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description: 'Фильтрация по назначенному исполнителю.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableComplect-Column-Stolbec25-25"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="TableComplect-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
-    },
-    content: {
-      title: 'Поиск по обозначению и наименованию',
-      description:
-        'Фильтрация данных по значению «Поиск по обозначению и наименованию».'
+      description: 'Исполнитель, который выполнил комплектацию.'
     }
   }
 ];
