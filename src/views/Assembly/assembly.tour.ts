@@ -1,7 +1,7 @@
-import { TourStep } from '@/stores/onboarding';
+import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Тур для страницы Сборка
+ * @title Сборка
  * @type Страница
  */
 export const assemblyTour: TourStep[] = [
@@ -10,7 +10,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Сборка',
       description:
-        'Эта страница предназначена для управления процессом сборки изделий. Здесь вы можете видеть заказы, отслеживать статус готовности и управлять производственными заданиями.'
+        'Список сборочных единиц и изделий в производстве. Здесь можно отслеживать сроки изготовления, заказанное количество, готовность к комплектации и сборке.'
     }
   },
   {
@@ -18,7 +18,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Сборка по операциям',
       description:
-        'Переключение в режим просмотра и управления сборкой по отдельным технологическим операциям.'
+        'Открывает список технологических операций сборки для перехода к работам по выбранной операции.'
     }
   },
   {
@@ -26,7 +26,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Фильтр по заказам',
       description:
-        'Позволяет отфильтровать список сборок по конкретным заказам (СБЕД или ИЗД).'
+        'Фильтрует по выбранным заказам склада или заказам покупателей из задач на отгрузку.'
     }
   },
   {
@@ -34,30 +34,29 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Фильтрация списка по родительским изделиям, в состав которых входят отображаемые сборки.'
+        'Фильтрует по выбранным родительским изделиям или сборочным единицам: показывает необходимые для них сборки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Assembly-TypeFilter"]' },
     content: {
-      title: 'Тип сортировки',
+      title: 'Тип',
       description:
-        'Сортировка списка типу сущности (СБ - сборочная единица, ИЗД - изделие).'
+        'Фильтрует по типу позиции: СБ — сборочная единица, ИЗД — изделие.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Assembly-ReadinessFilter"]' },
     content: {
       title: 'Готовность к сборке',
-      description:
-        'Фильтрация позиций по статусу готовности комплектующих для начала сборки.'
+      description: 'Фильтрует по готовности к сборке: «Да» или «Нет».'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Assembly-ExecutorFilter"]' },
     content: {
       title: 'Исполнители',
-      description: 'Фильтрация по сотрудникам, назначенным на выполнение работ.'
+      description: 'Фильтрует по выбранным исполнителям.'
     }
   },
   {
@@ -65,7 +64,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+        'Фильтрует по готовности к комплектации: оставляет сборочные единицы и изделия, для которых можно скомплектовать хотя бы один набор.'
     }
   },
   {
@@ -73,7 +72,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Не заказано по ПЗ',
       description:
-        'Фильтр для отображения позиций, на которые еще не оформлены производственные задания.'
+        'Фильтрует по отсутствию производственных заданий: оставляет позиции, не заказанные по ПЗ.'
     }
   },
   {
@@ -82,7 +81,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description: 'Поиск по наименованию и обозначению.'
+      description:
+        'Поиск по обозначению и наименованию сборочной единицы или изделия.'
     }
   },
   {
@@ -91,8 +91,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Выбрать все',
-      description:
-        'Чекбокс для выбора всех отображаемых строк в таблице для массовых действий.'
+      description: 'Выбирает все строки текущего списка для действий с ними.'
     }
   },
   {
@@ -100,35 +99,35 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модального окна: заказы, документы, приммечание, принадлежность.'
+        'В меню по троеточию доступны: «Список заказов», «Документы», «Примечание» и «Принадлежность».'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер строки в текущем списке.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-image"]' },
     content: {
       title: 'Изображение',
-      description: 'Превью сущности.'
+      description: 'Изображение сборочной единицы или изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-type"]' },
     content: {
       title: 'Тип',
-      description: 'Тип изделия: СБ (сборочная единица) или ИЗД (изделие).'
+      description: 'Тип позиции: СБ — сборочная единица, ИЗД — изделие.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности.'
+      description: 'Обозначение сборочной единицы или изделия.'
     }
   },
   {
@@ -136,7 +135,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование сущности. Нажмите на название, чтобы открыть карточку сборочной единицы или изделия.'
+        'Наименование сборочной единицы или изделия. Нажмите на название, чтобы открыть карточку.'
     }
   },
   {
@@ -144,7 +143,17 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на второй операции этой сущности.'
+        'Дата и время начала первой операции изготовления сборочной единицы или изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="Assembly-HeadRow-WorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции и готовностью комплектующих или материалов, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -154,7 +163,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом первой операции, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {
@@ -162,9 +171,9 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]'
     },
     content: {
-      title: 'Требуемая дата',
+      title: 'Требуемое время готовности',
       description:
-        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
+        'Дата и время, к которым должна быть завершена последняя операция изготовления сборочной единицы или изделия. Нажмите на дату, чтобы открыть «Список заказов».'
     }
   },
   {
@@ -174,7 +183,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
+        'Расчётная дата и время завершения последней операции изготовления сборочной единицы или изделия с учётом рабочего календаря.'
     }
   },
   {
@@ -185,14 +194,15 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемым временем готовности и расчётной датой изготовления, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемое время готовности − Расчётная дата изготовления.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
       title: 'Заказано на складе',
-      description: 'Кол-во: Заказано на складе.'
+      description:
+        'Количество сборочных единиц или изделий, заказанное складом у производства и ещё не оприходованное.'
     }
   },
   {
@@ -201,7 +211,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Готово к комплектации',
-      description: 'Готовое к комплектации число сборок.'
+      description:
+        'Количество сборочных единиц или изделий, для которых уже можно скомплектовать наборы из доступных комплектующих.'
     }
   },
   {
@@ -210,7 +221,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Готовность к сборке',
-      description: 'Статус обеспеченности комплектующими для начала сборки.'
+      description:
+        'Количество скомплектованных наборов / количество, переданное в сборку и ещё не оприходованное.'
     }
   },
   {
@@ -218,15 +230,17 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-timeComplete"]'
     },
     content: {
-      title: 'Время на изготовление',
-      description: 'Нормативное или фактическое время на изготовление.'
+      title: 'Время на сборку, ч/мин',
+      description:
+        'Суммарное расчётное время сборочных операций для количества, заказанного на склад и ещё не оприходованного.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Assembly-ColumnButton"]' },
     content: {
       title: 'Столбцы для печати',
-      description: 'Настройка видимости столбцов для вывода таблицы на печать.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
     }
   },
   {
@@ -234,14 +248,22 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Экспорт в Excel',
       description:
-        'Выбор столбцов и постановка в общую очередь полного списка с текущими фильтрами и сортировкой.'
+        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Assembly-ArchiveButton"]' },
     content: {
       title: 'Архив',
-      description: 'Перемещение выбранных позиций в архив.'
+      description:
+        'Открывает подтверждение переноса выбранных сборочных единиц или изделий в архив.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Assembly-ExcelExportAction"]' },
+    content: {
+      title: 'Экспортировать',
+      description: 'Экспортирует данные таблицы в Excel с выбранными столбцами.'
     }
   }
 ];

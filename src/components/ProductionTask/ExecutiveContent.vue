@@ -2113,6 +2113,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               TableTdOperationExtension,
               {
                 id: data.position?.prevOperation?.id,
+                'data-tour-id': data.position?.prevOperation?.id
+                  ? 'ExecutiveTable-PrevOperationCell'
+                  : undefined,
                 operationDelays: data.position.prevOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.prevOperation?.total,
@@ -2155,6 +2158,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               TableTdOperationExtension,
               {
                 id: data.position?.currentOperation?.id,
+                'data-tour-id': data.position?.currentOperation?.id
+                  ? 'ExecutiveTable-CurrentOperationCell'
+                  : undefined,
                 operationDelays:
                   data.position.currentOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
@@ -2199,6 +2205,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               TableTdOperationExtension,
               {
                 id: data.position?.nextOperation?.id,
+                'data-tour-id': data.position?.nextOperation?.id
+                  ? 'ExecutiveTable-NextOperationCell'
+                  : undefined,
                 operationDelays: data.position.nextOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.nextOperation?.total,

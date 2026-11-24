@@ -244,6 +244,16 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-OperationCell"]'
+    },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «часы / минуты», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-thExecutionTime"]'
     },
     content: {
@@ -336,8 +346,10 @@ export const boardProductionMOColumnTourSelectors: ColumnTourSelectors<tablesEnu
       '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]',
     [tablesEnumConfig.ordered]:
       '[data-tour-id="OperationTableProductionMO-thOrdered"]',
-    [tablesEnumConfig.operationList]:
+    [tablesEnumConfig.operationList]: [
       '[data-tour-id="OperationTableProductionMO-thOperations"]',
+      '[data-tour-id="OperationTableProductionMO-OperationCell"]'
+    ],
     [tablesEnumConfig.totalTimePerItem]: [
       '[data-tour-id="OperationTableProductionMO-thExecutionTime"]',
       '[data-tour-id="OperationTableProductionMO-thItemTime"]'

@@ -1647,6 +1647,9 @@ const renderOperationCell = (
     {
       operationDelays: operation?.operationDelays,
       id: operation?.id,
+      'data-tour-id': operation?.id
+        ? getTourId(`ExecutiveTable-${testId}Cell`)
+        : undefined,
       class: 'executive-table__td',
       count: operation?.total,
       dataTestid: `${props.dataTestid}-Row${data.item.id}-${testId}`,

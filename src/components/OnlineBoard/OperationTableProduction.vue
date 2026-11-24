@@ -1150,6 +1150,9 @@ const renderOperationListCell = (
         {
           operationDelays: data.productionItem.operations?.[operInx],
           id: data.productionItem.operations?.[operInx]?.id,
+          'data-tour-id': data.productionItem.operations?.[operInx]?.id
+            ? 'OperationTableProduction-OperationCell'
+            : undefined,
           key: `oper_${data.productionItem.id}_${operInx}`,
           class: 'operation-table-production__td operation-table__td_operation',
           count: data.productionItem.actualCountByProduction,
