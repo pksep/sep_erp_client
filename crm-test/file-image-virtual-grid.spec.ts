@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import type { DOMWrapper } from '@vue/test-utils';
 import FileImageList from '@/components/FileBase/FileImageList.vue';
 import type { IFileImageCardFile } from '@/components/FileBase/interfaces/file-image-card';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
@@ -10,8 +9,12 @@ import type { TFileDragTestTransfer } from './interface/file-drag';
 enableAutoUnmount(afterEach);
 
 const resizeCallbacks = new Map<Element, ResizeObserverCallback>();
+const intersections = new Map<Element, (visible: boolean) => void>();
+const originalViewportHeight = window.innerHeight;
 let viewportWidth = 530;
 let viewportHeight = 400;
+let pageScrollTop = 0;
+let gridOffsetTop = 0;
 
 /** Создаёт документы с сохранённым размером, не требующие сетевых проверок. */
 const files = (count: number): IFileImageCardFile[] =>
@@ -29,7 +32,7 @@ const renderFrame = async (): Promise<void> => {
   await flushPromises();
 };
 
-/** Монтирует настоящие карточки и ScrollWrapper с управляемой геометрией jsdom. */
+/** Монтирует настоящие карточки с управляемой геометрией страницы в jsdom. */
 const grid = async (
   count = 1000,
   hasMore = false
@@ -55,17 +58,11 @@ const grid = async (
   return wrapper;
 };
 
-/** Прокручивает именно внутренний слот YUI, сохраняя исходное событие для пагинации. */
-const scrollTo = async (
-  wrapper: ReturnType<typeof mount>,
-  top: number
-): Promise<DOMWrapper<Element>> => {
-  const slot = wrapper.get<HTMLElement>('.scroll-wrapper__slot');
-  slot.element.scrollTop = top;
-  await slot.trigger('scroll');
+/** Сдвигает сетку относительно окна и отправляет событие прокрутки страницы. */
+const scrollTo = async (top: number): Promise<void> => {
+  pageScrollTop = top;
+  window.dispatchEvent(new Event('scroll'));
   await renderFrame();
-
-  return slot;
 };
 
 beforeEach((): void => {
@@ -77,34 +74,24 @@ beforeEach((): void => {
     value: vi.fn()
   });
   resizeCallbacks.clear();
+  intersections.clear();
   viewportWidth = 530;
   viewportHeight = 400;
+  window.innerHeight = viewportHeight;
+  pageScrollTop = 0;
+  gridOffsetTop = 0;
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(
     function (this: HTMLElement): number {
-      return this.matches('.file-image-list__grid, .scroll-wrapper__slot')
-        ? viewportWidth
-        : 0;
-    }
-  );
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(
-    function (this: HTMLElement): number {
-      return this.matches('.scroll-wrapper__slot') ? viewportHeight : 0;
-    }
-  );
-  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(
-    function (this: HTMLElement): number {
-      const canvas = this.querySelector<HTMLElement>(
-        '.file-image-list__grid_virtual'
-      );
-
-      return canvas ? Number.parseFloat(canvas.style.height) : 0;
+      return this.matches('.file-image-list__grid') ? viewportWidth : 0;
     }
   );
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: HTMLElement): DOMRect {
       return new DOMRect(
         0,
-        0,
+        this.matches('.file-image-list__grid_virtual')
+          ? gridOffsetTop - pageScrollTop
+          : 0,
         viewportWidth,
         this.matches('.file-image-card') ? 188 : viewportHeight
       );
@@ -130,11 +117,60 @@ beforeEach((): void => {
 
     return observer;
   });
+  vi.spyOn(globalThis, 'IntersectionObserver').mockImplementation(
+    (callback, options) => {
+      const targets = new Set<Element>();
+      const observer: IntersectionObserver = {
+        root: options?.root ?? null,
+        rootMargin: options?.rootMargin ?? '0px',
+        thresholds: [0],
+        /** Регистрирует управляемое появление конца сетки на странице. */
+        observe(target): void {
+          targets.add(target);
+          intersections.set(target, (visible): void => {
+            const bounds = target.getBoundingClientRect();
+
+            callback(
+              [
+                {
+                  target,
+                  isIntersecting: visible,
+                  intersectionRatio: visible ? 1 : 0,
+                  boundingClientRect: bounds,
+                  intersectionRect: bounds,
+                  rootBounds: null,
+                  time: 0
+                }
+              ],
+              observer
+            );
+          });
+        },
+        /** Убирает отдельный элемент из наблюдения. */
+        unobserve(target): void {
+          targets.delete(target);
+          intersections.delete(target);
+        },
+        /** Освобождает все регистрации этого наблюдателя. */
+        disconnect(): void {
+          targets.forEach(target => intersections.delete(target));
+          targets.clear();
+        },
+        /** jsdom не добавляет событий видимости самостоятельно. */
+        takeRecords(): IntersectionObserverEntry[] {
+          return [];
+        }
+      };
+
+      return observer;
+    }
+  );
 });
 
 afterEach((): void => {
   vi.restoreAllMocks();
   vi.useRealTimers();
+  window.innerHeight = originalViewportHeight;
 });
 
 describe('Virtual file image grid', (): void => {
@@ -153,7 +189,8 @@ describe('Virtual file image grid', (): void => {
         .height
     ).toBe('666788px');
 
-    await scrollTo(wrapper, 300000);
+    expect(wrapper.find('.scroll-wrapper').exists()).toBe(false);
+    await scrollTo(300000);
     expect(wrapper.find('[data-testid="FileImageList-Card1"]').exists()).toBe(
       false
     );
@@ -162,7 +199,7 @@ describe('Virtual file image grid', (): void => {
       wrapper.find('[data-testid="FileImageList-Card4501"]').exists()
     ).toBe(true);
 
-    await scrollTo(wrapper, 666388);
+    await scrollTo(666388);
     expect(
       wrapper.find('[data-testid="FileImageList-Card10000"]').exists()
     ).toBe(true);
@@ -174,53 +211,131 @@ describe('Virtual file image grid', (): void => {
     const checkbox = '[data-testid="FileImageList-Card1-Checkbox"]';
     await wrapper.get(checkbox).setValue(true);
     await flushPromises();
-    await scrollTo(wrapper, 30000);
+    await scrollTo(30000);
 
     expect(wrapper.find(checkbox).exists()).toBe(false);
     expect(wrapper.props('modelValue')).toEqual(new Set([1]));
-    await scrollTo(wrapper, 0);
+    await scrollTo(0);
     expect(wrapper.get<HTMLInputElement>(checkbox).element.checked).toBe(true);
 
-    await scrollTo(wrapper, 30000);
+    await scrollTo(30000);
     await wrapper.setProps({ modelValue: new Set<number>() });
-    await scrollTo(wrapper, 0);
+    await scrollTo(0);
     expect(wrapper.get<HTMLInputElement>(checkbox).element.checked).toBe(false);
   });
 
-  it('keeps native scroll events and load-more actions for the existing pagination', async (): Promise<void> => {
+  it('loads more through the viewport observer once per page and preserves the page position', async (): Promise<void> => {
     const wrapper = await grid(1000, true);
-    const slot = await scrollTo(wrapper, 66388);
+    await scrollTo(66388);
+    const sentinel = wrapper.get(
+      '[data-testid="FileImageList-PaginationSentinel"]'
+    ).element;
+    const intersect = intersections.get(sentinel)!;
 
-    expect(wrapper.emitted('scroll')?.at(-1)?.[0]).toMatchObject({
-      target: slot.element
-    });
-    await wrapper
-      .get('[data-testid="FileImageList-LoadMore"]')
-      .trigger('click');
+    intersect(false);
+    expect(wrapper.emitted('loadMore')).toBeUndefined();
+    intersect(true);
+    intersect(true);
     expect(wrapper.emitted('loadMore')).toHaveLength(1);
+    expect(intersections.has(sentinel)).toBe(false);
 
-    await wrapper.setProps({ files: files(1250), hasMore: false });
+    await wrapper.setProps({ isPaginating: true });
+    expect(intersections.has(sentinel)).toBe(false);
+    await wrapper.setProps({ files: files(1250), isPaginating: false });
     await renderFrame();
-    expect(
-      wrapper.get<HTMLElement>('.scroll-wrapper__slot').element.scrollTop
-    ).toBe(66388);
+    expect(pageScrollTop).toBe(66388);
     expect(wrapper.findAll('.file-image-card').length).toBeLessThanOrEqual(21);
+    expect(IntersectionObserver).toHaveBeenCalledWith(expect.any(Function), {
+      root: null,
+      rootMargin: '0px 0px 200px 0px'
+    });
+    intersections.get(sentinel)!(true);
+    expect(wrapper.emitted('loadMore')).toHaveLength(2);
+
+    await wrapper.setProps({ hasMore: false });
     expect(
-      wrapper.find('[data-testid="FileImageList-LoadMore"]').exists()
+      wrapper.find('[data-testid="FileImageList-PaginationSentinel"]').exists()
     ).toBe(false);
-    await scrollTo(wrapper, 82988);
+    await scrollTo(82988);
     expect(
       wrapper.find('[data-testid="FileImageList-Card1250"]').exists()
     ).toBe(true);
   });
 
+  it('accounts for the grid offset and folder height changes during page scrolling', async (): Promise<void> => {
+    gridOffsetTop = 1200;
+    const wrapper = await grid();
+    await scrollTo(11200);
+
+    expect(wrapper.find('[data-testid="FileImageList-Card145"]').exists()).toBe(
+      true
+    );
+    gridOffsetTop += 2000;
+    resizeCallbacks.get(document.body)?.(
+      [],
+      new ResizeObserver((): void => {})
+    );
+    await renderFrame();
+
+    expect(wrapper.find('[data-testid="FileImageList-Card115"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[data-testid="FileImageList-Card145"]').exists()).toBe(
+      false
+    );
+    expect(pageScrollTop).toBe(11200);
+  });
+
+  it('stops observing after an error and resumes after a successful manual retry', async (): Promise<void> => {
+    const wrapper = await grid(1, true);
+    const sentinel = wrapper.get(
+      '[data-testid="FileImageList-PaginationSentinel"]'
+    ).element;
+    const staleIntersection = intersections.get(sentinel)!;
+    await wrapper.setProps({ isErrorFetch: true });
+
+    staleIntersection(true);
+    expect(wrapper.emitted('loadMore')).toBeUndefined();
+    expect(intersections.has(sentinel)).toBe(false);
+    await wrapper.get('[data-testid="FileImageList-Refresh"]').trigger('click');
+    expect(wrapper.emitted('refresh')).toHaveLength(1);
+    await wrapper.setProps({ isLoading: true });
+    expect(
+      wrapper.find('[data-testid="FileImageList-PaginationSentinel"]').exists()
+    ).toBe(false);
+    await wrapper.setProps({ isLoading: false, isErrorFetch: false });
+    const restoredSentinel = wrapper.get(
+      '[data-testid="FileImageList-PaginationSentinel"]'
+    ).element;
+
+    intersections.get(restoredSentinel)!(true);
+    expect(wrapper.emitted('loadMore')).toHaveLength(1);
+  });
+
+  it('disconnects observers and page listeners on unmount and ignores queued intersections', async (): Promise<void> => {
+    const removeListener = vi.spyOn(window, 'removeEventListener');
+    const wrapper = await grid(1, true);
+    const sentinel = wrapper.get(
+      '[data-testid="FileImageList-PaginationSentinel"]'
+    ).element;
+    const staleIntersection = intersections.get(sentinel)!;
+    wrapper.unmount();
+    staleIntersection(true);
+
+    expect(wrapper.emitted('loadMore')).toBeUndefined();
+    expect(intersections.has(sentinel)).toBe(false);
+    expect(resizeCallbacks.size).toBe(0);
+    expect(removeListener).toHaveBeenCalledWith('scroll', expect.any(Function));
+    expect(removeListener).toHaveBeenCalledWith('resize', expect.any(Function));
+  });
+
   it('reflows columns on resize without changing the set of available files', async (): Promise<void> => {
     const wrapper = await grid(1000);
-    await scrollTo(wrapper, 10000);
+    await scrollTo(10000);
     viewportWidth = 890;
     viewportHeight = 600;
-    const canvas = wrapper.get('.file-image-list__grid_virtual').element;
-    resizeCallbacks.get(canvas)?.([], new ResizeObserver((): void => {}));
+    window.innerHeight = viewportHeight;
+    window.dispatchEvent(new Event('resize'));
     await renderFrame();
 
     expect(
@@ -231,7 +346,7 @@ describe('Virtual file image grid', (): void => {
     expect(wrapper.find('[data-testid="FileImageList-Card251"]').exists()).toBe(
       true
     );
-    await scrollTo(wrapper, 39388);
+    await scrollTo(39388);
     expect(
       wrapper.find('[data-testid="FileImageList-Card1000"]').exists()
     ).toBe(true);
@@ -239,7 +354,7 @@ describe('Virtual file image grid', (): void => {
 
   it('shows a short replacement list and empty, error and loading states after a deep scroll', async (): Promise<void> => {
     const wrapper = await grid();
-    await scrollTo(wrapper, 60000);
+    await scrollTo(60000);
     await wrapper.setProps({ files: files(2) });
     await renderFrame();
     expect(wrapper.findAll('.file-image-card')).toHaveLength(2);
@@ -279,7 +394,7 @@ describe('Virtual file image grid', (): void => {
     };
     await card.trigger('dragstart', { dataTransfer: transfer });
     expect(values.get(FILE_CARD_DRAG_TYPE)).toBe('1');
-    await scrollTo(wrapper, 30000);
+    await scrollTo(30000);
     expect(wrapper.get('[data-testid="FileImageList-Card1"]').element).toBe(
       card.element
     );
@@ -298,7 +413,7 @@ describe('Virtual file image grid', (): void => {
       '[data-testid="FileImageList-Card1-Name"]'
     );
     name.element.focus();
-    await scrollTo(wrapper, 30000);
+    await scrollTo(30000);
 
     expect(document.activeElement).toBe(name.element);
     expect(wrapper.findAll('.file-image-card').length).toBeLessThanOrEqual(24);

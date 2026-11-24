@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  enableAutoUnmount,
-  flushPromises,
-  mount,
-  type DOMWrapper
-} from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { setActivePinia } from 'pinia';
 import { ConflictError, ForbiddenError } from '@pksep/reqi';
@@ -111,6 +106,9 @@ function fileDocument(
 
 beforeEach((): void => {
   vi.resetAllMocks();
+  // Каждый сценарий начинает без предпочтения, сохранённого предыдущим тестом.
+  window.localStorage.removeItem('file-library-view-mode');
+
   // Просмотрщик внутри формы использует браузерный MediaQueryList даже закрытым.
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
@@ -221,22 +219,12 @@ async function page(
   return { wrapper, router };
 }
 
-/** Задаёт геометрию для штатной догрузки сетки при прокрутке до конца. */
-function gridScroller(
-  wrapper: ReturnType<typeof mount>
-): DOMWrapper<HTMLElement> {
-  const scroller = wrapper.get<HTMLElement>(
-    '[data-testid="BaseFile-FileWindow-Grid-ScrollWrapper"] .scroll-wrapper__slot'
-  );
+/** Передаёт запрос сетки в настоящий обработчик пагинации страницы. */
+async function loadNextPage(wrapper: ReturnType<typeof mount>): Promise<void> {
+  // Сам IntersectionObserver проверяется с настоящей сеткой в file-image-virtual-grid.spec.ts.
+  wrapper.getComponent(FileImageList).vm.$emit('loadMore');
 
-  // jsdom не вычисляет размеры области прокрутки самостоятельно.
-  Object.defineProperties(scroller.element, {
-    scrollHeight: { configurable: true, value: 800 },
-    clientHeight: { configurable: true, value: 200 },
-    scrollTop: { configurable: true, value: 600 }
-  });
-
-  return scroller;
+  await flushPromises();
 }
 
 describe('File library view query', (): void => {
@@ -831,9 +819,8 @@ describe('File library display modes', () => {
           complete = resolve;
         })
     );
-    const scroller = gridScroller(wrapper);
-    await scroller.trigger('scroll');
-    await scroller.trigger('scroll');
+    await loadNextPage(wrapper);
+    await loadNextPage(wrapper);
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(2);
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(1), fileDocument(3)],
@@ -867,18 +854,17 @@ describe('File library display modes', () => {
     expect(wrapper.getComponent(FileImageList).props('hasMore')).toBe(false);
   });
 
-  it('loads the next page from the inner YUI scroll area', async (): Promise<void> => {
+  it('loads the next page requested by the grid', async (): Promise<void> => {
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(1)],
       count: 2
     });
     const { wrapper } = await page(undefined, { fileQ: '', viewMode: 'grid' });
-    const scroller = gridScroller(wrapper);
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(2)],
       count: 2
     });
-    await scroller.trigger('scroll');
+    await loadNextPage(wrapper);
     await flushPromises();
 
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
@@ -896,7 +882,7 @@ describe('File library display modes', () => {
     });
     const { wrapper } = await page(undefined, { fileQ: '', viewMode: 'grid' });
     api.fetchFilesByParams.mockRejectedValueOnce(new Error('Offline'));
-    await gridScroller(wrapper).trigger('scroll');
+    await loadNextPage(wrapper);
     await flushPromises();
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
@@ -1944,7 +1930,7 @@ describe('Root folders', () => {
     // Другой запрос уже архивировал папку, но подтверждение не должно её восстанавливать.
     api.fetchFolderById.mockResolvedValue(folder(1, { ban: true }));
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
-    await gridScroller(wrapper).trigger('scroll');
+    await loadNextPage(wrapper);
     await flushPromises();
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 1 })
@@ -2086,7 +2072,7 @@ describe('Folder name search', (): void => {
     expect(wrapper.find('[data-testid="FileFolderList"]').exists()).toBe(false);
     expect(
       wrapper.getComponent(FileWindow).attributes('style') ?? ''
-    ).toContain('410px');
+    ).not.toContain('--file-image-list-max-height');
 
     await wrapper.get(input).setValue('');
     await wrapper.get(input).trigger('keydown', { key: 'Enter' });

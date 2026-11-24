@@ -28,16 +28,6 @@
             :can-move-files="canMoveFiles"
             :folder-id="folderId"
             :selection-busy="isSelectionBusy"
-            :style="
-              isGridView
-                ? {
-                    '--file-image-list-max-height':
-                      hasFolders || isFoldersLoading
-                        ? 'max(120px, calc(100vh - 600px))'
-                        : 'max(120px, calc(100vh - 410px))'
-                  }
-                : undefined
-            "
             :view-mode="viewMode"
             @archive-selected="requestArchiveSelected"
             @change-category-filter="changeBannedFilterType"
@@ -546,15 +536,27 @@ const visibleFolders = computed((): IFileFolder[] => {
     folder.name.toLocaleLowerCase('ru-RU').includes(search)
   );
 });
-const hasFolders = computed((): boolean => visibleFolders.value.length > 0);
-/** Восстанавливает режим из ссылки, сохраняя прежний вид ссылок без параметра. */
+const VIEW_MODE_STORAGE_KEY = 'file-library-view-mode';
+
+/** Восстанавливает режим из ссылки или сохранённого выбора пользователя. */
 const viewMode = computed((): TFileDisplayMode => {
   const value = route.query.viewMode;
 
   if (value === 'grid' || value === 'list') return value;
 
-  // Старые ссылки на папку открываются сеткой, общий список — таблицей.
-  return route.query.folderId === undefined ? 'list' : 'grid';
+  // Ссылки на папку продолжают открывать её содержимое в сетке.
+  if (route.query.folderId !== undefined) return 'grid';
+
+  try {
+    const savedMode = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+
+    // Посторонние значения не меняют исходный табличный вид.
+    if (savedMode === 'grid' || savedMode === 'list') return savedMode;
+  } catch {
+    // Недоступное хранилище не мешает открыть страницу.
+  }
+
+  return 'list';
 });
 const isGridView = computed((): boolean => viewMode.value === 'grid');
 
@@ -608,10 +610,19 @@ const { startThisTour } = useTour('filebase-tour', () => {
   });
 });
 
-/** Сохраняет режим в URL; список обновляет область выборки с прежними фильтрами. */
+/** Сохраняет выбранный режим в URL и localStorage при переключении вида. */
 const changeViewMode = (value: string): void => {
+  const mode: TFileDisplayMode =
+    value === IconNameEnum.gridView ? 'grid' : 'list';
+
   // Общий механизм объединяет быстрые изменения режима, поиска и фильтров.
-  setQueries({ viewMode: value === IconNameEnum.gridView ? 'grid' : 'list' });
+  setQueries({ viewMode: mode });
+
+  try {
+    window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+  } catch {
+    // При запрете записи переключение продолжает работать через URL.
+  }
 };
 
 const state = reactive({

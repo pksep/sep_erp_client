@@ -23,6 +23,5 @@ export interface IFileImageListEmit {
     action: TFileImageCardAction,
     file: IFileImageCardFile
   ): void;
-  (event: 'scroll', value: Event): void;
   (event: 'refresh' | 'loadMore'): void;
 }

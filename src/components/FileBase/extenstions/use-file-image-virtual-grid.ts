@@ -1,4 +1,4 @@
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { CSSProperties } from 'vue';
 import type {
   IFileImageVirtualGrid,
@@ -86,15 +86,16 @@ export const useFileImageVirtualGrid = (
 
   /** Читает только позицию; размеры проверяются при изменении области сетки. */
   const readScroll = (): void => {
-    scrollTop.value = Math.max(0, options.scrollElement.value?.scrollTop ?? 0);
+    // Папки и панель инструментов располагаются выше сетки в общем потоке страницы.
+    const top = options.gridElement.value?.getBoundingClientRect().top ?? 0;
+    scrollTop.value = Math.max(0, -top);
   };
 
   /** Согласует число колонок и шаг рядов с реальными размерами компонентов. */
   const measure = (): void => {
-    const element = options.scrollElement.value;
     const grid = options.gridElement.value;
 
-    if (!element || !grid) return;
+    if (!grid) return;
 
     if (grid.clientWidth > 0) {
       columns.value = Math.max(
@@ -105,7 +106,7 @@ export const useFileImageVirtualGrid = (
       );
     }
 
-    if (element.clientHeight > 0) viewportHeight.value = element.clientHeight;
+    viewportHeight.value = window.innerHeight;
 
     // Название всегда занимает две строки; измерение учитывает текущую тему и масштаб.
     const card = grid.querySelector<HTMLElement>('.file-image-card');
@@ -166,14 +167,17 @@ export const useFileImageVirtualGrid = (
   const observer = new ResizeObserver(scheduleMeasurement);
 
   watch(
-    [options.scrollElement, options.gridElement],
-    ([element, grid]): void => {
+    options.gridElement,
+    (grid): void => {
       observer.disconnect();
       dragRow.value = null;
       focusRow.value = null;
 
-      if (element) observer.observe(element);
-      if (grid) observer.observe(grid);
+      if (grid) {
+        observer.observe(grid);
+        // Изменение блока папок сдвигает сетку, даже когда её собственный размер прежний.
+        observer.observe(document.body);
+      }
 
       measure();
     },
@@ -183,21 +187,28 @@ export const useFileImageVirtualGrid = (
   watch(
     [options.files, () => options.files.value.length],
     (): void => {
-      // После удаления или фильтрации браузер может ограничить прежний scrollTop.
+      // После удаления или фильтрации браузер может изменить позицию страницы.
       scheduleMeasurement();
     },
     { flush: 'post' }
   );
 
+  onMounted((): void => {
+    // Прокрутка страницы меняет видимые карточки, но не запускает пагинацию напрямую.
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', scheduleMeasurement);
+  });
+
   onUnmounted((): void => {
     observer.disconnect();
+    window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('resize', scheduleMeasurement);
     if (frame !== null) cancelAnimationFrame(frame);
   });
 
   return {
     rows,
     gridStyle,
-    handleScroll,
     holdDragRow,
     releaseDragRow,
     holdFocusRow,

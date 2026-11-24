@@ -129,7 +129,6 @@
       @action="(action, file) => emits('fileAction', action, file)"
       @load-more="paginationFetch"
       @refresh="state.isPaginationError ? paginationFetch() : unmountRefresh()"
-      @scroll="callGridPagination"
     />
 
     <UniTable
@@ -543,8 +542,13 @@ const clearPagination = (): void => {
  * Загружает следующую страницу файлов и показывает skeleton пагинации.
  */
 const paginationFetch = async (): Promise<void> => {
-  // Кнопка и прокрутка сетки могут сработать одновременно для одной страницы.
-  if (state.isPaginating || state.isLoading) return;
+  // Повторные уведомления сетки не должны дублировать запрос или выходить за конец списка.
+  if (
+    state.isPaginating ||
+    state.isLoading ||
+    state.filesByParams.length >= state.filesByParamsCount
+  )
+    return;
 
   // Догрузка следующей страницы должна показывать skeleton внизу таблицы.
   state.isPaginating = true;
@@ -588,27 +592,6 @@ const callPagination = async (event: Event): Promise<void> => {
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
-};
-
-/** Догружает сетку тем же запросом, не обращаясь к скроллеру таблицы. */
-const callGridPagination = async (event: Event): Promise<void> => {
-  const element = event.target;
-
-  // Не запрашиваем лишние страницы во время поиска или после конца списка.
-  if (
-    !(element instanceof HTMLElement) ||
-    state.isLoading ||
-    state.isPaginating ||
-    state.isErrorFetch ||
-    state.filesByParams.length >= state.filesByParamsCount
-  )
-    return;
-
-  const remaining =
-    element.scrollHeight - element.clientHeight - element.scrollTop;
-
-  // Добавление карточек сохраняет позицию нативной прокрутки даже при смене вида.
-  if (remaining < element.clientHeight * 0.15) await paginationFetch();
 };
 
 /** Удаляет документ из обоих представлений и из набора группового выбора. */
@@ -929,15 +912,6 @@ button.button__add {
 }
 
 @media screen and (width <= 1300px) {
-  /* На узком экране действия занимают вторую строку общей панели. */
-  .file-window__toolbar:has(.file-window__selection)
-    ~ .file-image-list
-    :deep(.file-image-list__scroll) {
-    max-height: calc(
-      var(--file-image-list-max-height, calc(100vh - 380px)) - 40px
-    );
-  }
-
   :deep(.uni-table__table) {
     width: calc(100vw - 289px);
   }
