@@ -137,6 +137,7 @@ describe('File image card size', (): void => {
     'uses supplied size $bytes without a request',
     async ({ bytes, text }): Promise<void> => {
       const wrapper = card(file(bytes));
+      expect(visibility.has(wrapper.element)).toBe(false);
       visibility.get(wrapper.element)?.(true);
       await flushPromises();
 

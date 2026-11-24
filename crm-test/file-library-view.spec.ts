@@ -451,6 +451,10 @@ describe('File library display modes', () => {
     );
     await save.trigger('click');
     await save.trigger('click');
+    const close = wrapper.get('[data-testid="BaseFile-CreateFolder-Close"]');
+
+    expect(close.attributes('disabled')).toBeDefined();
+    await close.trigger('click');
     await wrapper
       .get('[data-testid="BaseFile-CreateFolder"]')
       .trigger('cancel');
@@ -612,7 +616,7 @@ describe('File library display modes', () => {
     ).toBeUndefined();
   });
 
-  it('closes the action menu with Escape and cancels creation without a request', async (): Promise<void> => {
+  it('closes the action menu with Escape and cancels creation from the header without a request', async (): Promise<void> => {
     const { wrapper } = await page();
 
     await wrapper
@@ -632,7 +636,7 @@ describe('File library display modes', () => {
       .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
       .trigger('click');
     await wrapper
-      .get('[data-testid="BaseFile-CreateFolder-Cancel"]')
+      .get('[data-testid="BaseFile-CreateFolder-Close"]')
       .trigger('click');
     expect(wrapper.find('[data-testid="BaseFile-CreateFolder"]').exists()).toBe(
       false

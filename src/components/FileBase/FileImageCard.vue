@@ -238,11 +238,15 @@ import {
   useTemplateRef,
   watch
 } from 'vue';
-import { IconNameEnum, VueToolsCore } from '@pksep/yui';
+import { IconNameEnum } from '@pksep/yui';
 import FileImagePreview from './FileImagePreview.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { getFileReadUrl } from '@/utils/file-source';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
+import {
+  observeElementResize,
+  observeElementVisibility
+} from '@/utils/observers/shared-element-observers';
 import useFile from '@/extensions/file/use-file';
 import { FILE_CARD_DRAG_TYPE } from './extenstions/file-drag';
 import { useFileCardMenu } from './extenstions/use-file-card-menu';
@@ -271,7 +275,8 @@ const cardElementRef = useTemplateRef('cardElement');
 const { getFileSize } = useFile();
 const isVisible = ref(false);
 const loadedSize = ref<number | null>(null);
-let fileVisibilityObserver: IntersectionObserver | undefined;
+let stopFileVisibility: (() => void) | undefined;
+let stopNameResize: (() => void) | undefined;
 let fileSizeRequest = 0;
 
 /** Передаёт папке ID существующего файла, не запуская загрузку с компьютера. */
@@ -426,9 +431,34 @@ const shareFile = async (): Promise<void> => {
   );
 };
 
-VueToolsCore.useResizeObserver(nameElementRef, updateNameOverflow);
+/** Следит за видимостью только когда размер файла действительно нужно запросить. */
+const observeFileVisibility = (): void => {
+  stopFileVisibility?.();
+  stopFileVisibility = undefined;
+
+  const path = props.file.path;
+  const element = cardElementRef.value;
+
+  if (
+    !element ||
+    !IS_FILE_SERVICE_ENABLED ||
+    isVisible.value ||
+    providedSize.value !== null ||
+    !path ||
+    /^(blob:|data:)/i.test(path)
+  )
+    return;
+
+  stopFileVisibility = observeElementVisibility(element, () => {
+    stopFileVisibility = undefined;
+    isVisible.value = true;
+  });
+};
 
 watch(() => props.file.name, updateNameOverflow, { flush: 'post' });
+watch([() => props.file.path, providedSize], observeFileVisibility, {
+  flush: 'post'
+});
 
 watch(
   [() => props.file.path, providedSize, isVisible],
@@ -447,15 +477,14 @@ watch(
 );
 
 onMounted(async (): Promise<void> => {
-  fileVisibilityObserver = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      isVisible.value = true;
-      fileVisibilityObserver?.disconnect();
-    }
-  });
+  observeFileVisibility();
 
-  if (cardElementRef.value)
-    fileVisibilityObserver.observe(cardElementRef.value);
+  // Все названия файлов используют один наблюдатель размеров.
+  if (nameElementRef.value)
+    stopNameResize = observeElementResize(
+      nameElementRef.value,
+      updateNameOverflow
+    );
 
   // Загруженный шрифт может изменить переносы уже отрисованного названия.
   await document.fonts?.ready;
@@ -465,7 +494,8 @@ onMounted(async (): Promise<void> => {
 onUnmounted((): void => {
   // Запоздалый запрос может пополнить кеш, но уже не обновляет удалённую карточку.
   fileSizeRequest++;
-  fileVisibilityObserver?.disconnect();
+  stopFileVisibility?.();
+  stopNameResize?.();
 });
 </script>
 

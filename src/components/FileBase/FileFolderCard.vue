@@ -118,7 +118,8 @@ import {
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { IconNameEnum, VueToolsCore } from '@pksep/yui';
+import { IconNameEnum } from '@pksep/yui';
+import { observeElementResize } from '@/utils/observers/shared-element-observers';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useFileCardMenu } from './extenstions/use-file-card-menu';
 import {
@@ -144,6 +145,7 @@ const nameElement = useTemplateRef('nameElement');
 const menuElement = useTemplateRef('menuElement');
 const menuButton = useTemplateRef('menuButton');
 const isTruncated = ref(false);
+let stopNameResize: (() => void) | undefined;
 const { isMenuOpen } = useFileCardMenu();
 const isDragOver = ref(false);
 const isDragging = ref(false);
@@ -319,11 +321,14 @@ const share = async (): Promise<void> => {
   );
 };
 
-VueToolsCore.useResizeObserver(nameElement, updateOverflow);
 watch(() => props.folder.name, updateOverflow, { flush: 'post' });
 watch(canReceiveFile, clearDropTarget);
 onMounted(async (): Promise<void> => {
   window.addEventListener('dragend', clearDropTarget);
+  // Папки разделяют наблюдатель размеров с названиями файлов.
+  if (nameElement.value)
+    stopNameResize = observeElementResize(nameElement.value, updateOverflow);
+
   await document.fonts?.ready;
   updateOverflow();
 });
@@ -331,6 +336,7 @@ onMounted(async (): Promise<void> => {
 onUnmounted((): void => {
   if (isDragging.value) emit('dragFolder', null);
   window.removeEventListener('dragend', clearDropTarget);
+  stopNameResize?.();
 });
 </script>
 

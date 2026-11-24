@@ -24,6 +24,7 @@ import BaseImage from '@/UI/Files/BaseImage.vue';
 import useFile from '@/extensions/file/use-file';
 import { useAuthStore } from '@/stores/auth';
 import { getImageSource } from '@/utils/image-source';
+import { observeElementVisibility } from '@/utils/observers/shared-element-observers';
 import type { IFileImagePreviewProps } from './interfaces/file-image-preview';
 
 const props = withDefaults(defineProps<IFileImagePreviewProps>(), {
@@ -49,7 +50,7 @@ const imageUrl = ref<string | null | undefined>(
 );
 const placeholder =
   useTemplateRef<InstanceType<typeof Skeleton>>('placeholder');
-let observer: IntersectionObserver | null = null;
+let stopVisibility: (() => void) | undefined;
 let objectUrl: string | null = null;
 let requestId = 0;
 
@@ -81,7 +82,8 @@ const loadImage = async (): Promise<void> => {
 /** Сбрасывает превью при смене файла, его версии или текущей сессии. */
 const observeImage = async (): Promise<void> => {
   const request = ++requestId;
-  observer?.disconnect();
+  stopVisibility?.();
+  stopVisibility = undefined;
   releaseImage();
   imageUrl.value = props.src;
   isReady.value = !isRemote.value;
@@ -93,24 +95,16 @@ const observeImage = async (): Promise<void> => {
 
   if (request !== requestId || !placeholder.value) return;
 
-  let isStarted = false;
+  stopVisibility = observeElementVisibility(
+    placeholder.value.$el,
+    () => {
+      if (request !== requestId) return;
 
-  observer = new IntersectionObserver(
-    entries => {
-      if (
-        request !== requestId ||
-        isStarted ||
-        !entries.some(entry => entry.isIntersecting)
-      )
-        return;
-
-      isStarted = true;
-      observer?.disconnect();
+      stopVisibility = undefined;
       void loadImage();
     },
     { root: props.scrolledElement ?? null, rootMargin: '0px 0px 300px 0px' }
   );
-  observer.observe(placeholder.value.$el);
 };
 
 watch([source, cacheVersion, () => props.scrolledElement], observeImage, {
@@ -122,7 +116,7 @@ onMounted(observeImage);
 onUnmounted((): void => {
   // Уже загруженные карточки живут при прокрутке; ресурсы освобождаются при уходе.
   requestId++;
-  observer?.disconnect();
+  stopVisibility?.();
   releaseImage();
 });
 </script>
