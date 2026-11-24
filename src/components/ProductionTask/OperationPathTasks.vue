@@ -72,7 +72,7 @@
           item-key="id"
           tag="tbody"
           :disabled="isLoading"
-          :group="{ name: 'operation-path-tasks', pull: false, put: false }"
+          :group="productionQueueDragGroup"
           :model-value="state.tasks"
           :move="canMoveTaskRow"
           @change="handleTaskRowOrderChange"
@@ -202,7 +202,10 @@ import {
 import type { Component } from 'vue';
 import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
-import type { IProductionQueueDragMoveEvent } from '@/components/ProductionTask/interface/production-queue-drag';
+import type {
+  IProductionQueueDragGroup,
+  IProductionQueueDragMoveEvent
+} from '@/components/ProductionTask/interface/production-queue-drag';
 import { Table } from '@pksep/yui';
 import Draggable from 'vuedraggable';
 import useProductionTask from '@/api/production-task';
@@ -439,6 +442,13 @@ const isLoading = computed<boolean>(
 );
 
 const dragTable = useTemplateRef<InstanceType<typeof Table>>('dragTable');
+
+// Повторный рендер не меняет группу уже захваченной строки.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'operation-path-tasks',
+  pull: false,
+  put: false
+};
 
 const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
   useProductionQueueDrag(

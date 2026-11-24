@@ -5,14 +5,21 @@ import {
   shallowMount
 } from '@vue/test-utils';
 import Draggable from 'vuedraggable';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import { defineComponent, h, nextTick, reactive, ref, type VNode } from 'vue';
 import {
   IzdType,
+  ProductionOperationType,
   ProductionTaskSchema,
   StockOrderType,
+  WorkStartCalcType,
   type ProductionTaskListItemZodType
 } from '@pksep/zod-shared';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
+import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
+import type { IExecutiveContentItem } from '@/components/ProductionTask/interface';
+import { usePermissionsStore } from '@/stores/permissions';
+import { ProductTypeEnum } from '@/utils/enums';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 
@@ -57,7 +64,189 @@ const task = (id: number, ban = false): ProductionTaskListItemZodType => ({
   id
 });
 
+/** Создаёт допустимую автоматическую позицию очереди сотрудника. */
+const userPosition = (id: number): IExecutiveContentItem => ({
+  id,
+  numberTask: String(id),
+  dateExecution: '',
+  type: IzdType.cbed,
+  typeLabel: ProductTypeEnum.cbed,
+  entityId: id,
+  productionOperationType: ProductionOperationType.assembly,
+  shipmentId: id,
+  idxByCurrentUser: id,
+  designation: String(id),
+  name: `Позиция ${id}`,
+  dateShipment: '',
+  countByProductionTask: 1,
+  remaining: 1,
+  transferableQuantity: 0,
+  parentProductionTaskId: null,
+  timeToPrepare: '',
+  operation: 0,
+  operationArr: [],
+  productionTaskId: id,
+  operationPosId: id,
+  productionOperationpositionId: id,
+  operationPositionId: id,
+  workStartCalcType: WorkStartCalcType.automatic,
+  startTime: '',
+  deltaTime: '',
+  marks: []
+});
+
 describe('перенос в общем списке производственных заданий', (): void => {
+  it.each(['tasks', 'user'])(
+    '%s: продолжает удерживаемый перенос после повторного рендера таблицы',
+    async mode => {
+      vi.useFakeTimers();
+      const items = [task(11), task(12), task(13)];
+      const positions = [userPosition(11), userPosition(12), userPosition(13)];
+      usePermissionsStore().$patch({
+        _available: true,
+        _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+      });
+      const options = {
+        attachTo: document.body,
+        global: {
+          stubs,
+          plugins: [
+            createRouter({
+              history: createMemoryHistory(),
+              routes: [{ path: '/', component: { render: (): null => null } }]
+            })
+          ],
+          directives: { 'permission-disabled': {}, 'number-colored': {} }
+        }
+      };
+      const wrapper =
+        mode === 'tasks'
+          ? shallowMount(TaskTable, {
+              ...options,
+              props: { productionTasks: items, showStatus: false }
+            })
+          : shallowMount(ExecutiveContent, {
+              ...options,
+              props: {
+                positions,
+                selectedColumns: new Set(),
+                sortArr: [],
+                resourceQueueEnabled: true
+              }
+            });
+      const draggable = wrapper.findComponent(Draggable);
+      const body = draggable.element;
+      const sourceHandle =
+        mode === 'user'
+          ? draggable.get('.drag-handle_active').element
+          : draggable.get('.task-table__row_draggable').element;
+      const rows = Array.from(body.children).filter(
+        (element): element is HTMLElement => element instanceof HTMLElement
+      );
+      const elementFromPoint = Object.getOwnPropertyDescriptor(
+        document,
+        'elementFromPoint'
+      );
+
+      // Sortable читает живую геометрию DOM, включая перестановки до mouseup.
+      for (const row of rows) {
+        vi.spyOn(row, 'getBoundingClientRect').mockImplementation(
+          (): DOMRect =>
+            new DOMRect(
+              100,
+              100 + Array.from(body.children).indexOf(row) * 80,
+              600,
+              80
+            )
+        );
+      }
+      Object.defineProperty(document, 'elementFromPoint', {
+        configurable: true,
+        value: (_x: number, y: number): Element | null => {
+          const row = rows.find(element => {
+            const bounds = element.getBoundingClientRect();
+
+            return y > bounds.top && y < bounds.bottom;
+          });
+
+          return row?.firstElementChild ?? null;
+        }
+      });
+      const hasPointerEvents = typeof window.PointerEvent === 'function';
+
+      /** Продолжает тот же жест без отпускания кнопки мыши. */
+      const move = async (clientY: number): Promise<void> => {
+        document.dispatchEvent(
+          new MouseEvent(hasPointerEvents ? 'pointermove' : 'mousemove', {
+            buttons: 1,
+            clientX: 120,
+            clientY,
+            bubbles: true,
+            cancelable: true
+          })
+        );
+        await vi.advanceTimersByTimeAsync(60);
+        await nextTick();
+      };
+
+      try {
+        sourceHandle.dispatchEvent(
+          new MouseEvent(hasPointerEvents ? 'pointerdown' : 'mousedown', {
+            button: 0,
+            buttons: 1,
+            clientX: 120,
+            clientY: 130,
+            bubbles: true,
+            cancelable: true
+          })
+        );
+        await move(145);
+        await move(230);
+        expect(Array.from(body.children).indexOf(rows[0])).toBe(1);
+
+        // Обновление Vue не должно превратить исходную группу в чужую для Sortable.
+        await wrapper.setProps({ searchValue: 'Обновление во время переноса' });
+        await move(310);
+        expect(Array.from(body.children).indexOf(rows[0])).toBe(2);
+        expect(wrapper.emitted('reorder-production-tasks')).toBeUndefined();
+
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(60);
+        await nextTick();
+        expect(
+          wrapper.emitted(
+            mode === 'tasks'
+              ? 'reorder-production-tasks'
+              : 'resource-queue-move'
+          )
+        ).toEqual([
+          [
+            mode === 'tasks'
+              ? {
+                  sourceProductionTaskId: 11,
+                  targetProductionTaskId: 13,
+                  placement: 'after'
+                }
+              : {
+                  source: { operationPositionId: 11, assignmentId: null },
+                  target: { operationPositionId: 13, assignmentId: null },
+                  placement: 'after'
+                }
+          ]
+        ]);
+        expect(items.map(item => item.id)).toEqual([11, 12, 13]);
+        expect(positions.map(item => item.id)).toEqual([11, 12, 13]);
+      } finally {
+        wrapper.unmount();
+        if (elementFromPoint)
+          Object.defineProperty(document, 'elementFromPoint', elementFromPoint);
+        else Reflect.deleteProperty(document, 'elementFromPoint');
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+      }
+    }
+  );
+
   it.each([
     { oldIndex: 0, newIndex: 2, source: 11, target: 13, placement: 'after' },
     { oldIndex: 2, newIndex: 0, source: 13, target: 11, placement: 'before' }

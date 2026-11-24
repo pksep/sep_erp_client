@@ -125,7 +125,7 @@
                     tag="tbody"
                     :data-testid="`TableSpecification-DraggableTable-Body${idy}`"
                     :disabled
-                    :group="{ name: `entities`, pull: false, put: false }"
+                    :group="productionQueueDragGroup"
                     :list="specification.entities"
                     @change="unmountChangeDraggable"
                     @end="stopQueueDrag"
@@ -227,6 +227,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
+import type { IProductionQueueDragGroup } from '@/components/ProductionTask/interface/production-queue-drag';
 import type {
   ISpecificationProps,
   ISpecificationTableEmit
@@ -264,6 +265,13 @@ const props = withDefaults(defineProps<ISpecificationProps>(), {
 });
 
 const dragScroll = useTemplateRef<HTMLElement>('dragScroll');
+
+// Разделы изолированы pull/put; ссылка группы не меняется при их обновлении.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'entities',
+  pull: false,
+  put: false
+};
 
 const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
   useProductionQueueDrag(

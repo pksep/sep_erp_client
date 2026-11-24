@@ -42,6 +42,8 @@ export const useProductionQueueDrag = (
     () =>
       isEnabled()
         ? {
+            // У tbody с display: contents Sortable ошибочно выбирает горизонтальную ось.
+            direction: 'vertical',
             // Браузерный HTML drag блокирует колесо; fallback оставляет события мыши.
             forceFallback: true,
             // Копия внутри dialog должна оставаться в верхнем слое модального окна.

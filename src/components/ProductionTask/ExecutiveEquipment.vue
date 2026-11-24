@@ -121,11 +121,7 @@
         handle=".drag-handle_active"
         tag="tbody"
         :disabled="props.queueBusy"
-        :group="
-          props.resourceQueueEnabled
-            ? { name: 'local-equipment-queue', pull: false, put: false }
-            : 'tasks'
-        "
+        :group="productionQueueDragGroup"
         :item-key="getEquipmentQueueKey"
         :move="canMoveEquipmentRow"
         @change="handleChangeOrder"
@@ -457,6 +453,7 @@ import {
 import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
 import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type {
   IEquipmentQueueMoveEvent,
   IResourceQueueOrderChange
@@ -567,6 +564,14 @@ const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
 
   return true;
 };
+
+// Стабильная группа сохраняет активный перенос при повторном рендере таблицы.
+const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
+  () =>
+    props.resourceQueueEnabled
+      ? { name: 'local-equipment-queue', pull: false, put: false }
+      : 'tasks'
+);
 
 /** Ручные даты и сборочные операции не являются участниками очереди станка. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>

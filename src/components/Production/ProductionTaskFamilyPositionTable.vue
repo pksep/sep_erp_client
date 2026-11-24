@@ -168,7 +168,7 @@
         handle=".production-task-family-position-table__drag-handle"
         item-key="id"
         tag="tbody"
-        :group="{ name: 'production-task-family', pull: false, put: false }"
+        :group="productionQueueDragGroup"
         :model-value="state.items"
         :move="canMoveFamilyRow"
         @change="handleFamilyRowOrderChange"
@@ -392,7 +392,10 @@ import {
 import { defineAsyncComponent, reactive, useTemplateRef, watch } from 'vue';
 import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
-import type { IProductionQueueDragMoveEvent } from '@/components/ProductionTask/interface/production-queue-drag';
+import type {
+  IProductionQueueDragGroup,
+  IProductionQueueDragMoveEvent
+} from '@/components/ProductionTask/interface/production-queue-drag';
 import { Table } from '@pksep/yui';
 import Draggable from 'vuedraggable';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
@@ -435,6 +438,13 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 
 const dragTable = useTemplateRef<InstanceType<typeof Table>>('dragTable');
+
+// Группа не пересоздаётся при обновлении количества и других полей карточки.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'production-task-family',
+  pull: false,
+  put: false
+};
 
 const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
   useProductionQueueDrag(

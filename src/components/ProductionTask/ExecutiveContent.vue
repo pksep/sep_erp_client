@@ -113,17 +113,12 @@
         <Draggable
           v-model="displayRows"
           v-bind="productionQueueDragOptions"
-          class="table-yui-kit__body"
+          class="table-yui-kit__body executive-table__body"
           handle=".drag-handle_active"
-          style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
           :disabled="props.queueBusy"
-          :group="
-            props.resourceQueueEnabled
-              ? { name: 'local-user-queue', pull: false, put: false }
-              : 'positions'
-          "
+          :group="productionQueueDragGroup"
           :item-key="getPositionKey"
           :move="canMoveDisplayRow"
           @change="handleChangeOrder"
@@ -444,6 +439,7 @@ import {
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
 import type {
@@ -563,6 +559,14 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
     tablesEnumConfig.totalRemainingTime
   ]
 });
+
+// Новая ссылка group во время переноса заставляет Sortable отвергнуть собственную таблицу.
+const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
+  () =>
+    props.resourceQueueEnabled
+      ? { name: 'local-user-queue', pull: false, put: false }
+      : 'positions'
+);
 
 /** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
 const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
@@ -2906,6 +2910,11 @@ defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
 
 .executive-table {
   max-height: calc(100vh - 340px);
+}
+
+/* Inline-style заставляет VueDraggable повторно применить group во время переноса. */
+.executive-table__body {
+  display: contents;
 }
 
 .task-by-user__button {

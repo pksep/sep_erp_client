@@ -23,8 +23,16 @@ export interface IProductionQueueDragMoveEvent<T> {
   relatedContext: { element?: T };
 }
 
+/** Изолирует перестановку внутри одной таблицы, запрещая перенос между списками. */
+export interface IProductionQueueDragGroup {
+  name: string;
+  pull: false;
+  put: false;
+}
+
 /** Параметры включаются только для таблиц с улучшенным перетаскиванием. */
 export interface IProductionQueueDragOptions {
+  direction?: 'vertical';
   forceFallback?: boolean;
   fallbackOnBody?: boolean;
   fallbackTolerance?: number;

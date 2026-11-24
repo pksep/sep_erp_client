@@ -114,7 +114,7 @@
         item-key="id"
         tag="tbody"
         :disabled="props.inModal"
-        :group="{ name: 'production-task-list', pull: false, put: false }"
+        :group="productionQueueDragGroup"
         :model-value="props.productionTasks"
         :move="canMoveProductionTask"
         @change="handleProductionTaskOrderChange"
@@ -265,6 +265,7 @@ import { computed, reactive, useTemplateRef } from 'vue';
 import { Table } from '@pksep/yui';
 import Draggable from 'vuedraggable';
 import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
+import type { IProductionQueueDragGroup } from '@/components/ProductionTask/interface/production-queue-drag';
 import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
@@ -292,6 +293,13 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
 const emits = defineEmits<ITaskTableEmit>();
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+// Сохраняем группу Sortable при изменениях состояния таблицы во время захвата.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'production-task-list',
+  pull: false,
+  put: false
+};
 
 const {
   productionQueueDragOptions,

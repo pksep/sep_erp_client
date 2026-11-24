@@ -1813,11 +1813,7 @@
                   item-key="id"
                   tag="tbody"
                   :disabled="state.isProductionTaskReordering"
-                  :group="{
-                    name: 'shipment-production-tasks',
-                    pull: false,
-                    put: false
-                  }"
+                  :group="productionQueueDragGroup"
                   :model-value="state.productionTasks"
                   :move="canMoveProductionTaskRow"
                   @change="handleProductionTaskOrderChange"
@@ -2264,7 +2260,10 @@ import {
 } from 'vue';
 import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
-import type { IProductionQueueDragMoveEvent } from '@/components/ProductionTask/interface/production-queue-drag';
+import type {
+  IProductionQueueDragGroup,
+  IProductionQueueDragMoveEvent
+} from '@/components/ProductionTask/interface/production-queue-drag';
 import { Table } from '@pksep/yui';
 import Draggable from 'vuedraggable';
 import { useDetalStore } from '@/stores/detal';
@@ -4713,6 +4712,13 @@ const getProductionTaskPopoverOptions = (task: IProductionTaskByEntity) => [
 const productionTasksDragTable = useTemplateRef<InstanceType<typeof Table>>(
   'productionTasksDragTable'
 );
+
+// Обновления модалки не должны заменять группу уже активного переноса.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'shipment-production-tasks',
+  pull: false,
+  put: false
+};
 
 const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
   useProductionQueueDrag(
