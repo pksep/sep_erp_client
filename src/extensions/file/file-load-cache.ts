@@ -1,17 +1,23 @@
-import type { IFileLoadCache } from './interface/file-load-cache';
+import type {
+  IFileLoadCache,
+  IFileLoadCacheOptions
+} from './interface/file-load-cache';
 
 const DEFAULT_MAX_CACHE_ENTRIES = 250;
 
 /**
  * Создаёт ограниченный кеш успешных проверок файлов или их метаданных.
  * @param maxEntries Максимальное количество успешных результатов в кеше.
+ * @param options Дополнительный лимит объёма для бинарных данных.
  * @returns Методы чтения кеша и дедуплицированной загрузки.
  */
 const createFileLoadCache = <T = string>(
-  maxEntries: number = DEFAULT_MAX_CACHE_ENTRIES
+  maxEntries: number = DEFAULT_MAX_CACHE_ENTRIES,
+  options?: IFileLoadCacheOptions<T>
 ): IFileLoadCache<T> => {
   const successfulValues = new Map<string, T>();
   const pendingLoads = new Map<string, Promise<T | null>>();
+  let cachedBytes = 0;
 
   /**
    * Возвращает успешный результат и обновляет его позицию в LRU-кеше.
@@ -38,17 +44,30 @@ const createFileLoadCache = <T = string>(
    * @param value Проверенный URL или метаданные файла.
    */
   const remember = (key: string, value: T): void => {
+    const size = options?.getSize(value) ?? 0;
+
+    // Крупный файл остаётся доступным вызывающей стороне, не вытесняя весь кеш.
+    if (options && size > options.maxBytes) return;
+
+    const previous = successfulValues.get(key);
+
+    if (previous !== undefined) cachedBytes -= options?.getSize(previous) ?? 0;
+
     successfulValues.delete(key);
     successfulValues.set(key, value);
+    cachedBytes += size;
 
-    if (successfulValues.size <= Math.max(1, maxEntries)) {
-      return;
-    }
+    // Удаляем старые записи, пока соблюдены оба ограничения памяти.
+    while (
+      successfulValues.size > Math.max(1, maxEntries) ||
+      (options && cachedBytes > options.maxBytes)
+    ) {
+      const oldest = successfulValues.entries().next().value;
 
-    // Map сохраняет порядок вставки, поэтому первый ключ является самым старым.
-    const oldestKey = successfulValues.keys().next().value;
+      if (!oldest) break;
 
-    if (oldestKey) {
+      const [oldestKey, oldestValue] = oldest;
+      cachedBytes -= options?.getSize(oldestValue) ?? 0;
       successfulValues.delete(oldestKey);
     }
   };

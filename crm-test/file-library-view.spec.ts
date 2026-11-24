@@ -221,7 +221,7 @@ async function page(
 
 /** Передаёт запрос сетки в настоящий обработчик пагинации страницы. */
 async function loadNextPage(wrapper: ReturnType<typeof mount>): Promise<void> {
-  // Сам IntersectionObserver проверяется с настоящей сеткой в file-image-virtual-grid.spec.ts.
+  // Сам IntersectionObserver проверяется с настоящей сеткой в file-image-grid.spec.ts.
   wrapper.getComponent(FileImageList).vm.$emit('loadMore');
 
   await flushPromises();
@@ -3856,7 +3856,10 @@ describe('Dragging files into folders', (): void => {
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
       .setValue(true);
     expect(card.attributes('draggable')).toBe('true');
-    expect(card.get('img').attributes('draggable')).toBe('false');
+    // До появления на экране изображение представлено тем же неперетаскиваемым превью.
+    expect(card.get('[data-testid$="-Image"]').attributes('draggable')).toBe(
+      'false'
+    );
     await card.get('[data-testid$="-Open"]').trigger('dragstart', {
       dataTransfer,
       clientX: 64,

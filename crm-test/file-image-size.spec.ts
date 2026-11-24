@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import FileImageCard from '@/components/FileBase/FileImageCard.vue';
+import FileImagePreview from '@/components/FileBase/FileImagePreview.vue';
 import type { IFileImageCardFile } from '@/components/FileBase/interfaces/file-image-card';
 import useFile from '@/extensions/file/use-file';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
@@ -260,4 +261,141 @@ describe('File size metadata', (): void => {
       expect(api.head).not.toHaveBeenCalled();
     }
   );
+});
+
+describe('Cached file image preview', (): void => {
+  let objectUrlId = 0;
+
+  beforeEach((): void => {
+    api.get.mockImplementation(
+      async (): Promise<Response> =>
+        new Response('image', { headers: { 'Content-Type': 'image/png' } })
+    );
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn((): string => `blob:cached-image-${++objectUrlId}`)
+    });
+  });
+
+  /** Монтирует превью с отдельным путём, чтобы кеш соседних тестов не влиял на него. */
+  const preview = (src: string, version = ''): ReturnType<typeof mount> =>
+    mount(FileImagePreview, {
+      attachTo: document.body,
+      props: { src, version, dataTestid: 'CachedImage' }
+    });
+
+  /** Делает превью видимым через настоящий обработчик IntersectionObserver. */
+  const reveal = async (wrapper: ReturnType<typeof mount>): Promise<void> => {
+    await flushPromises();
+    const target = wrapper.get('[data-testid="CachedImage"]').element;
+    const intersect = visibility.get(target);
+
+    expect(intersect).toBeTypeOf('function');
+    intersect!(true);
+    await flushPromises();
+  };
+
+  it('loads only near the viewport and reuses image bytes after remounting', async (): Promise<void> => {
+    const path = file().path;
+    const first = preview(path);
+    await flushPromises();
+    expect(api.get).not.toHaveBeenCalled();
+    await reveal(first);
+    const firstUrl = first.get('img').attributes('src');
+    expect(firstUrl).toMatch(/^blob:cached-image-/);
+    first.unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(firstUrl);
+
+    const second = preview(path);
+    await reveal(second);
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(second.get('img').attributes('src')).not.toBe(firstUrl);
+  });
+
+  it('shares one request between previews and ignores repeated visibility callbacks', async (): Promise<void> => {
+    let complete!: (response: Response) => void;
+    api.get.mockImplementationOnce(
+      () =>
+        new Promise<Response>(resolve => {
+          complete = resolve;
+        })
+    );
+    const path = file().path;
+    const first = preview(path);
+    const second = preview(path);
+    await flushPromises();
+    const firstIntersect = visibility.get(
+      first.get('[data-testid="CachedImage"]').element
+    )!;
+    firstIntersect(true);
+    firstIntersect(true);
+    visibility.get(second.get('[data-testid="CachedImage"]').element)!(true);
+    expect(api.get).toHaveBeenCalledTimes(1);
+
+    complete(
+      new Response('image', { headers: { 'Content-Type': 'image/png' } })
+    );
+    await flushPromises();
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(2);
+    expect(first.get('img').attributes('src')).not.toBe(
+      second.get('img').attributes('src')
+    );
+  });
+
+  it('reloads a changed document version without using the old image bytes', async (): Promise<void> => {
+    const wrapper = preview(file().path, 'first-version');
+    await reveal(wrapper);
+    const previousUrl = wrapper.get('img').attributes('src');
+    await wrapper.setProps({ version: 'second-version' });
+    await reveal(wrapper);
+
+    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(previousUrl);
+    expect(wrapper.get('img').attributes('src')).not.toBe(previousUrl);
+  });
+
+  it('does not create an object URL for a response received after unmounting', async (): Promise<void> => {
+    let complete!: (response: Response) => void;
+    api.get.mockImplementationOnce(
+      () =>
+        new Promise<Response>(resolve => {
+          complete = resolve;
+        })
+    );
+    const wrapper = preview(file().path);
+    await reveal(wrapper);
+    wrapper.unmount();
+    complete(
+      new Response('image', { headers: { 'Content-Type': 'image/png' } })
+    );
+    await flushPromises();
+
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('does not cache failed responses and keeps the native image fallback', async (): Promise<void> => {
+    const path = file().path;
+    api.get.mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const first = preview(path);
+    await reveal(first);
+    expect(first.get('img').attributes('src')).toContain(path);
+    first.unmount();
+    const second = preview(path);
+    await reveal(second);
+
+    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(second.get('img').attributes('src')).toMatch(/^blob:/);
+  });
+
+  it('keeps local images and unsupported file fallbacks without cached requests', async (): Promise<void> => {
+    const local = preview('data:image/png;base64,AA==');
+    const unsupported = preview('drawing.txt');
+    await flushPromises();
+
+    expect(local.get('img').attributes('src')).toBe(
+      'data:image/png;base64,AA=='
+    );
+    expect(unsupported.get('img').attributes('src')).toContain('not_fount_img');
+    expect(api.get).not.toHaveBeenCalled();
+  });
 });

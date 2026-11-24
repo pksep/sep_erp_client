@@ -7,9 +7,45 @@ import type { IUseFile, TExpectedFileType } from './interface/use-file';
 
 const fileLoadCache = createFileLoadCache();
 const fileSizeCache = createFileLoadCache<number>();
+const imageCache = createFileLoadCache<Blob>(250, {
+  maxBytes: 64 * 1024 * 1024,
+  getSize: blob => blob.size
+});
 
 /** Читает файлы и метаданные через защищённый файловый маршрут ERP. */
 const useFile = (): IUseFile => {
+  /** Переиспользует содержимое изображения и объединяет одновременные загрузки. */
+  const getImageBlob = (
+    filePath: string,
+    version = ''
+  ): Promise<Blob | null> => {
+    if (!IS_FILE_SERVICE_ENABLED || !filePath) return Promise.resolve(null);
+
+    // Версия включает аккаунт и дату изменения документа, не смешивая разные превью.
+    const key = JSON.stringify([filePath, version]);
+
+    return imageCache.load(key, async (): Promise<Blob | null> => {
+      try {
+        // Читаем через прежний защищённый маршрут с теми же ERP-cookie.
+        const response = await imageApi.get(filePath);
+
+        if (!response.ok) return null;
+
+        const blob = await response.blob();
+
+        // HTML/JSON ошибки не должны сохраняться под видом изображения.
+        return !blob.type ||
+          blob.type.startsWith('image/') ||
+          blob.type === 'application/octet-stream'
+          ? blob
+          : null;
+      } catch {
+        // Неудачная загрузка не кешируется и допускает повторную попытку.
+        return null;
+      }
+    });
+  };
+
   /** Получает реальный размер объекта, не скачивая содержимое файла. */
   const getFileSize = (filePath: string): Promise<number | null> => {
     // Локальные превью и отключённый файловый сервис не требуют HEAD-запросов.
@@ -180,7 +216,13 @@ const useFile = (): IUseFile => {
     });
   };
 
-  return { downloadFile, getFileSize, getCachedFileUrl, getLoadFile };
+  return {
+    downloadFile,
+    getFileSize,
+    getImageBlob,
+    getCachedFileUrl,
+    getLoadFile
+  };
 };
 
 export default useFile;

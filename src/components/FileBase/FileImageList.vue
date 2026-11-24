@@ -14,39 +14,23 @@
     </div>
 
     <template v-else>
-      <div
-        v-if="props.files.length"
-        ref="grid"
-        class="file-image-list__grid file-image-list__grid_virtual"
-        :style="gridStyle"
-        @dragend.capture="releaseDragRow"
-        @focusout="releaseFocusRow"
-      >
-        <div
-          v-for="row in rows"
-          :key="row.index"
-          class="file-image-list__row"
-          :style="row.style"
-          @dragstart.capture="holdDragRow(row.index)"
-          @focusin="holdFocusRow(row.index)"
-        >
-          <FileImageCard
-            v-for="file in row.files"
-            :key="file.id"
-            :data-testid="`${props.dataTestid}-Card${file.id}`"
-            :draggable="props.canMoveFiles"
-            :file="file"
-            :model-value="file.id != null && selected.has(file.id)"
-            @accessories="emit('action', 'accessories', file)"
-            @archive="emit('action', 'archive', file)"
-            @assign="emit('action', 'assign', file)"
-            @edit="emit('action', 'edit', file)"
-            @move="emit('action', 'move', file)"
-            @open="emit('action', 'open', file)"
-            @remove-from-folder="emit('action', 'removeFromFolder', file)"
-            @update:model-value="setSelected(file, $event)"
-          />
-        </div>
+      <div v-if="props.files.length" class="file-image-list__grid">
+        <FileImageCard
+          v-for="file in props.files"
+          :key="file.id"
+          :data-testid="`${props.dataTestid}-Card${file.id}`"
+          :draggable="props.canMoveFiles"
+          :file="file"
+          :model-value="file.id != null && selected.has(file.id)"
+          @accessories="emit('action', 'accessories', file)"
+          @archive="emit('action', 'archive', file)"
+          @assign="emit('action', 'assign', file)"
+          @edit="emit('action', 'edit', file)"
+          @move="emit('action', 'move', file)"
+          @open="emit('action', 'open', file)"
+          @remove-from-folder="emit('action', 'removeFromFolder', file)"
+          @update:model-value="setSelected(file, $event)"
+        />
       </div>
 
       <div
@@ -113,7 +97,6 @@
 import { computed, onUnmounted, useTemplateRef, watch } from 'vue';
 import { IconNameEnum } from '@pksep/yui';
 import FileImageCard from './FileImageCard.vue';
-import { useFileImageVirtualGrid } from './extenstions/use-file-image-virtual-grid';
 import type { IFileImageCardFile } from './interfaces/file-image-card';
 import type {
   IFileImageListEmit,
@@ -130,18 +113,6 @@ const props = withDefaults(defineProps<IFileImageListProps>(), {
 });
 const emit = defineEmits<IFileImageListEmit>();
 const selected = defineModel<Set<number>>({ required: true });
-const gridRef = useTemplateRef<HTMLDivElement>('grid');
-const {
-  rows,
-  gridStyle,
-  holdDragRow,
-  releaseDragRow,
-  holdFocusRow,
-  releaseFocusRow
-} = useFileImageVirtualGrid({
-  files: computed(() => props.files),
-  gridElement: gridRef
-});
 
 const paginationSentinel = useTemplateRef<HTMLDivElement>('paginationSentinel');
 let paginationObserver: IntersectionObserver | null = null;
@@ -226,21 +197,6 @@ const setSelected = (file: IFileImageCardFile, value: boolean): void => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
   gap: 12px 10px;
-  align-items: start;
-}
-
-.file-image-list__grid_virtual {
-  position: relative;
-  display: block;
-}
-
-.file-image-list__row {
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--file-image-grid-columns), minmax(0, 1fr));
-  column-gap: 10px;
   align-items: start;
 }
 

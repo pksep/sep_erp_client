@@ -24,13 +24,14 @@
           :page="1"
           :src="getFileReadUrl(props.file.path)"
         />
-        <BaseImage
+        <FileImagePreview
           v-else
           class="file-image-card__image"
           draggable="false"
           :alt="props.file.name"
           :data-testid="`${props.dataTestid}-Image`"
           :src="props.file.path"
+          :version="String(props.file.updatedAt ?? '')"
         />
       </button>
 
@@ -238,7 +239,7 @@ import {
   watch
 } from 'vue';
 import { IconNameEnum, VueToolsCore } from '@pksep/yui';
-import BaseImage from '@/UI/Files/BaseImage.vue';
+import FileImagePreview from './FileImagePreview.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { getFileReadUrl } from '@/utils/file-source';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
