@@ -143,7 +143,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { v4 as uuid } from 'uuid';
-import { isHttpError } from '@pksep/reqi';
+import { isForbiddenError, isHttpError } from '@pksep/reqi';
 import { RevisionEntityTypes } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
@@ -283,6 +283,8 @@ async function submit(): Promise<void> {
 
   saving.value = true;
   const delta = (writeOff.value ? -1 : 1) * amount.value;
+  const quantity = `${delta < 0 ? '−' : '+'}${Math.abs(delta)}${unit.value ? ` ${unit.value}` : ''}`;
+  const operation = `${item.value.name} (${quantity})`;
   // Сохраняем совместимость с незавершёнными запросами предыдущей версии для материалов.
   const keyId =
     entityType === RevisionEntityTypes.material
@@ -302,11 +304,19 @@ async function submit(): Promise<void> {
       throw new Error('Не удалось подтвердить проведение ревизии');
 
     sessionStorage.removeItem(key);
+    showMessage(
+      delta < 0 ? 'Списание проведено' : 'Остаток увеличен',
+      operation,
+      's'
+    );
     await router.replace({ name: 'mobile-revision' });
   } catch (error) {
+    // Отказ в доступе уже отображает общий обработчик СЭП.
+    if (isForbiddenError(error)) return;
+
     showMessage(
-      '',
-      error instanceof Error ? error.message : 'Не удалось провести ревизию',
+      delta < 0 ? 'Не удалось списать' : 'Не удалось увеличить остаток',
+      error instanceof Error ? error.message : 'Попробуйте провести ещё раз',
       'e'
     );
     // При одновременном списании показываем остаток, который уже учитывает другое движение.
