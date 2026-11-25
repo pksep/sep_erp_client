@@ -239,12 +239,7 @@
         <YButton
           v-if="props.showReset"
           class="manual-start-time-modal__reset"
-          :disabled="
-            props.submitting ||
-            (props.queueEnabled
-              ? !props.queueSnapshot || props.queueSnapshot.pending
-              : !props.isManualStartTime)
-          "
+          :disabled="!canResetStartTime"
           :size="SizesEnum.little"
           :title="
             props.queueEnabled
@@ -343,6 +338,20 @@ const isAutomaticQueue = computed((): boolean =>
 const selectionPending = computed(
   (): boolean => !props.queueSnapshot || props.queueSnapshot.pending
 );
+
+/** Разрешает сброс только сохранённых настроек открытой работы. */
+const canResetStartTime = computed((): boolean => {
+  // Общий признак очереди может относиться к другой операции или доле.
+  return Boolean(
+    props.showReset &&
+      !props.submitting &&
+      (props.queueEnabled
+        ? !selectionPending.value &&
+          props.queueSnapshot?.sourceHasResettableChanges === true
+        : props.isManualStartTime)
+  );
+});
+
 const selectedQueueKey = ref('start');
 
 /** Различает назначения даже при одинаковой дате окончания. */
@@ -571,13 +580,11 @@ const handleTimeEnter = (event: KeyboardEvent): void => {
 
 /** Снимает настройки только открытой работы; общий сброс находится на странице. */
 const resetStartTime = (): void => {
-  if (props.submitting || !props.showReset) return;
+  if (!canResetStartTime.value) return;
   if (props.queueEnabled) {
-    if (!props.queueSnapshot || props.queueSnapshot.pending) return;
     emit('queue-reset');
     return;
   }
-  if (!props.isManualStartTime) return;
 
   // Null является явной командой сброса ручного переопределения.
   emit('unmount-submit', null);
