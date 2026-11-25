@@ -1,7 +1,7 @@
 <template>
   <div class="mobile-catalog">
     <div
-      v-if="permissions.can('warehouse.revision', 'view')"
+      v-if="permissions.can('apps.revision', 'view')"
       class="mobile-catalog__grid"
     >
       <RouterLink

@@ -50,7 +50,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/MobileApps/RevisionHistory.vue'),
         meta: {
           title: 'Ревизия',
-          permission: { resource: 'warehouse.revision', action: 'view' }
+          permission: { resource: 'apps.revision', action: 'view' }
         }
       },
       {
@@ -61,8 +61,8 @@ export const routes: RouteRecordRaw[] = [
           title: 'Новая операция',
           permission: {
             allOf: [
-              { resource: 'warehouse.revision', action: 'view' },
-              { resource: 'warehouse.revision', action: 'update' }
+              { resource: 'apps.revision', action: 'view' },
+              { resource: 'apps.revision', action: 'update' }
             ]
           }
         }

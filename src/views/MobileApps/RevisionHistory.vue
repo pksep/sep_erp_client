@@ -75,9 +75,7 @@ import { showMessage } from '@/utils';
 
 const router = useRouter();
 const permissions = usePermissionsStore();
-const canUpdate = computed(() =>
-  permissions.can('warehouse.revision', 'update')
-);
+const canUpdate = computed(() => permissions.can('apps.revision', 'update'));
 const { getMyMaterialRevisions } = useSclad();
 const rows = ref<ModelRevision[]>([]);
 const loading = ref(true);

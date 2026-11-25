@@ -34,7 +34,8 @@ const auth = useAuthStore();
 
 /** Названия и адреса берутся из маршрутов, в том числе при входе по прямой ссылке. */
 const breadcrumbs = computed<BreadcrumbsType>(() => {
-  const parents = ['main'];
+  const parents: string[] = [];
+
   if (route.name !== 'mobile-apps') parents.push('mobile-apps');
   if (route.name === 'mobile-revision-entry') parents.push('mobile-revision');
 

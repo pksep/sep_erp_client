@@ -821,3 +821,21 @@ index 04c0cc4dd53826e08c58c9377a716bcfa724a7ec..6cc68458e642f170d5ded60bde7a37ab
  });
  exports.SaveProductionModelSchema = zod_1.z
      .object({
+diff --git a/dist/role/enums/permission.enum.d.ts b/dist/role/enums/permission.enum.d.ts
+--- a/dist/role/enums/permission.enum.d.ts
++++ b/dist/role/enums/permission.enum.d.ts
+@@ -28,3 +28,5 @@
+ export declare enum PermissionResource {
++    Apps = "apps",
++    AppsRevision = "apps.revision",
+     General = "general",
+     GeneralHome = "general.home",
+diff --git a/dist/role/enums/permission.enum.js b/dist/role/enums/permission.enum.js
+--- a/dist/role/enums/permission.enum.js
++++ b/dist/role/enums/permission.enum.js
+@@ -36,3 +36,5 @@
+ (function (PermissionResource) {
++    PermissionResource["Apps"] = "apps";
++    PermissionResource["AppsRevision"] = "apps.revision";
+     PermissionResource["General"] = "general";
+     PermissionResource["GeneralHome"] = "general.home";
