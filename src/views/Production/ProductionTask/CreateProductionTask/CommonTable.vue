@@ -188,6 +188,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-RequiredTimeToReady"
+          data-tour-id="CommonTable-Column-TrebuemoeVremyaGotovnosti-11"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(ProductionTaskPlanSortField.calculatedCreateTime)
@@ -224,6 +225,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
+          data-tour-id="CommonTable-Column-ZakazanoNaSklade-12"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(ProductionTaskPlanSortField.ordered)
@@ -249,6 +251,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-PlannedByPZ"
+          data-tour-id="CommonTable-Column-ZaplanirovanoPoPz-13"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(ProductionTaskPlanSortField.orderedByProduction)
@@ -274,6 +277,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-AvailableForPZ"
+          data-tour-id="CommonTable-Column-DostupnoKPlanirovaniyuPoPz-14"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(ProductionTaskPlanSortField.maxAvailable)
@@ -310,6 +314,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-Deficit"
+          data-tour-id="CommonTable-Column-Deficit-15"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(ProductionTaskPlanSortField.deficit)
@@ -335,6 +340,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-DeficitBySO"
+          data-tour-id="CommonTable-Column-DeficitPoZo-16"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(ProductionTaskPlanSortField.shipmentDeficit)
@@ -373,6 +379,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-DeficitByPT"
+          data-tour-id="CommonTable-Column-DeficitPoPz-17"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(ProductionTaskPlanSortField.productionTaskDeficit)
@@ -399,6 +406,7 @@
           "
           class="common-table__th"
           data-testid="CommonTable-Header-TotalDeficit"
+          data-tour-id="CommonTable-Column-ObschiiDeficitPoPz-18"
           :disabled="props.isLoading || props.isPaginating"
           @unmount-change="
             handleChangeSort(

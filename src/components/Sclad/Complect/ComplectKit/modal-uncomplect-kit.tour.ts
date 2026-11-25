@@ -17,7 +17,7 @@ export const modalUncomplectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalUncomplectKit-EntityName"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -26,7 +26,7 @@ export const modalUncomplectKitTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -62,7 +62,8 @@ export const modalUncomplectKitTour: TourStep[] = [
     },
     content: {
       title: 'К раскомплектовке',
-      description: 'К раскомплектовке для текущей записи.'
+      description:
+        'Укажите, сколько единиц убрать из набора. Можно раскомплектовать часть набора или всё количество.'
     }
   },
   {
@@ -80,7 +81,8 @@ export const modalUncomplectKitTour: TourStep[] = [
     },
     content: {
       title: 'Раскомплектовать',
-      description: 'Выполняет действие «Раскомплектовать».'
+      description:
+        'Уменьшает количество в каждом наборе на число из столбца «К раскомплектовке». Освобождённые комплектующие снова доступны для комплектации. Если в наборе осталось 0 единиц, он переносится в архив.'
     }
   }
 ];

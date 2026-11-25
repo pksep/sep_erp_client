@@ -181,7 +181,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/backward-planning/required-readiness-date-detal-operation.html#%D1%82%D1%80%D0%B5%D0%B1%D1%83%D0%B5%D0%BC%D0%BE%D0%B5-%D0%B2%D1%80%D0%B5%D0%BC%D1%8F-%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%BD%D0%BE%D1%81%D1%82%D0%B8-%D0%BF%D0%BE-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8-%D0%B4%D0%BB%D1%8F-%D0%B4%D0%B5%D1%82%D0%B0%D0%BB%D0%B8" target="_blank" rel="noopener noreferrer">Требуемое время</a> готовности по операции показывает, к какому моменту конкретная операция детали должна быть завершена, чтобы вся деталь успела к своему требуемому времени готовности.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому деталь должна быть полностью готова для заказа склада или следующего этапа производства.<br /><br />Это требуемый срок завершения металлообработки.<br /><br />Нажмите на дату, чтобы открыть «Список заказов».'
     }
   },
   {

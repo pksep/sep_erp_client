@@ -16,7 +16,7 @@ export const modalComplectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplectKit-EntityName"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -25,14 +25,14 @@ export const modalComplectKitTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции.'
+      description: 'Обозначение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalComplectKit-Required"]' },
     content: {
       title: 'Необходимо',
-      description: 'Количество скомплектованных наборов по выбранной позиции.'
+      description: 'Количество скомплектованных наборов по выбранной сущности.'
     }
   },
   {
@@ -40,7 +40,7 @@ export const modalComplectKitTour: TourStep[] = [
     content: {
       title: 'Передано',
       description:
-        'Количество наборов, переданных на сборку по выбранной позиции.'
+        'Количество наборов, переданных на сборку по выбранной сущности.'
     }
   },
   {

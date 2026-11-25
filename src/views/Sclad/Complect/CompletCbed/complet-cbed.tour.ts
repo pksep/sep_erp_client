@@ -126,7 +126,7 @@ export const completCbedTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        'Время начала первой операции по самому раннему ПЗ для сборочной единицы.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата</a> и время начала первой операции по ПЗ в этой строке. Если у строки нет ПЗ или у операции не задано начало, показывается прочерк.'
     }
   },
   {
@@ -136,7 +136,7 @@ export const completCbedTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки готовности начала работ по сборочной единице.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между началом первой операции и самой поздней расчётной датой готовности дефицитных комплектующих первого уровня по этому ПЗ, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -146,7 +146,7 @@ export const completCbedTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между расчётным началом и началом работ по первой операции, в рабочих часах.<br /><br />Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {
@@ -154,7 +154,7 @@ export const completCbedTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время, к которым требуется готовность сборочной единицы.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a>, к которым первая операция по ПЗ в этой строке должна быть завершена. Срок определяется потребностью следующей операции, родительского ПЗ или связанного заказа.'
     }
   },
   {
@@ -163,7 +163,8 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Расчётная дата изготовления',
-      description: 'Расчётная дата и время изготовления сборочной единицы.'
+      description:
+        'Дата и время, когда по расчёту завершится первая операция по ПЗ в этой строке. К началу работ прибавляется время выполнения операции с учётом количества по ПЗ и рабочего календаря.'
     }
   },
   {
@@ -173,7 +174,7 @@ export const completCbedTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между требуемым временем готовности и расчётной датой изготовления по первой операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br /><br />Требуемое время готовности − Расчётная дата изготовления.'
     }
   },
   {
@@ -208,7 +209,8 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Уровень готовности к комплектации',
-      description: '("собрано" / "Потребность по ЗС") \\* 100'
+      description:
+        'Средний процент покрытия потребности по комплектующим для этой строки. Для каждого комплектующего свободный остаток делится на потребность и умножается на 100%.'
     }
   },
   {

@@ -56,14 +56,14 @@ export const complectKitTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию позиции.'
+      description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Stolbec1-1"]' },
     content: {
-      title: 'Выбор позиции',
-      description: 'Отметьте нужную позицию в таблице.'
+      title: 'Выбор сущности',
+      description: 'Отметьте нужную сущность в таблице.'
     }
   },
   {
@@ -77,28 +77,28 @@ export const complectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Izobrazhenie-3"]' },
     content: {
       title: 'Изображение',
-      description: 'Изображение позиции.'
+      description: 'Изображение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Tip-4"]' },
     content: {
       title: 'Тип',
-      description: 'Тип позиции: сборочная единица или изделие.'
+      description: 'Тип сущности — сборочная единица или изделие.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Oboznachenie-5"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции.'
+      description: 'Обозначение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Naimenovanie-6"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -116,7 +116,7 @@ export const complectKitTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        'Время начала первой операции по самому раннему ПЗ для позиции.'
+        'Самая ранняя <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time" target="_blank" rel="noopener noreferrer" class="link">дата</a> начала работ на самое раннее производственное задание'
     }
   },
   {
@@ -126,7 +126,8 @@ export const complectKitTour: TourStep[] = [
     },
     content: {
       title: 'Расчётная дата изготовления',
-      description: 'Расчётная дата изготовления для текущей записи.'
+      description:
+        'По производственному пути это дата и время окончания последней операции: начало последней операции + время её выполнения.<br /><br />Сейчас в этом столбце отображается текущее время с учётом рабочего календаря.'
     }
   },
   {
@@ -257,7 +258,7 @@ export const complectKitTour: TourStep[] = [
     content: {
       title: 'Раскомплектовать',
       description:
-        'Становится активна при выборе чекбоксов позиций. При нажатии открывается модальное окно Раскомплектовка.'
+        'Кнопка становится доступна после выбора сущности. Нажмите её, чтобы открыть окно «Раскомплектовка».'
     }
   },
   {
@@ -267,7 +268,7 @@ export const complectKitTour: TourStep[] = [
     content: {
       title: 'Передать на сборку',
       description:
-        'Становится активна при выборе чекбоксов позиций. При нажатии открывается модальное окно Передача на сборку.'
+        'Кнопка становится доступна после выбора сущности. Нажмите её, чтобы открыть окно «Передача на сборку».'
     }
   }
 ];
