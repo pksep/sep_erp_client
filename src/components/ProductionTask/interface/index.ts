@@ -37,7 +37,10 @@ import type {
   ModelShipments,
   ReorderProductionTasksDtoZodType
 } from '@pksep/zod-shared';
-import type { ResourceQueueDrag } from '@/api/interface/resource-queue-snapshot';
+import type {
+  ResourceQueueDrag,
+  ResourceQueueRef
+} from '@/api/interface/resource-queue-snapshot';
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
@@ -205,6 +208,7 @@ export interface IExecutiveTableProps
   totalInfo?: IExecutiveBodyTotalProps;
   manageManualStartTime?: boolean;
   queueBusy?: boolean;
+  queueOrder?: ResourceQueueRef[] | null;
   resourceQueueEnabled?: boolean;
 }
 
@@ -331,6 +335,7 @@ export interface IExecutiveContentProps<
   positions: IExecutiveContentItem[];
   manageManualStartTime?: boolean;
   queueBusy?: boolean;
+  queueOrder?: ResourceQueueRef[] | null;
   resourceQueueEnabled?: boolean;
 }
 

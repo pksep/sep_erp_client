@@ -1,10 +1,11 @@
 <template>
   <YTable
     ref="table"
-    class="executive-table"
+    class="executive-table production-queue-drag-compact production-queue-drag-hide-controls"
+    :class="{ 'production-queue-drag-enabled': props.resourceQueueEnabled }"
     :column-count="dynamicCountColumn"
     :data-testid
-    @unmount-scroll="$emit('unmount-scroll', $event)"
+    @unmount-scroll="!isPaginationSuspended && $emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <!-- drag -->
@@ -114,23 +115,23 @@
 
     <template #body-group>
       <draggableComponent
-        v-model="state.positions"
+        v-model="displayPositions"
+        v-bind="productionQueueDragOptions"
         class="executive-table__body"
         handle=".drag-handle_active"
         tag="tbody"
         :disabled="props.queueBusy"
-        :group="
-          props.resourceQueueEnabled
-            ? { name: 'local-equipment-queue', pull: false, put: false }
-            : 'tasks'
-        "
+        :group="productionQueueDragGroup"
         :item-key="getEquipmentQueueKey"
         :move="canMoveEquipmentRow"
         @change="handleChangeOrder"
+        @end="stopQueueDrag"
+        @start="startQueueDrag"
+        @unchoose="stopQueueDrag"
       >
         <template #item="{ element: item, index: idx }">
           <YTableRow
-            class="executive-table__row"
+            class="executive-table__row production-queue-drag-compact-row"
             is-observed
             :data-testid="`${dataTestid}-Row${item.id}`"
             :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
@@ -139,11 +140,18 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle no-print"
+                :aria-disabled="props.queueBusy || undefined"
                 :class="{
                   'drag-handle_active':
-                    props.resourceQueueEnabled && canMoveQueuePosition(item)
+                    props.resourceQueueEnabled &&
+                    !props.queueBusy &&
+                    canMoveQueuePosition(item),
+                  'drag-handle_disabled': props.queueBusy
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
+                :title="
+                  props.queueBusy ? 'Сохраняется порядок позиций' : undefined
+                "
               >
                 <div
                   class="center_block"
@@ -442,6 +450,7 @@ import {
   defineAsyncComponent,
   h,
   reactive,
+  shallowRef,
   useTemplateRef,
   withDirectives,
   type VNodeChild,
@@ -451,6 +460,10 @@ import {
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
+import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import { applyResourceQueueOrder } from './utils/resource-queue-order';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type {
   IEquipmentQueueMoveEvent,
   IResourceQueueOrderChange
@@ -562,6 +575,14 @@ const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
   return true;
 };
 
+// Стабильная группа сохраняет активный перенос при повторном рендере таблицы.
+const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
+  () =>
+    props.resourceQueueEnabled
+      ? { name: 'local-equipment-queue', pull: false, put: false }
+      : 'tasks'
+);
+
 /** Ручные даты и сборочные операции не являются участниками очереди станка. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
@@ -576,12 +597,19 @@ const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
 
 /** Не позволяет вставить автоматическую строку относительно неучастника очереди. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
-  !props.resourceQueueEnabled ||
-  (canMoveQueuePosition(event.draggedContext.element) &&
-    Boolean(
-      event.relatedContext.element &&
-        canMoveQueuePosition(event.relatedContext.element)
-    ));
+  !props.queueBusy &&
+  (!props.resourceQueueEnabled ||
+    (canMoveQueuePosition(event.draggedContext.element) &&
+      Boolean(
+        event.relatedContext.element &&
+          canMoveQueuePosition(event.relatedContext.element)
+      )));
+
+/** Сохраняет отдельную ссылку для основной операции и каждой её доли. */
+const equipmentQueueRef = (item: IExecutiveTableItem): ResourceQueueRef => ({
+  operationPositionId: item.operationPosId,
+  assignmentId: item.assignmentId ?? null
+});
 
 /**
  * Передаёт выбранную строку в модальное окно страницы.
@@ -821,6 +849,38 @@ const state = reactive<IExecutiveEquipmentState>({
     }
   }
 });
+
+let previousEquipmentRows: IExecutiveTableItem[] = [];
+const pendingEquipmentRows = shallowRef<IExecutiveTableItem[] | null>(null);
+
+/** Отделяет мгновенный результат drop от последнего ответа с данными таблицы. */
+const displayPositions = computed<IExecutiveTableItem[]>({
+  get: () =>
+    pendingEquipmentRows.value ??
+    applyResourceQueueOrder(
+      state.positions,
+      props.queueOrder,
+      equipmentQueueRef
+    ),
+  set: rows => {
+    if (props.queueBusy) return;
+    previousEquipmentRows = displayPositions.value;
+    if (props.resourceQueueEnabled) {
+      // Строка остаётся в выбранном месте до подтверждения или отката родителем.
+      pendingEquipmentRows.value = rows;
+      return;
+    }
+    state.positions = rows;
+  }
+});
+
+watch(
+  () => props.queueOrder,
+  (): void => {
+    // Новый порядок применяется поверх свежих полей, не заменяя их снимком.
+    pendingEquipmentRows.value = null;
+  }
+);
 
 const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.number]: 'executive-table__th_number',
@@ -2718,6 +2778,16 @@ const resultRowCells = computed<ExecutiveEquipmentResultCell[]>(() => {
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
+const {
+  productionQueueDragOptions,
+  isPaginationSuspended,
+  startQueueDrag,
+  stopQueueDrag
+} = useProductionQueueDrag(
+  () => tableRef.value?.scrollWrapperRef?.slotRef,
+  () => props.resourceQueueEnabled
+);
+
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
@@ -2780,6 +2850,7 @@ const handleSearch = (value: string): void => {
 };
 
 const init = (): void => {
+  pendingEquipmentRows.value = null;
   state.positions = JSON.parse(JSON.stringify(props.items));
 
   state.oldPositions = JSON.parse(JSON.stringify(props.items));
@@ -2895,11 +2966,24 @@ const handleClickMark = (
 const handleChangeOrder = (
   val: IResourceQueueOrderChange<IExecutiveTableItem>
 ): void => {
-  const target = props.items[val.moved.newIndex];
+  if (props.queueBusy) {
+    pendingEquipmentRows.value = null;
+    return;
+  }
+  const target = props.resourceQueueEnabled
+    ? previousEquipmentRows[val.moved.newIndex]
+    : props.items[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
     const source = val.moved.element;
-    if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
+    if (
+      !target ||
+      !canMoveQueuePosition(source) ||
+      !canMoveQueuePosition(target)
+    ) {
+      pendingEquipmentRows.value = null;
+      return;
+    }
     emit('resource-queue-move', {
       source: {
         operationPositionId: source.operationPosId,
@@ -2909,7 +2993,8 @@ const handleChangeOrder = (
         operationPositionId: target.operationPosId,
         assignmentId: target.assignmentId ?? null
       },
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      order: displayPositions.value.map(equipmentQueueRef)
     });
 
     return;
@@ -3283,6 +3368,10 @@ button.executive-table__start-time-button {
   left: 0;
   right: 0;
   bottom: 0;
+}
+
+.executive-table__executer-button {
+  align-self: center;
 }
 
 @media print {

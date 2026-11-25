@@ -3203,4 +3203,8 @@ td.executive-table__td_name {
   right: 0;
   bottom: 0;
 }
+
+.executive-table__executer-button {
+  align-self: center;
+}
 </style>

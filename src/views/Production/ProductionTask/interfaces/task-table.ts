@@ -17,3 +17,9 @@ export interface ITaskTableProps extends ITableProps, ITableLoadProps {
   inModal?: boolean;
   isSearch?: boolean;
 }
+
+/** Строки источника и цели при проверке допустимости переноса ПЗ. */
+export interface ITaskTableMoveEvent {
+  draggedContext: { element: ProductionTaskListItemZodType };
+  relatedContext: { element?: ProductionTaskListItemZodType };
+}
