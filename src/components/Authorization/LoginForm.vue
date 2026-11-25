@@ -381,6 +381,8 @@ label.authorization__label.authorization__label--checkbox {
 
 .authorization__combobox {
   --width: 460px;
+  position: relative;
+
   & :deep(input.combobox__input) {
     width: var(--width);
     appearance: none;
@@ -401,6 +403,12 @@ label.authorization__label.authorization__label--checkbox {
     }
   }
   & :deep(.filter__options) {
+    position: absolute;
+    inset-inline: 0;
+    /* Позицию в окне задаёт компонент, здесь список привязан к полю. */
+    top: 100% !important;
+    box-sizing: border-box;
+    width: auto;
     padding: 5px 10px;
     max-height: 185px;
     max-width: 100%;

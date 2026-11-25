@@ -2,6 +2,7 @@
   <SectionBlock>
     <span>Тип объекта</span>
     <YDropdown
+      class="revision-object-picker__type"
       data-testid="RevisionObjectType"
       :default-option="
         chosenType ? revisionTypeNames[chosenType] : 'Выберите тип объекта'
@@ -13,6 +14,7 @@
       v-if="chosenType"
       :key="chosenType"
       v-model="search"
+      class="revision-object-picker__search"
       data-testid="RevisionObjectSearch"
       global
       :global-results-function="results"
@@ -82,7 +84,7 @@ async function load(number: number): Promise<void> {
     results.value.push(
       ...result.rows.map(item => ({
         id: item.id,
-        nameArea: item.designation || revisionTypeNames[type],
+        nameArea: '',
         searchResult: item.name
       }))
     );
@@ -135,3 +137,35 @@ onBeforeUnmount(() => {
   ++generation;
 });
 </script>
+
+<style scoped>
+.revision-object-picker__type {
+  position: relative;
+}
+
+.revision-object-picker__type :deep(.select-list-yui-kit__list) {
+  position: absolute;
+  inset-inline: 0;
+  /* Позиция от верхней границы окна здесь заменяется границей поля. */
+  top: 100% !important;
+  box-sizing: border-box;
+  width: auto;
+}
+
+.revision-object-picker__search :deep(.result-yui-kit__list) {
+  box-sizing: border-box;
+}
+
+.revision-object-picker__search
+  :deep(.result-yui-kit__list__item > :not(:last-child)) {
+  display: none;
+}
+
+.revision-object-picker__search
+  :deep(.result-yui-kit__list__item > span:last-child) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

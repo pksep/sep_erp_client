@@ -3,11 +3,18 @@
     v-if="!objectId"
     :initial-type="revisionType(route.params.entityType)"
   />
-  <SectionBlock v-else>
+  <SectionBlock
+    v-else
+    class="revision-entry"
+    :class="{ 'revision-entry--has-actions': item && !loading }"
+  >
     <span v-if="loading" role="status">Загрузка…</span>
     <template v-else-if="item">
       <div class="revision-entry__heading">
-        <BaseTitle>{{ item.name }}</BaseTitle>
+        <div class="revision-entry__name">
+          <span class="revision-entry__label">Наименование:</span>
+          <BaseTitle>{{ item.name }}</BaseTitle>
+        </div>
         <YButton
           aria-label="Изменить выбранный объект"
           size="small"
@@ -26,8 +33,39 @@
         :src="getFileReadUrl(item.photo)"
         @error="photoFailed = true"
       />
-      <span v-if="item.aliases.length">{{ item.aliases.join(', ') }}</span>
-      <span v-if="classification">{{ classification }}</span>
+      <details v-if="visibleAliases.length" class="revision-entry__aliases">
+        <summary class="revision-entry__aliases-toggle">
+          <span class="revision-entry__label">Алиасы:</span>
+          <span>{{ visibleAliases.length }} шт</span>
+          <YIcon
+            aria-hidden="true"
+            class="revision-entry__aliases-arrow"
+            name="chevron-right"
+            :height="24"
+            :width="24"
+          />
+        </summary>
+        <ul class="revision-entry__aliases-list">
+          <li v-for="alias in visibleAliases" :key="alias">{{ alias }}</li>
+        </ul>
+      </details>
+      <div
+        v-if="item.type || item.subtype"
+        class="revision-entry__classification"
+      >
+        <div v-if="item.type" class="revision-entry__attribute">
+          <span class="revision-entry__label">{{
+            entityType === RevisionEntityTypes.material
+              ? 'Тип:'
+              : 'Обозначение:'
+          }}</span>
+          <span>{{ item.type }}</span>
+        </div>
+        <div v-if="item.subtype" class="revision-entry__attribute">
+          <span class="revision-entry__label">Подтип:</span>
+          <span>{{ item.subtype }}</span>
+        </div>
+      </div>
       <span
         >На складе <b>{{ item.quantity }} {{ unit }}</b></span
       >
@@ -52,7 +90,23 @@
         @keyup.enter="submit"
         @update:model-value="value => (amount = Number(value))"
       />
-      <YButton :disabled="!valid || saving" @click="submit">Провести</YButton>
+      <footer class="revision-entry__footer">
+        <YButton
+          class="revision-entry__cancel"
+          size="small"
+          type="outline"
+          :disabled="saving"
+          @click="cancel"
+          >Отмена</YButton
+        >
+        <YButton
+          class="revision-entry__submit"
+          size="medium"
+          :disabled="!valid || saving"
+          @click="submit"
+          >Провести</YButton
+        >
+      </footer>
     </template>
     <template v-else>
       <YButton type="secondary" @click="load">Повторить загрузку</YButton>
@@ -102,9 +156,26 @@ const unit = computed(() =>
       : item.value.baseUnit
     : ''
 );
-const classification = computed(() =>
-  [item.value?.type, item.value?.subtype].filter(Boolean).join(' / ')
-);
+
+/** Отображает уникальные алиасы отдельно от основного наименования. */
+const visibleAliases = computed<string[]>(() => {
+  if (!item.value) return [];
+
+  const seen = new Set([item.value.name.trim().toLocaleLowerCase('ru-RU')]);
+  const aliases: string[] = [];
+
+  for (const value of item.value.aliases) {
+    const alias = value.trim();
+    const key = alias.toLocaleLowerCase('ru-RU');
+    if (!alias || seen.has(key)) continue;
+
+    seen.add(key);
+    aliases.push(alias);
+  }
+
+  return aliases;
+});
+
 const available = computed(() =>
   Math.max(0, (item.value?.quantity ?? 0) - (item.value?.reserved ?? 0))
 );
@@ -149,6 +220,11 @@ async function changeObject(): Promise<void> {
     name: 'mobile-revision-entry',
     params: { materialId: '', entityType }
   });
+}
+
+/** Закрывает редактор без проведения операции. */
+async function cancel(): Promise<void> {
+  await router.replace({ name: 'mobile-revision' });
 }
 
 /** Повтор после потери связи проводит одну операцию даже при повторном нажатии. */
@@ -196,6 +272,23 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.revision-entry {
+  --revision-cancel-height: 40px;
+  --revision-submit-height: 56px;
+  --revision-footer-gap: 10px;
+  --revision-footer-top: 12px;
+  --revision-footer-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.revision-entry--has-actions {
+  /* Последнее поле можно прокрутить полностью выше фиксированных кнопок. */
+  margin-bottom: calc(
+    var(--revision-cancel-height) + var(--revision-submit-height) +
+      var(--revision-footer-gap) + var(--revision-footer-top) +
+      var(--revision-footer-bottom)
+  );
+}
+
 .revision-entry__heading {
   display: flex;
   align-items: flex-start;
@@ -206,12 +299,111 @@ onMounted(() => {
 .revision-entry__heading button {
   flex: none;
 }
+
+.revision-entry__name,
+.revision-entry__classification {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.revision-entry__label {
+  color: var(--text-brand);
+}
+
+.revision-entry__attribute,
+.revision-entry__aliases-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.revision-entry__aliases-toggle {
+  align-items: center;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.revision-entry__aliases-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.revision-entry__aliases-arrow {
+  color: var(--text-secondary);
+}
+
+.revision-entry__aliases[open] .revision-entry__aliases-arrow {
+  transform: rotate(90deg);
+}
+
+.revision-entry__aliases-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
 .revision-entry__photo {
   width: 100%;
   max-height: 160px;
   object-fit: contain;
 }
+.revision-entry__switch:not(.switch-yui-kit-list_disabled) {
+  background-color: var(--text-white);
+}
+
 .revision-entry__switch {
-  align-self: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--border-table);
+}
+
+.revision-entry__switch :deep(.switch-yui-kit-item) {
+  flex: 1;
+  width: auto;
+}
+
+.revision-entry__switch
+  :deep(
+    .switch-yui-kit-item:not(
+        .switch-yui-kit-active,
+        .switch-yui-kit-item_disabled
+      )
+  ) {
+  color: #181818;
+}
+
+.revision-entry__footer {
+  position: fixed;
+  z-index: 5;
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  box-sizing: border-box;
+  width: min(100%, var(--mobile-apps-width));
+  margin-inline: auto;
+  padding: var(--revision-footer-top) var(--mobile-apps-padding-right)
+    var(--revision-footer-bottom) var(--mobile-apps-padding-left);
+  gap: var(--revision-footer-gap);
+  border-radius: 5px 5px 0 0;
+  background: var(--surface-overlay);
+}
+
+.revision-entry__footer button {
+  justify-content: center;
+}
+
+.revision-entry__cancel {
+  min-height: var(--revision-cancel-height);
+}
+
+.revision-entry__submit {
+  min-height: var(--revision-submit-height);
+  font-size: 20px;
+  font-weight: 600;
 }
 </style>

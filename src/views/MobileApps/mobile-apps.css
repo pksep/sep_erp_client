@@ -1,9 +1,13 @@
 .mobile-apps-content {
+  --mobile-apps-width: 560px;
+  --mobile-apps-padding-left: max(16px, env(safe-area-inset-left));
+  --mobile-apps-padding-right: max(16px, env(safe-area-inset-right));
+
   box-sizing: border-box;
-  width: min(100%, 560px);
+  width: min(100%, var(--mobile-apps-width));
   margin-inline: auto;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-    max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: max(16px, env(safe-area-inset-top)) var(--mobile-apps-padding-right)
+    max(32px, env(safe-area-inset-bottom)) var(--mobile-apps-padding-left);
 }
 
 .mobile-apps-content .bread-crumbs-yui-kit {
