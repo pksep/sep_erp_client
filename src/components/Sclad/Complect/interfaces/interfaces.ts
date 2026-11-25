@@ -1,6 +1,7 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IWaybillByStockOrder } from '@/api/interface/waybill.interface';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { AssemblyPlanSortField } from '@pksep/zod-shared';
 import {
   IzdType,
   ModelComment,
@@ -134,7 +135,7 @@ export interface ITableComplectItemWithAction
 }
 
 export type TableComplectSortField = Exclude<
-  ProductionPlanSortField,
+  AssemblyPlanSortField,
   ProductionPlanSortField.warehouseReadinessDate
 >;
 
@@ -172,12 +173,7 @@ export interface ITableComplectNewProps
 export interface ITableComplectEmit
   extends ITableEmit,
     ITableRefreshEmit,
-    ITableSortEmit<
-      Exclude<
-        ProductionPlanSortField,
-        ProductionPlanSortField.warehouseReadinessDate
-      >
-    > {}
+    ITableSortEmit<TableComplectSortField> {}
 
 export interface ITableComplectProps extends IDataTestidProp {
   type?: IzdType.product | IzdType.cbed;

@@ -162,13 +162,16 @@
           Заказано по ПЗ
         </TableThSort>
 
-        <YTableTh
+        <TableThSort
+          v-model="state.sortColumns[tablesEnumConfig.startTime].sortDesc"
           class="table-complect__th table-complect__th_date-urgency"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-StartTime`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="handleChangeSort(tablesEnumConfig.startTime)"
         >
           Начало работ
-        </YTableTh>
+        </TableThSort>
 
         <TableThSort
           v-model="
@@ -952,7 +955,8 @@ import {
   IzdType,
   ModelComment,
   PositionItemType,
-  ProductionPlanSortField
+  ProductionPlanSortField,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -1099,16 +1103,22 @@ const state = reactive<ITableComplectState>({
   selectedCommentEntity: null,
   searchValue: props.searchValue,
   sortColumns: {
+    // Приоритеты совпадают с исходными правилами запроса комплектации.
+    [tablesEnumConfig.startTime]: {
+      sortField: tablesEnumConfig.startTime,
+      sortDesc: false,
+      number: 1
+    },
     [ProductionPlanSortField.calculateNeedsTime]: {
       sortField: ProductionPlanSortField.calculateNeedsTime,
       sortDesc: false,
-      number: 1
+      number: 3
     },
 
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortField: ProductionPlanSortField.calculatedCreateTime,
       sortDesc: false,
-      number: 0
+      number: 2
     },
 
     [ProductionPlanSortField.orderedByProduction]: {
