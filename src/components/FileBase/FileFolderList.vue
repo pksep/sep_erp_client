@@ -76,14 +76,14 @@ const levelFolders = computed((): IFileFolder[] =>
 }
 .file-folder-list__items {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
   gap: 10px;
 }
 
 /* Сохраняем размеры карточек и высоту блока до получения списка папок. */
 .file-folder-list .file-folder-list__skeleton {
-  width: 180px;
+  width: 140px;
   max-width: 100%;
-  height: 190px;
+  height: 141px;
 }
 </style>

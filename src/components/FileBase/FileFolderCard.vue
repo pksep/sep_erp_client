@@ -22,7 +22,7 @@
       :data-testid="`${props.dataTestid}-Open`"
       @click="emit('open', props.folder)"
     >
-      <YIcon :height="134" :name="IconNameEnum.folderLarge" :width="130" />
+      <YIcon :height="90" :name="IconNameEnum.folderLarge" :width="90" />
     </button>
     <span
       ref="nameElement"
@@ -352,11 +352,11 @@ onUnmounted((): void => {
 
 .file-folder-card {
   box-sizing: border-box;
-  width: 180px;
+  width: 140px;
   max-width: 100%;
   min-width: 0;
-  height: 190px;
-  padding: 5px;
+  height: 141px;
+  padding: 4px 5px;
   border-radius: 5px;
   color: var(--text-primary);
   transition: background-color 0.2s ease;
@@ -375,7 +375,7 @@ onUnmounted((): void => {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 134px;
+  height: 90px;
   padding: 0;
   border: 0;
   background: transparent;
