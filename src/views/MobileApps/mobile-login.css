@@ -4,7 +4,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  align-content: safe center;
   justify-items: center;
   padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
     max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
@@ -158,7 +158,6 @@
 
 @media (min-width: 600px) {
   .mobile-auth {
-    align-content: safe center;
     background: var(--surface-main);
   }
 
