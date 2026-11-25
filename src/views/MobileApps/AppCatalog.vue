@@ -22,9 +22,13 @@
               width="640"
               :src="revisionCover"
             />
-            <BaseTitle>Ревизия</BaseTitle>
+            <BaseTitle class="mobile-catalog__cover-title">Ревизия</BaseTitle>
           </a>
-          <YButton aria-label="Перейти в ревизию" @click="navigate()">
+          <YButton
+            aria-label="Перейти в ревизию"
+            size="large"
+            @click="navigate()"
+          >
             Перейти
           </YButton>
         </YCard>
@@ -73,18 +77,24 @@ const logout = async (): Promise<void> => {
 
 .mobile-catalog__app-link {
   display: grid;
-  justify-items: center;
-  gap: inherit;
   width: 100%;
   border-radius: inherit;
   text-decoration: none;
 }
 
 .mobile-catalog__cover {
+  grid-area: 1 / 1;
   display: block;
   width: 100%;
   height: auto;
   border-radius: inherit;
+}
+
+.mobile-catalog__cover-title {
+  --text-primary: var(--text-black);
+  grid-area: 1 / 1;
+  place-self: end center;
+  margin-bottom: 5%;
 }
 
 .mobile-catalog__card .button-yui-kit {
