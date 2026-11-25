@@ -821,6 +821,119 @@ index 04c0cc4dd53826e08c58c9377a716bcfa724a7ec..6cc68458e642f170d5ded60bde7a37ab
  });
  exports.SaveProductionModelSchema = zod_1.z
      .object({
+diff --git a/dist/assemble/dto/assembly-paginate.dto.js b/dist/assemble/dto/assembly-paginate.dto.js
+--- a/dist/assemble/dto/assembly-paginate.dto.js
++++ b/dist/assemble/dto/assembly-paginate.dto.js
+@@ -1,9 +1,14 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.AssemblyPaginateDtoZod = void 0;
++exports.AssemblyPaginateDtoZod = exports.AssemblyPlanSortRuleSchema = exports.AssemblyPlanSortField = void 0;
+ const zod_1 = require("zod");
+ const utils_1 = require("../../utils");
+ const IzdTypeEnum = zod_1.z.enum([utils_1.IzdType.product, utils_1.IzdType.cbed]);
++/** Начало работ доступно для сортировки комплектации на план. */
++exports.AssemblyPlanSortField = Object.assign(Object.assign({}, utils_1.ProductionPlanSortField), { startTime: utils_1.tablesEnumConfig.startTime });
++exports.AssemblyPlanSortRuleSchema = utils_1.ProductionPlanSortRuleSchema.extend({
++    sortField: zod_1.z.nativeEnum(exports.AssemblyPlanSortField).nullable().optional()
++});
+ exports.AssemblyPaginateDtoZod = zod_1.z.object({
+     type: IzdTypeEnum,
+     page: zod_1.z.number().int().optional(),
+@@ -11,5 +16,5 @@
+     byParents: zod_1.z.custom().nullable().optional(),
+     byOrder: zod_1.z.custom().nullable().optional(),
+     isShowDeactivate: zod_1.z.boolean(),
+-    sort: zod_1.z.array(utils_1.ProductionPlanSortRuleSchema).optional().default([])
++    sort: zod_1.z.array(exports.AssemblyPlanSortRuleSchema).optional().default([])
+ });
+diff --git a/dist/assemble/dto/assembly-paginate.dto.d.ts b/dist/assemble/dto/assembly-paginate.dto.d.ts
+--- a/dist/assemble/dto/assembly-paginate.dto.d.ts
++++ b/dist/assemble/dto/assembly-paginate.dto.d.ts
+@@ -1,6 +1,38 @@
+ import { z } from 'zod';
+-import { IzdType } from '../../utils';
++import { IzdType, ProductionPlanSortField, tablesEnumConfig } from '../../utils';
+ import { IFiltersByByOrder, IFiltersByParents } from '../../production-tasks';
++/** Начало работ доступно для сортировки комплектации на план. */
++export declare const AssemblyPlanSortField: {
++    readonly startTime: tablesEnumConfig.startTime;
++    readonly calculateNeedsTime: ProductionPlanSortField.calculateNeedsTime;
++    readonly calculatedCreateTime: ProductionPlanSortField.calculatedCreateTime;
++    readonly warehouseReadinessDate: ProductionPlanSortField.warehouseReadinessDate;
++    readonly orderedByProduction: ProductionPlanSortField.orderedByProduction;
++    readonly productionDelay: ProductionPlanSortField.productionDelay;
++    readonly startTimeDelay: ProductionPlanSortField.startTimeDelay;
++    readonly calculatedStartTimeDelay: ProductionPlanSortField.calculatedStartTimeDelay;
++};
++export type AssemblyPlanSortField = (typeof AssemblyPlanSortField)[keyof typeof AssemblyPlanSortField];
++export declare const AssemblyPlanSortRuleSchema: z.ZodObject<{
++    sortDesc: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++} & {
++    sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<{
++        readonly startTime: tablesEnumConfig.startTime;
++        readonly calculateNeedsTime: ProductionPlanSortField.calculateNeedsTime;
++        readonly calculatedCreateTime: ProductionPlanSortField.calculatedCreateTime;
++        readonly warehouseReadinessDate: ProductionPlanSortField.warehouseReadinessDate;
++        readonly orderedByProduction: ProductionPlanSortField.orderedByProduction;
++        readonly productionDelay: ProductionPlanSortField.productionDelay;
++        readonly startTimeDelay: ProductionPlanSortField.startTimeDelay;
++        readonly calculatedStartTimeDelay: ProductionPlanSortField.calculatedStartTimeDelay;
++    }>>>;
++}, "strip", z.ZodTypeAny, {
++    sortDesc: boolean;
++    sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
++}, {
++    sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
++    sortDesc?: boolean | undefined;
++}>;
+ export declare const AssemblyPaginateDtoZod: z.ZodObject<{
+     type: z.ZodEnum<[IzdType.product, IzdType.cbed]>;
+     page: z.ZodOptional<z.ZodNumber>;
+@@ -9,20 +41,30 @@
+     byOrder: z.ZodOptional<z.ZodNullable<z.ZodType<IFiltersByByOrder, z.ZodTypeDef, IFiltersByByOrder>>>;
+     isShowDeactivate: z.ZodBoolean;
+     sort: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
+-        sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<typeof import("../../utils").ProductionPlanSortField>>>;
+         sortDesc: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++    } & {
++        sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<{
++            readonly startTime: tablesEnumConfig.startTime;
++            readonly calculateNeedsTime: ProductionPlanSortField.calculateNeedsTime;
++            readonly calculatedCreateTime: ProductionPlanSortField.calculatedCreateTime;
++            readonly warehouseReadinessDate: ProductionPlanSortField.warehouseReadinessDate;
++            readonly orderedByProduction: ProductionPlanSortField.orderedByProduction;
++            readonly productionDelay: ProductionPlanSortField.productionDelay;
++            readonly startTimeDelay: ProductionPlanSortField.startTimeDelay;
++            readonly calculatedStartTimeDelay: ProductionPlanSortField.calculatedStartTimeDelay;
++        }>>>;
+     }, "strip", z.ZodTypeAny, {
+         sortDesc: boolean;
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+     }, {
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+         sortDesc?: boolean | undefined;
+     }>, "many">>>;
+ }, "strip", z.ZodTypeAny, {
+     type: IzdType.product | IzdType.cbed;
+     sort: {
+         sortDesc: boolean;
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+     }[];
+     searchString: string;
+     isShowDeactivate: boolean;
+@@ -33,7 +75,7 @@
+     type: IzdType.product | IzdType.cbed;
+     isShowDeactivate: boolean;
+     sort?: {
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+         sortDesc?: boolean | undefined;
+     }[] | undefined;
+     page?: number | undefined;
 diff --git a/dist/role/enums/permission.enum.d.ts b/dist/role/enums/permission.enum.d.ts
 --- a/dist/role/enums/permission.enum.d.ts
 +++ b/dist/role/enums/permission.enum.d.ts

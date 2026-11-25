@@ -65,4 +65,6 @@ export interface ResourceQueueDrag {
   source: ResourceQueueRef;
   target: ResourceQueueRef;
   placement: 'before' | 'after';
+  /** Видимый порядок для мгновенного отображения; не входит в серверную команду. */
+  order?: ResourceQueueRef[];
 }

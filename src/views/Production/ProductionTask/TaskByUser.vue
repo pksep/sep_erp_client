@@ -178,6 +178,7 @@
                       "
                       :positions="automaticTable.state.positions"
                       :queue-busy="resourceQueue.busy.value"
+                      :queue-order="resourceQueue.order.value"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen
@@ -215,6 +216,7 @@
                           :executor-id="Number(props.userId)"
                           :executor-name="userLogin"
                           :offset="index"
+                          :queue-busy="resourceQueue.busy.value"
                           :rows="boardTaskRowsById.get(id) || []"
                           :selected-columns="
                             isOpen
@@ -1572,10 +1574,11 @@ const moveLocalQueueByDrag = async (
   } catch (error) {
     showMessage(
       '',
-      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось переместить позицию. Порядок восстановлен.',
       'e'
     );
-    await handleProductionTaskUpdated();
   }
 };
 
