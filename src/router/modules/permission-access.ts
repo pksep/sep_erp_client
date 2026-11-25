@@ -30,7 +30,8 @@ const permissionAccess = async (
     'У вас нет доступа к данной странице',
     'w'
   );
-  next({ name: 'main', replace: true });
+  const fallback = to.path.startsWith('/apps/') ? 'mobile-apps' : 'main';
+  next({ name: fallback, replace: true });
 };
 
 export default permissionAccess;

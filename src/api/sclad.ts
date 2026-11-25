@@ -1,6 +1,8 @@
 import serverApi from '@/utils/api/server-api';
 import type { IScladFlagsResponse } from '@/stores/interfaces/sclad';
 import type {
+  IRevisionMaterial,
+  IMaterialAdjustment,
   IScladAssemblyRequest,
   IScladAssemblyResponse,
   IScladNeedsByParentResponse,
@@ -128,7 +130,21 @@ const useSclad = () => {
   };
 
   // Экспортируем методы склада единым объектом по паттерну остальных API-модулей.
+  /** Загружает последние изменения материалов текущего сотрудника. */
+  const getMyMaterialRevisions = (): Promise<
+    IResponseRowsPagination<ModelRevision>
+  > => serverApi.get('/sclad/revision/materials/mine', { parsed: true });
+
+  const getRevisionMaterial = (id: number): Promise<IRevisionMaterial> =>
+    serverApi.get(`/sclad/revision/materials/${id}`, { parsed: true });
+
+  const adjustMaterial = (operation: IMaterialAdjustment): Promise<number> =>
+    serverApi.post('/sclad/revision/materials', operation, { parsed: true });
+
   return {
+    getMyMaterialRevisions,
+    getRevisionMaterial,
+    adjustMaterial,
     putRemains,
     fetchNeedsByParents,
     fetchMenuIndicators,

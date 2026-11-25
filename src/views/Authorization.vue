@@ -248,7 +248,8 @@ const login = async (data: {
 
     const token = authStore.getAuth?.token;
     const params = new URLSearchParams(window.location.search);
-    const redirect = params.get('redirect');
+    const mobileLogin = router.currentRoute.value.name === 'mobile-login';
+    const redirect = mobileLogin ? null : params.get('redirect');
 
     if (redirect && token) {
       try {
@@ -262,6 +263,15 @@ const login = async (data: {
     }
 
     const redirectUrl = sessionStorage.getItem('redirectUrl');
+    if (mobileLogin) {
+      sessionStorage.removeItem('redirectUrl');
+      const destination =
+        redirectUrl && /^\/apps(?:\/|$)/.test(redirectUrl)
+          ? redirectUrl
+          : '/apps/';
+      await router.replace(destination);
+      return;
+    }
 
     if (redirectUrl) {
       sessionStorage.removeItem('redirectUrl');

@@ -27,6 +27,48 @@ import crmRoutes from '@/router/routes/crm/crm';
  */
 export const routes: RouteRecordRaw[] = [
   {
+    path: '/apps/',
+    name: 'mobile-app-shell',
+    component: () => import('@/views/MobileApps/MobileAppsLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'mobile-apps',
+        component: () => import('@/views/MobileApps/AppCatalog.vue'),
+        meta: { title: 'Приложения' }
+      },
+      {
+        path: 'login',
+        name: 'mobile-login',
+        component: () => import('@/views/Authorization.vue'),
+        meta: { title: 'Вход' }
+      },
+      {
+        path: 'revision',
+        name: 'mobile-revision',
+        component: () => import('@/views/MobileApps/RevisionHistory.vue'),
+        meta: {
+          title: 'Ревизия',
+          permission: { resource: 'warehouse.revision', action: 'view' }
+        }
+      },
+      {
+        path: 'revision/new/:materialId(\\d+)?',
+        name: 'mobile-revision-entry',
+        component: () => import('@/views/MobileApps/RevisionEntry.vue'),
+        meta: {
+          title: 'Новая операция',
+          permission: {
+            allOf: [
+              { resource: 'warehouse.revision', action: 'view' },
+              { resource: 'warehouse.revision', action: 'update' }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     component: () => import('@/layouts/MainLayout.vue'),
     path: '/',
     children: [
