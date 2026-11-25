@@ -53,7 +53,7 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
-        path: 'revision/new/:materialId(\\d+)?',
+        path: 'revision/new/:entityType(material|detal|cbed|product|instrument|equipment|inventary)?/:materialId(\\d+)?',
         name: 'mobile-revision-entry',
         component: () => import('@/views/MobileApps/RevisionEntry.vue'),
         meta: {

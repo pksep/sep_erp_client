@@ -12,7 +12,7 @@
         />
       </nav>
       <BasePage>
-        <template #title>{{ route.meta.title }}</template>
+        <template #title>{{ pageTitle }}</template>
         <RouterView :key="route.path" />
       </BasePage>
     </div>
@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { RevisionEntityTypes } from '@pksep/zod-shared';
+import { revisionType, revisionTypeNames } from './revision-types';
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -32,6 +34,14 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 
+const pageTitle = computed(() =>
+  route.name === 'mobile-revision-entry' && route.params.materialId
+    ? revisionTypeNames[
+        revisionType(route.params.entityType) ?? RevisionEntityTypes.material
+      ]
+    : route.meta.title ?? ''
+);
+
 /** Названия и адреса берутся из маршрутов, в том числе при входе по прямой ссылке. */
 const breadcrumbs = computed<BreadcrumbsType>(() => {
   const parents: string[] = [];
@@ -41,7 +51,7 @@ const breadcrumbs = computed<BreadcrumbsType>(() => {
 
   return [...parents.map(name => router.resolve({ name })), route].map(
     item => ({
-      title: item.meta.title ?? '',
+      title: item === route ? pageTitle.value : item.meta.title ?? '',
       path: item.path
     })
   );

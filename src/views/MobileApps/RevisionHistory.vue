@@ -24,13 +24,12 @@
         Повторить загрузку
       </YButton>
       <span v-else-if="!rows.length">Операций пока нет</span>
-      <YTableSimple v-else aria-label="Мои последние операции">
+      <YTable v-else aria-label="Мои последние операции" :column-count="3">
         <template #head>
           <YHeadTableRow>
-            <YTableTh scope="col">Материал</YTableTh>
-            <YTableTh class="revision-history__delta-column" scope="col"
-              >Изменение</YTableTh
-            >
+            <YTableTh scope="col">Дата</YTableTh>
+            <YTableTh scope="col">Объект</YTableTh>
+            <YTableTh scope="col">Изменение</YTableTh>
           </YHeadTableRow>
         </template>
         <template #body>
@@ -39,26 +38,31 @@
             :key="row.id"
             class="revision-history__row"
           >
+            <YTableTd class="center"
+              ><time>{{ formatDate(row.createdAt) }}</time></YTableTd
+            >
             <YTableTd class="revision-history__material">
               <RouterLink
                 v-if="canUpdate && row.entity?.name"
                 class="link revision-history__material-link"
                 :to="{
                   name: 'mobile-revision-entry',
-                  params: { materialId: row.entity_id }
+                  params: {
+                    materialId: row.entity_id,
+                    entityType: row.entity_type
+                  }
                 }"
               >
                 {{ row.entity.name }}
               </RouterLink>
-              <span v-else>{{ row.entity?.name || 'Материал удалён' }}</span>
-              <time>{{ formatDate(row.createdAt) }}</time>
+              <span v-else>{{ row.entity?.name || 'Объект недоступен' }}</span>
             </YTableTd>
             <YTableTd class="center revision-history__delta">{{
               signed.format(row.new_count - row.last_count)
             }}</YTableTd>
           </YTableRow>
         </template>
-      </YTableSimple>
+      </YTable>
     </SectionBlock>
   </div>
 </template>
@@ -76,7 +80,7 @@ import { showMessage } from '@/utils';
 const router = useRouter();
 const permissions = usePermissionsStore();
 const canUpdate = computed(() => permissions.can('apps.revision', 'update'));
-const { getMyMaterialRevisions } = useSclad();
+const { getMyRevisions } = useSclad();
 const rows = ref<ModelRevision[]>([]);
 const loading = ref(true);
 const failed = ref(false);
@@ -94,7 +98,7 @@ const load = async (): Promise<void> => {
   loading.value = true;
   failed.value = false;
   try {
-    rows.value = (await getMyMaterialRevisions()).rows;
+    rows.value = (await getMyRevisions()).rows;
   } catch {
     failed.value = true;
     showMessage('', 'Не удалось загрузить операции', 'e');
@@ -131,18 +135,9 @@ onMounted(load);
   overflow-wrap: anywhere;
 }
 
-.revision-history__material time {
-  display: block;
-  color: var(--text-secondary);
-}
-
 .revision-history__material-link::after {
   content: '';
   position: absolute;
   inset: 0;
-}
-
-.revision-history__delta-column {
-  width: 35%;
 }
 </style>

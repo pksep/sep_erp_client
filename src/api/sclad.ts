@@ -2,7 +2,7 @@ import serverApi from '@/utils/api/server-api';
 import type { IScladFlagsResponse } from '@/stores/interfaces/sclad';
 import type {
   IRevisionMaterial,
-  IMaterialAdjustment,
+  IObjectAdjustment,
   IScladAssemblyRequest,
   IScladAssemblyResponse,
   IScladNeedsByParentResponse,
@@ -17,6 +17,7 @@ import {
   IzdType,
   ModelRemain,
   ModelRevision,
+  RevisionEntityTypes,
   RevisionUpdateDtoZodType
 } from '@pksep/zod-shared';
 
@@ -129,22 +130,49 @@ const useSclad = () => {
     return result;
   };
 
-  // Экспортируем методы склада единым объектом по паттерну остальных API-модулей.
-  /** Загружает последние изменения материалов текущего сотрудника. */
-  const getMyMaterialRevisions = (): Promise<
-    IResponseRowsPagination<ModelRevision>
-  > => serverApi.get('/sclad/revision/materials/mine', { parsed: true });
+  /** Загружает последние изменения текущего сотрудника по всем типам объектов. */
+  const getMyRevisions = (): Promise<IResponseRowsPagination<ModelRevision>> =>
+    serverApi.get('/sclad/revision/mine', { parsed: true });
 
-  const getRevisionMaterial = (id: number): Promise<IRevisionMaterial> =>
-    serverApi.get(`/sclad/revision/materials/${id}`, { parsed: true });
+  /** Для материала доступны алиасы и единицы, для остальных объектов берём карточку со склада. */
+  const getRevisionObject = async (
+    entityType: RevisionEntityTypes,
+    id: number
+  ): Promise<IRevisionMaterial> => {
+    if (entityType === RevisionEntityTypes.material) {
+      return serverApi.get(`/sclad/revision/materials/${id}`, { parsed: true });
+    }
 
-  const adjustMaterial = (operation: IMaterialAdjustment): Promise<number> =>
-    serverApi.post('/sclad/revision/materials', operation, { parsed: true });
+    const { rows } = await fetchRemainsPagination({
+      entityType,
+      entityId: id,
+      page: 0,
+      searchString: ''
+    });
+    const item = rows[0];
+    if (!item) throw new Error('Объект не найден или в архиве');
+
+    return {
+      id: item.id,
+      name: item.name,
+      quantity: item.quantity,
+      reserved: item.in_kit ?? 0,
+      aliases: [],
+      photo: item.ava_path || null,
+      type: item.designation || null,
+      subtype: null,
+      baseUnit: 'шт.'
+    };
+  };
+
+  /** Проверяет остаток и проводит операцию на складе. */
+  const adjustObject = (operation: IObjectAdjustment): Promise<number> =>
+    serverApi.post('/sclad/revision/objects', operation, { parsed: true });
 
   return {
-    getMyMaterialRevisions,
-    getRevisionMaterial,
-    adjustMaterial,
+    getMyRevisions,
+    getRevisionObject,
+    adjustObject,
     putRemains,
     fetchNeedsByParents,
     fetchMenuIndicators,
