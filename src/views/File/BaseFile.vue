@@ -1402,7 +1402,7 @@ section.base-file-page_grid {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Фильтры занимают левую часть панели; действия располагаются справа. */
+/* Сохраняем ширину фильтров после переноса действий под сетку. */
 section.base-file-page_grid :deep(.file-window__toolbar) {
   grid-template-columns: minmax(min-content, 7fr) minmax(0, 10fr);
   column-gap: 20px;
@@ -1484,10 +1484,6 @@ div.base-file-page__btns {
   section.base-file-page_grid :deep(.file-window__toolbar-search) {
     flex-basis: 280px;
     flex-shrink: calc(180 / 280);
-  }
-
-  section.base-file-page_grid :deep(.file-window__selection) {
-    margin-left: 100px;
   }
 }
 

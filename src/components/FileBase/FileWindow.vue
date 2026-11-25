@@ -42,65 +42,6 @@
           @change="item => changeParams('typeFile', item)"
         />
       </div>
-
-      <div
-        v-if="
-          props.viewMode === 'grid' && !props.inModal && checkedFiles.length
-        "
-        aria-label="Действия с выбранными файлами"
-        class="file-window__selection"
-        data-tour-id="BaseFile-Selection"
-        role="group"
-        :aria-busy="props.selectionBusy"
-        :data-testid="`${props.dataTestid}-Selection`"
-      >
-        <YButton
-          size="little"
-          :data-testid="`${props.dataTestid}-Selection-Download`"
-          :disabled="props.selectionBusy"
-          @click="emits('downloadSelected', checkedFiles)"
-          @keydown.enter.prevent
-        >
-          <template #left-icon>
-            <YIcon height="16" name="download" width="16" />
-          </template>
-          Скачать
-        </YButton>
-        <YButton
-          v-permission-disabled="{
-            resource: 'files.library',
-            action: 'archive'
-          }"
-          size="little"
-          :data-testid="`${props.dataTestid}-Selection-Archive`"
-          :disabled="props.selectionBusy"
-          @click="emits('archiveSelected', checkedFiles)"
-          @keydown.enter.prevent
-        >
-          <template #left-icon>
-            <YIcon height="16" name="archive" width="16" />
-          </template>
-          Архив
-        </YButton>
-        <span
-          aria-live="polite"
-          :data-testid="`${props.dataTestid}-Selection-Count`"
-        >
-          {{ selectionLabel }}
-        </span>
-        <YButton
-          aria-label="Сбросить выбор файлов"
-          class="file-window__selection-clear"
-          size="little"
-          type="ghost"
-          :data-testid="`${props.dataTestid}-Selection-Clear`"
-          :disabled="props.selectionBusy"
-          @click="clearSelection()"
-          @keydown.enter.prevent
-        >
-          <YIcon height="16" name="cross-small" width="16" />
-        </YButton>
-      </div>
     </div>
 
     <slot
@@ -130,6 +71,67 @@
       @load-more="paginationFetch"
       @refresh="state.isPaginationError ? paginationFetch() : unmountRefresh()"
     />
+
+    <div
+      v-if="props.viewMode === 'grid' && !props.inModal && checkedFiles.length"
+      aria-label="Действия с выбранными файлами"
+      class="file-window__selection"
+      data-tour-id="BaseFile-Selection"
+      role="group"
+      :aria-busy="props.selectionBusy"
+      :data-testid="`${props.dataTestid}-Selection`"
+    >
+      <div class="file-window__selection-actions">
+        <YButton
+          size="medium"
+          :data-testid="`${props.dataTestid}-Selection-Download`"
+          :disabled="props.selectionBusy"
+          @click="emits('downloadSelected', checkedFiles)"
+          @keydown.enter.prevent
+        >
+          <template #left-icon>
+            <YIcon height="16" name="download" width="16" />
+          </template>
+          Скачать
+        </YButton>
+        <YButton
+          v-permission-disabled="{
+            resource: 'files.library',
+            action: 'archive'
+          }"
+          size="medium"
+          :data-testid="`${props.dataTestid}-Selection-Archive`"
+          :disabled="props.selectionBusy"
+          @click="emits('archiveSelected', checkedFiles)"
+          @keydown.enter.prevent
+        >
+          <template #left-icon>
+            <YIcon height="16" name="archive" width="16" />
+          </template>
+          Архив
+        </YButton>
+      </div>
+      <div class="file-window__selection-summary">
+        <span
+          aria-live="polite"
+          :data-testid="`${props.dataTestid}-Selection-Count`"
+        >
+          {{ selectionLabel }}
+        </span>
+        <YButton
+          aria-label="Сбросить выбор файлов"
+          class="file-window__selection-clear"
+          size="little"
+          type="ghost"
+          :data-testid="`${props.dataTestid}-Selection-Clear`"
+          :disabled="props.selectionBusy"
+          @click="clearSelection()"
+          @keydown.enter.prevent
+        >
+          <YIcon height="16" name="cross-small" width="16" />
+        </YButton>
+      </div>
+    </div>
 
     <UniTable
       v-if="props.viewMode !== 'grid' || props.inModal"
@@ -743,13 +745,39 @@ defineExpose({
 }
 
 .file-window__selection {
+  position: sticky;
+  bottom: 30px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 15px;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+  background: var(--surface-overlay);
+  box-shadow: 0 0 22px 0 #00000012;
+  color: var(--text-brand);
+}
+
+.file-window__selection-actions {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.file-window__selection-summary {
   display: flex;
   align-items: center;
   justify-self: end;
-  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
-  color: var(--text-brand);
+  font-weight: 600;
 }
 
 .file-window__selection .file-window__selection-clear {
@@ -909,6 +937,19 @@ defineExpose({
 button.button__add {
   margin-top: 10px;
   margin-left: auto;
+}
+
+@media screen and (width <= 600px) {
+  .file-window__selection {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .file-window__selection-actions,
+  .file-window__selection-summary {
+    grid-column: 1;
+    justify-self: center;
+  }
 }
 
 @media screen and (width <= 1300px) {
