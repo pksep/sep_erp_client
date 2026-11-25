@@ -1,10 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 
-const { api, auth } = vi.hoisted(() => {
+const { api, auth, sync } = vi.hoisted(() => {
+  const sync = { receive: (_data: unknown): void => {} };
   vi.stubGlobal(
     'BroadcastChannel',
     class {
+      onmessage: ((event: MessageEvent) => void) | null = null;
+
+      constructor() {
+        sync.receive = (data: unknown): void => {
+          this.onmessage?.(new MessageEvent('message', { data }));
+        };
+      }
       /** Keeps read-all broadcasts local to the test. */
       postMessage(_message: unknown): void {}
     }
@@ -12,8 +20,10 @@ const { api, auth } = vi.hoisted(() => {
 
   return {
     auth: { _sessionRevision: 1 },
+    sync,
     api: {
-      fetchUnreadCount: vi.fn<() => Promise<{ count: number }>>(),
+      fetchUnreadCount:
+        vi.fn<(signal?: AbortSignal) => Promise<{ count: number }>>(),
       markAllAsRead: vi.fn()
     }
   };
@@ -41,6 +51,40 @@ afterEach((): void => {
 });
 
 describe('Unread refresh demand coalescing', () => {
+  it('refreshes on visibility and cross-tab sync before a hanging older response completes', async (): Promise<void> => {
+    const first = Promise.withResolvers<{ count: number }>();
+    const visible = Promise.withResolvers<{ count: number }>();
+    const syncing = Promise.withResolvers<{ count: number }>();
+    api.fetchUnreadCount
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(visible.promise)
+      .mockReturnValueOnce(syncing.promise)
+      .mockResolvedValueOnce({ count: 6 });
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const store = useNotificationStore();
+    store.initCrossTabSync();
+    store.unreadCount = 2;
+    const pending = [store.loadUnreadCount(), store.loadUnreadCount()];
+    const oldSignal = api.fetchUnreadCount.mock.calls[0][0];
+
+    window.dispatchEvent(new Event('visibilitychange'));
+    expect(api.fetchUnreadCount).toHaveBeenCalledTimes(2);
+    expect(oldSignal?.aborted).toBe(true);
+    visible.resolve({ count: 5 });
+    await vi.waitFor(() => expect(store.unreadCount).toBe(5));
+
+    sync.receive({ type: 'SYNC_UNREAD' });
+    expect(api.fetchUnreadCount).toHaveBeenCalledTimes(3);
+    sync.receive({ type: 'SYNC_UNREAD' });
+    await vi.waitFor(() => expect(store.unreadCount).toBe(6));
+    // Even a transport that ignores cancellation cannot overwrite the fresh badge.
+    first.resolve({ count: 99 });
+    syncing.resolve({ count: 98 });
+    await Promise.all(pending);
+    expect(store.unreadCount).toBe(6);
+    expect(api.fetchUnreadCount).toHaveBeenCalledTimes(4);
+  });
+
   it('replaces 20 overlapping reads with one active and one fresh trailing read', async (): Promise<void> => {
     const first = Promise.withResolvers<{ count: number }>();
     const trailing = Promise.withResolvers<{ count: number }>();

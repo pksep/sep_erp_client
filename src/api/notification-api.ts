@@ -40,12 +40,15 @@ const useNotificationApi = () => {
   /**
    * Получить количество непрочитанных уведомлений.
    */
-  const fetchUnreadCount = async (): Promise<{ count: number }> => {
+  const fetchUnreadCount = async (
+    signal?: AbortSignal
+  ): Promise<{ count: number }> => {
     // Бейдж остаётся пустым без обращения к сервису.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) return { count: 0 };
 
     const response = await notificationApi.get('/notifications/unread-count', {
-      parsed: true
+      parsed: true,
+      request: { signal }
     });
     return response;
   };

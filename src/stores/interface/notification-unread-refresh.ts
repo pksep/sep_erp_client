@@ -3,4 +3,5 @@ export interface INotificationUnreadRefresh {
   sessionRevision: number;
   pending: boolean;
   promise: Promise<number> | null;
+  controller: AbortController;
 }

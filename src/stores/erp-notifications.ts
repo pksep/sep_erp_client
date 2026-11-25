@@ -284,6 +284,7 @@ export const useNotificationStore = defineStore('notification', () => {
       new Date(readBefore).getTime()
     );
     lastUnreadRequestId += 1;
+    cancelUnreadRefresh();
     if (broadcastTimer) clearTimeout(broadcastTimer);
     // После смены сортировки следующая прокрутка начинает серверный список заново.
     nextLoadMoreOffset = 0;
@@ -314,6 +315,7 @@ export const useNotificationStore = defineStore('notification', () => {
     isMarkingAllRead.value = true;
     markAllReadError.value = '';
     lastUnreadRequestId += 1;
+    cancelUnreadRefresh();
 
     try {
       const result = await api.markAllAsRead();
@@ -346,7 +348,7 @@ export const useNotificationStore = defineStore('notification', () => {
       }
 
       if (event.data.type === 'SYNC_UNREAD') {
-        void loadUnreadCount();
+        void loadUnreadCount(true);
       }
 
       if (event.data.type === 'MARK_READ') {
@@ -364,7 +366,7 @@ export const useNotificationStore = defineStore('notification', () => {
 
     window.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        void loadUnreadCount();
+        void loadUnreadCount(true);
       }
     });
   };
@@ -536,10 +538,15 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   };
 
-  /**
-   * Загрузить количество непрочитанных уведомлений для бейджа.
-   */
-  const loadUnreadCount = async (): Promise<number> => {
+  /** Отменяет чтение, которое уже не может обновлять текущий счётчик. */
+  const cancelUnreadRefresh = (): void => {
+    const previous = unreadRefresh;
+    unreadRefresh = null;
+    previous?.controller.abort();
+  };
+
+  /** Читает бейдж; явная синхронизация сразу заменяет устаревший запрос. */
+  const loadUnreadCount = async (restart = false): Promise<number> => {
     // Массовый ответ сам обновит счётчик без дополнительного HTTP-запроса.
     if (isMarkingAllRead.value) return unreadCount.value;
 
@@ -554,6 +561,7 @@ export const useNotificationStore = defineStore('notification', () => {
     lastUnreadRequestId += 1;
     if (
       unreadRefresh &&
+      !restart &&
       unreadRefresh.sessionRevision === sessionRevision &&
       unreadRefresh.promise
     ) {
@@ -561,10 +569,13 @@ export const useNotificationStore = defineStore('notification', () => {
       return unreadRefresh.promise;
     }
 
+    // Явная синхронизация не ждёт старого ответа; прежняя сессия также отменяется.
+    cancelUnreadRefresh();
     const refresh: INotificationUnreadRefresh = {
       sessionRevision,
       pending: true,
-      promise: null
+      promise: null,
+      controller: new AbortController()
     };
     unreadRefresh = refresh;
     refresh.promise = (async (): Promise<number> => {
@@ -573,6 +584,7 @@ export const useNotificationStore = defineStore('notification', () => {
           refresh.pending = false;
           // Старый аккаунт и массовое прочтение не запускают отложенный GET.
           if (
+            unreadRefresh !== refresh ||
             sessionRevision !== useAuthStore()._sessionRevision ||
             isMarkingAllRead.value
           )
@@ -580,15 +592,19 @@ export const useNotificationStore = defineStore('notification', () => {
 
           const requestId = lastUnreadRequestId;
           try {
-            const result = await api.fetchUnreadCount();
+            const result = await api.fetchUnreadCount(
+              refresh.controller.signal
+            );
             if (
               requestId === lastUnreadRequestId &&
+              unreadRefresh === refresh &&
               sessionRevision === useAuthStore()._sessionRevision
             )
               unreadCount.value = result.count;
           } catch (error) {
             // Сбой сохраняет последнее значение; новая потребность всё ещё обрабатывается.
-            console.error('Ошибка загрузки счётчика непрочитанных:', error);
+            if (!refresh.controller.signal.aborted)
+              console.error('Ошибка загрузки счётчика непрочитанных:', error);
           }
         }
 
