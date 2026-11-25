@@ -22,16 +22,6 @@
           <BaseTitle>{{ item.name }}</BaseTitle>
         </div>
         <div class="revision-entry__tools">
-          <YButton
-            aria-label="Изменить выбранный объект"
-            size="small"
-            title="Изменить"
-            type="ghost"
-            :disabled="saving"
-            @click="changeObject"
-          >
-            <YIcon name="editing" :height="18" :width="18" />
-          </YButton>
           <YTooltip
             v-if="entityType === RevisionEntityTypes.material"
             hint="Сформировать QR-код на материал"
@@ -46,6 +36,16 @@
               <YIcon name="qr-code" :height="18" :width="18" />
             </YButton>
           </YTooltip>
+          <YButton
+            aria-label="Изменить выбранный объект"
+            size="small"
+            title="Изменить"
+            type="ghost"
+            :disabled="saving"
+            @click="changeObject"
+          >
+            <YIcon name="editing" :height="18" :width="18" />
+          </YButton>
         </div>
       </div>
       <img
@@ -393,7 +393,7 @@ onMounted(() => {
 .revision-entry__switch {
   box-sizing: border-box;
   width: auto;
-  margin-inline: -15px;
+  margin-inline: -7px;
   border: 1px solid var(--border-table);
 }
 
