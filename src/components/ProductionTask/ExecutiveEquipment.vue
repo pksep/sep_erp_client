@@ -3306,6 +3306,10 @@ button.executive-table__start-time-button {
   bottom: 0;
 }
 
+.executive-table__executer-button {
+  align-self: center;
+}
+
 @media print {
   .executive-table__th_image,
   .executive-equipment__col_image {

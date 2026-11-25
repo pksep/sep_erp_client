@@ -17,6 +17,16 @@ export interface IProductionQueueDragOrigin {
   scrollLeft: number;
 }
 
+/** Геометрия области прокрутки обновляется только при изменении её расположения. */
+export interface IProductionQueueDragViewport {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  height: number;
+  maxScrollTop: number;
+}
+
 /** Общая проверка строк источника и цели в таблицах Sortable. */
 export interface IProductionQueueDragMoveEvent<T> {
   draggedContext: { element: T };

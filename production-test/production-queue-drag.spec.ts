@@ -46,6 +46,10 @@ describe('прокрутка при переносе строки локальн
     row = scrollElement.querySelector('tbody tr');
     scrollElement.scrollTop = 300;
     Object.defineProperty(scrollElement, 'clientHeight', { value: 400 });
+    Object.defineProperty(scrollElement, 'scrollHeight', {
+      value: 2000,
+      configurable: true
+    });
     vi.spyOn(scrollElement, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(100, 100, 600, 400)
     );
@@ -301,6 +305,164 @@ describe('прокрутка при переносе строки локальн
     expect(scrollElement.scrollTop).toBe(295);
     wheel(1, 2);
     expect(scrollElement.scrollTop).toBe(695);
+  });
+
+  it('не измеряет геометрию и не держит цикл кадров при переносе в центре', (): void => {
+    render();
+    controls.startQueueDrag({ item: row });
+    runFrame();
+    const measurements = vi.mocked(scrollElement.getBoundingClientRect).mock
+      .calls.length;
+    const frames = vi.mocked(window.requestAnimationFrame).mock.calls.length;
+
+    for (let index = 0; index < 60; index++) movePointer(280 + (index % 20));
+
+    expect(scrollElement.getBoundingClientRect).toHaveBeenCalledTimes(
+      measurements
+    );
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(frames);
+    expect(scrollElement.scrollTop).toBe(300);
+  });
+
+  it('прокручивает у края по сохранённым границам и засыпает у предела', (): void => {
+    render();
+    controls.startQueueDrag({ item: row });
+    movePointer(650);
+    const measurements = vi.mocked(scrollElement.getBoundingClientRect).mock
+      .calls.length;
+
+    for (let index = 1; index <= 10; index++) runFrame(index * 16);
+
+    expect(scrollElement.getBoundingClientRect).toHaveBeenCalledTimes(
+      measurements
+    );
+    expect(scrollElement.scrollTop).toBeGreaterThan(300);
+    scrollElement.scrollTop = 1600;
+    const frames = vi.mocked(window.requestAnimationFrame).mock.calls.length;
+    runFrame(176);
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(frames);
+    // Движение от нижнего предела к верхнему снова запускает тот же захват.
+    movePointer(120);
+    runFrame(192);
+    expect(scrollElement.scrollTop).toBeLessThan(1600);
+  });
+
+  it('объединяет изменения viewport и игнорирует внутреннюю прокрутку таблицы', (): void => {
+    render();
+    controls.startQueueDrag({ item: row });
+    runFrame();
+    const measurements = vi.mocked(scrollElement.getBoundingClientRect).mock
+      .calls.length;
+    const frames = vi.mocked(window.requestAnimationFrame).mock.calls.length;
+    // Scroll не всплывает, но capture-подписка окна должна распознать контейнер.
+    const scrollEvent = new Event('scroll');
+    Object.defineProperty(scrollEvent, 'target', { value: scrollElement });
+    window.dispatchEvent(scrollEvent);
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(frames);
+
+    vi.mocked(scrollElement.getBoundingClientRect).mockReturnValue(
+      new DOMRect(100, -30, 600, 400)
+    );
+    for (let index = 0; index < 10; index++)
+      window.dispatchEvent(new Event('resize'));
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(frames + 1);
+    expect(scrollElement.getBoundingClientRect).toHaveBeenCalledTimes(
+      measurements
+    );
+    runFrame(32);
+    expect(scrollElement.getBoundingClientRect).toHaveBeenCalledTimes(
+      measurements + 1
+    );
+
+    controls.stopQueueDrag();
+    const stoppedMeasurements = vi.mocked(scrollElement.getBoundingClientRect)
+      .mock.calls.length;
+    window.dispatchEvent(new Event('resize'));
+    runFrame(48);
+    expect(scrollElement.getBoundingClientRect).toHaveBeenCalledTimes(
+      stoppedMeasurements
+    );
+  });
+
+  it('выносит fixed-копию из ScrollWrapper, сохраняя её внутри dialog', (): void => {
+    const dialog = document.createElement('dialog');
+    const preview = row.cloneNode(true);
+    if (!(preview instanceof HTMLElement)) throw new Error('Нет копии строки');
+    preview.className = 'production-queue-drag-preview';
+    preview.style.position = 'fixed';
+    dialog.append(scrollElement);
+    row.parentElement.append(preview);
+    document.body.append(dialog);
+    render();
+
+    try {
+      controls.startQueueDrag({ item: row });
+      expect(preview.parentElement).toBe(dialog);
+      expect(scrollElement.contains(preview)).toBe(false);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(preview.isConnected).toBe(false);
+    } finally {
+      dialog.remove();
+    }
+  });
+
+  it('сохраняет родителя absolute-копии для системы координат Sortable на iOS', (): void => {
+    const dialog = document.createElement('dialog');
+    const preview = document.createElement('tr');
+    preview.className = 'production-queue-drag-preview';
+    preview.style.position = 'absolute';
+    dialog.append(scrollElement);
+    row.parentElement.append(preview);
+    document.body.append(dialog);
+    render();
+
+    try {
+      controls.startQueueDrag({ item: row });
+      expect(preview.parentElement).toBe(row.parentElement);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(preview.isConnected).toBe(false);
+    } finally {
+      dialog.remove();
+    }
+  });
+
+  it('обновляет геометрию после изменения размеров и отключает наблюдатель после переноса', (): void => {
+    let resized: ResizeObserverCallback;
+    const disconnected = vi.fn();
+    const observer: ResizeObserver = {
+      observe: vi.fn(),
+      unobserve: vi.fn(),
+      disconnect: disconnected
+    };
+    vi.spyOn(globalThis, 'ResizeObserver').mockImplementation(
+      /** Сохраняет уведомление браузера без зависимости от layout jsdom. */
+      function createObserver(
+        callback: ResizeObserverCallback
+      ): ResizeObserver {
+        resized = callback;
+
+        return observer;
+      }
+    );
+    render();
+    controls.startQueueDrag({ item: row });
+    runFrame();
+    const measurements = vi.mocked(scrollElement.getBoundingClientRect).mock
+      .calls.length;
+    const frames = vi.mocked(window.requestAnimationFrame).mock.calls.length;
+    resized([], observer);
+    resized([], observer);
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(frames + 1);
+    runFrame(32);
+    expect(scrollElement.getBoundingClientRect).toHaveBeenCalledTimes(
+      measurements + 1
+    );
+    controls.stopQueueDrag();
+    expect(disconnected).toHaveBeenCalledOnce();
+    const stoppedFrames = vi.mocked(window.requestAnimationFrame).mock.calls
+      .length;
+    resized([], observer);
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(stoppedFrames);
   });
 
   it('освобождает колесо и отменяет кадр при отпускании, потере фокуса и размонтировании', (): void => {

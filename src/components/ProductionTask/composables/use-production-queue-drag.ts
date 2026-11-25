@@ -3,7 +3,8 @@ import type {
   IProductionQueueDragControls,
   IProductionQueueDragEvent,
   IProductionQueueDragOrigin,
-  IProductionQueueDragOptions
+  IProductionQueueDragOptions,
+  IProductionQueueDragViewport
 } from '../interface/production-queue-drag';
 import '../production-queue-drag.css';
 
@@ -34,6 +35,11 @@ export const useProductionQueueDrag = (
   let cancelledSelectionElement: HTMLElement | null = null;
   let frameId: number | null = null;
   let paginationResumeFrame: number | null = null;
+  let viewport: IProductionQueueDragViewport | null = null;
+  let viewportDirty = false;
+  let headElement: HTMLElement | null = null;
+  let totalElement: HTMLElement | null = null;
+  let resizeObserver: ResizeObserver | null = null;
   let lastFrameTime = 0;
   let pointerX = 0;
   let pointerY = 0;
@@ -152,6 +158,7 @@ export const useProductionQueueDrag = (
 
     pointerX = point.clientX;
     pointerY = point.clientY;
+    updateScrollLoop();
   };
 
   /** Прокручивает только текущую таблицу; поддерживает колесо и трекпад. */
@@ -163,7 +170,7 @@ export const useProductionQueueDrag = (
       event.deltaMode === 1
         ? 20
         : event.deltaMode === 2
-          ? scrollElement.clientHeight
+          ? viewport?.height ?? scrollElement.clientHeight
           : 1;
 
     scrollElement.scrollTop += event.deltaY * unit;
@@ -171,44 +178,111 @@ export const useProductionQueueDrag = (
     event.preventDefault();
   };
 
-  /** Продолжает прокрутку у края даже при неподвижном указателе за таблицей. */
-  const scrollFrame = (time: number): void => {
+  /** Читает размеры одним блоком, не заставляя браузер пересчитывать их каждый кадр. */
+  const measureViewport = (): void => {
     if (!scrollElement) return;
 
     const bounds = scrollElement.getBoundingClientRect();
-    const head = scrollElement.querySelector('thead')?.getBoundingClientRect();
-    const total = scrollElement
-      .querySelector('.executive-table__row_result')
-      ?.getBoundingClientRect();
+    const head = headElement?.getBoundingClientRect();
+    const total = totalElement?.getBoundingClientRect();
     // Шапка и итог перекрывают строки и не должны уменьшать зону срабатывания.
-    const top = Math.max(bounds.top, head?.bottom ?? bounds.top, 0);
-    const bottom = Math.min(
-      bounds.bottom,
-      total?.top ?? bounds.bottom,
-      window.innerHeight
-    );
+    viewport = {
+      left: bounds.left,
+      right: bounds.right,
+      top: Math.max(bounds.top, head?.bottom ?? bounds.top, 0),
+      bottom: Math.min(
+        bounds.bottom,
+        total?.top ?? bounds.bottom,
+        window.innerHeight
+      ),
+      height: scrollElement.clientHeight,
+      maxScrollTop: Math.max(
+        0,
+        scrollElement.scrollHeight - scrollElement.clientHeight
+      )
+    };
+    viewportDirty = false;
+  };
+
+  /** Вычисляет скорость из сохранённых границ, без чтения layout при движении мыши. */
+  const getScrollDirection = (): number => {
+    if (!viewport) return 0;
+
+    const { left, right, top, bottom } = viewport;
     const edgeSize = Math.min(64, (bottom - top) / 3);
-    const elapsed = lastFrameTime ? Math.min(time - lastFrameTime, 32) : 16;
-    lastFrameTime = time;
 
     // Выход вверх/вниз продолжает перенос; уход в сторону останавливает прокрутку.
-    if (
-      edgeSize > 0 &&
-      pointerX >= bounds.left - 64 &&
-      pointerX <= bounds.right + 64
-    ) {
-      const direction =
-        pointerY < top + edgeSize
-          ? -Math.min(1, (top + edgeSize - pointerY) / edgeSize)
-          : pointerY > bottom - edgeSize
-            ? Math.min(1, (pointerY - bottom + edgeSize) / edgeSize)
-            : 0;
+    if (edgeSize <= 0 || pointerX < left - 64 || pointerX > right + 64)
+      return 0;
 
-      // Скорость зависит от близости к краю, а не от частоты кадров монитора.
-      scrollElement.scrollTop += direction * elapsed * 0.75;
+    return pointerY < top + edgeSize
+      ? -Math.min(1, (top + edgeSize - pointerY) / edgeSize)
+      : pointerY > bottom - edgeSize
+        ? Math.min(1, (pointerY - bottom + edgeSize) / edgeSize)
+        : 0;
+  };
+
+  /** Запрашивает не больше одного кадра, пока таблица действительно требует работы. */
+  const requestScrollFrame = (): void => {
+    if (scrollElement && frameId === null) {
+      frameId = window.requestAnimationFrame(scrollFrame);
+    }
+  };
+
+  /** В центре таблицы останавливает цикл; у края запускает его снова. */
+  const updateScrollLoop = (): void => {
+    if (!scrollElement) return;
+
+    if (viewportDirty || getScrollDirection() !== 0) {
+      requestScrollFrame();
+      return;
     }
 
-    frameId = window.requestAnimationFrame(scrollFrame);
+    if (frameId !== null) window.cancelAnimationFrame(frameId);
+    frameId = null;
+    lastFrameTime = 0;
+  };
+
+  /** Объединяет изменения размеров в один замер ближайшего кадра. */
+  const invalidateViewport = (): void => {
+    if (!scrollElement) return;
+
+    viewportDirty = true;
+    requestScrollFrame();
+  };
+
+  /** Внутренняя прокрутка не сдвигает закреплённую шапку и границы контейнера. */
+  const handleViewportScroll = (event: Event): void => {
+    if (event.target !== scrollElement) invalidateViewport();
+  };
+
+  /** Продолжает прокрутку у края, не измеряя таблицу на каждом кадре. */
+  const scrollFrame = (time: number): void => {
+    frameId = null;
+    if (!scrollElement) return;
+
+    if (viewportDirty) measureViewport();
+    const direction = getScrollDirection();
+    if (!viewport || direction === 0) {
+      lastFrameTime = 0;
+      return;
+    }
+
+    const elapsed = lastFrameTime ? Math.min(time - lastFrameTime, 32) : 16;
+    lastFrameTime = time;
+    const current = scrollElement.scrollTop;
+    const next = Math.max(
+      0,
+      Math.min(viewport.maxScrollTop, current + direction * elapsed * 0.75)
+    );
+    // У предела прокрутки не оставляем бессмысленный бесконечный цикл.
+    if (next === current) {
+      lastFrameTime = 0;
+      return;
+    }
+
+    scrollElement.scrollTop = next;
+    requestScrollFrame();
   };
 
   /** Возвращает обычное выделение текста после отпускания отменённого захвата. */
@@ -248,6 +322,10 @@ export const useProductionQueueDrag = (
     document.removeEventListener('mousemove', updatePointer, true);
     document.removeEventListener('touchmove', updatePointer, true);
     document.removeEventListener('wheel', handleWheel, true);
+    window.removeEventListener('scroll', handleViewportScroll, true);
+    window.removeEventListener('resize', invalidateViewport);
+    resizeObserver?.disconnect();
+    resizeObserver = null;
     window.removeEventListener('keydown', handleEscape, true);
     window.removeEventListener('blur', stopQueueDrag);
     scrollElement?.classList.remove('production-queue-drag-active');
@@ -257,6 +335,10 @@ export const useProductionQueueDrag = (
     origin = null;
     frameId = null;
     lastFrameTime = 0;
+    viewport = null;
+    viewportDirty = false;
+    headElement = null;
+    totalElement = null;
     resumePagination();
   };
 
@@ -335,19 +417,32 @@ export const useProductionQueueDrag = (
 
     if (event.originalEvent) updatePointer(event.originalEvent);
 
-    // Копия вынесена из таблицы: фиксируем ширины ячеек, чтобы столбцы не сжались.
+    headElement = scrollElement.querySelector('thead');
+    totalElement = scrollElement.querySelector('.executive-table__row_result');
+    measureViewport();
+
+    // Сначала читаем все ширины: чередование чтения и записи вызывает лишний layout.
+    const cellWidths = Array.from(
+      event.item.children,
+      cell => cell.getBoundingClientRect().width
+    );
     const preview = document.querySelector<HTMLElement>(
       '.production-queue-drag-preview'
     );
     previewElement = preview;
 
-    Array.from(event.item.children).forEach((cell, index): void => {
+    cellWidths.forEach((width, index): void => {
       const previewCell = preview?.children[index];
 
       if (previewCell instanceof HTMLElement) {
-        previewCell.style.width = `${cell.getBoundingClientRect().width}px`;
+        previewCell.style.width = `${width}px`;
       }
     });
+
+    // Fixed-копия остаётся в top layer dialog, но выходит из наблюдаемого ScrollWrapper.
+    // На iOS Sortable использует absolute и свою систему координат — её сохраняем.
+    const dialog = scrollElement.closest('dialog');
+    if (dialog && preview?.style.position === 'fixed') dialog.append(preview);
 
     scrollElement.classList.add('production-queue-drag-active');
     document.addEventListener('pointermove', updatePointer, true);
@@ -362,7 +457,20 @@ export const useProductionQueueDrag = (
     });
     window.addEventListener('blur', stopQueueDrag);
     window.addEventListener('keydown', handleEscape, true);
-    frameId = window.requestAnimationFrame(scrollFrame);
+    window.addEventListener('scroll', handleViewportScroll, true);
+    window.addEventListener('resize', invalidateViewport, { passive: true });
+    resizeObserver = new ResizeObserver(invalidateViewport);
+    const observed = new Set([
+      scrollElement,
+      scrollElement.parentElement,
+      scrollElement.querySelector('table'),
+      headElement,
+      totalElement
+    ]);
+    for (const element of observed) {
+      if (element) resizeObserver.observe(element);
+    }
+    requestScrollFrame();
   };
 
   // Закрытие модального окна или отключение сортировки тоже завершает прокрутку.

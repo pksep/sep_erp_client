@@ -3153,6 +3153,10 @@ td.executive-table__td_name :deep(.table-name-cell) {
   bottom: 0;
 }
 
+.executive-table__executer-button {
+  align-self: center;
+}
+
 .executive-table__row td.executive-table__td {
   /* border-bottom: 0.5px solid transparent; */
 }
