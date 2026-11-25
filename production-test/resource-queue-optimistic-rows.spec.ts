@@ -1,0 +1,264 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  enableAutoUnmount,
+  shallowMount,
+  flushPromises
+} from '@vue/test-utils';
+import { defineComponent, h, reactive, ref, type VNode } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import Draggable from 'vuedraggable';
+import {
+  IzdType,
+  ProductionOperationType,
+  tablesEnumConfig,
+  WorkStartCalcType
+} from '@pksep/zod-shared';
+import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
+import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import ExecutorBoardTaskRows from '@/views/Production/ProductionTask/ExecutorBoardTaskRows.vue';
+import type {
+  IExecutiveContentItem,
+  IExecutiveTableItem
+} from '@/components/ProductionTask/interface';
+import type { IExecutiveDisplayRow } from '@/components/ProductionTask/interface/executive-display-rows';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import { usePermissionsStore } from '@/stores/permissions';
+import { ProductTypeEnum } from '@/utils/enums';
+
+enableAutoUnmount(afterEach);
+
+/** Создаёт допустимую строку автоматической сборочной очереди с различимым временем. */
+const position = (id: number): IExecutiveContentItem => ({
+  id,
+  numberTask: String(id),
+  dateExecution: '',
+  dateShipment: '',
+  type: IzdType.cbed,
+  typeLabel: ProductTypeEnum.cbed,
+  entityId: id,
+  productionOperationType: ProductionOperationType.assembly,
+  shipmentId: id,
+  designation: String(id),
+  name: `Позиция ${id}`,
+  countByProductionTask: 1,
+  remaining: 1,
+  transferableQuantity: 0,
+  parentProductionTaskId: null,
+  timeToPrepare: '',
+  operation: 0,
+  operationArr: [],
+  productionTaskId: id,
+  operationPosId: id,
+  productionOperationpositionId: id,
+  operationPositionId: id,
+  workStartCalcType: WorkStartCalcType.automatic,
+  startTime: '',
+  startTimeValue: `2026-11-25T${String(id - 3).padStart(2, '0')}:00:00`,
+  deltaTime: '',
+  marks: []
+});
+
+/** Добавляет обязательные поля таблицы оборудования, сохраняя отдельную долю. */
+const equipmentPosition = (id: number): IExecutiveTableItem => ({
+  ...position(id),
+  type: IzdType.detal,
+  productionOperationType: ProductionOperationType.metalworking,
+  attention: false,
+  discontinued: false,
+  mainShipment: null,
+  operationPosId: id === 12 ? 11 : id,
+  assignmentId: id === 12 ? 82 : null
+});
+
+const stubs = {
+  Draggable: false,
+  draggableComponent: false,
+  YTable: defineComponent({
+    name: 'YTable',
+    setup(_props, { slots, expose }): () => VNode {
+      const scroll = ref<HTMLElement | null>(null);
+      expose({ scrollWrapperRef: reactive({ slotRef: scroll }) });
+
+      return (): VNode =>
+        h('div', { ref: scroll }, [h('table', slots['body-group']?.())]);
+    }
+  }),
+  YTableRow: { template: '<tr><slot/></tr>' },
+  YTableTd: { template: '<td><slot/></td>' }
+};
+
+describe.each(['user', 'equipment'])(
+  'отображение переноса до ответа: %s',
+  kind => {
+    it('сразу сохраняет результат drop, блокирует повтор и возвращает подтверждённый порядок при ошибке', async (): Promise<void> => {
+      usePermissionsStore().$patch({
+        _available: true,
+        _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+      });
+      const positions = [11, 12, 13].map(position);
+      const equipment = [11, 12, 13].map(equipmentPosition);
+      const options = {
+        global: {
+          stubs,
+          plugins: [
+            createRouter({
+              history: createMemoryHistory(),
+              routes: [{ path: '/', component: { render: (): null => null } }]
+            })
+          ],
+          directives: { 'permission-disabled': {}, 'number-colored': {} }
+        }
+      };
+      const wrapper =
+        kind === 'user'
+          ? shallowMount(ExecutiveContent, {
+              ...options,
+              props: {
+                positions,
+                selectedColumns: new Set(),
+                resourceQueueEnabled: true,
+                sortArr: [tablesEnumConfig.name, tablesEnumConfig.startTime],
+                sortByStartTime: true,
+                queueOrder: null,
+                additionalRows: [
+                  { id: 99, startTimeValue: '2026-11-25T08:30:00' }
+                ]
+              }
+            })
+          : shallowMount(ExecutiveEquipment, {
+              ...options,
+              props: {
+                items: equipment,
+                selectedColumns: new Set(),
+                resourceQueueEnabled: true,
+                manageManualStartTime: true,
+                sortArr: [tablesEnumConfig.name, tablesEnumConfig.startTime],
+                queueOrder: null
+              }
+            });
+      const draggable = wrapper.findComponent(Draggable);
+      const initial = [...draggable.props('modelValue')];
+      const moved = [...initial.slice(1), initial[0]];
+      const order: ResourceQueueRef[] =
+        kind === 'user'
+          ? (moved as IExecutiveDisplayRow[]).map(row =>
+              row.kind === 'production'
+                ? {
+                    operationPositionId: row.position.operationPositionId,
+                    assignmentId: null
+                  }
+                : { taskId: row.row.id, assignmentId: null }
+            )
+          : (moved as IExecutiveTableItem[]).map(row => ({
+              operationPositionId: row.operationPosId,
+              assignmentId: row.assignmentId ?? null
+            }));
+      const keys = (): string[] =>
+        draggable
+          .findAll('tr')
+          .map(row =>
+            row.attributes(kind === 'user' ? 'data-row-key' : 'data-testid')
+          );
+      const originalKeys = keys();
+
+      // Эмиттер Draggable сначала обновляет модель, затем отправляет change на следующем тике.
+      draggable.vm.$emit('update:modelValue', moved);
+      await flushPromises();
+      expect(keys()).toEqual([...originalKeys.slice(1), originalKeys[0]]);
+      draggable.vm.$emit('change', {
+        moved: { oldIndex: 0, newIndex: moved.length - 1, element: initial[0] }
+      });
+      await flushPromises();
+      expect(wrapper.emitted('resource-queue-move')?.[0]?.[0]).toMatchObject({
+        order
+      });
+
+      await wrapper.setProps({ queueOrder: order, queueBusy: true });
+      expect(draggable.vm.$attrs.disabled).toBe(true);
+      for (const handle of draggable.findAll('.drag-handle')) {
+        expect(handle.classes()).toContain('drag-handle_disabled');
+        expect(handle.classes()).not.toContain('drag-handle_active');
+        expect(handle.attributes('aria-disabled')).toBe('true');
+        expect(handle.attributes('title')).toBe('Сохраняется порядок позиций');
+      }
+      expect(
+        draggable.props('move')({
+          draggedContext: { element: initial[0] },
+          relatedContext: { element: initial[initial.length - 1] }
+        })
+      ).toBe(false);
+      draggable.vm.$emit('update:modelValue', initial);
+      draggable.vm.$emit('change', {
+        moved: { oldIndex: 0, newIndex: 1, element: initial[0] }
+      });
+      await flushPromises();
+      expect(wrapper.emitted('resource-queue-move')).toHaveLength(1);
+      expect(keys()).toEqual([...originalKeys.slice(1), originalKeys[0]]);
+
+      // Ошибка снимает только локальную проекцию: исходные строки не были изменены.
+      await wrapper.setProps({ queueOrder: null, queueBusy: false });
+      expect(draggable.vm.$attrs.disabled).toBe(false);
+      for (const handle of draggable.findAll('.drag-handle')) {
+        expect(handle.classes()).not.toContain('drag-handle_disabled');
+        expect(handle.classes()).toContain('drag-handle_active');
+        expect(handle.attributes('aria-disabled')).toBeUndefined();
+        expect(handle.attributes('title')).toBeUndefined();
+      }
+      expect(keys()).toEqual(originalKeys);
+      expect(positions.map(row => row.id)).toEqual([11, 12, 13]);
+      expect(equipment.map(row => row.id)).toEqual([11, 12, 13]);
+    });
+  }
+);
+
+describe('доступность захвата задачи доски в очереди сотрудника', (): void => {
+  it('отключает захват на время ожидания и возвращает его после ответа', async (): Promise<void> => {
+    usePermissionsStore().$patch({
+      _available: true,
+      _permissionKeys: ['general.projects:update']
+    });
+    const wrapper = shallowMount(ExecutorBoardTaskRows, {
+      props: {
+        columns: [tablesEnumConfig.name],
+        rows: [
+          {
+            id: 99,
+            isAutomaticStartTime: true,
+            isManualStartTime: false,
+            canEditStartDate: true,
+            canReadTask: true,
+            timeNormMinutes: 60,
+            cells: { [tablesEnumConfig.name]: 'Задача' }
+          }
+        ],
+        selectedColumns: new Set(),
+        offset: 0,
+        executorId: 44,
+        executorName: 'Сотрудник'
+      },
+      global: {
+        stubs,
+        plugins: [
+          createRouter({
+            history: createMemoryHistory(),
+            routes: [{ path: '/', component: { render: (): null => null } }]
+          })
+        ]
+      }
+    });
+    const handle = wrapper.get('.drag-handle');
+    expect(handle.classes()).toContain('drag-handle_active');
+
+    await wrapper.setProps({ queueBusy: true });
+    expect(handle.classes()).toContain('drag-handle_disabled');
+    expect(handle.classes()).not.toContain('drag-handle_active');
+    expect(handle.attributes('aria-disabled')).toBe('true');
+    expect(handle.attributes('title')).toBe('Сохраняется порядок позиций');
+
+    await wrapper.setProps({ queueBusy: false });
+    expect(handle.classes()).not.toContain('drag-handle_disabled');
+    expect(handle.classes()).toContain('drag-handle_active');
+    expect(handle.attributes('aria-disabled')).toBeUndefined();
+    expect(wrapper.emitted()).toEqual({});
+  });
+});

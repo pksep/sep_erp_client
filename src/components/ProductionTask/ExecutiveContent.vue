@@ -2,10 +2,13 @@
   <div class="executive-content" :data-testid>
     <YTable
       ref="table"
-      class="executive-table"
+      class="executive-table production-queue-drag-compact production-queue-drag-hide-controls"
+      :class="{ 'production-queue-drag-enabled': props.resourceQueueEnabled }"
       :column-count="dynamicCountColumn"
       :data-testid="`${dataTestid}-Table`"
-      @unmount-scroll="$emit('unmount-scroll', $event)"
+      @unmount-scroll="
+        !isPaginationSuspended && $emit('unmount-scroll', $event)
+      "
     >
       <template #colspan>
         <!-- drag -->
@@ -109,24 +112,23 @@
       <template #body-group>
         <Draggable
           v-model="displayRows"
-          class="table-yui-kit__body"
+          v-bind="productionQueueDragOptions"
+          class="table-yui-kit__body executive-table__body"
           handle=".drag-handle_active"
-          style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
           :disabled="props.queueBusy"
-          :group="
-            props.resourceQueueEnabled
-              ? { name: 'local-user-queue', pull: false, put: false }
-              : 'positions'
-          "
+          :group="productionQueueDragGroup"
           :item-key="getPositionKey"
           :move="canMoveDisplayRow"
           @change="handleChangeOrder"
+          @end="stopQueueDrag"
+          @start="startQueueDrag"
+          @unchoose="stopQueueDrag"
         >
           <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
-              class="executive-table__row"
+              class="executive-table__row production-queue-drag-compact-row"
               is-observed
               :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
@@ -149,13 +151,22 @@
                   <!-- drag -->
                   <YTableTd
                     class="executive-table__td drag-handle"
+                    :aria-disabled="props.queueBusy || undefined"
                     :class="{
-                      'drag-handle_active': props.resourceQueueEnabled
-                        ? canMoveQueuePosition(position)
-                        : position.type !== IzdType.detal &&
-                          position?.currentOperation?.typeOperationId !== 26
+                      'drag-handle_active':
+                        !props.queueBusy &&
+                        (props.resourceQueueEnabled
+                          ? canMoveQueuePosition(position)
+                          : position.type !== IzdType.detal &&
+                            position?.currentOperation?.typeOperationId !== 26),
+                      'drag-handle_disabled': props.queueBusy
                     }"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
+                    :title="
+                      props.queueBusy
+                        ? 'Сохраняется порядок позиций'
+                        : undefined
+                    "
                   >
                     <div
                       class="center_block"
@@ -414,6 +425,7 @@ import {
   computed,
   h,
   reactive,
+  shallowRef,
   useTemplateRef,
   type VNodeChild,
   withDirectives,
@@ -436,8 +448,11 @@ import {
   WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
+import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
+import { applyResourceQueueOrder } from './utils/resource-queue-order';
 import type {
   IExecutiveDisplayMoveEvent,
   IExecutiveDisplayRow
@@ -556,19 +571,28 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   ]
 });
 
+// Новая ссылка group во время переноса заставляет Sortable отвергнуть собственную таблицу.
+const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
+  () =>
+    props.resourceQueueEnabled
+      ? { name: 'local-user-queue', pull: false, put: false }
+      : 'positions'
+);
+
 /** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
 const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
 /** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
-  props.resourceQueueEnabled
+  !props.queueBusy &&
+  (props.resourceQueueEnabled
     ? canMoveQueueRow(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
           canMoveQueueRow(event.relatedContext.element)
       )
     : event.draggedContext.element.kind === 'production' &&
-      event.relatedContext.element?.kind !== 'additional';
+      event.relatedContext.element?.kind !== 'additional');
 
 /** Персональная задача переносится той же командой, сохраняя самостоятельную идентичность. */
 const canMoveQueueRow = (row: IExecutiveDisplayRow): boolean =>
@@ -840,23 +864,40 @@ const state = reactive({
 });
 
 let previousDisplayRows: IExecutiveDisplayRow[] = [];
+const pendingDisplayRows = shallowRef<IExecutiveDisplayRow[] | null>(null);
 
 /** Модель отображения объединяет строки, а модель переноса содержит только настоящие ПЗ. */
 const displayRows = computed<IExecutiveDisplayRow[]>({
   get: () =>
-    getExecutiveDisplayRows<IExecutiveContentItem>(
-      state.positions,
-      props.additionalRows,
-      props.sortByStartTime,
-      props.hasMorePositions
+    pendingDisplayRows.value ??
+    applyResourceQueueOrder(
+      getExecutiveDisplayRows<IExecutiveContentItem>(
+        state.positions,
+        props.additionalRows,
+        props.sortByStartTime,
+        props.hasMorePositions
+      ),
+      props.queueOrder,
+      queueRowRef
     ),
   set: rows => {
+    if (props.queueBusy) return;
     // Индексы события Draggable относятся к общей таблице до перестановки.
     previousDisplayRows = displayRows.value;
+    if (props.resourceQueueEnabled) {
+      // Удерживаем результат drop ещё до передачи события в родителя.
+      pendingDisplayRows.value = rows;
+      return;
+    }
     state.positions = rows.flatMap(row =>
       row.kind === 'production' ? [row.position] : []
     );
   }
+});
+
+watch([() => props.queueOrder, () => props.additionalRows], (): void => {
+  // Подтверждение или откат применяются к свежим данным, без старых копий ячеек.
+  pendingDisplayRows.value = null;
 });
 
 /**
@@ -1076,6 +1117,16 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+const {
+  productionQueueDragOptions,
+  isPaginationSuspended,
+  startQueueDrag,
+  stopQueueDrag
+} = useProductionQueueDrag(
+  () => tableRef.value?.scrollWrapperRef?.slotRef,
+  () => props.resourceQueueEnabled
+);
 
 /**
  * Рендерит ячейку с наименованием через функциональные слоты Vue.
@@ -2640,6 +2691,10 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 
 /** Передаёт перенос одной строки в локальную очередь выбранного исполнителя. */
 const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
+  if (props.queueBusy) {
+    pendingDisplayRows.value = null;
+    return;
+  }
   const targetRow = previousDisplayRows[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
@@ -2647,12 +2702,15 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
       !targetRow ||
       !canMoveQueueRow(val.moved.element) ||
       !canMoveQueueRow(targetRow)
-    )
+    ) {
+      pendingDisplayRows.value = null;
       return;
+    }
     emit('resource-queue-move', {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      order: displayRows.value.map(queueRowRef)
     });
     return;
   }
@@ -2741,6 +2799,7 @@ const unmountCloseModal = (): void => {
 };
 
 const init = (): void => {
+  pendingDisplayRows.value = null;
   loadUsersForFilter();
   state.positions = JSON.parse(JSON.stringify(props.positions));
 
@@ -2888,6 +2947,11 @@ defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
 
 .executive-table {
   max-height: calc(100vh - 340px);
+}
+
+/* Inline-style заставляет VueDraggable повторно применить group во время переноса. */
+.executive-table__body {
+  display: contents;
 }
 
 .task-by-user__button {
@@ -3124,6 +3188,10 @@ td.executive-table__td_name :deep(.table-name-cell) {
   left: 0;
   right: 0;
   bottom: 0;
+}
+
+.executive-table__executer-button {
+  align-self: center;
 }
 
 .executive-table__row td.executive-table__td {

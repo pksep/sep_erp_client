@@ -25,7 +25,8 @@
 
     <div class="export-table__table-wrapper">
       <YTable
-        class="export-table__table"
+        ref="dragTable"
+        class="export-table__table production-queue-drag-enabled"
         :data-testid="`${props.dataTestid}-Table`"
       >
         <template #head>
@@ -69,6 +70,7 @@
         </template>
         <template #body-group>
           <draggableComponent
+            v-bind="productionQueueDragOptions"
             class="table-yui-kit__body"
             group="positions"
             handle=".drag-handle_active"
@@ -79,8 +81,15 @@
             :list="state.dragItems"
             :move="handleMove"
             @change="handleChangeOrder"
-            @end="handleEndOrder"
-            @start="handleStartOrder"
+            @end="
+              stopQueueDrag();
+              handleEndOrder();
+            "
+            @start="
+              handleStartOrder();
+              startQueueDrag($event);
+            "
+            @unchoose="stopQueueDrag"
           >
             <template #item="{ element: item, index: pIdx }">
               <YTableRow :data-testid="`${props.dataTestid}-TbodyRow${pIdx}`">
@@ -196,6 +205,7 @@
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
 import {
+  useTemplateRef,
   nextTick,
   reactive,
   watch,
@@ -217,6 +227,8 @@ import {
   ITableSettingsProps
 } from '@/UI/Table/interface';
 import draggableComponent from 'vuedraggable';
+import { Table } from '@pksep/yui';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 
 const props = withDefaults(defineProps<ITableSettingsProps<T, ExportData>>(), {
   dataTestid: 'TableSettings'
@@ -224,6 +236,13 @@ const props = withDefaults(defineProps<ITableSettingsProps<T, ExportData>>(), {
 
 const emits = defineEmits<ITableSettingsEmits<T>>();
 const panel = ref<HTMLElement | null>(null);
+const dragTable = useTemplateRef<InstanceType<typeof Table>>('dragTable');
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => dragTable.value?.scrollWrapperRef?.slotRef,
+    () => true
+  );
 let headerSelection: ColumnHeaderSelection | null = null;
 
 type TableSettingsDragItem<T extends string | number> = {

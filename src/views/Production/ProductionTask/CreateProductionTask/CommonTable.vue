@@ -1,6 +1,9 @@
 <template>
   <YTable
+    ref="table"
+    class="common-table production-queue-drag-compact production-queue-drag-hide-controls"
     data-testid="CommonTable-Table"
+    :class="{ 'production-queue-drag-enabled': props.changePrioryIdx }"
     :is-error="props.isErrorFetch"
     @error-handler="unmountRefresh"
     @unmount-scroll="callPagination"
@@ -511,6 +514,7 @@
 
       <Draggable
         v-else
+        v-bind="productionQueueDragOptions"
         class="table-yui-kit__body"
         group="operations"
         handle=".drag-handle"
@@ -520,10 +524,13 @@
         :disabled="!props.changePrioryIdx"
         :list="state.items"
         :move="dragleavePriory"
+        @end="stopQueueDrag"
+        @start="startQueueDrag"
+        @unchoose="stopQueueDrag"
       >
         <template #item="{ element: item, index: inx }">
           <YTableRow
-            class="td-row"
+            class="td-row production-queue-drag-compact-row"
             :data-testid="`CommonTable-Row${item.id}`"
             @click="handleRowSelectionClick($event, inx)"
           >
@@ -532,6 +539,7 @@
                 v-if="props.changePrioryIdx"
                 class="drag-handle"
                 data-testid="CommonTable-Row-Select"
+                :class="{ 'drag-handle_active': props.changePrioryIdx }"
               >
                 <div class="center_block" style="height: 100%">
                   <YIcon color="var(--text-light-color)" name="move" />
@@ -563,6 +571,7 @@
 
                   <YIcon
                     v-else
+                    class="production-queue-drag-keep-control"
                     height="20px"
                     name="delete-small"
                     style="color: red"
@@ -902,7 +911,9 @@
 <script setup lang="ts">
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { Table } from '@pksep/yui';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -957,6 +968,18 @@ const { closePopover, togglePopover, state: statePopovers } = usePopover();
 const props = withDefaults(defineProps<ICommonTableProps>(), {
   sortable: false
 });
+
+const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+const {
+  productionQueueDragOptions,
+  isPaginationSuspended,
+  startQueueDrag,
+  stopQueueDrag
+} = useProductionQueueDrag(
+  () => tableRef.value?.scrollWrapperRef?.slotRef,
+  () => Boolean(props.changePrioryIdx && !props.isLoading)
+);
 
 const SKELETON_ROWS_COUNT = 15;
 
@@ -1430,7 +1453,11 @@ const getItemPopovers = (item: any) => {
   ];
 };
 
-const callPagination = event => {
+/** Передаёт обычную прокрутку, исключая перенос и восстановление после Esc. */
+const callPagination = (event: Event): void => {
+  // Перенос использует уже загруженные строки без добавления страниц и скелетонов.
+  if (isPaginationSuspended.value) return;
+
   emits('scroll', event);
 };
 
@@ -1444,6 +1471,10 @@ defineExpose({
 </script>
 
 <style scoped>
+.common-table.production-queue-drag-enabled {
+  max-height: calc(100dvh - 300px);
+}
+
 :deep(.table__search-th) {
   height: 50px !important;
 }
