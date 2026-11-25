@@ -31,7 +31,7 @@
           draggable="false"
           :alt="props.file.name"
           :data-testid="`${props.dataTestid}-Image`"
-          :src="props.file.path"
+          :src="props.file.thumbnail_path || props.file.path"
           :version="String(props.file.updatedAt ?? '')"
         />
       </button>

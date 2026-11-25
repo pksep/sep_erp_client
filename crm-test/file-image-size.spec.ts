@@ -107,6 +107,51 @@ afterEach((): void => {
 });
 
 describe('File image card size', (): void => {
+  it('uses the server thumbnail while keeping original metadata and open actions', async (): Promise<void> => {
+    const document = {
+      ...file(1024),
+      thumbnail_path: '/api/s3/erp/thumbnails/webp-480-v1/photo.webp'
+    };
+    const wrapper = card(document);
+    await flushPromises();
+
+    expect(wrapper.getComponent(FileImagePreview).props('src')).toBe(
+      document.thumbnail_path
+    );
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn((): string => 'blob:server-thumbnail')
+    });
+    api.get.mockResolvedValueOnce(
+      new Response('thumbnail', {
+        headers: { 'Content-Type': 'image/webp' }
+      })
+    );
+    const placeholder = wrapper.get('[data-testid="FileSize-Image"]').element;
+    visibility.get(placeholder)!(true);
+    await flushPromises();
+
+    expect(api.get).toHaveBeenCalledWith(
+      expect.stringContaining('/api/s3/erp/thumbnails/webp-480-v1/photo.webp')
+    );
+    expect(
+      wrapper.get('[data-testid="FileSize-Image"]').attributes('src')
+    ).toBe('blob:server-thumbnail');
+    expect(wrapper.get('[data-testid="FileSize-Size"]').text()).toBe('1 КБ');
+    await wrapper.get('[data-testid="FileSize-Open"]').trigger('click');
+    expect(wrapper.emitted('open')?.[0]?.[0]).toEqual(document);
+    expect(document.path).not.toBe(document.thumbnail_path);
+  });
+
+  it('keeps the original image source when a thumbnail is not ready', (): void => {
+    const document = file(1024);
+    const wrapper = card(document);
+
+    expect(wrapper.getComponent(FileImagePreview).props('src')).toBe(
+      document.path
+    );
+  });
+
   it('loads the real size only after the card becomes visible', async (): Promise<void> => {
     const document = file();
     const wrapper = card(document);
