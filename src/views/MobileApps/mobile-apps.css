@@ -1,11 +1,15 @@
 @import './mobile-login.css';
 
-.mobile-app {
+.mobile-app,
+.mobile-catalog {
   box-sizing: border-box;
   width: min(100%, 560px);
   margin-inline: auto;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
     max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.mobile-app {
   font: inherit;
   font-size: 18px;
   color: var(--text-primary);
@@ -103,21 +107,6 @@
 .mobile-app .mobile-list li + li {
   margin-top: 8px;
 }
-.mobile-app .catalog-tile {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  min-height: 76px;
-  font-size: 22px;
-}
-.mobile-app .catalog-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  color: var(--text-brand);
-  background: var(--table-surface-pressed);
-}
 .mobile-app .row-info {
   display: grid;
   min-width: 0;
@@ -156,18 +145,11 @@
 .mobile-app .material-options .mobile-row + .mobile-row {
   border-top: 1px solid var(--border-default);
 }
-.mobile-app .material-heading,
-.mobile-app .mobile-heading {
+.mobile-app .material-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-.mobile-app .mobile-heading {
-  margin-bottom: 20px;
-}
-.mobile-app .mobile-heading h1 {
-  margin: 0;
 }
 .mobile-app .material-heading h2 {
   margin: 0;
