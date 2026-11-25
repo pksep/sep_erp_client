@@ -22,6 +22,11 @@
         @drag-over="dragOverNavigation"
         @drop="dropOnNavigation"
       />
+      <div
+        v-show="!folderError"
+        ref="fileToolbar"
+        class="base-file-page__toolbar"
+      />
       <section
         class="base-file-page"
         data-testid="BaseFile-Section"
@@ -44,6 +49,7 @@
             :can-move-files="canMoveFiles"
             :folder-id="folderId"
             :selection-busy="isSelectionBusy"
+            :toolbar-target="fileToolbarRef"
             :view-mode="viewMode"
             @archive-selected="requestArchiveSelected"
             @change-category-filter="changeBannedFilterType"
@@ -1036,6 +1042,7 @@ watch(
 );
 
 const fileWindowRef = useTemplateRef('fileWindow');
+const fileToolbarRef = useTemplateRef<HTMLDivElement>('fileToolbar');
 const fileLoaderRef = useTemplateRef('fileLoader');
 
 const unmountCloseModal = (): void => {
@@ -1388,12 +1395,13 @@ section.base-file-page {
   gap: 20px;
 }
 
-/* Минимальную ширину колонки задают фильтры, а не содержимое таблицы. */
-section.base-file-page :deep(.file-window__toolbar) {
-  grid-template-columns: minmax(min-content, 1fr);
+/* Шапка опирается на всю страницу, независимо от колонок таблицы и принадлежности. */
+.base-file-page__toolbar :deep(.file-window__toolbar) {
+  grid-template-columns: minmax(min-content, 7fr) minmax(0, 10fr);
+  column-gap: 20px;
 }
 
-section.base-file-page :deep(.file-window__filters) {
+.base-file-page__toolbar :deep(.file-window__filters) {
   min-width: min-content;
 }
 
@@ -1403,12 +1411,6 @@ section.base-file-page :deep(.file-window__table-wrapper) {
 
 section.base-file-page_grid {
   grid-template-columns: minmax(0, 1fr);
-}
-
-/* Сохраняем ширину фильтров после переноса действий под сетку. */
-section.base-file-page_grid :deep(.file-window__toolbar) {
-  grid-template-columns: minmax(min-content, 7fr) minmax(0, 10fr);
-  column-gap: 20px;
 }
 
 .base-file-page__files {
@@ -1421,9 +1423,10 @@ section.base-file-page:not(.base-file-page_grid) .base-file-page__files {
 
 .base-file-page__view-switch {
   flex-shrink: 0;
-  gap: 0;
+  gap: 2px;
   width: max-content;
-  padding: 4px;
+  padding: 0;
+  transition: none;
 }
 
 .base-file-page__add-button {
@@ -1437,9 +1440,10 @@ section.base-file-page:not(.base-file-page_grid) .base-file-page__files {
 
 .base-file-page__view-switch :deep(.switch-yui-kit-item) {
   box-sizing: border-box;
-  width: 30px;
-  height: 30px;
-  padding: 7px;
+  width: 40px;
+  height: 40px;
+  padding: 12px;
+  transition: none;
 }
 
 .base-file-page__view-switch :deep(.icon-yui-kit) {
@@ -1475,16 +1479,16 @@ div.base-file-page__btns {
 }
 
 @media screen and (width > 1300px) {
-  section.base-file-page_grid :deep(.file-window__filters) {
+  .base-file-page__toolbar :deep(.file-window__filters) {
     width: calc(100% + 100px);
   }
 
-  section.base-file-page_grid :deep(.file-window__switch) {
+  .base-file-page__toolbar :deep(.file-window__switch) {
     width: max-content;
   }
 
   /* Сохраняем вклад поиска при сжатии, добавляя 100px только ему. */
-  section.base-file-page_grid :deep(.file-window__toolbar-search) {
+  .base-file-page__toolbar :deep(.file-window__toolbar-search) {
     flex-basis: 280px;
     flex-shrink: calc(180 / 280);
   }
@@ -1496,7 +1500,7 @@ div.base-file-page__btns {
     grid-template-rows: 1fr;
   }
 
-  section.base-file-page_grid :deep(.file-window__toolbar) {
+  .base-file-page__toolbar :deep(.file-window__toolbar) {
     grid-template-columns: minmax(0, 1fr);
   }
 }

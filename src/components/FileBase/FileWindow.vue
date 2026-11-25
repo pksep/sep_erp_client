@@ -1,48 +1,72 @@
 <template>
   <div>
-    <div class="file-window__toolbar">
-      <div
-        class="file-window__filters"
-        data-tour-id="BaseFile-Filters"
-        :class="{ 'file-window__filters_with-search': props.searchInToolbar }"
-        :data-testid="props.dataTestid"
-      >
-        <slot name="before-search" />
+    <Teleport
+      :disabled="!props.toolbarTarget"
+      :to="props.toolbarTarget ?? 'body'"
+    >
+      <div class="file-window__toolbar">
+        <div
+          class="file-window__filters"
+          data-tour-id="BaseFile-Filters"
+          :class="{ 'file-window__filters_with-search': props.searchInToolbar }"
+          :data-testid="props.dataTestid"
+        >
+          <div
+            v-if="$slots['before-search']"
+            class="file-window__toolbar-surface"
+          >
+            <slot name="before-search" />
+          </div>
 
-        <YSearch
-          v-if="props.searchInToolbar"
-          class="file-window__toolbar-search"
-          data-tour-id="BaseFile-Search"
-          height="44px"
-          show-history
-          :data-testid="`${props.dataTestid}-Search`"
-          :model-value="state.data.searchString"
-          :placeholder="state.data.placeholder"
-          @enter="keySearch"
-        />
+          <div
+            v-if="props.searchInToolbar"
+            class="file-window__toolbar-surface file-window__toolbar-search"
+          >
+            <YSearch
+              class="file-window__search-input"
+              data-tour-id="BaseFile-Search"
+              height="44px"
+              show-history
+              :data-testid="`${props.dataTestid}-Search`"
+              :model-value="state.data.searchString"
+              :placeholder="state.data.placeholder"
+              @enter="keySearch"
+            />
+          </div>
 
-        <slot name="before-filters" />
+          <div
+            v-if="$slots['before-filters']"
+            class="file-window__toolbar-surface"
+          >
+            <slot name="before-filters" />
+          </div>
 
-        <YSwitch
-          ref="allFilesLink"
-          class="file-window__switch"
-          data-tour-id="BaseFile-Switch"
-          :data-testid="`${props.dataTestid}-Switch`"
-          :default-value="state.defaultCategory"
-          :items="state.category"
-          @change="({ index }) => changeParams('categoryFilter', index)"
-        />
+          <div class="file-window__toolbar-surface file-window__filter-group">
+            <YSwitch
+              ref="allFilesLink"
+              class="file-window__switch"
+              data-tour-id="BaseFile-Switch"
+              :data-testid="`${props.dataTestid}-Switch`"
+              :default-value="state.defaultCategory"
+              :items="state.category"
+              :theme="props.searchInToolbar ? 'contrast' : 'default'"
+              @change="({ index }) => changeParams('categoryFilter', index)"
+            />
 
-        <YDropdown
-          class="file-window__dropdown"
-          data-tour-id="BaseFile-Dropdown"
-          :data-testid="`${props.dataTestid}-Dropdown`"
-          :default-option="state.dropdownDefaultValue"
-          :options="Object.values(state.fileTypeMap)"
-          @change="item => changeParams('typeFile', item)"
-        />
+            <YDropdown
+              ref="fileTypeDropdown"
+              class="file-window__dropdown"
+              data-tour-id="BaseFile-Dropdown"
+              :data-testid="`${props.dataTestid}-Dropdown`"
+              :default-option="state.dropdownDefaultValue"
+              :options="Object.values(state.fileTypeMap)"
+              :style="{ '--file-type-dropdown-width': dropdownListWidth }"
+              @change="item => changeParams('typeFile', item)"
+            />
+          </div>
+        </div>
       </div>
-    </div>
+    </Teleport>
 
     <slot
       v-if="props.viewMode === 'grid' && !props.inModal"
@@ -168,7 +192,9 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
+import type { Dropdown } from '@pksep/yui';
+import { observeElementResize } from '@/utils/observers/shared-element-observers';
 import {
   FileType,
   FileCategory,
@@ -217,6 +243,36 @@ const props = withDefaults(defineProps<IPropsFileWindow>(), {
 
 const route = useRoute();
 const { setQueries } = useFilters();
+const fileTypeDropdown =
+  useTemplateRef<InstanceType<typeof Dropdown>>('fileTypeDropdown');
+const dropdownListWidth = ref<string>();
+
+/** Согласует ширину списка с шапкой при растяжении фильтра и изменении окна. */
+watch(
+  [fileTypeDropdown, () => props.searchInToolbar],
+  ([component, searchInToolbar], _previous, onCleanup): void => {
+    const root = component?.$el;
+
+    if (!searchInToolbar || !(root instanceof HTMLElement)) return;
+
+    const header = root.querySelector<HTMLElement>(
+      '.select-list-yui-kit__current'
+    );
+
+    if (!header) return;
+
+    /** Измеряет внешнюю ширину, чтобы рамка и padding списка помещались в неё. */
+    const updateListWidth = (): void => {
+      // Фактическая ширина учитывает flex-раскладку и минимум 189 px.
+      dropdownListWidth.value = `${header.getBoundingClientRect().width}px`;
+    };
+
+    updateListWidth();
+    onCleanup(observeElementResize(header, updateListWidth));
+  },
+  { flush: 'post' }
+);
+
 const category = ['Все', 'Архив', 'Без связи', 'Без типа'];
 const fileTypeMap = {
   '': 'Фильтрация по типу',
@@ -885,21 +941,53 @@ defineExpose({
   gap: 8px;
 }
 
+.file-window__toolbar-surface {
+  display: contents;
+}
+
+.file-window__filters_with-search .file-window__toolbar-surface {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 5px;
+  background: var(--surface-overlay);
+}
+
+.file-window__filters_with-search .file-window__filter-group {
+  flex: 1 1 auto;
+  gap: 8px;
+  min-width: min-content;
+}
+
 .file-window__toolbar-search {
   flex: 1 1 180px;
   min-width: 80px;
 }
 
+.file-window__search-input {
+  width: 100%;
+  min-width: 0;
+}
+
 .file-window__toolbar-search :deep(.search-yui-kit__input) {
-  background-color: var(--surface-overlay);
+  background-color: var(--surface-input-secondary);
 }
 
 .file-window__filters_with-search .file-window__dropdown {
   --width: 280px;
   flex: 1 1 180px;
   width: 180px;
-  min-width: 100px;
+  min-width: 189px;
   margin-left: 0;
+}
+
+.file-window__filters_with-search
+  .file-window__dropdown
+  :deep(.select-list-yui-kit__list) {
+  box-sizing: border-box;
+  width: var(--file-type-dropdown-width, var(--width));
 }
 
 .file-window__filters_with-search
