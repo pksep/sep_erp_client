@@ -138,6 +138,43 @@ describe('прокрутка при переносе строки локальн
     expect(scrollElement.scrollTop).toBe(300);
   });
 
+  it('возвращает высоту соседей до восстановления глубокой прокрутки по Esc', (): void => {
+    let top = 800;
+    scrollElement.classList.add('production-queue-drag-compact');
+    Object.defineProperty(scrollElement, 'scrollTop', {
+      configurable: true,
+      get: (): number => top,
+      set: (value: number): void => {
+        // Браузер обрезает scrollTop до высоты временно сжатой таблицы.
+        const limit = scrollElement.classList.contains(
+          'production-queue-drag-active'
+        )
+          ? 600
+          : 1600;
+        top = Math.max(0, Math.min(limit, value));
+      }
+    });
+    vi.mocked(row.getBoundingClientRect).mockImplementation(
+      (): DOMRect =>
+        new DOMRect(
+          100,
+          scrollElement.classList.contains('production-queue-drag-active')
+            ? 150
+            : 250,
+          600,
+          60
+        )
+    );
+    render();
+    controls.startQueueDrag({ item: row });
+    expect(scrollElement.scrollTop).toBe(600);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(
+      scrollElement.classList.contains('production-queue-drag-active')
+    ).toBe(false);
+    expect(scrollElement.scrollTop).toBe(800);
+  });
+
   it('отменяет захват до первого движения и не передаёт этот Esc обработчику модалки', (): void => {
     render();
     scrollElement.dispatchEvent(

@@ -1,7 +1,7 @@
 <template>
   <YTable
     ref="table"
-    class="common-table"
+    class="common-table production-queue-drag-compact production-queue-drag-hide-controls"
     data-testid="CommonTable-Table"
     :class="{ 'production-queue-drag-enabled': props.changePrioryIdx }"
     :is-error="props.isErrorFetch"
@@ -571,6 +571,7 @@
 
                   <YIcon
                     v-else
+                    class="production-queue-drag-keep-control"
                     height="20px"
                     name="delete-small"
                     style="color: red"

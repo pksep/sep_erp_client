@@ -1,7 +1,7 @@
 <template>
   <YTable
     ref="table"
-    class="executive-table"
+    class="executive-table production-queue-drag-compact production-queue-drag-hide-controls"
     :class="{ 'production-queue-drag-enabled': props.resourceQueueEnabled }"
     :column-count="dynamicCountColumn"
     :data-testid

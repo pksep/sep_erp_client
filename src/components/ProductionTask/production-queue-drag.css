@@ -52,3 +52,86 @@
 .production-queue-drag-preview > td {
   transition: none !important;
 }
+
+/* Скрываем действия и иконки, сохраняя явно отмеченные элементы, например удаление. */
+.production-queue-drag-hide-controls
+  .production-queue-drag-active
+  tbody
+  > tr
+  > td:not(.drag-handle)
+  :is(button:not(.link), svg, .table-progress-cell__progress):not(
+    .production-queue-drag-keep-control
+  ),
+.production-queue-drag-preview.production-queue-drag-preview-hide-controls
+  > td:not(.drag-handle)
+  :is(button:not(.link), svg, .table-progress-cell__progress):not(
+    .production-queue-drag-keep-control
+  ) {
+  display: none !important;
+}
+
+/* В очередях и выбранных позициях соседние строки компактны только во время переноса. */
+.production-queue-drag-compact
+  .production-queue-drag-active
+  :is(.executive-table__row, .td-row):not(
+    .production-queue-drag-placeholder
+  ):not(.production-queue-drag-preview):not(.executive-table__row_result) {
+  height: 48px;
+  transition: none !important;
+}
+
+.production-queue-drag-compact
+  .production-queue-drag-active
+  :is(.executive-table__row, .td-row):not(
+    .production-queue-drag-placeholder
+  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+  > td {
+  height: 48px !important;
+  min-height: 0 !important;
+  max-height: 48px;
+  padding-block: 3px !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Содержимое остаётся смонтированным: после отмены возвращаются те же поля и значения. */
+.production-queue-drag-compact
+  .production-queue-drag-active
+  :is(.executive-table__row, .td-row):not(
+    .production-queue-drag-placeholder
+  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+  > td
+  > * {
+  min-height: 0 !important;
+  max-height: 40px !important;
+  overflow: hidden;
+}
+
+.production-queue-drag-compact
+  .production-queue-drag-active
+  :is(.executive-table__row, .td-row):not(
+    .production-queue-drag-placeholder
+  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+  :is(.executive-table__table-image, .common-table__image) {
+  --width: 36px;
+  --height: 32px;
+}
+
+.production-queue-drag-compact
+  .production-queue-drag-active
+  :is(.executive-table__row, .td-row):not(
+    .production-queue-drag-placeholder
+  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+  .table-name-cell {
+  padding-bottom: 0;
+}
+
+.production-queue-drag-compact
+  .production-queue-drag-active
+  :is(.executive-table__row, .td-row):not(
+    .production-queue-drag-placeholder
+  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+  .table-name-cell__footer {
+  display: none;
+}

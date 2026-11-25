@@ -352,6 +352,8 @@ export const useProductionQueueDrag = (
     const initial = origin;
     previewElement?.remove();
 
+    // До возврата scrollTop восстанавливаем высоту сжатых соседних строк.
+    scrollElement?.classList.remove('production-queue-drag-active');
     if (initial) restoreOrigin(initial);
 
     stopQueueDrag();
@@ -445,6 +447,17 @@ export const useProductionQueueDrag = (
     if (dialog && preview?.style.position === 'fixed') dialog.append(preview);
 
     scrollElement.classList.add('production-queue-drag-active');
+    if (scrollElement.closest('.production-queue-drag-hide-controls')) {
+      // Копия вне таблицы получает тот же режим скрытия действий и иконок.
+      preview?.classList.add('production-queue-drag-preview-hide-controls');
+    }
+
+    if (scrollElement.closest('.production-queue-drag-compact')) {
+      // При существующей прокрутке компенсируем сжатие строк выше захвата.
+      scrollElement.scrollTop +=
+        event.item.getBoundingClientRect().top - rowBounds.top;
+      invalidateViewport();
+    }
     document.addEventListener('pointermove', updatePointer, true);
     document.addEventListener('mousemove', updatePointer, true);
     document.addEventListener('touchmove', updatePointer, {
