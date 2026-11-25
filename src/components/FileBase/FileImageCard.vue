@@ -308,10 +308,14 @@ const startDrag = (event: DragEvent): void => {
   isDragging.value = true;
 };
 
-/** Использует штатное ленивое превью первой страницы для PDF-документов. */
+/** Использует PDF-превью, пока серверная миниатюра первой страницы не готова. */
 const isPdfPreview = computed((): boolean => {
   // Как и BaseImage, учитываем локальное отключение файлового сервиса.
-  return IS_FILE_SERVICE_ENABLED && /\.pdf$/i.test(props.file.name);
+  return (
+    IS_FILE_SERVICE_ENABLED &&
+    !props.file.thumbnail_path &&
+    /\.pdf$/i.test(props.file.name)
+  );
 });
 
 /** Получает дату загрузки, не подменяя отсутствующие метаданные текущей датой. */

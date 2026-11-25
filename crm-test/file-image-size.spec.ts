@@ -107,40 +107,81 @@ afterEach((): void => {
 });
 
 describe('File image card size', (): void => {
-  it('uses the server thumbnail while keeping original metadata and open actions', async (): Promise<void> => {
+  it.each(['jpg', 'pdf'])(
+    'uses the server thumbnail for %s while keeping original metadata and open actions',
+    async (extension): Promise<void> => {
+      const profile =
+        extension === 'pdf' ? 'pdf-first-page-webp-480-v1' : 'webp-480-v1';
+      const document = {
+        ...file(1024),
+        name: `Документ.${extension}`,
+        path: `fixture/original-${fileId}.${extension}`,
+        thumbnail_path: `/api/s3/erp/thumbnails/${profile}/photo-${fileId}.webp`
+      };
+      const wrapper = card(document);
+      await flushPromises();
+
+      expect(wrapper.getComponent(FileImagePreview).props('src')).toBe(
+        document.thumbnail_path
+      );
+      Object.defineProperty(URL, 'createObjectURL', {
+        configurable: true,
+        value: vi.fn((): string => 'blob:server-thumbnail')
+      });
+      api.get.mockResolvedValueOnce(
+        new Response('thumbnail', {
+          headers: { 'Content-Type': 'image/webp' }
+        })
+      );
+      const placeholder = wrapper.get('[data-testid="FileSize-Image"]').element;
+      visibility.get(placeholder)!(true);
+      await flushPromises();
+
+      expect(api.get).toHaveBeenCalledWith(
+        expect.stringContaining(document.thumbnail_path)
+      );
+      expect(
+        wrapper.get('[data-testid="FileSize-Image"]').attributes('src')
+      ).toBe('blob:server-thumbnail');
+      expect(wrapper.get('[data-testid="FileSize-Size"]').text()).toBe('1 КБ');
+      await wrapper.get('[data-testid="FileSize-Open"]').trigger('click');
+      expect(wrapper.emitted('open')?.[0]?.[0]).toEqual(document);
+      expect(document.path).not.toBe(document.thumbnail_path);
+      expect(wrapper.find('[data-testid="FileSize-Pdf"]').exists()).toBe(false);
+    }
+  );
+
+  it('keeps PDF rendering until a server thumbnail arrives', async (): Promise<void> => {
     const document = {
       ...file(1024),
-      thumbnail_path: '/api/s3/erp/thumbnails/webp-480-v1/photo.webp'
+      name: 'Документ.pdf',
+      path: 'fixture/drawing.pdf'
     };
-    const wrapper = card(document);
-    await flushPromises();
-
-    expect(wrapper.getComponent(FileImagePreview).props('src')).toBe(
-      document.thumbnail_path
-    );
-    Object.defineProperty(URL, 'createObjectURL', {
-      configurable: true,
-      value: vi.fn((): string => 'blob:server-thumbnail')
+    const wrapper = mount(FileImageCard, {
+      props: { file: document, dataTestid: 'FileSize' },
+      global: {
+        directives: { permissionDisabled: vPermissionDisabled },
+        stubs: { teleport: true, YPdfPreview: true }
+      }
     });
-    api.get.mockResolvedValueOnce(
-      new Response('thumbnail', {
-        headers: { 'Content-Type': 'image/webp' }
-      })
-    );
-    const placeholder = wrapper.get('[data-testid="FileSize-Image"]').element;
-    visibility.get(placeholder)!(true);
-    await flushPromises();
 
-    expect(api.get).toHaveBeenCalledWith(
-      expect.stringContaining('/api/s3/erp/thumbnails/webp-480-v1/photo.webp')
+    expect(wrapper.get('[data-testid="FileSize-Pdf"]').attributes('page')).toBe(
+      '1'
     );
     expect(
-      wrapper.get('[data-testid="FileSize-Image"]').attributes('src')
-    ).toBe('blob:server-thumbnail');
-    expect(wrapper.get('[data-testid="FileSize-Size"]').text()).toBe('1 КБ');
-    await wrapper.get('[data-testid="FileSize-Open"]').trigger('click');
-    expect(wrapper.emitted('open')?.[0]?.[0]).toEqual(document);
-    expect(document.path).not.toBe(document.thumbnail_path);
+      wrapper.get('[data-testid="FileSize-Pdf"]').attributes('src')
+    ).toContain(document.path);
+    expect(wrapper.findComponent(FileImagePreview).exists()).toBe(false);
+    const thumbnail =
+      '/api/s3/erp/thumbnails/pdf-first-page-webp-480-v1/page.webp';
+    await wrapper.setProps({
+      file: { ...document, thumbnail_path: thumbnail }
+    });
+
+    expect(wrapper.find('[data-testid="FileSize-Pdf"]').exists()).toBe(false);
+    expect(wrapper.getComponent(FileImagePreview).props('src')).toBe(thumbnail);
+    await wrapper.setProps({ file: document });
+    expect(wrapper.find('[data-testid="FileSize-Pdf"]').exists()).toBe(true);
   });
 
   it('keeps the original image source when a thumbnail is not ready', (): void => {
