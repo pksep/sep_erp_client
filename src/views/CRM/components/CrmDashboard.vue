@@ -4,25 +4,33 @@
     class="crm-dashboard"
     data-testid="CrmDashboard"
   >
-    <header class="crm-dashboard__header">
-      <YCalendar
-        class="crm-dashboard__date"
-        data-tour-id="CrmDashboard-Date"
-        is-range
-        is-small
-        :range="range"
-        @change="setRange"
-      />
-      <YButton :disabled="busy" :size="SizesEnum.small" @click="load"
-        >Обновить</YButton
-      >
-    </header>
-    <p v-if="busy" role="status">Загрузка показателей…</p>
     <WidgetDashboard
       v-model:layout="layout"
       data-tour-id="CrmDashboard-Widgets"
       :widgets="CRM_DASHBOARD_WIDGETS"
     >
+      <template #toolbar="{ addWidget }">
+        <header class="crm-dashboard__header">
+          <YCalendar
+            class="crm-dashboard__date"
+            data-tour-id="CrmDashboard-Date"
+            is-range
+            is-small
+            :range="range"
+            @change="setRange"
+          />
+          <YButton :disabled="busy" :size="SizesEnum.small" @click="load"
+            >Обновить</YButton
+          >
+          <WidgetAddDropdown
+            class="crm-dashboard__chart-picker"
+            :widgets="CRM_DASHBOARD_WIDGETS"
+            :layout="layout"
+            @add="addWidget"
+          />
+        </header>
+        <p v-if="busy" role="status">Загрузка показателей…</p>
+      </template>
       <template #title="{ label }">
         <BaseTitle>{{ label }}</BaseTitle>
       </template>
@@ -59,6 +67,7 @@ import {
 } from '@pksep/yui';
 import {
   DashboardChart,
+  WidgetAddDropdown,
   WidgetDashboard,
   type DashboardChartProps,
   type WidgetLayoutItem
@@ -180,6 +189,23 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.crm-dashboard__chart-picker {
+  --width: max-content;
+  max-width: 100%;
+  flex: 0 0 auto;
+}
+.crm-dashboard__chart-picker :deep(.select-list-yui-kit__current) {
+  min-height: 40px;
+  box-sizing: border-box;
+  gap: 10px;
+}
+.crm-dashboard__chart-picker :deep(.select-list-yui-kit__list) {
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+.crm-dashboard :deep(.widget-dashboard__grid) {
+  margin: -10px;
+}
 .crm-dashboard {
   display: flex;
   flex-direction: column;

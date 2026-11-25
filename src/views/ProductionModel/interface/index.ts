@@ -8,7 +8,9 @@ import type {
 import type {
   ProductionStation,
   ProductionStationKind,
-  ProductionModelDimensions
+  ProductionModelDimensions,
+  ProductionWall,
+  ProductionZone
 } from '@pksep/zod-shared/dist/production-model';
 
 export interface StationMachineProps {
@@ -36,6 +38,8 @@ export interface ProductionModelOperation extends ModelTypeOperation {
 }
 
 export interface ProductionCanvasProps {
+  walls?: ProductionWall[];
+  zones?: ProductionZone[];
   dimensions: ProductionModelDimensions;
   stations: ProductionStation[];
   selectedId: string | null;
