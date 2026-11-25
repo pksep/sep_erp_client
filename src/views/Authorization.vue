@@ -459,8 +459,8 @@ section.authorization__block:has(article.authorization__block-sessions) {
       )
   ) {
   &:deep(.select-list-yui-kit__current.active-yui-kit) {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+    border-bottom-left-radius: var(--authorization-account-expanded-radius, 0);
+    border-bottom-right-radius: var(--authorization-account-expanded-radius, 0);
     border-bottom: 0;
   }
 }
@@ -648,11 +648,27 @@ figure.authorization__logo-figure {
     justify-content: center;
   }
 
-  article.authorization__block-sessions {
+  section.authorization__block article.authorization__block-sessions {
     --selection-width: 100%;
-    grid-template-columns: minmax(0, 461px);
+    --authorization-account-expanded-radius: var(--radius);
+    grid-template-columns: minmax(0, 460px);
     height: auto;
-    padding: clamp(12px, 4vw, 28px);
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
+
+  .authorization__block-sessions .authorization-figure__logo {
+    justify-self: start;
+  }
+
+  .authorization__sessions-heading {
+    justify-self: stretch;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 30px;
+    font-weight: normal;
+    text-align: start;
   }
 
   .authorization__account-scroll {
@@ -665,9 +681,28 @@ figure.authorization__logo-figure {
   }
 
   .authorization__sessions-subheading {
+    color: var(--text-primary);
     font-size: clamp(22px, 6vw, 40px);
-    justify-content: center;
-    text-align: center;
+    margin-bottom: 0;
+  }
+
+  :deep(.select-list-yui-kit__list.authorization__account-login) {
+    padding: 15px 0 0;
+    background: none;
+  }
+
+  .authorization__account-overline {
+    display: none;
+  }
+
+  :deep(.select-list-yui-kit__list.authorization__account-login)
+    fieldset.input-yui-kit::before {
+    border: 1px solid var(--border-table);
+  }
+
+  :deep(.select-list-yui-kit__list.authorization__account-login)
+    button.button-yui-kit.authorization__login-button:not(:disabled) {
+    background: var(--text-brand);
   }
 
   .authorization__block-sessions-login--page
