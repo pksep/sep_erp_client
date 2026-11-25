@@ -1,7 +1,6 @@
 <template>
   <RevisionMaterialPrint
     v-if="isPrint && item"
-    :action-label="revisionActions[action]"
     :material-name="item.name"
     :value="operationUrl"
   />
@@ -102,6 +101,7 @@
         @change="setDirection"
       />
       <YInputNumber
+        class="revision-entry__amount"
         data-testid="RevisionAmount"
         is-integer
         :disabled="saving || maximum === 0"
@@ -392,9 +392,12 @@ onMounted(() => {
 
 .revision-entry__switch {
   box-sizing: border-box;
-  width: auto;
-  margin-inline: -7px;
   border: 1px solid var(--border-table);
+}
+
+.revision-entry__amount,
+.revision-entry__amount :deep(.input-yui-kit__input) {
+  min-inline-size: 0;
 }
 
 .revision-entry__switch :deep(.switch-yui-kit-item) {

@@ -5,7 +5,6 @@
         <QrcodeVue render-as="svg" :margin="4" :size="224" :value="value" />
       </a>
       <strong>{{ materialName }}</strong>
-      <span>{{ actionLabel }}</span>
     </div>
     <YButton class="revision-material-print__button" @click="printLabel">
       <template #left-icon>
@@ -24,7 +23,6 @@ import { printElementInPage } from '@/utils/print/print-element-in-page';
 
 const props = defineProps<{
   materialName: string;
-  actionLabel: string;
   value: string;
 }>();
 
@@ -42,9 +40,11 @@ function printLabel(): void {
       @media print {
         @page { margin: 12mm; }
         .revision-material-print__label {
+          position: fixed;
+          inset: 0;
+          align-content: center;
           color: #000;
           background: #fff;
-          break-inside: avoid;
         }
       }
     `

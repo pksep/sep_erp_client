@@ -25,10 +25,15 @@
           @change="filterByType"
         />
         <YTable aria-label="Мои последние операции" :column-count="3">
+          <template #colspan>
+            <col class="revision-history__date-column" />
+            <col />
+            <col class="revision-history__delta-column" />
+          </template>
           <template #head>
-            <YHeadTableRow>
+            <YHeadTableRow class="revision-history__head-row">
               <YTableTh scope="col">Дата</YTableTh>
-              <YTableTh scope="col">Объект</YTableTh>
+              <YTableTh scope="col">Наименование объекта</YTableTh>
               <YTableTh scope="col">Изменение</YTableTh>
             </YHeadTableRow>
           </template>
@@ -46,9 +51,9 @@
               :key="row.id"
               class="revision-history__row"
             >
-              <YTableTd class="center"
-                ><time>{{ formatDate(row.createdAt) }}</time></YTableTd
-              >
+              <YTableTd class="center revision-history__date">
+                <time>{{ formatDate(row.createdAt) }}</time>
+              </YTableTd>
               <YTableTd class="revision-history__material">
                 <RouterLink
                   v-if="canUpdate && row.entity?.name"
@@ -124,10 +129,8 @@ const typeOptions = [
 const loading = ref(true);
 const failed = ref(false);
 const signed = new Intl.NumberFormat('ru-RU', { signDisplay: 'exceptZero' });
-const dateFormat = new Intl.DateTimeFormat('ru-RU', {
-  dateStyle: 'short',
-  timeStyle: 'short'
-});
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short' });
+const timeFormat = new Intl.DateTimeFormat('ru-RU', { timeStyle: 'short' });
 
 /** Ищет по наименованию в загруженных личных операциях выбранного типа. */
 const filteredRows = computed<ModelRevision[]>(() => {
@@ -145,9 +148,12 @@ function filterByType(value: string): void {
   selectedType.value = revisionType(value);
 }
 
-/** Оформляет дату операции в часовом поясе пользователя. */
-const formatDate = (value: string | Date): string =>
-  dateFormat.format(new Date(value));
+/** Дата и время помещаются в узкой ячейке на отдельных строках. */
+function formatDate(value: string | Date): string {
+  const timestamp = new Date(value);
+
+  return `${dateFormat.format(timestamp)}\n${timeFormat.format(timestamp)}`;
+}
 
 /** Заново получает личную историю при возврате после проведения. */
 const load = async (): Promise<void> => {
@@ -181,6 +187,28 @@ onMounted(load);
 
 .revision-history__retry {
   align-self: flex-start;
+}
+
+.revision-history :deep(.table__head) {
+  position: static;
+}
+
+.revision-history__head-row {
+  --th-vertical-padding: 12px;
+  --th-horizontal-padding: 4px;
+}
+
+.revision-history__date-column {
+  width: 72px;
+}
+
+.revision-history__delta-column {
+  width: 88px;
+}
+
+.revision-history__date time {
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
 }
 
 .revision-history__row {
