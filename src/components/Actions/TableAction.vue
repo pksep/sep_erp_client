@@ -294,6 +294,7 @@ import {
 } from '@/components/Actions/interfaces/interfaces';
 import { defineAsyncComponent, reactive, useId } from 'vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { formatActionDates } from '@/utils/date/format-action-dates';
 import {
   ActionEntityTypes,
   ModelActions,
@@ -652,12 +653,14 @@ const getPopoverOptions = (action: ModelActions) => {
   return options;
 };
 
+/** Форматирует даты истории и объединяет описания действий для таблицы. */
 const parseActionsHtml = (actions?: string[] | null): string => {
   if (!actions || !actions.length) {
     return '';
   }
 
-  return actions.join(',<br>');
+  // Переводим только даты с сохранённым UTC, сохраняя ссылки и переносы строк.
+  return actions.map(formatActionDates).join(',<br>');
 };
 </script>
 

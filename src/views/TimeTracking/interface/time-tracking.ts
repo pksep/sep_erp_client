@@ -1,4 +1,13 @@
+import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
+
 export type TimeSource = 'task' | 'work' | 'manual';
+
+/** Норма относится ко всей задаче, а не к отдельному сотруднику или месяцу. */
+export interface ITimeTaskNorm {
+  minutes: number | null;
+  totalMinutes: number | null;
+  status: TColumnStatus | null;
+}
 
 /** Адресует исходную сущность, не смешивая ID задачи, записи времени и отметки. */
 export type ITimeRecord =
@@ -17,6 +26,7 @@ export interface ITimeEntry {
   title: string;
   context: string;
   comment: string;
+  taskNorm?: ITimeTaskNorm | null;
   record: ITimeRecord;
 }
 

@@ -223,7 +223,7 @@
                     >
                       <YInputNumber
                         v-model="state.myCount"
-                        class="minor"
+                        class="secondary"
                         data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"
                         data-tour-id="ModalAddWaybill-OwnQuantityFilter"
                         size="small"

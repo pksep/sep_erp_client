@@ -95,8 +95,9 @@ test('completion keeps a persistent reload notice through idle polls and another
     await Bun.sleep(1);
     expect(notifications.getUserActionNotified).toHaveLength(1);
     expect(notifications.getUserActionNotified[0].persistent).toBe(true);
+    expect(notifications.getUserActionNotified[0].loading).toBe(true);
     expect(notifications.getUserActionNotified[0].message).toBe(
-      'Выполняется перерасчёт производственных заданий'
+      'Подождите, выполняется перерасчёт производственных заданий…'
     );
     pending = false;
     await Bun.sleep(3200);
@@ -105,17 +106,19 @@ test('completion keeps a persistent reload notice through idle polls and another
     const completedNotice = { ...notifications.getUserActionNotified[0] };
 
     expect(completedNotice.message).toBe(
-      'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.'
+      'Обновите страницу, чтобы увидеть актуальную информацию'
     );
     expect(completedNotice.persistent).toBe(true);
+    expect(completedNotice.loading).toBe(false);
     await Bun.sleep(3200);
     expect(notifications.getUserActionNotified).toEqual([completedNotice]);
     pending = true;
     await Bun.sleep(3200);
     expect(notifications.getUserActionNotified).toHaveLength(1);
     expect(notifications.getUserActionNotified[0].message).toBe(
-      'Выполняется перерасчёт производственных заданий'
+      'Подождите, выполняется перерасчёт производственных заданий…'
     );
+    expect(notifications.getUserActionNotified[0].loading).toBe(true);
     pending = false;
     await Bun.sleep(3200);
     expect(notifications.getUserActionNotified).toEqual([completedNotice]);
@@ -218,7 +221,7 @@ test('a fast recalculation completed between idle polls still requires reload', 
     await Bun.sleep(3200);
     expect(notifications.getUserActionNotified).toHaveLength(1);
     expect(notifications.getUserActionNotified[0].message).toBe(
-      'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.'
+      'Обновите страницу, чтобы увидеть актуальную информацию'
     );
   } finally {
     scope.stop();

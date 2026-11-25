@@ -290,6 +290,7 @@
           >
             <template #label
               ><YIcon
+                class="task-modal__status-icon"
                 color="var(--text-secondary)"
                 name="task-status"
                 :height="16"
@@ -471,6 +472,7 @@
               ></span>
               <YIcon
                 v-else
+                class="task-modal__status-icon"
                 color="var(--text-secondary)"
                 name="task-status"
                 :height="16"
@@ -515,7 +517,7 @@
             </div>
             <YInput
               v-else-if="definition.type === 'text'"
-              class="minor task-modal__custom-input"
+              class="secondary task-modal__custom-input"
               maxlength="5000"
               placeholder="Введите значение"
               hide-clear-button
@@ -526,7 +528,7 @@
             />
             <YInputNumber
               v-else
-              class="minor task-modal__custom-number"
+              class="secondary task-modal__custom-number"
               :min="Number.NEGATIVE_INFINITY"
               :model-value="getNumberAttributeValue(definition.id)"
               @update:model-value="
@@ -2340,10 +2342,8 @@ const flushChanges = async (includeDescription = true): Promise<boolean> => {
             'Укажите требуемое время готовности. Изменения пока не сохранены'
           );
 
-        if (
-          (patch.startDate !== undefined || patch.dueDate !== undefined) &&
-          isTaskDateOrderInvalid()
-        ) {
+        // Позднее начало показывает просрочку; порядок проверяется только для нового срока.
+        if (patch.dueDate !== undefined && isTaskDateOrderInvalid()) {
           throw new Error(
             'Требуемое время готовности не может быть раньше даты начала работ'
           );
@@ -2669,10 +2669,14 @@ const handleTaskEscape = (event: KeyboardEvent): void => {
   void handleCancel();
 };
 
-/** Проверяет наличие и порядок дат перед созданием или явным закрытием карточки. */
+/** Проверяет обязательные даты; порядок — при создании или изменении требуемого срока. */
 const validateRequiredTaskDates = (): boolean => {
   if (state.form.startDate && state.form.dueDate) {
-    if (isTaskDateOrderInvalid()) {
+    // Закрытие существующей задачи не должно блокироваться из-за переноса начала за срок.
+    if (
+      (!props.task || getPendingTaskPatch().dueDate !== undefined) &&
+      isTaskDateOrderInvalid()
+    ) {
       showError(
         'Требуемое время готовности не может быть раньше даты начала работ'
       );
@@ -3084,6 +3088,11 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   font-size: 14px;
   font-weight: bold;
   color: var(--text-secondary);
+}
+
+/* В YUI галочка task-status задана белым; в атрибутах она следует поверхности темы. */
+.task-modal__status-icon :deep(path[stroke='white']) {
+  stroke: var(--surface-overlay);
 }
 
 .task-modal__attr-type-icon {

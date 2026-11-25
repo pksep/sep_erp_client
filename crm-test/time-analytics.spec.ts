@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { WidgetDashboard } from '@pksep/erp-widgets';
 import TimeTrackingAnalytics from '@/views/TimeTracking/TimeTrackingAnalytics.vue';
-import { buildTimeAnalytics } from '@/views/TimeTracking/time-analytics';
+import {
+  buildTimeAnalytics,
+  formatTimeAnalyticsHours
+} from '@/views/TimeTracking/time-analytics';
 import { getTimeDays } from '@/views/TimeTracking/time-tracking';
 import {
   getTimeChartSelection,
@@ -33,6 +36,7 @@ function entry(key: string, overrides: Partial<ITimeEntry> = {}): ITimeEntry {
     title: 'Задача',
     context: 'Проект',
     comment: '',
+    taskNorm: { minutes: 96, totalMinutes: 120, status: 'completed' },
     record: { kind: 'task', projectId: 1, taskId: 9 },
     ...overrides
   };
@@ -59,6 +63,236 @@ const entries = [
 ];
 
 describe('Time analytics over the existing filtered report', () => {
+  it('shows the dimensionless norm coefficient and excludes unrelated work and manual time', (): void => {
+    const sample = [
+      entry('task:sample', {
+        minutes: 600,
+        taskNorm: { minutes: 480, totalMinutes: 600, status: 'completed' }
+      }),
+      entry('manual:sample', {
+        minutes: 60,
+        source: 'manual',
+        record: { kind: 'manual' }
+      }),
+      entry('work:sample', {
+        minutes: 300,
+        source: 'work',
+        record: { kind: 'work', markId: 1 }
+      })
+    ];
+    const data = buildTimeAnalytics(sample, days, employees);
+    expect(data.total).toBe(960);
+    expect(data.normMinutes).toBe(480);
+    expect(data.normActualMinutes).toBe(600);
+    expect(data.normCoefficient).toBe(0.8);
+    const wrapper = mount(TimeTrackingAnalytics, {
+      props: { entries: sample, days, employees, loading: false, error: '' },
+      global: { stubs: { DashboardChart: true } }
+    });
+    expect(wrapper.findAll('dd')).toHaveLength(6);
+    expect(
+      wrapper.get('[data-testid="TimeTracking-NormCoefficient"] dd').text()
+    ).toBe('0,8');
+  });
+
+  it.each([
+    [480, 1],
+    [600, 0.8],
+    [360, 480 / 360]
+  ])(
+    'compares the same task norm with actual time %s',
+    (actual, expected): void => {
+      const data = buildTimeAnalytics(
+        [
+          entry('task:sample', {
+            minutes: actual,
+            taskNorm: {
+              minutes: 480,
+              totalMinutes: actual,
+              status: 'completed'
+            }
+          })
+        ],
+        days,
+        employees
+      );
+      expect(data.normCoefficient).toBeCloseTo(expected);
+    }
+  );
+
+  it('allocates a single norm proportionally between employees without duplication', (): void => {
+    const taskNorm = {
+      minutes: 480,
+      totalMinutes: 600,
+      status: 'completed'
+    } as const;
+    const first = entry('task:first', {
+      minutes: 360,
+      taskNorm
+    });
+    const second = entry('task:second', {
+      employeeKey: 'erp:19',
+      minutes: 240,
+      taskNorm
+    });
+    const data = buildTimeAnalytics([first, second, first], days, employees);
+    expect(data.normTasks).toBe(1);
+    expect(data.normMinutes).toBe(480);
+    expect(data.normCoefficient).toBe(0.8);
+    const selected = buildTimeAnalytics([first, second], days, [employees[0]]);
+    const colleague = buildTimeAnalytics([first, second], days, [employees[1]]);
+    expect(selected.normMinutes).toBe(288);
+    expect(selected.normActualMinutes).toBe(360);
+    expect(selected.normCoefficient).toBe(0.8);
+    expect(colleague.normMinutes).toBe(192);
+    expect(colleague.normCoefficient).toBe(0.8);
+  });
+
+  it('allocates the norm between months using all task time, including time outside the selection', (): void => {
+    const taskNorm = {
+      minutes: 480,
+      totalMinutes: 600,
+      status: 'archived'
+    } as const;
+    const data = buildTimeAnalytics(
+      [
+        entry('previous-month', { date: '2026-10-31', minutes: 360, taskNorm }),
+        entry('selected-month', { minutes: 240, taskNorm })
+      ],
+      days,
+      employees
+    );
+    expect(data.total).toBe(240);
+    expect(data.normMinutes).toBe(192);
+    expect(data.normActualMinutes).toBe(240);
+    expect(data.normCoefficient).toBe(0.8);
+  });
+
+  it.each([null, 0, -1, Infinity, NaN])(
+    'retains factual time but excludes a completed task with invalid norm %s',
+    (minutes): void => {
+      const data = buildTimeAnalytics(
+        [
+          entry('unknown-norm', {
+            taskNorm: { minutes, totalMinutes: 30, status: 'completed' }
+          })
+        ],
+        days,
+        employees
+      );
+      expect(data.total).toBe(30);
+      expect(data.completedTasks).toBe(1);
+      expect(data.normTasks).toBe(0);
+      expect(data.normActualMinutes).toBe(0);
+      expect(data.normCoefficient).toBeNull();
+    }
+  );
+
+  it.each(['queued', 'in_progress', null] as const)(
+    'excludes an unfinished task in status %s from both sides of the coefficient',
+    (status): void => {
+      const data = buildTimeAnalytics(
+        [
+          entry('unfinished', {
+            taskNorm: { minutes: 60, totalMinutes: 30, status }
+          })
+        ],
+        days,
+        employees
+      );
+      expect(data.total).toBe(30);
+      expect(data.completedTasks).toBe(0);
+      expect(data.normCoefficient).toBeNull();
+    }
+  );
+
+  it.each([null, 0, 20, Infinity])(
+    'does not divide by unavailable or contradictory task total %s',
+    (totalMinutes): void => {
+      const data = buildTimeAnalytics(
+        [
+          entry('invalid-total', {
+            taskNorm: { minutes: 60, totalMinutes, status: 'completed' }
+          })
+        ],
+        days,
+        employees
+      );
+      expect(data.normCoefficient).toBeNull();
+      expect(data.total).toBe(30);
+    }
+  );
+
+  it('discloses partial norm coverage and excludes missing norms from both sides', (): void => {
+    const sample = [
+      entry('known-norm'),
+      entry('missing-norm', {
+        record: { kind: 'task', projectId: 1, taskId: 10 },
+        taskNorm: { minutes: null, totalMinutes: 60, status: 'archived' }
+      })
+    ];
+    const data = buildTimeAnalytics(sample, days, employees);
+    expect(data.total).toBe(60);
+    expect(data.normTasks).toBe(1);
+    expect(data.completedTasks).toBe(2);
+    expect(data.normMinutes).toBe(24);
+    expect(data.normActualMinutes).toBe(30);
+    expect(data.normCoefficient).toBe(0.8);
+    const wrapper = mount(TimeTrackingAnalytics, {
+      props: { entries: sample, days, employees, loading: false, error: '' },
+      global: { stubs: { DashboardChart: true } }
+    });
+    expect(
+      wrapper
+        .get('[data-testid="TimeTracking-NormCoefficient-Tooltip"]')
+        .attributes('aria-label')
+    ).toContain('Учтено 1 из 2');
+  });
+
+  it('does not mix metadata changed during pagination or merge identical IDs from different projects', (): void => {
+    const first = entry('first', {
+      taskNorm: { minutes: 30, totalMinutes: 60, status: 'completed' }
+    });
+    const inconsistent = buildTimeAnalytics(
+      [
+        first,
+        entry('changed', {
+          taskNorm: { minutes: 60, totalMinutes: 60, status: 'completed' }
+        })
+      ],
+      days,
+      employees
+    );
+    expect(inconsistent.normCoefficient).toBeNull();
+    expect(inconsistent.total).toBe(60);
+    const separate = buildTimeAnalytics(
+      [
+        first,
+        entry('other-project', {
+          record: { kind: 'task', projectId: 2, taskId: 9 },
+          taskNorm: { minutes: 60, totalMinutes: 60, status: 'completed' }
+        })
+      ],
+      days,
+      employees
+    );
+    expect(separate.normTasks).toBe(2);
+    expect(separate.normCoefficient).toBe(0.75);
+  });
+
+  it('does not invent a coefficient for legacy task metadata, zero time, marks or standalone time', (): void => {
+    for (const sample of [
+      [entry('legacy', { taskNorm: null })],
+      [entry('zero', { minutes: 0 })],
+      entries.filter(item => item.source === 'work'),
+      entries.filter(item => item.source === 'manual')
+    ]) {
+      expect(
+        buildTimeAnalytics(sample, days, employees).normCoefficient
+      ).toBeNull();
+    }
+  });
+
   it('counts unique tasks across projects and employees without counting repeated entries as tasks', (): void => {
     const data = buildTimeAnalytics([...entries, entries[0]], days, employees);
     expect(data.total).toBe(195);
@@ -107,11 +341,12 @@ describe('Time analytics over the existing filtered report', () => {
       4
     );
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '3ч 15м',
+      '3,25 ч',
       '2',
       '1',
       '2',
-      '1ч 5м'
+      '1,08 ч',
+      '0,8'
     ]);
     await wrapper
       .get('button[aria-label="Убрать Время по дням"]')
@@ -123,17 +358,18 @@ describe('Time analytics over the existing filtered report', () => {
       entries: entries.filter(item => item.source === 'work')
     });
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '1ч',
+      '1 ч',
       '0',
       '1',
       '1',
-      '1ч'
+      '1 ч',
+      'Нет данных'
     ]);
     await wrapper.setProps({ loading: true });
     expect(wrapper.findComponent(WidgetDashboard).exists()).toBe(true);
     expect(
       wrapper.findAll('[data-testid="TimeTracking-MetricSkeleton"]')
-    ).toHaveLength(5);
+    ).toHaveLength(6);
     expect(
       wrapper.findAll('[data-testid="TimeTracking-ChartSkeleton"]')
     ).toHaveLength(3);
@@ -149,12 +385,95 @@ describe('Time analytics over the existing filtered report', () => {
     expect(wrapper.text()).toContain('Источник недоступен');
     expect(wrapper.findAll('dd')).toHaveLength(0);
     await wrapper.setProps({ error: '' });
-    expect(wrapper.text()).toContain(
+    expect(wrapper.text()).not.toContain(
       'За выбранный период время ещё не записано'
+    );
+    expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
+      '0 ч',
+      '0',
+      '0',
+      '0',
+      '0 ч',
+      'Нет данных'
+    ]);
+    expect(wrapper.findAllComponents({ name: 'DashboardChart' })).toHaveLength(
+      3
     );
   });
 
-  it('keeps minute values, explicit source labels and text-only tooltips in all chart options', (): void => {
+  it('keeps charts mounted for an employee without entries and restores all totals when clearing the selection', async (): Promise<void> => {
+    const wrapper = mount(TimeTrackingAnalytics, {
+      props: { entries, days, employees, loading: false, error: '' },
+      global: { stubs: { DashboardChart: true } }
+    });
+    const dashboard = wrapper.getComponent(WidgetDashboard).vm;
+
+    await wrapper.setProps({ entries: [], employees: [employees[2]] });
+    expect(wrapper.getComponent(WidgetDashboard).vm).toBe(dashboard);
+    expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
+      '0 ч',
+      '0',
+      '0',
+      '0',
+      '0 ч',
+      'Нет данных'
+    ]);
+    const charts = wrapper.findAllComponents({ name: 'DashboardChart' });
+    expect(charts).toHaveLength(4);
+    expect(charts[1].props('option').yAxis).toMatchObject({
+      data: ['Без записей']
+    });
+    expect(charts[1].props('option').series).toMatchObject([
+      { data: [{ value: 0 }] },
+      { data: [{ value: 0 }] },
+      { data: [{ value: 0 }] }
+    ]);
+    charts[1].vm.$emit('click', {
+      componentType: 'series',
+      data: { timeSelection: { employeeKey: 'erp:22', source: 'task' } }
+    });
+    expect(wrapper.emitted('select')).toBeUndefined();
+
+    await wrapper.setProps({ entries, employees });
+    expect(wrapper.getComponent(WidgetDashboard).vm).toBe(dashboard);
+    expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
+      '3,25 ч',
+      '2',
+      '1',
+      '2',
+      '1,08 ч',
+      '0,8'
+    ]);
+    expect(wrapper.findAllComponents({ name: 'DashboardChart' })).toHaveLength(
+      4
+    );
+  });
+
+  it('renders all four empty charts on the first opening without inventing records', (): void => {
+    const wrapper = mount(TimeTrackingAnalytics, {
+      props: { entries: [], days, employees, loading: false, error: '' },
+      global: { stubs: { DashboardChart: true } }
+    });
+    expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
+      '0 ч',
+      '0',
+      '0',
+      '0',
+      '0 ч',
+      'Нет данных'
+    ]);
+    const charts = wrapper.findAllComponents({ name: 'DashboardChart' });
+    expect(charts).toHaveLength(4);
+    expect(charts[0].props('option').series).toMatchObject([
+      { data: [{ value: 0 }, { value: 0 }, { value: 0 }] },
+      { data: [{ value: 0 }, { value: 0 }, { value: 0 }] },
+      { data: [{ value: 0 }, { value: 0 }, { value: 0 }] }
+    ]);
+    expect(charts[3].props('option').series).toMatchObject([{ data: [] }]);
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+  });
+
+  it('uses hours for time charts and keeps explicit source labels and text-only tooltips', (): void => {
     const data = buildTimeAnalytics(entries, days, employees);
     for (const id of ['daily', 'employees', 'activity', 'sources']) {
       const chart = timeAnalyticsChart(id, data, '#ffffff');
@@ -169,15 +488,21 @@ describe('Time analytics over the existing filtered report', () => {
     expect(timeAnalyticsChart('employees', data, '#fff').yAxis).toMatchObject({
       data: ['Перов Д.А.', 'Абрамов И.В.']
     });
+    expect(timeAnalyticsChart('employees', data, '#fff').xAxis).toMatchObject({
+      name: 'Часы'
+    });
+    expect(timeAnalyticsChart('daily', data, '#fff').yAxis).toMatchObject({
+      name: 'Часы'
+    });
     expect(timeAnalyticsChart('daily', data, '#fff').series).toMatchObject([
-      { name: 'Задачи', data: [{ value: 90 }, { value: 30 }, { value: 0 }] },
+      { name: 'Задачи', data: [{ value: 1.5 }, { value: 0.5 }, { value: 0 }] },
       {
         name: 'Результаты работ',
-        data: [{ value: 60 }, { value: 0 }, { value: 0 }]
+        data: [{ value: 1 }, { value: 0 }, { value: 0 }]
       },
       {
         name: 'Записи времени',
-        data: [{ value: 15 }, { value: 0 }, { value: 0 }]
+        data: [{ value: 0.25 }, { value: 0 }, { value: 0 }]
       }
     ]);
     const withoutWork = buildTimeAnalytics(
@@ -194,6 +519,64 @@ describe('Time analytics over the existing filtered report', () => {
           { name: 'Записи времени', itemStyle: { color: '#ad8aee' } }
         ]
       }
+    ]);
+  });
+
+  it.each([
+    [0, '0 ч'],
+    [0.25, '0,25 ч'],
+    [1.5, '1,5 ч'],
+    [0.25 / 60, '0,0042 ч']
+  ] as const)('formats %s hours as %s', (hours, expected): void => {
+    expect(formatTimeAnalyticsHours(hours)).toBe(expected);
+  });
+
+  it('converts employee bars and source shares to hours while retaining activity counts', (): void => {
+    const data = buildTimeAnalytics(entries, days, employees);
+    expect(timeAnalyticsChart('employees', data, '#fff').series).toMatchObject([
+      { data: [{ value: 0.5 }, { value: 1.5 }] },
+      { data: [{ value: 0 }, { value: 1 }] },
+      { data: [{ value: 0 }, { value: 0.25 }] }
+    ]);
+    expect(timeAnalyticsChart('sources', data, '#fff').series).toMatchObject([
+      {
+        label: { formatter: expect.any(Function) },
+        data: [{ value: 2 }, { value: 1 }, { value: 0.25 }]
+      }
+    ]);
+    const activity = timeAnalyticsChart('activity', data, '#fff');
+    expect(activity.yAxis).toMatchObject({
+      name: 'Количество',
+      minInterval: 1
+    });
+    expect(activity.tooltip).not.toHaveProperty('valueFormatter');
+    expect(activity.series).toMatchObject([
+      { data: [{ value: 1 }, { value: 1 }, { value: 0 }] },
+      { data: [{ value: 1 }, { value: 0 }, { value: 0 }] }
+    ]);
+    expect(data.total).toBe(195);
+  });
+
+  it('preserves fractional production time instead of rounding graph data to zero', (): void => {
+    const data = buildTimeAnalytics(
+      [
+        entry('fraction', {
+          minutes: 0.25,
+          source: 'work',
+          record: { kind: 'work', markId: 1 }
+        })
+      ],
+      days,
+      employees
+    );
+    expect(data.total).toBe(0.25);
+    expect(timeAnalyticsChart('daily', data, '#fff').series).toMatchObject([
+      { data: [{ value: 0 }, { value: 0 }, { value: 0 }] },
+      { data: [{ value: 0.25 / 60 }, { value: 0 }, { value: 0 }] },
+      { data: [{ value: 0 }, { value: 0 }, { value: 0 }] }
+    ]);
+    expect(timeAnalyticsChart('sources', data, '#fff').series).toMatchObject([
+      { data: [{ value: 0.25 / 60 }] }
     ]);
   });
 

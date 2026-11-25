@@ -2,7 +2,11 @@
   <span
     class="comment-counter"
     role="img"
-    :aria-label="`Комментарии: ${total}, новых: ${unread}`"
+    :aria-label="
+      unreadOnly
+        ? `Новых комментариев: ${unread}`
+        : `Комментарии: ${total}, новых: ${unread}`
+    "
   >
     <YIcon
       color="var(--text-secondary)"
@@ -10,15 +14,15 @@
       :height="16"
       :width="16"
     />
-    <span class="comment-counter__total">{{ total }}</span>
-    <YBadges v-if="unread > 0" type="blue" :text="`+${unread}`" />
+    <span v-if="!unreadOnly" class="comment-counter__total">{{ total }}</span>
+    <span v-if="unread > 0" class="comment-counter__unread">+{{ unread }}</span>
   </span>
 </template>
 
 <script setup lang="ts">
-import type { ICommentCounter } from './interfaces/comment-counter';
+import type { ICommentCounterProps } from './interfaces/comment-counter';
 
-defineProps<ICommentCounter>();
+defineProps<ICommentCounterProps>();
 </script>
 
 <style scoped>
@@ -32,5 +36,9 @@ defineProps<ICommentCounter>();
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
+}
+
+.comment-counter__unread {
+  color: var(--text-brand);
 }
 </style>

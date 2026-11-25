@@ -147,7 +147,7 @@ describe('Executor task description preview', () => {
     expect(test.navigation).toEqual([]);
   });
 
-  it('keeps nonmember task names clickable while excluding the calendar for them', () => {
+  it('keeps nonmember task names clickable while disabling their visible calendar', () => {
     const name = rowSource.slice(
       rowSource.indexOf('<TableNameCell'),
       rowSource.indexOf('</TableNameCell>')
@@ -155,7 +155,8 @@ describe('Executor task description preview', () => {
     expect(name).toContain('v-if="row.projectId"');
     expect(name).toContain("emit('openTask', row)");
     expect(name).not.toContain('canReadTask');
-    expect(rowSource).toContain('v-if="row.canReadTask !== false"');
+    expect(rowSource).toContain(':disabled="row.canReadTask === false"');
+    expect(rowSource).not.toContain('v-if="row.canReadTask !== false"');
     expect(tablesEnumConfig.name).toBeDefined();
   });
 });

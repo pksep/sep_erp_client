@@ -93,6 +93,7 @@
       <TableTaskByEntity
         v-else-if="stateTasks.items.length || stateTasks.isFetchError"
         class="body-user-by-production-task__table"
+        data-tour-id="UserTask-ProductionTasks"
         :data-testid="`${dataTestid}-Block-Table`"
         :is-fetch-error="stateTasks.isFetchError"
         :items="stateTasks.items"

@@ -129,12 +129,24 @@ describe('Горизонтальная пагинация таблицы заг�
       '[data-testid="WorkloadTable-PaginationSentinel"]'
     ).element;
 
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-PaginationPreview-1"]').exists()
+    ).toBe(true);
+    expect(
+      wrapper
+        .find('[data-testid="WorkloadTable-PaginationHeadPreview"]')
+        .exists()
+    ).toBe(true);
+
     await wrapper.setProps({ hasMoreDates: false });
     expect(
       wrapper.find('[data-testid="WorkloadTable-PaginationSentinel"]').exists()
     ).toBe(false);
     expect(
       wrapper.find('[data-tour-id="WorkloadTable-Pagination"]').exists()
+    ).toBe(false);
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-PaginationPreview-1"]').exists()
     ).toBe(false);
     notifyIntersection(sentinel, true);
     expect(wrapper.emitted('unmount-paginate')).toBeUndefined();
@@ -198,16 +210,43 @@ describe('Горизонтальная пагинация таблицы заг�
     );
     expect(observer.observe).toHaveBeenCalledWith(sentinel);
     expect(wrapper.findAll('th.workload-table__th_date')).toHaveLength(14);
+    const loadedHeadings = wrapper
+      .findAll('th.workload-table__th_date')
+      .map(heading => heading.text());
+    expect(
+      wrapper
+        .find('[data-testid="WorkloadTable-PaginationHeadPreview"]')
+        .exists()
+    ).toBe(true);
+    // У края уже виден скелетон, даже до callback observer и обновления props.
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-PaginationPreview-1"]').exists()
+    ).toBe(true);
     notifyIntersection(sentinel, false);
     expect(wrapper.emitted('unmount-paginate')).toBeUndefined();
     notifyIntersection(sentinel, true);
     expect(wrapper.emitted('unmount-paginate')).toHaveLength(1);
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-PaginationPreview-1"]').exists()
+    ).toBe(true);
 
     await wrapper.setProps({ isPaginating: true, pendingDates: nextDates });
     expect(wrapper.findAll('th.workload-table__th_date')).toHaveLength(28);
     expect(
       wrapper.findAll('[data-testid^="WorkloadTable-PendingDate-"]')
     ).toHaveLength(14);
+    expect(
+      wrapper.findAll('[data-testid^="WorkloadTable-PendingHeadDate-"]')
+    ).toHaveLength(14);
+    expect(
+      wrapper
+        .findAll('th.workload-table__th_date')
+        .slice(0, 14)
+        .map(heading => heading.text())
+    ).toEqual(loadedHeadings);
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-PaginationPreview-1"]').exists()
+    ).toBe(false);
     expect(
       wrapper
         .get(
@@ -235,6 +274,14 @@ describe('Горизонтальная пагинация таблицы заг�
     expect(
       wrapper.findAll('[data-testid^="WorkloadTable-PendingDate-"]')
     ).toHaveLength(0);
+    expect(
+      wrapper.findAll('[data-testid^="WorkloadTable-PendingHeadDate-"]')
+    ).toHaveLength(0);
+    expect(
+      wrapper
+        .findAll('th.workload-table__th_date')
+        .every(heading => heading.text())
+    ).toBe(true);
   });
 
   it('покрывает скелетонами все 14 дней при начальной загрузке', async (): Promise<void> => {
@@ -248,7 +295,12 @@ describe('Горизонтальная пагинация таблицы заг�
     expect(wrapper.findAll('th.workload-table__th_date')).toHaveLength(14);
     expect(wrapper.findAll('tbody tr')).toHaveLength(5);
     expect(wrapper.findAll('tbody tr')[0].findAll('td')).toHaveLength(18);
-    expect(wrapper.findAll('.workload-table__skeleton')).toHaveLength(5 * 18);
+    expect(wrapper.findAll('tbody .workload-table__skeleton')).toHaveLength(
+      5 * 18
+    );
+    expect(
+      wrapper.findAll('[data-testid^="WorkloadTable-PendingHeadDate-"]')
+    ).toHaveLength(14);
     expect(
       wrapper.find('[data-testid="WorkloadTable-PaginationSentinel"]').exists()
     ).toBe(false);
@@ -261,6 +313,15 @@ describe('Горизонтальная пагинация таблицы заг�
       '[data-testid="WorkloadTable-PaginationSentinel"]'
     ).element;
     await wrapper.setProps({ isPaginationError: true });
+
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-PaginationPreview-1"]').exists()
+    ).toBe(false);
+    expect(
+      wrapper
+        .find('[data-testid="WorkloadTable-PaginationHeadPreview"]')
+        .exists()
+    ).toBe(false);
 
     expect(
       wrapper.find('[data-testid="WorkloadTable-PaginationSentinel"]').exists()

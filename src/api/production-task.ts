@@ -1,3 +1,13 @@
+import { parseResourceQueueSnapshot } from './extensions/parse-resource-queue-snapshot';
+
+import type {
+  ResourceQueueMove,
+  ResourceQueuePreview,
+  ResourceQueuePromote,
+  ResourceQueueReset,
+  ResourceQueueSnapshot,
+  ResourceQueueTaskStart
+} from '@/api/interface/resource-queue-snapshot';
 import {
   GetProductionTaskByEquipmentDtoZodType,
   IGetByOperation,
@@ -44,14 +54,9 @@ import {
   ModelStartTime
 } from '@pksep/zod-shared';
 import { ResourceWorkdaySchema, type ResourceWorkday } from '@pksep/zod-shared';
-import type {
-  ResourceQueuePreview,
-  ResourceQueueMove,
-  ResourceQueueReset,
-  ResourceQueueSnapshot
-} from '@pksep/zod-shared';
-import { ResourceQueueSnapshotSchema } from '@pksep/zod-shared';
-import type { IResourceQueueSnapshot } from './interface/resource-queue-snapshot';
+
+import type { ResourceQueueScope } from '@pksep/zod-shared';
+
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
@@ -85,6 +90,38 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /** Включает персональную работу в общий автоматический расчёт ресурса. */
+  const fetchMakeResourceWorkAutomatic = async (
+    data: ResourceQueuePromote
+  ): Promise<ResourceQueueSnapshot> =>
+    parseResourceQueueSnapshot(
+      await serverApi.put('/production-task/resource-queue/automatic', data, {
+        parsed: true
+      })
+    );
+
+  /** Сохраняет персональную дату задачи с пересчётом общей очереди. */
+  const fetchResourceTaskStart = async (
+    data: ResourceQueueTaskStart
+  ): Promise<ResourceQueueSnapshot> =>
+    parseResourceQueueSnapshot(
+      await serverApi.put('/production-task/resource-queue/task-start', data, {
+        parsed: true
+      })
+    );
+  /** Читает действующие нормы ресурса для расчёта начала задачи в календаре ПЗ. */
+  const fetchResourceWorkCalendar = async (
+    scope: ResourceQueueScope
+  ): Promise<ResourceWorkday[]> => {
+    const rows = await serverApi.post<ResourceWorkday[]>(
+      '/production-task/resource-work-calendar',
+      scope,
+      { parsed: true }
+    );
+
+    return ResourceWorkdaySchema.array().parse(rows);
+  };
+
   /** Сохраняет норму одного дня через штатный пересчёт календаря ресурса. */
   const fetchSetResourceWorkday = async (
     data: ResourceWorkday
@@ -534,18 +571,15 @@ const useProductionTask = () => {
   /** Получает полную очередь ресурса с точками вставки выбранной строки. */
   const fetchResourceQueue = async (
     data: ResourceQueuePreview
-  ): Promise<IResourceQueueSnapshot> => {
+  ): Promise<ResourceQueueSnapshot> => {
     const result = await serverApi.post(
       '/production-task/resource-queue/preview',
       data,
       { parsed: true }
     );
 
-    // Старый общий пакет удаляет новое поле при разборе; сохраняем его явно.
-    return {
-      ...ResourceQueueSnapshotSchema.parse(result),
-      hasResettableChanges: result.hasResettableChanges === true
-    };
+    // Совместимый parser сохраняет персональные задачи и календарь до обновления shared.
+    return parseResourceQueueSnapshot(result);
   };
 
   /** Вставляет строку в локальную последовательность без перестановки целых ПЗ. */
@@ -558,7 +592,7 @@ const useProductionTask = () => {
       { parsed: true }
     );
 
-    return ResourceQueueSnapshotSchema.parse(result);
+    return parseResourceQueueSnapshot(result);
   };
 
   /** Снимает ручные начала и порядок только выбранной производственной очереди. */
@@ -571,7 +605,7 @@ const useProductionTask = () => {
       { parsed: true }
     );
 
-    return ResourceQueueSnapshotSchema.parse(result);
+    return parseResourceQueueSnapshot(result);
   };
 
   /**
@@ -937,6 +971,7 @@ const useProductionTask = () => {
 
   return {
     fetchSetResourceWorkday,
+    fetchResourceWorkCalendar,
     fetchCreateProductionTask,
     fetchProductionTasksWithOperations,
     fetchUpdateProductionTaskDueDate,
@@ -969,6 +1004,8 @@ const useProductionTask = () => {
     fetchSetStartTimeByUserId,
     fetchSetOperationPositionStartTime,
     fetchResourceQueue,
+    fetchMakeResourceWorkAutomatic,
+    fetchResourceTaskStart,
     fetchMoveResourceQueue,
     fetchResetResourceQueue,
     fetchNeedsByProductionTask,

@@ -53,7 +53,7 @@ import {
   UnifiedMcpConsentViewSchema,
   type UnifiedMcpConsentView,
   type UnifiedMcpScope
-} from '@pksep/zod-shared';
+} from '@pksep/zod-shared/dist/unified-mcp';
 import serverApi from '@/utils/api/server-api';
 
 const route = useRoute();

@@ -1,4 +1,5 @@
 import PATH_TO_SERVER from '@/utils/path';
+import { startPageRequest } from '@/extensions/loader/use-page-loader';
 import {
   isClientError,
   isForbiddenError,
@@ -9,6 +10,7 @@ import {
 } from '@pksep/reqi';
 import { notifyForbiddenResponse } from '@/utils/api/forbidden-interceptor';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { rememberTelemetryRequestContext } from '@/telemetry/error-diagnostics';
 import {
   isTelemetryEnabled,
   telemetryError,
@@ -63,10 +65,13 @@ class LoggedServerApi extends Reqi {
             request: { ...options.request, headers }
           };
         }
-      } else if (/^[a-f\d-]{36}$/i.test(existingId)) {
+      } else if (/^[a-zA-Z0-9_.:-]{1,128}$/.test(existingId)) {
         requestId = existingId;
       }
     }
+
+    // Учитываем весь разбор ответа Reqi, а не только получение HTTP-заголовков.
+    const finishPageRequest = startPageRequest();
 
     try {
       // Используем соответствующую перегрузку Reqi без преобразования результата.
@@ -83,6 +88,15 @@ class LoggedServerApi extends Reqi {
       // HTTP-статусы уже записаны при получении ответа; сетевые и прочие сбои остаются здесь.
       const hasLoggedHttpStatus = isClientError(error) || isServerError(error);
 
+      // Reqi сохраняет только message/status: связываем будущий rejection с запросом.
+      rememberTelemetryRequestContext(error, {
+        'http.request.method': method,
+        ...(isHttpError(error)
+          ? { 'http.response.status_code': error.status }
+          : {}),
+        ...(requestId ? { 'http.request_id': requestId } : {})
+      });
+
       if (!isAbortError(error) && !hasLoggedHttpStatus) {
         telemetryError('http.client.error', error, {
           'http.request.method': method,
@@ -96,6 +110,9 @@ class LoggedServerApi extends Reqi {
       }
 
       throw error;
+    } finally {
+      // Ошибки и отмена запроса также завершают загрузку страницы.
+      finishPageRequest();
     }
   }
 }

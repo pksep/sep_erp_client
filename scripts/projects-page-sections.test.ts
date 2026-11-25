@@ -38,7 +38,7 @@ describe('main projects sections', () => {
     if (result.status !== 0) console.error(result.stdout, result.stderr);
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('Project sections: 8 passed, 0 failed');
+    expect(result.stdout).toContain('Project sections: 9 passed, 0 failed');
   }, 60000);
 
   it('removes only the extra switch top margin', (): void => {

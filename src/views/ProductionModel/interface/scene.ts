@@ -39,6 +39,7 @@ export interface SceneLabel extends SceneAnchor {
 }
 
 export interface SceneFrame {
+  zones?: { id: string; name: string; point: GridPoint; visible: boolean }[];
   anchors: SceneAnchor[];
   edges: { axis: 'columns' | 'rows'; point: GridPoint; visible: boolean }[];
   hover: GridPoint | null;

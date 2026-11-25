@@ -1,6 +1,68 @@
-import type { ResourceQueueSnapshot } from '@pksep/zod-shared';
+import type { ResourceQueueScope } from '@pksep/zod-shared';
 
-/** Совместимый ответ очереди до обновления установленного общего пакета. */
-export interface IResourceQueueSnapshot extends ResourceQueueSnapshot {
+export interface ResourceQueueRef {
+  operationPositionId?: number;
+  assignmentId: number | null;
+  taskId?: number;
+}
+
+export interface ResourceQueueTask {
+  taskId: number;
+  startTime: Date | null;
+  isManualStartTime: boolean;
+}
+
+export interface ResourceQueueItem extends ResourceQueueRef {
+  productionTaskId?: number;
+  label: string;
+  availableStart: Date;
+}
+
+export interface ResourceQueueSnapshot extends ResourceQueueScope {
+  revision: number;
+  pending: boolean;
+  queueStart: Date | null;
+  sourceAfter: ResourceQueueRef | null;
+  items: ResourceQueueItem[];
+  tasks?: ResourceQueueTask[];
+  dailyWorkMinutes?: Record<string, number>;
   hasResettableChanges?: boolean;
+  /** Есть сохранённые настройки именно у выбранной работы source. */
+  sourceHasResettableChanges?: boolean;
+  dateReferences?: ResourceQueueSnapshot['items'];
+}
+
+/** Совместимое имя для существующих потребителей прежнего контракта. */
+export type IResourceQueueSnapshot = ResourceQueueSnapshot;
+
+export interface ResourceQueuePreview extends ResourceQueueScope {
+  source?: ResourceQueueRef;
+}
+
+export interface ResourceQueueMove extends ResourceQueueScope {
+  source: ResourceQueueRef;
+  after: ResourceQueueRef | null;
+  revision: number;
+}
+
+export interface ResourceQueueReset extends ResourceQueueScope {
+  revision: number;
+  /** Отсутствует только у общего сброса с панели страницы. */
+  source?: ResourceQueueRef;
+}
+
+export interface ResourceQueuePromote extends ResourceQueueScope {
+  source: ResourceQueueRef;
+}
+
+export interface ResourceQueueTaskStart extends ResourceQueueScope {
+  taskId: number;
+  time: Date | null;
+  additionalMinutes?: number;
+}
+
+export interface ResourceQueueDrag {
+  source: ResourceQueueRef;
+  target: ResourceQueueRef;
+  placement: 'before' | 'after';
 }

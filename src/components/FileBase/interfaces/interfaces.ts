@@ -4,9 +4,20 @@ import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interfac
 import type { ClassValue, IDataTestidProp } from '@/utils/types/types';
 import { IUniTableEmits, IUniTableProps } from '@/UI/interfaces/uni-table';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import type { TFileDisplayMode } from './file-image-list';
 
 export interface IAssignProps extends IDataTestidProp {
   modelValue: ModelDocuments;
+}
+
+export interface IAssignEmit {
+  (event: 'close', value: false): void;
+  (event: 'attached', documentId: number): void;
+}
+
+/** Обновление строки сохраняет остальные поля, загруженные списком файлов. */
+export interface IFileDocumentUpdate extends Partial<ModelDocuments> {
+  has_ties?: boolean;
 }
 
 export interface IMediaSliderProps extends IDataTestidProp {
@@ -37,6 +48,7 @@ export interface IMiniTableProps extends IDataTestidProp {
 }
 
 export interface IModalAddFileProps extends IDataTestidProp {
+  folderId?: number;
   attachmentEntityType?: ModuleIncludeForDocumentEnum;
   parametrs: any;
   open?: boolean;
@@ -89,9 +101,19 @@ export interface ITableDocumentProps extends IDataTestidProp {
 }
 
 export interface IPropsFileWindow extends IDataTestidProp {
+  /** Переключает сетку текущей папки и таблицу всей библиотеки. */
+  viewMode?: TFileDisplayMode;
+  /** Ограничивает сетку содержимым доступной папки. */
+  folderId?: number;
+  /** Включается только в библиотеке, где есть папки для переноса. */
+  canMoveFiles?: boolean;
+  /** Блокирует повторные групповые действия до завершения текущего. */
+  selectionBusy?: boolean;
   inModal?: boolean;
   selectedDocuments?: ModelDocuments[];
   saveFiltersToQuery?: boolean;
+  /** Переносит штатный поиск из таблицы в верхнюю панель фильтров. */
+  searchInToolbar?: boolean;
 }
 
 export interface ISelectUniTableEmits extends IUniTableEmits<ModelDocuments> {

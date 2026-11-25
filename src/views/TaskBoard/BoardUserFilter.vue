@@ -82,12 +82,15 @@
           :key="user.key"
           class="board-user-filter__option"
         >
-          <button
+          <div
             class="board-user-filter__option-button"
             data-tour-id="BoardUserFilter-Button-Deistvie2-2"
-            type="button"
-            :aria-pressed="isSelected(user.key)"
+            role="checkbox"
+            tabindex="0"
+            :aria-checked="isSelected(user.key)"
             @click.stop="toggleUser(user.key)"
+            @keydown.enter.stop.prevent="toggleUser(user.key)"
+            @keydown.space.stop.prevent="toggleUser(user.key)"
           >
             <BoardUserAvatar
               :image="user.image"
@@ -105,17 +108,18 @@
                 {{ user.serviceNumber }}
               </span>
             </span>
-            <span aria-hidden="true" class="board-user-filter__option-check">
-              <svg
-                v-if="isSelected(user.key)"
-                height="18"
-                viewBox="0 0 18 18"
-                width="18"
-              >
-                <path d="M3.75 9.25 7.25 12.75 14.25 5.75" />
-              </svg>
+            <span
+              aria-hidden="true"
+              class="board-user-filter__option-check"
+              inert
+            >
+              <YCheckbox
+                :data-testid="`${props.dataTestid}-Checkbox-${user.key}`"
+                :model-value="isSelected(user.key)"
+                :size="CheckboxSizeEnum.small"
+              />
             </span>
-          </button>
+          </div>
         </li>
 
         <li v-if="!filteredUsers.length" class="board-user-filter__empty">
@@ -159,6 +163,7 @@ import {
   useId,
   watch
 } from 'vue';
+import { CheckboxSizeEnum } from '@pksep/yui';
 import BoardUserAvatar from './BoardUserAvatar.vue';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { IBoardUserFilterProps } from './interface/user-filter';
@@ -295,10 +300,14 @@ const updateOverlayPosition = (overlay: HTMLElement | null): void => {
     : 1;
   const originX = styles ? overlayRect.left - state.overlayLeft * scaleX : 0;
   const originY = styles ? overlayRect.top - state.overlayTop * scaleY : 0;
-  const preferredLeft =
-    isTaskCardVariant.value || optionsTarget.value !== 'body'
-      ? triggerRect.right - overlayRect.width
-      : triggerRect.left;
+  // Явная привязка применяется только по запросу потребителя, сохраняя прежнее размещение остальных списков.
+  const alignToEnd =
+    props.optionsAlign === 'end' ||
+    (props.optionsAlign === undefined &&
+      (isTaskCardVariant.value || optionsTarget.value !== 'body'));
+  const preferredLeft = alignToEnd
+    ? triggerRect.right - overlayRect.width
+    : triggerRect.left;
 
   const viewportLeft = Math.min(
     Math.max(viewportGap, preferredLeft),
@@ -533,9 +542,9 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  background: var(--background-light-color, #f0f0f5);
-  color: var(--text-secondary, var(--text-secondary));
-  font-size: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
 }
@@ -579,6 +588,11 @@ onUnmounted(() => {
 .board-user-filter__option {
   margin: 0;
   padding: 0;
+}
+
+.board-user-filter__option + .board-user-filter__option {
+  padding-top: 5px;
+  border-top: 0.5px solid var(--border-table);
 }
 
 .board-user-filter__option-button {
@@ -639,24 +653,15 @@ onUnmounted(() => {
 }
 
 .board-user-filter__option-check {
+  pointer-events: none;
   display: inline-flex;
   width: 18px;
   height: 18px;
   flex: 0 0 18px;
   align-items: center;
   justify-content: center;
-}
-
-.board-user-filter__option-check svg {
-  color: var(--text-blue, #407bff);
-}
-
-.board-user-filter__option-check path {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
+  /* Клик по чекбоксу обрабатывает строка, не меняя выбор дважды. */
+  pointer-events: none;
 }
 
 .board-user-filter__empty {

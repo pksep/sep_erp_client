@@ -1,9 +1,7 @@
 <template>
-  <YTooltip
+  <span
     class="workload-hours-badge"
-    hint="Загрузка по дате начала / продолжительность рабочего дня, ч"
-    position="top-center"
-    title=""
+    title="Загрузка по дате начала / продолжительность рабочего дня, ч"
     :class="{
       'workload-hours-badge_overdue': hasReadinessDelay
     }"
@@ -11,7 +9,7 @@
     {{ formatWorkloadHours(totalMinutes) }}/{{
       formatWorkloadHours(workdayMinutes)
     }}
-  </YTooltip>
+  </span>
 </template>
 
 <script setup lang="ts">

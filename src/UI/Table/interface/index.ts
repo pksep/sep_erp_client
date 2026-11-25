@@ -100,6 +100,7 @@ export interface ITableThSortEmits {
 
 export interface ITableThSortProps extends IDataTestidProp {
   disabled?: boolean | undefined;
+  interactiveHeader?: boolean;
 }
 
 export interface ITableOrderCountObject {

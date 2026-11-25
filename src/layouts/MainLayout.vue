@@ -78,11 +78,13 @@ import { computed, reactive } from 'vue';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import usePageLoader from '@/extensions/loader/use-page-loader';
 import { useCentralSessionHeartbeat } from '@/extensions/use-central-session-heartbeat';
+import { useUserActivity } from '@/extensions/use-user-activity';
 import { useProductionRecalculationNotification } from '@/extensions/use-production-recalculation-notification';
 
 const authStore = useAuthStore();
 
 useCentralSessionHeartbeat();
+useUserActivity();
 
 const route = useRoute();
 const router = useRouter();
@@ -156,6 +158,19 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
         : record.meta.title,
     path: record.path
   }));
+
+  // Заголовок базы материалов вычисляется при переходе и отсутствует в route.matched.
+  if (
+    route.name === 'materials' &&
+    !routesWithBreadcrumbs.some(record => record.name === route.name) &&
+    route.meta.title
+  ) {
+    // Добавляем текущую страницу после родительской крошки «Настройки».
+    items.push({
+      title: route.meta.title,
+      path: route.path
+    });
+  }
 
   if (route.name === 'actions' && route.query.fromSettings === 'true') {
     items.unshift({

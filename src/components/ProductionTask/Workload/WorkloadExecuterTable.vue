@@ -30,6 +30,21 @@
             Задолженность
           </YTableTh>
 
+          <!-- Период запроса известен до появления первой строки ресурсов. -->
+          <template v-if="isInitialLoading">
+            <YTableTh
+              v-for="day in WORKLOAD_PAGE_DAYS"
+              :key="`loading-date-${day}`"
+              class="workload-executer-table__th workload-executer-table__th_date"
+              :data-testid="`${dataTestid}-LoadingHeadDate-${day}`"
+            >
+              <YSkeleton
+                aria-hidden="true"
+                class="workload-executer-table__skeleton"
+              />
+            </YTableTh>
+          </template>
+
           <YTableTh
             v-for="(date, index) in datesArray"
             :key="date"
@@ -52,6 +67,32 @@
       </template>
 
       <template #body>
+        <!-- Форма общая для всех ресурсов и дат этой таблицы. -->
+        <WorkloadWorkdayEditor
+          ref="workdayEditor"
+          @saved="emit('workday-updated')"
+        />
+
+        <template v-if="isInitialLoading">
+          <YTableRow
+            v-for="row in 5"
+            :key="`loading-row-${row}`"
+            class="workload-executer-table__row"
+            :data-testid="`${dataTestid}-LoadingRow-${row}`"
+          >
+            <YTableTd
+              v-for="column in 3 + WORKLOAD_PAGE_DAYS"
+              :key="column"
+              class="workload-executer-table__td"
+            >
+              <YSkeleton
+                aria-hidden="true"
+                class="workload-executer-table__skeleton"
+              />
+            </YTableTd>
+          </YTableRow>
+        </template>
+
         <YTableRow
           v-for="(executer, idx) in itemsPrepared"
           :key="executer.executer.id"
@@ -166,12 +207,13 @@
                   "
                 />
                 <!-- Строка с бейджем или временем всегда содержит редактор. -->
-                <WorkloadWorkdayEditor
+                <WorkloadWorkdayButton
+                  :active-trigger="workdayEditor?.activeTrigger"
                   :entity-type="type"
                   :resource-id="executer.executer.id"
                   :work-date="date"
                   :workday-minutes="executer.daysMap[date]?.workdayMinutes"
-                  @saved="emit('workday-updated')"
+                  @open="workdayEditor?.open($event)"
                 />
               </span>
             </span>
@@ -193,10 +235,13 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
+import { WORKLOAD_PAGE_DAYS } from './constants';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
+import WorkloadWorkdayButton from './WorkloadWorkdayButton.vue';
+import type { IWorkloadWorkdayEditorExpose } from './interface';
 import {
   getWorkloadWeekday,
   isWorkloadWeekend
@@ -208,11 +253,18 @@ defineOptions({
 
 const router = useRouter();
 const emit = defineEmits<IWorkloadExecuterTableEmit>();
+const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
 const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadExecuterTableProps>(), {
-  dataTestid: 'WorkloadExecuterTable'
+  dataTestid: 'WorkloadExecuterTable',
+  isLoading: false
 });
+
+/** При повторном чтении сохраняем готовые строки вместо замены их скелетонами. */
+const isInitialLoading = computed<boolean>(
+  () => props.isLoading && props.executers.length === 0
+);
 
 const executerLabel = computed(() => {
   if (props.type === StockOrderType.ass) return 'Исполнитель';
@@ -450,5 +502,9 @@ th.workload-executer-table__th {
 
 .workload-executer-table__timing {
   text-decoration: underline;
+}
+
+.workload-executer-table__skeleton {
+  min-height: 1lh;
 }
 </style>

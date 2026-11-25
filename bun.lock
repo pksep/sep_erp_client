@@ -16,8 +16,8 @@
         "@pksep/crm-contracts": "file:vendor/crm-contracts-76a1f2a92ddff89a.tgz",
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
-        "@pksep/yui": "0.1.365",
-        "@pksep/zod-shared": "file:vendor/zod-shared-unified-mcp-198ff03d4cdef4f5.tgz",
+        "@pksep/yui": "0.1.372",
+        "@pksep/zod-shared": "0.0.600",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -122,10 +122,12 @@
       }
     }
   },
+  "patchedDependencies": {
+    "@pksep/zod-shared@0.0.600": "patches/document-folders/@pksep%2Fzod-shared@0.0.600.patch"
+  },
   "overrides": {
     "prosemirror-model": "1.25.11"
   },
-
   "packages": {
     "@actions/core": [
       "@actions/core@3.0.1",
@@ -1646,7 +1648,7 @@
     ],
 
     "@pksep/yui": [
-      "@pksep/yui@0.1.365",
+      "@pksep/yui@0.1.372",
       "",
       {
         "dependencies": {
@@ -1673,10 +1675,22 @@
           "vue3-perfect-scrollbar": "^2.0.0"
         }
       },
-      "sha512-9jhhVz5YdwbHyijAVTizS5qxZ5achjCUXIwfihDb0Aqe1eWBw4msPLSlch2O/eSa5MnhVdC6haRZJ74w3HMhpA=="
+      "sha512-9r3eELRLxQijfB5Jgy4u8qJ1ftLH6aCq5gomXr0W98EX76/7jLf09OeJcpQm2n7jUB9xeoYswV/7VivR2Zlmdg=="
     ],
 
-    "@pksep/zod-shared": ["@pksep/zod-shared@vendor/zod-shared-unified-mcp-198ff03d4cdef4f5.tgz",{"dependencies":{"lodash":"^4.17.21","@types/lodash":"^4.17.7","lz-string":"^1.5.0","zod":"^3.23.8"}},"sha512-DO0UuFOnWKSRXG5/Ufqxa/5H6uzU7ALfRA1VqHafcOjPOoE3SNujyN0nq4npe6Z7CICrlGIbXYO/at/T8Z2ZmA=="],
+    "@pksep/zod-shared": [
+      "@pksep/zod-shared@0.0.600",
+      "",
+      {
+        "dependencies": {
+          "@types/lodash": "^4.17.7",
+          "lodash": "^4.17.21",
+          "lz-string": "^1.5.0",
+          "zod": "^3.23.8"
+        }
+      },
+      "sha512-NxZdakq+LsoGCAgX2wdOJ0WZZzuRGH8F2AfRQS7raw9uRBrlQW5Dxy7uBs5V5VsQKxONsaP/5aDyB+ViPKsriw=="
+    ],
 
     "@pnpm/config.env-replace": [
       "@pnpm/config.env-replace@1.1.0",

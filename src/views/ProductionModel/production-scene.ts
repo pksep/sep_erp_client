@@ -29,7 +29,9 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { stationFootprint } from '@pksep/zod-shared/dist/production-model';
 import type {
   ProductionModelDimensions,
-  ProductionStation
+  ProductionStation,
+  ProductionWall,
+  ProductionZone
 } from '@pksep/zod-shared/dist/production-model';
 import type { GridPoint } from './interface';
 import type {
@@ -51,6 +53,9 @@ export class ProductionScene {
   private readonly renderer: WebGLRenderer;
   private readonly controls: OrbitControls;
   private readonly floor = new Group();
+  private readonly architecture = new Group();
+  private walls: readonly ProductionWall[] = [];
+  private zones: readonly ProductionZone[] = [];
   private readonly machines = new Map<string, SceneMachine>();
   private readonly raycaster = new Raycaster();
   private readonly ground = new Plane(new Vector3(0, 1, 0), 0);
@@ -96,7 +101,7 @@ export class ProductionScene {
     this.scene.add(new AmbientLight(new Color(1, 1, 1), 2));
     const light = new DirectionalLight(new Color(1, 1, 1), 2.5);
     light.position.set(-15, 25, 20);
-    this.scene.add(light, this.floor);
+    this.scene.add(light, this.floor, this.architecture);
     this.resizeObserver = new ResizeObserver(this.resize);
     this.resizeObserver.observe(host);
     this.themeObserver = new MutationObserver(this.themeChanged);
@@ -137,9 +142,63 @@ export class ProductionScene {
     this.clearMachines();
     this.setContent(this.dimensions, stations);
     this.buildFloor();
+    this.setArchitecture(this.walls, this.zones);
     this.setHighlight(this.hoverStation, true);
     this.invalidate();
   };
+
+  /** Стены показаны в разрезе, чтобы оставались видны станки; зоны лежат на полу. */
+  setArchitecture(
+    walls: readonly ProductionWall[] = [],
+    zones: readonly ProductionZone[] = []
+  ): void {
+    this.walls = walls;
+    this.zones = zones;
+    disposeSceneObject(this.architecture);
+    this.architecture.clear();
+    zones.forEach(zone => {
+      const mesh = new Mesh(
+        new BoxGeometry(zone.width, 0.01, zone.depth),
+        new MeshBasicMaterial({
+          color: zone.color,
+          transparent: true,
+          opacity: 0.22,
+          depthWrite: false
+        })
+      );
+      mesh.position.set(
+        zone.x + zone.width / 2,
+        0.018,
+        zone.y + zone.depth / 2
+      );
+      this.architecture.add(mesh);
+    });
+    walls.forEach(wall => {
+      const mesh = new Mesh(
+        new BoxGeometry(
+          Math.abs(wall.x2 - wall.x1) || 0.16,
+          1.25,
+          Math.abs(wall.y2 - wall.y1) || 0.16
+        ),
+        new MeshStandardMaterial({
+          color: this.palette.body.clone().lerp(this.palette.metal, 0.2),
+          roughness: 0.85
+        })
+      );
+      mesh.position.set(
+        (wall.x1 + wall.x2) / 2,
+        0.625,
+        (wall.y1 + wall.y2) / 2
+      );
+      const edges = new LineSegments(
+        new EdgesGeometry(mesh.geometry),
+        new LineBasicMaterial({ color: this.palette.metal })
+      );
+      mesh.add(edges);
+      this.architecture.add(mesh);
+    });
+    this.invalidate();
+  }
 
   /** Изменение размеров панели не сбрасывает пользовательский обзор. */
   private readonly resize = (): void => {
@@ -524,6 +583,11 @@ export class ProductionScene {
     this.renderer.render(this.scene, this.camera);
     const frame: SceneFrame = {
       anchors: this.anchors(),
+      zones: this.zones.map(zone => ({
+        id: zone.id,
+        name: zone.name,
+        ...this.edge(zone.x + zone.width / 2, zone.y + 0.5)
+      })),
       zoom: this.camera.zoom,
       edges: [
         {
@@ -579,6 +643,7 @@ export class ProductionScene {
       this.contextLost
     );
     this.clearMachines();
+    disposeSceneObject(this.architecture);
     this.floor.children.forEach(child => {
       if (child instanceof LineSegments) {
         child.geometry.dispose();

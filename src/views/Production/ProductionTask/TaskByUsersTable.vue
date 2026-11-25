@@ -16,11 +16,11 @@
       </template>
 
       <template v-else>
-        <col style="width: 28px" />
-        <col style="width: 190px" />
-        <col style="width: 225px" />
+        <col style="width: 26px" />
+        <col style="width: 140px" />
+        <col style="width: 218px" />
+        <col style="width: 100px" />
         <col style="width: 180px" />
-        <col style="width: 149px" />
       </template>
     </template>
     <template #head>
@@ -335,7 +335,7 @@ const handleOpenOperation = (operationId: number): void => {
 
 .table-th {
   height: 66px;
-  padding-inline: 20px !important;
+  padding-inline: 10px !important;
 }
 
 .task-by-users-table__skeleton {

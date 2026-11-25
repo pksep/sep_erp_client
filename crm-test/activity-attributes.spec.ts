@@ -11,19 +11,27 @@ import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskHistory from '@/views/TaskBoard/TaskHistory.vue';
+import ModalTaskTime from '@/views/TaskBoard/ModalTaskTime.vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 
-const { refresh, historyRequest, markTaskRead, commentState } = vi.hoisted(
-  () => ({
-    refresh: vi.fn(),
-    historyRequest: vi.fn(),
-    markTaskRead: vi.fn(),
-    commentState: {
-      getCommentEntities: [{ id: 'existing', replies_count: 0, replies: [] }],
-      _commentEntityContextKey: 'tasks:64'
-    }
-  })
-);
+const {
+  refresh,
+  historyRequest,
+  fetchTaskTimeEntries,
+  createTaskTimeEntry,
+  markTaskRead,
+  commentState
+} = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  historyRequest: vi.fn(),
+  fetchTaskTimeEntries: vi.fn(),
+  createTaskTimeEntry: vi.fn(),
+  markTaskRead: vi.fn(),
+  commentState: {
+    getCommentEntities: [{ id: 'existing', replies_count: 0, replies: [] }],
+    _commentEntityContextKey: 'tasks:64'
+  }
+}));
 
 vi.mock('@/stores/comment-entity', async () => {
   const { reactive } = await import('vue');
@@ -35,7 +43,11 @@ vi.mock('@/stores/task-comment-counters', () => ({
   useTaskCommentCountersStore: () => ({ markTaskRead })
 }));
 vi.mock('@/api/board', () => ({
-  default: () => ({ getTaskHistory: historyRequest })
+  default: () => ({
+    getTaskHistory: historyRequest,
+    fetchTaskTimeEntries,
+    createTaskTimeEntry
+  })
 }));
 vi.mock('@/components/Comments/CommentsPanel.vue', async () => {
   const { defineComponent, h, ref } = await import('vue');
@@ -111,6 +123,7 @@ describe('CRM project attributes and activity', () => {
     const comments = wrapper.getComponent(TaskComments);
     expect(comments.props('showTime')).toBe(false);
     expect(wrapper.text()).not.toContain('Время');
+    expect(fetchTaskTimeEntries).not.toHaveBeenCalled();
     const draft = wrapper.get('[data-testid="NativeCommentDraft"]');
     await draft.setValue('Несохранённый комментарий');
     expect(draft.attributes('data-entity-type')).toBe(
@@ -163,6 +176,67 @@ describe('CRM project attributes and activity', () => {
     const original = mount(TaskComments, { global: { plugins: [router] } });
     expect(original.text()).toContain('Время');
     expect(original.props('entityType')).toBe(ActionEntityTypes.tasks);
+  });
+
+  it('shows the full task time before switching tabs and updates it after saving', async (): Promise<void> => {
+    const entry = {
+      id: 2,
+      actor: { login: 'Анна' },
+      createdAt: '2026-11-17T16:00:00Z',
+      durationMinutes: 60
+    };
+    fetchTaskTimeEntries.mockResolvedValueOnce({
+      ok: true,
+      data: { items: [entry], nextCursor: 2, totalMinutes: 350 }
+    });
+    createTaskTimeEntry.mockResolvedValueOnce({
+      ok: true,
+      data: { ...entry, id: 3, durationMinutes: 15 }
+    });
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: { render: (): null => null } }]
+    });
+    await router.push('/?task=64');
+    const wrapper = mount(TaskComments, {
+      attachTo: document.body,
+      props: { taskId: 64 },
+      global: {
+        plugins: [router],
+        stubs: { ModalTaskTime: true },
+        directives: { 'permission-disabled': {} }
+      }
+    });
+    await flushPromises();
+
+    const timeTab = wrapper.get('[data-testid="TaskComments-Switch-Item2"]');
+    expect(timeTab.text()).toBe('Время (5ч 50м)');
+    expect(wrapper.get('[data-testid="NativeCommentDraft"]').isVisible()).toBe(
+      true
+    );
+    expect(wrapper.get('[data-testid="TaskComments-Time"]').isVisible()).toBe(
+      false
+    );
+
+    await timeTab.trigger('click');
+    expect(wrapper.get('[data-testid="TaskComments-Time"]').isVisible()).toBe(
+      true
+    );
+    expect(fetchTaskTimeEntries).toHaveBeenCalledTimes(1);
+    expect(fetchTaskTimeEntries).toHaveBeenCalledWith(64, null);
+    await wrapper
+      .get('[data-testid="TaskComments-Time-AddBtn"]')
+      .trigger('click');
+    wrapper.getComponent(ModalTaskTime).vm.$emit('unmount-save', {
+      durationMinutes: 15
+    });
+    await flushPromises();
+
+    expect(timeTab.text()).toBe('Время (6ч 5м)');
+    expect(timeTab.classes()).toContain('switch-yui-kit-active');
+    expect(
+      wrapper.get('[data-testid="TaskComments-Time-Item-3"]').isVisible()
+    ).toBe(true);
   });
 
   it('changes a stage through the real project tag picker and prevents clearing a required stage', async (): Promise<void> => {

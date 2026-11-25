@@ -1,3 +1,4 @@
+import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import {
   CreateProductionTaskUserExcelExportSchema,
   ExcelExportReportType,
@@ -258,6 +259,10 @@ const getProductionTaskProps = (
     workStartCalcType: position.workStartCalcType,
     calculatedTime: String(position.planReadyTime || ''),
     requiredTime: String(position.calculatedCreateTime || ''),
+    // Прибавка рассчитывается до округления просрочки для столбца таблицы.
+    initialAdditionalHours: getManualStartTimeAdditionalHours(
+      position.workStartReadinessDelay
+    ),
     workStartReadinessDelay:
       position.workStartReadinessDelay == null
         ? '-'

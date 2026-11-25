@@ -7,15 +7,18 @@
     role="status"
   >
     <div class="loading-notification__content">
+      <slot name="icon" />
       <div class="loading-notification__text">
-        <span>{{ props.title }}</span>
+        <span v-if="props.title">{{ props.title }}</span>
         <span>{{ props.message }}</span>
       </div>
       <YLoader
+        v-if="props.loading"
         aria-hidden="true"
         class="loading-notification__loader"
         title=""
       />
+      <slot name="actions" />
     </div>
   </div>
 </template>
@@ -24,7 +27,9 @@
 import { onMounted, ref } from 'vue';
 import type { ILoadingNotificationProps } from './interfaces/loading-notification';
 
-const props = defineProps<ILoadingNotificationProps>();
+const props = withDefaults(defineProps<ILoadingNotificationProps>(), {
+  loading: true
+});
 const notification = ref<HTMLDivElement | null>(null);
 
 /** Открывает сообщение в верхнем слое, сохраняя взаимодействие со страницей. */

@@ -1,7 +1,19 @@
 import type {
   ITimeAnalytics,
-  ITimeAnalyticsProps
+  ITimeAnalyticsProps,
+  ITimeAnalyticsTaskNorm
 } from './interface/time-analytics';
+
+/** Показывает часы единообразно, сохраняя видимым даже время меньше минуты. */
+export function formatTimeAnalyticsHours(hours: number): string {
+  const precision =
+    hours !== 0 && Math.abs(hours) < 0.01
+      ? { maximumSignificantDigits: 2 }
+      : { maximumFractionDigits: 2 };
+
+  // Округляется только подпись, значения графиков сохраняют точную длительность.
+  return `${hours.toLocaleString('ru-RU', precision)} ч`;
+}
 
 /** Считает показатели только по отфильтрованным фактическим записям отчёта. */
 export function buildTimeAnalytics(
@@ -43,6 +55,7 @@ export function buildTimeAnalytics(
   const activeDays = new Set<string>();
   const employeeDays = new Set<string>();
   const seen = new Set<string>();
+  const byTask = new Map<string, ITimeAnalyticsTaskNorm>();
   const result: ITimeAnalytics = {
     days: [...byDay.values()],
     employees: [...byEmployee.values()],
@@ -53,7 +66,12 @@ export function buildTimeAnalytics(
     tasks: 0,
     marks: 0,
     activeDays: 0,
-    averageMinutes: 0
+    averageMinutes: 0,
+    completedTasks: 0,
+    normTasks: 0,
+    normMinutes: 0,
+    normActualMinutes: 0,
+    normCoefficient: null
   };
 
   for (const entry of entries) {
@@ -77,6 +95,25 @@ export function buildTimeAnalytics(
       const id = `${entry.record.projectId}/${entry.record.taskId}`;
       const dayId = `${entry.date}/${id}`;
       taskIds.add(id);
+      const task = byTask.get(id);
+      const norm = entry.taskNorm ?? null;
+
+      if (task) {
+        task.actualMinutes += entry.minutes;
+        // Изменившаяся во время чтения норма не смешивается с прежним общим временем.
+        task.inconsistent ||= Boolean(
+          task.norm?.minutes !== norm?.minutes ||
+            task.norm?.totalMinutes !== norm?.totalMinutes ||
+            task.norm?.status !== norm?.status
+        );
+      } else {
+        byTask.set(id, {
+          actualMinutes: entry.minutes,
+          norm,
+          inconsistent: false
+        });
+      }
+
       if (!taskDays.has(dayId)) day.tasks += 1;
       taskDays.add(dayId);
     } else if (entry.record.kind === 'work') {
@@ -93,6 +130,35 @@ export function buildTimeAnalytics(
   result.averageMinutes = employeeDays.size
     ? Math.round(result.total / employeeDays.size)
     : 0;
+
+  for (const task of byTask.values()) {
+    const norm = task.norm;
+    if (norm?.status !== 'completed' && norm?.status !== 'archived') continue;
+
+    result.completedTasks += 1;
+    if (
+      task.inconsistent ||
+      typeof norm.minutes !== 'number' ||
+      !Number.isFinite(norm.minutes) ||
+      norm.minutes <= 0 ||
+      typeof norm.totalMinutes !== 'number' ||
+      !Number.isFinite(norm.totalMinutes) ||
+      norm.totalMinutes <= 0 ||
+      task.actualMinutes <= 0 ||
+      task.actualMinutes > norm.totalMinutes
+    )
+      continue;
+
+    // Одна норма распределяется между всеми сотрудниками и периодами задачи.
+    result.normMinutes +=
+      norm.minutes * (task.actualMinutes / norm.totalMinutes);
+    result.normActualMinutes += task.actualMinutes;
+    result.normTasks += 1;
+  }
+
+  if (result.normActualMinutes > 0) {
+    result.normCoefficient = result.normMinutes / result.normActualMinutes;
+  }
 
   return result;
 }

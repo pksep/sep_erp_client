@@ -5,6 +5,7 @@ import type {
   TTaskAttributeValues
 } from '@/views/TaskBoard/interface/task-attribute';
 import type { ITaskParentOption } from '@/views/TaskBoard/interface/task-modal';
+import type { IOperationDateAlert } from '@/utils/date/interface/operation-date-alert';
 
 /** Только подписи и выбранные участники карточки, разрешённой в планировании. */
 export interface IExecutorTaskDisplayContext {
@@ -19,6 +20,8 @@ export interface IExecutorTaskDisplayContext {
 
 /** Только поля общего списка Board, используемые строками ПЗ по исполнителю. */
 export interface IExecutorBoardTask {
+  isAutomaticStartTime?: boolean;
+  isManualStartTime?: boolean;
   id: number;
   projectId?: number;
   projectPrefix?: string;
@@ -69,11 +72,16 @@ export interface IExecutorBoardTaskPage {
 }
 
 export interface IExecutorBoardTaskRow {
+  isAutomaticStartTime?: boolean;
+  isManualStartTime?: boolean;
   id: number;
   projectId?: number;
   image?: string;
   timeNormMinutes: number;
   startTimeValue?: string | null;
+  endTimeValue?: Date | null;
+  startTimeAlert?: IOperationDateAlert;
+  calculatedTimeAlert?: IOperationDateAlert;
   canEditStartDate?: boolean;
   canReadTask?: boolean;
   cells: Partial<Record<tablesEnumConfig, string>>;

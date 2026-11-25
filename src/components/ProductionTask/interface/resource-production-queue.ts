@@ -1,9 +1,11 @@
-import type { Ref } from 'vue';
 import type {
+  ResourceQueueDrag,
   ResourceQueueRef,
-  ResourceQueueSnapshot,
-  ResourceQueueDrag
-} from '@pksep/zod-shared';
+  ResourceQueueTask,
+  ResourceQueueSnapshot
+} from '@/api/interface/resource-queue-snapshot';
+import type { Ref } from 'vue';
+
 import type { IExecutiveTableItem } from './index';
 import type { IExecutiveDisplayRow } from './executive-display-rows';
 
@@ -17,6 +19,14 @@ export interface IEquipmentQueueMoveEvent {
 }
 
 export interface IResourceProductionQueue {
+  tasks: Ref<ResourceQueueTask[]>;
+  workdays: Ref<Record<string, number>>;
+  makeAutomatic: (source: ResourceQueueRef) => Promise<void>;
+  setTaskStart: (
+    taskId: number,
+    time: Date | null,
+    additionalMinutes?: number
+  ) => Promise<void>;
   snapshot: Ref<ResourceQueueSnapshot | null>;
   busy: Ref<boolean>;
   canReset: Ref<boolean>;
@@ -27,5 +37,5 @@ export interface IResourceProductionQueue {
     after: ResourceQueueRef | null
   ) => Promise<void>;
   drag: (change: ResourceQueueDrag) => Promise<void>;
-  reset: () => Promise<void>;
+  reset: (source?: ResourceQueueRef) => Promise<void>;
 }

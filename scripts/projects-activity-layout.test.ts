@@ -5,6 +5,7 @@ import { compileStyle, compileTemplate, parse } from '@vue/compiler-sfc';
 import postcss from 'postcss';
 import ts from 'typescript';
 import { effectScope, nextTick, reactive, ref, watch } from 'vue';
+import type { ISwitchEmitItem } from '../src/extensions/interface/interface';
 import type { ITaskHistoryEvent } from '../src/views/TaskBoard/interface/task-history';
 
 /** Читает только проверяемую поверхность интерфейса. */
@@ -34,7 +35,7 @@ function declarations(path: string, selector: string): Record<string, string> {
 }
 
 describe('projects activity layout and visible read state', () => {
-  it('uses centred borderless counters and anchors the larger badge on the card corner', (): void => {
+  it('uses centred borderless activity counters and aligns comment badges in task sections', (): void => {
     const counter = declarations(
       'views/TaskBoard/ActivityCounter.vue',
       '.activity-counter['
@@ -43,15 +44,29 @@ describe('projects activity layout and visible read state', () => {
     expect(counter.padding).toBe('0');
     expect(counter['align-items']).toBe('center');
     expect(counter['justify-content']).toBe('center');
-    const badge = declarations(
-      'views/TaskBoard/ProjectsPage.vue',
-      '.project-card__counter['
+    const comments = declarations(
+      'views/TaskBoard/ProjectsTasksSection.vue',
+      '.projects-tasks-section__comments['
     );
-    expect(badge.position).toBe('absolute');
-    expect(badge.top).toBe('0');
-    expect(badge.right).toBe('0');
-    expect(badge.transform).toBe('translate(50%, -50%)');
-    expect(badge['z-index']).toBe('1');
+    expect(comments['align-self']).toBe('center');
+    expect(comments.border).toBeUndefined();
+    expect(comments.padding).toBeUndefined();
+  });
+
+  it('places open activity and the task list in distinct rows on a narrow screen', (): void => {
+    const path = 'views/TaskBoard/ProjectsPage.vue';
+    const activity = declarations(
+      path,
+      '.projects-main-layout--activity-open .projects-history['
+    );
+    const projects = declarations(
+      path,
+      '.projects-main-layout--activity-open .projects-page['
+    );
+
+    expect(activity['grid-row']).toBe('1');
+    expect(activity.position).toBeUndefined();
+    expect(projects['grid-row']).toBe('2');
   });
 
   it('aligns activity entries with their title and removes only the final separator in the projects feed', (): void => {
@@ -92,6 +107,12 @@ describe('projects activity layout and visible read state', () => {
     );
     expect(grid['min-height']).toBe('0');
     expect(grid.overflow).toBe('hidden');
+    expect(grid['grid-template-columns']).toBe('minmax(0, 1fr) 40px');
+    const railLabel = declarations(
+      'views/TaskBoard/ProjectsPage.vue',
+      '.projects-history__label['
+    );
+    expect(railLabel['writing-mode']).toBe('vertical-rl');
     for (const [path, selector] of [
       ['views/TaskBoard/ProjectsPage.vue', '.projects-page['],
       ['views/TaskBoard/ProjectsActivity.vue', '.projects-activity__content[']
@@ -297,7 +318,7 @@ describe('projects activity layout and visible read state', () => {
       activity
     }) as {
       loadVisiblePage: () => Promise<void>;
-      handleScopeChange: (label: string) => Promise<void>;
+      handleScopeChange: (event: ISwitchEmitItem<string>) => Promise<void>;
     };
     await controls.loadVisiblePage();
     expect(pages).toBe(0);
@@ -311,8 +332,8 @@ describe('projects activity layout and visible read state', () => {
     activity.nextCursor = null;
     await controls.loadVisiblePage();
     expect(pages).toBe(1);
-    await controls.handleScopeChange('Общие');
-    await controls.handleScopeChange('Мои');
+    await controls.handleScopeChange({ index: 1, value: 'Общие' });
+    await controls.handleScopeChange({ index: 0, value: 'Мои' });
     expect(scopes).toEqual(['all', 'mine']);
     expect(element.scrollTop).toBe(0);
     expect(source('views/TaskBoard/ProjectsActivity.vue')).toContain(

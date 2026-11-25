@@ -125,7 +125,7 @@ const model = defineModel<TTaskBoardView>({ required: true });
 
 .task-board-view-switch__button[aria-pressed='true'] {
   background: var(--action-primary-bg, #77a6ff);
-  color: #fff;
+  color: var(--text-on-brand);
 }
 
 .task-board-view-switch__button:focus-visible {

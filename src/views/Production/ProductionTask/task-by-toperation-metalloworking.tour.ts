@@ -18,7 +18,8 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByTOperation-Operation"]' },
     content: {
       title: 'Операция',
-      description: 'Название выбранной операции металлообработки.'
+      description:
+        'Название технологической операции, по которой отображаются производственные задания.'
     }
   },
   // Workload Accordion
@@ -28,7 +29,8 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Загрузка оборудования',
-      description: 'Таблица с информацией по загрузке оборудования по дням.'
+      description:
+        'Загрузка оборудования выбранной операции по дням за ближайшие 14 дней, начиная с сегодняшнего. Сравните оборудование, чтобы увидеть распределение работ и задолженность.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#production-workload" target="_blank" class="link">Подробнее о загрузке</a>.'
     }
   },
   {
@@ -43,7 +45,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Наименование оборудования. При клике открывается список задач для выбранного оборудования в новой вкладке.'
+        'Здесь указано оборудование, для которого показана загрузка. Нажмите на название, чтобы открыть страницу его производственных заданий в новой вкладке.'
     }
   },
   {
@@ -51,7 +53,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Задолженность',
       description:
-        'Отображает наличие сущностей у которых начало работ по операции позже текущего дня.'
+        '«Есть» означает, что у оборудования есть действующая работа с началом раньше сегодняшнего дня. Такая ячейка выделяется красным.'
     }
   },
   {
@@ -59,9 +61,9 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-0"]'
     },
     content: {
-      title: 'Сегодняшняя дата',
+      title: 'Сегодня',
       description:
-        'Столбец с сегодняшней датой. Отображают загрузку в формате: норма времени / дельта. Зелёный — дельта положительная и производство укладывается в срок, красный — просрочено.'
+        'Верхнее значение «время / дельта» показывает расчётное время работ со сроком готовности сегодня и отклонение от требуемого срока в часах. Например, «6.50 / -1.00» означает 6 часов 30 минут работ и отставание на 1 час; положительная дельта означает запас времени.<br><br>Фон ячейки зелёный, если дельта неотрицательная и расчётное время больше нуля. Отрицательная дельта окрашивает фон в красный. Если оба значения равны нулю, подсветки нет.<br><br>Нажмите на верхнее значение, чтобы открыть в новой вкладке страницу ПЗ оборудования с фильтром «Дата требуемой готовности на операцию» на сегодня.<br><br>Значок часов с плюсом рядом открывает «Установка рабочих часов». Настройка действует только на этот день для выбранного оборудования; после сохранения очередь работ пересчитывается.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#production-workload-today" target="_blank" class="link">Подробнее о показателях</a>.'
     }
   },
   {
@@ -69,17 +71,18 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-1"]'
     },
     content: {
-      title: 'Дата',
-      description: 'Загрузка по следующим дням.'
+      title: 'Следующие дни',
+      description:
+        'Показатели и обозначения аналогичны столбцу «Сегодня». Таблица показывает загрузку за 14 дней, начиная с сегодняшнего. Прокрутите таблицу вправо, чтобы посмотреть следующие дни.'
     }
   },
   // Filters
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-DateRange"]' },
     content: {
-      title: 'Фильтр по дате начала работ',
+      title: 'Начало работ по операции',
       description:
-        'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
+        'Фильтрует по дате начала работ по операции за выбранный период.'
     }
   },
   {
@@ -87,9 +90,9 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       element: '[data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"]'
     },
     content: {
-      title: 'Требуемая готовность текущей операции',
+      title: 'Дата требуемой готовности на операцию',
       description:
-        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
+        'Фильтрует по дате требуемой готовности на операцию за выбранный период.'
     }
   },
   {
@@ -103,8 +106,8 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-Settings"]' },
     content: {
-      title: 'Конфигурация столбцов',
-      description: 'Настройка видимости и позиций колонок таблицы.'
+      title: 'Конфигурация таблицы',
+      description: 'Открывает настройку видимости и позиций колонок таблицы.'
     }
   },
   // Search
@@ -112,7 +115,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
     content: {
       title: 'Поиск',
-      description: 'Поле для поиска по обозначению и наименованию.'
+      description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   // Executive Table Headers
@@ -121,7 +124,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'В меню по троеточию доступны список заказов, ПЗ по родителям и разделение ПЗ. После сохранения разделения таблица и загрузка ресурсов обновляются.'
+        'В меню по троеточию доступны: «Список заказов», «ПЗ по родителям», «Разделить ПЗ» и «Изменить начало работ». Изменение начала работ доступно для операций с автоматическим расчётом начала работ. Если начало уже задано вручную, пункт называется «Изменить или сбросить начало работ».'
     }
   },
   {
@@ -143,7 +146,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Оборудование текущей операции или её доли. Можно выбрать другой станок из справочника операции; название открывает страницу производственных заданий оборудования.'
+        'Название оборудования. При клике открывает страницу его производственных заданий.<br><br>Есть возможность выбора оборудования из списка.<br><br>Нажатие на «+» в правом верхнем углу ячейки открывает разделение операции.'
     }
   },
   {
@@ -151,7 +154,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'Сотрудник текущей операции или её доли. Выбор исполнителя не меняет оборудование. Название открывает страницу производственных заданий исполнителя с учётом прав просмотра; плюс открывает разделение операции.'
+        'Сотрудник, выполняющий текущую операцию или её часть. При клике открывает страницу его производственных заданий.<br><br>Есть возможность выбора сотрудника из списка. Связанные с типом операции сотрудники отмечены зелёным кружком.<br><br>Нажатие на «+» в правом верхнем углу ячейки открывает разделение операции.'
     }
   },
   {
@@ -165,7 +168,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Description"]' },
     content: {
       title: 'Описание',
-      description: 'Описание, которое указано при создании ПЗ.'
+      description: 'Описание или комментарий к производственному заданию.'
     }
   },
 
@@ -173,36 +176,36 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'Создание отметки выполнения по операции.'
+      description: 'Создание отметки о выполнении по операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Type"]' },
     content: {
       title: 'Тип',
-      description: 'Тип сущности: Д (деталь).'
+      description:
+        'Тип производственной сущности.<br>Д - деталь, СБ - сборочная единица, ИЗД - изделие, З - задача.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Image"]' },
     content: {
       title: 'Изображение',
-      description: 'Превью детали.'
+      description: 'Превью сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение детали.'
+      description: 'Обозначение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
     content: {
       title: 'Наименование',
-      description:
-        'Наименование детали. При клике открывается модальное окно Краткая информация о детали.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -228,7 +231,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#entity-required-ready-time" target="_blank" class="link">Дата и время</a>, к которым сущность должна быть полностью изготовлена по ПЗ текущей строки. Это требуемый срок завершения последней операции этого ПЗ.'
     }
   },
   {
@@ -236,23 +239,23 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию. Для автоматического расчёта календарь и пункт меню позволяют задать или сбросить ручное начало. При изменении ручного начала строки из группы «Остальные» календарь подставляет расчётную дату изготовления предыдущей строки в текущем порядке таблицы. Если строки выше или её даты нет, используется текущее начало выбранной строки. У разделённой операции время каждой доли задаётся независимо.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Дата и время</a> начала текущей операции. Нажмите значок календаря, чтобы изменить начало работ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
     content: {
-      title: 'Дата требуемой готовности',
+      title: 'Дата требуемой готовности на операцию',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата и время</a>, к которым текущая операция должна быть завершена. Срок определяется потребностью следующей операции, родительского ПЗ или связанного заказа.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]' },
     content: {
-      title: 'Дата планируемой готовности',
+      title: 'Расчётная дата изготовления на операцию',
       description:
-        'Рассчетная дата выполнения на операцию, рассчитывается по формуле: Начало работ по операции + (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ).'
+        'Дата и время окончания текущей операции.<br><br>Формула: Начало работ по операции + Время выполнения операции.<br><br>Расчёт учитывает рабочий календарь оборудования или исполнителя. Для разделённой операции берётся количество её части.'
     }
   },
   {
@@ -262,7 +265,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, ч',
       description:
-        'Для первой операции сборки: начало работ минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации. Для первой операции металлообработки: начало работ минус самая поздняя планируемая дата незакрытой поставки материала заготовки или материала из спецификации детали. Для второй и последующих операций: начало работ текущей операции минус расчётная дата изготовления на предыдущую операцию. Положительное значение — запас времени; отрицательное — предыдущая операция опаздывает.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -272,7 +275,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка расчетного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {
@@ -280,7 +283,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Дельта по времени',
       description:
-        'Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
+        'Разница между расчётной датой изготовления на операцию и датой требуемой готовности на операцию.'
     }
   },
   {
@@ -289,7 +292,8 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Расчётное время',
-      description: 'Расчётное время выполнения задачи.'
+      description:
+        'Суммарное время изготовления недостающих деталей и сборочных единиц по спецификации, в часах и минутах.<br><br>Формула: Время металлообработки недостающих деталей + Время сборки недостающих сборочных единиц.<br><br>Для каждой недостающей сущности: Подготовительное время + (Основное время + Вспомогательное время) × Дефицит. Дефицит = max(0, Осталось сделать по ПЗ × Количество в спецификации − Количество на складе). Времена берутся из технологического процесса соответствующей сущности.'
     }
   },
   {
@@ -299,7 +303,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой датой готовности и расчётной датой изготовления текущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Дата требуемой готовности на операцию − Расчётная дата изготовления на операцию.'
     }
   },
   {
@@ -323,7 +327,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description:
-        'Время выполнения. Стандартная формула времени для всех операций ТП детали (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ ).'
+        'Время выполнения текущей операции для количества по ПЗ, в часах и минутах.<br><br>Формула: Подготовительное время + (Основное время + Вспомогательное время) × Количество по ПЗ.<br><br>Для разделённой операции берётся количество её части. При нулевом количестве время равно 0.'
     }
   },
   {
@@ -331,7 +335,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Предыдущая операция',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о предыдущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" class="link">Информация</a> о предыдущей операции технологического процесса.'
     }
   },
   {
@@ -341,7 +345,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Текущая операция',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о текущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" class="link">Информация</a> о текущей операции технологического процесса.'
     }
   },
   {
@@ -349,7 +353,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Следующая операция',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" class="link">Информация</a> о следующей операции технологического процесса.'
     }
   },
 
@@ -369,7 +373,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Экспорт в Excel',
       description:
-        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
+        'Откройте панель справа, выберите столбцы и экспортируйте все ПЗ по текущим фильтрам.'
     }
   }
 ];

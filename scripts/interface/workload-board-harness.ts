@@ -11,6 +11,7 @@ export interface IWorkloadBoardHarness {
     start: string;
     end: string;
     debtBefore?: string;
+    onlyProductionProjects?: boolean;
   }>;
   erpCalls: IWorkloadCalendarRequest[];
   replies: Array<{ ok: boolean; data: IExecutorWorkloadTask[] }>;

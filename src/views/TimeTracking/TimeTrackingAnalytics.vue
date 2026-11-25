@@ -7,9 +7,6 @@
     :aria-busy="loading"
   >
     <p v-if="!loading && error" role="status">{{ error }}</p>
-    <p v-else-if="!loading && !entries.length" role="status">
-      За выбранный период время ещё не записано
-    </p>
     <template v-else>
       <div
         v-if="loading"
@@ -24,19 +21,26 @@
           v-for="metric in metrics"
           :key="metric.label"
           class="time-analytics__metric"
-          :data-testid="loading ? 'TimeTracking-MetricSkeleton' : undefined"
+          :data-testid="loading ? 'TimeTracking-MetricSkeleton' : metric.testId"
         >
           <dt>
-            <YSkeleton
-              v-if="loading"
-              class="time-analytics__label-skeleton"
-            /><template v-else>{{ metric.label }}</template>
+            <YSkeleton v-if="loading" class="time-analytics__label-skeleton" />
+            <YTooltip
+              v-else-if="metric.hint"
+              data-testid="TimeTracking-NormCoefficient-Tooltip"
+              type="black"
+              :hint="metric.hint"
+              ><span>{{ metric.label }}</span></YTooltip
+            >
+            <template v-else>{{ metric.label }}</template>
           </dt>
-          <dd>
+          <dd
+            :class="{ 'time-analytics__metric-empty': metric.value === null }"
+          >
             <YSkeleton
               v-if="loading"
               class="time-analytics__value-skeleton"
-            /><template v-else>{{ metric.value }}</template>
+            /><template v-else>{{ metric.value ?? 'Нет данных' }}</template>
           </dd>
         </div>
       </dl>
@@ -100,7 +104,7 @@
 
 <script setup lang="ts">
 import { computed, onActivated, onBeforeUnmount, onMounted, ref } from 'vue';
-import { Skeleton as YSkeleton } from '@pksep/yui';
+import { Skeleton as YSkeleton, Tooltip as YTooltip } from '@pksep/yui';
 import {
   DashboardChart,
   WidgetDashboard,
@@ -111,13 +115,13 @@ import '@pksep/erp-widgets/styles';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import type { ITimeAnalyticsProps } from './interface/time-analytics';
 import type { ITimeSelection } from './interface/time-tracking';
-import { buildTimeAnalytics } from './time-analytics';
+import { buildTimeAnalytics, formatTimeAnalyticsHours } from './time-analytics';
 import {
   TIME_ANALYTICS_WIDGETS,
   timeAnalyticsChart,
   getTimeChartSelection
 } from './time-analytics-charts';
-import { filterTimeSelection, formatTrackedTime } from './time-tracking';
+import { filterTimeSelection } from './time-tracking';
 
 const props = defineProps<ITimeAnalyticsProps>();
 const emit = defineEmits<{ select: [selection: ITimeSelection] }>();
@@ -138,22 +142,42 @@ const analytics = computed(() =>
   buildTimeAnalytics(props.entries, props.days, props.employees)
 );
 
-const employeeChartHeight = computed(() =>
-  Math.max(
+const employeeChartHeight = computed(() => {
+  const activeCount = analytics.value.employees.filter(
+    employee => employee.total > 0
+  ).length;
+
+  // При отсутствии времени график сохраняет выбранных сотрудников с нулями.
+  return Math.max(
     260,
-    analytics.value.employees.filter(employee => employee.total > 0).length *
-      26 +
-      100
-  )
-);
+    (activeCount || analytics.value.employees.length) * 26 + 100
+  );
+});
 const metrics = computed(() => [
-  { label: 'Всего времени', value: formatTrackedTime(analytics.value.total) },
+  {
+    label: 'Всего времени',
+    value: formatTimeAnalyticsHours(analytics.value.total / 60)
+  },
   { label: 'Задач с записями', value: analytics.value.tasks },
   { label: 'Отметок', value: analytics.value.marks },
   { label: 'Дней с записями', value: analytics.value.activeDays },
   {
     label: 'Среднее за день',
-    value: formatTrackedTime(analytics.value.averageMinutes)
+    value: formatTimeAnalyticsHours(analytics.value.averageMinutes / 60)
+  },
+  {
+    label: 'Выполнение нормы',
+    testId: 'TimeTracking-NormCoefficient',
+    value:
+      analytics.value.normCoefficient === null
+        ? null
+        : analytics.value.normCoefficient.toLocaleString('ru-RU', {
+            maximumSignificantDigits: 3
+          }),
+    hint:
+      analytics.value.normCoefficient === null
+        ? 'Для расчёта нужны задачи с нормой и записанным временем в статусе «Завершено / На проверку» или «Архив». Выберите «Все записи» или «Задачи». Отметки и самостоятельное время в коэффициент не входят.'
+        : `Норма ${formatTimeAnalyticsHours(analytics.value.normMinutes / 60)} / факт ${formatTimeAnalyticsHours(analytics.value.normActualMinutes / 60)}. 1 означает выполнение по норме, меньше 1: дольше нормы, больше 1: быстрее. Учтено ${analytics.value.normTasks} из ${analytics.value.completedTasks} завершённых задач с записями в отборе. Норма распределяется по времени между сотрудниками и периодами. Задачи без нормы, отметки и самостоятельное время не участвуют.`
   }
 ]);
 let themeObserver: MutationObserver | null = null;
@@ -203,7 +227,7 @@ onActivated(updateChartTheme);
 }
 .time-analytics__summary {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 15px;
   margin: 0;
 }
@@ -237,6 +261,15 @@ onActivated(updateChartTheme);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
   white-space: nowrap;
+}
+.time-analytics__metric dd.time-analytics__metric-empty {
+  white-space: normal;
+}
+:global(
+    .tooltip-yui-kit__hint.tooltip-yui-kit__hint_black[data-testid^='TimeTracking-NormCoefficient-Tooltip']
+  ) {
+  --tooltip-background-color: var(--text-black);
+  --tooltip-color: var(--text-white);
 }
 .time-analytics__chart {
   height: 100%;
@@ -304,6 +337,11 @@ onActivated(updateChartTheme);
   mask-image: radial-gradient(circle, transparent 38%, #000 39%);
   align-self: center;
   margin: auto;
+}
+@media (max-width: 1400px) {
+  .time-analytics__summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (max-width: 700px) {
   .time-analytics__summary {

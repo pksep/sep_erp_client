@@ -1,132 +1,88 @@
 <template>
-  <span v-if="canEdit" class="workload-workday-editor">
-    <YPopover :is-show="isOpen" @close="close">
-      <template #trigger>
-        <YTooltip
-          class="workload-workday-editor__tooltip"
-          hint="Установка рабочих часов"
-          position="top-center"
-          title=""
-          :is-can-show="!isOpen"
-        >
-          <button
-            ref="triggerElement"
-            class="workload-workday-editor__trigger"
-            type="button"
-            :aria-expanded="isOpen"
-            :aria-label="`Продолжительность рабочего дня на ${dateLabel}`"
-            @click.stop="open"
-          >
-            <svg
-              aria-hidden="true"
-              fill="none"
-              focusable="false"
-              height="18"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.75"
-              viewBox="0 0 24 24"
-              width="18"
-            >
-              <path d="M18.94 11.5A8.5 8.5 0 1 0 11.5 18.94" />
-              <path d="M10.5 5.5V10.5L14 12.25" />
-              <path
-                class="workload-workday-editor__plus"
-                d="M17.5 13.5V21.5M13.5 17.5H21.5"
-              />
-            </svg>
-          </button>
-        </YTooltip>
-      </template>
-
-      <form
-        ref="formElement"
-        class="workload-workday-editor__form"
-        :aria-busy="isSaving"
-        @click.stop
-        @keydown.esc.stop.prevent="close"
-        @submit.prevent="save"
-      >
-        <h3 class="workload-workday-editor__title">
-          Установка рабочих часов<br />{{ dateLabel }}
-        </h3>
-        <div ref="durationFields" class="workload-workday-editor__duration">
-          <label class="workload-workday-editor__field">
-            Часы
-            <YInputNumber
-              class="workload-workday-editor__number"
-              data-testid="Workday-Hours"
-              input-message=""
-              required
-              :disabled="isSaving"
-              :max="16"
-              :min="0"
-              :model-value="hours === '' ? undefined : Number(hours)"
-              @click.prevent
-              @update:model-value="hours = $event"
-            />
-          </label>
-          <label class="workload-workday-editor__field">
-            Минуты
-            <YInputNumber
-              class="workload-workday-editor__number"
-              data-testid="Workday-Minutes"
-              input-message=""
-              required
-              :disabled="isSaving"
-              :max="Number(hours) >= 16 ? 0 : 59"
-              :min="0"
-              :model-value="minutes === '' ? undefined : Number(minutes)"
-              @click.prevent
-              @update:model-value="minutes = $event"
-            />
-          </label>
-        </div>
-        <span class="workload-workday-editor__hint">
-          От 0 до 16 часов. Начало в 08:00 МСК, обед 13:00-13:30. Изменение
-          только на этот день.<br />0 часов – выходной.
-        </span>
-        <span
-          v-if="error"
-          class="workload-workday-editor__error"
-          role="alert"
-          >{{ error }}</span
-        >
-        <div class="workload-workday-editor__actions">
-          <YButton
-            size="small"
-            type="outline"
+  <Teleport v-if="isOpen && canEdit && selection" :to="teleportTarget">
+    <form
+      ref="formElement"
+      class="workload-workday-editor__form"
+      :aria-busy="isSaving"
+      @click.stop
+      @keydown.esc.stop.prevent="close"
+      @submit.prevent="save"
+    >
+      <h3 class="workload-workday-editor__title">
+        Установка рабочих часов<br />{{ dateLabel }}
+      </h3>
+      <div ref="durationFields" class="workload-workday-editor__duration">
+        <label class="workload-workday-editor__field">
+          Часы
+          <YInputNumber
+            class="workload-workday-editor__number"
+            data-testid="Workday-Hours"
+            input-message=""
+            required
             :disabled="isSaving"
-            @click.prevent="close"
-            >Отменить</YButton
-          >
-          <YButton
-            size="small"
-            :disabled="isSaving || !isValidDuration"
-            @click.prevent="save"
-          >
-            {{ isSaving ? 'Сохранение…' : 'Добавить' }}
-          </YButton>
-        </div>
-      </form>
-    </YPopover>
-  </span>
+            :max="16"
+            :min="0"
+            :model-value="hours === '' ? undefined : Number(hours)"
+            @click.prevent
+            @update:model-value="hours = $event"
+          />
+        </label>
+        <label class="workload-workday-editor__field">
+          Минуты
+          <YInputNumber
+            class="workload-workday-editor__number"
+            data-testid="Workday-Minutes"
+            input-message=""
+            required
+            :disabled="isSaving"
+            :max="Number(hours) >= 16 ? 0 : 59"
+            :min="0"
+            :model-value="minutes === '' ? undefined : Number(minutes)"
+            @click.prevent
+            @update:model-value="minutes = $event"
+          />
+        </label>
+      </div>
+      <span class="workload-workday-editor__hint">
+        От 0 до 16 часов. Начало в 08:00 МСК, обед 13:00-13:30. Изменение только
+        на этот день.<br />0 часов – выходной.
+      </span>
+      <span v-if="error" class="workload-workday-editor__error" role="alert">{{
+        error
+      }}</span>
+      <div class="workload-workday-editor__actions">
+        <YButton
+          size="small"
+          type="outline"
+          :disabled="isSaving"
+          @click.prevent="close"
+          >Отменить</YButton
+        >
+        <YButton
+          size="small"
+          :disabled="isSaving || !isValidDuration"
+          @click.prevent="save"
+        >
+          {{ isSaving ? 'Сохранение…' : 'Добавить' }}
+        </YButton>
+      </div>
+    </form>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { createPopper } from '@popperjs/core';
 import { getWorkDayIntervals, ResourceWorkdaySchema } from '@pksep/zod-shared';
 import useProductionTask from '@/api/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
 import type {
   IWorkloadWorkdayEditorEmit,
-  IWorkloadWorkdayEditorProps
+  IWorkloadWorkdaySelection
 } from './interface';
 
 defineOptions({ name: 'WorkloadWorkdayEditor' });
 
-const props = defineProps<IWorkloadWorkdayEditorProps>();
 const emit = defineEmits<IWorkloadWorkdayEditorEmit>();
 const { fetchSetResourceWorkday } = useProductionTask();
 const permissions = usePermissionsStore();
@@ -135,16 +91,23 @@ const isSaving = ref(false);
 const hours = ref<number | string>(8);
 const minutes = ref<number | string>(0);
 const durationFields = ref<HTMLDivElement | null>(null);
-const triggerElement = ref<HTMLButtonElement | null>(null);
 const formElement = ref<HTMLFormElement | null>(null);
+// DOM-кнопка и данные выбранного дня не должны становиться глубоким reactive-объектом.
+const selection = shallowRef<IWorkloadWorkdaySelection | null>(null);
 const error = ref('');
 // Дата нормы — календарный ключ МСК; не преобразуем её в часовой пояс браузера.
-const dateLabel = computed<string>(() =>
-  props.workDate.split('-').reverse().join('.')
+const dateLabel = computed<string>(
+  () => selection.value?.workDate.split('-').reverse().join('.') ?? ''
 );
 
 const canEdit = computed<boolean>(() =>
   permissions.canRequirement({ resource: 'production.tasks', action: 'update' })
+);
+const activeTrigger = computed<HTMLButtonElement | null>(() =>
+  isOpen.value && canEdit.value ? selection.value?.trigger ?? null : null
+);
+const teleportTarget = computed<Element | string>(
+  () => selection.value?.trigger.closest('dialog') ?? 'body'
 );
 const durationMinutes = computed<number>(
   () => Number(hours.value) * 60 + Number(minutes.value)
@@ -174,22 +137,27 @@ const isValidDuration = computed<boolean>(
 );
 
 /** Открывает норму выбранного дня, сохраняя нулевую смену без подмены на 8 часов. */
-const open = async (): Promise<void> => {
+const open = async (selected: IWorkloadWorkdaySelection): Promise<void> => {
   // API возвращает фактическую норму; для прежнего ответа используем общий календарь.
-  if (!canEdit.value || isSaving.value) return;
+  if (!canEdit.value || isSaving.value || !selected.trigger.isConnected) return;
 
   const workdayMinutes =
-    props.workdayMinutes ??
-    getWorkDayIntervals(new Date(`${props.workDate}T08:00:00+03:00`)).reduce(
+    selected.workdayMinutes ??
+    getWorkDayIntervals(new Date(`${selected.workDate}T08:00:00+03:00`)).reduce(
       (sum, [start, end]) => sum + (end.getTime() - start.getTime()) / 60000,
       0
     );
   // Разделяем сохранённые минуты без дробных часов и повторного округления.
+  selection.value = selected;
   hours.value = Math.floor(workdayMinutes / 60);
   minutes.value = workdayMinutes % 60;
   error.value = '';
   isOpen.value = true;
   await nextTick();
+
+  // Быстрый переход к другой кнопке не должен фокусировать уже закрытую форму.
+  if (!isOpen.value || selection.value !== selected) return;
+
   const hoursInput = durationFields.value?.querySelector('input');
   hoursInput?.focus();
   hoursInput?.select();
@@ -207,7 +175,7 @@ const handleOutsideClick = (event: MouseEvent): void => {
   // Форма портируется в body, поэтому проверяем её отдельно от кнопки открытия.
   if (
     path.some(
-      target => target === triggerElement.value || target === formElement.value
+      target => target === activeTrigger.value || target === formElement.value
     )
   )
     return;
@@ -216,26 +184,58 @@ const handleOutsideClick = (event: MouseEvent): void => {
   isOpen.value = false;
 };
 
-watch(isOpen, (isShown): void => {
-  // Слушатель нужен только открытому редактору, а не каждой ячейке таблицы.
-  if (isShown) document.addEventListener('click', handleOutsideClick, true);
-  else document.removeEventListener('click', handleOutsideClick, true);
-});
+// Позиционирование и подписки создаются только для одной открытой формы таблицы.
+watch(
+  [activeTrigger, formElement],
+  ([trigger, form], _previous, onCleanup): void => {
+    if (!trigger || !form) return;
 
-onBeforeUnmount((): void => {
-  // Удаляем обработчик и при уходе со страницы с открытой формой.
-  document.removeEventListener('click', handleOutsideClick, true);
-});
+    // Popper уже используется в проекте: учитывает прокрутку и края окна.
+    const positioner = createPopper(trigger, form, {
+      strategy: 'fixed',
+      placement: 'bottom-start',
+      modifiers: [
+        { name: 'offset', options: { offset: [0, 10] } },
+        { name: 'flip', options: { fallbackPlacements: ['top-start'] } },
+        { name: 'preventOverflow', options: { padding: 8 } }
+      ]
+    });
+    const visibilityObserver = new IntersectionObserver((entries): void => {
+      // Закрываем форму при удалении или уходе её кнопки за границы таблицы.
+      if (entries.some(entry => !entry.isIntersecting)) isOpen.value = false;
+    });
+    const sizeObserver = new ResizeObserver((): void => {
+      // Ошибка сохранения может изменить высоту уже открытой формы.
+      void positioner.update();
+    });
+
+    visibilityObserver.observe(trigger);
+    sizeObserver.observe(form);
+    document.addEventListener('click', handleOutsideClick, true);
+
+    onCleanup((): void => {
+      // Смена кнопки, закрытие и размонтирование освобождают все подписки.
+      positioner.destroy();
+      visibilityObserver.disconnect();
+      sizeObserver.disconnect();
+      document.removeEventListener('click', handleOutsideClick, true);
+    });
+  },
+  { flush: 'post' }
+);
 
 /** Сохраняет минуты выбранного ресурса и сообщает таблице о завершённом пересчёте. */
 const save = async (): Promise<void> => {
   // Проверяем те же границы и контракт, которые использует сервер.
-  if (!canEdit.value || isSaving.value || !isValidDuration.value) return;
+  const selected = selection.value;
+
+  if (!canEdit.value || isSaving.value || !isValidDuration.value || !selected)
+    return;
 
   const result = ResourceWorkdaySchema.safeParse({
-    entityType: props.entityType,
-    resourceId: props.resourceId,
-    workDate: props.workDate,
+    entityType: selected.entityType,
+    resourceId: selected.resourceId,
+    workDate: selected.workDate,
     minutes: durationMinutes.value
   });
 
@@ -259,59 +259,37 @@ const save = async (): Promise<void> => {
     isSaving.value = false;
   }
 };
+
+defineExpose({ open, activeTrigger });
 </script>
 
 <style scoped>
-.workload-workday-editor {
-  display: inline-flex;
-}
-.workload-workday-editor__tooltip {
-  display: inline-flex;
-}
-.workload-workday-editor__trigger {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-  /* Редактор доступен сразу, без наведения на ячейку. */
-  opacity: 1;
-}
-.workload-workday-editor__trigger:hover {
-  background: var(--action-secondary-hover-bg);
-}
-.workload-workday-editor__trigger:focus-visible {
-  outline: 2px solid var(--border-table);
-  outline-offset: 2px;
-}
-.workload-workday-editor__plus {
-  stroke: var(--text-link);
-}
-/* Попап портируется в body; правило затрагивает только этот редактор. */
-:global(.popover-yui-kit__content:has(> .workload-workday-editor__form)) {
-  border: 0;
-  border-radius: 10px;
-}
 .workload-workday-editor__form {
+  position: fixed;
+  z-index: 20;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 15px;
   width: min(460px, calc(100vw - 32px));
   padding: 25px;
+  max-height: calc(100dvh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 4px 9.8px #0000000d;
   color: var(--text-primary);
   background: var(--surface-main-modal);
   font-size: 14px;
   line-height: 19px;
   text-align: left;
   white-space: normal;
+}
+/* Форма не остаётся поверх таблицы, если её кнопка уже скрыта прокруткой. */
+.workload-workday-editor__form[data-popper-reference-hidden] {
+  visibility: hidden;
+  pointer-events: none;
 }
 .workload-workday-editor__title {
   margin: 0;

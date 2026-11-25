@@ -521,6 +521,8 @@ onUnmounted(() => {
 .projects-gantt {
   --gantt-row-height: 50px;
   --gantt-day-width: 30px;
+  --gantt-toolbar-height: 44px;
+  --gantt-section-gap: 10px;
   --gantt-grid-background: linear-gradient(
     to right,
     var(--border-table) 1px,
@@ -528,13 +530,13 @@ onUnmounted(() => {
   );
   display: grid;
   grid-template-columns: 550px minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: var(--gantt-toolbar-height) minmax(0, 1fr);
   position: relative;
   box-sizing: border-box;
   height: clamp(300px, calc(100dvh - 240px), 760px);
   min-width: 0;
   padding: 15px;
-  gap: 10px;
+  gap: var(--gantt-section-gap);
   background: var(--surface-overlay);
   border-radius: 5px;
 }
@@ -548,9 +550,12 @@ onUnmounted(() => {
 }
 
 .projects-gantt__header {
-  flex: 0 0 50px;
-  height: 50px;
+  /* Заголовок календаря занимает ту же высоту, что фильтры и отступ слева. */
+  flex: 0 0 calc(var(--gantt-toolbar-height) + var(--gantt-section-gap));
+  height: calc(var(--gantt-toolbar-height) + var(--gantt-section-gap));
   min-width: 0;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .projects-gantt__toolbar {
@@ -755,7 +760,7 @@ onUnmounted(() => {
 }
 .projects-gantt__days {
   display: flex;
-  height: 30px;
+  height: calc(100% - 20px);
   background-image: var(--gantt-grid-background);
   background-size: var(--gantt-day-width) 30px;
 }
@@ -804,8 +809,14 @@ onUnmounted(() => {
 .projects-gantt__timeline--panning .projects-gantt__bar {
   cursor: grabbing;
 }
+/* Границы строк совпадают с нижними разделителями списка, включая пустую область. */
 .projects-gantt__grid {
-  background-image: var(--gantt-grid-background);
+  background-image: linear-gradient(
+      to bottom,
+      transparent calc(var(--gantt-row-height) - 1px),
+      var(--border-table) 0
+    ),
+    var(--gantt-grid-background);
   background-size: var(--gantt-day-width) var(--gantt-row-height);
 }
 .projects-gantt__month-line {

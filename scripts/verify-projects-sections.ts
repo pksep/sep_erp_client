@@ -324,6 +324,36 @@ await check(
 );
 
 await check(
+  'project editor preserves the saved production visibility setting',
+  () => {
+    const source = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
+    const script = parse(source).descriptor.scriptSetup!.content;
+    const start = script.indexOf('const openEditModal =');
+    const end = script.indexOf('const closeModal =', start);
+    assert.ok(start > 0 && end > start);
+    const state = reactive({
+      editingProject: null as IBoardProjectItem | null,
+      isModalOpen: false
+    });
+    const openEditModal: (project: IBoardProjectItem) => void = runInNewContext(
+      ts.transpileModule(`${script.slice(start, end)}\nopenEditModal;`, {
+        compilerOptions: { target: ts.ScriptTarget.ES2022 }
+      }).outputText,
+      { state, canEditProject: (): boolean => true }
+    );
+    const savedProject = {
+      ...project(7, 7),
+      showInProduction: true
+    };
+
+    openEditModal(savedProject);
+
+    assert.equal(state.editingProject?.showInProduction, true);
+    assert.equal(state.isModalOpen, true);
+  }
+);
+
+await check(
   'real sep-yui panels collapse independently and stay collapsed after card updates',
   async () => {
     const source = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');

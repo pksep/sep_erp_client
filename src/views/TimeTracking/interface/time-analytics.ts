@@ -1,4 +1,16 @@
-import type { ITimeDay, ITimeEntry, ITimeRow } from './time-tracking';
+import type {
+  ITimeDay,
+  ITimeEntry,
+  ITimeRow,
+  ITimeTaskNorm
+} from './time-tracking';
+
+/** Объединяет выбранное время задачи до распределения её общей нормы. */
+export interface ITimeAnalyticsTaskNorm {
+  actualMinutes: number;
+  norm: ITimeTaskNorm | null;
+  inconsistent: boolean;
+}
 
 export interface ITimeAnalyticsDay {
   key: string;
@@ -30,6 +42,11 @@ export interface ITimeAnalytics {
   marks: number;
   activeDays: number;
   averageMinutes: number;
+  completedTasks: number;
+  normTasks: number;
+  normMinutes: number;
+  normActualMinutes: number;
+  normCoefficient: number | null;
 }
 
 export interface ITimeAnalyticsProps {

@@ -135,6 +135,10 @@ const props = withDefaults(defineProps<ITaskTimeProps>(), {
   dataTestid: 'TaskTime'
 });
 
+const totalMinutes = defineModel<number | null>('totalMinutes', {
+  default: null
+});
+
 const boardApi = useBoardApi();
 const { showError } = useBoardNotifications();
 const dateTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
@@ -217,6 +221,7 @@ const loadTimeEntries = async (reset: boolean): Promise<void> => {
   if (reset) {
     state.entries = [];
     state.nextCursor = null;
+    totalMinutes.value = null;
   }
 
   const result = await boardApi.fetchTaskTimeEntries(
@@ -237,6 +242,18 @@ const loadTimeEntries = async (reset: boolean): Promise<void> => {
     ? result.data.items
     : [...state.entries, ...result.data.items];
   state.nextCursor = result.data.nextCursor;
+
+  if (reset && result.data.totalMinutes !== undefined) {
+    // Полный итог не зависит от количества показанных страниц.
+    totalMinutes.value = result.data.totalMinutes;
+  } else if (totalMinutes.value === null && state.nextCursor === null) {
+    // На прежней версии сервера сумму можно показать после всей истории.
+    totalMinutes.value = state.entries.reduce(
+      (sum, entry) => sum + entry.durationMinutes,
+      0
+    );
+  }
+
   state.isLoading = false;
   state.isLoadingMore = false;
 };
@@ -248,7 +265,11 @@ const createTimeEntry = async (
   if (state.isSaving) return;
   state.isSaving = true;
 
-  const result = await boardApi.createTaskTimeEntry(props.taskId, payload);
+  const taskId = props.taskId;
+  const result = await boardApi.createTaskTimeEntry(taskId, payload);
+
+  if (taskId !== props.taskId) return;
+
   state.isSaving = false;
 
   if (!result.ok || !result.data) {
@@ -258,14 +279,29 @@ const createTimeEntry = async (
     return;
   }
 
-  state.entries = [result.data, ...state.entries];
   state.isFormOpen = false;
+
+  if (state.isLoading || state.error) {
+    // Снимок после сохранения заменяет прерванную или устаревшую загрузку.
+    await loadTimeEntries(true);
+    return;
+  }
+
+  const entry = result.data;
+  if (state.entries.some(item => item.id === entry.id)) return;
+
+  state.entries = [entry, ...state.entries];
+
+  if (totalMinutes.value !== null) {
+    totalMinutes.value += entry.durationMinutes;
+  }
 };
 
 watch(
   () => props.taskId,
   () => {
     state.isFormOpen = false;
+    state.isSaving = false;
     void loadTimeEntries(true);
   },
   { immediate: true }

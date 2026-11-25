@@ -1,7 +1,7 @@
 import type { DashboardChartProps, DashboardWidget } from '@pksep/erp-widgets';
 import type { ITimeAnalytics } from './interface/time-analytics';
 import type { ITimeSelection } from './interface/time-tracking';
-import { formatTrackedTime } from './time-tracking';
+import { formatTimeAnalyticsHours } from './time-analytics';
 
 export const TIME_ANALYTICS_WIDGETS: DashboardWidget[] = [
   { id: 'daily', label: 'Время по дням', w: 6, h: 5, minW: 4, minH: 4 },
@@ -53,7 +53,7 @@ export function timeAnalyticsChart(
     tooltip: {
       ...tooltip,
       trigger: 'axis',
-      valueFormatter: value => formatTrackedTime(Number(value))
+      valueFormatter: value => formatTimeAnalyticsHours(Number(value))
     },
     legend: { top: 0, textStyle },
     grid: { left: 12, right: 20, top: 55, bottom: 16, containLabel: true }
@@ -65,17 +65,21 @@ export function timeAnalyticsChart(
       tooltip: {
         ...tooltip,
         trigger: 'item',
-        valueFormatter: value => formatTrackedTime(Number(value))
+        valueFormatter: value => formatTimeAnalyticsHours(Number(value))
       },
       series: [
         {
           type: 'pie',
           radius: ['35%', '65%'],
           center: ['50%', '58%'],
-          label: { color, formatter: '{b}: {d}%' },
+          label: {
+            color,
+            formatter: point =>
+              `${point.name}: ${formatTimeAnalyticsHours(Number(point.value))}`
+          },
           data: SOURCES.map((source, index) => ({
             name: source.label,
-            value: data[source.key],
+            value: data[source.key] / 60,
             timeSelection: { source: source.key },
             itemStyle: { color: palette[index] }
           })).filter(source => source.value > 0)
@@ -85,20 +89,25 @@ export function timeAnalyticsChart(
   }
 
   if (id === 'employees') {
-    const employees = data.employees
-      .filter(employee => employee.total > 0)
-      .sort((left, right) => left.total - right.total);
+    const employees = data.employees.filter(employee => employee.total > 0);
+
+    // Пустой отбор оставляет подписи сотрудников, а не скрывает весь график.
+    if (!employees.length) employees.push(...data.employees);
+    employees.sort((left, right) => left.total - right.total);
 
     return {
       ...base,
       grid: { left: 12, right: 20, top: 55, bottom: 45, containLabel: true },
       xAxis: {
         type: 'value',
-        name: 'Минуты',
+        name: 'Часы',
         nameLocation: 'middle',
         nameGap: 28,
         nameTextStyle: textStyle,
-        axisLabel: textStyle
+        axisLabel: {
+          ...textStyle,
+          formatter: value => formatTimeAnalyticsHours(Number(value))
+        }
       },
       yAxis: {
         type: 'category',
@@ -110,7 +119,7 @@ export function timeAnalyticsChart(
         type: 'bar',
         stack: 'time',
         data: employees.map(employee => ({
-          value: employee[source.key],
+          value: employee[source.key] / 60,
           timeSelection: { employeeKey: employee.key, source: source.key }
         }))
       }))
@@ -125,10 +134,16 @@ export function timeAnalyticsChart(
     },
     yAxis: {
       type: 'value',
-      name: id === 'activity' ? 'Количество' : 'Минуты',
-      minInterval: 1,
+      name: id === 'activity' ? 'Количество' : 'Часы',
+      minInterval: id === 'activity' ? 1 : undefined,
       nameTextStyle: { ...textStyle, align: 'left' },
-      axisLabel: textStyle
+      axisLabel:
+        id === 'activity'
+          ? textStyle
+          : {
+              ...textStyle,
+              formatter: value => formatTimeAnalyticsHours(Number(value))
+            }
     }
   };
 
@@ -166,7 +181,7 @@ export function timeAnalyticsChart(
       type: 'bar',
       stack: 'time',
       data: data.days.map(day => ({
-        value: day[source.key],
+        value: day[source.key] / 60,
         timeSelection: { date: day.key, source: source.key }
       }))
     }))

@@ -296,9 +296,9 @@ function setupPage(
           can: (_, action) => rights.value[action]
         })
       },
-      '@/stores/production-task': {
-        useProductionTaskStore: () => ({
-          fetchGetTaskForAllEquipment: async (...args) => {
+      '@/api/production-task': {
+        default: () => ({
+          fetchTasksForAllEquipment: async (...args) => {
             requests += 1;
             assert.equal(args.length, 0);
             return fetchActive();
@@ -314,6 +314,7 @@ function setupPage(
       './equipment-placement': placement,
       '@/components/Equipment/equipment-preview': previews,
       './components/ProductionCanvas.vue': {},
+      './components/ProductionFloorPlan.vue': {},
       './equipment-activity': { getStationActivity: () => ({}) },
       './use-production-model-data': {
         useProductionModelData: () => ({
@@ -628,14 +629,16 @@ test('расстановка использует основную синюю к
   );
 });
 
-test('все кнопки действий находятся после сцены и выровнены справа с отдельным отступом', () => {
+test('кнопки сохранения находятся после сцены и выровнены справа с отдельным отступом', () => {
   const template = descriptor.template.content;
   const actionsIndex = template.indexOf(
     'data-testid="ProductionModel-Actions"'
   );
 
   assert.ok(actionsIndex > template.indexOf('<ProductionCanvas'));
-  assert.ok(actionsIndex < template.indexOf('<YButton'));
+  assert.ok(
+    actionsIndex < template.indexOf('data-testid="ProductionModel-Save"')
+  );
   assert.match(
     descriptor.styles[0].content,
     /\.model-actions\s*\{[^}]*justify-content: flex-end;[^}]*margin-top: 10px;[^}]*flex-wrap: wrap;/
@@ -643,9 +646,10 @@ test('все кнопки действий находятся после сце�
 });
 
 test('подписи кнопок не меняются при сохранении или автоматической расстановке', () => {
-  const buttons = descriptor.template.content.match(
-    /<YButton\b[\s\S]*?<\/YButton\s*>/g
+  const footer = descriptor.template.content.slice(
+    descriptor.template.content.indexOf('data-testid="ProductionModel-Actions"')
   );
+  const buttons = footer.match(/<YButton\b[\s\S]*?<\/YButton\s*>/g);
 
   assert.equal(buttons.length, 5);
   for (const button of buttons) {
@@ -653,6 +657,99 @@ test('подписи кнопок не меняются при сохранен�
   }
   assert.match(buttons[1], />Расставить из имеющихся<\/YButton\s*>/);
   assert.match(buttons[2], />Сохранить<\/YButton\s*>/);
+});
+
+test('стены и зоны сохраняются вместе с оборудованием, отмена восстанавливает весь снимок', async () => {
+  const context = setupPage(async () => ({ unicalEquipmentsArray: [] }));
+  const item = station(1);
+  context.page.stations.value = [item];
+  const plan = {
+    walls: [
+      { id: '00000000-0000-4000-8000-000000000101', x1: 3, y1: 0, x2: 3, y2: 8 }
+    ],
+    zones: [
+      {
+        id: '00000000-0000-4000-8000-000000000201',
+        name: 'Цех',
+        color: '#7da4ed',
+        x: 0,
+        y: 0,
+        width: 6,
+        depth: 8
+      }
+    ]
+  };
+  context.page.updateArchitecture(plan);
+  assert.equal(context.page.dirty.value, true);
+  assert.equal(context.writes(), 0);
+  await context.page.save();
+  assert.equal(context.page.snapshot.value.layout.zones[0].name, 'Цех');
+  assert.equal(context.page.snapshot.value.layout.walls.length, 1);
+  assert.equal(context.page.stations.value[0].id, item.id);
+  assert.equal(context.page.dirty.value, false);
+
+  context.page.editing.value = true;
+  context.page.updateArchitecture({ walls: [], zones: [] });
+  context.page.discardEditing();
+  assert.equal(context.page.walls.value.length, 1);
+  assert.equal(context.page.zones.value[0].name, 'Цех');
+  assert.equal(context.writes(), 1);
+});
+
+test('новая геометрия учитывается при переносе и автоматической расстановке оборудования', () => {
+  const walls = [
+    { id: '00000000-0000-4000-8000-000000000101', x1: 1, y1: 0, x2: 1, y2: 16 }
+  ];
+  const result = placement.placeActiveEquipment(
+    [1],
+    [equipment(1)],
+    [],
+    undefined,
+    walls
+  );
+  assert.equal(result.addedStations.length, 1);
+  assert.ok(result.addedStations[0].x >= 1);
+  assert.equal(
+    shared.ProductionModelLayoutSchema.safeParse({
+      version: 1,
+      ...result.dimensions,
+      stations: result.stations,
+      walls
+    }).success,
+    true
+  );
+
+  const context = setupPage(async () => ({ unicalEquipmentsArray: [] }));
+  const item = station(1, { x: 3 });
+  context.page.stations.value = [item];
+  context.page.updateArchitecture({ walls, zones: [] });
+  assert.equal(context.page.updateStation(item.id, { x: 0 }), false);
+  assert.equal(context.page.stations.value[0].x, 3);
+});
+
+test('ошибка записи оставляет стены и зоны в черновике, права запрещают их изменение', async () => {
+  const context = setupPage(
+    async () => ({ unicalEquipmentsArray: [] }),
+    [],
+    async () => {
+      throw { status: 409 };
+    }
+  );
+  const plan = {
+    walls: [
+      { id: '00000000-0000-4000-8000-000000000101', x1: 3, y1: 0, x2: 3, y2: 8 }
+    ],
+    zones: []
+  };
+  context.rights.value.update = false;
+  context.page.updateArchitecture(plan);
+  assert.equal(context.page.walls.value.length, 0);
+  context.rights.value.update = true;
+  context.page.updateArchitecture(plan);
+  await context.page.save();
+  assert.equal(context.page.walls.value.length, 1);
+  assert.equal(context.page.dirty.value, true);
+  assert.equal(context.page.editing.value, true);
 });
 
 test('ожидание сохранения по-прежнему запрещает повторную запись и изменение черновика', async () => {

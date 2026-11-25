@@ -2,6 +2,7 @@ export type TExpectedFileType = 'img' | 'pdf' | 'movi' | 'doc';
 
 export interface IUseFile {
   downloadFile: (filePath: string, name?: string) => Promise<void>;
+  getFileSize: (filePath: string) => Promise<number | null>;
   getCachedFileUrl: (
     url: string,
     expectedType?: TExpectedFileType

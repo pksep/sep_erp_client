@@ -27,6 +27,7 @@ const props = withDefaults(defineProps<IFilterActionTypeProps>(), {
     ActionEntityTypes.detal,
     ActionEntityTypes.equipment,
     ActionEntityTypes.document,
+    ActionEntityTypes.document_folder,
     ActionEntityTypes.material,
     ActionEntityTypes.instrument,
     ActionEntityTypes.shipment,

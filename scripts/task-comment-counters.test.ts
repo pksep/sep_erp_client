@@ -11,7 +11,7 @@ import {
 import postcss from 'postcss';
 
 describe('shared task comment counter', () => {
-  it('keeps the title, filters and comment counter aligned with the disclosure button', (): void => {
+  it('aligns the summary and places task counters together on the right', (): void => {
     const filename = 'src/views/TaskBoard/ProjectsTasksSection.vue';
     const { descriptor } = parse(readFileSync(filename, 'utf8'));
     const compiled = compileStyle({
@@ -30,13 +30,17 @@ describe('shared task comment counter', () => {
       declarations[rule.selector] = values;
     });
     const styles = Object.entries(declarations);
-    const header = styles.find(([selector]) =>
-      selector.startsWith('.projects-tasks-section__summary[') &&
-      !selector.includes('::') &&
-      !selector.includes(' .accordion-button')
+    const header = styles.find(
+      ([selector]) =>
+        selector.startsWith('.projects-tasks-section__summary[') &&
+        !selector.includes('::') &&
+        !selector.includes(' .accordion-button')
     )![1];
     const counter = styles.find(([selector]) =>
       selector.startsWith('.projects-tasks-section__comments')
+    )![1];
+    const taskCounters = styles.find(([selector]) =>
+      selector.startsWith('.projects-tasks-section__task-counters[')
     )![1];
     const arrow = styles.find(([selector]) =>
       selector.endsWith(' .accordion-button')
@@ -46,10 +50,12 @@ describe('shared task comment counter', () => {
     )![1];
     expect(header.display).toBe('flex');
     expect(header['align-items']).toBe('center');
-    expect(header.gap).toBe('15px');
+    expect(header.gap).toBe('10px');
     expect(title.flex).toBe('1');
     expect(title['min-width']).toBe('0');
-    expect(counter['flex-shrink']).toBe('0');
+    expect(counter['align-self']).toBe('center');
+    expect(taskCounters['justify-content']).toBe('flex-end');
+    expect(taskCounters['flex-wrap']).toBe('wrap');
     expect(arrow[1]['flex-shrink']).toBe('0');
   });
 
@@ -64,7 +70,7 @@ describe('shared task comment counter', () => {
     expect(result.stdout).toContain('session isolation passed');
   }, 40000);
 
-  it('uses the standard message icon and tag for the new count in both scopes and task rows', (): void => {
+  it('uses the standard message icon and new count in both scopes and task rows', (): void => {
     const source = readFileSync(
       'src/components/Comments/CommentCounter.vue',
       'utf8'
@@ -89,14 +95,19 @@ describe('shared task comment counter', () => {
       }).errors
     ).toEqual([]);
     expect(source).toContain('name="message"');
-    expect(source).toContain('<YBadges');
     expect(source).toContain('unread > 0');
+    expect(
+      readFileSync('src/views/TaskBoard/TaskCardCounters.vue', 'utf8')
+    ).toContain('<CommentCounter');
     expect(readFileSync('src/views/TaskBoard/TaskCard.vue', 'utf8')).toContain(
-      '<CommentCounter'
+      '<TaskCardCounters'
     );
     expect(
       readFileSync('src/views/TaskBoard/ProjectsTasksSection.vue', 'utf8')
-    ).toContain('<CommentCounter');
+    ).toContain('<TaskCardCounters');
+    expect(
+      readFileSync('src/views/TaskBoard/ProjectsTasksSection.vue', 'utf8')
+    ).toContain('unread-only');
     const page = readFileSync('src/views/TaskBoard/ProjectPage.vue', 'utf8');
     expect(page.indexOf('markTaskRead(task.id)')).toBeGreaterThan(
       page.indexOf("emit('taskOpened', task.id)")

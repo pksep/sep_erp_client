@@ -1,10 +1,13 @@
 <template>
   <section class="widget-dashboard">
-    <WidgetAddDropdown :widgets="widgets" :layout="layout" @add="addWidget" />
+    <slot name="toolbar" :add-widget="addWidget">
+      <WidgetAddDropdown :widgets="widgets" :layout="layout" @add="addWidget" />
+    </slot>
     <p v-if="!layout.length">
       Нет активных графиков. Добавьте их через выпадающий список.
     </p>
     <WidgetGrid
+      class="widget-dashboard__grid"
       :layout="layout"
       :minimum-size="minimumSize"
       @update:layout="value => emit('update:layout', value)"

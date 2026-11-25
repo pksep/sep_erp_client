@@ -52,21 +52,28 @@
             :users="props.users"
           />
         </slot>
-
-        <TaskTime
-          v-else-if="state.activeView === 'time'"
-          :data-testid="`${props.dataTestid}-Time`"
-          :read-only="props.readOnly"
-          :task-id="props.taskId"
-          :users="props.users"
-        />
       </KeepAlive>
+
+      <TaskTime
+        v-if="props.taskId && props.showTime"
+        v-show="state.activeView === 'time'"
+        :key="props.taskId"
+        v-model:total-minutes="totalMinutes"
+        :data-testid="`${props.dataTestid}-Time`"
+        :read-only="props.readOnly"
+        :task-id="props.taskId"
+        :users="props.users"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  formatTimeTrackingMinutes
+} from '@pksep/zod-shared';
+import type { Switch } from '@pksep/yui';
 import { computed, onUnmounted, provide, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
@@ -105,11 +112,22 @@ const COMMENTS_REFRESH_INTERVAL_MS = 3000;
 const COMMENTS_LABEL = 'Комментарии';
 const HISTORY_LABEL = 'История';
 const TIME_LABEL = 'Время';
-const viewLabels = computed((): string[] =>
-  props.showTime
-    ? [COMMENTS_LABEL, HISTORY_LABEL, TIME_LABEL]
-    : [COMMENTS_LABEL, HISTORY_LABEL]
+const totalMinutes = ref<number | null>(null);
+
+/** Сохраняет ключ вкладки «Время» при обновлении её видимой подписи. */
+const viewLabels = computed(
+  (): InstanceType<typeof Switch>['$props']['items'] => {
+    if (!props.showTime) return [COMMENTS_LABEL, HISTORY_LABEL];
+
+    const label =
+      totalMinutes.value === null
+        ? TIME_LABEL
+        : `${TIME_LABEL} (${totalMinutes.value === 0 ? '0м' : formatTimeTrackingMinutes(totalMinutes.value)})`;
+
+    return [COMMENTS_LABEL, HISTORY_LABEL, { value: TIME_LABEL, label }];
+  }
 );
+
 const route = useRoute();
 const commentEntityStore = useCommentEntityStore();
 const commentCounters = useTaskCommentCountersStore();
@@ -222,10 +240,10 @@ const scheduleCommentsRefresh = (): void => {
 };
 
 /**
- * Переключает содержимое между комментариями и историей.
+ * Переключает содержимое между комментариями, историей и временем.
  */
 const handleViewChange = (item: ISwitchEmitItem<string>): void => {
-  // YSwitch возвращает выбранную текстовую подпись каждого раздела.
+  // Ключ времени остаётся тем же при изменении суммы в его подписи.
   if (item.value === HISTORY_LABEL) {
     state.activeView = 'history';
   } else if (item.value === TIME_LABEL) {
@@ -267,6 +285,7 @@ onUnmounted(() => {
 
 .task-comments__switch {
   flex: 0 0 auto;
+  flex-wrap: wrap;
   width: max-content;
   max-width: 100%;
   margin-bottom: 16px;

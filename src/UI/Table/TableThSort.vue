@@ -1,5 +1,13 @@
 <template>
-  <YTableTh class="table-th-sort" :data-testid>
+  <YTableTh
+    class="table-th-sort"
+    :aria-disabled="interactiveHeader && disabled ? true : undefined"
+    :class="{ 'table-th-sort--interactive': interactiveHeader && !disabled }"
+    :data-testid
+    :tabindex="interactiveHeader && !disabled ? 0 : undefined"
+    @click="handleHeaderClick"
+    @keydown="handleHeaderKeydown"
+  >
     <div class="table-th-sort__container">
       <div class="table-th-sort__content">
         <slot></slot>
@@ -17,7 +25,7 @@
             name="asc"
             width="16"
             :class="classIcon"
-            @click="handleClickSort"
+            @click="handleIconClick"
           />
         </YTooltip>
       </template>
@@ -34,7 +42,7 @@
             name="desc"
             width="16"
             :class="classIcon"
-            @click="handleClickSort"
+            @click="handleIconClick"
           />
         </YTooltip>
       </template>
@@ -51,7 +59,7 @@
             name="reset"
             width="16"
             :class="classIcon"
-            @click="handleClickSort"
+            @click="handleIconClick"
           />
         </YTooltip>
       </template>
@@ -83,6 +91,7 @@ const sortDesc = defineModel<boolean | undefined>({
   default: undefined
 });
 
+/** Переключает направление в той же последовательности для значка и заголовка. */
 const handleClickSort = (): void => {
   if (props.disabled) return;
 
@@ -96,6 +105,31 @@ const handleClickSort = (): void => {
 
   emits('unmount-change', sortDesc.value);
 };
+
+/** При активном заголовке значок не должен переключать сортировку второй раз. */
+function handleIconClick(event: MouseEvent): void {
+  if (props.interactiveHeader) event.stopPropagation();
+  handleClickSort();
+}
+
+/** Сохраняет исходное управление в таблицах, где нажимается только значок. */
+function handleHeaderClick(): void {
+  if (props.interactiveHeader) handleClickSort();
+}
+
+/** Заголовок с сортировкой можно переключить с клавиатуры. */
+function handleHeaderKeydown(event: KeyboardEvent): void {
+  if (
+    !props.interactiveHeader ||
+    props.disabled ||
+    event.target !== event.currentTarget
+  )
+    return;
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+
+  event.preventDefault();
+  handleClickSort();
+}
 </script>
 
 <style scoped>
@@ -103,6 +137,10 @@ table th.table-th-sort {
   position: relative;
   padding-top: 7px;
   --th-vertical-padding: 18px;
+}
+
+.table-th-sort--interactive {
+  cursor: pointer;
 }
 .table-th-sort__container {
   width: 100%;
