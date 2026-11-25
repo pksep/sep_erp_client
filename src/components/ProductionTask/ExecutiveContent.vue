@@ -128,7 +128,7 @@
         >
           <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
-              class="executive-table__row"
+              class="executive-table__row production-queue-drag-compact-row"
               is-observed
               :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
@@ -153,7 +153,7 @@
                     class="executive-table__td drag-handle"
                     :class="{
                       'drag-handle_active': props.resourceQueueEnabled
-                        ? canMoveQueuePosition(position)
+                        ? !props.queueBusy && canMoveQueuePosition(position)
                         : position.type !== IzdType.detal &&
                           position?.currentOperation?.typeOperationId !== 26
                     }"
@@ -416,6 +416,7 @@ import {
   computed,
   h,
   reactive,
+  shallowRef,
   useTemplateRef,
   type VNodeChild,
   withDirectives,
@@ -442,6 +443,7 @@ import { useProductionQueueDrag } from './composables/use-production-queue-drag'
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
+import { applyResourceQueueOrder } from './utils/resource-queue-order';
 import type {
   IExecutiveDisplayMoveEvent,
   IExecutiveDisplayRow
@@ -573,14 +575,15 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
 /** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
-  props.resourceQueueEnabled
+  !props.queueBusy &&
+  (props.resourceQueueEnabled
     ? canMoveQueueRow(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
           canMoveQueueRow(event.relatedContext.element)
       )
     : event.draggedContext.element.kind === 'production' &&
-      event.relatedContext.element?.kind !== 'additional';
+      event.relatedContext.element?.kind !== 'additional');
 
 /** Персональная задача переносится той же командой, сохраняя самостоятельную идентичность. */
 const canMoveQueueRow = (row: IExecutiveDisplayRow): boolean =>
@@ -852,23 +855,40 @@ const state = reactive({
 });
 
 let previousDisplayRows: IExecutiveDisplayRow[] = [];
+const pendingDisplayRows = shallowRef<IExecutiveDisplayRow[] | null>(null);
 
 /** Модель отображения объединяет строки, а модель переноса содержит только настоящие ПЗ. */
 const displayRows = computed<IExecutiveDisplayRow[]>({
   get: () =>
-    getExecutiveDisplayRows<IExecutiveContentItem>(
-      state.positions,
-      props.additionalRows,
-      props.sortByStartTime,
-      props.hasMorePositions
+    pendingDisplayRows.value ??
+    applyResourceQueueOrder(
+      getExecutiveDisplayRows<IExecutiveContentItem>(
+        state.positions,
+        props.additionalRows,
+        props.sortByStartTime,
+        props.hasMorePositions
+      ),
+      props.queueOrder,
+      queueRowRef
     ),
   set: rows => {
+    if (props.queueBusy) return;
     // Индексы события Draggable относятся к общей таблице до перестановки.
     previousDisplayRows = displayRows.value;
+    if (props.resourceQueueEnabled) {
+      // Удерживаем результат drop ещё до передачи события в родителя.
+      pendingDisplayRows.value = rows;
+      return;
+    }
     state.positions = rows.flatMap(row =>
       row.kind === 'production' ? [row.position] : []
     );
   }
+});
+
+watch([() => props.queueOrder, () => props.additionalRows], (): void => {
+  // Подтверждение или откат применяются к свежим данным, без старых копий ячеек.
+  pendingDisplayRows.value = null;
 });
 
 /**
@@ -2662,6 +2682,10 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 
 /** Передаёт перенос одной строки в локальную очередь выбранного исполнителя. */
 const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
+  if (props.queueBusy) {
+    pendingDisplayRows.value = null;
+    return;
+  }
   const targetRow = previousDisplayRows[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
@@ -2669,12 +2693,15 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
       !targetRow ||
       !canMoveQueueRow(val.moved.element) ||
       !canMoveQueueRow(targetRow)
-    )
+    ) {
+      pendingDisplayRows.value = null;
       return;
+    }
     emit('resource-queue-move', {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      order: displayRows.value.map(queueRowRef)
     });
     return;
   }
@@ -2763,6 +2790,7 @@ const unmountCloseModal = (): void => {
 };
 
 const init = (): void => {
+  pendingDisplayRows.value = null;
   loadUsersForFilter();
   state.positions = JSON.parse(JSON.stringify(props.positions));
 

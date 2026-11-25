@@ -230,7 +230,11 @@ describe('перенос в общем списке производственн
               : {
                   source: { operationPositionId: 11, assignmentId: null },
                   target: { operationPositionId: 13, assignmentId: null },
-                  placement: 'after'
+                  placement: 'after',
+                  order: [12, 13, 11].map(operationPositionId => ({
+                    operationPositionId,
+                    assignmentId: null
+                  }))
                 }
           ]
         ]);

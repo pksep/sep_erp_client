@@ -72,9 +72,15 @@ describe('Встраивание в автоматическую очередь'
     ).toBeDefined();
   });
 
-  it('сбрасывает всю очередь отдельным событием и сохраняет прежнее начало рядом с новым', async (): Promise<void> => {
+  it('сбрасывает настройки выбранной работы отдельным событием и сохраняет прежнее начало рядом с новым', async (): Promise<void> => {
     const wrapper = mountEditor();
-    await wrapper.setProps({ queueEnabled: true, queueSnapshot: snapshot });
+    await wrapper.setProps({
+      queueEnabled: true,
+      queueSnapshot: {
+        ...snapshot,
+        sourceHasResettableChanges: true
+      }
+    });
     expect(
       wrapper.findAll('.manual-start-time-modal__queue-card')
     ).toHaveLength(2);

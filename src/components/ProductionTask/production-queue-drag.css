@@ -70,21 +70,20 @@
   display: none !important;
 }
 
-/* В очередях и выбранных позициях соседние строки компактны только во время переноса. */
-.production-queue-drag-compact
-  .production-queue-drag-active
-  :is(.executive-table__row, .td-row):not(
-    .production-queue-drag-placeholder
-  ):not(.production-queue-drag-preview):not(.executive-table__row_result) {
-  height: 48px;
+/* Отмеченные строки компактны во время переноса, включая место вставки и копию. */
+:is(
+    .production-queue-drag-active .production-queue-drag-compact-row,
+    .production-queue-drag-preview.production-queue-drag-compact-row
+  ) {
+  /* Перекрываем исходную высоту, которую Sortable записывает в style копии. */
+  height: 48px !important;
   transition: none !important;
 }
 
-.production-queue-drag-compact
-  .production-queue-drag-active
-  :is(.executive-table__row, .td-row):not(
-    .production-queue-drag-placeholder
-  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+:is(
+    .production-queue-drag-active .production-queue-drag-compact-row,
+    .production-queue-drag-preview.production-queue-drag-compact-row
+  )
   > td {
   height: 48px !important;
   min-height: 0 !important;
@@ -96,11 +95,10 @@
 }
 
 /* Содержимое остаётся смонтированным: после отмены возвращаются те же поля и значения. */
-.production-queue-drag-compact
-  .production-queue-drag-active
-  :is(.executive-table__row, .td-row):not(
-    .production-queue-drag-placeholder
-  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+:is(
+    .production-queue-drag-active .production-queue-drag-compact-row,
+    .production-queue-drag-preview.production-queue-drag-compact-row
+  )
   > td
   > * {
   min-height: 0 !important;
@@ -108,30 +106,27 @@
   overflow: hidden;
 }
 
-.production-queue-drag-compact
-  .production-queue-drag-active
-  :is(.executive-table__row, .td-row):not(
-    .production-queue-drag-placeholder
-  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+:is(
+    .production-queue-drag-active .production-queue-drag-compact-row,
+    .production-queue-drag-preview.production-queue-drag-compact-row
+  )
   :is(.executive-table__table-image, .common-table__image) {
   --width: 36px;
   --height: 32px;
 }
 
-.production-queue-drag-compact
-  .production-queue-drag-active
-  :is(.executive-table__row, .td-row):not(
-    .production-queue-drag-placeholder
-  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+:is(
+    .production-queue-drag-active .production-queue-drag-compact-row,
+    .production-queue-drag-preview.production-queue-drag-compact-row
+  )
   .table-name-cell {
   padding-bottom: 0;
 }
 
-.production-queue-drag-compact
-  .production-queue-drag-active
-  :is(.executive-table__row, .td-row):not(
-    .production-queue-drag-placeholder
-  ):not(.production-queue-drag-preview):not(.executive-table__row_result)
+:is(
+    .production-queue-drag-active .production-queue-drag-compact-row,
+    .production-queue-drag-preview.production-queue-drag-compact-row
+  )
   .table-name-cell__footer {
   display: none;
 }

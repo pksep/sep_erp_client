@@ -45,7 +45,7 @@ describe('локальная производственная очередь', (
   });
 
   beforeEach(async (): Promise<void> => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     scope = reactive({ entityType: StockOrderType.ass, resourceId: 12 });
     changed.mockResolvedValue(undefined);
     api.fetchResourceQueue.mockImplementation(
@@ -194,5 +194,264 @@ describe('локальная производственная очередь', (
     expect(queue.snapshot.value).toBeNull();
     expect(api.fetchMoveResourceQueue).not.toHaveBeenCalled();
     expect(changed).not.toHaveBeenCalled();
+  });
+
+  it('сразу показывает порядок и блокирует второй перенос ещё во время чтения ревизии', async (): Promise<void> => {
+    let finish!: (result: IResourceQueueSnapshot) => void;
+    const order = [target, source];
+    api.fetchResourceQueue.mockImplementationOnce(
+      (): Promise<IResourceQueueSnapshot> =>
+        new Promise(resolve => {
+          finish = resolve;
+        })
+    );
+
+    const first = queue.drag({ source, target, placement: 'after', order });
+    expect(queue.order.value).toEqual(order);
+    expect(queue.busy.value).toBe(true);
+    await queue.drag({ source: target, target: source, placement: 'before' });
+    expect(api.fetchResourceQueue).toHaveBeenCalledTimes(2);
+    expect(api.fetchMoveResourceQueue).not.toHaveBeenCalled();
+
+    finish(snapshot());
+    await first;
+    await flushPromises();
+    expect(queue.busy.value).toBe(false);
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledOnce();
+  });
+
+  it('освобождает перенос после ответа сохранения и сообщает успех до завершения пересчёта', async (): Promise<void> => {
+    vi.useFakeTimers();
+    let finish!: (result: IResourceQueueSnapshot) => void;
+    api.fetchMoveResourceQueue.mockImplementationOnce(
+      (): Promise<IResourceQueueSnapshot> =>
+        new Promise(resolve => {
+          finish = resolve;
+        })
+    );
+    const order = [target, source];
+    const first = queue.drag({ source, target, placement: 'after', order });
+    await flushPromises();
+    await queue.drag({ source, target, placement: 'before' });
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledOnce();
+    expect(queue.busy.value).toBe(true);
+
+    finish({ ...snapshot(true), revision: 6 });
+    await first;
+    expect(queue.busy.value).toBe(false);
+    expect(queue.order.value).toEqual(order);
+    expect(changed).not.toHaveBeenCalled();
+    expect(api.message).toHaveBeenCalledOnce();
+    expect(api.message).toHaveBeenCalledWith(
+      '',
+      'Позиция перемещена. Даты пересчитываются.',
+      's'
+    );
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(queue.order.value).toBeNull();
+    expect(api.message).toHaveBeenCalledTimes(1);
+  });
+
+  it('разрешает следующий перенос по сохранённой ревизии, пока даты ещё пересчитываются', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchMoveResourceQueue.mockResolvedValueOnce({
+      ...snapshot(true),
+      revision: 6
+    });
+    await queue.drag({ source, target, placement: 'after' });
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(true),
+      revision: 6
+    });
+    await queue.drag({ source, target, placement: 'before' });
+
+    expect(api.fetchMoveResourceQueue).toHaveBeenLastCalledWith({
+      ...scope,
+      source,
+      after: hidden,
+      revision: 6
+    });
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledTimes(2);
+    expect(queue.busy.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it.each(['preview', 'save'])(
+    'при ошибке %s возвращает порядок, освобождает перенос и допускает повтор',
+    async stage => {
+      const error = new Error('Сеть недоступна');
+      if (stage === 'preview')
+        api.fetchResourceQueue.mockRejectedValueOnce(error);
+      else api.fetchMoveResourceQueue.mockRejectedValueOnce(error);
+
+      await expect(
+        queue.drag({
+          source,
+          target,
+          placement: 'after',
+          order: [target, source]
+        })
+      ).rejects.toBe(error);
+      expect(queue.order.value).toBeNull();
+      expect(queue.busy.value).toBe(false);
+      expect(api.message).not.toHaveBeenCalled();
+
+      await queue.drag({ source, target, placement: 'after' });
+      expect(queue.busy.value).toBe(false);
+      expect(api.message).toHaveBeenCalledWith('', 'Позиция перемещена', 's');
+    }
+  );
+
+  it('при конфликте следующего переноса возвращается к уже подтверждённому порядку', async (): Promise<void> => {
+    vi.useFakeTimers();
+    const savedOrder = [target, hidden, source];
+    api.fetchMoveResourceQueue.mockResolvedValueOnce(snapshot(true));
+    await queue.drag({ source, target, placement: 'after', order: savedOrder });
+
+    let finishRefresh!: () => void;
+    changed.mockImplementationOnce(
+      (): Promise<void> =>
+        new Promise(resolve => {
+          finishRefresh = resolve;
+        })
+    );
+    api.fetchMoveResourceQueue.mockRejectedValueOnce(new Error('409'));
+    await expect(
+      queue.drag({
+        source,
+        target,
+        placement: 'before',
+        order: [source, target, hidden]
+      })
+    ).rejects.toThrow('409');
+    expect(queue.order.value).toEqual(savedOrder);
+    expect(queue.busy.value).toBe(false);
+
+    finishRefresh();
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(queue.order.value).toBeNull();
+  });
+
+  it('ошибка фонового обновления не отменяет успешное сохранение и не удерживает блокировку', async (): Promise<void> => {
+    changed.mockRejectedValueOnce(new Error('Обновление недоступно'));
+    const order = [target, source];
+    await expect(
+      queue.drag({ source, target, placement: 'after', order })
+    ).resolves.toBeUndefined();
+    await flushPromises();
+
+    expect(queue.busy.value).toBe(false);
+    expect(queue.order.value).toEqual(order);
+    expect(api.message).toHaveBeenNthCalledWith(
+      1,
+      '',
+      'Позиция перемещена',
+      's'
+    );
+    expect(api.message).toHaveBeenNthCalledWith(
+      2,
+      '',
+      expect.stringContaining('не удалось обновить даты'),
+      'w'
+    );
+  });
+
+  it('запоздавшее обновление не снимает порядок и блокировку нового запроса', async (): Promise<void> => {
+    let finishRefresh!: () => void;
+    changed.mockImplementationOnce(
+      (): Promise<void> =>
+        new Promise(resolve => {
+          finishRefresh = resolve;
+        })
+    );
+    await queue.drag({
+      source,
+      target,
+      placement: 'after',
+      order: [target, source]
+    });
+
+    let finishPreview!: (result: IResourceQueueSnapshot) => void;
+    api.fetchResourceQueue.mockImplementationOnce(
+      (): Promise<IResourceQueueSnapshot> =>
+        new Promise(resolve => {
+          finishPreview = resolve;
+        })
+    );
+    const order = [source, hidden, target];
+    const second = queue.drag({ source, target, placement: 'before', order });
+    finishRefresh();
+    await flushPromises();
+    expect(queue.order.value).toEqual(order);
+    expect(queue.busy.value).toBe(true);
+
+    finishPreview(snapshot());
+    await second;
+    await flushPromises();
+    expect(queue.busy.value).toBe(false);
+  });
+
+  it('чтение модального окна не отменяет сохранение удерживаемой очереди и уведомление', async (): Promise<void> => {
+    let finishSave!: (result: IResourceQueueSnapshot) => void;
+    api.fetchMoveResourceQueue.mockImplementationOnce(
+      (): Promise<IResourceQueueSnapshot> =>
+        new Promise(resolve => {
+          finishSave = resolve;
+        })
+    );
+    const saving = queue.drag({ source, target, placement: 'after' });
+    await flushPromises();
+    await queue.load(hidden);
+    expect(queue.busy.value).toBe(true);
+
+    finishSave({ ...snapshot(), revision: 6 });
+    await saving;
+    await flushPromises();
+    expect(queue.busy.value).toBe(false);
+    expect(api.message).toHaveBeenCalledWith('', 'Позиция перемещена', 's');
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('после ошибки второго переноса ждёт даты первого перед заменой подтверждённого порядка', async (): Promise<void> => {
+    vi.useFakeTimers();
+    const savedOrder = [target, hidden, source];
+    api.fetchMoveResourceQueue.mockResolvedValueOnce(snapshot(true));
+    await queue.drag({ source, target, placement: 'after', order: savedOrder });
+    api.fetchResourceQueue.mockResolvedValueOnce(snapshot(true));
+    api.fetchResourceQueue.mockResolvedValueOnce(snapshot(true));
+    api.fetchMoveResourceQueue.mockRejectedValueOnce(new Error('409'));
+
+    await expect(
+      queue.drag({ source, target, placement: 'before' })
+    ).rejects.toThrow('409');
+    expect(queue.busy.value).toBe(false);
+    expect(queue.order.value).toEqual(savedOrder);
+    expect(changed).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(queue.order.value).toBeNull();
+  });
+
+  it('фоновый пересчёт не подменяет точки вставки модального окна, открытого после переноса', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchMoveResourceQueue.mockResolvedValueOnce(snapshot(true));
+    await queue.drag({ source, target, placement: 'after' });
+    const selected = {
+      ...snapshot(),
+      sourceAfter: target,
+      items: [snapshot().items[1]]
+    };
+    api.fetchResourceQueue.mockResolvedValueOnce(selected);
+    await queue.load(hidden);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(queue.snapshot.value).toEqual(selected);
+    expect(queue.busy.value).toBe(false);
   });
 });

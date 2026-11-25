@@ -530,7 +530,7 @@
       >
         <template #item="{ element: item, index: inx }">
           <YTableRow
-            class="td-row"
+            class="td-row production-queue-drag-compact-row"
             :data-testid="`CommonTable-Row${item.id}`"
             @click="handleRowSelectionClick($event, inx)"
           >
