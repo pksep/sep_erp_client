@@ -934,3 +934,140 @@ diff --git a/dist/assemble/dto/assembly-paginate.dto.d.ts b/dist/assemble/dto/as
          sortDesc?: boolean | undefined;
      }[] | undefined;
      page?: number | undefined;
+diff --git a/dist/unified-mcp.js b/dist/unified-mcp.js
+new file mode 100644
+index 0000000..479fb96
+--- /dev/null
++++ b/dist/unified-mcp.js
+@@ -0,0 +1,33 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.UnifiedMcpConsentViewSchema = exports.UnifiedMcpConsentSchema = exports.UnifiedMcpScopes = void 0;
++const zod_1 = require("zod");
++exports.UnifiedMcpScopes = [
++    'erp:read',
++    'erp:write',
++    'erp:archive',
++    'board:read',
++    'board:write',
++    'board:members',
++    'board:archive',
++    'knowledge:read',
++    'knowledge:write',
++    'knowledge:archive',
++    'chat:read',
++    'chat:write',
++    'chat:react'
++];
++exports.UnifiedMcpConsentSchema = zod_1.z
++    .object({
++    decision: zod_1.z.enum(['approve', 'deny']),
++    scopes: zod_1.z.array(zod_1.z.enum(exports.UnifiedMcpScopes)).max(exports.UnifiedMcpScopes.length),
++    nonce: zod_1.z.string().regex(/^[a-f0-9]{64}$/)
++})
++    .strict();
++exports.UnifiedMcpConsentViewSchema = zod_1.z.object({
++    clientName: zod_1.z.string(),
++    clientId: zod_1.z.string(),
++    redirectOrigin: zod_1.z.string().url(),
++    scopes: zod_1.z.array(zod_1.z.enum(exports.UnifiedMcpScopes)),
++    nonce: zod_1.z.string().regex(/^[a-f0-9]{64}$/)
++});
+diff --git a/dist/unified-mcp.d.ts b/dist/unified-mcp.d.ts
+new file mode 100644
+index 0000000..6b0de21
+--- /dev/null
++++ b/dist/unified-mcp.d.ts
+@@ -0,0 +1,92 @@
++import { z } from 'zod';
++export type UnifiedMcpSource = 'erp' | 'board' | 'knowledge' | 'chat';
++export declare const UnifiedMcpScopes: readonly ["erp:read", "erp:write", "erp:archive", "board:read", "board:write", "board:members", "board:archive", "knowledge:read", "knowledge:write", "knowledge:archive", "chat:read", "chat:write", "chat:react"];
++export type UnifiedMcpScope = (typeof UnifiedMcpScopes)[number];
++export declare const UnifiedMcpConsentSchema: z.ZodObject<{
++    decision: z.ZodEnum<["approve", "deny"]>;
++    scopes: z.ZodArray<z.ZodEnum<["erp:read", "erp:write", "erp:archive", "board:read", "board:write", "board:members", "board:archive", "knowledge:read", "knowledge:write", "knowledge:archive", "chat:read", "chat:write", "chat:react"]>, "many">;
++    nonce: z.ZodString;
++}, "strict", z.ZodTypeAny, {
++    decision: "approve" | "deny";
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++}, {
++    decision: "approve" | "deny";
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++}>;
++export type UnifiedMcpConsent = z.infer<typeof UnifiedMcpConsentSchema>;
++export interface UnifiedMcpAuthorization {
++    clientId: string;
++    clientName: string;
++    redirectUri: string;
++    codeChallenge: string;
++    resource: string;
++    scopes: UnifiedMcpScope[];
++    state?: string;
++    userId?: number;
++    nonce?: string;
++    parentToken?: string;
++    session?: UnifiedMcpSessionBinding;
++}
++export interface UnifiedMcpGrant {
++    clientId: string;
++    resource: string;
++    scopes: UnifiedMcpScope[];
++    parentToken?: string;
++    connectionId?: string;
++    userId: number;
++    expiresAt: number;
++}
++export interface UnifiedMcpSessionBinding {
++    userId: number;
++    sessionId: string;
++    expiresAt: number;
++    centralSessionGrant?: string;
++}
++export interface UnifiedMcpConnection {
++    id: string;
++    clientId: string;
++    resource: string;
++    scopes: UnifiedMcpScope[];
++    userId: number;
++    session: UnifiedMcpSessionBinding;
++    expiresAt: number;
++    refreshHash: string;
++    rotation?: {
++        previousHash: string;
++        nonce: string;
++        accessExpiresAt: number;
++    };
++}
++export interface UnifiedMcpRefreshReference {
++    connectionId: string;
++    clientId: string;
++    expiresAt: number;
++}
++export interface UnifiedMcpActor {
++    id: number;
++    tabel: string;
++    clientId: string;
++    scopes: UnifiedMcpScope[];
++}
++export declare const UnifiedMcpConsentViewSchema: z.ZodObject<{
++    clientName: z.ZodString;
++    clientId: z.ZodString;
++    redirectOrigin: z.ZodString;
++    scopes: z.ZodArray<z.ZodEnum<["erp:read", "erp:write", "erp:archive", "board:read", "board:write", "board:members", "board:archive", "knowledge:read", "knowledge:write", "knowledge:archive", "chat:read", "chat:write", "chat:react"]>, "many">;
++    nonce: z.ZodString;
++}, "strip", z.ZodTypeAny, {
++    clientId: string;
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++    clientName: string;
++    redirectOrigin: string;
++}, {
++    clientId: string;
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++    clientName: string;
++    redirectOrigin: string;
++}>;
++export type UnifiedMcpConsentView = z.infer<typeof UnifiedMcpConsentViewSchema>;
