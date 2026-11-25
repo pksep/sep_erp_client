@@ -4,9 +4,24 @@
     data-tour-id="BaseFile-Main"
     @unmount-support="startThisTour"
   >
-    <template #title>База файлов</template>
+    <template #title>
+      <span data-testid="BaseFile-FolderTitle">
+        {{ (isGridView && selectedFolder?.name) || 'База файлов' }}
+      </span>
+    </template>
 
     <template #default>
+      <FileFolderNavigation
+        v-if="isGridView"
+        data-testid="BaseFile"
+        :ancestors="folderAncestors"
+        :drop-target="navigationDropTarget"
+        :folder="selectedFolder"
+        :is-loading="folderId !== undefined && !selectedFolder && !folderError"
+        @drag-leave="navigationDropTarget = undefined"
+        @drag-over="dragOverNavigation"
+        @drop="dropOnNavigation"
+      />
       <section
         class="base-file-page"
         data-testid="BaseFile-Section"
@@ -37,17 +52,6 @@
             @get-files-to-click="getFilesToClick"
           >
             <template #before-grid>
-              <FileFolderNavigation
-                v-if="!folderError"
-                data-testid="BaseFile"
-                :ancestors="folderAncestors"
-                :drop-target="navigationDropTarget"
-                :folder="selectedFolder"
-                :is-loading="folderId !== undefined && !selectedFolder"
-                @drag-leave="navigationDropTarget = undefined"
-                @drag-over="dragOverNavigation"
-                @drop="dropOnNavigation"
-              />
               <FileFolderList
                 :can-move-folders="canMoveFolders"
                 :can-receive-files="canMoveFiles"
@@ -107,15 +111,7 @@
               />
             </template>
           </FileWindow>
-          <template v-if="folderError">
-            <FileFolderNavigation
-              v-if="isGridView"
-              data-testid="BaseFile"
-              :ancestors="[]"
-              :folder="null"
-            />
-            <div role="alert">{{ folderError }}</div>
-          </template>
+          <div v-if="folderError" role="alert">{{ folderError }}</div>
           <div data-testid="BaseFile-DnD">
             <div
               v-permission-disabled="{

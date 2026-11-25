@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { ref } from 'vue';
 import { setActivePinia } from 'pinia';
 import { ConflictError, ForbiddenError } from '@pksep/reqi';
 import { notifyForbiddenResponse } from '@/utils/api/forbidden-interceptor';
@@ -13,6 +14,10 @@ import {
 } from '@pksep/zod-shared';
 import type { LocationQueryRaw, Router } from 'vue-router';
 import BaseFile from '@/views/File/BaseFile.vue';
+import {
+  PAGE_BREADCRUMBS_KEY,
+  type IPageBreadcrumbs
+} from '@/layouts/interfaces/page-breadcrumbs';
 import type { TFileDragTestTransfer } from './interface/file-drag';
 import {
   FILE_CARD_DRAG_TYPE,
@@ -182,14 +187,18 @@ beforeEach((): void => {
 /** Монтирует настоящую страницу с router, правами и API на границе сети. */
 async function page(
   category?: FileCategory,
-  query: LocationQueryRaw = {}
+  query: LocationQueryRaw = {},
+  breadcrumbs?: IPageBreadcrumbs
 ): Promise<{
   wrapper: ReturnType<typeof mount>;
   router: Router;
 }> {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ name: 'files', path: '/files', component: BaseFile }]
+    routes: [
+      { path: '/', component: { template: '<div />' } },
+      { name: 'files', path: '/files', component: BaseFile }
+    ]
   });
   await router.push({
     name: 'files',
@@ -211,7 +220,8 @@ async function page(
       plugins: [pinia, router],
       directives: { permissionDisabled: vPermissionDisabled },
       mocks: { $tt: (key: string): string => key },
-      stubs: { teleport: true }
+      provide: breadcrumbs ? { [PAGE_BREADCRUMBS_KEY]: breadcrumbs } : {},
+      stubs: { teleport: !breadcrumbs }
     }
   });
   await flushPromises();
@@ -2542,14 +2552,24 @@ describe('Nested folder navigation and dragging', (): void => {
     );
   });
 
-  it('shows the root heading without a back arrow or the old all-files button', async (): Promise<void> => {
+  it('keeps the library page title at the root and removes the old grid heading', async (): Promise<void> => {
     const { wrapper } = await page(undefined, {
       viewMode: 'grid',
       fileQ: ''
     });
 
     expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
-      'Общие файлы'
+      'База файлов'
+    );
+    expect(wrapper.get('.base-title__title').text()).toBe('База файлов');
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-Section"]')
+        .find('[data-testid="BaseFile-FolderNavigation"]')
+        .exists()
+    ).toBe(false);
+    expect(wrapper.find('.file-folder-navigation__heading').exists()).toBe(
+      false
     );
     expect(
       wrapper
@@ -2565,6 +2585,68 @@ describe('Nested folder navigation and dragging', (): void => {
     expect(api.fetchFolderById).not.toHaveBeenCalled();
   });
 
+  it('places the folder path in the layout and releases it when leaving the grid', async (): Promise<void> => {
+    tree.push(folder(6, { parent_id: 5 }));
+    const target = document.createElement('div');
+    document.body.append(target);
+    const breadcrumbs: IPageBreadcrumbs = {
+      target: ref(target),
+      isOverridden: ref(false)
+    };
+
+    try {
+      const { wrapper, router } = await page(
+        undefined,
+        { viewMode: 'grid', folderId: '5', fileQ: '' },
+        breadcrumbs
+      );
+
+      expect(breadcrumbs.isOverridden.value).toBe(true);
+      expect(target.querySelector('nav')?.textContent).toContain('База файлов');
+      expect(target.querySelector('[aria-current="page"]')?.textContent).toBe(
+        'Папка 5'
+      );
+      expect(wrapper.get('.base-title__title').text()).toBe('Папка 5');
+      expect(wrapper.find('nav').exists()).toBe(false);
+
+      // Настоящий Teleport сохраняет подсветку переноса в верхней области layout.
+      const ancestor = target.querySelector(
+        '[data-testid="BaseFile-FolderCrumb1"]'
+      )!;
+      const dragEvent = new Event('dragover', {
+        bubbles: true,
+        cancelable: true
+      });
+      Object.defineProperty(dragEvent, 'dataTransfer', {
+        value: fileTransfer(6, FOLDER_CARD_DRAG_TYPE)
+      });
+      ancestor.dispatchEvent(dragEvent);
+      await flushPromises();
+
+      expect(
+        ancestor.classList.contains('file-folder-navigation__drop-target')
+      ).toBe(true);
+
+      await router.push({ query: { viewMode: 'list', folderId: '5' } });
+      await flushPromises();
+
+      expect(breadcrumbs.isOverridden.value).toBe(false);
+      expect(target.querySelector('nav')).toBeNull();
+      expect(wrapper.get('.base-title__title').text()).toBe('База файлов');
+
+      await router.push({ query: { viewMode: 'grid', folderId: '5' } });
+      await flushPromises();
+      expect(breadcrumbs.isOverridden.value).toBe(true);
+
+      wrapper.unmount();
+
+      expect(breadcrumbs.isOverridden.value).toBe(false);
+      expect(target.querySelector('nav')).toBeNull();
+    } finally {
+      target.remove();
+    }
+  });
+
   it('restores every ancestor from a direct URL and navigates with filters and history intact', async (): Promise<void> => {
     const { wrapper, router } = await page(undefined, {
       viewMode: 'grid',
@@ -2578,7 +2660,7 @@ describe('Nested folder navigation and dragging', (): void => {
         .get('[data-testid="BaseFile-FolderNavigation"]')
         .findAll('li')
         .map(item => item.text())
-    ).toEqual(['Общие файлы', 'Папка 1', 'Папка 3', 'Папка 5']);
+    ).toEqual(['Главная', 'База файлов', 'Папка 1', 'Папка 3', 'Папка 5']);
     expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
       'Папка 5'
     );
@@ -2605,27 +2687,21 @@ describe('Nested folder navigation and dragging', (): void => {
     expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
       'Папка 1'
     );
-    expect(
-      wrapper
-        .get('[data-testid="BaseFile-ParentFolder"]')
-        .attributes('aria-label')
-    ).toBe('Вернуться в общие файлы');
-
     router.back();
     await flushPromises();
     expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
       'Папка 5'
     );
-    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await wrapper.get('[data-testid="BaseFile-FolderCrumb3"]').trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.query.folderId).toBe('3');
     expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
       'Папка 3'
     );
 
-    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await wrapper.get('[data-testid="BaseFile-FolderCrumb1"]').trigger('click');
     await flushPromises();
-    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await wrapper.get('[data-testid="BaseFile-FolderRoot"]').trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.query).toMatchObject({
       viewMode: 'grid',
@@ -2634,7 +2710,7 @@ describe('Nested folder navigation and dragging', (): void => {
     });
     expect(router.currentRoute.value.query.folderId).toBeUndefined();
     expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
-      'Общие файлы'
+      'База файлов'
     );
     expect(wrapper.find('[data-testid="BaseFile-ParentFolder"]').exists()).toBe(
       false
@@ -2713,7 +2789,7 @@ describe('Nested folder navigation and dragging', (): void => {
     await flushPromises();
     expect(router.currentRoute.value.query.folderId).toBeUndefined();
     expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
-      'Общие файлы'
+      'База файлов'
     );
   });
 
@@ -2747,8 +2823,14 @@ describe('Nested folder navigation and dragging', (): void => {
     await target.trigger('dragover', {
       dataTransfer: fileTransfer(6, FOLDER_CARD_DRAG_TYPE)
     });
-    expect(target.classes()).toContain('file-folder-navigation__drop-target');
-    await target.trigger('drop', {
+    // Заглушка Teleport обновляет свои DOM-узлы при изменении props.
+    const highlightedTarget = wrapper.get(
+      '[data-testid="BaseFile-FolderCrumb1"]'
+    );
+    expect(highlightedTarget.classes()).toContain(
+      'file-folder-navigation__drop-target'
+    );
+    await highlightedTarget.trigger('drop', {
       dataTransfer: fileTransfer(6, FOLDER_CARD_DRAG_TYPE)
     });
     await flushPromises();
@@ -2792,7 +2874,7 @@ describe('Nested folder navigation and dragging', (): void => {
     expect(wrapper.find('[data-testid="FileFolderList-Card5"]').exists()).toBe(
       true
     );
-    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await wrapper.get('[data-testid="BaseFile-FolderCrumb1"]').trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.query).toMatchObject({
       viewMode: 'grid',
@@ -2909,7 +2991,7 @@ describe('Nested folder navigation and dragging', (): void => {
     expect(wrapper.findComponent(FileFolderEdit).exists()).toBe(false);
   });
 
-  it.each(['BaseFile-ParentFolder', 'BaseFile-FolderRoot'])(
+  it.each(['BaseFile-FolderCrumb1', 'BaseFile-FolderRoot'])(
     'moves folders out of a branch using %s',
     async (target): Promise<void> => {
       const { wrapper } = await page(undefined, {
