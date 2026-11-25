@@ -3,6 +3,7 @@
     ref="cardElement"
     class="file-image-card"
     :class="{ 'file-image-card_dragging': isDragging }"
+    :data-file-drag-id="canDrag ? props.file.id : undefined"
     :data-testid="props.dataTestid"
     :draggable="canDrag"
     @dragend="isDragging = false"

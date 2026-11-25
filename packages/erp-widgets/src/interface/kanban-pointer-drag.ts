@@ -1,4 +1,6 @@
 export interface KanbanPointerDragOptions {
+  /** Позволяет странице выбрать карточку и разрешённую область её захвата. */
+  getSource?: (event: PointerEvent) => HTMLElement | null;
   onMove: (x: number, y: number) => void;
   onDrop: () => void;
   onEnd: () => void;

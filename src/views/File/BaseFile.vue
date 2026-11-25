@@ -27,6 +27,7 @@
         data-testid="BaseFile-Section"
         :class="{ 'base-file-page_grid': isGridView }"
         @dragend="navigationDropTarget = undefined"
+        @pointerdown="startFilePointerDrag"
       >
         <div
           class="base-file-page__files"
@@ -438,6 +439,7 @@ import FileFolderNavigation from '@/components/FileBase/FileFolderNavigation.vue
 import FileMove from '@/components/FileBase/FileMove.vue';
 import { FILE_CARD_MENU_GROUP_KEY } from '@/components/FileBase/interfaces/file-card-menu';
 import usePopover from '@/extensions/popover/use-popover';
+import { useFilePointerDrag } from '@/components/FileBase/extenstions/use-file-pointer-drag';
 import {
   FOLDER_CARD_DRAG_TYPE,
   readFolderDragId
@@ -555,6 +557,7 @@ const viewMode = computed((): TFileDisplayMode => {
   return 'list';
 });
 const isGridView = computed((): boolean => viewMode.value === 'grid');
+const startFilePointerDrag = useFilePointerDrag(isGridView);
 
 /** Учитывает папку только в сетке; таблица и её загрузчик работают со всей базой. */
 const folderId = computed((): number | undefined => {

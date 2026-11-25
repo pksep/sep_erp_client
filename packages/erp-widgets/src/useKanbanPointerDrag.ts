@@ -150,14 +150,20 @@ export const useKanbanPointerDrag = (
     const target = event.target;
     if (
       !(target instanceof Element) ||
-      target.closest(
-        'button, a, input, textarea, select, [role="button"], [role="combobox"], [contenteditable="true"], [data-kanban-no-drag], .task-card__priority, .task-card__tags, .task-card__date, .task-card__assignees'
-      )
+      (!options.getSource &&
+        target.closest(
+          'button, a, input, textarea, select, [role="button"], [role="combobox"], [contenteditable="true"], [data-kanban-no-drag], .task-card__priority, .task-card__tags, .task-card__date, .task-card__assignees'
+        ))
     )
       return;
+    const source = options.getSource
+      ? options.getSource(event)
+      : event.currentTarget;
+
+    if (!(source instanceof HTMLElement)) return;
+
     cancel();
     clearClickGuard();
-    const source = event.currentTarget as HTMLElement;
     const rect = source.getBoundingClientRect();
     drag = {
       pointerId: event.pointerId,

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import FileImageList from '@/components/FileBase/FileImageList.vue';
+import FileFolderList from '@/components/FileBase/FileFolderList.vue';
+import * as elementObservers from '@/utils/observers/shared-element-observers';
 import type { IFileImageCardFile } from '@/components/FileBase/interfaces/file-image-card';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { FILE_CARD_DRAG_TYPE } from '@/components/FileBase/extenstions/file-drag';
@@ -9,6 +11,24 @@ import type { TFileDragTestTransfer } from './interface/file-drag';
 enableAutoUnmount(afterEach);
 
 const intersections = new Map<Element, (visible: boolean) => void>();
+
+/** Позволяет менять ширину CSS-сетки без отсутствующего в jsdom layout. */
+const trackGridResizes = (): Map<Element, () => void> => {
+  const callbacks = new Map<Element, () => void>();
+
+  vi.spyOn(elementObservers, 'observeElementResize').mockImplementation(
+    (element, callback): (() => void) => {
+      // Карточки и их сетка сохраняют независимые подписки на размер.
+      callbacks.set(element, callback);
+
+      return (): void => {
+        callbacks.delete(element);
+      };
+    }
+  );
+
+  return callbacks;
+};
 
 /** Создаёт загруженную страницу документов с готовыми метаданными. */
 const files = (count: number): IFileImageCardFile[] =>
@@ -220,7 +240,7 @@ describe('File image grid', (): void => {
     await wrapper.setProps({ isLoading: true });
     expect(
       wrapper.findAll('[data-testid="FileImageList-Skeleton"]')
-    ).toHaveLength(8);
+    ).toHaveLength(1);
     await wrapper.setProps({ isLoading: false, files: [] });
     expect(wrapper.get('[data-testid="FileImageList-Empty"]').text()).toContain(
       'Создать'
@@ -232,6 +252,87 @@ describe('File image grid', (): void => {
     expect(wrapper.find('[data-testid="FileImageList-Error"]').exists()).toBe(
       true
     );
+  });
+
+  it('matches skeletons to grid capacity and updates after resizing or replacing the grid', async (): Promise<void> => {
+    const callbacks = trackGridResizes();
+    // Даже одна карточка должна оставлять заглушки для полной строки сетки.
+    const wrapper = await grid(1, true);
+    const loadedGrid = wrapper.get<HTMLElement>(
+      '.file-image-list__grid'
+    ).element;
+
+    loadedGrid.style.gridTemplateColumns = '170px 170px 170px 170px';
+    callbacks.get(loadedGrid)!();
+    await flushPromises();
+
+    expect(
+      wrapper.findAll('[data-testid="FileImageList-PaginationSkeleton"]')
+    ).toHaveLength(4);
+    expect(
+      wrapper.get<HTMLElement>(
+        '[data-testid="FileImageList-PaginationSentinel"]'
+      ).element.style.gridTemplateColumns
+    ).toBe('repeat(4, minmax(0, 1fr))');
+    expect(wrapper.emitted('loadMore')).toBeUndefined();
+
+    loadedGrid.style.gridTemplateColumns = '170px 170px';
+    callbacks.get(loadedGrid)!();
+    await flushPromises();
+
+    expect(
+      wrapper.findAll('[data-testid="FileImageList-PaginationSkeleton"]')
+    ).toHaveLength(2);
+    expect(
+      wrapper.get<HTMLElement>(
+        '[data-testid="FileImageList-PaginationSentinel"]'
+      ).element.style.gridTemplateColumns
+    ).toBe('repeat(2, minmax(0, 1fr))');
+
+    await wrapper.setProps({ isLoading: true });
+    const loadingGrid = wrapper.get<HTMLElement>(
+      '.file-image-list__grid'
+    ).element;
+
+    expect(callbacks.has(loadedGrid)).toBe(false);
+    loadingGrid.style.gridTemplateColumns = '170px 170px 170px';
+    callbacks.get(loadingGrid)!();
+    await flushPromises();
+
+    expect(
+      wrapper.findAll('[data-testid="FileImageList-Skeleton"]')
+    ).toHaveLength(3);
+
+    wrapper.unmount();
+    expect(callbacks.has(loadingGrid)).toBe(false);
+  });
+
+  it('fills one folder loading row and adapts when its grid is resized', async (): Promise<void> => {
+    const callbacks = trackGridResizes();
+    const wrapper = mount(FileFolderList, {
+      attachTo: document.body,
+      props: { folders: [], isLoading: true }
+    });
+    await flushPromises();
+    const folderGrid = wrapper.get<HTMLElement>(
+      '.file-folder-list__items'
+    ).element;
+
+    folderGrid.style.gridTemplateColumns = '140px 140px 140px 140px 140px';
+    callbacks.get(folderGrid)!();
+    await flushPromises();
+
+    expect(
+      wrapper.findAll('[data-testid="FileFolderList-Skeleton"]')
+    ).toHaveLength(5);
+
+    folderGrid.style.gridTemplateColumns = '140px';
+    callbacks.get(folderGrid)!();
+    await flushPromises();
+
+    expect(
+      wrapper.findAll('[data-testid="FileFolderList-Skeleton"]')
+    ).toHaveLength(1);
   });
 
   it('preserves the drag source and keyboard focus while the page scrolls', async (): Promise<void> => {

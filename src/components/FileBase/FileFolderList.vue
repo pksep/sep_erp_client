@@ -6,10 +6,10 @@
     :aria-busy="props.isLoading"
     :data-testid="props.dataTestid"
   >
-    <div class="file-folder-list__items">
+    <div ref="gridElement" class="file-folder-list__items">
       <template v-if="props.isLoading">
         <YSkeleton
-          v-for="item in 6"
+          v-for="item in columnCount"
           :key="item"
           aria-hidden="true"
           class="file-folder-list__skeleton"
@@ -43,8 +43,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import FileFolderCard from './FileFolderCard.vue';
+import { useGridColumnCount } from './extenstions/use-grid-column-count';
 import type {
   IFileFolderEmit,
   IFileFolder,
@@ -57,6 +58,8 @@ const props = withDefaults(defineProps<IFileFolderListProps>(), {
   canMoveFolders: true
 });
 const emit = defineEmits<IFileFolderEmit>();
+const gridElement = useTemplateRef<HTMLDivElement>('gridElement');
+const columnCount = useGridColumnCount(gridElement);
 const draggingFolderId = ref<number | null>(null);
 /** Защищает текущий уровень от корневых папок и более глубоких потомков. */
 const levelFolders = computed((): IFileFolder[] =>

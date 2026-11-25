@@ -4,9 +4,9 @@
     :aria-busy="props.isLoading || props.isPaginating"
     :data-testid="props.dataTestid"
   >
-    <div v-if="props.isLoading" class="file-image-list__grid">
+    <div v-if="props.isLoading" ref="gridElement" class="file-image-list__grid">
       <YSkeleton
-        v-for="item in 8"
+        v-for="item in columnCount"
         :key="item"
         class="file-image-list__skeleton"
         :data-testid="`${props.dataTestid}-Skeleton`"
@@ -14,7 +14,11 @@
     </div>
 
     <template v-else>
-      <div v-if="props.files.length" class="file-image-list__grid">
+      <div
+        v-if="props.files.length"
+        ref="gridElement"
+        class="file-image-list__grid"
+      >
         <FileImageCard
           v-for="file in props.files"
           :key="file.id"
@@ -74,19 +78,15 @@
         ref="paginationSentinel"
         class="file-image-list__pagination"
         :data-testid="`${props.dataTestid}-PaginationSentinel`"
+        :style="{
+          gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`
+        }"
       >
-        <YSkeleton class="file-image-list__skeleton" />
-        <YSkeleton class="file-image-list__skeleton" />
-        <YSkeleton class="file-image-list__skeleton" />
-        <YSkeleton class="file-image-list__skeleton" />
-        <YSkeleton class="file-image-list__skeleton" /><YSkeleton
+        <YSkeleton
+          v-for="item in columnCount"
+          :key="item"
           class="file-image-list__skeleton"
-        />
-        <YSkeleton class="file-image-list__skeleton" />
-        <YSkeleton class="file-image-list__skeleton" />
-        <YSkeleton class="file-image-list__skeleton" />
-        <YSkeleton class="file-image-list__skeleton" /><YSkeleton
-          class="file-image-list__skeleton"
+          :data-testid="`${props.dataTestid}-PaginationSkeleton`"
         />
       </div>
     </template>
@@ -97,6 +97,7 @@
 import { computed, onUnmounted, useTemplateRef, watch } from 'vue';
 import { IconNameEnum } from '@pksep/yui';
 import FileImageCard from './FileImageCard.vue';
+import { useGridColumnCount } from './extenstions/use-grid-column-count';
 import type { IFileImageCardFile } from './interfaces/file-image-card';
 import type {
   IFileImageListEmit,
@@ -114,6 +115,8 @@ const props = withDefaults(defineProps<IFileImageListProps>(), {
 const emit = defineEmits<IFileImageListEmit>();
 const selected = defineModel<Set<number>>({ required: true });
 
+const gridElement = useTemplateRef<HTMLDivElement>('gridElement');
+const columnCount = useGridColumnCount(gridElement);
 const paginationSentinel = useTemplateRef<HTMLDivElement>('paginationSentinel');
 let paginationObserver: IntersectionObserver | null = null;
 
@@ -196,7 +199,7 @@ const setSelected = (file: IFileImageCardFile, value: boolean): void => {
 .file-image-list__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
-  gap: 12px 10px;
+  gap: 10px;
   align-items: start;
 }
 
@@ -221,19 +224,24 @@ const setSelected = (file: IFileImageCardFile, value: boolean): void => {
   border-radius: 5px;
 }
 
-.file-image-list__message,
-.file-image-list__pagination {
+.file-image-list__message {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   padding: 20px 0;
   color: var(--text-secondary);
-}
-
-.file-image-list__message {
   min-height: 120px;
   flex-direction: column;
+}
+
+.file-image-list .file-image-list__pagination {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 20px 0;
 }
 
 .file-image-list__message_empty {
