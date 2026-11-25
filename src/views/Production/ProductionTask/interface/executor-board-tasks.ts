@@ -88,6 +88,8 @@ export interface IExecutorBoardTaskRow {
 }
 
 export interface IExecutorBoardTaskRowsProps {
+  /** Очередь ожидает результат сохранения порядка или изменения начала работ. */
+  queueBusy?: boolean;
   columns: tablesEnumConfig[];
   rows: IExecutorBoardTaskRow[];
   selectedColumns: Set<tablesEnumConfig>;

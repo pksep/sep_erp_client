@@ -15,6 +15,7 @@ import {
 } from '@pksep/zod-shared';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import ExecutorBoardTaskRows from '@/views/Production/ProductionTask/ExecutorBoardTaskRows.vue';
 import type {
   IExecutiveContentItem,
   IExecutiveTableItem
@@ -174,6 +175,12 @@ describe.each(['user', 'equipment'])(
 
       await wrapper.setProps({ queueOrder: order, queueBusy: true });
       expect(draggable.vm.$attrs.disabled).toBe(true);
+      for (const handle of draggable.findAll('.drag-handle')) {
+        expect(handle.classes()).toContain('drag-handle_disabled');
+        expect(handle.classes()).not.toContain('drag-handle_active');
+        expect(handle.attributes('aria-disabled')).toBe('true');
+        expect(handle.attributes('title')).toBe('Сохраняется порядок позиций');
+      }
       expect(
         draggable.props('move')({
           draggedContext: { element: initial[0] },
@@ -191,9 +198,67 @@ describe.each(['user', 'equipment'])(
       // Ошибка снимает только локальную проекцию: исходные строки не были изменены.
       await wrapper.setProps({ queueOrder: null, queueBusy: false });
       expect(draggable.vm.$attrs.disabled).toBe(false);
+      for (const handle of draggable.findAll('.drag-handle')) {
+        expect(handle.classes()).not.toContain('drag-handle_disabled');
+        expect(handle.classes()).toContain('drag-handle_active');
+        expect(handle.attributes('aria-disabled')).toBeUndefined();
+        expect(handle.attributes('title')).toBeUndefined();
+      }
       expect(keys()).toEqual(originalKeys);
       expect(positions.map(row => row.id)).toEqual([11, 12, 13]);
       expect(equipment.map(row => row.id)).toEqual([11, 12, 13]);
     });
   }
 );
+
+describe('доступность захвата задачи доски в очереди сотрудника', (): void => {
+  it('отключает захват на время ожидания и возвращает его после ответа', async (): Promise<void> => {
+    usePermissionsStore().$patch({
+      _available: true,
+      _permissionKeys: ['general.projects:update']
+    });
+    const wrapper = shallowMount(ExecutorBoardTaskRows, {
+      props: {
+        columns: [tablesEnumConfig.name],
+        rows: [
+          {
+            id: 99,
+            isAutomaticStartTime: true,
+            isManualStartTime: false,
+            canEditStartDate: true,
+            canReadTask: true,
+            timeNormMinutes: 60,
+            cells: { [tablesEnumConfig.name]: 'Задача' }
+          }
+        ],
+        selectedColumns: new Set(),
+        offset: 0,
+        executorId: 44,
+        executorName: 'Сотрудник'
+      },
+      global: {
+        stubs,
+        plugins: [
+          createRouter({
+            history: createMemoryHistory(),
+            routes: [{ path: '/', component: { render: (): null => null } }]
+          })
+        ]
+      }
+    });
+    const handle = wrapper.get('.drag-handle');
+    expect(handle.classes()).toContain('drag-handle_active');
+
+    await wrapper.setProps({ queueBusy: true });
+    expect(handle.classes()).toContain('drag-handle_disabled');
+    expect(handle.classes()).not.toContain('drag-handle_active');
+    expect(handle.attributes('aria-disabled')).toBe('true');
+    expect(handle.attributes('title')).toBe('Сохраняется порядок позиций');
+
+    await wrapper.setProps({ queueBusy: false });
+    expect(handle.classes()).not.toContain('drag-handle_disabled');
+    expect(handle.classes()).toContain('drag-handle_active');
+    expect(handle.attributes('aria-disabled')).toBeUndefined();
+    expect(wrapper.emitted()).toEqual({});
+  });
+});

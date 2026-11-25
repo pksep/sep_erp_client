@@ -1,13 +1,23 @@
 /* Стили действуют только в таблице с включённым улучшенным перетаскиванием. */
 .production-queue-drag-enabled .drag-handle_active {
+  /* Фон задаёт строка: её подсветка и анимация одинаковы для всех ячеек. */
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-.production-queue-drag-enabled .drag-handle_active:hover {
-  color: var(--text-link);
-  background: var(--action-secondary-pressed-bg);
+/* Ожидание ответа блокирует только захват, сохраняя общую подсветку строки. */
+.production-queue-drag-enabled .drag-handle_disabled {
+  color: var(--text-disabled);
+}
+
+.production-queue-drag-enabled .drag-handle_disabled,
+.production-queue-drag-enabled .drag-handle_disabled * {
+  cursor: not-allowed;
+}
+
+.production-queue-drag-enabled .drag-handle_disabled > * {
+  opacity: 0.4;
 }
 
 .production-queue-drag-active,

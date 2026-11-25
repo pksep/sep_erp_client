@@ -140,13 +140,18 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle no-print"
+                :aria-disabled="props.queueBusy || undefined"
                 :class="{
                   'drag-handle_active':
                     props.resourceQueueEnabled &&
                     !props.queueBusy &&
-                    canMoveQueuePosition(item)
+                    canMoveQueuePosition(item),
+                  'drag-handle_disabled': props.queueBusy
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
+                :title="
+                  props.queueBusy ? 'Сохраняется порядок позиций' : undefined
+                "
               >
                 <div
                   class="center_block"

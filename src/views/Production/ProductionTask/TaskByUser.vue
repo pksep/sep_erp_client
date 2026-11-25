@@ -216,6 +216,7 @@
                           :executor-id="Number(props.userId)"
                           :executor-name="userLogin"
                           :offset="index"
+                          :queue-busy="resourceQueue.busy.value"
                           :rows="boardTaskRowsById.get(id) || []"
                           :selected-columns="
                             isOpen

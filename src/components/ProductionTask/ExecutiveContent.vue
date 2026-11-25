@@ -151,13 +151,22 @@
                   <!-- drag -->
                   <YTableTd
                     class="executive-table__td drag-handle"
+                    :aria-disabled="props.queueBusy || undefined"
                     :class="{
-                      'drag-handle_active': props.resourceQueueEnabled
-                        ? !props.queueBusy && canMoveQueuePosition(position)
-                        : position.type !== IzdType.detal &&
-                          position?.currentOperation?.typeOperationId !== 26
+                      'drag-handle_active':
+                        !props.queueBusy &&
+                        (props.resourceQueueEnabled
+                          ? canMoveQueuePosition(position)
+                          : position.type !== IzdType.detal &&
+                            position?.currentOperation?.typeOperationId !== 26),
+                      'drag-handle_disabled': props.queueBusy
                     }"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
+                    :title="
+                      props.queueBusy
+                        ? 'Сохраняется порядок позиций'
+                        : undefined
+                    "
                   >
                     <div
                       class="center_block"
