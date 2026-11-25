@@ -90,26 +90,14 @@
                 <Password
                   v-model="state.loginData.password"
                   data-testid="Authorization-SelectList-Password"
-                  @keyup.enter="
-                    login({
-                      tabel: session.tabel,
-                      password: state.loginData.password,
-                      saveSession: true
-                    })
-                  "
+                  @keyup.enter="loginWithSavedAccount(session.tabel)"
                 />
                 <YButton
-                  class="authorization__login-button"
+                  class="authorization__button--login"
                   data-testid="Authorization-SelectList-Login"
                   size="small"
-                  :disabled="state.isDisabledLogin || isLoginBlocked"
-                  @click="
-                    login({
-                      tabel: session.tabel,
-                      password: state.loginData.password,
-                      saveSession: true
-                    })
-                  "
+                  :disabled="!canLoginWithSavedAccount"
+                  @click="loginWithSavedAccount(session.tabel)"
                   >Войти</YButton
                 >
               </template>
@@ -211,7 +199,6 @@ const state = reactive<{
   loading: boolean;
   image: string[];
   isNotLogin: boolean;
-  isDisabledLogin: boolean;
   sessions: any;
 }>({
   loginData: {
@@ -226,11 +213,26 @@ const state = reactive<{
   loading: false,
   image: [],
   isNotLogin: true,
-  isDisabledLogin: false,
   sessions: null
 });
 
 const getAuth = computed(() => authStore.getAuth);
+const canLoginWithSavedAccount = computed(
+  () => Boolean(state.loginData.password) && !isLoginBlocked.value
+);
+
+/** Отправляет пароль сохранённого аккаунта через общую авторизацию. */
+async function loginWithSavedAccount(
+  tabel: string
+): Promise<void | NavigationFailure> {
+  if (!canLoginWithSavedAccount.value) return;
+
+  return login({
+    tabel,
+    password: state.loginData.password,
+    saveSession: true
+  });
+}
 
 const unAuth = (): void => authStore.unAuth();
 
@@ -581,13 +583,6 @@ figure.authorization__logo-figure {
   padding-bottom: 18.5px;
 }
 
-:deep(.select-list-yui-kit__list.authorization__account-login)
-  button.button-yui-kit.authorization__login-button {
-  padding: 16px;
-  justify-content: center;
-  font-size: 20px;
-}
-
 .authorization__toolbar {
   display: grid;
   grid-auto-flow: column;
@@ -689,6 +684,7 @@ figure.authorization__logo-figure {
   :deep(.select-list-yui-kit__list.authorization__account-login) {
     padding: 15px 0 0;
     background: none;
+    border-radius: 0;
   }
 
   .authorization__account-overline {
@@ -700,14 +696,11 @@ figure.authorization__logo-figure {
     border: 1px solid var(--border-table);
   }
 
-  :deep(.select-list-yui-kit__list.authorization__account-login)
-    button.button-yui-kit.authorization__login-button:not(:disabled) {
-    background: var(--text-brand);
-  }
-
   .authorization__block-sessions-login--page
     :deep(.authorization__block--login) {
     margin-top: 15px;
   }
 }
 </style>
+
+<style src="@/components/Authorization/login-button.css"></style>

@@ -306,23 +306,6 @@ onMounted(async () => {
   align-items: center;
 }
 
-button.button-yui-kit.authorization__button--login {
-  background: var(--text-brand);
-  font-size: 20px;
-  padding: 16px 13px;
-  justify-content: center;
-  &:focus,
-  &:focus-visible,
-  &:hover {
-    color: var(--surface-overlay);
-    background: #548cf6;
-  }
-  &.disabled-yui-kit {
-    color: var(--text-secondary);
-    background: var(--action-disabled-bg);
-  }
-}
-
 .authorization__label {
   color: var(--text-light-color);
 }
