@@ -9,7 +9,11 @@
       class="mobile-row catalog-tile"
       :to="{ name: 'mobile-revision' }"
     >
-      <strong>Ревизия</strong><span aria-hidden="true">›</span>
+      <span aria-hidden="true" class="catalog-icon"
+        ><YIcon name="warehouse"
+      /></span>
+      <strong>Ревизия</strong>
+      <YIcon aria-hidden="true" name="chevron-right" />
     </RouterLink>
     <p v-else>Нет доступных приложений</p>
   </main>

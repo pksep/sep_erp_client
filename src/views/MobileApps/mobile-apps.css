@@ -1,18 +1,21 @@
+@import './mobile-login.css';
+
 .mobile-app {
   box-sizing: border-box;
   width: min(100%, 560px);
   margin-inline: auto;
-  padding: max(24px, env(safe-area-inset-top)) 20px
-    max(32px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   font: inherit;
   font-size: 18px;
   color: var(--text-primary);
 }
 
 .mobile-app h1 {
-  font-size: clamp(32px, 7vw, 44px);
+  font-size: clamp(28px, 7vw, 36px);
+  overflow-wrap: anywhere;
   line-height: 1.1;
-  margin: 12px 0 24px;
+  margin: 8px 0 24px;
 }
 .mobile-app h2,
 .mobile-app form > label,
@@ -23,7 +26,7 @@
   margin: 0 0 12px;
 }
 .mobile-app > section {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 .mobile-app p {
   margin: 8px 0;
@@ -46,10 +49,15 @@
 .mobile-app .mobile-link {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 48px;
-  color: var(--text-brand);
+  color: var(--text-link);
   background: transparent;
   border: 0;
+}
+
+.mobile-app .mobile-link {
+  padding: 0 8px;
 }
 .mobile-app .mobile-primary,
 .mobile-app .mobile-row,
@@ -96,11 +104,23 @@
   margin-top: 8px;
 }
 .mobile-app .catalog-tile {
-  min-height: 84px;
-  font-size: 24px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 76px;
+  font-size: 22px;
+}
+.mobile-app .catalog-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--text-brand);
+  background: var(--table-surface-pressed);
 }
 .mobile-app .row-info {
   display: grid;
+  min-width: 0;
   gap: 6px;
 }
 .mobile-app .row-info time {
@@ -109,6 +129,7 @@
 }
 .mobile-app .row-count {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .mobile-app input:not([type='radio']) {
   width: 100%;
@@ -121,16 +142,32 @@
 .mobile-app .material-options {
   margin-top: 6px;
   max-height: min(48vh, 360px);
+  max-height: min(48dvh, 360px);
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
 }
 .mobile-app .material-options .mobile-row {
+  border: 0;
   border-radius: 0;
+}
+.mobile-app .material-options .mobile-row + .mobile-row {
+  border-top: 1px solid var(--border-default);
 }
 .mobile-app .material-heading,
 .mobile-app .mobile-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+.mobile-app .mobile-heading {
+  margin-bottom: 20px;
+}
+.mobile-app .mobile-heading h1 {
+  margin: 0;
 }
 .mobile-app .material-heading h2 {
   margin: 0;
@@ -153,9 +190,10 @@
   margin-bottom: 16px;
 }
 .mobile-app .mobile-direction {
+  min-width: 0;
   display: flex;
   padding: 4px;
-  margin: 24px 0;
+  margin: 16px 0 20px;
   border: 1px solid var(--border-default, #d5dce8);
 }
 .mobile-app .mobile-direction label {
@@ -184,5 +222,5 @@
   outline: 2px solid var(--text-brand);
 }
 .mobile-app form > .mobile-primary {
-  margin-top: 24px;
+  margin-top: 18px;
 }

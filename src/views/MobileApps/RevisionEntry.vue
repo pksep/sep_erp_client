@@ -1,8 +1,8 @@
 <template>
   <main class="mobile-app">
-    <RouterLink class="mobile-back" :to="{ name: 'mobile-revision' }"
-      >‹ Ревизия</RouterLink
-    >
+    <RouterLink class="mobile-back" :to="{ name: 'mobile-revision' }">
+      <YIcon aria-hidden="true" name="chevron-left" /> Ревизия
+    </RouterLink>
     <h1>Новая операция</h1>
     <div v-if="!material" class="mobile-search">
       <label for="material-search">Материал</label>

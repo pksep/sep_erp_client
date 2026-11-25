@@ -1,16 +1,25 @@
 <template>
-  <main class="authorization" data-testid="Authorization">
-    <BrandIcon class="authorization-logo__mobile" />
+  <main
+    data-testid="Authorization"
+    :class="mobile ? 'mobile-auth' : 'authorization'"
+  >
+    <BrandIcon v-if="!mobile" class="authorization-logo__mobile" />
 
     <section
-      class="authorization__block authorization__block--relative"
       data-testid="Authorization-Section"
+      :class="
+        mobile
+          ? 'mobile-auth__panel'
+          : 'authorization__block authorization__block--relative'
+      "
     >
-      <NewYearLights />
+      <NewYearLights v-if="!mobile" />
       <article
         v-if="state.sessions?.length && state.isNotLogin"
-        class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
+        :class="
+          mobile ? 'mobile-auth__sessions' : 'authorization__block-sessions'
+        "
       >
         <BrandIcon class="authorization-figure__logo" />
 
@@ -21,6 +30,7 @@
           Вход в ERP-систему
         </h1>
         <h2
+          v-if="!mobile"
           class="authorization__sessions-subheading"
           data-testid="Authorization-Sessions-Subtitle"
         >
@@ -121,10 +131,17 @@
         <LoginForm
           v-model="state.loginData"
           data-testid="Authorization-LoginForm"
-          :class="[
-            'authorization__block-sessions-login',
-            { 'authorization__block-sessions-login--page': !state.isNotLogin }
-          ]"
+          :class="
+            mobile
+              ? 'mobile-auth__form'
+              : [
+                  'authorization__block-sessions-login',
+                  {
+                    'authorization__block-sessions-login--page':
+                      !state.isNotLogin
+                  }
+                ]
+          "
           :login-blocked="isLoginBlocked"
           @unmount="login"
         >
@@ -155,7 +172,7 @@
         </LoginForm>
       </template>
       <div
-        v-if="state.sessions?.length"
+        v-if="!mobile && state.sessions?.length"
         class="authorization__toolbar"
         data-testid="Authorization-ToolbarActive"
       >
@@ -197,6 +214,8 @@ import {
   isUnauthorizedError
 } from '@pksep/reqi';
 import { useBrowserLoginBlock } from '@/extensions/use-browser-login-block';
+
+defineProps<{ mobile?: boolean }>();
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();

@@ -1,8 +1,8 @@
 <template>
   <main class="mobile-app">
-    <RouterLink class="mobile-back" :to="{ name: 'mobile-apps' }"
-      >‹ Приложения</RouterLink
-    >
+    <RouterLink class="mobile-back" :to="{ name: 'mobile-apps' }">
+      <YIcon aria-hidden="true" name="chevron-left" /> Приложения
+    </RouterLink>
     <h1>Ревизия</h1>
     <RouterLink
       v-if="canUpdate"
