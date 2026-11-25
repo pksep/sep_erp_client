@@ -15,17 +15,6 @@
           :items="state.arrData"
           @change="({ index }) => changeTypeObject(index)"
         />
-        <details class="revision__mobile">
-          <summary>QR-код для телефона</summary>
-          <a aria-label="Открыть мобильные приложения" :href="appsUrl">
-            <QrcodeVue
-              render-as="svg"
-              :margin="4"
-              :size="160"
-              :value="appsUrl"
-            />
-          </a>
-        </details>
       </div>
       <p
         class="revision__message"
@@ -234,7 +223,6 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import QrcodeVue from 'qrcode.vue';
 import {
   reactive,
   computed,
@@ -301,8 +289,6 @@ const ModalEquipmentInformation = defineAsyncComponent(
 
 const route = useRoute();
 const { setQueries } = useFilters();
-
-const appsUrl = new URL('/apps/', window.location.origin).href;
 
 const props = defineProps<{
   q?: string;
@@ -675,23 +661,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.revision__mobile {
-  position: relative;
-  align-self: center;
-  margin-left: auto;
-}
-.revision__mobile summary {
-  cursor: pointer;
-  color: var(--text-brand);
-  padding: 8px;
-}
-.revision__mobile a {
-  position: absolute;
-  z-index: 3;
-  right: 0;
-  background: white;
-  border: 1px solid var(--border-default);
-}
 :global(body) {
   overflow-x: auto;
 }

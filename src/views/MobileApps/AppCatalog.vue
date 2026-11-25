@@ -42,7 +42,7 @@ const permissions = usePermissionsStore();
 <style scoped>
 .mobile-catalog__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 250px));
+  grid-template-columns: minmax(0, 1fr);
   gap: 15px;
 }
 
@@ -52,7 +52,8 @@ const permissions = usePermissionsStore();
 }
 
 .mobile-catalog__app-link {
-  display: block;
+  display: grid;
+  justify-items: center;
   width: 100%;
   border-radius: inherit;
   text-decoration: none;
@@ -60,7 +61,7 @@ const permissions = usePermissionsStore();
 
 .mobile-catalog__cover {
   display: block;
-  width: 100%;
+  width: min(100%, 250px);
   height: auto;
   border-radius: inherit;
 }

@@ -13,7 +13,9 @@
       </nav>
       <BasePage>
         <template #title>{{ pageTitle }}</template>
-        <RouterView :key="route.path" />
+        <RouterView
+          :key="showRevisionOperation ? route.fullPath : route.path"
+        />
       </BasePage>
     </div>
   </template>
@@ -34,6 +36,12 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 
+const showRevisionOperation = computed(
+  () =>
+    route.name === 'mobile-revision-entry' ||
+    route.name === 'mobile-revision-print'
+);
+
 const pageTitle = computed(() =>
   route.name === 'mobile-revision-entry' && route.params.materialId
     ? revisionTypeNames[
@@ -47,7 +55,7 @@ const breadcrumbs = computed<BreadcrumbsType>(() => {
   const parents: string[] = [];
 
   if (route.name !== 'mobile-apps') parents.push('mobile-apps');
-  if (route.name === 'mobile-revision-entry') parents.push('mobile-revision');
+  if (showRevisionOperation.value) parents.push('mobile-revision');
 
   return [...parents.map(name => router.resolve({ name })), route].map(
     item => ({

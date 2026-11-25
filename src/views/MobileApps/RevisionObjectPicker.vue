@@ -2,7 +2,7 @@
   <SectionBlock>
     <span>Тип объекта</span>
     <YDropdown
-      class="revision-object-picker__type"
+      class="mobile-apps-dropdown"
       data-testid="RevisionObjectType"
       :default-option="
         chosenType ? revisionTypeNames[chosenType] : 'Выберите тип объекта'
@@ -139,19 +139,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.revision-object-picker__type {
-  position: relative;
-}
-
-.revision-object-picker__type :deep(.select-list-yui-kit__list) {
-  position: absolute;
-  inset-inline: 0;
-  /* Позиция от верхней границы окна здесь заменяется границей поля. */
-  top: 100% !important;
-  box-sizing: border-box;
-  width: auto;
-}
-
 .revision-object-picker__search :deep(.result-yui-kit__list) {
   box-sizing: border-box;
 }

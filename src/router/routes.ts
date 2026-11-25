@@ -53,6 +53,20 @@ export const routes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'revision/print/:materialId(\\d+)',
+        name: 'mobile-revision-print',
+        component: () => import('@/views/MobileApps/RevisionEntry.vue'),
+        meta: {
+          title: 'Печать QR-кода',
+          permission: {
+            allOf: [
+              { resource: 'apps.revision', action: 'view' },
+              { resource: 'apps.revision', action: 'update' }
+            ]
+          }
+        }
+      },
+      {
         path: 'revision/new/:entityType(material|detal|cbed|product|instrument|equipment|inventary)?/:materialId(\\d+)?',
         name: 'mobile-revision-entry',
         component: () => import('@/views/MobileApps/RevisionEntry.vue'),

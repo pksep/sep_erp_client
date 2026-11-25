@@ -1,12 +1,18 @@
 <template>
+  <RevisionMaterialPrint
+    v-if="isPrint && item"
+    :action-label="revisionActions[action]"
+    :material-name="item.name"
+    :value="operationUrl"
+  />
   <RevisionObjectPicker
-    v-if="!objectId"
+    v-else-if="!objectId"
     :initial-type="revisionType(route.params.entityType)"
   />
   <SectionBlock
     v-else
     class="revision-entry"
-    :class="{ 'revision-entry--has-actions': item && !loading }"
+    :class="{ 'mobile-apps-actions-space': item && !loading }"
   >
     <span v-if="loading" role="status">Загрузка…</span>
     <template v-else-if="item">
@@ -15,16 +21,32 @@
           <span class="revision-entry__label">Наименование:</span>
           <BaseTitle>{{ item.name }}</BaseTitle>
         </div>
-        <YButton
-          aria-label="Изменить выбранный объект"
-          size="small"
-          title="Изменить"
-          type="ghost"
-          :disabled="saving"
-          @click="changeObject"
-        >
-          <YIcon name="editing" :height="18" :width="18" />
-        </YButton>
+        <div class="revision-entry__tools">
+          <YButton
+            aria-label="Изменить выбранный объект"
+            size="small"
+            title="Изменить"
+            type="ghost"
+            :disabled="saving"
+            @click="changeObject"
+          >
+            <YIcon name="editing" :height="18" :width="18" />
+          </YButton>
+          <YTooltip
+            v-if="entityType === RevisionEntityTypes.material"
+            hint="Сформировать QR-код на материал"
+            position="bottom-right"
+          >
+            <YButton
+              aria-label="Сформировать QR-код на материал"
+              size="small"
+              type="ghost"
+              @click="openPrint"
+            >
+              <YIcon name="qr-code" :height="18" :width="18" />
+            </YButton>
+          </YTooltip>
+        </div>
       </div>
       <img
         v-if="item.photo && !photoFailed"
@@ -74,7 +96,7 @@
       >
       <YSwitch
         class="revision-entry__switch"
-        :default-value="direction"
+        :default-value="revisionActions[action]"
         :disabled="saving"
         :items="directions"
         @change="setDirection"
@@ -90,9 +112,9 @@
         @keyup.enter="submit"
         @update:model-value="value => (amount = Number(value))"
       />
-      <footer class="revision-entry__footer">
+      <footer class="mobile-apps-actions">
         <YButton
-          class="revision-entry__cancel"
+          class="mobile-apps-actions__secondary"
           size="small"
           type="outline"
           :disabled="saving"
@@ -100,7 +122,7 @@
           >Отмена</YButton
         >
         <YButton
-          class="revision-entry__submit"
+          class="mobile-apps-actions__primary"
           size="medium"
           :disabled="!valid || saving"
           @click="submit"
@@ -125,8 +147,13 @@ import { isHttpError } from '@pksep/reqi';
 import { RevisionEntityTypes } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import RevisionMaterialPrint from './RevisionMaterialPrint.vue';
 import RevisionObjectPicker from './RevisionObjectPicker.vue';
-import { revisionType } from './revision-types';
+import {
+  revisionAction,
+  revisionActions,
+  revisionType
+} from './revision-types';
 import { getFileReadUrl } from '@/utils/file-source';
 import { $tt } from '@/utils/translate';
 import useSclad from '@/api/sclad';
@@ -139,15 +166,27 @@ const router = useRouter();
 const auth = useAuthStore();
 const { getRevisionObject, adjustObject } = useSclad();
 const objectId = Number(route.params.materialId);
+const isPrint = route.name === 'mobile-revision-print';
 const entityType =
   revisionType(route.params.entityType) ?? RevisionEntityTypes.material;
-const directions = ['Списать', 'Увеличить'];
-const direction = ref(directions[0]);
+const directions = Object.values(revisionActions);
+const action = ref(revisionAction(route.query.action));
 const item = ref<IRevisionMaterial | null>(null);
 const amount = ref(0);
 const loading = ref(Boolean(objectId));
 const saving = ref(false);
 const photoFailed = ref(false);
+
+/** В QR попадает ссылка на карточку с действием и текущим адресом ERP. */
+const operationUrl = computed<string>(() => {
+  const { href } = router.resolve({
+    name: 'mobile-revision-entry',
+    params: { materialId: objectId },
+    query: { action: action.value }
+  });
+
+  return new URL(href, window.location.origin).href;
+});
 
 const unit = computed(() =>
   item.value?.baseUnit
@@ -179,7 +218,7 @@ const visibleAliases = computed<string[]>(() => {
 const available = computed(() =>
   Math.max(0, (item.value?.quantity ?? 0) - (item.value?.reserved ?? 0))
 );
-const writeOff = computed(() => direction.value === directions[0]);
+const writeOff = computed(() => action.value === 'write-off');
 const maximum = computed(() =>
   writeOff.value ? available.value : 2147483647 - (item.value?.quantity ?? 0)
 );
@@ -210,8 +249,19 @@ async function load(): Promise<void> {
 
 /** При смене направления сумма остаётся в пределах доступного количества. */
 function setDirection(value: { index: number }): void {
-  direction.value = directions[value.index];
+  action.value = value.index === 1 ? 'increase' : 'write-off';
   amount.value = Math.min(amount.value, maximum.value);
+}
+
+/** Отдельная вкладка сохраняет введённое количество в открытой форме. */
+function openPrint(): void {
+  const { href } = router.resolve({
+    name: 'mobile-revision-print',
+    params: { materialId: objectId },
+    query: { action: action.value }
+  });
+
+  window.open(href, '_blank', 'noopener');
 }
 
 /** Карандаш возвращает к выбору объекта того же типа. */
@@ -272,23 +322,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.revision-entry {
-  --revision-cancel-height: 40px;
-  --revision-submit-height: 56px;
-  --revision-footer-gap: 10px;
-  --revision-footer-top: 12px;
-  --revision-footer-bottom: max(16px, env(safe-area-inset-bottom));
-}
-
-.revision-entry--has-actions {
-  /* Последнее поле можно прокрутить полностью выше фиксированных кнопок. */
-  margin-bottom: calc(
-    var(--revision-cancel-height) + var(--revision-submit-height) +
-      var(--revision-footer-gap) + var(--revision-footer-top) +
-      var(--revision-footer-bottom)
-  );
-}
-
 .revision-entry__heading {
   display: flex;
   align-items: flex-start;
@@ -296,7 +329,8 @@ onMounted(() => {
   gap: 10px;
   overflow-wrap: anywhere;
 }
-.revision-entry__heading button {
+.revision-entry__tools {
+  display: flex;
   flex: none;
 }
 
@@ -358,13 +392,15 @@ onMounted(() => {
 
 .revision-entry__switch {
   box-sizing: border-box;
-  width: 100%;
+  width: auto;
+  margin-inline: -15px;
   border: 1px solid var(--border-table);
 }
 
 .revision-entry__switch :deep(.switch-yui-kit-item) {
   flex: 1;
   width: auto;
+  min-height: 40px;
 }
 
 .revision-entry__switch
@@ -375,35 +411,5 @@ onMounted(() => {
       )
   ) {
   color: #181818;
-}
-
-.revision-entry__footer {
-  position: fixed;
-  z-index: 5;
-  inset-inline: 0;
-  bottom: 0;
-  display: grid;
-  box-sizing: border-box;
-  width: min(100%, var(--mobile-apps-width));
-  margin-inline: auto;
-  padding: var(--revision-footer-top) var(--mobile-apps-padding-right)
-    var(--revision-footer-bottom) var(--mobile-apps-padding-left);
-  gap: var(--revision-footer-gap);
-  border-radius: 5px 5px 0 0;
-  background: var(--surface-overlay);
-}
-
-.revision-entry__footer button {
-  justify-content: center;
-}
-
-.revision-entry__cancel {
-  min-height: var(--revision-cancel-height);
-}
-
-.revision-entry__submit {
-  min-height: var(--revision-submit-height);
-  font-size: 20px;
-  font-weight: 600;
 }
 </style>
