@@ -25,7 +25,6 @@ import {
 } from '@/components/FileBase/extenstions/file-drag';
 import FileImageCard from '@/components/FileBase/FileImageCard.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
-import NodeTable from '@/components/FileBase/NodeTable.vue';
 import FileLoader from '@/UI/FileLoader.vue';
 import DropZone from '@/UI/DropZone.vue';
 import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
@@ -197,7 +196,7 @@ async function page(
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: { template: '<div />' } },
-      { name: 'files', path: '/files', component: BaseFile }
+      { name: 'files', path: '/files', alias: '/filebase', component: BaseFile }
     ]
   });
   await router.push({
@@ -2166,8 +2165,19 @@ describe('Folder name search', (): void => {
   });
 });
 
-describe('File card accessories', (): void => {
-  it('shows a link only for linked files restored from the list response', async (): Promise<void> => {
+describe('File card quick share', (): void => {
+  const writeText = vi.fn();
+
+  beforeEach((): void => {
+    // Проверяем действие карточки через настоящий обработчик копирования.
+    writeText.mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText }
+    });
+  });
+
+  it('shares every file regardless of its links without opening a modal', async (): Promise<void> => {
     api.fetchFilesByParams.mockResolvedValue({
       rows: [
         { ...fileDocument(1), has_ties: true },
@@ -2181,68 +2191,91 @@ describe('File card accessories', (): void => {
     expect(api.fetchFilesByParams).toHaveBeenCalledWith(
       expect.objectContaining({ includeTies: true })
     );
-    expect(
-      wrapper
-        .find('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
-        .exists()
-    ).toBe(true);
-    expect(
-      wrapper
-        .find('[data-testid="BaseFile-FileWindow-Grid-Card2-Accessories"]')
-        .exists()
-    ).toBe(false);
-    expect(
-      wrapper
-        .find('[data-testid="BaseFile-FileWindow-Grid-Card3-Accessories"]')
-        .exists()
-    ).toBe(false);
+
+    for (const id of [1, 2, 3]) {
+      const share = wrapper.get(
+        `[data-testid="BaseFile-FileWindow-Grid-Card${id}-QuickShare"]`
+      );
+
+      expect(share.attributes('aria-label')).toBe('Поделиться файлом');
+      expect(share.attributes('title')).toBe('Поделиться');
+      expect(share.attributes('disabled')).toBeUndefined();
+      await share.trigger('click');
+      await flushPromises();
+
+      expect(writeText).toHaveBeenLastCalledWith(
+        `${window.location.origin}/filebase?fileId=${id}`
+      );
+      expect(
+        wrapper
+          .find(
+            `[data-testid="BaseFile-FileWindow-Grid-Card${id}-Accessories"]`
+          )
+          .exists()
+      ).toBe(false);
+    }
+
+    expect(writeText).toHaveBeenCalledTimes(3);
     expect(api.fetchFileById).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-testid="BaseFile-Accessories"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.findComponent({ name: 'Assign' }).exists()).toBe(false);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-ModalOpenFile"]')
+        .attributes('data-open')
+    ).toBe('false');
   });
 
-  it('adds the link only after saved assignment and opens fresh accessories rather than the assign form', async (): Promise<void> => {
+  it('keeps sharing available before and after saving an assignment', async (): Promise<void> => {
     const { wrapper } = await page(undefined, { viewMode: 'grid' });
-    const link = '[data-testid="BaseFile-FileWindow-Grid-Card2-Accessories"]';
+    const share = '[data-testid="BaseFile-FileWindow-Grid-Card2-QuickShare"]';
 
-    expect(wrapper.find(link).exists()).toBe(false);
+    await wrapper.get(share).trigger('click');
+    await flushPromises();
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]')
       .trigger('click');
     await flushPromises();
     const assign = wrapper.getComponent({ name: 'Assign' });
 
-    expect(wrapper.find(link).exists()).toBe(false);
+    expect(wrapper.find(share).exists()).toBe(true);
     assign.vm.$emit('attached', 2);
     assign.vm.$emit('close', false);
     await flushPromises();
-    expect(wrapper.find(link).exists()).toBe(true);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-Grid-Card2"]')
+        .getComponent(FileImageCard)
+        .props('file').has_ties
+    ).toBe(true);
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
-    const document = {
-      ...fileDocument(2),
-      products: [{ id: 15, name: 'Новое изделие' }]
-    };
-    api.fetchFileById.mockResolvedValue(document);
-    await wrapper.get(link).trigger('click');
+    expect(api.fetchFileById).toHaveBeenCalledTimes(1);
+    await wrapper.get(share).trigger('click');
     await flushPromises();
 
-    expect(api.fetchFileById).toHaveBeenLastCalledWith(2);
+    expect(writeText).toHaveBeenCalledTimes(2);
+    expect(writeText).toHaveBeenNthCalledWith(
+      1,
+      `${window.location.origin}/filebase?fileId=2`
+    );
+    expect(writeText).toHaveBeenLastCalledWith(
+      `${window.location.origin}/filebase?fileId=2`
+    );
+    expect(api.fetchFileById).toHaveBeenCalledTimes(1);
     expect(wrapper.findComponent({ name: 'Assign' }).exists()).toBe(false);
-    expect(
-      wrapper.get('[data-testid="BaseFile-Accessories"]').isVisible()
-    ).toBe(true);
-    expect(wrapper.getComponent(NodeTable).props('file')).toEqual(document);
     expect(
       wrapper
         .get('[data-testid="BaseFile-ModalOpenFile"]')
         .attributes('data-open')
     ).toBe('false');
-    wrapper.getComponent({ name: 'ModalAnimated' }).vm.$emit('close');
-    await flushPromises();
     expect(wrapper.find('[data-testid="BaseFile-Accessories"]').exists()).toBe(
       false
     );
   });
 
-  it('keeps an unassigned card without a link after cancelling the assign form', async (): Promise<void> => {
+  it('keeps sharing available after cancelling the assign form', async (): Promise<void> => {
     const { wrapper } = await page(undefined, { viewMode: 'grid' });
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-MenuAssign"]')
@@ -2251,24 +2284,31 @@ describe('File card accessories', (): void => {
     wrapper.getComponent({ name: 'Assign' }).vm.$emit('close', false);
     await flushPromises();
 
-    expect(
-      wrapper
-        .find('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
-        .exists()
-    ).toBe(false);
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-QuickShare"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(writeText).toHaveBeenCalledOnce();
+    expect(writeText).toHaveBeenCalledWith(
+      `${window.location.origin}/filebase?fileId=1`
+    );
+    expect(api.fetchFileById).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps links and folder filters when displaying assigned files inside a folder', async (): Promise<void> => {
+  it('copies the same file link inside a folder without changing its filters', async (): Promise<void> => {
     api.fetchFolderFiles.mockResolvedValue({
       rows: [{ ...fileDocument(1), has_ties: true }],
       count: 1
     });
-    const { wrapper } = await page(undefined, {
+    const { wrapper, router } = await page(undefined, {
       viewMode: 'grid',
-      folderId: '5'
+      folderId: '5',
+      fileType: FileType.MD
     });
+    const query = { ...router.currentRoute.value.query };
     await wrapper
-      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-QuickShare"]')
       .trigger('click');
     await flushPromises();
 
@@ -2276,7 +2316,12 @@ describe('File card accessories', (): void => {
       5,
       expect.objectContaining({ includeTies: true })
     );
-    expect(wrapper.getComponent(NodeTable).props('file').id).toBe(1);
+    expect(writeText).toHaveBeenCalledOnce();
+    expect(writeText).toHaveBeenCalledWith(
+      `${window.location.origin}/filebase?fileId=1`
+    );
+    expect(router.currentRoute.value.query).toEqual(query);
+    expect(api.fetchFileById).not.toHaveBeenCalled();
   });
 });
 
@@ -3282,7 +3327,7 @@ describe('Removing files from folders through the card menu', (): void => {
     expect(wrapper.find(remove).exists()).toBe(false);
     expect(
       wrapper
-        .find('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
+        .find('[data-testid="BaseFile-FileWindow-Grid-Card1-QuickShare"]')
         .exists()
     ).toBe(true);
     expect(
@@ -3419,7 +3464,7 @@ describe('Removing files from folders through the card menu', (): void => {
         ...(restriction.endsWith('source') ? { folderId: '1' } : {})
       });
       if (restriction === 'no update permission') {
-        usePermissionsStore().$patch({
+        usePermissionsStore(wrapper.vm.$pinia).$patch({
           _permissionKeys: ['files.library:view']
         });
         await flushPromises();
@@ -4144,5 +4189,155 @@ describe('Dragging files into folders', (): void => {
       .get('[data-testid="FileFolderList-Card2"]')
       .trigger('drop', { dataTransfer: fileTransfer(1) });
     expect(api.moveFileToFolder).not.toHaveBeenCalled();
+  });
+});
+
+describe('Shared file links', (): void => {
+  const modal = '[data-testid="BaseFile-ModalOpenFile"]';
+
+  it('copies an ERP link and opens its file over the library', async (): Promise<void> => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText }
+    });
+    const { wrapper, router } = await page(undefined, { viewMode: 'grid' });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Share"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const url = new URL(writeText.mock.calls[0][0]);
+    expect(url.origin).toBe(window.location.origin);
+    expect(url.pathname).toBe('/filebase');
+    expect([...url.searchParams]).toEqual([['fileId', '1']]);
+
+    await router.push(`${url.pathname}${url.search}`);
+    await flushPromises();
+
+    expect(wrapper.get(modal).attributes('data-open')).toBe('true');
+    expect(wrapper.get(modal).attributes('data-file-id')).toBe('1');
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'База файлов'
+    );
+  });
+
+  it.each(['grid', 'list'])(
+    'opens a file outside the loaded %s results from a fresh URL and cleans up on close',
+    async (viewMode): Promise<void> => {
+      const { wrapper, router } = await page(undefined, {
+        viewMode,
+        fileId: '77',
+        fileQ: 'Другой файл',
+        custom: 'keep'
+      });
+
+      expect(api.fetchFileById).toHaveBeenCalledWith(77);
+      expect(wrapper.get(modal).attributes('data-open')).toBe('true');
+      expect(wrapper.get(modal).attributes('data-file-id')).toBe('77');
+      expect(wrapper.find('[data-testid$="-Grid-Card77"]').exists()).toBe(
+        false
+      );
+
+      wrapper
+        .findComponent({ name: 'ModalOpenFile' })
+        .vm.$emit('unmount-close');
+      await flushPromises();
+
+      expect(wrapper.get(modal).attributes('data-open')).toBe('false');
+      expect(router.currentRoute.value.query.fileId).toBeUndefined();
+      expect(router.currentRoute.value.query).toMatchObject({
+        viewMode,
+        fileQ: 'Другой файл',
+        custom: 'keep'
+      });
+    }
+  );
+
+  it.each([
+    { fileId: null },
+    { fileId: '0' },
+    { fileId: '-1' },
+    { fileId: '1.5' },
+    { fileId: 'bad' },
+    { fileId: '9007199254740992' },
+    { fileId: ['1', '2'] }
+  ])(
+    'rejects an invalid shared file ID $fileId without loading a document',
+    async ({ fileId }): Promise<void> => {
+      const { wrapper } = await page(undefined, { fileId, viewMode: 'grid' });
+
+      expect(api.fetchFileById).not.toHaveBeenCalled();
+      expect(wrapper.get(modal).attributes('data-open')).toBe('false');
+      expect(wrapper.getComponent(FileWindow).isVisible()).toBe(true);
+    }
+  );
+
+  it.each(['missing', 'forbidden'])(
+    'leaves the library usable when the shared file is %s',
+    async (failure): Promise<void> => {
+      if (failure === 'missing') api.fetchFileById.mockResolvedValue(null);
+      else
+        api.fetchFileById.mockRejectedValue(
+          new ForbiddenError('Файл недоступен')
+        );
+      const { wrapper } = await page(undefined, {
+        fileId: '77',
+        viewMode: 'grid'
+      });
+
+      expect(wrapper.get(modal).attributes('data-open')).toBe('false');
+      expect(wrapper.getComponent(FileWindow).isVisible()).toBe(true);
+      expect(wrapper.find('.file-image-card').exists()).toBe(true);
+    }
+  );
+
+  it('ignores a late document after navigating to another file', async (): Promise<void> => {
+    let complete!: (document: ModelDocuments) => void;
+    api.fetchFileById.mockImplementationOnce(
+      (): Promise<ModelDocuments> =>
+        new Promise(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper, router } = await page(undefined, { fileId: '77' });
+    await router.push({ query: { fileId: '78' } });
+    await flushPromises();
+    complete(fileDocument(77));
+    await flushPromises();
+
+    expect(wrapper.get(modal).attributes('data-open')).toBe('true');
+    expect(wrapper.get(modal).attributes('data-file-id')).toBe('78');
+  });
+
+  it('does not reopen after the link is removed while the document is loading', async (): Promise<void> => {
+    let complete!: (document: ModelDocuments) => void;
+    api.fetchFileById.mockImplementationOnce(
+      (): Promise<ModelDocuments> =>
+        new Promise(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper, router } = await page(undefined, { fileId: '77' });
+    await router.push({ query: {} });
+    complete(fileDocument(77));
+    await flushPromises();
+
+    expect(wrapper.get(modal).attributes('data-open')).toBe('false');
+  });
+
+  it('restores the shared file with browser back and closes it when leaving the link', async (): Promise<void> => {
+    const { wrapper, router } = await page(undefined, { fileId: '77' });
+    await router.push({ query: { fileId: '78' } });
+    await flushPromises();
+    router.back();
+    await flushPromises();
+
+    expect(wrapper.get(modal).attributes('data-file-id')).toBe('77');
+    expect(wrapper.get(modal).attributes('data-open')).toBe('true');
+    await router.push({ query: {} });
+    await flushPromises();
+    expect(wrapper.get(modal).attributes('data-open')).toBe('false');
   });
 });

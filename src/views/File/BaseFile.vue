@@ -1047,6 +1047,9 @@ const fileLoaderRef = useTemplateRef('fileLoader');
 
 const unmountCloseModal = (): void => {
   state.showModalOpenFile = false;
+
+  // Закрытая карточка не должна снова открываться после обновления этой страницы.
+  if (route.query.fileId !== undefined) setQueries({ fileId: undefined });
 };
 
 /**
@@ -1228,17 +1231,32 @@ const changeBannedFilterType = (val: FileCategory | null): void => {
   state.isBanCategory = val;
 };
 
+let fileDetailsRequest = 0;
+
+/** Загружает выбранный документ; поздний ответ не подменяет более новый выбор. */
 const getFilesToClick = async (
   file: Pick<ModelDocuments, 'id'>
 ): Promise<void> => {
+  const request = ++fileDetailsRequest;
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     try {
       state.itemFiles = null;
       const res = await fetchFileById(file.id);
+
+      // Смена ссылки, закрытие окна и другой выбор отменяют применение старого ответа.
+      if (request !== fileDetailsRequest) return;
+      if (!res || res.id !== file.id) {
+        state.isDisabled = true;
+        showMessage('', 'Файл не найден или недоступен', 'e');
+        return;
+      }
+
       state.itemFiles = { ...res, type_open_modal: 'edit' };
       state.nodeTableKey = random(5, 999);
     } catch (error) {
+      if (request !== fileDetailsRequest) return;
+
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
         return;
@@ -1340,6 +1358,58 @@ const changeBanned = (): void => {
 const exitModalAttach = (): void => {
   state.showMiniModal = false;
 };
+
+/** Открывает карточку из общей ссылки независимо от поиска и загруженных строк. */
+watch(
+  () => route.query.fileId,
+  async (value, previous, onCleanup): Promise<void> => {
+    if (value === undefined) {
+      if (previous !== undefined) {
+        state.showModalOpenFile = false;
+        if (!state.itemFiles) state.isDisabled = true;
+      }
+      return;
+    }
+
+    state.showModalOpenFile = false;
+    let isCurrent = true;
+
+    // Уход со страницы и смена ссылки не дают отложенному ответу открыть другое окно.
+    onCleanup((): void => {
+      isCurrent = false;
+      fileDetailsRequest++;
+    });
+
+    if (
+      typeof value !== 'string' ||
+      !/^[1-9]\d*$/.test(value) ||
+      !Number.isSafeInteger(Number(value))
+    ) {
+      showMessage('', 'Некорректная ссылка на файл', 'e');
+      return;
+    }
+
+    const id = Number(value);
+
+    try {
+      // Используем тот же выбор и то же окно, что и при открытии карточки вручную.
+      const opening = getFilesToClick({ id });
+      if (!state.itemFiles) state.isDisabled = true;
+      await opening;
+
+      if (isCurrent && state.itemFiles?.id === id) {
+        state.isDisabled = false;
+        await dbPushFile(state.itemFiles);
+      }
+    } catch {
+      if (isCurrent) {
+        if (!state.itemFiles) state.isDisabled = true;
+        showMessage('', 'Не удалось открыть файл', 'e');
+      }
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>

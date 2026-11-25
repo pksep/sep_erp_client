@@ -56,15 +56,15 @@
       />
 
       <button
-        v-if="props.file.has_ties"
-        aria-label="Принадлежность файла"
-        class="file-image-card__assign"
-        title="Принадлежность"
+        aria-label="Поделиться файлом"
+        class="file-image-card__share"
+        title="Поделиться"
         type="button"
-        :data-testid="`${props.dataTestid}-Accessories`"
-        @click.stop="handleAction('accessories')"
+        :data-testid="`${props.dataTestid}-QuickShare`"
+        :disabled="!props.file.id"
+        @click.stop="shareFile"
       >
-        <YIcon :height="16" :name="IconNameEnum.link" :width="16" />
+        <YIcon :height="16" :name="IconNameEnum.externalLink" :width="16" />
       </button>
     </div>
 
@@ -170,7 +170,7 @@
               role="menuitem"
               type="button"
               :data-testid="`${props.dataTestid}-Share`"
-              :disabled="!props.file.path"
+              :disabled="!props.file.id"
               @click="shareFile"
             >
               <YIcon
@@ -419,17 +419,19 @@ const toggleSelected = (): void => {
   closeMenuAndFocus();
 };
 
-/** Копирует ссылку чтения файла через штатную утилиту с уведомлением. */
+/** Копирует ссылку на карточку файла поверх базы файлов ERP. */
 const shareFile = async (): Promise<void> => {
-  // Пустой путь не должен превращаться в ссылку на корень файлового хранилища.
-  if (!props.file.path) return;
+  // Сохранённый ID позволяет открыть карточку даже без доступного превью.
+  if (!props.file.id) return;
 
   closeMenu();
-  await copyToClipboard(
-    getFileReadUrl(props.file.path),
-    'Ссылка на файл',
-    'скопирована'
+  const url = new URL(
+    `${import.meta.env.BASE_URL}filebase`,
+    window.location.origin
   );
+  url.searchParams.set('fileId', String(props.file.id));
+
+  await copyToClipboard(url.href, 'Ссылка на файл', 'скопирована');
 };
 
 /** Следит за видимостью только когда размер файла действительно нужно запросить. */
@@ -536,7 +538,7 @@ onUnmounted((): void => {
 }
 
 .file-image-card__open,
-.file-image-card__assign,
+.file-image-card__share,
 .file-image-card__menu-button {
   display: flex;
   align-items: center;
@@ -609,7 +611,7 @@ onUnmounted((): void => {
   border-radius: 4px;
 }
 
-.file-image-card__assign {
+.file-image-card__share {
   position: absolute;
   top: 4px;
   right: 4px;
