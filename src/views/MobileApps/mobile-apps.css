@@ -1,0 +1,73 @@
+.mobile-apps-content {
+  --mobile-apps-width: 560px;
+  --mobile-apps-padding-left: max(16px, env(safe-area-inset-left));
+  --mobile-apps-padding-right: max(16px, env(safe-area-inset-right));
+  --mobile-apps-secondary-height: 40px;
+  --mobile-apps-primary-height: 56px;
+  --mobile-apps-actions-gap: 10px;
+  --mobile-apps-actions-top: 12px;
+  --mobile-apps-actions-bottom: max(16px, env(safe-area-inset-bottom));
+
+  box-sizing: border-box;
+  width: min(100%, var(--mobile-apps-width));
+  margin-inline: auto;
+  padding: max(16px, env(safe-area-inset-top)) var(--mobile-apps-padding-right)
+    max(32px, env(safe-area-inset-bottom)) var(--mobile-apps-padding-left);
+}
+
+.mobile-apps-content .bread-crumbs-yui-kit {
+  flex-wrap: wrap;
+}
+
+.mobile-apps-dropdown {
+  position: relative;
+}
+
+.mobile-apps-content .mobile-apps-dropdown .select-list-yui-kit__list {
+  position: absolute;
+  inset-inline: 0;
+  /* Штатный компонент задаёт top в координатах окна. */
+  top: 100% !important;
+  box-sizing: border-box;
+  width: auto;
+  max-height: 166px;
+}
+
+.mobile-apps-actions-space {
+  /* Строки и поле количества можно прокрутить выше фиксированных кнопок. */
+  margin-bottom: calc(
+    var(--mobile-apps-secondary-height) + var(--mobile-apps-primary-height) +
+      var(--mobile-apps-actions-gap) + var(--mobile-apps-actions-top) +
+      var(--mobile-apps-actions-bottom)
+  );
+}
+
+.mobile-apps-actions {
+  position: fixed;
+  z-index: 5;
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  box-sizing: border-box;
+  width: min(100%, var(--mobile-apps-width));
+  margin-inline: auto;
+  padding: var(--mobile-apps-actions-top) var(--mobile-apps-padding-right)
+    var(--mobile-apps-actions-bottom) var(--mobile-apps-padding-left);
+  gap: var(--mobile-apps-actions-gap);
+  border-radius: 5px 5px 0 0;
+  background: var(--surface-overlay);
+}
+
+.mobile-apps-actions button {
+  justify-content: center;
+}
+
+.mobile-apps-actions__secondary {
+  min-height: var(--mobile-apps-secondary-height);
+}
+
+.mobile-apps-actions .mobile-apps-actions__primary {
+  min-height: var(--mobile-apps-primary-height);
+  font-size: 20px;
+  font-weight: 600;
+}
