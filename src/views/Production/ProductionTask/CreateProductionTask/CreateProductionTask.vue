@@ -16,35 +16,43 @@
         @step-change="unmountStep"
       >
         <template #1>
-          <h3
+          <BaseTitle
             v-if="!state.inModal"
             class="create-production-task__title"
             style="padding-block: 10px 15px"
+            @unmount-support="startThisTour"
           >
             Создание производственного задания
-          </h3>
+          </BaseTitle>
           <h3 v-else class="create-production-task__title-modal">
             {{ isDecomposition ? 'Разделить ПЗ' : 'Выбрать позиции для ПЗ' }}
           </h3>
           <CreateProductionTaskSection
             ref="taskSectionRef"
             v-model="state"
+            data-tour-id="CreateProductionTask-Step-1"
             v-bind="props"
             @unmount-positions="handleUnmountPositions"
           />
         </template>
         <template #2>
-          <div class="create-production-task step-2" style="margin-top: 10px">
-            <h3
+          <div
+            class="create-production-task step-2"
+            data-tour-id="CreateProductionTask-Step-2"
+            style="margin-top: 10px"
+          >
+            <BaseTitle
               v-if="!state.inModal"
               class="create-production-task__title"
               data-testid="CreateProductionTask-title"
+              @unmount-support="startThisTour"
             >
               Выбранные позиции
-            </h3>
+            </BaseTitle>
             <div
               class="create-production-task__content create-production-task__selected-content"
               data-testid="CreateProductionTask-SelectedContent"
+              data-tour-id="CreateProductionTask-SelectedPositions"
             >
               <h3
                 v-if="state.inModal"
@@ -85,13 +93,21 @@
         <template #3>
           <div
             class="create-production-task step-3"
+            data-tour-id="CreateProductionTask-Step-3"
             :style="{ 'margin-top': state.inModal ? 0 : '10px' }"
           >
+            <BaseTitle
+              v-if="!state.inModal"
+              class="create-production-task__title"
+              @unmount-support="startThisTour"
+            >
+              Назначение операций
+            </BaseTitle>
             <div
               class="create-production-task__content"
               :style="{ display: state.inModal ? 'block' : 'grid' }"
             >
-              <div>
+              <div data-tour-id="CreateProductionTask-Operations">
                 <OperationTable
                   title="Операции"
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
@@ -114,6 +130,7 @@
                     v-model="state.dueDate"
                     class="create-production-task__content__calendar"
                     data-testid="CreateProductionTask-DatePicter"
+                    data-tour-id="CreateProductionTask-DueDate"
                     size="small"
                     from-today-time
                     is-small
@@ -192,7 +209,7 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
-import { createProductionTaskTour } from './create-production-task.tour';
+import { getCreateProductionTaskTour } from './create-production-task.tour';
 import { useTemplateRef, computed, ref, watch } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
@@ -213,9 +230,11 @@ import {
   ICreateProductionTask
 } from './interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { showMessage } from '@/utils';
+import type { TourStep } from '@/stores/onboarding';
 import type { IUniqueOperation } from './interfaces/production-task-extenstions';
 
 const route = useRoute();
@@ -467,10 +486,48 @@ const handleModalSubmit = async (): Promise<void> => {
   emits('unmount-decomposition', result);
 };
 
-const { startThisTour } = useTour(
-  'create-production-task-tour',
-  createProductionTaskTour
-);
+/** Подключает подсказки к видимой секции мастера создания ПЗ. */
+const visibleTour = computed((): TourStep[] => {
+  const activeStep = stepsRef.value?.activeStep ?? 1;
+  const stepSelector = `[data-tour-id="CreateProductionTask-Step-${activeStep}"]`;
+  const tour = getCreateProductionTaskTour(state.productionOperationType);
+  const currentSteps: TourStep[] = [];
+
+  // Скрытые секции остаются в DOM, в том числе ещё одна таблица с теми же полями.
+  for (const step of tour) {
+    const { element } = step.attachTo;
+
+    if (element === '[data-tour-id="CreateProductionTask-Main"]') {
+      currentSteps.push(step);
+      continue;
+    }
+
+    if (element.includes('PageSteps-Button-')) {
+      if (activeStep !== 1) currentSteps.push(step);
+      continue;
+    }
+
+    const scopedStep = {
+      ...step,
+      attachTo: { ...step.attachTo, element: `${stepSelector} ${element}` }
+    };
+
+    // На втором этапе выводим подсказку к выбранным позициям перед столбцами.
+    if (
+      activeStep === 2 &&
+      element === '[data-tour-id="CreateProductionTask-SelectedPositions"]'
+    ) {
+      currentSteps.splice(1, 0, scopedStep);
+      continue;
+    }
+
+    currentSteps.push(scopedStep);
+  }
+
+  return currentSteps;
+});
+
+const { startThisTour } = useTour('create-production-task-tour', visibleTour);
 </script>
 
 <style scoped>
