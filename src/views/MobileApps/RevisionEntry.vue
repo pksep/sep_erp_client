@@ -1,9 +1,5 @@
 <template>
-  <main class="mobile-app">
-    <RouterLink class="mobile-back" :to="{ name: 'mobile-revision' }">
-      <YIcon aria-hidden="true" name="chevron-left" /> Ревизия
-    </RouterLink>
-    <h1>Новая операция</h1>
+  <div class="mobile-app">
     <div v-if="!material" class="mobile-search">
       <label for="material-search">Материал</label>
       <input
@@ -112,7 +108,7 @@
         {{ saving ? 'Проведение…' : 'Провести' }}
       </button>
     </form>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">

@@ -1,58 +1,79 @@
 <template>
-  <main class="mobile-app">
-    <RouterLink class="mobile-back" :to="{ name: 'mobile-apps' }">
-      <YIcon aria-hidden="true" name="chevron-left" /> Приложения
-    </RouterLink>
-    <h1>Ревизия</h1>
-    <RouterLink
+  <div class="revision-history">
+    <YButton
       v-if="canUpdate"
-      class="mobile-primary"
-      :to="{ name: 'mobile-revision-entry' }"
-      >Новая операция</RouterLink
+      class="revision-history__new"
+      size="small"
+      @click="router.push({ name: 'mobile-revision-entry' })"
     >
-    <section>
-      <h2>Мои последние операции</h2>
-      <p v-if="loading" role="status">Загрузка…</p>
-      <button v-else-if="failed" class="mobile-row" @click="load">
+      <template #left-icon
+        ><YIcon aria-hidden="true" height="16" name="plus" width="16"
+      /></template>
+      Новая операция
+    </YButton>
+    <SectionBlock>
+      <template #title><BaseTitle>Мои последние операции</BaseTitle></template>
+      <span v-if="loading" role="status">Загрузка…</span>
+      <YButton
+        v-else-if="failed"
+        class="revision-history__retry"
+        size="small"
+        type="secondary"
+        @click="load"
+      >
         Повторить загрузку
-      </button>
-      <p v-else-if="!rows.length">Операций пока нет</p>
-      <ul v-else class="mobile-list">
-        <li v-for="row in rows" :key="row.id">
-          <component
-            :is="canUpdate && row.entity?.name ? RouterLink : 'div'"
-            class="mobile-row"
-            :to="
-              canUpdate
-                ? {
-                    name: 'mobile-revision-entry',
-                    params: { materialId: row.entity_id }
-                  }
-                : undefined
-            "
-          >
-            <span class="row-info"
-              ><strong>{{ row.entity?.name || 'Материал удалён' }}</strong
-              ><time>{{ formatDate(row.createdAt) }}</time></span
+      </YButton>
+      <span v-else-if="!rows.length">Операций пока нет</span>
+      <YTableSimple v-else aria-label="Мои последние операции">
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh scope="col">Материал</YTableTh>
+            <YTableTh class="revision-history__delta-column" scope="col"
+              >Изменение</YTableTh
             >
-            <strong class="row-count">{{
+          </YHeadTableRow>
+        </template>
+        <template #body>
+          <YTableRow
+            v-for="row in rows"
+            :key="row.id"
+            class="revision-history__row"
+          >
+            <YTableTd class="revision-history__material">
+              <RouterLink
+                v-if="canUpdate && row.entity?.name"
+                class="link revision-history__material-link"
+                :to="{
+                  name: 'mobile-revision-entry',
+                  params: { materialId: row.entity_id }
+                }"
+              >
+                {{ row.entity.name }}
+              </RouterLink>
+              <span v-else>{{ row.entity?.name || 'Материал удалён' }}</span>
+              <time>{{ formatDate(row.createdAt) }}</time>
+            </YTableTd>
+            <YTableTd class="center revision-history__delta">{{
               signed.format(row.new_count - row.last_count)
-            }}</strong>
-          </component>
-        </li>
-      </ul>
-    </section>
-  </main>
+            }}</YTableTd>
+          </YTableRow>
+        </template>
+      </YTableSimple>
+    </SectionBlock>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { useRouter } from 'vue-router';
 import type { ModelRevision } from '@pksep/zod-shared';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import useSclad from '@/api/sclad';
 import { usePermissionsStore } from '@/stores/permissions';
 import { showMessage } from '@/utils';
 
+const router = useRouter();
 const permissions = usePermissionsStore();
 const canUpdate = computed(() =>
   permissions.can('warehouse.revision', 'update')
@@ -86,3 +107,44 @@ const load = async (): Promise<void> => {
 
 onMounted(load);
 </script>
+
+<style scoped>
+.revision-history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 15px;
+}
+
+.revision-history__new {
+  justify-self: start;
+}
+
+.revision-history__retry {
+  align-self: flex-start;
+}
+
+.revision-history__row {
+  position: relative;
+}
+
+.revision-history__material,
+.revision-history__delta {
+  overflow-wrap: anywhere;
+}
+
+.revision-history__material time {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.revision-history__material-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.revision-history__delta-column {
+  width: 35%;
+}
+</style>

@@ -1,12 +1,15 @@
 @import './mobile-login.css';
 
-.mobile-app,
-.mobile-catalog {
+.mobile-apps-content {
   box-sizing: border-box;
   width: min(100%, 560px);
   margin-inline: auto;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
     max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.mobile-apps-content .bread-crumbs-yui-kit {
+  flex-wrap: wrap;
 }
 
 .mobile-app {
@@ -15,12 +18,6 @@
   color: var(--text-primary);
 }
 
-.mobile-app h1 {
-  font-size: clamp(28px, 7vw, 36px);
-  overflow-wrap: anywhere;
-  line-height: 1.1;
-  margin: 8px 0 24px;
-}
 .mobile-app h2,
 .mobile-app form > label,
 .mobile-app .mobile-search > label {
@@ -28,9 +25,6 @@
   font-size: 20px;
   font-weight: 600;
   margin: 0 0 12px;
-}
-.mobile-app > section {
-  margin-top: 24px;
 }
 .mobile-app p {
   margin: 8px 0;
@@ -49,7 +43,6 @@
   outline: 3px solid var(--text-brand, #477bf0);
   outline-offset: 2px;
 }
-.mobile-app .mobile-back,
 .mobile-app .mobile-link {
   display: inline-flex;
   align-items: center;
@@ -85,11 +78,6 @@
   opacity: 0.55;
   cursor: default;
 }
-.mobile-app .mobile-list {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
 .mobile-app .mobile-row {
   display: flex;
   align-items: center;
@@ -103,22 +91,6 @@
   text-align: start;
   border: 1px solid var(--border-default, #d5dce8);
   overflow-wrap: anywhere;
-}
-.mobile-app .mobile-list li + li {
-  margin-top: 8px;
-}
-.mobile-app .row-info {
-  display: grid;
-  min-width: 0;
-  gap: 6px;
-}
-.mobile-app .row-info time {
-  font-size: 16px;
-  color: var(--text-secondary);
-}
-.mobile-app .row-count {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .mobile-app input:not([type='radio']) {
   width: 100%;

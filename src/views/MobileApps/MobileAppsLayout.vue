@@ -1,11 +1,56 @@
 <template>
   <NotificationPortal />
-  <RouterView :key="$route.path" />
+  <RouterView v-if="route.name === 'mobile-login'" :key="route.path" />
+  <template v-else-if="auth.getAuth">
+    <HeaderNav mini-app @exit="logout" />
+    <div class="mobile-apps-content">
+      <nav aria-label="Хлебные крошки">
+        <YBreadCrumbs
+          :key="route.path"
+          :items="breadcrumbs"
+          @click="router.push($event.path)"
+        />
+      </nav>
+      <BasePage>
+        <template #title>{{ route.meta.title }}</template>
+        <RouterView :key="route.path" />
+      </BasePage>
+    </div>
+  </template>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import HeaderNav from '@/UI/HeaderNav.vue';
 import NotificationPortal from '@/UI/NotificationPortal.vue';
+import type { BreadcrumbsType } from '@/UI/types/breadcrumbs';
+import { useAuthStore } from '@/stores/auth';
+
+const route = useRoute();
+const router = useRouter();
+const auth = useAuthStore();
+
+/** Названия и адреса берутся из маршрутов, в том числе при входе по прямой ссылке. */
+const breadcrumbs = computed<BreadcrumbsType>(() => {
+  const parents = ['main'];
+  if (route.name !== 'mobile-apps') parents.push('mobile-apps');
+  if (route.name === 'mobile-revision-entry') parents.push('mobile-revision');
+
+  return [...parents.map(name => router.resolve({ name })), route].map(
+    item => ({
+      title: item.meta.title ?? '',
+      path: item.path
+    })
+  );
+});
+
+/** После выхода через меню профиля открывает форму входа мини-приложений. */
+const logout = async (): Promise<void> => {
+  await auth.logout();
+  await router.replace({ name: 'mobile-login' });
+};
 
 const manifest = document.createElement('link');
 const appleIcon = document.createElement('link');
