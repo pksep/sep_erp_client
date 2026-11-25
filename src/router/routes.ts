@@ -41,7 +41,6 @@ export const routes: RouteRecordRaw[] = [
         path: 'login',
         name: 'mobile-login',
         component: () => import('@/views/Authorization.vue'),
-        props: { mobile: true },
         meta: { title: 'Вход' }
       },
       {

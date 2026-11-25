@@ -1,5 +1,3 @@
-@import './mobile-login.css';
-
 .mobile-apps-content {
   box-sizing: border-box;
   width: min(100%, 560px);

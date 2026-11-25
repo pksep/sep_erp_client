@@ -431,13 +431,17 @@ header.authorization__header {
   align-items: center;
 }
 
-@media (width <= 640px) {
+@media (max-width: 700px), (max-width: 980px) and (max-height: 600px) {
   .authorization__block--login {
     align-self: center;
     margin-top: 15px;
     margin-bottom: 15px;
-    padding-inline: 15px;
-    grid-template-columns: max-content;
+    width: min(100%, 460px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .authorization__save-account {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
   }
   .authorization__title {
     margin-top: 0;
@@ -449,7 +453,7 @@ header.authorization__header {
   }
 
   .authorization__combobox {
-    --width: 348px;
+    --width: 100%;
   }
   .authorization__combobox :deep(.filter__options) {
     max-height: 117px;
@@ -460,15 +464,6 @@ header.authorization__header {
   :deep(fieldset.input-yui-kit.authorization__input)
     input.input-yui-kit__input {
     padding-block: 17.5px;
-  }
-}
-
-@media (width <= 384px) {
-  .authorization__combobox {
-    --width: 332px;
-  }
-  .authorization__block-sessions-login {
-    max-height: 573px;
   }
 }
 </style>

@@ -1,25 +1,16 @@
 <template>
-  <main
-    data-testid="Authorization"
-    :class="mobile ? 'mobile-auth' : 'authorization'"
-  >
-    <BrandIcon v-if="!mobile" class="authorization-logo__mobile" />
+  <main class="authorization" data-testid="Authorization">
+    <BrandIcon class="authorization-logo__mobile" />
 
     <section
+      class="authorization__block authorization__block--relative"
       data-testid="Authorization-Section"
-      :class="
-        mobile
-          ? 'mobile-auth__panel'
-          : 'authorization__block authorization__block--relative'
-      "
     >
-      <NewYearLights v-if="!mobile" />
+      <NewYearLights />
       <article
         v-if="state.sessions?.length && state.isNotLogin"
+        class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
-        :class="
-          mobile ? 'mobile-auth__sessions' : 'authorization__block-sessions'
-        "
       >
         <BrandIcon class="authorization-figure__logo" />
 
@@ -30,7 +21,6 @@
           Вход в ERP-систему
         </h1>
         <h2
-          v-if="!mobile"
           class="authorization__sessions-subheading"
           data-testid="Authorization-Sessions-Subtitle"
         >
@@ -131,17 +121,10 @@
         <LoginForm
           v-model="state.loginData"
           data-testid="Authorization-LoginForm"
-          :class="
-            mobile
-              ? 'mobile-auth__form'
-              : [
-                  'authorization__block-sessions-login',
-                  {
-                    'authorization__block-sessions-login--page':
-                      !state.isNotLogin
-                  }
-                ]
-          "
+          :class="[
+            'authorization__block-sessions-login',
+            { 'authorization__block-sessions-login--page': !state.isNotLogin }
+          ]"
           :login-blocked="isLoginBlocked"
           @unmount="login"
         >
@@ -172,7 +155,7 @@
         </LoginForm>
       </template>
       <div
-        v-if="!mobile && state.sessions?.length"
+        v-if="state.sessions?.length"
         class="authorization__toolbar"
         data-testid="Authorization-ToolbarActive"
       >
@@ -214,8 +197,6 @@ import {
   isUnauthorizedError
 } from '@pksep/reqi';
 import { useBrowserLoginBlock } from '@/extensions/use-browser-login-block';
-
-defineProps<{ mobile?: boolean }>();
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -650,172 +631,48 @@ figure.authorization__logo-figure {
   margin-top: 7vh;
 }
 
-@keyframes --remove-padding-zoom {
-  from {
-    scale: 0;
+@media (max-width: 700px), (max-width: 980px) and (max-height: 600px) {
+  main.authorization,
+  main.authorization:has(.authorization__toolbar) {
+    --max-padding: clamp(8px, 3vw, 20px);
+    height: auto;
+    min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
     padding: var(--max-padding);
   }
-  to {
-    scale: 1;
-    padding: 0;
-  }
-}
 
-@media (max-width: 700px) {
-  .authorization__sessions-subheading {
-    font-size: 22px;
-
+  section.authorization__block,
+  section.authorization__block:has(article.authorization__block-sessions) {
+    min-width: 0;
+    padding: clamp(12px, 3.5vw, 28px);
     justify-content: center;
   }
 
-  .authorization :is(.authorization__account, .authorization__account-section),
-  :deep(.select-list-yui-kit__current.authorization__account-header) {
-    --width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  main.authorization {
-    --max-padding: 15px;
-    --toolbar-height: 6px;
-    padding: 0;
-    padding-inline: 16px;
-    grid-template-rows: auto;
-    padding-block: var(--padding-block);
-    overflow: hidden;
-    height: 100dvh;
-    transform: --remove-padding-zoom 0.4s ease-out forwards;
-  }
-
-  :deep(.authorization__block--login) {
-    font-size: 16px;
-  }
-
   article.authorization__block-sessions {
-    min-height: calc(100vh - 2 * var(--max-padding) - 149px);
+    --selection-width: 100%;
+    grid-template-columns: minmax(0, 461px);
     height: auto;
+    padding: clamp(12px, 4vw, 28px);
   }
 
-  main.authorization:has(.authorization__toolbar) {
-    --padding-block: 0;
-    padding-inline: 0;
-    background-color: var(--surface-overlay);
-    .authorization-logo__session-figure {
-      display: block;
-    }
-    .authorization-figure__logo--login {
-      display: none;
-    }
-    & figure.authorization-logo__mobile {
-      display: none;
-    }
-    & section.authorization__block:has(.authorization__block-sessions-login) {
-      .new-year-lights {
-        display: none;
-      }
-    }
-  }
-  .authorization__toolbar {
-    margin-top: 20px;
-  }
-  main.authorization:not(:has(.authorization__toolbar)) {
-    & :deep(.authorization-figure__logo--login) {
-      display: none;
-    }
-  }
-  :deep(.authorization__block__figure.authorization-logo__mobile) {
-    display: block;
-    justify-self: end;
-    align-self: start;
-    margin-top: 40px;
-  }
-  section.authorization__block {
-    min-height: auto;
-    position: initial;
-    height: min-content;
-
-    & h2.authorization__block-sessions__subheading {
-      font-size: 30.4px;
-    }
+  .authorization__account-scroll {
+    width: 100%;
   }
 
-  :deep(.select-list-yui-kit__list.authorization__account-login) {
-    padding: 16px;
+  .authorization__account-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
-  section.authorization__block:not(:has(.authorization__toolbar)) {
-    padding: 0;
-    margin-top: -120px;
-    & :deep(.authorization__block__login) {
-      margin-bottom: 15.2px;
-    }
+  .authorization__sessions-subheading {
+    font-size: clamp(22px, 6vw, 40px);
+    justify-content: center;
+    text-align: center;
   }
 
   .authorization__block-sessions-login--page
     :deep(.authorization__block--login) {
-    height: calc(100dvh - 268px);
-    align-content: start;
-  }
-
-  .login-form.authorization__block-sessions-login
-    :deep(
-      header.login-form__header > figure.authorization-figure__logo--login
-    ) {
-    margin-right: 0px;
-  }
-
-  :deep(.authorization__nav-button--back) {
-    margin-top: -24px;
-  }
-  .authorization__block-sessions
-    > .authorization__block__figure--session.authorization-logo__session-figure {
-    margin-top: 25px;
-  }
-  .authorization__block-sessions__account {
-    --width: 332px;
-  }
-  .authorization__block-sessions__account-info__section {
-    --width: 332px;
-  }
-  article.authorization__block-sessions {
-    --selection-width: calc(100vh / 2 - 98px);
-    padding: 15px;
-  }
-  .authorization__sessions-subheading {
-    font-size: 30px;
-  }
-  section.authorization__block:has(.authorization__toolbar) {
-    padding: 45px 10px;
-    padding-top: 30px;
-    &:deep(.authorization__block__login) {
-      margin-top: 63px;
-      margin-bottom: 93px;
-    }
-  }
-}
-
-@media (max-width: 384px) {
-  main.authorization {
-    --max-padding: 0px;
-  }
-  article.authorization__block-sessions {
-    --selection-width: calc(100vh / 2 - 42px);
-  }
-  main.authorization:has(.authorization__toolbar) {
-    overflow: scroll;
-    padding-bottom: 0;
-  }
-  .authorization__toolbar {
     margin-top: 15px;
-  }
-  h1.authorization__sessions-heading {
-    font-size: 22px;
-  }
-  .authorization__sessions-subheading {
-    font-size: 22px;
-  }
-  section.authorization__block:not(:has(.authorization__toolbar)) {
-    margin-top: 0;
   }
 }
 </style>
