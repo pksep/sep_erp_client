@@ -16,17 +16,17 @@
       >
         <span>{{ direction.label }}</span>
         <YBaseFilter
-          title=""
           default-option="Все колонки"
+          title=""
           is-posible-to-clear
           is-search
           is-show-mini-options
           is-use-anchor
           :aria-label="direction.label"
           :data-testid="`${dataTestid}-${role.key}-${direction.key}`"
+          :disabled="loading"
           :model-value="moveSelection(role.key, direction.key)"
           :options="moveOptions"
-          :disabled="loading"
           @update:model-value="
             value => setMoveColumns(role.key, direction.key, value)
           "
@@ -36,11 +36,12 @@
       <div class="project-task-permissions__field">
         <span>Можно менять атрибуты</span>
         <YBaseFilter
-          title=""
-          default-option="Нет"
-          is-use-anchor
           aria-label="Можно менять атрибуты"
+          default-option="Нет"
+          title=""
+          is-use-anchor
           :data-testid="`${dataTestid}-${role.key}-Attributes`"
+          :is-posible-to-clear="false"
           :model-value="
             permissions?.[role.key]?.canEditAttributes ??
             role.key === 'controller'
@@ -48,7 +49,6 @@
               : 'no'
           "
           :options="yesNo"
-          :is-posible-to-clear="false"
           @update:model-value="
             value =>
               setRoleRule(role.key, { canEditAttributes: value === 'yes' })
@@ -58,20 +58,20 @@
     </div>
 
     <div
+      aria-label="Создание задач"
       class="short-information__category"
       role="group"
-      aria-label="Создание задач"
     >
       <h4 class="short-information__category-title">Создание задач</h4>
       <div class="project-task-permissions__field">
         <span>Кто может создавать задачи</span>
         <YBaseFilter
-          title=""
+          aria-label="Кто может создавать задачи"
           default-option="Никто"
+          title=""
           is-search
           is-show-mini-options
           is-use-anchor
-          aria-label="Кто может создавать задачи"
           :data-testid="`${dataTestid}-CreationUsers`"
           :model-value="creationUserKeys"
           :options="users"

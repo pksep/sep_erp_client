@@ -198,17 +198,17 @@
             <div class="short-information__category">
               <h4 class="short-information__category-title">Доски</h4>
               <YBaseFilter
-                title=""
-                default-option="Все доски"
                 aria-label="Доски"
+                default-option="Все доски"
+                title=""
                 is-use-anchor
                 :data-testid="`${props.dataTestid}-PermissionBoards`"
+                :disabled="permissionColumnsLoading"
+                :is-posible-to-clear="false"
                 :model-value="
                   permissionBoardId == null ? 'all' : String(permissionBoardId)
                 "
                 :options="permissionBoardOptions"
-                :disabled="permissionColumnsLoading"
-                :is-posible-to-clear="false"
                 @update:model-value="selectPermissionBoard"
               />
               <template v-if="permissionBoardId != null">
