@@ -150,6 +150,7 @@
 
           <TablePTByEntity
             class="modal-production-task-by-parents__table"
+            highlight-parent-rows
             :data-testid="`${dataTestid}-Content-BlockTable-Table`"
             :is-error-fetch="state.isFetchError"
             :summary-by-parent="summaryByParent"
