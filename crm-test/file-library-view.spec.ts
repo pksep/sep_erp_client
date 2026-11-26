@@ -171,7 +171,21 @@ beforeEach((): void => {
     async (id: number): Promise<ModelDocuments> => fileDocument(id)
   );
   api.bannedFiles.mockResolvedValue(fileDocument(2, true));
-  api.createFolder.mockResolvedValue(undefined);
+  api.createFolder.mockImplementation(
+    async (
+      name: string,
+      accessUserIds: number[] = [],
+      parentId?: number
+    ): Promise<IFileFolder> =>
+      folder(9, {
+        name,
+        parent_id: parentId ?? null,
+        owner_id: 17,
+        files_count: 0,
+        access_user_ids: parentId === undefined ? accessUserIds : [],
+        can_edit: true
+      })
+  );
   api.moveFileToFolder.mockResolvedValue({
     document_id: 1,
     folder_id: 2,
@@ -252,6 +266,237 @@ async function loadNextPage(wrapper: ReturnType<typeof mount>): Promise<void> {
 
   await flushPromises();
 }
+
+describe('Optimistic folder creation', (): void => {
+  /** Открывает штатную форму и отправляет создание через её кнопку. */
+  const submitFolder = async (
+    wrapper: ReturnType<typeof mount>,
+    name: string
+  ): Promise<void> => {
+    await wrapper.get('[data-testid="BaseFile-AddFile"]').trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
+      .trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Name-Input"]')
+      .setValue(name);
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Save"]')
+      .trigger('click');
+    await flushPromises();
+  };
+
+  it('appends a pending folder and replaces only that card after success without reloading', async (): Promise<void> => {
+    api.fetchFolders.mockResolvedValue([folder(1), folder(2)]);
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    const first = wrapper.get('[data-testid="FileFolderList-Card1"]').element;
+    let complete!: (folder: IFileFolder) => void;
+    api.createFolder.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolder>(resolve => {
+          complete = resolve;
+        })
+    );
+    await submitFolder(wrapper, 'Новая папка');
+
+    const list = wrapper.getComponent({ name: 'FileFolderList' });
+    expect(list.props('folders').map(folder => folder.id)).toEqual([1, 2, -1]);
+    const pending = wrapper.get('[data-testid="FileFolderList-Card-1"]');
+    expect(pending.text()).toContain('Создание…');
+    expect(pending.attributes('aria-busy')).toBe('true');
+    expect(pending.attributes('draggable')).toBe('false');
+    expect(
+      pending
+        .get('[data-testid="FileFolderList-Card-1-Open"]')
+        .attributes('disabled')
+    ).toBeDefined();
+    expect(
+      pending
+        .get('[data-testid="FileFolderList-Card-1-MenuButton"]')
+        .attributes('disabled')
+    ).toBeDefined();
+    expect(
+      wrapper.find('[data-testid="FileFolderList-Skeleton"]').exists()
+    ).toBe(false);
+    expect(wrapper.get('[data-testid="FileFolderList-Card1"]').element).toBe(
+      first
+    );
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
+
+    complete(folder(9, { name: 'Новая папка', owner_id: 17, files_count: 0 }));
+    await flushPromises();
+    expect(list.props('folders').map(folder => folder.id)).toEqual([1, 2, 9]);
+    expect(wrapper.find('[data-testid="FileFolderList-Card-1"]').exists()).toBe(
+      false
+    );
+    expect(
+      wrapper
+        .get('[data-testid="FileFolderList-Card9-Open"]')
+        .attributes('disabled')
+    ).toBeUndefined();
+    expect(wrapper.get('[data-testid="FileFolderList-Card1"]').element).toBe(
+      first
+    );
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
+    expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
+  });
+
+  it('rolls back only the pending card, shows an error and preserves the form for retry', async (): Promise<void> => {
+    api.fetchFolders.mockResolvedValue([folder(1)]);
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    let fail!: (error: Error) => void;
+    api.createFolder.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolder>((_resolve, reject) => {
+          fail = reject;
+        })
+    );
+    await submitFolder(wrapper, 'Новая папка');
+    expect(wrapper.find('[data-testid="FileFolderList-Card-1"]').exists()).toBe(
+      true
+    );
+    setActivePinia(wrapper.vm.$pinia);
+    fail(new Error('Offline'));
+    await flushPromises();
+
+    expect(
+      wrapper
+        .getComponent({ name: 'FileFolderList' })
+        .props('folders')
+        .map(folder => folder.id)
+    ).toEqual([1]);
+    expect(wrapper.find('[data-testid="FileFolderList-Card-1"]').exists()).toBe(
+      false
+    );
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="BaseFile-CreateFolder-Name-Input"]'
+      ).element.value
+    ).toBe('Новая папка');
+    expect(
+      useNotificationsStore(wrapper.vm.$pinia).getUserActionNotified
+    ).toEqual([
+      expect.objectContaining({
+        type: 'e',
+        message: expect.stringContaining('Не удалось создать папку')
+      })
+    ]);
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Save"]')
+      .trigger('click');
+    await flushPromises();
+    expect(
+      wrapper
+        .getComponent({ name: 'FileFolderList' })
+        .props('folders')
+        .map(folder => folder.id)
+    ).toEqual([1, 9]);
+    expect(api.createFolder).toHaveBeenCalledTimes(2);
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes the pending card on forbidden responses and leaves only the global notification', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    api.createFolder.mockImplementationOnce(async (): Promise<never> => {
+      setActivePinia(wrapper.vm.$pinia);
+      notifyForbiddenResponse();
+      throw new ForbiddenError('Нет доступа');
+    });
+    await submitFolder(wrapper, 'Новая папка');
+
+    expect(wrapper.find('[data-testid="FileFolderList-Card-1"]').exists()).toBe(
+      false
+    );
+    expect(
+      useNotificationsStore(wrapper.vm.$pinia).getUserActionNotified
+    ).toHaveLength(1);
+    expect(
+      wrapper.get('[data-testid="BaseFile-CreateFolder-Error"]').text()
+    ).toBe('Нет доступа');
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
+  });
+
+  it('retains a newly confirmed folder when an older folder list request completes', async (): Promise<void> => {
+    let completeList!: (folders: IFileFolder[]) => void;
+    api.fetchFolders.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolder[]>(resolve => {
+          completeList = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await submitFolder(wrapper, 'Новая папка');
+    completeList([folder(1)]);
+    await flushPromises();
+
+    expect(
+      wrapper
+        .getComponent({ name: 'FileFolderList' })
+        .props('folders')
+        .map(folder => folder.id)
+    ).toEqual([1, 9]);
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the original parent after navigating during creation and avoids duplicate cards', async (): Promise<void> => {
+    api.fetchFolderById.mockImplementation(
+      async (id: number): Promise<IFileFolder> => folder(id)
+    );
+    api.fetchFolders.mockResolvedValue([]);
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      folderId: '1',
+      fileQ: ''
+    });
+    let complete!: (folder: IFileFolder) => void;
+    api.createFolder.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolder>(resolve => {
+          complete = resolve;
+        })
+    );
+    await submitFolder(wrapper, 'Новая папка');
+    await router.push({
+      query: { viewMode: 'grid', folderId: '2', fileQ: '' }
+    });
+    await flushPromises();
+    const saved = folder(9, { name: 'Новая папка', parent_id: 1 });
+    complete(saved);
+    await flushPromises();
+    expect(wrapper.find('[data-testid="FileFolderList-Card9"]').exists()).toBe(
+      false
+    );
+    expect(api.fetchFolders).toHaveBeenCalledTimes(2);
+    api.fetchFolders.mockResolvedValue([saved]);
+    await router.push({
+      query: { viewMode: 'grid', folderId: '1', fileQ: '' }
+    });
+    await flushPromises();
+
+    expect(
+      wrapper.findAll('[data-testid="FileFolderList-Card9"]')
+    ).toHaveLength(1);
+    expect(api.createFolder).toHaveBeenCalledWith('Новая папка', [], 1);
+  });
+
+  it('keeps folder moves available immediately after confirmation', async (): Promise<void> => {
+    api.fetchFolders.mockResolvedValue([folder(1)]);
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await submitFolder(wrapper, 'Новая папка');
+    api.fetchFolders.mockResolvedValue([folder(1)]);
+    await wrapper.get('[data-testid="FileFolderList-Card1"]').trigger('drop', {
+      dataTransfer: fileTransfer(9, FOLDER_CARD_DRAG_TYPE)
+    });
+    await flushPromises();
+
+    expect(api.moveFolder).toHaveBeenCalledWith(9, 1);
+    expect(wrapper.find('[data-testid="FileFolderList-Card9"]').exists()).toBe(
+      false
+    );
+  });
+});
 
 describe('File library view query', (): void => {
   it.each([
@@ -471,8 +716,8 @@ describe('File library display modes', () => {
     let resolveCreate: () => void;
     api.createFolder.mockImplementationOnce(
       () =>
-        new Promise<void>(resolve => {
-          resolveCreate = resolve;
+        new Promise<IFileFolder>(resolve => {
+          resolveCreate = (): void => resolve(folder(9, { name: 'Чертежи' }));
         })
     );
     await save.trigger('click');
@@ -490,7 +735,12 @@ describe('File library display modes', () => {
     expect(api.createFolder).toHaveBeenCalledTimes(1);
     expect(api.createFolder).toHaveBeenCalledWith('Чертежи', []);
     expect(save.attributes('disabled')).toBeDefined();
-    api.fetchFolders.mockResolvedValue([folder(9)]);
+    expect(
+      wrapper.get('[data-testid="FileFolderList-Card-1"]').text()
+    ).toContain('Чертежи');
+    expect(
+      wrapper.find('[data-testid="FileFolderList-Skeleton"]').exists()
+    ).toBe(false);
     resolveCreate!();
     await flushPromises();
     expect(wrapper.find('[data-testid="BaseFile-CreateFolder"]').exists()).toBe(
@@ -499,6 +749,7 @@ describe('File library display modes', () => {
     expect(wrapper.find('[data-testid="FileFolderList-Card9"]').exists()).toBe(
       true
     );
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the folder name and selected users after a failed request and allows retrying', async (): Promise<void> => {
@@ -4240,10 +4491,12 @@ describe('Dragging files into folders', (): void => {
       rows: [{ ...fileDocument(1), folder_id: 1 }],
       count: 1
     });
-    api.moveFileToFolder.mockRejectedValueOnce(
-      new ConflictError('Файл уже находится в другой папке')
-    );
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    api.moveFileToFolder.mockImplementationOnce(async (): Promise<never> => {
+      // Ответ относится к этой странице, даже если другой тест менял активную Pinia.
+      setActivePinia(wrapper.vm.$pinia);
+      throw new ConflictError('Файл уже находится в другой папке');
+    });
 
     await wrapper.get('[data-testid="FileFolderList-Card2"]').trigger('drop', {
       dataTransfer: fileTransfer(1)

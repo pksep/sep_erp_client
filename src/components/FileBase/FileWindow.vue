@@ -29,7 +29,7 @@
             <YSearch
               class="file-window__search-input"
               data-tour-id="BaseFile-Search"
-              height="44px"
+              height="40px"
               show-history
               :data-testid="`${props.dataTestid}-Search`"
               :model-value="state.data.searchString"
@@ -1088,6 +1088,7 @@ defineExpose({
 
 .file-window__filters_with-search {
   align-items: center;
+  height: 50px;
   flex-wrap: nowrap;
   justify-content: flex-start;
   gap: 8px;
@@ -1102,7 +1103,8 @@ defineExpose({
   align-items: center;
   align-self: stretch;
   box-sizing: border-box;
-  padding: 4px;
+  height: 50px;
+  padding: 5px;
   border-radius: 5px;
   background: var(--surface-overlay);
 }
@@ -1132,6 +1134,7 @@ defineExpose({
   flex: 1 1 180px;
   width: 180px;
   min-width: 189px;
+  height: 40px;
   margin-left: 0;
 }
 
@@ -1146,6 +1149,8 @@ defineExpose({
   .file-window__dropdown
   :deep(.select-list-yui-kit__current) {
   width: 100%;
+  height: 40px;
+  box-sizing: border-box;
   padding-inline: 8px;
 }
 
@@ -1156,15 +1161,18 @@ defineExpose({
 }
 
 .file-window__filters_with-search .file-window__switch {
+  box-sizing: border-box;
   flex-shrink: 0;
-  gap: 2px;
-  padding: 4px;
+  height: 40px;
 }
 
 .file-window__filters_with-search
   .file-window__switch
   :deep(.switch-yui-kit-item) {
-  padding-inline: 6px;
+  box-sizing: border-box;
+  height: 24px;
+  padding-block: 0;
+  padding-inline: 10px;
   white-space: nowrap;
 }
 

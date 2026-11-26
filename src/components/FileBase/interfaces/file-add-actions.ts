@@ -1,4 +1,5 @@
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IFileFolder } from './file-folder';
 
 export type TFileAddAction = 'upload' | 'createFolder';
 
@@ -8,7 +9,9 @@ export interface IFileAddActionsEmit {
 
 export interface IFileFolderCreateEmit {
   (event: 'close'): void;
-  (event: 'created'): void;
+  (event: 'creating', folder: IFileFolder): void;
+  (event: 'created', folder: IFileFolder, temporaryId: number): void;
+  (event: 'failed', temporaryId: number): void;
 }
 
 export interface IFileAddActionsProps extends IDataTestidProp {

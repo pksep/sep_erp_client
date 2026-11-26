@@ -242,7 +242,9 @@
         data-testid="BaseFile-CreateFolder"
         :parent-id="creatingParentId"
         @close="isFolderDialogOpen = false"
-        @created="loadFolders"
+        @created="confirmCreatedFolder"
+        @creating="appendCreatingFolder"
+        @failed="removeCreatingFolder"
       />
       <FileMove
         v-if="movingFile"
@@ -505,6 +507,7 @@ const { setQueries } = useFilters();
 provide(FILE_CARD_MENU_GROUP_KEY, usePopover());
 
 const folders = ref<IFileFolder[]>([]);
+const createdFolders = ref<IFileFolder[]>([]);
 const foldersError = ref('');
 const isFoldersLoading = ref(false);
 const selectedFolder = ref<IFileFolder | null>(null);
@@ -536,7 +539,15 @@ const visibleFolders = computed((): IFileFolder[] => {
     .toLocaleLowerCase('ru-RU');
 
   // Полный список сохраняется для очистки поиска и обновления карточек после действий.
-  return folders.value.filter(folder =>
+  const existingIds = new Set(folders.value.map(folder => folder.id));
+  const appended = createdFolders.value.filter(
+    folder =>
+      folder.parent_id === (folderId.value ?? null) &&
+      folder.ban === (state.isBanCategory === FileCategory.ban) &&
+      !existingIds.has(folder.id)
+  );
+
+  return [...folders.value, ...appended].filter(folder =>
     folder.name.toLocaleLowerCase('ru-RU').includes(search)
   );
 });
@@ -644,6 +655,30 @@ const state = reactive({
 
 let folderListRequest = 0;
 
+/** Добавляет создаваемую папку в конец, не заменяя уже показанные карточки. */
+const appendCreatingFolder = (folder: IFileFolder): void => {
+  // Отдельная коллекция переживает ответы списка, начатые до создания папки.
+  createdFolders.value = [...createdFolders.value, folder];
+};
+
+/** Заменяет только временную карточку подтверждённым результатом существующего POST. */
+const confirmCreatedFolder = (
+  folder: IFileFolder,
+  temporaryId: number
+): void => {
+  // Родитель из ответа сохраняет место создания даже после перехода в другую папку.
+  createdFolders.value = createdFolders.value.map(item =>
+    item.id === temporaryId ? folder : item
+  );
+};
+
+/** Откатывает только неудавшееся создание, сохраняя остальные папки и их порядок. */
+const removeCreatingFolder = (temporaryId: number): void => {
+  createdFolders.value = createdFolders.value.filter(
+    folder => folder.id !== temporaryId
+  );
+};
+
 /** Обновляет только папки текущего уровня и выбранного архивного статуса. */
 const loadFolders = async (): Promise<void> => {
   // Завершившееся действие с папкой не запускает её обновление в режиме списка.
@@ -651,6 +686,11 @@ const loadFolders = async (): Promise<void> => {
 
   const request = ++folderListRequest;
   const parentId = folderId.value;
+  const confirmedBeforeRequest = new Set(
+    createdFolders.value
+      .filter(folder => folder.id > 0)
+      .map(folder => folder.id)
+  );
   foldersError.value = '';
   isFoldersLoading.value = true;
 
@@ -660,10 +700,18 @@ const loadFolders = async (): Promise<void> => {
       parentId === undefined
         ? await fetchFolders(archived)
         : await fetchFolders(archived, parentId);
-    if (request === folderListRequest)
+    if (request === folderListRequest) {
       folders.value = result.filter(
         folder => folder.parent_id === (parentId ?? null)
       );
+      // Старый ответ не удаляет папки, создание которых подтвердилось уже во время этого запроса.
+      createdFolders.value = createdFolders.value.filter(
+        folder =>
+          folder.id < 0 ||
+          folder.parent_id !== (parentId ?? null) ||
+          !confirmedBeforeRequest.has(folder.id)
+      );
+    }
   } catch (error) {
     if (request === folderListRequest)
       foldersError.value = isClientError(error)
@@ -731,7 +779,9 @@ const moveFolderToParent = async (
   parentId: number | null,
   targetName: string
 ): Promise<void> => {
-  const source = folders.value.find(folder => folder.id === sourceId);
+  const source =
+    folders.value.find(folder => folder.id === sourceId) ??
+    createdFolders.value.find(folder => folder.id === sourceId);
   if (
     !canMoveFolders.value ||
     !source?.can_edit ||
@@ -760,6 +810,9 @@ const moveFolderToParent = async (
 /** Сразу обновляет название в карточке и заголовке открытой папки. */
 const folderSaved = (folder: IFileFolder): void => {
   folders.value = folders.value.map(item =>
+    item.id === folder.id ? folder : item
+  );
+  createdFolders.value = createdFolders.value.map(item =>
     item.id === folder.id ? folder : item
   );
   if (selectedFolder.value?.id === folder.id) selectedFolder.value = folder;
@@ -1495,6 +1548,7 @@ section.base-file-page:not(.base-file-page_grid) .base-file-page__files {
   flex-shrink: 0;
   gap: 2px;
   width: max-content;
+  height: 40px;
   padding: 0;
   transition: none;
 }
@@ -1502,9 +1556,9 @@ section.base-file-page:not(.base-file-page_grid) .base-file-page__files {
 .base-file-page__add-button {
   flex-shrink: 0;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
   padding: 0;
 }
 

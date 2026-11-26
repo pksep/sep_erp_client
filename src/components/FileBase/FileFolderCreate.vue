@@ -110,7 +110,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isForbiddenError } from '@pksep/reqi';
 import { IconNameEnum } from '@pksep/yui';
 import useDocuments from '@/api/documents';
 import useUsers from '@/api/users';
@@ -118,6 +118,7 @@ import { useAuthStore } from '@/stores/auth';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import { showMessage } from '@/utils';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
+import type { IFileFolder } from './interfaces/file-folder';
 import type {
   IFileFolderCreateProps,
   IFileFolderCreateEmit
@@ -139,6 +140,7 @@ const users = ref<IBoardUserOption[]>([]);
 const usersLoaded = ref(inheritsAccess);
 const isSaving = ref(false);
 const errorMessage = ref('');
+let nextTemporaryId = 0;
 
 /** Загружает тот же справочник пользователей, что и редактирование доступа. */
 const loadUsers = async (): Promise<void> => {
@@ -185,19 +187,35 @@ const save = async (): Promise<void> => {
 
   isSaving.value = true;
   errorMessage.value = '';
+  const userIds = members.value.map(Number);
+  const temporary: IFileFolder = {
+    id: --nextTemporaryId,
+    name: normalizedName,
+    parent_id: parentId ?? null,
+    owner_id: authStore.getAuth?.id ?? null,
+    ban: false,
+    files_count: 0,
+    access_user_ids: inheritsAccess ? [] : userIds,
+    can_edit: false
+  };
+  emit('creating', temporary);
 
   try {
-    const userIds = members.value.map(Number);
-    if (parentId === undefined) await createFolder(normalizedName, userIds);
-    else await createFolder(normalizedName, userIds, parentId);
+    const folder =
+      parentId === undefined
+        ? await createFolder(normalizedName, userIds)
+        : await createFolder(normalizedName, userIds, parentId);
     showMessage('', 'Папка создана', 's');
-    emit('created');
+    emit('created', folder, temporary.id);
     emit('close');
   } catch (error) {
+    emit('failed', temporary.id);
     // Не теряем название и выбранный доступ при отказе сервера или сетевом сбое.
     errorMessage.value = isClientError(error)
       ? error.message
       : 'Не удалось создать папку. Попробуйте ещё раз.';
+    // Отказ в доступе уже показывает общий обработчик 403.
+    if (!isForbiddenError(error)) showMessage('', errorMessage.value, 'e');
   } finally {
     isSaving.value = false;
   }

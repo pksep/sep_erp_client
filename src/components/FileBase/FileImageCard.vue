@@ -64,7 +64,12 @@
         :disabled="!props.file.id"
         @click.stop="shareFile"
       >
-        <YIcon :height="16" :name="IconNameEnum.externalLink" :width="16" />
+        <YIcon
+          color="var(--text-secondary)"
+          :height="16"
+          :name="IconNameEnum.externalLink"
+          :width="16"
+        />
       </button>
     </div>
 
@@ -621,7 +626,7 @@ onUnmounted((): void => {
   right: 4px;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--border-hover);
+  border: 1px solid var(--text-secondary);
   border-radius: 4px;
   background: var(--surface-overlay);
   color: var(--text-secondary);

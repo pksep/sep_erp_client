@@ -25,6 +25,7 @@
           :data-testid="`${props.dataTestid}-Card${folder.id}`"
           :dragging-folder-id="draggingFolderId"
           :folder="folder"
+          :is-creating="folder.id < 0"
           :is-moving-file="props.movingFolderId === folder.id"
           @archive="emit('archive', $event)"
           @drag-folder="draggingFolderId = $event"

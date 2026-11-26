@@ -1,7 +1,7 @@
 <template>
   <article
     class="file-folder-card"
-    :aria-busy="props.isMovingFile || undefined"
+    :aria-busy="props.isCreating || props.isMovingFile || undefined"
     :class="{
       'file-folder-card_drop-target': isDragOver && canReceiveFile,
       'file-folder-card_dragging': isDragging
@@ -20,6 +20,7 @@
       type="button"
       :aria-label="`Открыть папку ${props.folder.name}`"
       :data-testid="`${props.dataTestid}-Open`"
+      :disabled="props.isCreating"
       @click="emit('open', props.folder)"
     >
       <YIcon :height="90" :name="IconNameEnum.folderLarge" :width="90" />
@@ -34,7 +35,13 @@
       >{{ props.folder.name }}</span
     >
     <div class="file-folder-card__footer">
-      <span>{{ props.isMovingFile ? 'Перенос…' : filesLabel }}</span>
+      <span>{{
+        props.isCreating
+          ? 'Создание…'
+          : props.isMovingFile
+            ? 'Перенос…'
+            : filesLabel
+      }}</span>
       <YPopover :is-show="isMenuOpen" @close="closeMenu">
         <template #trigger>
           <button
@@ -45,6 +52,7 @@
             type="button"
             :aria-expanded="isMenuOpen"
             :data-testid="`${props.dataTestid}-MenuButton`"
+            :disabled="props.isCreating"
             @click.stop="toggleMenu"
             @keydown.esc.stop.prevent="closeAndFocus"
           >
@@ -155,11 +163,17 @@ const canDragFolder = computed((): boolean =>
       props.canMoveFolders &&
       props.folder.can_edit &&
       !props.folder.ban &&
+      !props.isCreating &&
       !props.isMovingFile
   )
 );
 const canReceiveFile = computed((): boolean =>
-  Boolean(props.canReceiveFiles && !props.folder.ban && !props.isMovingFile)
+  Boolean(
+    props.canReceiveFiles &&
+      !props.folder.ban &&
+      !props.isMovingFile &&
+      !props.isCreating
+  )
 );
 
 /** Доступная папка принимает файлы; перенос папок сохраняет проверку владения. */

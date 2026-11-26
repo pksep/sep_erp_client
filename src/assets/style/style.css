@@ -41,7 +41,7 @@ main.base-page .base-page__content :is(.filter__header, .filter-yui-kit__wrapper
   padding-block: 0;
 }
 
-main.base-page .base-page__content .file-window__filters :is(.switch-yui-kit-list, .select-list-yui-kit__current) {
+main.base-page .base-page__content .file-window__filters:not(.file-window__filters_with-search) :is(.switch-yui-kit-list, .select-list-yui-kit__current) {
   box-sizing: border-box;
   height: 44px;
 }
