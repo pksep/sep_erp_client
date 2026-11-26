@@ -5,7 +5,6 @@ import { parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import { ref } from 'vue';
 import { getTaskFieldPermissions } from '../src/views/TaskBoard/utils/task-field-permissions';
-import { canArchiveTask } from '../src/views/TaskBoard/utils/column-permissions';
 import type { ITaskApiPayload } from '../src/views/TaskBoard/interface/task-autosave';
 
 const task = {
@@ -20,29 +19,26 @@ const script = parse(source).descriptor.scriptSetup!.content;
 
 describe('task responsibilities', () => {
   it.each([true, false])(
-    'preserves role management independently of owner-only attributes: %j',
+    'preserves role management independently of role attribute editing: %j',
     (ownerOnly): void => {
-      expect(getTaskFieldPermissions(task, '1', ownerOnly)).toMatchObject({
+      const policy = { responsible: { canEditAttributes: !ownerOnly } };
+      expect(getTaskFieldPermissions(task, '1', policy)).toMatchObject({
         canEditFields: true,
         canEditAssignees: true
       });
       for (const actor of ['2', '4']) {
-        expect(getTaskFieldPermissions(task, actor, ownerOnly)).toMatchObject({
+        expect(getTaskFieldPermissions(task, actor, policy)).toMatchObject({
           canEditFields: false,
           canEditAssignees: true,
           canEditAttributes: !ownerOnly
         });
       }
       for (const actor of ['3', '5', null]) {
-        expect(getTaskFieldPermissions(task, actor, ownerOnly)).toMatchObject({
+        expect(getTaskFieldPermissions(task, actor, policy)).toMatchObject({
           canEditFields: false,
           canEditAssignees: false
         });
-        expect(canArchiveTask(task, actor)).toBe(false);
       }
-      expect(canArchiveTask(task, '1')).toBe(true);
-      expect(canArchiveTask(task, '2')).toBe(true);
-      expect(canArchiveTask({ ...task, responsibleIds: [] }, '2')).toBe(false);
     }
   );
 

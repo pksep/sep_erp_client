@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
+import type { BaseFilter } from '@pksep/yui';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import type { IProjectModalProps } from '@/views/TaskBoard/ModalProject.vue';
 
@@ -12,6 +13,27 @@ vi.mock('@/stores/task-board-projects', () => ({
 vi.mock('@/stores/permissions', () => ({
   usePermissionsStore: () => ({ canRequirement: (): boolean => true })
 }));
+vi.mock('@/api/board', async importOriginal => {
+  const original = await importOriginal<typeof import('@/api/board')>();
+
+  return {
+    ...original,
+    default: () => ({
+      ...original.default(),
+      fetchProjectBoardsWithColumnTitles: async (): Promise<object> => ({
+        ok: true,
+        data: [
+          { id: 20, title: 'Доска', columns: [{ id: 42, title: 'Открыто' }] },
+          {
+            id: 21,
+            title: 'Вторая доска',
+            columns: [{ id: 43, title: 'Ожидание' }]
+          }
+        ]
+      })
+    })
+  };
+});
 vi.mock('@/extensions/use-tour', () => ({
   useTour: () => ({ startThisTour: vi.fn() })
 }));
@@ -59,6 +81,30 @@ async function openProject(
 }
 
 describe('Доступность сохранения проекта', () => {
+  it('показывает настройки в стандартном сворачиваемом блоке и не сбрасывает значения при сворачивании', async (): Promise<void> => {
+    const wrapper = await openProject(savedProject);
+    const accordion = wrapper.get<HTMLDetailsElement>(
+      '[data-testid="ProjectModal-Settings"]'
+    );
+    const summary = accordion.get('summary');
+
+    expect(accordion.classes()).toContain('accordion-yui-kit');
+    expect(summary.text()).toBe('Дополнительные настройки');
+    expect(accordion.element.open).toBe(false);
+    await summary.trigger('click');
+    expect(accordion.element.open).toBe(true);
+
+    const setting = accordion.getComponent(
+      '[data-testid="ProjectModal-ShowInProduction"]'
+    );
+    setting.vm.$emit('update:modelValue', 'yes');
+    await summary.trigger('click');
+    expect(accordion.element.open).toBe(false);
+    await summary.trigger('click');
+    expect(accordion.element.open).toBe(true);
+    expect(setting.props('modelValue')).toBe('yes');
+  });
+
   it('требует непустое название и позволяет создать проект без необязательных полей', async (): Promise<void> => {
     const wrapper = await openProject();
     const save = wrapper.get<HTMLButtonElement>(
@@ -157,7 +203,7 @@ describe('Доступность сохранения проекта', () => {
     expect(save.element.disabled).toBe(true);
 
     const settings = wrapper.getComponent(
-      '[data-testid="ProjectModal-AttributesOwnerOnly"]'
+      '[data-testid="ProjectModal-TaskPermissions-controller-Attributes"]'
     );
     settings.vm.$emit('update:modelValue', 'no');
     await wrapper.vm.$nextTick();
@@ -177,6 +223,153 @@ describe('Доступность сохранения проекта', () => {
     await wrapper.vm.$nextTick();
     expect(save.element.disabled).toBe(false);
     expect(wrapper.props('project')?.tags?.[0].label).toBe('Тег');
+  });
+
+  it('сохраняет отдельные правила ролей и один список создателей задач', async (): Promise<void> => {
+    const wrapper = await openProject(savedProject);
+    const save = wrapper.get<HTMLButtonElement>(
+      '[data-testid="ProjectModal-SaveBtn"]'
+    );
+    const base = 'ProjectModal-TaskPermissions';
+    const choose = async (
+      suffix: string,
+      value: string | string[]
+    ): Promise<void> => {
+      wrapper
+        .getComponent<typeof BaseFilter>(`[data-testid="${base}-${suffix}"]`)
+        .vm.$emit('update:modelValue', value);
+      await wrapper.vm.$nextTick();
+    };
+
+    await wrapper
+      .get('[data-testid="ProjectModal-Permissions-Summary"]')
+      .trigger('click');
+    await wrapper
+      .get('[data-testid="ProjectModal-Permissions"]')
+      .trigger('toggle');
+    const permissions = wrapper.get('.project-task-permissions');
+    const headings = permissions.findAll(
+      ':scope > .short-information__category > h4.short-information__category-title'
+    );
+
+    expect(headings.map(heading => heading.text())).toEqual([
+      'Исполнитель',
+      'Ответственный',
+      'Контроллер',
+      'Создание задач'
+    ]);
+    expect(permissions.find(':scope > fieldset').exists()).toBe(false);
+
+    await choose('assignee-moveToColumnIds', ['42']);
+    await choose('assignee-moveFromColumnIds', ['none']);
+    await choose('assignee-Attributes', 'yes');
+    await choose('controller-Attributes', 'no');
+    const filter = wrapper.get(`[data-testid="${base}-CreationUsers"]`);
+    expect(
+      filter.get(`[data-testid="${base}-CreationUsers-Current"]`).text()
+    ).toBe('Все');
+    expect(
+      filter.get<HTMLInputElement>(
+        `[data-testid="${base}-CreationUsers-Checkbox-0"]`
+      ).element.checked
+    ).toBe(true);
+    expect(
+      filter.get<HTMLInputElement>(
+        `[data-testid="${base}-CreationUsers-Checkbox-1"]`
+      ).element.checked
+    ).toBe(true);
+
+    await filter
+      .get(`[data-testid="${base}-CreationUsers-Options-1"]`)
+      .trigger('click');
+    expect(save.element.disabled).toBe(false);
+    await save.trigger('click');
+    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
+      taskPermissions: {
+        assignee: {
+          moveToColumnIds: [42],
+          moveFromColumnIds: [],
+          canEditAttributes: true
+        },
+        controller: { canEditAttributes: false },
+        createUserIds: [7]
+      }
+    });
+  });
+
+  it('редактирует правила выбранной доски отдельно и возвращает общие правила', async (): Promise<void> => {
+    const wrapper = await openProject({
+      ...savedProject,
+      taskPermissions: { assignee: { moveToColumnIds: [42] } }
+    });
+    const section = wrapper.get('[data-testid="ProjectModal-Permissions"]');
+    const save = wrapper.get<HTMLButtonElement>(
+      '[data-testid="ProjectModal-SaveBtn"]'
+    );
+    const boardFilter = section.getComponent<typeof BaseFilter>(
+      '[data-testid="ProjectModal-PermissionBoards"]'
+    );
+    const movement = section.getComponent<typeof BaseFilter>(
+      '[data-testid="ProjectModal-TaskPermissions-assignee-moveToColumnIds"]'
+    );
+    const creation = section.getComponent<typeof BaseFilter>(
+      '[data-testid="ProjectModal-TaskPermissions-CreationUsers"]'
+    );
+    const resetSelector = '[data-testid="ProjectModal-ResetBoardPermissions"]';
+
+    expect(section.get('summary').text()).toBe('Разрешения для проекта');
+    expect(
+      wrapper
+        .get('[data-testid="ProjectModal-Settings"]')
+        .find('.project-task-permissions')
+        .exists()
+    ).toBe(false);
+    expect(boardFilter.props('modelValue')).toBe('all');
+    await section.get('summary').trigger('click');
+    await section.trigger('toggle');
+    expect(movement.props('options').map(option => option.key)).toEqual([
+      'none',
+      '42',
+      '43'
+    ]);
+
+    boardFilter.vm.$emit('update:modelValue', '21');
+    await wrapper.vm.$nextTick();
+    expect(movement.props('options').map(option => option.key)).toEqual([
+      'none',
+      '43'
+    ]);
+    expect(movement.props('modelValue')).toEqual(['none']);
+    expect(save.element.disabled).toBe(true);
+
+    movement.vm.$emit('update:modelValue', ['none', '43']);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find(resetSelector).exists()).toBe(true);
+    await wrapper.get(resetSelector).trigger('click');
+    expect(movement.props('modelValue')).toEqual(['none']);
+    expect(save.element.disabled).toBe(true);
+
+    movement.vm.$emit('update:modelValue', ['none', '43']);
+    await wrapper.vm.$nextTick();
+    creation.vm.$emit('update:modelValue', []);
+    await wrapper.vm.$nextTick();
+    boardFilter.vm.$emit('update:modelValue', 'all');
+    await wrapper.vm.$nextTick();
+    expect(movement.props('modelValue')).toEqual(['42']);
+    expect(creation.props('modelValue')).toEqual(['7', '8']);
+    await save.trigger('click');
+    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
+      taskPermissions: {
+        assignee: { moveToColumnIds: [42] },
+        boards: [
+          {
+            boardId: 21,
+            assignee: { moveToColumnIds: [43] },
+            createUserIds: []
+          }
+        ]
+      }
+    });
   });
 
   it('проверяет названия и типы атрибутов, включая добавление и удаление пустой строки', async (): Promise<void> => {

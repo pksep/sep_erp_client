@@ -2,10 +2,7 @@ import { createRequestLimiter } from '@/utils/request-limiter';
 import { acceptHMRUpdate, defineStore } from 'pinia';
 import type { IColumnUpdatePayload } from '@/views/TaskBoard/interface/column-status';
 import { normalizeColumnStatus } from '@/views/TaskBoard/utils/column-status';
-import {
-  canArchiveTask,
-  normalizeColumnMovePermission
-} from '@/views/TaskBoard/utils/column-permissions';
+import { normalizeColumnMovePermission } from '@/views/TaskBoard/utils/column-permissions';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type {
   IPendingTaskField,
@@ -32,6 +29,7 @@ import type {
   ITaskBoardQueryFilters
 } from '@/views/TaskBoard/interface/board-pagination';
 import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
+import type { IProjectTaskPermissions } from '@/views/TaskBoard/interface/project-task-permissions';
 import { normalizeTaskEntity } from '@/views/TaskBoard/utils/task-entity';
 
 import type {
@@ -400,7 +398,7 @@ export const useTaskBoardStore = defineStore('task_board', {
     columns: [] as ITaskBoardColumn[],
     tasks: [] as ITaskBoardTask[],
     projectPrefix: '',
-    attributesOwnerOnly: true,
+    taskPermissions: null as IProjectTaskPermissions | null,
     taskAttributeDefinitions: [] as ITaskAttributeDefinition[],
     projectTags: [] as IBoardTagItem[],
     usersOptions: [] as IBoardUserOption[],
@@ -459,7 +457,7 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.taskFilters = createEmptyTaskQueryFilters();
       this.columnPageStates = {};
       this.projectPrefix = '';
-      this.attributesOwnerOnly = true;
+      this.taskPermissions = null;
       this.taskAttributeDefinitions = [];
       this.projectTags = [];
       this.usersOptions = [];
@@ -544,7 +542,7 @@ export const useTaskBoardStore = defineStore('task_board', {
         }
 
         this.projectPrefix = data?.prefix || '';
-        this.attributesOwnerOnly = data?.attributesOwnerOnly !== false;
+        this.taskPermissions = data?.taskPermissions ?? null;
         this.taskAttributeDefinitions = Array.isArray(
           data?.taskAttributeDefinitions
         )
@@ -1729,23 +1727,6 @@ export const useTaskBoardStore = defineStore('task_board', {
 
       if (!task) {
         return { ok: false, message: 'Задача не найдена' };
-      }
-
-      if (
-        task.columnId !== columnId &&
-        this.columns.find(column => column.id === columnId)?.status ===
-          'archived' &&
-        !canArchiveTask(
-          task,
-          (await import('./task-board-projects')).useTaskBoardProjectsStore()
-            .currentBoardUserId
-        )
-      ) {
-        return {
-          ok: false,
-          message:
-            'В архив задачу могут переместить только контроллеры и ответственные'
-        };
       }
 
       const previousColumnId = task.columnId;
