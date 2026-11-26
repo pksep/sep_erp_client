@@ -2,6 +2,7 @@
   <TableExcelExportControl
     ref="control"
     button-icon="printer"
+    button-type="outline"
     class="no-print"
     submit-label="Печать"
     :button-label="props.buttonLabel"

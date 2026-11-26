@@ -174,7 +174,7 @@
             <YButton
               data-testid="ModalOperationPathMetaloworking-Button-Export"
               data-tour-id="ModalOperationPathMetaloworking-Export"
-              type="outline"
+              type="primary"
               :aria-label="
                 exportDisabledReason
                   ? `Экспорт в EXCEL. ${exportDisabledReason}`

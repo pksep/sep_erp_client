@@ -204,7 +204,7 @@
             <YButton
               data-testid="ModalOperationPath-btn-StatusPrint"
               data-tour-id="ModalOperationPath-Export"
-              type="outline"
+              type="primary"
               :aria-label="
                 exportDisabledReason
                   ? `Экспорт в EXCEL. ${exportDisabledReason}`

@@ -12,6 +12,8 @@ interface TableColumnSelectionControlOptions {
   buttonIcon?: string;
   dataTestid?: string;
   buttonLabel?: string;
+  /** Excel использует синюю заливку; печать сохраняет рамочный тип. */
+  buttonType?: 'primary' | 'outline';
   /** Размер кнопки запуска под таблицей или в штатной панели модального окна. */
   buttonSize?: 'small' | 'medium';
   disabled?: boolean;
