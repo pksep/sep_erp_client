@@ -97,17 +97,6 @@
       <slot name="details" />
     </div>
 
-    <YBadges
-      v-if="view === 'list' && columnStatus !== undefined"
-      class="task-card__column-status"
-      :text="statusOption?.label || 'Без статуса'"
-      :type="
-        statusOption
-          ? BadgesTypeEnum[statusOption.type]
-          : BadgesTypeEnum.disabled
-      "
-    />
-
     <!-- Нижняя строка: приоритет, теги и показатели задачи. -->
     <div
       v-if="!hideBottom"
@@ -180,7 +169,6 @@
 import { KanbanCard } from '@pksep/erp-widgets';
 import '@pksep/erp-widgets/styles';
 import { computed } from 'vue';
-import { BadgesTypeEnum } from '@pksep/yui';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import TaskCardCounters from './TaskCardCounters.vue';
@@ -194,14 +182,13 @@ import { getTaskFieldPermissions } from './utils/task-field-permissions';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { handleTaskCalendarOpen } from './utils/task-calendar-position';
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
-import { COLUMN_STATUS_OPTIONS } from './utils/column-status';
 import type { ITaskCardProps } from './interface/task-card';
 
 // Старые потребители типов сохраняют прежний путь импорта.
 export type { ITask, TagOption } from './interface/task-card';
 
 const props = withDefaults(defineProps<ITaskCardProps>(), {
-  attributesOwnerOnly: true,
+  taskPermissions: null,
   hideBottom: false,
   summaryOnly: false,
   readOnly: false,
@@ -217,10 +204,6 @@ const props = withDefaults(defineProps<ITaskCardProps>(), {
   dataTestid: 'TaskCard'
 });
 
-const statusOption = computed(() =>
-  COLUMN_STATUS_OPTIONS.find(option => option.value === props.columnStatus)
-);
-
 const emit = defineEmits<{
   (e: 'update:priority', value: string): void;
   (e: 'update:tags', value: string[]): void;
@@ -233,7 +216,7 @@ const fieldPermissions = computed(() =>
   getTaskFieldPermissions(
     props.task,
     projectsStore.currentBoardUserId,
-    props.attributesOwnerOnly
+    props.taskPermissions
   )
 );
 
@@ -516,13 +499,6 @@ const assignees = computed(() =>
 .task-card.task-card--list .task-card__assignees {
   order: 8;
   margin-left: 12px;
-}
-
-.task-card.task-card--list .task-card__column-status {
-  order: 3;
-  flex-shrink: 0;
-  margin-left: 12px;
-  white-space: nowrap;
 }
 </style>
 

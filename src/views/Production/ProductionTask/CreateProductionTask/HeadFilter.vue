@@ -8,6 +8,7 @@
           :hint="dateTooltip"
         >
           <YCalendar
+            data-tour-id="CreateProductionTask-DateRange"
             is-range
             :data-testid="`BoardFilters-Calendar`"
             :range="state.filterObject.range"
@@ -19,6 +20,7 @@
           v-model="state.filterObject.typeOperationIds"
           class="modal-operation-teh__filter"
           data-testid="ModalOperationTeh-Content-Block-3-Filter"
+          data-tour-id="CreateProductionTask-OperationTypeFilter"
           default-option="Все"
           style="width: max-content"
           title="Тип операции:"
@@ -31,6 +33,7 @@
         <YFilterTag
           v-if="type === StockOrderType.ass"
           class="board-filters__readiness-to-assembly"
+          data-tour-id="CreateProductionTask-AssemblyReadinessFilter"
           title="Готовность к сборке: "
           :multiply="false"
           :options="state.readinessOptions"
@@ -41,6 +44,7 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          data-tour-id="CreateProductionTask-OrderFilter"
           :selected-ids="
             Array.isArray(state.filterObject.byOrder?.orderId)
               ? state.filterObject.byOrder.orderId
@@ -64,6 +68,7 @@
         <ProductionFilter
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
+          data-tour-id="CreateProductionTask-ProductionFilter"
           :selected-ids="initialProductionTaskIds"
           @unmount-select="selectProductionTask"
         />
@@ -72,6 +77,7 @@
           v-if="type === StockOrderType.ass"
           v-model="state.filterObject.shouldReadinessToComplectation"
           class="board-filters__readiness-to-complectation"
+          data-tour-id="CreateProductionTask-ComplectationReadinessFilter"
           name="read-to-complectation"
           :value="true"
         >

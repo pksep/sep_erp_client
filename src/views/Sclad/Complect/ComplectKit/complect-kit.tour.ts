@@ -17,29 +17,53 @@ export const complectKitTour: TourStep[] = [
     content: {
       title: 'Фильтр по заказу',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
+        'Фильтрует по <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">заказам склада и покупателей</a> из задач на отгрузку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Filter-Sborschik-2"]' },
     content: {
-      title: 'Сборщик:',
-      description: 'Фильтрация данных по значению «Сборщик:».'
+      title: 'Фильтр по сборщику',
+      description: 'Фильтрует по выбранному сборщику.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Filter-PoNaboram-3"]' },
     content: {
-      title: 'По наборам:',
-      description: 'Фильтрация данных по значению «По наборам:».'
+      title: 'Фильтр по наборам',
+      description:
+        'Фильтрует по состоянию набора. Можно показать наборы, которые ещё не переданы на производство или отгружены частично.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ComplectKit-Switch-AllKits"]' },
+    content: {
+      title: 'Все наборы',
+      description: 'Показывает все наборы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ComplectKit-Switch-ChangedKits"]' },
+    content: {
+      title: 'Измененные наборы',
+      description: 'Показывает измененные наборы и их количество.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ComplectKit-Filter-PoiskPoOboznacheniyuINaimenovaniyu-4"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Stolbec1-1"]' },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Выбор сущности',
+      description: 'Отметьте нужную сущность в таблице.'
     }
   },
   {
@@ -53,29 +77,28 @@ export const complectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Izobrazhenie-3"]' },
     content: {
       title: 'Изображение',
-      description: 'превью детали'
+      description: 'Изображение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Tip-4"]' },
     content: {
       title: 'Тип',
-      description: 'Тип документа (Медиа, КД, ЧЖ и т.д.).'
+      description: 'Тип сущности — сборочная единица или изделие.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Oboznachenie-5"]' },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Naimenovanie-6"]' },
     content: {
       title: 'Наименование',
-      description:
-        'Наименование СБ или изделия открывает карточку. Иконка внизу ячейки показывает количество операций и открывает производственный путь.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -93,7 +116,7 @@ export const complectKitTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на самой первой операции этой сущности.'
+        'Самая ранняя <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time" target="_blank" rel="noopener noreferrer" class="link">дата</a> начала работ на самое раннее производственное задание'
     }
   },
   {
@@ -103,7 +126,8 @@ export const complectKitTour: TourStep[] = [
     },
     content: {
       title: 'Расчётная дата изготовления',
-      description: 'Расчётная дата изготовления для текущей записи.'
+      description:
+        'По производственному пути это дата и время окончания последней операции: начало последней операции + время её выполнения.<br /><br />Сейчас в этом столбце отображается текущее время с учётом рабочего календаря.'
     }
   },
   {
@@ -119,7 +143,7 @@ export const complectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Sobrano-11"]' },
     content: {
       title: 'Собрано',
-      description: 'скомплектовано по текущей сборке'
+      description: 'Скомплектовано по текущей записи.'
     }
   },
   {
@@ -132,9 +156,9 @@ export const complectKitTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Stolbec13-13"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Меню действий',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'В меню по троеточию доступны «Примечание» и «Информация об отгрузке». Для изменённых наборов также доступно «Перенести в архив».'
     }
   },
   {
@@ -154,44 +178,10 @@ export const complectKitTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ComplectKit-Column-OstalosSobrat-16"]'
-    },
-    content: {
-      title: 'Осталось собрать',
-      description: '"Потребность по ЗС" - "оприходовано по ЗС" - "собрано"'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ComplectKit-Column-NaSklade-17"]' },
-    content: {
-      title: 'На складе',
-      description: '"собрано" - "передано на склад"'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ComplectKit-Column-PeredanoNaSborku-18"]'
-    },
-    content: {
-      title: 'Передано на сборку',
-      description: 'переданное на сборку кол-во'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ComplectKit-Column-OstalosPeredat-19"]'
-    },
-    content: {
-      title: 'Осталось передать',
-      description: 'не переданное на сборку кол-во'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="ComplectKit-Column-KolVo-20"]' },
     content: {
-      title: 'Кол-во',
-      description: 'скомплектованное кол-во по конкретному набору'
+      title: 'Количество',
+      description: 'Скомплектованное количество для текущей записи.'
     }
   },
   {
@@ -219,13 +209,37 @@ export const complectKitTour: TourStep[] = [
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ComplectKit-Filter-PoiskPoOboznacheniyuINaimenovaniyu-4"]'
+      element: '[data-tour-id="ComplectKit-Column-OstalosSobrat-16"]'
     },
     content: {
-      title: 'Поиск по обозначению и наименованию',
+      title: 'Осталось собрать',
       description:
-        'Фильтрация данных по значению «Поиск по обозначению и наименованию».'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0-%D1%81%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5-%D0%BD%D0%B0%D0%B1%D0%BE%D1%80%D1%8B" target="_blank" rel="noopener noreferrer">Количество</a> наборов, которые осталось собрать по заказу склада.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ComplectKit-Column-NaSklade-17"]' },
+    content: {
+      title: 'На складе',
+      description: '"собрано" - "передано на склад"'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComplectKit-Column-PeredanoNaSborku-18"]'
+    },
+    content: {
+      title: 'Передано на сборку',
+      description: 'Переданное на сборку количество.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComplectKit-Column-OstalosPeredat-19"]'
+    },
+    content: {
+      title: 'Осталось передать',
+      description: 'Не переданное на сборку количество.'
     }
   },
   {
@@ -243,7 +257,8 @@ export const complectKitTour: TourStep[] = [
     },
     content: {
       title: 'Раскомплектовать',
-      description: 'Выполняет действие «Раскомплектовать».'
+      description:
+        'Кнопка становится доступна после выбора сущности. Нажмите её, чтобы открыть окно «Раскомплектовка».'
     }
   },
   {
@@ -252,7 +267,8 @@ export const complectKitTour: TourStep[] = [
     },
     content: {
       title: 'Передать на сборку',
-      description: 'Выполняет действие «Передать на сборку».'
+      description:
+        'Кнопка становится доступна после выбора сущности. Нажмите её, чтобы открыть окно «Передача на сборку».'
     }
   }
 ];

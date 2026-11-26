@@ -412,7 +412,8 @@ const state = reactive({
     membersIds: string[];
     createdAt: string;
     tags?: TagItem[];
-    attributesOwnerOnly?: boolean;
+    taskPermissions?: IBoardProjectItem['taskPermissions'];
+    showInProduction?: boolean;
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   }
 });
@@ -634,7 +635,7 @@ const openEditModal = (project: IBoardProjectItem): void => {
   state.editingProject = {
     id: project.id,
     createdById: project.createdById,
-    attributesOwnerOnly: project.attributesOwnerOnly ?? true,
+    taskPermissions: project.taskPermissions ?? null,
     showInProduction: project.showInProduction ?? false,
     title: project.title,
     prefix: project.prefix,

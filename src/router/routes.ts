@@ -20,6 +20,7 @@ import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 import Health from '@/views/UI/Health.vue';
 import crmRoutes from '@/router/routes/crm/crm';
+import { createAppRoutes } from '@/router/routes/apps';
 
 /**
  * Объект со всеми роутами
@@ -27,9 +28,29 @@ import crmRoutes from '@/router/routes/crm/crm';
  */
 export const routes: RouteRecordRaw[] = [
   {
+    path: '/apps/',
+    name: 'mobile-app-shell',
+    component: () => import('@/views/MobileApps/MobileAppsLayout.vue'),
+    children: [
+      {
+        path: 'login',
+        name: 'mobile-login',
+        component: () => import('@/views/Authorization.vue'),
+        meta: { title: 'Вход' }
+      },
+      ...createAppRoutes(false)
+    ]
+  },
+  {
     component: () => import('@/layouts/MainLayout.vue'),
     path: '/',
     children: [
+      {
+        path: '/mcp/connect',
+        name: 'mcp-connect',
+        component: () => import('@/views/Mcp/McpConnect.vue'),
+        meta: { title: 'Подключение агента' }
+      },
       ...crmRoutes,
       {
         path: '',

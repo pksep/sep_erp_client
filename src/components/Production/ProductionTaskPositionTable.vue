@@ -1,5 +1,11 @@
 <template>
-  <YTable class="production-task-position-table">
+  <YTable
+    ref="dragTable"
+    class="production-task-position-table"
+    :class="{
+      'production-queue-drag-enabled': !props.readonly || props.readonlyReorder
+    }"
+  >
     <template #head>
       <YHeadTableRow class="production-task-position-table__head-row">
         <YTableTh
@@ -115,12 +121,16 @@
 
     <template #body-group>
       <Draggable
+        v-bind="productionQueueDragOptions"
         handle=".production-task-position-table__td_draggable"
         item-key="id"
         tag="tbody"
         :disabled="props.readonly && !props.readonlyReorder"
         :list="state.items"
         @change="handleMovedPosition"
+        @end="stopQueueDrag"
+        @start="startQueueDrag"
+        @unchoose="stopQueueDrag"
       >
         <template #item="{ element: entity, index: idx }">
           <YTableRow class="production-task-position-table__row">
@@ -129,6 +139,7 @@
               v-if="!props.readonly || props.readonlyReorder"
               :class="{
                 'production-task-position-table__td': true,
+                'drag-handle_active': !props.readonly || props.readonlyReorder,
                 'production-task-position-table__td_draggable':
                   !props.readonly || props.readonlyReorder
               }"
@@ -358,7 +369,15 @@ import {
   WorkingItemType
 } from '@pksep/zod-shared';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
-import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
+import {
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
+import { Table } from '@pksep/yui';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import Draggable from 'vuedraggable';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
@@ -400,6 +419,13 @@ const props = withDefaults(defineProps<IProductionTaskPositionTableProps>(), {
   readonlyReorder: false
 });
 const emit = defineEmits<IProductionTaskPositionTableEmit>();
+const dragTable = useTemplateRef<InstanceType<typeof Table>>('dragTable');
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => dragTable.value?.scrollWrapperRef?.slotRef,
+    () => !props.readonly || props.readonlyReorder
+  );
 
 const state = reactive<{
   items: IProductionTaskPositionWithAction[];
@@ -619,6 +645,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.production-task-position-table {
+  max-height: calc(100dvh - 260px);
+}
+
 .production-task-position-table {
   color: var(--text-primary);
 }

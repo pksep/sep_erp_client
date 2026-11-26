@@ -16,6 +16,16 @@ export async function isAuth(
       const authStore = useAuthStore();
       authStore.unAuth();
 
+      if (to.name === 'mobile-login') {
+        if (!sessionStorage.getItem('redirectUrl'))
+          sessionStorage.setItem('redirectUrl', '/apps/');
+        return next();
+      }
+      if (to.path === '/apps' || to.path.startsWith('/apps/')) {
+        sessionStorage.setItem('redirectUrl', to.fullPath);
+        return next({ name: 'mobile-login', replace: true });
+      }
+
       if (to.path !== from.path) {
         sessionStorage.setItem('redirectUrl', to.fullPath);
         showMessage('', 'Пользователь не авторизирован', 'e');
@@ -24,6 +34,8 @@ export async function isAuth(
         next();
       }
     } else {
+      if (to.name === 'mobile-login')
+        return next({ name: 'mobile-apps', replace: true });
       await permissionAccess(to, from, next);
 
       // После подтверждения сессии проверка не задерживает переход по маршруту.

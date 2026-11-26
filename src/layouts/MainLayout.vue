@@ -82,6 +82,7 @@ import usePageLoader from '@/extensions/loader/use-page-loader';
 import { useCentralSessionHeartbeat } from '@/extensions/use-central-session-heartbeat';
 import { useUserActivity } from '@/extensions/use-user-activity';
 import { useProductionRecalculationNotification } from '@/extensions/use-production-recalculation-notification';
+import { getAppsPageTitle } from '@/views/MobileApps/revision-types';
 
 const authStore = useAuthStore();
 
@@ -161,13 +162,19 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
     return defaultItem;
   }
 
-  const items = routesWithBreadcrumbs.map(record => ({
-    title:
-      record.name === 'project'
-        ? projectBreadcrumbTitle.value
-        : record.meta.title,
-    path: record.path
-  }));
+  const items = routesWithBreadcrumbs.map(record => {
+    if (route.meta.appsInSettings && record.name === route.name) {
+      return { title: getAppsPageTitle(route), path: route.path };
+    }
+
+    return {
+      title:
+        record.name === 'project'
+          ? projectBreadcrumbTitle.value
+          : record.meta.title,
+      path: record.path
+    };
+  });
 
   // Заголовок базы материалов вычисляется при переходе и отсутствует в route.matched.
   if (

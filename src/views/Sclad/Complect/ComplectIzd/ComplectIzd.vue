@@ -3,7 +3,7 @@
     class="complect-idz"
     data-testid="CompletIzd"
     data-tour-id="ComplectIzd-Main"
-    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
+    @unmount-support="startThisTour()"
   >
     <template #title> Комплектация изделий на план </template>
 
@@ -32,6 +32,7 @@
               v-model="stateTable.type"
               class="complect-idz__chip"
               data-testid="CompletIzd-Content-Table-Chips-All"
+              data-tour-id="ComplectIzd-Switch-AllKits"
               name="kits"
               type="radio"
               value="all"
@@ -43,6 +44,7 @@
               v-model="stateTable.type"
               class="complect-idz__chip"
               data-testid="CompletIzd-Content-Table-Chips-Changed"
+              data-tour-id="ComplectIzd-Switch-ChangedKits"
               name="kits"
               type="radio"
               value="changed"
@@ -77,11 +79,6 @@
 <script setup lang="ts">
 import { complectIzdTour } from './complect-izd.tour';
 import { useTour } from '@/extensions/use-tour';
-import { calculatedStartDelayTour } from './calculated-start-delay.tour';
-const { startThisTour: startCalculatedStartDelayTour } = useTour(
-  'ComplectIzd-calculated-start-delay',
-  calculatedStartDelayTour
-);
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import { onMounted } from 'vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';

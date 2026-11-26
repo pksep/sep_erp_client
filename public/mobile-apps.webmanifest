@@ -1,0 +1,15 @@
+{
+  "id": "/apps/",
+  "name": "Приложения ПК СЭП",
+  "short_name": "ПК СЭП",
+  "lang": "ru",
+  "start_url": "/apps/",
+  "scope": "/apps/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icon/favicon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon/apps-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

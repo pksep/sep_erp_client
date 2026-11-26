@@ -15,6 +15,7 @@ export interface ITaskLocationProject {
   id: number;
   title: string;
   members?: { userId: number | string }[];
+  taskPermissions?: IProjectTaskPermissions | null;
 }
 
 export interface ITaskLocationPickerProps {
@@ -52,3 +53,4 @@ export interface ITaskRelocatedEvent {
   toColumnId: number;
   order: number;
 }
+import type { IProjectTaskPermissions } from './project-task-permissions';

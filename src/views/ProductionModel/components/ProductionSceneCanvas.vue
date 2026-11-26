@@ -36,6 +36,14 @@
         :y2="label.top + label.height"
       />
     </svg>
+    <div
+      v-for="zone in frame.zones?.filter(item => item.visible)"
+      :key="zone.id"
+      class="scene-zone-name"
+      :style="{ left: `${zone.point.x}px`, top: `${zone.point.y}px` }"
+    >
+      {{ zone.name }}
+    </div>
     <component
       :is="activities[label.id]?.href ? 'a' : 'div'"
       v-for="label in labels"
@@ -288,11 +296,8 @@ let labelsResumeTimer: ReturnType<typeof setTimeout> | undefined;
 const labels = computed(
   (): SceneLabel[] =>
     frozenLabels.value ??
-    layoutSceneLabels(
-      frame.value.anchors,
-      viewport.value,
-      props.selectedId,
-      props.editing
+    layoutSceneLabels(frame.value.anchors, viewport.value, props.selectedId, [
+      ...(props.editing
         ? frame.value.edges
             .filter(edge => edge.visible)
             .map(edge => ({
@@ -301,8 +306,16 @@ const labels = computed(
               width: 44,
               height: 44
             }))
-        : []
-    )
+        : []),
+      ...(frame.value.zones ?? [])
+        .filter(zone => zone.visible)
+        .map(zone => ({
+          left: zone.point.x - 100,
+          top: zone.point.y - 12,
+          width: 200,
+          height: 24
+        }))
+    ])
 );
 const selectedStation = computed(() =>
   props.stations.find(station => station.id === props.selectedId)
@@ -356,7 +369,8 @@ const canAddAt = (point: GridPoint): boolean =>
   canPlaceStation(
     { ...equipmentPlacementDefaults, ...point },
     props.stations,
-    props.dimensions
+    props.dimensions,
+    props.walls
   );
 
 /** Открытие существующего справочника не создаёт оборудование и не пишет карту. */
@@ -434,7 +448,12 @@ const pointerMove = (event: PointerEvent): void => {
     };
     scene.value.setHighlight(
       current.candidate,
-      canPlaceStation(current.candidate, props.stations, props.dimensions)
+      canPlaceStation(
+        current.candidate,
+        props.stations,
+        props.dimensions,
+        props.walls
+      )
     );
     return;
   }
@@ -452,7 +471,12 @@ const pointerMove = (event: PointerEvent): void => {
   scene.value.setHighlight(
     candidate,
     candidate
-      ? canPlaceStation(candidate, props.stations, props.dimensions)
+      ? canPlaceStation(
+          candidate,
+          props.stations,
+          props.dimensions,
+          props.walls
+        )
       : true
   );
 };
@@ -547,6 +571,11 @@ watch(
   id => scene.value?.setSelected(id)
 );
 watch(
+  () => [props.walls, props.zones],
+  () => scene.value?.setArchitecture(props.walls, props.zones),
+  { deep: true }
+);
+watch(
   () => props.editing,
   () => cancelGesture()
 );
@@ -567,6 +596,7 @@ onMounted(() => {
       onUnavailable: () => emit('unavailable')
     });
     scene.value.setContent(props.dimensions, props.stations);
+    scene.value.setArchitecture(props.walls, props.zones);
     scene.value.setSelected(props.selectedId);
   } catch {
     scene.value?.dispose();
@@ -604,9 +634,25 @@ onUnmounted(() => {
 .scene-host:active {
   cursor: grabbing;
 }
-.scene-host:focus-visible {
-  outline: 2px solid var(--text-link);
-  outline-offset: -3px;
+.scene-host:focus,
+.scene-host:focus-visible,
+.scene-host :deep(canvas:focus),
+.scene-host :deep(canvas:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.scene-zone-name {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--text-secondary);
+  background: var(--surface-overlay);
+  border-radius: 4px;
+  padding: 2px 6px;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 .label-leaders {
   position: absolute;

@@ -18,7 +18,7 @@ export const comingToScladTour: TourStep[] = [
       element: '[data-tour-id="ComingToSclad-Filter-ArrivalDate"]'
     },
     content: {
-      title: 'Дата прихода',
+      title: 'Фильтр по дате прихода',
       description: 'Фильтрует список приходов по выбранному периоду дат.'
     }
   },
@@ -46,9 +46,8 @@ export const comingToScladTour: TourStep[] = [
       element: '[data-tour-id="ComingToScladTable-Column-Stolbec1-1"]'
     },
     content: {
-      title: 'Действия',
-      description:
-        'При клике по троеточию доступно открытие модального окна «Примечание».'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступно «Примечание».'
     }
   },
   {
@@ -87,7 +86,7 @@ export const comingToScladTour: TourStep[] = [
     },
     content: {
       title: '№ Заказа',
-      description: 'Номер заказа.'
+      description: 'Номер заказа для текущей записи.'
     }
   },
   {

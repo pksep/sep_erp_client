@@ -306,23 +306,6 @@ onMounted(async () => {
   align-items: center;
 }
 
-button.button-yui-kit.authorization__button--login {
-  background: var(--text-brand);
-  font-size: 20px;
-  padding: 16px 13px;
-  justify-content: center;
-  &:focus,
-  &:focus-visible,
-  &:hover {
-    color: var(--surface-overlay);
-    background: #548cf6;
-  }
-  &.disabled-yui-kit {
-    color: var(--text-secondary);
-    background: var(--action-disabled-bg);
-  }
-}
-
 .authorization__label {
   color: var(--text-light-color);
 }
@@ -381,6 +364,8 @@ label.authorization__label.authorization__label--checkbox {
 
 .authorization__combobox {
   --width: 460px;
+  position: relative;
+
   & :deep(input.combobox__input) {
     width: var(--width);
     appearance: none;
@@ -401,6 +386,12 @@ label.authorization__label.authorization__label--checkbox {
     }
   }
   & :deep(.filter__options) {
+    position: absolute;
+    inset-inline: 0;
+    /* Позицию в окне задаёт компонент, здесь список привязан к полю. */
+    top: 100% !important;
+    box-sizing: border-box;
+    width: auto;
     padding: 5px 10px;
     max-height: 185px;
     max-width: 100%;
@@ -431,13 +422,17 @@ header.authorization__header {
   align-items: center;
 }
 
-@media (width <= 640px) {
+@media (max-width: 700px), (max-width: 980px) and (max-height: 600px) {
   .authorization__block--login {
     align-self: center;
     margin-top: 15px;
     margin-bottom: 15px;
-    padding-inline: 15px;
-    grid-template-columns: max-content;
+    width: min(100%, 460px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .authorization__save-account {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
   }
   .authorization__title {
     margin-top: 0;
@@ -449,7 +444,7 @@ header.authorization__header {
   }
 
   .authorization__combobox {
-    --width: 348px;
+    --width: 100%;
   }
   .authorization__combobox :deep(.filter__options) {
     max-height: 117px;
@@ -460,15 +455,6 @@ header.authorization__header {
   :deep(fieldset.input-yui-kit.authorization__input)
     input.input-yui-kit__input {
     padding-block: 17.5px;
-  }
-}
-
-@media (width <= 384px) {
-  .authorization__combobox {
-    --width: 332px;
-  }
-  .authorization__block-sessions-login {
-    max-height: 573px;
   }
 }
 </style>

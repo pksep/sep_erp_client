@@ -194,6 +194,13 @@
         </router-link>
 
         <router-link
+          data-testid="SettingsPage-Link-Apps"
+          :to="{ name: 'settings-apps' }"
+        >
+          <Card class="setting-card">Приложения</Card>
+        </router-link>
+
+        <router-link
           v-permission-disabled="{
             resource: 'settings.positions',
             action: 'view'
