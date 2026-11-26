@@ -101,7 +101,7 @@
             </div>
             <YButton
               v-permission-disabled="PROJECTS_PERMISSIONS.create"
-              class="project-modal__tag-add"
+              class="project-modal__action project-modal__action--compact"
               data-tour-id="ModalProject-Button-DobavitTeg-2"
               size="little"
               type="outline"
@@ -111,7 +111,7 @@
               <template #left-icon>
                 <YIcon name="plus" :height="16" :width="16" />
               </template>
-              Добавить тег
+              <span>Добавить тег</span>
             </YButton>
           </div>
         </div>
@@ -155,7 +155,7 @@
           <div class="project-modal__tags">
             <YButton
               v-permission-disabled="taskAttributePermission"
-              class="project-modal__tag-add"
+              class="project-modal__action project-modal__action--compact"
               size="little"
               type="outline"
               :data-testid="`${props.dataTestid}-AddAttributeBtn`"
@@ -164,7 +164,7 @@
               <template #left-icon>
                 <YIcon name="plus" :height="16" :width="16" />
               </template>
-              Добавить атрибут
+              <span>Добавить атрибут</span>
             </YButton>
           </div>
         </div>
@@ -183,11 +183,77 @@
           />
         </div>
 
-        <!-- Сохраняем настройки, отсутствующие на макете, в доступном раскрываемом разделе. -->
-        <details class="project-modal__settings">
-          <summary :data-testid="`${props.dataTestid}-SettingsToggle`">
-            Дополнительные настройки
-          </summary>
+        <YAccordion
+          class="project-modal__settings"
+          :data-testid="`${props.dataTestid}-Permissions`"
+          :open="state.permissionsOpen"
+          @toggle="loadPermissionColumns"
+        >
+          <template #summary>
+            <span class="project-modal__settings-title"
+              >Разрешения для проекта</span
+            >
+          </template>
+          <div class="project-modal__settings-content">
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">Доски</h4>
+              <YBaseFilter
+                title=""
+                default-option="Все доски"
+                aria-label="Доски"
+                is-use-anchor
+                :data-testid="`${props.dataTestid}-PermissionBoards`"
+                :model-value="
+                  permissionBoardId == null ? 'all' : String(permissionBoardId)
+                "
+                :options="permissionBoardOptions"
+                :disabled="permissionColumnsLoading"
+                :is-posible-to-clear="false"
+                @update:model-value="selectPermissionBoard"
+              />
+              <template v-if="permissionBoardId != null">
+                <YButton
+                  v-if="hasBoardPermissionRules"
+                  class="project-modal__permission-reset"
+                  size="little"
+                  type="outline"
+                  :data-testid="`${props.dataTestid}-ResetBoardPermissions`"
+                  @click="resetBoardPermissions"
+                >
+                  Использовать правила проекта
+                </YButton>
+                <p v-else class="project-modal__permission-note">
+                  Действуют правила проекта. Изменения здесь затронут только
+                  выбранную доску.
+                </p>
+              </template>
+            </div>
+            <ProjectTaskPermissionSettings
+              v-model="permissionEditor"
+              :columns="permissionColumns"
+              :data-testid="`${props.dataTestid}-TaskPermissions`"
+              :loading="permissionColumnsLoading"
+              :users="permissionUsers"
+            />
+            <p v-if="permissionColumnsFailed" role="status">
+              Не удалось загрузить доски и колонки. Сверните и снова откройте
+              разрешения.
+            </p>
+          </div>
+        </YAccordion>
+
+        <YAccordion
+          class="project-modal__settings"
+          :data-testid="`${props.dataTestid}-Settings`"
+        >
+          <template #summary>
+            <span
+              class="project-modal__settings-title"
+              :data-testid="`${props.dataTestid}-SettingsToggle`"
+            >
+              Дополнительные настройки
+            </span>
+          </template>
           <div class="project-modal__settings-content">
             <div class="short-information__category">
               <h4 class="short-information__category-title">Ключ проекта</h4>
@@ -198,26 +264,6 @@
                 disabled
                 hide-clear-button
                 :data-testid="`${props.dataTestid}-PrefixInput`"
-              />
-            </div>
-            <div class="short-information__category">
-              <h4 class="short-information__category-title">
-                Атрибуты можно менять только владельцу
-              </h4>
-              <YBaseFilter
-                default-option="Да"
-                title=""
-                is-use-anchor
-                :data-testid="`${props.dataTestid}-AttributesOwnerOnly`"
-                :is-posible-to-clear="false"
-                :model-value="state.form.attributesOwnerOnly ? 'yes' : 'no'"
-                :options="[
-                  { key: 'yes', value: 'Да' },
-                  { key: 'no', value: 'Нет' }
-                ]"
-                @update:model-value="
-                  value => (state.form.attributesOwnerOnly = value !== 'no')
-                "
               />
             </div>
             <div class="short-information__category">
@@ -241,7 +287,7 @@
               />
             </div>
           </div>
-        </details>
+        </YAccordion>
       </section>
     </template>
 
@@ -249,12 +295,13 @@
       <div class="project-modal__buttons">
         <div class="project-modal__buttons-left">
           <YButton
+            class="project-modal__action"
             data-tour-id="ModalProject-Button-Otmenit-3"
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
           >
-            Отменить
+            <span>Отменить</span>
           </YButton>
 
           <YButton
@@ -262,12 +309,13 @@
               resource: 'general.projects',
               action: isEditMode ? 'update' : 'create'
             }"
+            class="project-modal__action"
             data-tour-id="ModalProject-Button-Sohranit-4"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="isSaveDisabled"
             @click="handleSave"
           >
-            {{ isEditMode ? 'Сохранить' : 'Создать' }}
+            <span>{{ isEditMode ? 'Сохранить' : 'Создать' }}</span>
           </YButton>
         </div>
 
@@ -277,7 +325,7 @@
             resource: 'general.projects',
             action: 'archive'
           }"
-          class="project-modal__buttons-archive"
+          class="project-modal__action project-modal__buttons-archive"
           data-tour-id="ModalProject-Button-VArhiv-5"
           type="outline"
           :data-testid="`${props.dataTestid}-ArchiveBtn`"
@@ -292,7 +340,7 @@
           <template #left-icon>
             <YIcon name="archive" :height="16" :width="16" />
           </template>
-          Архив
+          <span>Архив</span>
         </YButton>
       </div>
 
@@ -333,13 +381,26 @@
 import { useTour } from '@/extensions/use-tour';
 import { usePageTitle } from '@/extensions/use-page-title';
 import { modalProjectTour } from './modal-project.tour';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { isEqual } from 'lodash';
 import { Badges as YBadges } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalTag from './ModalTag.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
+import ProjectTaskPermissionSettings from './ProjectTaskPermissionSettings.vue';
+import useBoardApi from '@/api/board';
+import type {
+  IProjectBoardColumnCatalog,
+  IProjectTaskPermissions,
+  ITaskPermissionRules
+} from './interface/project-task-permissions';
+import {
+  normalizeProjectTaskPermissions,
+  normalizeTaskPermissionRules,
+  permissionRulesForBoardEditor,
+  restrictTaskPermissionMembers
+} from './utils/project-task-permissions';
 import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -375,7 +436,7 @@ export interface IProjectModalProps {
     membersIds: string[];
     createdAt: string;
     tags?: TagItem[];
-    attributesOwnerOnly?: boolean;
+    taskPermissions?: IProjectTaskPermissions | null;
     showInProduction?: boolean;
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   } | null;
@@ -398,7 +459,7 @@ const emit = defineEmits<{
       description: string;
       membersIds: string[];
       tags: TagItem[];
-      attributesOwnerOnly: boolean;
+      taskPermissions: IProjectTaskPermissions | null;
       showInProduction: boolean;
       taskAttributeDefinitions: ITaskAttributeDefinition[];
     }
@@ -452,6 +513,7 @@ const createdDate = computed(() => {
 });
 
 const state = reactive({
+  permissionsOpen: false,
   isConfirmOpen: false,
   isTagModalOpen: false,
   isTagConfirmOpen: false,
@@ -463,11 +525,166 @@ const state = reactive({
     description: '',
     membersIds: [String(authStore.getAuth?.id || '1')] as string[],
     tags: [] as TagItem[],
-    attributesOwnerOnly: true,
+    taskPermissions: null as IProjectTaskPermissions | null,
     showInProduction: false,
     taskAttributeDefinitions: [] as ITaskAttributeDefinition[]
   }
 });
+
+const api = useBoardApi();
+const permissionBoards = ref<IProjectBoardColumnCatalog[]>([]);
+const permissionBoardId = ref<number | null>(null);
+const permissionColumnsLoading = ref(false);
+const permissionColumnsFailed = ref(false);
+let permissionColumnRequest = 0;
+let permissionCatalogProjectId: number | null = null;
+
+const permissionBoardOptions = computed(() => [
+  { key: 'all', value: 'Все доски' },
+  ...permissionBoards.value.map(board => ({
+    key: String(board.id),
+    value: board.title
+  }))
+]);
+
+const permissionColumns = computed(() =>
+  permissionBoards.value
+    .filter(
+      board =>
+        permissionBoardId.value === null || board.id === permissionBoardId.value
+    )
+    .flatMap(board =>
+      (board.columns ?? []).map(column => ({
+        key: String(column.id),
+        value:
+          permissionBoardId.value == null
+            ? `${column.title} · ${board.title}`
+            : column.title
+      }))
+    )
+);
+
+const selectedBoardPermissionRules = computed(() =>
+  state.form.taskPermissions?.boards?.find(
+    board => board.boardId === permissionBoardId.value
+  )
+);
+
+const hasBoardPermissionRules = computed(
+  (): boolean => selectedBoardPermissionRules.value != null
+);
+
+const permissionEditor = computed<ITaskPermissionRules | null>({
+  get(): ITaskPermissionRules | null {
+    if (permissionBoardId.value == null)
+      return normalizeTaskPermissionRules(state.form.taskPermissions);
+    if (selectedBoardPermissionRules.value)
+      return normalizeTaskPermissionRules(selectedBoardPermissionRules.value);
+
+    const columnIds = new Set(
+      permissionColumns.value.map(option => Number(option.key))
+    );
+
+    return permissionRulesForBoardEditor(state.form.taskPermissions, columnIds);
+  },
+  set(rules: ITaskPermissionRules | null): void {
+    const boardId = permissionBoardId.value;
+    const boards = state.form.taskPermissions?.boards ?? [];
+    if (boardId == null) {
+      state.form.taskPermissions = normalizeProjectTaskPermissions({
+        ...rules,
+        boards
+      });
+      return;
+    }
+    if (
+      !hasBoardPermissionRules.value &&
+      isEqual(rules, permissionEditor.value)
+    )
+      return;
+
+    state.form.taskPermissions = normalizeProjectTaskPermissions({
+      ...state.form.taskPermissions,
+      boards: [
+        ...boards.filter(board => board.boardId !== boardId),
+        { ...rules, boardId }
+      ].sort((left, right) => left.boardId - right.boardId)
+    });
+  }
+});
+
+/** Переключает область редактирования, не сбрасывая черновики правил. */
+function selectPermissionBoard(value: string | string[]): void {
+  const boardId = Number(value);
+
+  permissionBoardId.value = permissionBoards.value.some(
+    board => board.id === boardId
+  )
+    ? boardId
+    : null;
+}
+
+/** Снимает исключение: доска снова применяет общие правила. */
+function resetBoardPermissions(): void {
+  const permissions = state.form.taskPermissions;
+  if (!permissions?.boards) return;
+
+  state.form.taskPermissions = normalizeProjectTaskPermissions({
+    ...permissions,
+    boards: permissions.boards.filter(
+      board => board.boardId !== permissionBoardId.value
+    )
+  });
+}
+
+const permissionUsers = computed(() => {
+  const members = new Set(state.form.membersIds);
+  if (projectsStore.currentBoardUserId)
+    members.add(projectsStore.currentBoardUserId);
+
+  const users = props.usersOptions.filter(user => members.delete(user.key));
+
+  return [
+    ...users,
+    ...Array.from(members, key => ({
+      key,
+      value: `Пользователь №${key}`
+    }))
+  ];
+});
+
+/** Загружает только колонки редактируемого проекта при раскрытии настроек. */
+async function loadPermissionColumns(event: Event): Promise<void> {
+  const projectId = props.project?.id;
+  if (!(event.target instanceof HTMLDetailsElement) || !props.open) return;
+  state.permissionsOpen = event.target.open;
+  if (
+    !event.target.open ||
+    !projectId ||
+    permissionColumnsLoading.value ||
+    permissionCatalogProjectId === projectId
+  )
+    return;
+
+  const request = ++permissionColumnRequest;
+  permissionColumnsLoading.value = true;
+  permissionColumnsFailed.value = false;
+  try {
+    const result = await api.fetchProjectBoardsWithColumnTitles(projectId);
+    if (request !== permissionColumnRequest) return;
+    if (!result.ok || !Array.isArray(result.data))
+      throw new Error('Не удалось загрузить колонки');
+
+    permissionBoards.value = result.data;
+    permissionCatalogProjectId = projectId;
+  } catch {
+    if (request === permissionColumnRequest)
+      permissionColumnsFailed.value = true;
+  } finally {
+    if (request === permissionColumnRequest)
+      permissionColumnsLoading.value = false;
+  }
+}
 
 usePageTitle(() =>
   props.open ? state.form.name || props.project?.title || 'Новый проект' : null
@@ -521,8 +738,10 @@ const hasProjectChanges = computed((): boolean => {
   return (
     state.form.name !== project.title ||
     state.form.description !== project.description ||
-    state.form.attributesOwnerOnly !==
-      (project.attributesOwnerOnly !== false) ||
+    !isEqual(
+      state.form.taskPermissions,
+      normalizeProjectTaskPermissions(project.taskPermissions)
+    ) ||
     state.form.showInProduction !== (project.showInProduction === true) ||
     // Порядок выбора участников не изменяет состав проекта.
     !isEqual(
@@ -562,11 +781,19 @@ const isSaveDisabled = computed((): boolean => {
 watch(
   () => props.open,
   () => {
+    permissionColumnRequest += 1;
+    state.permissionsOpen = false;
+    permissionCatalogProjectId = null;
+    permissionBoards.value = [];
+    permissionBoardId.value = null;
+    permissionColumnsLoading.value = false;
+    permissionColumnsFailed.value = false;
     if (props.open) {
       if (props.project) {
         state.form.name = props.project.title;
-        state.form.attributesOwnerOnly =
-          props.project.attributesOwnerOnly !== false;
+        state.form.taskPermissions = normalizeProjectTaskPermissions(
+          props.project.taskPermissions
+        );
         state.form.showInProduction = props.project.showInProduction === true;
         state.form.prefix = props.project.prefix || '';
         state.form.description = props.project.description;
@@ -577,7 +804,7 @@ watch(
         ).map(definition => ({ ...definition }));
       } else {
         state.form.name = '';
-        state.form.attributesOwnerOnly = true;
+        state.form.taskPermissions = null;
         state.form.showInProduction = false;
         state.form.prefix = generateProjectPrefix('');
         state.form.description = '';
@@ -587,6 +814,22 @@ watch(
       }
     }
   }
+);
+
+watch(
+  () => state.form.membersIds,
+  (ids): void => {
+    const permissions = state.form.taskPermissions;
+    if (!permissions) return;
+    const members = new Set(ids);
+    if (projectsStore.currentBoardUserId)
+      members.add(projectsStore.currentBoardUserId);
+    const updated = restrictTaskPermissionMembers(permissions, members);
+    if (!isEqual(updated, permissions)) {
+      state.form.taskPermissions = updated;
+    }
+  },
+  { deep: true }
 );
 
 watch(
@@ -840,11 +1083,21 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
 }
 
 .project-modal__buttons :deep(.button-yui-kit) {
-  justify-content: center;
   min-width: 94px;
   height: 50px;
   font-size: 14px;
   line-height: 20px;
+}
+
+/* Иконка и строка текста центрируются как единая группа. */
+.project-modal__action.button-yui-kit {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.project-modal__action :deep(.icon-yui-kit) {
+  flex-shrink: 0;
 }
 
 .project-modal__buttons-left :deep(.primary-yui-kit) {
@@ -968,7 +1221,7 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
   color: var(--text-brand, #3b82f6);
 }
 
-.project-modal__tag-add {
+.project-modal__action--compact {
   min-height: 30px;
   padding: 4px 8px;
   font-size: 14px;
@@ -1027,21 +1280,31 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
   color: var(--text-brand);
 }
 
-.project-modal__settings {
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 20px;
+.project-modal__settings.accordion-yui-kit {
+  --background: var(--surface-input-secondary);
 }
 
-.project-modal__settings summary {
-  width: fit-content;
-  cursor: pointer;
+.project-modal__settings :deep(.accordion-yui-kit__summary) {
+  user-select: none;
+}
+
+.project-modal__settings-title {
+  color: var(--text-primary);
+}
+
+.project-modal__permission-reset {
+  justify-self: start;
+}
+
+.project-modal__permission-note {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 .project-modal__settings-content {
   display: grid;
   gap: 20px;
-  margin-top: 15px;
+  padding-inline: var(--padding-left, 15px) var(--padding-right, 15px);
   color: var(--text-primary);
 }
 

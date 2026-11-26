@@ -1,5 +1,6 @@
 import type { tablesEnumConfig } from '@pksep/zod-shared';
 import type { ITaskEntity } from '@/views/TaskBoard/interface/task-entity';
+import type { IProjectTaskPermissions } from '@/views/TaskBoard/interface/project-task-permissions';
 import type {
   ITaskAttributeDefinition,
   TTaskAttributeValues
@@ -37,6 +38,7 @@ export interface IExecutorBoardTask {
     projectTag: { id: number; label: string; color: string };
   }[];
   attributesOwnerOnly?: boolean;
+  taskPermissions?: IProjectTaskPermissions | null;
   /** Видимость в планировании не даёт доступа к полной карточке чужого проекта. */
   canReadTask?: boolean;
   createdById?: number;
@@ -64,6 +66,7 @@ export interface IExecutorBoardTaskPage {
     projectPrefix: string;
     displayContext?: IExecutorTaskDisplayContext;
     attributesOwnerOnly?: boolean;
+    taskPermissions?: IProjectTaskPermissions | null;
     canReadTask?: boolean;
     columnStatus?: string | null;
   }[];

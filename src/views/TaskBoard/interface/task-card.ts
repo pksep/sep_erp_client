@@ -1,7 +1,7 @@
-import type { TColumnStatus } from './column-status';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { TTaskBoardView } from './task-board-view';
 import type { TTaskAttributeValues } from './task-attribute';
+import type { ITaskPermissionRules } from './project-task-permissions';
 import type { ITaskEntity } from './task-entity';
 import type { ICommentCounter } from '@/components/Comments/interfaces/comment-counter';
 
@@ -55,8 +55,7 @@ export interface ITaskCardDateProps {
 }
 
 export interface ITaskCardProps {
-  attributesOwnerOnly?: boolean;
-  columnStatus?: TColumnStatus | null;
+  taskPermissions?: ITaskPermissionRules | null;
   commentCounter?: ICommentCounter;
   subtaskCounter?: ITaskCardSubtaskCounter;
   hideBottom?: boolean;

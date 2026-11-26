@@ -10,72 +10,39 @@ const script = parse(readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8'))
   .descriptor.scriptSetup!.content;
 
 describe('project custom attribute permissions', () => {
-  it('reacts to the project setting without granting controller powers or accepting an unknown actor', (): void => {
+  it('recomputes attributes for overlapping roles without granting controller management', (): void => {
     const state = reactive({
-      attributesOwnerOnly: true,
+      canEditAttributes: false,
       actor: '7' as string | null
     });
-    const task = { id: 1, controllerIds: ['3'], assigneeIds: [] };
+    const task = {
+      id: 1,
+      controllerIds: ['3'],
+      responsibleIds: ['7'],
+      assigneeIds: ['7']
+    };
     const access = computed(() =>
-      getTaskFieldPermissions(task, state.actor, state.attributesOwnerOnly)
+      getTaskFieldPermissions(task, state.actor, {
+        controller: { canEditAttributes: false },
+        responsible: { canEditAttributes: state.canEditAttributes }
+      })
     );
 
     expect(access.value.canEditAttributes).toBe(false);
-    state.attributesOwnerOnly = false;
-    expect(access.value).toEqual({
+    state.canEditAttributes = true;
+    expect(access.value).toMatchObject({
       canEditFields: false,
-      canEditAssignees: false,
+      canEditAssignees: true,
       canEditAttributes: true,
-      canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     });
     state.actor = null;
     expect(access.value.canEditAttributes).toBe(false);
-    state.actor = '7';
-    state.attributesOwnerOnly = true;
-    expect(access.value.canEditAttributes).toBe(false);
     state.actor = '3';
+    expect(access.value.canEditAttributes).toBe(false);
     expect(access.value.canEditFields).toBe(true);
   });
-
-  it.each([
-    [undefined, false, '7', false],
-    [true, false, '7', false],
-    [false, false, '7', true],
-    [false, false, null, false],
-    [true, true, '7', true]
-  ])(
-    'resolves setting %s and controller %s for actor %s',
-    (setting, controller, actor, expected): void => {
-      const start = script.indexOf('const canEditCustomAttributes =');
-      const end = script.indexOf('const hasPersistedTask =', start);
-      const actual = runInNewContext(
-        ts.transpileModule(
-          `${script.slice(start, end)}\ncanEditCustomAttributes.value;`,
-          {}
-        ).outputText,
-        {
-          computed,
-          props: { attributesOwnerOnly: setting },
-          fieldPermissions: ref(
-            getTaskFieldPermissions(
-              {
-                id: 1,
-                controllerIds: controller ? ['7'] : ['3'],
-                assigneeIds: []
-              },
-              actor,
-              setting
-            )
-          ),
-          projectsStore: { currentBoardUserId: actor }
-        }
-      );
-      expect(actual).toBe(expected);
-    }
-  );
-
   it.each([false, true])(
     'sends standard and custom values without granting task management: %s',
     (allowed): void => {

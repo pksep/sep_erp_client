@@ -1,82 +1,105 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { compileStyle, compileTemplate, parse } from '@vue/compiler-sfc';
-import postcss from 'postcss';
+import { compileTemplate, parse } from '@vue/compiler-sfc';
 import {
-  COLUMN_MOVE_PERMISSION_OPTIONS,
-  normalizeColumnMovePermission
-} from '../src/views/TaskBoard/utils/column-permissions';
+  canCreateProjectTask,
+  canMoveProjectTask,
+  getProjectTaskRoles
+} from '../src/views/TaskBoard/utils/project-task-permissions';
 
-describe('outgoing column permission controls', () => {
-  it('leaves a 12px gap below permission before the archive divider', (): void => {
+describe('project task permission controls', () => {
+  it('uses project rules instead of a column menu restriction', (): void => {
     const path = '../src/views/TaskBoard/ProjectPage.vue';
     const { descriptor } = parse(
       readFileSync(new URL(path, import.meta.url), 'utf8')
     );
-    const compiled = compileStyle({
-      filename: path,
-      id: 'column-spacing',
-      source: descriptor.styles[0].content,
-      scoped: true
-    });
-    expect(compiled.errors).toEqual([]);
-    let margin = '';
-    postcss.parse(compiled.code).walkRules(rule => {
-      if (!rule.selector.startsWith('.column-popover__divider[')) return;
-      rule.walkDecls('margin', declaration => {
-        margin = declaration.value;
-      });
-    });
-    expect(margin).toBe('12px 0 10px');
-  });
-
-  it('offers exactly two standard choices and defaults old columns to any actions', (): void => {
-    expect(COLUMN_MOVE_PERMISSION_OPTIONS.map(option => option.value)).toEqual([
-      'Любые действия',
-      'Могут двигать только контроллеры'
-    ]);
-    expect(normalizeColumnMovePermission(undefined)).toBe('any_actions');
-    expect(normalizeColumnMovePermission(null)).toBe('any_actions');
-    expect(normalizeColumnMovePermission('creators_only')).toBe(
-      'creators_only'
-    );
-  });
-
-  it('places a standard single-value filter after status and before archive controls', (): void => {
-    const source = readFileSync(
-      new URL('../src/views/TaskBoard/ProjectPage.vue', import.meta.url),
-      'utf8'
-    );
-    const { descriptor } = parse(source);
+    const template = descriptor.template!.content;
     expect(
       compileTemplate({
-        filename: 'ProjectPage.vue',
-        id: 'column-permissions',
-        source: descriptor.template!.content
+        filename: path,
+        id: 'project-permissions',
+        source: template
       }).errors
     ).toEqual([]);
-    const menu = descriptor.template!.content.slice(
-      descriptor.template!.content.indexOf(
-        'data-testid="ProjectPage-ColumnPopover"'
+    expect(template).not.toContain('ProjectPage-ColumnMovePermission');
+    expect(template).toContain('ProjectPage-ColumnDelete');
+    expect(template).toContain(':disabled="!canCreateInColumn(col.id)"');
+  });
+
+  it('combines directions independently and excludes actors without a task role', (): void => {
+    const task = {
+      id: 1,
+      createdById: 1,
+      responsibleIds: ['4'],
+      assigneeIds: ['4']
+    };
+    const policy = {
+      assignee: { moveFromColumnIds: [8], moveToColumnIds: [] },
+      responsible: { moveFromColumnIds: [], moveToColumnIds: [9] }
+    };
+    const roles = getProjectTaskRoles(task, '4');
+
+    expect(canMoveProjectTask(policy, roles, 'moveFromColumnIds', 8)).toBe(
+      true
+    );
+    expect(canMoveProjectTask(policy, roles, 'moveToColumnIds', 9)).toBe(true);
+    expect(canMoveProjectTask(policy, roles, 'moveToColumnIds', 10)).toBe(
+      false
+    );
+    expect(
+      canMoveProjectTask(
+        policy,
+        getProjectTaskRoles(task, '3'),
+        'moveToColumnIds',
+        9
       )
+    ).toBe(false);
+  });
+
+  it('allows all destinations by default and respects an explicit empty list', (): void => {
+    expect(canMoveProjectTask(null, ['assignee'], 'moveToColumnIds', 9)).toBe(
+      true
     );
-    const permissionIndex = menu.indexOf('>Разрешение</div>');
-    expect(permissionIndex).toBeGreaterThan(
-      menu.indexOf('>Статус колонки</div>')
-    );
-    expect(permissionIndex).toBeLessThan(
-      menu.indexOf('ProjectPage-ColumnDelete')
-    );
-    const filter = menu.slice(
-      permissionIndex,
-      menu.indexOf('<hr', permissionIndex)
-    );
-    expect(filter).toContain('<YBaseFilter');
-    expect(filter).toContain('default-option="Любые действия"');
-    expect(filter).toContain(
-      ':model-value="normalizeColumnMovePermission(col.movePermission)"'
-    );
-    expect(filter).not.toContain('is-posible-to-clear');
-    expect(filter).not.toContain('multiply');
+    expect(
+      canMoveProjectTask(
+        { assignee: { moveToColumnIds: [] } },
+        ['assignee'],
+        'moveToColumnIds',
+        9
+      )
+    ).toBe(false);
+    expect(
+      canMoveProjectTask(
+        { assignee: { moveToColumnIds: [9] } },
+        ['assignee'],
+        'moveToColumnIds',
+        9
+      )
+    ).toBe(true);
+  });
+
+  it('requires the user and column to be in the same creation group', (): void => {
+    const policy = {
+      createRules: [
+        { userIds: [1, 2], columnIds: [10] },
+        { userIds: [3], columnIds: [11] }
+      ]
+    };
+
+    expect(canCreateProjectTask(policy, '2', 10)).toBe(true);
+    expect(canCreateProjectTask(policy, '2', 11)).toBe(false);
+    expect(canCreateProjectTask(policy, '3', 11)).toBe(true);
+    expect(canCreateProjectTask({ createRules: [] }, '3', 11)).toBe(false);
+    expect(canCreateProjectTask(null, '3', 11)).toBe(true);
+  });
+
+  it('allows selected creators in any column of the chosen scope', (): void => {
+    const policy = { createUserIds: [2] };
+
+    expect(canCreateProjectTask(policy, '2', 10)).toBe(true);
+    expect(canCreateProjectTask(policy, '2', 11)).toBe(true);
+    expect(canCreateProjectTask(policy, '3', 10)).toBe(false);
+    expect(canCreateProjectTask({ createUserIds: [] }, '2', 10)).toBe(false);
+    expect(canCreateProjectTask(null, '2', 10)).toBe(true);
   });
 });
