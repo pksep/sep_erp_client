@@ -228,10 +228,11 @@ async function page(
   return { wrapper, router };
 }
 
-/** Передаёт запрос сетки в настоящий обработчик пагинации страницы. */
+/** Переключает страницу штатной кнопкой над сеткой файлов. */
 async function loadNextPage(wrapper: ReturnType<typeof mount>): Promise<void> {
-  // Сам IntersectionObserver проверяется с настоящей сеткой в file-image-grid.spec.ts.
-  wrapper.getComponent(FileImageList).vm.$emit('loadMore');
+  await wrapper
+    .get('[data-testid="BaseFile-FileWindow-PaginationTop-Next"]')
+    .trigger('click');
 
   await flushPromises();
 }
@@ -819,7 +820,7 @@ describe('File library display modes', () => {
   it('deduplicates pagination and ignores its old response after switching the scope', async (): Promise<void> => {
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(1)],
-      count: 2
+      count: 251
     });
     const { wrapper } = await page(undefined, { fileQ: '', viewMode: 'grid' });
     let complete: (value: {
@@ -843,7 +844,7 @@ describe('File library display modes', () => {
       .get('[data-testid="BaseFile-ViewSwitch-Item1"]')
       .trigger('click');
     await flushPromises();
-    complete!({ rows: [fileDocument(2)], count: 2 });
+    complete!({ rows: [fileDocument(2)], count: 251 });
     await flushPromises();
     const table = wrapper.get(
       '[data-testid="BaseFile-FileWindow-Table-Wrapper"]'
@@ -870,12 +871,12 @@ describe('File library display modes', () => {
   it('loads the next page requested by the grid', async (): Promise<void> => {
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(1)],
-      count: 2
+      count: 251
     });
     const { wrapper } = await page(undefined, { fileQ: '', viewMode: 'grid' });
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(2)],
-      count: 2
+      count: 251
     });
     await loadNextPage(wrapper);
     await flushPromises();
@@ -891,7 +892,7 @@ describe('File library display modes', () => {
   it('retries the failed next page without duplicating the loaded cards', async (): Promise<void> => {
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(1)],
-      count: 2
+      count: 251
     });
     const { wrapper } = await page(undefined, { fileQ: '', viewMode: 'grid' });
     api.fetchFilesByParams.mockRejectedValueOnce(new Error('Offline'));
@@ -899,10 +900,18 @@ describe('File library display modes', () => {
     await flushPromises();
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
+    ).toBe(false);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-PaginationTop-Count"]')
+        .text()
+    ).toBe('2 из 2');
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Error"]').exists()
     ).toBe(true);
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(2)],
-      count: 2
+      count: 251
     });
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Refresh"]')
@@ -913,7 +922,7 @@ describe('File library display modes', () => {
     );
     expect(
       wrapper.findAll('[data-testid="BaseFile-FileWindow-Grid-Card1"]')
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     expect(
       wrapper.findAll('[data-testid="BaseFile-FileWindow-Grid-Card2"]')
     ).toHaveLength(1);
@@ -1937,9 +1946,9 @@ describe('Root folders', () => {
     api.fetchFilesByParams
       .mockResolvedValueOnce({
         rows: [fileDocument(1), fileDocument(2)],
-        count: 3
+        count: 251
       })
-      .mockResolvedValueOnce({ rows: [fileDocument(3)], count: 3 });
+      .mockResolvedValueOnce({ rows: [fileDocument(3)], count: 251 });
     // Другой запрос уже архивировал папку, но подтверждение не должно её восстанавливать.
     api.fetchFolderById.mockResolvedValue(folder(1, { ban: true }));
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
@@ -2652,7 +2661,7 @@ describe('Nested folder navigation and dragging', (): void => {
         'Папка 5'
       );
       expect(wrapper.get('.base-title__title').text()).toBe('Папка 5');
-      expect(wrapper.find('nav').exists()).toBe(false);
+      expect(wrapper.find('.file-folder-navigation').exists()).toBe(false);
 
       // Настоящий Teleport сохраняет подсветку переноса в верхней области layout.
       const ancestor = target.querySelector(
@@ -3116,6 +3125,380 @@ describe('Nested folder navigation and dragging', (): void => {
       expect(api.moveFolder).not.toHaveBeenCalled();
     }
   );
+});
+
+describe('File grid page navigation', (): void => {
+  it.each(['Top', 'Bottom'])(
+    'immediately switches the page and shows skeletons from the %s control',
+    async (position): Promise<void> => {
+      api.fetchFilesByParams.mockResolvedValueOnce({
+        rows: [fileDocument(1)],
+        count: 501
+      });
+      // Настоящий Teleport сохраняет ref панели, к которой возвращается прокрутка.
+      const { wrapper } = await page(
+        undefined,
+        { viewMode: 'grid', fileQ: '' },
+        {
+          target: ref(document.createElement('div')),
+          isOverridden: ref(false)
+        }
+      );
+      await wrapper
+        .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
+        .setValue(true);
+      const scrollToStart = vi.fn();
+      Object.defineProperty(
+        wrapper.get('.file-window__toolbar').element,
+        'scrollIntoView',
+        { value: scrollToStart, configurable: true }
+      );
+      let complete: (value: { rows: ModelDocuments[]; count: number }) => void;
+      api.fetchFilesByParams.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            complete = resolve;
+          })
+      );
+
+      await wrapper
+        .get(`[data-testid="BaseFile-FileWindow-Pagination${position}-Next"]`)
+        .trigger('click');
+      await flushPromises();
+
+      expect(wrapper.findAll('.file-image-card')).toHaveLength(0);
+      expect(
+        wrapper.findAll('[data-testid="BaseFile-FileWindow-Grid-Skeleton"]')
+          .length
+      ).toBeGreaterThan(0);
+      for (const panel of ['Top', 'Bottom']) {
+        expect(
+          wrapper
+            .get(`[data-testid="BaseFile-FileWindow-Pagination${panel}-Count"]`)
+            .text()
+        ).toBe('2 из 3');
+        for (const direction of ['Previous', 'Next']) {
+          expect(
+            wrapper
+              .get(
+                `[data-testid="BaseFile-FileWindow-Pagination${panel}-${direction}"]`
+              )
+              .attributes('disabled')
+          ).toBeDefined();
+        }
+      }
+      expect(scrollToStart).toHaveBeenCalledWith({ block: 'start' });
+      expect(
+        wrapper
+          .get('[data-testid="BaseFile-FileWindow-Selection-Count"]')
+          .text()
+      ).toBe('Выбран 1 файл');
+
+      complete!({ rows: [fileDocument(251)], count: 501 });
+      await flushPromises();
+
+      expect(
+        wrapper
+          .find('[data-testid="BaseFile-FileWindow-Grid-Skeleton"]')
+          .exists()
+      ).toBe(false);
+      expect(
+        wrapper
+          .find('[data-testid="BaseFile-FileWindow-Grid-Card251"]')
+          .exists()
+      ).toBe(true);
+      expect(
+        wrapper
+          .get('[data-testid="BaseFile-FileWindow-PaginationTop-Next"]')
+          .attributes('disabled')
+      ).toBeUndefined();
+      expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1 })
+      );
+    }
+  );
+
+  it('replaces at most 250 cards and synchronizes the top and bottom controls', async (): Promise<void> => {
+    const documents = Array.from({ length: 501 }, (_, index) =>
+      fileDocument(index + 1)
+    );
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: documents.slice(0, 250),
+      count: 501
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    const top = '[data-testid="BaseFile-FileWindow-PaginationTop';
+    const bottom = '[data-testid="BaseFile-FileWindow-PaginationBottom';
+
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(250);
+    expect(wrapper.get(`${top}-Count"]`).text()).toBe('1 из 3');
+    expect(wrapper.get(`${bottom}-Count"]`).text()).toBe('1 из 3');
+    expect(
+      wrapper.get(`${top}-Previous"]`).attributes('disabled')
+    ).toBeDefined();
+    expect(
+      wrapper.get(`${bottom}-Previous"]`).attributes('disabled')
+    ).toBeDefined();
+    expect(wrapper.getComponent(FileImageList).props('hasMore')).toBe(false);
+
+    // Прокрутка больше не запрашивает следующую страницу библиотеки.
+    wrapper.getComponent(FileImageList).vm.$emit('loadMore');
+    await flushPromises();
+    expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
+
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: documents.slice(250, 500),
+      count: 501
+    });
+    await wrapper.get(`${bottom}-Next"]`).trigger('click');
+    await flushPromises();
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1 })
+    );
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(250);
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
+    ).toBe(false);
+    expect(wrapper.get(`${top}-Count"]`).text()).toBe('2 из 3');
+    expect(wrapper.get(`${bottom}-Count"]`).text()).toBe('2 из 3');
+
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: documents.slice(500),
+      count: 501
+    });
+    await loadNextPage(wrapper);
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(1);
+    expect(wrapper.get(`${top}-Count"]`).text()).toBe('3 из 3');
+    expect(wrapper.get(`${top}-Next"]`).attributes('disabled')).toBeDefined();
+    expect(
+      wrapper.get(`${bottom}-Next"]`).attributes('disabled')
+    ).toBeDefined();
+
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: documents.slice(250, 500),
+      count: 501
+    });
+    await wrapper.get(`${bottom}-Previous"]`).trigger('click');
+    await flushPromises();
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1 })
+    );
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(250);
+    expect(wrapper.get(`${top}-Count"]`).text()).toBe('2 из 3');
+  });
+
+  it.each([0, 1, 249, 250, 251])(
+    'calculates the page boundary for %s files',
+    async (count): Promise<void> => {
+      api.fetchFilesByParams.mockResolvedValueOnce({
+        rows: count ? [fileDocument(1)] : [],
+        count
+      });
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        fileQ: ''
+      });
+
+      expect(
+        wrapper
+          .get('[data-testid="BaseFile-FileWindow-PaginationTop-Count"]')
+          .text()
+      ).toBe(`1 из ${Math.max(1, Math.ceil(count / 250))}`);
+      expect(
+        wrapper.get<HTMLButtonElement>(
+          '[data-testid="BaseFile-FileWindow-PaginationBottom-Next"]'
+        ).element.disabled
+      ).toBe(count <= 250);
+      await wrapper
+        .get('[data-testid="BaseFile-FileWindow-PaginationTop-Previous"]')
+        .trigger('click');
+      expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('keeps the folder and active search when requesting its next page', async (): Promise<void> => {
+    api.fetchFolderFiles.mockResolvedValueOnce({
+      rows: [fileDocument(1)],
+      count: 251
+    });
+    const { wrapper } = await page(FileCategory.noTies, {
+      viewMode: 'grid',
+      folderId: '1'
+    });
+    api.fetchFolderFiles.mockResolvedValueOnce({
+      rows: [fileDocument(251)],
+      count: 251
+    });
+    await loadNextPage(wrapper);
+
+    expect(api.fetchFolderFiles).toHaveBeenLastCalledWith(
+      1,
+      expect.objectContaining({
+        page: 1,
+        searchString: 'Изображение',
+        filterOptions: { category: FileCategory.noTies, typeFile: null }
+      })
+    );
+    expect(api.fetchFilesByParams).not.toHaveBeenCalled();
+    expect(
+      wrapper
+        .getComponent(FileImageList)
+        .props('files')
+        .map(file => file.id)
+    ).toEqual([251]);
+  });
+
+  it('resets the page after changing the category filter', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(1)],
+      count: 251
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(251)],
+      count: 251
+    });
+    await loadNextPage(wrapper);
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(3, true)],
+      count: 1
+    });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Switch-Item1"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        page: 0,
+        filterOptions: { category: FileCategory.ban, typeFile: null }
+      })
+    );
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-PaginationBottom-Count"]')
+        .text()
+    ).toBe('1 из 1');
+    expect(
+      wrapper
+        .getComponent(FileImageList)
+        .props('files')
+        .map(file => file.id)
+    ).toEqual([3]);
+  });
+
+  it('preserves selected files and group actions across page changes', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(1)],
+      count: 251
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
+      .setValue(true);
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(251)],
+      count: 251
+    });
+    await loadNextPage(wrapper);
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card251-Checkbox"]')
+      .setValue(true);
+
+    expect(
+      wrapper.get('[data-testid="BaseFile-FileWindow-Selection-Count"]').text()
+    ).toBe('Выбрано 2 файла');
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Selection-Download"]')
+      .trigger('click');
+    const selected = wrapper
+      .getComponent(FileWindow)
+      .emitted<[ModelDocuments[]]>('downloadSelected')![0][0];
+    expect(selected.map(file => file.id)).toEqual([1, 251]);
+    await flushPromises();
+
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(1)],
+      count: 251
+    });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-PaginationTop-Previous"]')
+      .trigger('click');
+    await flushPromises();
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]'
+      ).element.checked
+    ).toBe(true);
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Selection-Clear"]')
+      .trigger('click');
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Selection"]').exists()
+    ).toBe(false);
+  });
+
+  it('returns to an existing page when the last file on the final page is removed', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(1)],
+      count: 251
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(251)],
+      count: 251
+    });
+    await loadNextPage(wrapper);
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(1)],
+      count: 250
+    });
+    wrapper.getComponent(FileWindow).vm.deleteDocument(251);
+    await flushPromises();
+
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 0 })
+    );
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-PaginationTop-Count"]')
+        .text()
+    ).toBe('1 из 1');
+    expect(
+      wrapper
+        .getComponent(FileImageList)
+        .props('files')
+        .map(file => file.id)
+    ).toEqual([1]);
+  });
+
+  it('refreshes a full page after upload without adding a 251st card', async (): Promise<void> => {
+    const documents = Array.from({ length: 250 }, (_, index) =>
+      fileDocument(index + 1)
+    );
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: documents,
+      count: 250
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [fileDocument(251), ...documents.slice(0, 249)],
+      count: 251
+    });
+    wrapper.getComponent(FileWindow).vm.addedDocument([fileDocument(251)]);
+    await flushPromises();
+
+    expect(api.fetchFilesByParams).toHaveBeenCalledTimes(2);
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(250);
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card251"]').exists()
+    ).toBe(true);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-PaginationBottom-Count"]')
+        .text()
+    ).toBe('1 из 2');
+  });
 });
 
 describe('File library card menus', (): void => {
