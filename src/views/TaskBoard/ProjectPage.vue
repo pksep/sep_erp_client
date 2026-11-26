@@ -2576,6 +2576,41 @@ let reconciliationRunning = false;
 let reconciliationPending = false;
 let fullReconciliationPending = false;
 let pageDisposed = false;
+let commentRefreshRunning = false;
+
+/** Одним пакетом обновляет суммы на экране, не перечитывая задачи и колонки. */
+async function refreshVisibleCommentTotals(): Promise<void> {
+  if (commentRefreshRunning || state.isInitialLoading || state.isBoardLoading)
+    return;
+  const boardId = selectedBoardId.value;
+  const cards = new Map(
+    [...visibleTasksByColumn.value.values()].flat().map(task => [task.id, task])
+  );
+  const taskIds = [...cards.keys()];
+  commentRefreshRunning = true;
+
+  try {
+    for (let offset = 0; offset < taskIds.length; offset += 500) {
+      const response = await boardLinkApi.fetchTaskCommentTotals(
+        taskIds.slice(offset, offset + 500)
+      );
+      if (pageDisposed || boardId !== selectedBoardId.value) return;
+      if (!response.ok) continue;
+
+      const totals = new Map(
+        response.data.tasks.map(task => [task.taskId, task.total])
+      );
+      for (const id of response.data.taskIds) {
+        const card = cards.get(id);
+        if (card) card.commentsCount = totals.get(id) ?? 0;
+      }
+    }
+  } catch {
+    // При сбое оставляем последнее полученное значение на карточке.
+  } finally {
+    commentRefreshRunning = false;
+  }
+}
 
 /** Объединяет близкие события и сверяет страницы, не сбрасывая позицию прокрутки. */
 const scheduleBoardReconciliation = (full = false): void => {
@@ -2642,12 +2677,11 @@ const handleBoardVisibility = (): void => {
   scheduleBoardReconciliation(true);
 };
 
-/** Обновляет комментарии вместе с задачами; при потере realtime сверяет всю доску. */
+/** При рабочей связи сверяет только комментарии; при обрыве перечитывает доску. */
 const handleBoardFallback = (): void => {
-  // Счётчики приходят в страницах задач, поэтому отдельный запрос им не требуется.
   if (pageDisposed || document.visibilityState !== 'visible') return;
   if (boardSocket.connectionState.value === 'connected') {
-    if (!props.modalOnly) scheduleBoardReconciliation();
+    if (!props.modalOnly) void refreshVisibleCommentTotals();
     return;
   }
 

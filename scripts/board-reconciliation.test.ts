@@ -37,13 +37,15 @@ function boardHarness(): IBoardReconciliationHarness {
     )
     .map(node => node.getText(ast))
     .join('\n');
-  const requests = {
+  const requests: IBoardReconciliationHarness['requests'] = {
     connection: 0,
     structure: 0,
     columns: 0,
+    commentTotals: [],
     users: 0,
     openTasks: 0
   };
+  const visibleCard = { id: 5, commentsCount: 2 };
   const connection: IBoardReconciliationHarness['connection'] = {
     value: 'connected'
   };
@@ -96,6 +98,20 @@ function boardHarness(): IBoardReconciliationHarness {
       selectedBoardId: { value: 7 },
       projectId: { value: 1 },
       boardColumns: { value: [{ id: 42 }] },
+      visibleTasksByColumn: { value: new Map([[42, [visibleCard]]]) },
+      boardLinkApi: {
+        async fetchTaskCommentTotals(taskIds: number[]): Promise<{
+          ok: boolean;
+          data: {
+            taskIds: number[];
+            tasks: { taskId: number; total: number }[];
+          };
+        }> {
+          requests.commentTotals.push(taskIds);
+
+          return { ok: true, data: { taskIds, tasks: [] } };
+        }
+      },
       columnCapacities: { 42: 1 },
       getColumnPageState: (): { loaded: number } => ({ loaded: 1 }),
       getTaskQueryFilters: (): Record<string, never> => ({}),
@@ -154,6 +170,7 @@ function boardHarness(): IBoardReconciliationHarness {
 
   return {
     requests,
+    visibleCard,
     connection,
     document,
     delays,
@@ -175,7 +192,7 @@ function boardHarness(): IBoardReconciliationHarness {
 }
 
 describe('board background reconciliation', () => {
-  it('refreshes counts through task pages without reloading structure and users during idle ticks', async (): Promise<void> => {
+  it('refreshes visible comment totals without reloading columns at idle ticks', async (): Promise<void> => {
     const board = boardHarness();
     await board.mount();
     expect(board.delays).toEqual([30000]);
@@ -186,10 +203,12 @@ describe('board background reconciliation', () => {
     expect(board.requests).toEqual({
       connection: 1,
       structure: 0,
-      columns: 5,
+      columns: 0,
+      commentTotals: [[5], [5], [5], [5], [5]],
       users: 0,
       openTasks: 0
     });
+    expect(board.visibleCard.commentsCount).toBe(0);
   });
 
   it.each(['connecting', 'reconnecting', 'disconnected'] as const)(
@@ -209,7 +228,8 @@ describe('board background reconciliation', () => {
       board.connection.value = 'connected';
       board.tick();
       await board.flush();
-      expect(board.requests.columns).toBe(2);
+      expect(board.requests.columns).toBe(1);
+      expect(board.requests.commentTotals).toEqual([[5]]);
     }
   );
 
@@ -221,6 +241,7 @@ describe('board background reconciliation', () => {
     board.tick();
     await board.flush();
     expect(board.requests.columns).toBe(0);
+    expect(board.requests.commentTotals).toEqual([]);
 
     board.document.visibilityState = 'visible';
     board.connection.value = 'connected';

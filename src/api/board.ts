@@ -442,6 +442,13 @@ const useBoardApi = () => {
     createStandaloneTimeEntry,
     fetchStandaloneTimeReport,
     fetchTaskActivity,
+    /** Суммы комментариев карточек без повторной загрузки задач. */
+    fetchTaskCommentTotals: (
+      taskIds: number[]
+    ): ReturnType<typeof boardApi.post<IPersonalCommentCounters>> =>
+      boardApi.post<IPersonalCommentCounters>('/tasks/comment-totals', {
+        taskIds
+      }),
     /** Метаданные всего списка без загрузки комментариев каждой задачи. */
     fetchPersonalCommentCounters: (
       scope: TPersonalTaskScope

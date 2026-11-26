@@ -5,10 +5,12 @@ export interface IBoardReconciliationHarness {
     connection: number;
     structure: number;
     columns: number;
+    commentTotals: number[][];
     users: number;
     openTasks: number;
   };
   connection: { value: TBoardConnectionState };
+  visibleCard: { id: number; commentsCount: number };
   document: { visibilityState: string };
   delays: number[];
   mount(): Promise<void>;
