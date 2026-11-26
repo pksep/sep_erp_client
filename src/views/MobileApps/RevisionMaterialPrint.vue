@@ -27,14 +27,14 @@
       />
     </div>
     <div class="revision-material-print__actions">
+      <YButton :disabled="exporting" @click="exportLabel">
+        Экспорт в DOCX
+      </YButton>
       <YButton @click="printLabel">
         <template #left-icon>
           <YIcon aria-hidden="true" name="printer" :height="16" :width="16" />
         </template>
         Печать
-      </YButton>
-      <YButton type="secondary" :disabled="exporting" @click="exportLabel">
-        Экспорт в DOCX
       </YButton>
     </div>
   </SectionBlock>
@@ -136,8 +136,7 @@ async function exportLabel(): Promise<void> {
   object-fit: contain;
 }
 
-.revision-material-print__option,
-.revision-material-print__actions {
+.revision-material-print__option {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -148,7 +147,12 @@ async function exportLabel(): Promise<void> {
 }
 
 .revision-material-print__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.revision-material-print__actions > button {
   justify-content: center;
-  flex-wrap: wrap;
 }
 </style>
