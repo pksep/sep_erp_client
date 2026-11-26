@@ -41,11 +41,6 @@
             <YSearch v-model="search" placeholder="Поиск по наименованию" />
           </template>
           <template #body>
-            <YTableRow v-if="!filteredRows.length">
-              <YTableTd class="center" :colspan="3">
-                {{ rows.length ? 'Операции не найдены' : 'Операций пока нет' }}
-              </YTableTd>
-            </YTableRow>
             <YTableRow
               v-for="row in filteredRows"
               :key="row.id"

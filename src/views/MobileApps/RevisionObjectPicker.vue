@@ -152,6 +152,7 @@ onBeforeUnmount(() => {
 
 .revision-object-picker__search
   :deep(.result-yui-kit__list__item > span:last-child) {
+  color: var(--text-primary);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

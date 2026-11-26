@@ -2,6 +2,7 @@
   <RevisionMaterialPrint
     v-if="isPrint && item"
     :material-name="item.name"
+    :photo-url="item.mainPhoto ? getFileReadUrl(item.mainPhoto) : undefined"
     :value="operationUrl"
   />
   <RevisionObjectPicker
@@ -410,6 +411,10 @@ onMounted(() => {
 .revision-entry__amount,
 .revision-entry__amount :deep(.input-yui-kit__input) {
   min-inline-size: 0;
+}
+
+:is([data-theme='light'], .theme-light) .revision-entry__amount {
+  --surface-input-primary: var(--table-surface-header);
 }
 
 .revision-entry__switch :deep(.switch-yui-kit-item) {

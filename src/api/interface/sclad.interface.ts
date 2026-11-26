@@ -19,6 +19,7 @@ export interface IRevisionMaterial {
   type: string | null;
   subtype: string | null;
   photo: string | null;
+  mainPhoto?: string | null;
 }
 
 export interface IObjectAdjustment {
