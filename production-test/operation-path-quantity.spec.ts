@@ -40,6 +40,85 @@ beforeEach((): void => {
 
 describe('Количество и даты комплектации производственного пути', () => {
   it.each([
+    ['cbed', 'cbeds'],
+    ['detal', 'detals']
+  ] as const)(
+    'показывает срок родителя для %s без дочернего ПЗ при полном наличии на складе',
+    async (childType, tableKey): Promise<void> => {
+      const requiredManufactureDate = '2026-11-20T08:00:00Z';
+      api.children.mockResolvedValue({
+        cbed: [],
+        detal: [],
+        material: [],
+        pokDet: [],
+        [childType]: [
+          {
+            id: 20,
+            quantityPerAssembly: 2,
+            needsByProductionTask: 8,
+            deficitByProductionTask: 92,
+            freeQuantity: 100,
+            percentCompletion: 100,
+            calculatedCreateTime: null,
+            calculateNeedsTime: null,
+            productionDelay: null,
+            requiredManufactureDate
+          }
+        ]
+      });
+      const table = useComplectationTable();
+      expect(
+        await table.initComplectationTable(IzdType.cbed, parent, 0, 4, 91)
+      ).toBe(true);
+
+      expect(table.state[tableKey][0]).toMatchObject({
+        requiredTime: requiredManufactureDate,
+        calculatedTimePreapare: null,
+        productionDelay: null,
+        percent: 100,
+        freeCount: 100,
+        demandByPT: 8,
+        deficitByPT: 0
+      });
+    }
+  );
+
+  it.each([
+    ['cbed', 'cbeds'],
+    ['detal', 'detals']
+  ] as const)(
+    'сохраняет срок запущенного %s и отсутствие даты без доступного срока',
+    async (childType, tableKey): Promise<void> => {
+      const calculatedCreateTime = '2026-11-19T08:00:00Z';
+      api.children.mockResolvedValue({
+        cbed: [],
+        detal: [],
+        material: [],
+        pokDet: [],
+        [childType]: [
+          {
+            id: 20,
+            calculatedCreateTime,
+            requiredManufactureDate: '2026-11-20T08:00:00Z',
+            calculateNeedsTime: '2026-11-19T09:00:00Z',
+            productionDelay: -60
+          },
+          { id: 21, calculatedCreateTime: null, requiredManufactureDate: null }
+        ]
+      });
+      const table = useComplectationTable();
+      await table.initComplectationTable(IzdType.cbed, parent, 0, 4, 91);
+
+      expect(table.state[tableKey][0]).toMatchObject({
+        requiredTime: calculatedCreateTime,
+        calculatedTimePreapare: '2026-11-19T09:00:00Z',
+        productionDelay: -60
+      });
+      expect(table.state[tableKey][1].requiredTime).toBeNull();
+    }
+  );
+
+  it.each([
     [4, 91],
     [15, null],
     [0, null]
