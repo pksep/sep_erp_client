@@ -3,15 +3,11 @@
     aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
     position="center"
+    width="min(600px, calc(100vw - 32px))"
     :class="{
       'manual-start-time-modal_queue': props.queueEnabled
     }"
     :open="props.open"
-    :width="
-      props.queueEnabled
-        ? 'min(600px, calc(100vw - 32px))'
-        : 'min(586px, calc(100vw - 32px))'
-    "
     @close="closeModal"
   >
     <section class="manual-start-time-modal__content">
@@ -155,31 +151,12 @@
         <div aria-labelledby="manual-start-time-time-label" role="group">
           <div
             id="manual-start-time-time-label"
-            class="manual-start-time-modal__label manual-start-time-modal__time-label"
+            class="manual-start-time-modal__label"
           >
             Установка времени
-            <YButton
-              aria-label="Добавить время в часах"
-              class="manual-start-time-modal__add"
-              data-testid="ManualStartTimeModal-Add-time"
-              :aria-controls="`${editorId}-additional-time`"
-              :aria-expanded="state.isAdditionOpen"
-              :disabled="props.submitting"
-              :size="SizesEnum.little"
-              :type="ButtonTypeEnum.ghost"
-              @click="openAdditionalTime"
-            >
-              <YIcon
-                aria-hidden="true"
-                :height="20"
-                :name="IconNameEnum.plus"
-                :width="20"
-              />
-            </YButton>
           </div>
 
           <div
-            ref="timeEditor"
             class="manual-start-time-modal__time-editor"
             @keydown.enter="handleTimeEnter"
           >
@@ -192,18 +169,22 @@
               @update:model-value="handleTimeChange"
             />
 
-            <YInputNumber
-              v-if="state.isAdditionOpen"
-              :id="`${editorId}-additional-time`"
-              class="manual-start-time-modal__addition-input"
-              data-testid="ManualStartTimeModal-Additional-time"
-              input-message="Добавить время в часах"
-              :disabled="props.submitting"
-              :max="8760"
-              :min="0"
-              :model-value="state.additionalHours"
-              @update:model-value="updateAdditionalTime"
-            />
+            <label class="manual-start-time-modal__addition-field">
+              <span class="manual-start-time-modal__addition-input-label">
+                Смещение времени в часах
+              </span>
+              <YInputNumber
+                :id="`${editorId}-additional-time`"
+                class="manual-start-time-modal__addition-input"
+                data-testid="ManualStartTimeModal-Additional-time"
+                input-message=""
+                :disabled="props.submitting"
+                :max="8760"
+                :min="-8760"
+                :model-value="state.additionalHours"
+                @update:model-value="updateAdditionalTime"
+              />
+            </label>
           </div>
         </div>
       </div>
@@ -296,15 +277,7 @@ import {
   TimePicker as YTimePicker
 } from '@pksep/yui';
 import type { IOption } from '@/components/interface';
-import {
-  computed,
-  nextTick,
-  reactive,
-  ref,
-  useId,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { computed, reactive, ref, useId, useTemplateRef, watch } from 'vue';
 
 defineOptions({ name: 'ManualStartTimeModal' });
 
@@ -417,10 +390,8 @@ watch(
 );
 const timePicker =
   useTemplateRef<InstanceType<typeof YTimePicker>>('timePicker');
-const timeEditor = useTemplateRef<HTMLDivElement>('timeEditor');
 const state = reactive<IManualStartTimeDraft>({
   selectedDate: null,
-  isAdditionOpen: false,
   additionalHours: 0
 });
 const calendarIcons = [
@@ -432,34 +403,15 @@ const calendarIcons = [
   { slot: 'years-icon-right', name: IconNameEnum.chevronRight }
 ];
 
-/** Раскрывает единственное поле дробных часов и переводит в него фокус. */
-const openAdditionalTime = async (): Promise<void> => {
-  if (props.submitting) return;
-
-  // Повторный клик сохраняет введённую длительность и не создаёт новый инпут.
-  state.isAdditionOpen = true;
-
-  await nextTick();
-
-  // Ждём появления инпута, не возвращая фокус в уже закрытое окно.
-  if (!props.open || props.submitting) return;
-
-  timeEditor.value
-    ?.querySelector<HTMLInputElement>(
-      `[id="${editorId}-additional-time"] input`
-    )
-    ?.focus();
-};
-
-/** Хранит числовую прибавку отдельно от выбранной исходной даты. */
+/** Хранит смещение в дробных часах отдельно от выбранной исходной даты. */
 const updateAdditionalTime = (value: number | string): void => {
   const amount = Number(String(value).replace(',', '.'));
 
-  // Дробные часы допустимы; прежний предел часов и неотрицательность сохранены.
+  // Отрицательные часы сдвигают начало назад в пределах того же годового лимита.
   if (
     props.submitting ||
     !Number.isFinite(amount) ||
-    amount < 0 ||
+    amount < -8760 ||
     amount > 8760
   )
     return;
@@ -469,8 +421,7 @@ const updateAdditionalTime = (value: number | string): void => {
 
 /** Удаляет прибавку при завершении редактирования или смене строки. */
 const clearAdditionalTime = (): void => {
-  // Новый сеанс начинается со скрытого поля и нулевой прибавки.
-  state.isAdditionOpen = false;
+  // Новый сеанс начинается с нулевого смещения в постоянно видимом поле.
   state.additionalHours = 0;
 };
 
@@ -550,7 +501,7 @@ const saveStartTime = (): void => {
   const additionalMinutes = Math.round(state.additionalHours * 60);
 
   // ПЗ считает рабочие интервалы на сервере по актуальному графику адресата.
-  if (props.useWorkCalendar && additionalMinutes > 0) {
+  if (props.useWorkCalendar && additionalMinutes !== 0) {
     emit('unmount-submit', new Date(state.selectedDate), additionalMinutes);
 
     return;
@@ -616,11 +567,10 @@ watch(
       isOpen &&
       typeof initialHours === 'number' &&
       Number.isFinite(initialHours) &&
-      initialHours >= 0 &&
+      initialHours >= -8760 &&
       initialHours <= 8760
     ) {
       state.additionalHours = initialHours;
-      state.isAdditionOpen = true;
     }
   },
   { immediate: true }
@@ -794,14 +744,12 @@ watch(
   line-height: 20px;
 }
 
-.manual-start-time-modal__time-label {
-  gap: 4px;
-}
-
 .manual-start-time-modal__time-editor {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   align-content: start;
+  width: 263px;
+  max-width: 100%;
 }
 
 /* Встраиваем штатные часы над прибавкой, а циферблат — под ней. */
@@ -823,7 +771,7 @@ watch(
 }
 
 /* Назначение прибавки доступно скринридеру без лишней подписи над полем. */
-.manual-start-time-modal__addition-input :deep(legend) {
+.manual-start-time-modal__addition-input-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -831,31 +779,32 @@ watch(
   clip-path: inset(50%);
 }
 
-.manual-start-time-modal__content .manual-start-time-modal__add {
-  justify-content: center;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
-  padding: 0;
-  color: var(--text-link);
+.manual-start-time-modal__addition-field {
+  display: block;
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
+  margin-top: 16px;
 }
 
 .manual-start-time-modal__content .manual-start-time-modal__addition-input {
   box-sizing: border-box;
-  grid-row: 2;
   grid-template-columns: minmax(0, 1fr) min-content;
   width: 100%;
   min-width: 0;
-  max-width: 217px;
-  margin: 16px 0 0;
+  height: 80px;
+  margin: 0;
   background: var(--surface-input-secondary);
 }
 
 .manual-start-time-modal__addition-input :deep(input) {
   width: 100%;
   min-width: 0;
+  height: 100%;
   padding: 10px 6px;
+  font-size: 55px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 /* Сохраняем оформление календаря из штатной панели выбора даты и времени. */

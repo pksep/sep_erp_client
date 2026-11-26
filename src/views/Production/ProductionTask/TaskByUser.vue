@@ -414,6 +414,7 @@ import {
   WorkStartCalcTypeFilter,
   StockOrderType,
   calculateEndDate,
+  calculateStartDate,
   createCorrectColumnConfig,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -757,7 +758,9 @@ const submitBoardStartTime = async (
     const result = await taskBoardStore.updateTask(selected.id, {
       // Нормализация начала и прибавка совпадают с ручной датой операции ПЗ.
       startDate: calculateEndDate(
-        calculateEndDate(time, additionalMinutes, calendar),
+        additionalMinutes < 0
+          ? calculateStartDate(time, -additionalMinutes, calendar)
+          : calculateEndDate(time, additionalMinutes, calendar),
         0,
         calendar
       )
