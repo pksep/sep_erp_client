@@ -256,6 +256,7 @@ describe('Доступность сохранения проекта', () => {
       'Исполнитель',
       'Ответственный',
       'Контроллер',
+      'Остальные участники проекта',
       'Создание задач'
     ]);
     expect(permissions.find(':scope > fieldset').exists()).toBe(false);
@@ -264,6 +265,14 @@ describe('Доступность сохранения проекта', () => {
     await choose('assignee-moveFromColumnIds', ['none']);
     await choose('assignee-Attributes', 'yes');
     await choose('controller-Attributes', 'no');
+    expect(
+      wrapper
+        .get(`[data-testid="${base}-otherMember-moveToColumnIds-Current"]`)
+        .text()
+    ).toBe('Ни одной колонки');
+    await choose('otherMember-moveToColumnIds', ['43']);
+    await choose('otherMember-moveFromColumnIds', ['all']);
+    await choose('otherMember-Attributes', 'yes');
     const filter = wrapper.get(`[data-testid="${base}-CreationUsers"]`);
     expect(
       filter.get(`[data-testid="${base}-CreationUsers-Current"]`).text()
@@ -292,6 +301,11 @@ describe('Доступность сохранения проекта', () => {
           canEditAttributes: true
         },
         controller: { canEditAttributes: false },
+        otherMember: {
+          moveToColumnIds: [43],
+          moveFromColumnIds: null,
+          canEditAttributes: true
+        },
         createUserIds: [7]
       }
     });
@@ -300,7 +314,10 @@ describe('Доступность сохранения проекта', () => {
   it('редактирует правила выбранной доски отдельно и возвращает общие правила', async (): Promise<void> => {
     const wrapper = await openProject({
       ...savedProject,
-      taskPermissions: { assignee: { moveToColumnIds: [42] } }
+      taskPermissions: {
+        assignee: { moveToColumnIds: [42] },
+        otherMember: { moveToColumnIds: [42, 43], moveFromColumnIds: null }
+      }
     });
     const section = wrapper.get('[data-testid="ProjectModal-Permissions"]');
     const save = wrapper.get<HTMLButtonElement>(
@@ -314,6 +331,9 @@ describe('Доступность сохранения проекта', () => {
     );
     const creation = section.getComponent<typeof BaseFilter>(
       '[data-testid="ProjectModal-TaskPermissions-CreationUsers"]'
+    );
+    const otherMembersMovement = section.getComponent<typeof BaseFilter>(
+      '[data-testid="ProjectModal-TaskPermissions-otherMember-moveToColumnIds"]'
     );
     const resetSelector = '[data-testid="ProjectModal-ResetBoardPermissions"]';
 
@@ -340,6 +360,7 @@ describe('Доступность сохранения проекта', () => {
       '43'
     ]);
     expect(movement.props('modelValue')).toEqual(['none']);
+    expect(otherMembersMovement.props('modelValue')).toEqual(['43']);
     expect(save.element.disabled).toBe(true);
 
     movement.vm.$emit('update:modelValue', ['none', '43']);
@@ -351,11 +372,15 @@ describe('Доступность сохранения проекта', () => {
 
     movement.vm.$emit('update:modelValue', ['none', '43']);
     await wrapper.vm.$nextTick();
+    otherMembersMovement.vm.$emit('update:modelValue', ['43', 'all']);
+    await wrapper.vm.$nextTick();
+    expect(otherMembersMovement.props('modelValue')).toEqual(['all']);
     creation.vm.$emit('update:modelValue', []);
     await wrapper.vm.$nextTick();
     boardFilter.vm.$emit('update:modelValue', 'all');
     await wrapper.vm.$nextTick();
     expect(movement.props('modelValue')).toEqual(['42']);
+    expect(otherMembersMovement.props('modelValue')).toEqual(['42', '43']);
     expect(creation.props('modelValue')).toEqual(['7', '8']);
     await save.trigger('click');
     expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
@@ -365,6 +390,7 @@ describe('Доступность сохранения проекта', () => {
           {
             boardId: 21,
             assignee: { moveToColumnIds: [43] },
+            otherMember: { moveToColumnIds: null, moveFromColumnIds: null },
             createUserIds: []
           }
         ]

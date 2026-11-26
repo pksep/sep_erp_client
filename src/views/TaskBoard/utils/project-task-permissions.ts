@@ -6,7 +6,14 @@ import type {
 } from '../interface/project-task-permissions';
 import type { ITaskFieldIdentity } from '../interface/task-field-permissions';
 
-/** Роли определяются по сохранённым назначениям задачи. */
+const taskRoles: readonly TProjectTaskRole[] = [
+  'assignee',
+  'responsible',
+  'controller',
+  'otherMember'
+];
+
+/** Определяет роли текущего пользователя в уже доступной ему задаче. */
 export function getProjectTaskRoles(
   task: ITaskFieldIdentity | null | undefined,
   userId: string | null
@@ -28,7 +35,7 @@ export function getProjectTaskRoles(
   if (task.responsibleIds?.includes(userId)) roles.push('responsible');
   if (task.assigneeIds.includes(userId)) roles.push('assignee');
 
-  return roles;
+  return roles.length ? roles : ['otherMember'];
 }
 
 /** Одной роли достаточно для разрешения направления. Пустой список запрещает перенос. */
@@ -38,9 +45,13 @@ export function canMoveProjectTask(
   direction: TProjectTaskMoveDirection,
   columnId: number
 ): boolean {
-  return roles.some(
-    role => permissions?.[role]?.[direction]?.includes(columnId) ?? true
-  );
+  return roles.some(role => {
+    const columns = permissions?.[role]?.[direction];
+
+    if (columns === undefined) return role !== 'otherMember';
+
+    return columns === null || columns.includes(columnId);
+  });
 }
 
 /** Новый список разрешает создание во всей области, старые ограничения сохраняются до замены. */
@@ -87,14 +98,16 @@ export function normalizeTaskPermissionRules(
   if (!permissions) return null;
   const result: ITaskPermissionRules = {};
 
-  for (const role of ['assignee', 'responsible', 'controller'] as const) {
+  for (const role of taskRoles) {
     const rule = permissions[role];
     if (!rule) continue;
     const normalized = {
-      ...(rule.moveFromColumnIds == null
+      ...(rule.moveFromColumnIds === undefined ||
+      (rule.moveFromColumnIds === null && role !== 'otherMember')
         ? {}
         : { moveFromColumnIds: rule.moveFromColumnIds }),
-      ...(rule.moveToColumnIds == null
+      ...(rule.moveToColumnIds === undefined ||
+      (rule.moveToColumnIds === null && role !== 'otherMember')
         ? {}
         : { moveToColumnIds: rule.moveToColumnIds }),
       ...(rule.canEditAttributes == null ||
@@ -133,7 +146,7 @@ export function permissionRulesForBoardEditor(
   const project = normalizeTaskPermissionRules(permissions);
   if (!project) return null;
 
-  for (const role of ['assignee', 'responsible', 'controller'] as const) {
+  for (const role of taskRoles) {
     const rule = project[role];
     if (!rule) continue;
 

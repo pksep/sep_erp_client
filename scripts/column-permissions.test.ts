@@ -6,6 +6,7 @@ import {
   canMoveProjectTask,
   getProjectTaskRoles
 } from '../src/views/TaskBoard/utils/project-task-permissions';
+import { getTaskFieldPermissions } from '../src/views/TaskBoard/utils/task-field-permissions';
 
 describe('project task permission controls', () => {
   it('uses project rules instead of a column menu restriction', (): void => {
@@ -26,7 +27,7 @@ describe('project task permission controls', () => {
     expect(template).toContain(':disabled="!canCreateInColumn(col.id)"');
   });
 
-  it('combines directions independently and excludes actors without a task role', (): void => {
+  it('combines directions independently and preserves denial for members without a rule', (): void => {
     const task = {
       id: 1,
       createdById: 1,
@@ -54,6 +55,48 @@ describe('project task permission controls', () => {
         9
       )
     ).toBe(false);
+  });
+
+  it('uses other member permissions only without a task assignment or management role', (): void => {
+    const task = {
+      id: 1,
+      createdById: 1,
+      responsibleIds: ['2'],
+      assigneeIds: ['4']
+    };
+    const policy = {
+      assignee: { moveToColumnIds: [] },
+      otherMember: {
+        moveToColumnIds: null,
+        moveFromColumnIds: [8],
+        canEditAttributes: true
+      }
+    };
+    const member = getProjectTaskRoles(task, '3');
+    const assignee = getProjectTaskRoles(task, '4');
+
+    expect(member).toEqual(['otherMember']);
+    expect(canMoveProjectTask(policy, member, 'moveFromColumnIds', 8)).toBe(
+      true
+    );
+    expect(canMoveProjectTask(policy, member, 'moveFromColumnIds', 9)).toBe(
+      false
+    );
+    expect(canMoveProjectTask(policy, member, 'moveToColumnIds', 9)).toBe(true);
+    expect(canMoveProjectTask(policy, assignee, 'moveToColumnIds', 9)).toBe(
+      false
+    );
+    expect(getProjectTaskRoles(task, '1')).toEqual(['controller']);
+    expect(getProjectTaskRoles(task, '2')).toEqual(['responsible']);
+    expect(getProjectTaskRoles(task, null)).toEqual([]);
+    expect(getTaskFieldPermissions(task, '3', policy)).toMatchObject({
+      canEditFields: false,
+      canEditAssignees: false,
+      canEditAttributes: true
+    });
+    expect(getTaskFieldPermissions(task, '4', policy).canEditAttributes).toBe(
+      false
+    );
   });
 
   it('allows all destinations by default and respects an explicit empty list', (): void => {
