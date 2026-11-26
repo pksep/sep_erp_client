@@ -7,7 +7,7 @@
       <RouterLink
         v-slot="{ href, navigate }"
         custom
-        :to="{ name: 'mobile-revision' }"
+        :to="{ name: routeNames.history }"
       >
         <YCard class="mobile-catalog__card">
           <a
@@ -34,9 +34,12 @@
 
 <script setup lang="ts">
 import revisionCover from '@/assets/img/material-revision-cover.webp';
+import { useRoute } from 'vue-router';
+import { getAppRouteNames } from '@/router/routes/apps';
 import { usePermissionsStore } from '@/stores/permissions';
 
 const permissions = usePermissionsStore();
+const routeNames = getAppRouteNames(useRoute().meta);
 </script>
 
 <style scoped>

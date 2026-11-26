@@ -20,6 +20,7 @@ import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 import Health from '@/views/UI/Health.vue';
 import crmRoutes from '@/router/routes/crm/crm';
+import { createAppRoutes } from '@/router/routes/apps';
 
 /**
  * Объект со всеми роутами
@@ -32,54 +33,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/MobileApps/MobileAppsLayout.vue'),
     children: [
       {
-        path: '',
-        name: 'mobile-apps',
-        component: () => import('@/views/MobileApps/AppCatalog.vue'),
-        meta: { title: 'Приложения' }
-      },
-      {
         path: 'login',
         name: 'mobile-login',
         component: () => import('@/views/Authorization.vue'),
         meta: { title: 'Вход' }
       },
-      {
-        path: 'revision',
-        name: 'mobile-revision',
-        component: () => import('@/views/MobileApps/RevisionHistory.vue'),
-        meta: {
-          title: 'Ревизия',
-          permission: { resource: 'apps.revision', action: 'view' }
-        }
-      },
-      {
-        path: 'revision/print/:materialId(\\d+)',
-        name: 'mobile-revision-print',
-        component: () => import('@/views/MobileApps/RevisionEntry.vue'),
-        meta: {
-          title: 'Печать QR-кода',
-          permission: {
-            allOf: [
-              { resource: 'apps.revision', action: 'view' },
-              { resource: 'apps.revision', action: 'update' }
-            ]
-          }
-        }
-      },
-      {
-        path: 'revision/new/:entityType(material|detal|cbed|product|instrument|equipment|inventary)?/:materialId(\\d+)?',
-        name: 'mobile-revision-entry',
-        component: () => import('@/views/MobileApps/RevisionEntry.vue'),
-        meta: {
-          title: 'Новая операция',
-          permission: {
-            allOf: [
-              { resource: 'apps.revision', action: 'view' },
-              { resource: 'apps.revision', action: 'update' }
-            ]
-          }
-        }
-      }
+      ...createAppRoutes(false)
     ]
   },
   {
