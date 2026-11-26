@@ -219,6 +219,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   computed,
   nextTick,
+  onBeforeUnmount,
   onMounted,
   reactive,
   ref,
@@ -370,6 +371,22 @@ const getInitialFileType = (): FileType | null => {
     : null;
 };
 
+/** Восстанавливает индекс страницы сетки из номера в ссылке, начиная с единицы. */
+const getGridPageFromQuery = (): number => {
+  // Таблица и модальный выбор файлов сохраняют прежнюю догрузку с первой страницы.
+  if (!props.saveFiltersToQuery || props.inModal || props.viewMode !== 'grid')
+    return 0;
+
+  const value = route.query.filePage;
+
+  // Дробные, отрицательные, повторённые и слишком большие номера не передаём серверу.
+  return typeof value === 'string' &&
+    /^[1-9]\d*$/.test(value) &&
+    Number.isSafeInteger(Number(value))
+    ? Number(value) - 1
+    : 0;
+};
+
 const state = reactive({
   searchData: props.saveFiltersToQuery ? getQueryString(route.query.fileQ) : '',
   targetLink: null,
@@ -385,7 +402,7 @@ const state = reactive({
   isPaginationError: false,
   isErrorFetch: false,
   isScrolling: false,
-  currentPage: 0,
+  currentPage: getGridPageFromQuery(),
   filesByParamsCount: 0,
   filesByParams: [],
   category,
@@ -417,6 +434,17 @@ const allFilesLink = ref();
 const isGridView = computed(
   (): boolean => props.viewMode === 'grid' && !props.inModal
 );
+
+/** Сохраняет страницу сетки в URL, не затрагивая поиск, фильтры и открытый файл. */
+const syncGridPageQuery = (): void => {
+  if (!props.saveFiltersToQuery || !isGridView.value) return;
+
+  // Первая страница не требует параметра; устаревший номер исправляется после ответа.
+  const value =
+    state.currentPage > 0 ? String(state.currentPage + 1) : undefined;
+
+  if (route.query.filePage !== value) setQueries({ filePage: value });
+};
 
 /** Ограничивает число карточек также при локальном добавлении документов. */
 const gridFiles = computed((): IFileImageCardFile[] =>
@@ -559,6 +587,7 @@ const fetchFiles = async (
     state.filesByParamsCount = res.count;
     retryGridPage = undefined;
 
+    syncGridPageQuery();
     updateFilesParams();
     return true;
   } catch (error) {
@@ -629,7 +658,8 @@ const changeParams = async (
   if (props.saveFiltersToQuery) {
     setQueries({
       fileCategory: state.filterOptions.category || undefined,
-      fileType: state.filterOptions.typeFile || undefined
+      fileType: state.filterOptions.typeFile || undefined,
+      filePage: undefined
     });
   }
 
@@ -652,10 +682,11 @@ const keySearch = async (str: string, force = false): Promise<void> => {
   state.searchData = str;
   if (props.saveFiltersToQuery && hasChanged) {
     setQueries({
-      fileQ: setQueryString(str)
+      fileQ: setQueryString(str),
+      filePage: undefined
     });
   }
-  state.currentPage = 0;
+  state.currentPage = force ? getGridPageFromQuery() : 0;
 
   // Поиск перезагружает первую страницу, поэтому показываем полный skeleton.
   // Новый поисковый текст сбрасывает выбор; смена вида сохраняет чекбоксы.
@@ -698,21 +729,24 @@ const paginationFetch = async (): Promise<void> => {
 };
 
 /** Заменяет страницу плитки; обе панели используют один запрос и состояние. */
-const changeGridPage = async (page: number): Promise<void> => {
+const changeGridPage = async (
+  page: number,
+  fromQuery = false
+): Promise<void> => {
   // Повторные клики, выход за границы и события скрытой сетки не запускают запросы.
   if (
     !isGridView.value ||
-    state.isLoading ||
-    state.isPaginating ||
-    !Number.isInteger(page) ||
+    !Number.isSafeInteger(page) ||
     page < 0 ||
-    page >= gridPageCount.value ||
+    (!fromQuery &&
+      (state.isLoading || state.isPaginating || page >= gridPageCount.value)) ||
     page === state.currentPage
   )
     return;
 
   // Сразу показываем выбранный номер и skeleton вместо файлов предыдущей страницы.
   state.currentPage = page;
+  syncGridPageQuery();
   state.filesByParams = [];
   updateFilesParams();
   state.isLoading = true;
@@ -738,7 +772,10 @@ watch(gridPageCount, (pageCount): void => {
  */
 const unmountRefresh = async (fromStart = false): Promise<void> => {
   // После архивации ветки прежние страницы могут содержать уже архивные файлы.
-  if (fromStart === true) state.currentPage = 0;
+  if (fromStart === true) {
+    state.currentPage = 0;
+    syncGridPageQuery();
+  }
   // Показываем skeleton до завершения повторного запроса.
   state.isLoading = true;
 
@@ -897,10 +934,15 @@ const setSelected = () => {
 };
 
 watch(
-  () => props.viewMode,
-  async (): Promise<void> => {
+  [() => props.viewMode, () => route.query.filePage],
+  async ([viewMode], [previousViewMode]): Promise<void> => {
+    if (props.inModal) return;
+
     // Сетка учитывает папку, таблица — всю библиотеку, в том числе без поиска.
-    if (!props.inModal) await keySearch(state.searchData, true);
+    if (viewMode !== previousViewMode) await keySearch(state.searchData, true);
+    // Изменение query и вида в одной навигации не должно дублировать загрузку.
+    else if (props.saveFiltersToQuery && isGridView.value)
+      await changeGridPage(getGridPageFromQuery(), true);
   }
 );
 
@@ -921,6 +963,11 @@ onMounted(async (): Promise<void> => {
   await fetchFiles(state.filterOptions);
 
   state.selectedDocuments = props.selectedDocuments;
+});
+
+/** Поздний ответ закрытой папки не должен восстанавливать её номер в новом URL. */
+onBeforeUnmount((): void => {
+  filesRequest++;
 });
 
 defineExpose({

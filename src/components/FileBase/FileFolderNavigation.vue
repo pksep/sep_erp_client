@@ -114,6 +114,9 @@ onBeforeUnmount((): void => {
 const folderLocation = (id: number | null): RouteLocationRaw => {
   const query: LocationQueryRaw = { ...route.query, viewMode: 'grid' };
 
+  // Номер относится к исходной папке; другую папку открываем с первой страницы.
+  delete query.filePage;
+
   // Старые ссылки без viewMode также должны возвращаться в сетку.
   if (id === null) delete query.folderId;
   else query.folderId = String(id);

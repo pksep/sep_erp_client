@@ -633,7 +633,7 @@ const changeViewMode = (value: string): void => {
     value === IconNameEnum.gridView ? 'grid' : 'list';
 
   // Общий механизм объединяет быстрые изменения режима, поиска и фильтров.
-  setQueries({ viewMode: mode });
+  setQueries({ viewMode: mode, filePage: undefined });
 
   try {
     window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
@@ -728,7 +728,11 @@ const loadFolders = async (): Promise<void> => {
 const openFolder = async (folder: IFileFolder): Promise<void> => {
   await router.push({
     path: route.path,
-    query: { ...route.query, folderId: String(folder.id) }
+    query: {
+      ...route.query,
+      folderId: String(folder.id),
+      filePage: undefined
+    }
   });
 };
 
