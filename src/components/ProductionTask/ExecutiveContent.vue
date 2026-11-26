@@ -679,6 +679,8 @@ const renderStartTimeControl = (
 ): VNodeChild => {
   // Индикатор учитывает ручную дату независимо от доступности редактирования.
   const indicator = h(WorkStartCalcTypeIcon, {
+    startTime: position.startTimeValue,
+    calculatedStartTime: position.calculatedStartTimeValue,
     workStartCalcType: position.workStartCalcType,
     isManualStartTime: position.isManualStartTime,
     isManualQueuePosition: position.isManualQueuePosition,

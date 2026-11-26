@@ -35,6 +35,7 @@ export interface IOperationPathStartTimeOperation extends ModelOperation {
 /** Снимок адресата календаря, чтобы дата не попала в другую операцию или долю. */
 export interface IOperationPathStartTimeTarget {
   workStartCalcType?: string | null;
+  calculatedStartTime?: Date | string | null;
   assignmentId: number | null;
   startTime: Date | string | null;
   workStartReadinessDelay?: number | null;
@@ -48,6 +49,7 @@ export interface IOperationPathStartTimeControlProps {
   operation: Pick<
     IOperationPathStartTimeOperation,
     | 'operationPositionId'
+    | 'calculatedStartTime'
     | 'isRelevance'
     | 'isManualStartTime'
     | 'startTimeAssignments'
