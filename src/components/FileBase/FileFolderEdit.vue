@@ -58,9 +58,6 @@
           :options="users"
         />
       </fieldset>
-      <span v-if="!usersLoaded && !errorMessage" role="status"
-        >Загрузка пользователей…</span
-      >
       <span v-if="errorMessage" class="file-folder-edit__error" role="alert">{{
         errorMessage
       }}</span>

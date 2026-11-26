@@ -81,6 +81,18 @@ main.base-page .base-page__content :is(.order-filter-controls > div[class$='__fi
   --th-horizontal-padding: 2px;
 }
 
+/* Короткий skeleton не меняет ширину страницы при исчезновении вертикального скролла. */
+html {
+  scrollbar-gutter: stable;
+}
+
+@supports (scrollbar-gutter: stable) {
+  /* YUI компенсирует скролл inline-отступом body; его место уже сохранено корневым gutter. */
+  body:has(.modal-yui-kit) {
+    padding-right: 0 !important;
+  }
+}
+
 body {
   margin: 0px;
   background-color: var(--background, var(--surface-main));

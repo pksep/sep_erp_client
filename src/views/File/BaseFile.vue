@@ -311,6 +311,7 @@
       <YModal
         v-if="archivingFolder"
         aria-label="Архив папки"
+        class="base-file-page__folder-archive-dialog"
         data-testid="BaseFile-FolderArchive"
         position="center"
         width="490px"
@@ -359,7 +360,7 @@
             <YButton
               data-testid="BaseFile-CancelFolderArchive"
               size="small"
-              type="outline"
+              type="secondary"
               :disabled="isFolderArchiving"
               @click="closeFolderArchive"
               >Нет</YButton
@@ -1466,6 +1467,29 @@ watch(
 </script>
 
 <style scoped>
+:global(body:has(.base-file-page) .modal-yui-kit) {
+  --surface-main-modal: var(--surface-overlay);
+  background-color: var(--surface-overlay);
+}
+
+/* Просмотрщик задаёт собственный фон окна и внутренней поверхности. */
+:global(body:has(.base-file-page) .modal-yui-kit.slider-modal),
+:global(body:has(.base-file-page) .slider-modal__content),
+:global(body:has(.base-file-page) .slider-modal__bottom) {
+  background-color: var(--surface-overlay);
+}
+
+/* Белые подписи и активные иконки просмотрщика должны читаться в обеих темах. */
+:global(body:has(.base-file-page) .slider-modal__name),
+:global(body:has(.base-file-page) .slider-modal__mobile-header),
+:global(
+    body:has(.base-file-page)
+      .slider-modal__side-button:not(:disabled):not(:hover):not(:active)
+      .slider-modal__icon
+  ) {
+  color: var(--text-primary);
+}
+
 .base-file-page__accessories {
   max-width: calc(100vw - 30px);
 }
@@ -1502,6 +1526,22 @@ watch(
   margin: 0;
 }
 
+.base-file-page__folder-archive .base-file-page__folder-heading {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 170px));
+}
+
+.base-file-page__folder-archive
+  .base-file-page__folder-heading
+  :deep(.button-yui-kit) {
+  justify-content: center;
+  width: 100%;
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+}
+
+.base-file-page__folder-archive-dialog :deep(.modal-yui-kit__modal-content),
 .base-file-page__file-remove-dialog :deep(.modal-yui-kit__modal-content) {
   max-width: calc(100vw - 32px);
 }
