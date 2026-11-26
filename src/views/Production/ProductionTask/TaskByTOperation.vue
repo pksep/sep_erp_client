@@ -54,6 +54,7 @@
               :executers="stateWorkload.items"
               :is-loading="isWorkloadLoading"
               :type="workloadType"
+              @task-created="refreshAfterWorkdayChange"
               @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
@@ -1227,7 +1228,7 @@ watch(
   }
 );
 
-/** Перечитывает загрузку исполнителей и позиции текущей операции после смены нормы. */
+/** Перечитывает загрузку и позиции после смены нормы или создания задачи. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
   // Сохраняем фильтр типа операции для обеих таблиц.
   await Promise.all([reloadOperation(), loadOperationWorkload()]);

@@ -119,11 +119,12 @@ diff --git a/dist/style.css b/dist/style.css
 index 0ec7cb898c419fe24876b5ff85abaaad3477c480..26e2b689e8d726f69c96423849eb20dcc08d086b 100644
 --- a/dist/style.css
 +++ b/dist/style.css
-@@ -1,0 +2,7 @@
+@@ -1,0 +2,8 @@
 +
 +/* Persistent signed hours field in the date and time editor. */
 +.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__editors { grid-template-columns: auto minmax(263px, 1fr); }
 +.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-field { width: 263px; }
 +.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-field .date-time-picker-yui-kit__addition-input { max-width: none; height: 80px; }
 +.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-input input { height: 100%; font-size: 55px; font-weight: 400; line-height: 1; }
++.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-field fieldset.date-time-picker-yui-kit__addition-input .input-yui-kit__buttons button { width: 30px; height: 20px; }
 +@media (max-width: 600px) { .date-time-picker-yui-kit__panel .date-time-picker-yui-kit__editors { grid-template-columns: minmax(0, 1fr); } }

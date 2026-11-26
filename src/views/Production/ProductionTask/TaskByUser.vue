@@ -71,6 +71,7 @@
               :executers="executorWorkload"
               :is-loading="stateWorkload.isLoading"
               :type="StockOrderType.ass"
+              @task-created="handleWorkloadTaskCreated"
               @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
@@ -842,7 +843,8 @@ const executorWorkload = computed(() =>
     stateWorkload.items,
     scheduledBoardTasks.value,
     Number(props.userId),
-    userLogin.value
+    userLogin.value,
+    automaticTable.state.data.user?.tabel
   )
 );
 
@@ -1459,6 +1461,15 @@ const refreshAfterWorkdayChange = async (): Promise<void> => {
   // Норма дня меняет интервалы операций и задач одной персональной очереди.
   const userId = Number(route.params.userId);
   await Promise.all([reloadStartTime(userId), handleProductionTaskUpdated()]);
+};
+
+/** Показывает созданную задачу и её часы без ожидания фонового обновления. */
+const handleWorkloadTaskCreated = async (): Promise<void> => {
+  // Задача может находиться на доске, которая ещё не открывалась в текущем store.
+  await Promise.all([
+    refreshAfterWorkdayChange(),
+    boardTasks.reload(Number(route.params.userId))
+  ]);
 };
 
 /**

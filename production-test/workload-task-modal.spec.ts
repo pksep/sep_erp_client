@@ -2,10 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   enableAutoUnmount,
   flushPromises,
+  mount,
   shallowMount,
   type VueWrapper
 } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import { StockOrderType } from '@pksep/zod-shared';
+import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import { getWorkloadExecuters } from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import WorkloadBody from '@/components/ProductionTask/Workload/WorkloadBody.vue';
 import type { IWorkloadResource } from '@/components/ProductionTask/Workload/interface';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
@@ -96,6 +101,8 @@ const payload: ITaskSavePayload = {
   columnId: null,
   controllerIds: ['3'],
   assigneeIds: ['5'],
+  responsibleIds: ['6'],
+  timeNormMinutes: 60,
   priority: 'high',
   tags: [],
   dueDate: new Date('2026-11-01T00:00:00'),
@@ -131,354 +138,453 @@ afterEach((): void => {
   vi.restoreAllMocks();
 });
 
-/** Разрешает async-компонент до подменённой формы с настоящим контрактом props. */
-const mountWorkload = (): VueWrapper => {
-  // Иначе shallowMount создаёт заглушку async-обёртки без props самого ModalTask.
-  return shallowMount(WorkloadBody, {
-    global: { stubs: { ModalTask: false } }
-  });
-};
+describe.each(['overview', 'executer'] as const)(
+  'Задача из таблицы загрузки: %s',
+  mode => {
+    /** Монтирует прежнюю общую таблицу или реальные строки компактной таблицы. */
+    const mountWorkload = (): VueWrapper => {
+      if (mode === 'overview') {
+        return shallowMount(WorkloadBody, {
+          global: { stubs: { ModalTask: false } }
+        });
+      }
 
-/** Открывает форму через событие таблицы, как при клике по плюсику. */
-const openModal = async (
-  wrapper: VueWrapper,
-  selectedExecuter: IWorkloadResource = executer
-): Promise<VueWrapper> => {
-  // Сам компонент формы подменён, но загрузка и обработчики родителя настоящие.
-  wrapper
-    .getComponent({ name: 'WorkloadTable' })
-    .vm.$emit('unmount-create-task', selectedExecuter);
-  await flushPromises();
+      // Подменяем только тяжёлую форму: плюс и его обработчик остаются настоящими.
+      return mount(WorkloadExecuterTable, {
+        props: {
+          type: StockOrderType.ass,
+          executers: [{ executer, isDebt: false, days: [] }]
+        },
+        global: {
+          plugins: [
+            createRouter({
+              history: createMemoryHistory(),
+              routes: [{ path: '/', component: { template: '<div />' } }]
+            })
+          ],
+          directives: { 'permission-disabled': (): void => {} },
+          stubs: {
+            ModalTask: false,
+            WorkloadWorkdayEditor: true,
+            YTable: {
+              template:
+                '<table><thead><slot name="head" /></thead><tbody><slot name="body" /></tbody></table>'
+            }
+          }
+        }
+      });
+    };
 
-  return wrapper.getComponent({ name: 'ModalTask' });
-};
+    /** Передаёт строку прежним событием или кликает по её настоящему плюсу. */
+    const requestOpenModal = async (
+      wrapper: VueWrapper,
+      selectedExecuter: IWorkloadResource = executer
+    ): Promise<void> => {
+      if (mode === 'overview') {
+        wrapper
+          .getComponent({ name: 'WorkloadTable' })
+          .vm.$emit('unmount-create-task', selectedExecuter);
+      } else {
+        // Повторяем открытие для другой строки с её собственным табелем.
+        await wrapper.setProps({
+          executers: [{ executer: selectedExecuter, isDebt: false, days: [] }]
+        });
+        await wrapper
+          .get(
+            `[data-testid="WorkloadExecuterTable-ExecuterPlus-${selectedExecuter.id}"]`
+          )
+          .trigger('click');
+      }
+      await flushPromises();
+    };
 
-describe('Задача из таблицы загрузки', () => {
-  it('подставляет выбранного исполнителя по табелю и меняет его при открытии из другой строки', async (): Promise<void> => {
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    // Совпавший ERP ID другого Board-пользователя не используется.
-    expect(modal.props('initialAssigneeIds')).toEqual(['5']);
-    modal.vm.$emit('unmount-close');
-    await nextTick();
+    /** Дожидается загрузки пользователей и открытия штатной формы задачи. */
+    const openModal = async (
+      wrapper: VueWrapper,
+      selectedExecuter: IWorkloadResource = executer
+    ): Promise<VueWrapper> => {
+      await requestOpenModal(wrapper, selectedExecuter);
 
-    await openModal(wrapper, { id: 42, label: 'Петров', tabel: '0008' });
-    expect(modal.props('initialAssigneeIds')).toEqual(['6']);
-    expect(mocks.showWarning).not.toHaveBeenCalled();
-  });
+      return wrapper.getComponent({ name: 'ModalTask' });
+    };
 
-  it('при отсутствии однозначного соответствия оставляет исполнителя для ручного выбора', async (): Promise<void> => {
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper, { ...executer, tabel: '7' });
+    it('подставляет выбранного исполнителя по табелю и меняет его при открытии из другой строки', async (): Promise<void> => {
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      // Совпавший ERP ID другого Board-пользователя не используется.
+      expect(modal.props('initialAssigneeIds')).toEqual(['5']);
+      modal.vm.$emit('unmount-close');
+      await nextTick();
 
-    expect(modal.props('open')).toBe(true);
-    expect(modal.props('initialAssigneeIds')).toEqual([]);
-    expect(mocks.showWarning).toHaveBeenCalledWith(
-      'Не удалось подставить исполнителя. Выберите его в поле «Исполнители».'
-    );
-  });
-
-  it('открывает ModalTask, закрывает и открывает повторно без сброса поиска', async (): Promise<void> => {
-    const wrapper = mountWorkload();
-    await flushPromises();
-    const table = wrapper.getComponent({ name: 'WorkloadTable' });
-    table.vm.$emit('unmount-search', 'Иванов');
-    const modal = await openModal(wrapper);
-
-    expect(useTaskBoardStore().loadUsers).toHaveBeenCalledTimes(1);
-    expect(modal.props('open')).toBe(true);
-    expect(modal.props('users')).toEqual(useTaskBoardStore().usersOptions);
-    expect(table.props('searchValue')).toBe('Иванов');
-    const fetchCount = mocks.fetchWorkload.mock.calls.length;
-    modal.vm.$emit('unmount-close');
-    await nextTick();
-    expect(modal.props('open')).toBe(false);
-
-    await openModal(wrapper);
-    expect(modal.props('open')).toBe(true);
-    expect(mocks.fetchWorkload).toHaveBeenCalledTimes(fetchCount);
-    expect(table.props('searchValue')).toBe('Иванов');
-  });
-
-  it('не открывает форму при ошибке загрузки пользователей и позволяет повторить', async (): Promise<void> => {
-    vi.mocked(useTaskBoardStore().loadUsers).mockResolvedValueOnce({
-      ok: false,
-      message: 'Пользователи недоступны'
+      await openModal(wrapper, { id: 42, label: 'Петров', tabel: '0008' });
+      expect(modal.props('initialAssigneeIds')).toEqual(['6']);
+      expect(mocks.showWarning).not.toHaveBeenCalled();
     });
-    const wrapper = mountWorkload();
-    wrapper
-      .getComponent({ name: 'WorkloadTable' })
-      .vm.$emit('unmount-create-task', executer);
-    await flushPromises();
 
-    expect(mocks.showError).toHaveBeenCalledWith('Пользователи недоступны');
-    expect(wrapper.findComponent({ name: 'ModalTask' }).exists()).toBe(false);
-    expect((await openModal(wrapper)).props('open')).toBe(true);
-  });
+    it('при отсутствии однозначного соответствия оставляет исполнителя для ручного выбора', async (): Promise<void> => {
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper, { ...executer, tabel: '7' });
 
-  it('сохраняет все поля через существующий action и очищает черновик после успеха', async (): Promise<void> => {
-    const createTask = vi
-      .spyOn(useTaskBoardStore(), 'createTask')
-      .mockResolvedValue({
+      expect(modal.props('open')).toBe(true);
+      expect(modal.props('initialAssigneeIds')).toEqual([]);
+      expect(mocks.showWarning).toHaveBeenCalledWith(
+        'Не удалось определить исполнителя и его проекты. Проверьте табельный номер сотрудника.'
+      );
+    });
+
+    it('открывает ModalTask, закрывает и открывает повторно без сброса поиска', async (): Promise<void> => {
+      const wrapper = mountWorkload();
+      await flushPromises();
+      const table =
+        mode === 'overview'
+          ? wrapper.getComponent({ name: 'WorkloadTable' })
+          : null;
+      table?.vm.$emit('unmount-search', 'Иванов');
+      const modal = await openModal(wrapper);
+
+      expect(useTaskBoardStore().loadUsers).toHaveBeenCalledTimes(1);
+      expect(modal.props('open')).toBe(true);
+      expect(modal.props('users')).toEqual(useTaskBoardStore().usersOptions);
+      if (table) expect(table.props('searchValue')).toBe('Иванов');
+      const fetchCount = mocks.fetchWorkload.mock.calls.length;
+      modal.vm.$emit('unmount-close');
+      await nextTick();
+      expect(modal.props('open')).toBe(false);
+
+      await openModal(wrapper);
+      expect(modal.props('open')).toBe(true);
+      expect(mocks.fetchWorkload).toHaveBeenCalledTimes(fetchCount);
+      if (table) expect(table.props('searchValue')).toBe('Иванов');
+    });
+
+    it('не открывает форму при ошибке загрузки пользователей и позволяет повторить', async (): Promise<void> => {
+      vi.mocked(useTaskBoardStore().loadUsers).mockResolvedValueOnce({
+        ok: false,
+        message: 'Пользователи недоступны'
+      });
+      const wrapper = mountWorkload();
+      await requestOpenModal(wrapper, executer);
+
+      expect(mocks.showError).toHaveBeenCalledWith('Пользователи недоступны');
+      expect(wrapper.findComponent({ name: 'ModalTask' }).exists()).toBe(false);
+      expect((await openModal(wrapper)).props('open')).toBe(true);
+    });
+
+    it('сохраняет все поля через существующий action и очищает черновик после успеха', async (): Promise<void> => {
+      const createTask = vi
+        .spyOn(useTaskBoardStore(), 'createTask')
+        .mockResolvedValue({
+          ok: true,
+          message: ''
+        });
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      modal.vm.$emit('unmount-save', payload);
+      await flushPromises();
+
+      const {
+        title,
+        description,
+        linkedEntity,
+        controllerIds,
+        assigneeIds,
+        responsibleIds,
+        timeNormMinutes,
+        priority,
+        approvalStatus,
+        dueDate,
+        startDate,
+        customAttributeValues,
+        tags
+      } = payload;
+      expect(createTask).toHaveBeenCalledWith(30, {
+        title,
+        description,
+        linkedEntity,
+        controllerIds,
+        assigneeIds,
+        responsibleIds,
+        timeNormMinutes,
+        priority,
+        approvalStatus,
+        dueDate,
+        startDate,
+        customAttributeValues,
+        tags
+      });
+      expect(modal.props('open')).toBe(false);
+      expect(mocks.deleteDraft).toHaveBeenCalledWith({
+        projectId: 0,
+        columnId: null,
+        modalKind: 'task'
+      });
+      expect(mocks.showSuccess).toHaveBeenCalledWith('Задача создана');
+      if (mode === 'executer')
+        expect(wrapper.emitted('task-created')).toHaveLength(1);
+    });
+
+    it('проверяет расположение, блокирует повторное сохранение и сохраняет форму после ошибки', async (): Promise<void> => {
+      let finishRequest: (result: {
+        ok: boolean;
+        message: string;
+      }) => void = (): void => {};
+      const createTask = vi
+        .spyOn(useTaskBoardStore(), 'createTask')
+        .mockImplementation(
+          () =>
+            new Promise(resolve => {
+              finishRequest = resolve;
+            })
+        );
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      modal.vm.$emit('unmount-save', {
+        ...payload,
+        location: { projectId: 10, boardId: 20, columnId: 0 }
+      });
+      await nextTick();
+      expect(createTask).not.toHaveBeenCalled();
+      expect(mocks.showError).toHaveBeenCalledWith(
+        'Выберите проект, доску и колонку задачи'
+      );
+
+      modal.vm.$emit('unmount-save', payload);
+      modal.vm.$emit('unmount-save', payload);
+      modal.vm.$emit('unmount-close');
+      await nextTick();
+      expect(createTask).toHaveBeenCalledTimes(1);
+      expect(modal.props('isSaving')).toBe(true);
+      expect(modal.props('open')).toBe(true);
+      finishRequest({ ok: false, message: 'Не удалось сохранить задачу' });
+      await flushPromises();
+
+      expect(modal.props('isSaving')).toBe(false);
+      expect(modal.props('open')).toBe(true);
+      expect(mocks.deleteDraft).not.toHaveBeenCalled();
+      expect(mocks.showError).toHaveBeenCalledWith(
+        'Не удалось сохранить задачу'
+      );
+    });
+
+    it('проверяет право создания при открытии и при сохранении', async (): Promise<void> => {
+      const createTask = vi.spyOn(useTaskBoardStore(), 'createTask');
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      modal.vm.$emit('unmount-close');
+      await nextTick();
+      usePermissionsStore().$patch({ _permissionKeys: [] });
+      const loadCount = vi.mocked(useTaskBoardStore().loadUsers).mock.calls
+        .length;
+      await requestOpenModal(wrapper, executer);
+      modal.vm.$emit('unmount-save', payload);
+      await flushPromises();
+
+      expect(modal.props('open')).toBe(false);
+      expect(useTaskBoardStore().loadUsers).toHaveBeenCalledTimes(loadCount);
+      expect(createTask).not.toHaveBeenCalled();
+    });
+
+    it('запоминает проект, доску и колонку после успеха и восстанавливает их при повторном открытии и пересоздании страницы', async (): Promise<void> => {
+      vi.spyOn(useTaskBoardStore(), 'createTask').mockResolvedValue({
         ok: true,
         message: ''
       });
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    modal.vm.$emit('unmount-save', payload);
-    await flushPromises();
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      expect(modal.props('initialLocation')).toBeNull();
 
-    const {
-      title,
-      description,
-      linkedEntity,
-      controllerIds,
-      assigneeIds,
-      priority,
-      approvalStatus,
-      dueDate,
-      startDate,
-      customAttributeValues,
-      tags
-    } = payload;
-    expect(createTask).toHaveBeenCalledWith(30, {
-      title,
-      description,
-      linkedEntity,
-      controllerIds,
-      assigneeIds,
-      priority,
-      approvalStatus,
-      dueDate,
-      startDate,
-      customAttributeValues,
-      tags
-    });
-    expect(modal.props('open')).toBe(false);
-    expect(mocks.deleteDraft).toHaveBeenCalledWith({
-      projectId: 0,
-      columnId: null,
-      modalKind: 'task'
-    });
-    expect(mocks.showSuccess).toHaveBeenCalledWith('Задача создана');
-  });
+      modal.vm.$emit('unmount-save', payload);
+      await flushPromises();
+      expect(
+        JSON.parse(
+          localStorage.getItem(
+            'production-workload-task-location:executer:41'
+          ) || 'null'
+        )
+      ).toEqual({
+        projectId: 10,
+        boardId: 20,
+        columnId: 30
+      });
+      await openModal(wrapper);
+      expect(modal.props('initialLocation')).toEqual({
+        projectId: 10,
+        boardId: 20,
+        columnId: 30
+      });
+      wrapper.unmount();
 
-  it('проверяет расположение, блокирует повторное сохранение и сохраняет форму после ошибки', async (): Promise<void> => {
-    let finishRequest: (result: {
-      ok: boolean;
-      message: string;
-    }) => void = (): void => {};
-    const createTask = vi
-      .spyOn(useTaskBoardStore(), 'createTask')
-      .mockImplementation(
-        () =>
-          new Promise(resolve => {
-            finishRequest = resolve;
-          })
-      );
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    modal.vm.$emit('unmount-save', {
-      ...payload,
-      location: { projectId: 10, boardId: 20, columnId: 0 }
+      // Новый экземпляр не получает состояния закрытой страницы и читает localStorage.
+      const reloadedPage = mountWorkload();
+      const restoredModal = await openModal(reloadedPage);
+      expect(restoredModal.props('initialLocation')).toEqual({
+        projectId: 10,
+        boardId: 20,
+        columnId: 30
+      });
+
+      restoredModal.vm.$emit('unmount-save', {
+        ...payload,
+        location: { projectId: 11, boardId: 22, columnId: 33 }
+      });
+      await flushPromises();
+      await openModal(reloadedPage);
+      expect(restoredModal.props('initialLocation')).toEqual({
+        projectId: 11,
+        boardId: 22,
+        columnId: 33
+      });
     });
-    await nextTick();
-    expect(createTask).not.toHaveBeenCalled();
-    expect(mocks.showError).toHaveBeenCalledWith(
-      'Выберите проект, доску и колонку задачи'
+
+    it.each([undefined, null, 0, -1, 1.5, '30', Number.MAX_SAFE_INTEGER + 1])(
+      'сохраняет проект и доску старой записи или записи с некорректной колонкой %s',
+      async (columnId): Promise<void> => {
+        // Отсутствующее поле соответствует записи до добавления сохранения колонки.
+        localStorage.setItem(
+          'production-workload-task-location:executer:41',
+          JSON.stringify({ projectId: 1, boardId: 2, columnId })
+        );
+        const modal = await openModal(mountWorkload());
+
+        expect(modal.props('initialLocation')).toEqual({
+          projectId: 1,
+          boardId: 2
+        });
+      }
     );
 
-    modal.vm.$emit('unmount-save', payload);
-    modal.vm.$emit('unmount-save', payload);
-    modal.vm.$emit('unmount-close');
-    await nextTick();
-    expect(createTask).toHaveBeenCalledTimes(1);
-    expect(modal.props('isSaving')).toBe(true);
-    expect(modal.props('open')).toBe(true);
-    finishRequest({ ok: false, message: 'Не удалось сохранить задачу' });
-    await flushPromises();
-
-    expect(modal.props('isSaving')).toBe(false);
-    expect(modal.props('open')).toBe(true);
-    expect(mocks.deleteDraft).not.toHaveBeenCalled();
-    expect(mocks.showError).toHaveBeenCalledWith('Не удалось сохранить задачу');
-  });
-
-  it('проверяет право создания при открытии и при сохранении', async (): Promise<void> => {
-    const createTask = vi.spyOn(useTaskBoardStore(), 'createTask');
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    modal.vm.$emit('unmount-close');
-    await nextTick();
-    usePermissionsStore().$patch({ _permissionKeys: [] });
-    const loadCount = vi.mocked(useTaskBoardStore().loadUsers).mock.calls
-      .length;
-    wrapper
-      .getComponent({ name: 'WorkloadTable' })
-      .vm.$emit('unmount-create-task', executer);
-    modal.vm.$emit('unmount-save', payload);
-    await flushPromises();
-
-    expect(modal.props('open')).toBe(false);
-    expect(useTaskBoardStore().loadUsers).toHaveBeenCalledTimes(loadCount);
-    expect(createTask).not.toHaveBeenCalled();
-  });
-
-  it('запоминает проект, доску и колонку после успеха и восстанавливает их при повторном открытии и пересоздании страницы', async (): Promise<void> => {
-    vi.spyOn(useTaskBoardStore(), 'createTask').mockResolvedValue({
-      ok: true,
-      message: ''
-    });
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    expect(modal.props('initialLocation')).toBeNull();
-
-    modal.vm.$emit('unmount-save', payload);
-    await flushPromises();
-    expect(
-      JSON.parse(
-        localStorage.getItem('production-workload-task-location:executer:41') ||
-          'null'
-      )
-    ).toEqual({
-      projectId: 10,
-      boardId: 20,
-      columnId: 30
-    });
-    await openModal(wrapper);
-    expect(modal.props('initialLocation')).toEqual({
-      projectId: 10,
-      boardId: 20,
-      columnId: 30
-    });
-    wrapper.unmount();
-
-    // Новый экземпляр не получает состояния закрытой страницы и читает localStorage.
-    const reloadedPage = mountWorkload();
-    const restoredModal = await openModal(reloadedPage);
-    expect(restoredModal.props('initialLocation')).toEqual({
-      projectId: 10,
-      boardId: 20,
-      columnId: 30
-    });
-
-    restoredModal.vm.$emit('unmount-save', {
-      ...payload,
-      location: { projectId: 11, boardId: 22, columnId: 33 }
-    });
-    await flushPromises();
-    await openModal(reloadedPage);
-    expect(restoredModal.props('initialLocation')).toEqual({
-      projectId: 11,
-      boardId: 22,
-      columnId: 33
-    });
-  });
-
-  it.each([undefined, null, 0, -1, 1.5, '30', Number.MAX_SAFE_INTEGER + 1])(
-    'сохраняет проект и доску старой записи или записи с некорректной колонкой %s',
-    async (columnId): Promise<void> => {
-      // Отсутствующее поле соответствует записи до добавления сохранения колонки.
+    it('хранит выбор отдельно для исполнителей и не меняет его после отмены или ошибки сохранения', async (): Promise<void> => {
       localStorage.setItem(
         'production-workload-task-location:executer:41',
-        JSON.stringify({ projectId: 1, boardId: 2, columnId })
+        JSON.stringify({ projectId: 1, boardId: 2, columnId: 3 })
       );
-      const modal = await openModal(mountWorkload());
-
+      const createTask = vi
+        .spyOn(useTaskBoardStore(), 'createTask')
+        .mockResolvedValue({ ok: false, message: 'Ошибка сохранения' });
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      modal.vm.$emit('unmount-save', payload);
+      await flushPromises();
+      modal.vm.$emit('unmount-close');
+      await nextTick();
+      await openModal(wrapper);
       expect(modal.props('initialLocation')).toEqual({
         projectId: 1,
-        boardId: 2
+        boardId: 2,
+        columnId: 3
+      });
+
+      modal.vm.$emit('unmount-close');
+      await nextTick();
+      await openModal(wrapper, { id: 42, label: 'Петров', tabel: '0008' });
+      expect(modal.props('initialLocation')).toBeNull();
+      createTask.mockResolvedValue({ ok: true, message: '' });
+      modal.vm.$emit('unmount-save', { ...payload, assigneeIds: ['6'] });
+      await flushPromises();
+
+      await openModal(wrapper);
+      expect(modal.props('initialLocation')).toEqual({
+        projectId: 1,
+        boardId: 2,
+        columnId: 3
+      });
+      expect(
+        JSON.parse(
+          localStorage.getItem(
+            'production-workload-task-location:executer:42'
+          ) || 'null'
+        )
+      ).toEqual({ projectId: 10, boardId: 20, columnId: 30 });
+    });
+
+    it('восстанавливает выбор исполнителя при смене аккаунта и игнорирует прежние настройки аккаунтов', async (): Promise<void> => {
+      // Старый ключ с совпавшим ID нельзя принять за выбор исполнителя строки.
+      localStorage.setItem(
+        'production-workload-task-location:41',
+        JSON.stringify({ projectId: 91, boardId: 92 })
+      );
+      vi.spyOn(useTaskBoardStore(), 'createTask').mockResolvedValue({
+        ok: true,
+        message: ''
+      });
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      expect(modal.props('initialLocation')).toBeNull();
+      modal.vm.$emit('unmount-save', payload);
+      await flushPromises();
+
+      mocks.auth.getAuth.id = 18;
+      await openModal(wrapper);
+      expect(modal.props('initialLocation')).toEqual({
+        projectId: 10,
+        boardId: 20,
+        columnId: 30
+      });
+    });
+
+    it('игнорирует повреждённые настройки и не прерывает создание при недоступном хранилище', async (): Promise<void> => {
+      const createTask = vi
+        .spyOn(useTaskBoardStore(), 'createTask')
+        .mockResolvedValue({ ok: true, message: '' });
+      localStorage.setItem(
+        'production-workload-task-location:executer:41',
+        '{broken json'
+      );
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      expect(modal.props('initialLocation')).toBeNull();
+      vi.spyOn(localStorage, 'setItem').mockImplementation((): never => {
+        throw new Error('Хранилище недоступно');
+      });
+
+      modal.vm.$emit('unmount-save', payload);
+      await flushPromises();
+      expect(createTask).toHaveBeenCalledOnce();
+      expect(modal.props('open')).toBe(false);
+      expect(mocks.showSuccess).toHaveBeenCalledWith('Задача создана');
+    });
+    if (mode === 'executer') {
+      it('показывает плюс только у пользователей и не открывает новую вкладку при создании', async (): Promise<void> => {
+        const openTab = vi.spyOn(window, 'open').mockReturnValue(null);
+        const wrapper = mountWorkload();
+
+        // Табель из ответа детальной загрузки должен дойти до формы задачи.
+        await wrapper.setProps({
+          executers: getWorkloadExecuters([
+            {
+              responsibleInfo: {
+                id: executer.id,
+                login: executer.label,
+                tabel: executer.tabel
+              },
+              operationWorkload: [],
+              deltaByDate: []
+            }
+          ])
+        });
+        const button = wrapper.get(
+          '[data-testid="WorkloadExecuterTable-ExecuterPlus-41"]'
+        );
+        expect(button.element.tagName).toBe('BUTTON');
+        expect(button.attributes('aria-label')).toBe(
+          'Создать задачу для исполнителя'
+        );
+        await button.trigger('click');
+        await flushPromises();
+        expect(openTab).not.toHaveBeenCalled();
+        expect(
+          wrapper
+            .getComponent({ name: 'ModalTask' })
+            .props('initialAssigneeIds')
+        ).toEqual(['5']);
+
+        await wrapper.setProps({ type: StockOrderType.metall });
+        expect(
+          wrapper
+            .find('[data-tour-id="WorkloadExecuterTable-CreateTask"]')
+            .exists()
+        ).toBe(false);
       });
     }
-  );
-
-  it('хранит выбор отдельно для исполнителей и не меняет его после отмены или ошибки сохранения', async (): Promise<void> => {
-    localStorage.setItem(
-      'production-workload-task-location:executer:41',
-      JSON.stringify({ projectId: 1, boardId: 2, columnId: 3 })
-    );
-    const createTask = vi
-      .spyOn(useTaskBoardStore(), 'createTask')
-      .mockResolvedValue({ ok: false, message: 'Ошибка сохранения' });
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    modal.vm.$emit('unmount-save', payload);
-    await flushPromises();
-    modal.vm.$emit('unmount-close');
-    await nextTick();
-    await openModal(wrapper);
-    expect(modal.props('initialLocation')).toEqual({
-      projectId: 1,
-      boardId: 2,
-      columnId: 3
-    });
-
-    modal.vm.$emit('unmount-close');
-    await nextTick();
-    await openModal(wrapper, { id: 42, label: 'Петров', tabel: '0008' });
-    expect(modal.props('initialLocation')).toBeNull();
-    createTask.mockResolvedValue({ ok: true, message: '' });
-    modal.vm.$emit('unmount-save', { ...payload, assigneeIds: ['6'] });
-    await flushPromises();
-
-    await openModal(wrapper);
-    expect(modal.props('initialLocation')).toEqual({
-      projectId: 1,
-      boardId: 2,
-      columnId: 3
-    });
-    expect(
-      JSON.parse(
-        localStorage.getItem('production-workload-task-location:executer:42') ||
-          'null'
-      )
-    ).toEqual({ projectId: 10, boardId: 20, columnId: 30 });
-  });
-
-  it('восстанавливает выбор исполнителя при смене аккаунта и игнорирует прежние настройки аккаунтов', async (): Promise<void> => {
-    // Старый ключ с совпавшим ID нельзя принять за выбор исполнителя строки.
-    localStorage.setItem(
-      'production-workload-task-location:41',
-      JSON.stringify({ projectId: 91, boardId: 92 })
-    );
-    vi.spyOn(useTaskBoardStore(), 'createTask').mockResolvedValue({
-      ok: true,
-      message: ''
-    });
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    expect(modal.props('initialLocation')).toBeNull();
-    modal.vm.$emit('unmount-save', payload);
-    await flushPromises();
-
-    mocks.auth.getAuth.id = 18;
-    await openModal(wrapper);
-    expect(modal.props('initialLocation')).toEqual({
-      projectId: 10,
-      boardId: 20,
-      columnId: 30
-    });
-  });
-
-  it('игнорирует повреждённые настройки и не прерывает создание при недоступном хранилище', async (): Promise<void> => {
-    const createTask = vi
-      .spyOn(useTaskBoardStore(), 'createTask')
-      .mockResolvedValue({ ok: true, message: '' });
-    localStorage.setItem(
-      'production-workload-task-location:executer:41',
-      '{broken json'
-    );
-    const wrapper = mountWorkload();
-    const modal = await openModal(wrapper);
-    expect(modal.props('initialLocation')).toBeNull();
-    vi.spyOn(localStorage, 'setItem').mockImplementation((): never => {
-      throw new Error('Хранилище недоступно');
-    });
-
-    modal.vm.$emit('unmount-save', payload);
-    await flushPromises();
-    expect(createTask).toHaveBeenCalledOnce();
-    expect(modal.props('open')).toBe(false);
-    expect(mocks.showSuccess).toHaveBeenCalledWith('Задача создана');
-  });
-});
+  }
+);

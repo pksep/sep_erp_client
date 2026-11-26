@@ -807,6 +807,14 @@ watch(
   line-height: 1;
 }
 
+/* Размер каждой стрелки соответствует увеличенному полю смещения. */
+.manual-start-time-modal__content
+  .manual-start-time-modal__addition-input
+  :deep(.input-yui-kit__buttons button) {
+  width: 30px;
+  height: 20px;
+}
+
 /* Сохраняем оформление календаря из штатной панели выбора даты и времени. */
 .manual-start-time-modal__editors :deep(.calendar) {
   display: block;

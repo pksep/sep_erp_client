@@ -66,7 +66,7 @@ export interface IWorkloadDay {
 }
 
 export interface IWorkloadExecuter {
-  executer: IExecutiveTableItemAbstact;
+  executer: IWorkloadResource;
   isDebt: boolean;
   days: IWorkloadDay[];
 }
@@ -150,6 +150,7 @@ export interface IWorkloadWorkdayEditorEmit {
 
 export interface IWorkloadExecuterTableEmit {
   (e: 'workday-updated'): void;
+  (e: 'task-created'): void;
 }
 
 export type IWorkloadResourceFilter = Pick<

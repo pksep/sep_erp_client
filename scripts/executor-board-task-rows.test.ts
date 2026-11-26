@@ -301,9 +301,22 @@ describe('Board tasks in executor production table', () => {
       startDate: today.toISOString(),
       assignees: [{ userId: 7 }, { userId: 8 }]
     };
-    const result = addExecutorBoardTaskWorkload([], [task], 31, 'Иванов');
+    const result = addExecutorBoardTaskWorkload(
+      [],
+      [task],
+      31,
+      'Иванов',
+      '0007'
+    );
     expect(result).toHaveLength(1);
-    expect(result[0].executer).toEqual({ id: 31, label: 'Иванов' });
+    expect(result[0].executer).toEqual({
+      id: 31,
+      label: 'Иванов',
+      tabel: '0007'
+    });
+    expect(
+      addExecutorBoardTaskWorkload([], [task], 31, 'Иванов')[0].executer
+    ).toEqual({ id: 31, label: 'Иванов' });
     expect(result[0].days).toHaveLength(14);
     expect(result[0].days[0]).toMatchObject({
       normHours: 90,
