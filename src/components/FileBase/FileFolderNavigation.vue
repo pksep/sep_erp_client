@@ -125,24 +125,34 @@ const folderLocation = (id: number | null): RouteLocationRaw => {
 <style scoped>
 .file-folder-navigation {
   min-width: 0;
+  height: 21px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.file-folder-navigation::-webkit-scrollbar {
+  display: none;
 }
 
 .file-folder-navigation__breadcrumbs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding: 0;
   margin: 0;
   list-style: none;
   color: var(--text-disabled);
   font-size: 12px;
   line-height: 15px;
-  min-height: 21px;
+  height: 21px;
+  white-space: nowrap;
 }
 
 .file-folder-navigation__breadcrumbs li {
   display: inline-flex;
   align-items: center;
-  min-height: 21px;
+  flex-shrink: 0;
+  height: 21px;
   min-width: 0;
 }
 
@@ -173,7 +183,7 @@ const folderLocation = (id: number | null): RouteLocationRaw => {
 .file-folder-navigation__drop-target,
 .file-folder-navigation a:focus-visible {
   outline: 2px solid var(--border-hover);
-  outline-offset: 2px;
+  outline-offset: -2px;
   border-radius: 3px;
 }
 

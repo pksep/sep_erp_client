@@ -164,7 +164,7 @@ export const routes: RouteRecordRaw[] = [
           fileQ: route.query.fileQ
         }),
         meta: {
-          title: 'База Файлов',
+          title: 'База файлов',
           permission: { resource: 'files.library', action: 'view' }
         }
       },
