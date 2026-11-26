@@ -17,4 +17,6 @@ export interface IBoardUserFilterProps {
   readOnly?: boolean;
   isPosibleToClear?: boolean;
   fixedOptions?: boolean;
+  /** Привязка фиксированного списка; без значения сохраняется автоматический выбор края. */
+  optionsAlign?: 'start' | 'end';
 }

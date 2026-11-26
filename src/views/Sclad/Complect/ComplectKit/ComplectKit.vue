@@ -12,6 +12,7 @@
           <OrderFilter
             class="complect-kit__order-filter"
             data-testid="ComplectKit-Filters-OrderFilter"
+            data-tour-id="ComplectKit-Filter-Filtr1-1"
             is-single
             :access-type-entity="[]"
             :selected-ids="state.shipmentId ? [state.shipmentId] : []"
@@ -24,6 +25,7 @@
           >
             <FilterSelect
               data-testid="ComplectKit-Filters-FilterResponsible"
+              data-tour-id="ComplectKit-Filter-Sborschik-2"
               title="Сборщик: "
               :selected-label="state.responsibleUser?.login"
               @clear="unmountUser(null)"
@@ -32,6 +34,7 @@
 
             <YFilterTag
               data-testid="ComplectKit-Filters-Status"
+              data-tour-id="ComplectKit-Filter-PoNaboram-3"
               title="По наборам: "
               :multiply="false"
               :options="[
@@ -64,6 +67,7 @@
             <Chip
               v-model="state.listType"
               class="order-filter-settings__chip"
+              data-tour-id="ComplectKit-Switch-AllKits"
               name="order"
               type="radio"
               value="all"
@@ -75,6 +79,7 @@
             <Chip
               v-model="state.listType"
               class="order-filter-settings__chip"
+              data-tour-id="ComplectKit-Switch-ChangedKits"
               name="order"
               type="radio"
               value="edited"

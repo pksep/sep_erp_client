@@ -1,53 +1,55 @@
+import type { IFileLoadCache } from './interface/file-load-cache';
+
 const DEFAULT_MAX_CACHE_ENTRIES = 250;
 
 /**
- * Создаёт ограниченный кеш успешных проверок файлов и активных запросов.
+ * Создаёт ограниченный кеш успешных проверок файлов или их метаданных.
  * @param maxEntries Максимальное количество успешных результатов в кеше.
  * @returns Методы чтения кеша и дедуплицированной загрузки.
  */
-const createFileLoadCache = (
+const createFileLoadCache = <T = string>(
   maxEntries: number = DEFAULT_MAX_CACHE_ENTRIES
-) => {
-  const successfulUrls = new Map<string, string>();
-  const pendingLoads = new Map<string, Promise<string | null>>();
+): IFileLoadCache<T> => {
+  const successfulValues = new Map<string, T>();
+  const pendingLoads = new Map<string, Promise<T | null>>();
 
   /**
    * Возвращает успешный результат и обновляет его позицию в LRU-кеше.
    * @param key Ключ исходного URL и ожидаемого типа файла.
-   * @returns Проверенный URL или null, если результата нет.
+   * @returns Сохранённый результат или null, если его нет.
    */
-  const get = (key: string): string | null => {
-    const cachedUrl = successfulUrls.get(key);
+  const get = (key: string): T | null => {
+    const cachedValue = successfulValues.get(key);
 
-    if (!cachedUrl) {
+    if (cachedValue === undefined) {
       return null;
     }
 
     // Перемещаем использованный результат в конец Map как самый свежий.
-    successfulUrls.delete(key);
-    successfulUrls.set(key, cachedUrl);
+    successfulValues.delete(key);
+    successfulValues.set(key, cachedValue);
 
-    return cachedUrl;
+    return cachedValue;
   };
 
   /**
-   * Сохраняет успешный URL и удаляет самый старый результат при переполнении.
+   * Сохраняет успешный результат и удаляет самый старый при переполнении.
    * @param key Ключ исходного URL и ожидаемого типа файла.
-   * @param url Проверенный URL файла.
+   * @param value Проверенный URL или метаданные файла.
    */
-  const remember = (key: string, url: string): void => {
-    successfulUrls.delete(key);
-    successfulUrls.set(key, url);
+  const remember = (key: string, value: T): void => {
+    successfulValues.delete(key);
+    successfulValues.set(key, value);
 
-    if (successfulUrls.size <= Math.max(1, maxEntries)) {
+    if (successfulValues.size <= Math.max(1, maxEntries)) {
       return;
     }
 
     // Map сохраняет порядок вставки, поэтому первый ключ является самым старым.
-    const oldestKey = successfulUrls.keys().next().value;
+    const oldestKey = successfulValues.keys().next().value;
 
     if (oldestKey) {
-      successfulUrls.delete(oldestKey);
+      successfulValues.delete(oldestKey);
     }
   };
 
@@ -55,16 +57,16 @@ const createFileLoadCache = (
    * Возвращает кешированный URL или переиспользует активную проверку файла.
    * @param key Ключ исходного URL и ожидаемого типа файла.
    * @param loader Функция сетевой проверки файла.
-   * @returns Проверенный URL либо null для отсутствующего файла.
+   * @returns Проверенный результат либо null для отсутствующих данных.
    */
   const load = (
     key: string,
-    loader: () => Promise<string | null>
-  ): Promise<string | null> => {
-    const cachedUrl = get(key);
+    loader: () => Promise<T | null>
+  ): Promise<T | null> => {
+    const cachedValue = get(key);
 
-    if (cachedUrl) {
-      return Promise.resolve(cachedUrl);
+    if (cachedValue !== null) {
+      return Promise.resolve(cachedValue);
     }
 
     const pendingLoad = pendingLoads.get(key);
@@ -74,13 +76,13 @@ const createFileLoadCache = (
     }
 
     const loadPromise = loader()
-      .then(url => {
+      .then(value => {
         // Отрицательный результат не кешируем, чтобы разрешить последующую попытку.
-        if (url) {
-          remember(key, url);
+        if (value !== null) {
+          remember(key, value);
         }
 
-        return url;
+        return value;
       })
       .finally(() => {
         // После завершения запрос больше не должен блокировать повторную проверку.

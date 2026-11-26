@@ -407,6 +407,7 @@
                     class="board-column__action-btn"
                     data-testid="ProjectPage-ColumnAdd"
                     data-tour-id="ProjectPage-Button-Deistvie6-6"
+                    :disabled="!canCreateInColumn(col.id)"
                     @click.stop="openCreateTask(col.id)"
                   >
                     <YIcon name="plus" :height="16" :width="16" />
@@ -424,40 +425,6 @@
               :disabled="!canUpdateProjects"
               @color="value => setColumnColor(col.id, value)"
             >
-              <div class="column-popover__section-title">Статус колонки</div>
-              <YFilterTag
-                v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                aria-label="Статус колонки"
-                class="column-popover__status"
-                default-value="Не установлено"
-                title=""
-                show-clear-button
-                :aria-busy="savingColumnStatuses.has(col.id)"
-                :data-testid="`ProjectPage-ColumnStatus-${col.id}`"
-                :icon-name="''"
-                :inert="savingColumnStatuses.has(col.id) || undefined"
-                :multiply="false"
-                :options="columnStatusOptions"
-                :selected-values="col.status ? [col.status] : []"
-                @change="values => setColumnStatus(col.id, values)"
-              />
-              <div class="column-popover__section-title">Разрешение</div>
-              <YBaseFilter
-                v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                aria-label="Разрешение на перемещение из колонки"
-                class="column-popover__permission"
-                data-tour-id="ProjectPage-ColumnMovePermission"
-                default-option="Любые действия"
-                title=""
-                is-use-anchor
-                :data-testid="`ProjectPage-ColumnMovePermission-${col.id}`"
-                :disabled="savingColumnPermissions.has(col.id)"
-                :model-value="normalizeColumnMovePermission(col.movePermission)"
-                :options="columnMovePermissionOptions"
-                @update:model-value="
-                  value => setColumnMovePermission(col.id, value)
-                "
-              />
               <hr class="column-popover__divider" />
               <DeleteButton
                 v-permission-disabled="PROJECTS_PERMISSIONS.archive"
@@ -514,14 +481,13 @@
               >
                 <TaskCard
                   draggable="false"
-                  :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
-                  :column-status="col.status"
                   :comment-counter="commentCounters.taskCounter(task.id)"
                   :prefix="projectPrefix"
                   :read-only="filterState.archive === 'archived'"
                   :subtask-counter="subtaskCounters[task.id]"
                   :tag-options="tagOptions"
                   :task="task"
+                  :task-permissions="selectedBoardTaskPermissions"
                   :users="taskUsersOptions"
                   :view="taskView"
                   @click="openEditTask(task)"
@@ -680,7 +646,6 @@
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
-    :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
     :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.taskBoardId"
     :column-id="state.taskColumnId"
@@ -694,6 +659,7 @@
     :tag-options="projectTags"
     :task="state.editingTask"
     :task-attribute-definitions="taskAttributeDefinitions"
+    :task-permissions="taskBoardStore.taskPermissions"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
@@ -714,7 +680,6 @@
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
-    :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
     :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.subtaskBoardId"
     :column-id="state.subtaskColumnId"
@@ -728,6 +693,7 @@
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :task-attribute-definitions="taskAttributeDefinitions"
+    :task-permissions="taskBoardStore.taskPermissions"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
@@ -767,11 +733,6 @@ import {
 } from 'vue';
 import { storeToRefs } from 'pinia';
 import { usePageTitle } from '@/extensions/use-page-title';
-import { BadgesTypeEnum } from '@pksep/yui';
-import {
-  COLUMN_STATUS_OPTIONS,
-  normalizeColumnStatus
-} from './utils/column-status';
 import { getColumnHeaderBackground } from './utils/column-colors';
 import {
   onBeforeRouteLeave,
@@ -789,9 +750,11 @@ import type {
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
 import {
-  COLUMN_MOVE_PERMISSION_OPTIONS,
-  normalizeColumnMovePermission
-} from './utils/column-permissions';
+  canCreateProjectTask,
+  canMoveProjectTask,
+  getProjectTaskRoles,
+  getTaskPermissionsForBoard
+} from './utils/project-task-permissions';
 import type { IBoardForm } from './interface/board-modal';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ModalTask, {
@@ -856,6 +819,12 @@ const {
   boardsLoading,
   columnPageStates
 } = storeToRefs(taskBoardStore);
+const selectedBoardTaskPermissions = computed(() =>
+  getTaskPermissionsForBoard(
+    taskBoardStore.taskPermissions,
+    selectedBoardId.value
+  )
+);
 const { projects } = storeToRefs(taskBoardProjectsStore);
 const { showError, showSuccess, showWarning, showWarnings } =
   useBoardNotifications();
@@ -2541,58 +2510,6 @@ const cancelAddColumn = () => {
 };
 
 // === Меню колонки ===
-const columnStatusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
-  value: option.value,
-  label: option.label,
-  type: BadgesTypeEnum[option.type]
-}));
-
-const savingColumnStatuses = reactive(new Set<number>());
-
-const columnMovePermissionOptions = COLUMN_MOVE_PERMISSION_OPTIONS.map(
-  option => ({ ...option })
-);
-const savingColumnPermissions = reactive(new Set<number>());
-
-/** Записывает только разрешение; повторный выбор ждёт ответа действующего сервера. */
-const setColumnMovePermission = async (
-  id: number,
-  value: unknown
-): Promise<void> => {
-  const option = COLUMN_MOVE_PERMISSION_OPTIONS.find(
-    item => item.key === value
-  );
-  if (!option || savingColumnPermissions.has(id)) return;
-
-  savingColumnPermissions.add(id);
-
-  try {
-    const result = await taskBoardStore.updateColumn(id, {
-      movePermission: option.key
-    });
-    if (!result.ok) showError(result.message);
-  } finally {
-    savingColumnPermissions.delete(id);
-  }
-};
-
-/** Сохраняет выбор или сброс статуса; до ответа сервера повторный выбор заблокирован. */
-const setColumnStatus = async (id: number, values: string[]): Promise<void> => {
-  if (savingColumnStatuses.has(id)) return;
-
-  savingColumnStatuses.add(id);
-
-  try {
-    const result = await taskBoardStore.updateColumn(id, {
-      status: normalizeColumnStatus(values[0])
-    });
-
-    if (!result.ok) showError(result.message);
-  } finally {
-    savingColumnStatuses.delete(id);
-  }
-};
-
 const toggleColumnMenu = (id: number, e: MouseEvent) => {
   e.stopPropagation();
   state.columnMenuId = state.columnMenuId === id ? null : id;
@@ -3096,9 +3013,8 @@ const onTaskDragOverBody = (
   columnId: number,
   clientY: number,
   columnBody: HTMLElement
-) => {
-  if (!state.draggedTask) return;
-  state.taskDragOverColumnId = columnId;
+): void => {
+  if (!state.draggedTask || !highlightMoveColumn(columnId)) return;
 
   const wrappers = Array.from(
     columnBody.querySelectorAll<HTMLElement>('.task-card-wrapper')
@@ -3122,13 +3038,13 @@ const onTaskDragOverCard = (
   taskId: number,
   clientY: number,
   element: HTMLElement
-) => {
+): void => {
   if (!state.draggedTask) {
     // Строка останавливает всплытие, поэтому передаём цель колонки явно.
     onDragOver(columnId);
     return;
   }
-  state.taskDragOverColumnId = columnId;
+  if (!highlightMoveColumn(columnId)) return;
 
   const rect = element.getBoundingClientRect();
   const midY = rect.top + rect.height / 2;
@@ -3199,6 +3115,11 @@ const onTaskDrop = async (columnId: number) => {
   if (!state.draggedTask) return;
 
   const draggedTask = state.draggedTask;
+  if (!canMoveWithinBoard(draggedTask, columnId)) {
+    onTaskDragEnd();
+    showWarning('У вас нет права переноса задачи между этими колонками');
+    return;
+  }
   const columnTasks = getColumnTasks(columnId);
 
   // Сервер ограничивает позицию длиной всей колонки; без цели сохраняем перенос в конец.
@@ -3248,7 +3169,48 @@ const handleTaskFieldUpdate = async (
 };
 
 // === Задачи ===
+/** Проверяет создание для текущего участника, в том числе для контроллеров. */
+function canCreateInColumn(columnId: number): boolean {
+  return canCreateProjectTask(
+    selectedBoardTaskPermissions.value,
+    taskBoardProjectsStore.currentBoardUserId,
+    columnId
+  );
+}
+
+/** Колонка без права переноса не подсвечивается как доступная цель. */
+function highlightMoveColumn(columnId: number): boolean {
+  const task = state.draggedTask;
+  const allowed = task !== null && canMoveWithinBoard(task, columnId);
+
+  if (!allowed) state.taskDropTarget = null;
+  state.taskDragOverColumnId = allowed ? columnId : null;
+
+  return allowed;
+}
+
+/** Порядок внутри колонки не считается выходом или входом. */
+function canMoveWithinBoard(task: ITaskBoardTask, columnId: number): boolean {
+  if (task.columnId === columnId) return true;
+  if (task.columnId === null) return false;
+  const roles = getProjectTaskRoles(
+    task,
+    taskBoardProjectsStore.currentBoardUserId
+  );
+  const permissions = selectedBoardTaskPermissions.value;
+
+  return (
+    canMoveProjectTask(
+      permissions,
+      roles,
+      'moveFromColumnIds',
+      task.columnId
+    ) && canMoveProjectTask(permissions, roles, 'moveToColumnIds', columnId)
+  );
+}
+
 const openCreateTask = (columnId: number): void => {
+  if (!canCreateInColumn(columnId)) return;
   taskOpenRequestId += 1;
   pendingTaskOpenId = null;
   state.editingTask = null;
@@ -4210,17 +4172,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 }
 
 /* === Popover \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043a\u043e\u043b\u043e\u043d\u043a\u0438 === */
-.column-popover__status {
-  margin-bottom: 12px;
-}
-
-/* Пустая кнопка не должна сужать фон списка до ширины одного пустого тега. */
-.column-popover__status :deep(.filter-yui-kit__select-wrapper) {
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 100%;
-}
-
 .column-popover__divider {
   border: none;
   border-top: 1px solid var(--border-table, #e8e8e8);

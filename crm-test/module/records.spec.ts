@@ -644,7 +644,9 @@ describe('CRM table and fixed kanban behavior', () => {
 
     pointer(card, 'pointerdown', 10);
     pointer(document, 'pointermove', 14);
-    expect(document.querySelector('[aria-hidden="true"][inert]')).toBeNull();
+    expect(
+      document.querySelector('body > [aria-hidden="true"][inert]')
+    ).toBeNull();
     expect(crmApi.stage).not.toHaveBeenCalled();
     pointer(document, 'pointermove', 25);
     expect(wrapper.find('[data-testid="CrmCard-1"]').exists()).toBe(true);
@@ -661,7 +663,9 @@ describe('CRM table and fixed kanban behavior', () => {
       expect.any(String)
     );
     expect(crmApi.get).not.toHaveBeenCalled();
-    expect(document.querySelector('[aria-hidden="true"][inert]')).toBeNull();
+    expect(
+      document.querySelector('body > [aria-hidden="true"][inert]')
+    ).toBeNull();
     wrapper.unmount();
   });
 

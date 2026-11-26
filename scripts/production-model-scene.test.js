@@ -44,7 +44,7 @@ function evaluate(code, imports = {}, globals = {}) {
   return module.exports;
 }
 
-const mesh = evaluate(source('equipment-mesh.ts'));
+const mesh = evaluate(source('equipment-mesh.ts'), { three });
 const labelLayout = evaluate(source('scene-labels.ts'));
 const placement = evaluate(source('equipment-placement.ts'));
 const palette = Object.fromEntries(
@@ -64,6 +64,39 @@ function station(id, overrides = {}) {
     ...overrides
   };
 }
+
+test('стены и зоны видны в сцене, удаление освобождает геометрию и сохраняет оборудование', () => {
+  const context = sceneHarness();
+  const wall = { id: 'wall', x1: 0, y1: 0, x2: 8, y2: 0 };
+  const zone = {
+    id: 'zone',
+    name: 'Сборка',
+    color: '#80adba',
+    x: 0,
+    y: 0,
+    width: 8,
+    depth: 6
+  };
+  const stationIds = [...context.scene.machines.keys()];
+  context.scene.setArchitecture([wall], [zone]);
+  context.flush();
+  assert.equal(context.scene.architecture.children.length, 2);
+  assert.equal(context.frame().zones[0].name, 'Сборка');
+  const objects = [...context.scene.architecture.children];
+  let disposed = 0;
+  objects.forEach(object =>
+    object.geometry.addEventListener('dispose', () => {
+      disposed += 1;
+    })
+  );
+  context.scene.setArchitecture([], []);
+  context.flush();
+  assert.equal(disposed, 2);
+  assert.equal(context.scene.architecture.children.length, 0);
+  assert.equal(context.frame().zones.length, 0);
+  assert.deepEqual([...context.scene.machines.keys()], stationIds);
+  context.scene.dispose();
+});
 
 test('восемь моделей действительно объёмные, различаются и помещаются в одинаковый размер 3 × 2', () => {
   const signatures = new Set();
@@ -462,6 +495,7 @@ function canvasHarness() {
       this.mode = mode;
     }
     setContent() {}
+    setArchitecture() {}
     setSelected() {}
     dispose() {}
   }

@@ -9,7 +9,8 @@ import {
   canPlaceStation,
   stationFootprint,
   type ProductionStation,
-  type ProductionModelDimensions
+  type ProductionModelDimensions,
+  type ProductionWall
 } from '@pksep/zod-shared/dist/production-model';
 import type { EquipmentAutoPlacementResult } from './interface';
 
@@ -74,14 +75,15 @@ export const createEquipmentStation = (
 const findFreePosition = (
   station: ProductionStation,
   stations: readonly ProductionStation[],
-  dimensions: ProductionModelDimensions
+  dimensions: ProductionModelDimensions,
+  walls: readonly ProductionWall[]
 ): ProductionStation | null => {
   for (let y = 0; y < dimensions.rows; y += 1) {
     for (let x = 0; x < dimensions.columns; x += 1) {
       const candidate = { ...station, x, y };
 
       if (
-        canPlaceStation(candidate, stations, dimensions) &&
+        canPlaceStation(candidate, stations, dimensions, walls) &&
         stations.every(other => hasVisualClearance(candidate, other))
       )
         return candidate;
@@ -95,7 +97,8 @@ const findFreePosition = (
 const placeEquipmentBatch = (
   pending: readonly ProductionStation[],
   currentStations: readonly ProductionStation[],
-  currentDimensions: ProductionModelDimensions
+  currentDimensions: ProductionModelDimensions,
+  walls: readonly ProductionWall[]
 ): Pick<
   EquipmentAutoPlacementResult,
   'stations' | 'addedStations' | 'unplacedEquipmentIds' | 'dimensions'
@@ -108,7 +111,7 @@ const placeEquipmentBatch = (
   for (const station of pending) {
     let candidate =
       stations.length < MAX_PRODUCTION_STATIONS
-        ? findFreePosition(station, stations, dimensions)
+        ? findFreePosition(station, stations, dimensions, walls)
         : null;
 
     // Поле растёт только при нехватке места; старые координаты не меняются.
@@ -129,7 +132,7 @@ const placeEquipmentBatch = (
         PRODUCTION_MODEL_MAX_SIZE,
         dimensions[axis] + PRODUCTION_MODEL_EXPANSION_STEP
       );
-      candidate = findFreePosition(station, stations, dimensions);
+      candidate = findFreePosition(station, stations, dimensions, walls);
     }
 
     if (!candidate) {
@@ -149,7 +152,8 @@ export const placeActiveEquipment = (
   activeEquipmentIds: readonly number[],
   equipment: readonly ModelEquipment[],
   currentStations: readonly ProductionStation[],
-  dimensions: ProductionModelDimensions = DEFAULT_PRODUCTION_MODEL_DIMENSIONS
+  dimensions: ProductionModelDimensions = DEFAULT_PRODUCTION_MODEL_DIMENSIONS,
+  walls: readonly ProductionWall[] = []
 ): EquipmentAutoPlacementResult => {
   const pending: ProductionStation[] = [];
   const unavailableEquipmentIds: number[] = [];
@@ -176,7 +180,12 @@ export const placeActiveEquipment = (
     pending.push(station);
   }
 
-  const result = placeEquipmentBatch(pending, currentStations, dimensions);
+  const result = placeEquipmentBatch(
+    pending,
+    currentStations,
+    dimensions,
+    walls
+  );
 
   return {
     ...result,

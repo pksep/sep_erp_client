@@ -17,15 +17,38 @@ export const complectIzdTour: TourStep[] = [
     content: {
       title: 'Фильтр по заказу',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
+        'Фильтрует по <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">заказам склада и покупателей</a> из задач на отгрузку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ComplectIzd-Switch-AllKits"]' },
+    content: {
+      title: 'Все наборы',
+      description: 'Показывает все наборы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ComplectIzd-Switch-ChangedKits"]' },
+    content: {
+      title: 'Измененные наборы',
+      description: 'Показывает измененные наборы и их количество.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="TableComplect-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию изделий.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableComplect-Column-Stolbec1-1"]' },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступны «Список заказов» и «Дефициты».'
     }
   },
   {
@@ -48,7 +71,7 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'превью детали'
+      description: 'Превью изделия.'
     }
   },
   {
@@ -66,8 +89,7 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description:
-        'Наименование изделие. При клике открывает модальное окно с дополнительной инфромацией.'
+      description: 'Наименование изделия.'
     }
   },
   {
@@ -82,21 +104,69 @@ export const complectIzdTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="TableComplect-Column-OrderedByProductionTask"]'
+    },
+    content: {
+      title: 'Заказано по ПЗ',
+      description: 'Количество изделий, заказанное по этому ПЗ.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="TableComplect-Column-NachaloRabot-8"]'
     },
     content: {
       title: 'Начало работ',
       description:
-        'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на самой первой операции этой сущности.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата</a> и время начала первой операции по ПЗ в этой строке. Если у строки нет ПЗ или у операции не задано начало, показывается прочерк.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableComplect-Column-GotovnostKKomplektacii-9"]'
+      element: '[data-tour-id="TableComplect-Column-StartTimeDelay"]'
     },
     content: {
-      title: 'Готовность к комплектации',
-      description: 'Готовность к комплектации для текущей записи.'
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между началом первой операции и самой поздней расчётной датой готовности дефицитных комплектующих первого уровня по этому ПЗ, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableComplect-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между расчётным началом и началом работ по первой операции, в рабочих часах.<br /><br />Формула: Расчётное начало работ − Начало работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableComplect-Column-RequiredTime"]' },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a>, к которым первая операция по ПЗ в этой строке должна быть завершена. Срок определяется потребностью следующей операции, родительского ПЗ или связанного заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableComplect-Column-CalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Расчётная дата изготовления',
+      description:
+        'Дата и время, когда по расчёту завершится первая операция по ПЗ в этой строке. К началу работ прибавляется время выполнения операции с учётом количества по ПЗ и рабочего календаря.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableComplect-Column-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между требуемым временем готовности и расчётной датой изготовления по первой операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br /><br />Требуемое время готовности − Расчётная дата изготовления.'
     }
   },
   {
@@ -114,23 +184,7 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Готово к комплектации',
-      description: 'кол-во по текущей сущности, готовое к комплектации'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableComplect-Column-GotovoKKomplektacii-12"]'
-    },
-    content: {
-      title: 'Готово к комплектации',
-      description: 'кол-во по текущей сущности, готовое к комплектации'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableComplect-Column-Deficity-14"]' },
-    content: {
-      title: 'Дефициты',
-      description: 'дефицит сборочной единицы'
+      description: 'Готовое к комплектации количество изделий.'
     }
   },
   {
@@ -141,7 +195,7 @@ export const complectIzdTour: TourStep[] = [
     content: {
       title: 'Уровень готовности к комплектации',
       description:
-        'Средний процент обеспеченности детей свободными остатками. Каждый ребёнок имеет равную долю, независимо от количества по спецификации. Его обеспеченность учитывается не выше 100%.'
+        'Средний процент покрытия потребности по комплектующим для этой строки. Для каждого комплектующего свободный остаток делится на потребность и умножается на 100%.'
     }
   },
   {
@@ -150,7 +204,7 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'собрано'
+      description: 'Количество скомплектованных изделий.'
     }
   },
   {
@@ -159,7 +213,8 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Осталось, шт',
-      description: '"Потребность по ЗС" - "оприходовано по ЗС" - "собрано"'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82%D0%B0%D1%86%D0%B8%D1%8F-%D1%81%D0%B1%D0%BE%D1%80%D0%BE%D0%BA-%D0%BD%D0%B0-%D0%BF%D0%BB%D0%B0%D0%BD" target="_blank" rel="noopener noreferrer">Количество</a> изделий, которые нужно скомплектовать.'
     }
   },
   {
@@ -183,9 +238,9 @@ export const complectIzdTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TableComplect-Column-Stolbec20-20"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Меню действий',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'В меню по троеточию доступны «Примечание» и «История изменения».'
     }
   },
   {
@@ -201,7 +256,7 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Дата исполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Фактическая дата комплектации.'
     }
   },
   {
@@ -209,8 +264,8 @@ export const complectIzdTour: TourStep[] = [
       element: '[data-tour-id="TableComplect-Column-KolVoSobrano-23"]'
     },
     content: {
-      title: 'Кол-во, собрано',
-      description: 'Кол-во, собрано для текущей записи.'
+      title: 'Количество, собрано',
+      description: 'Количество, собрано для текущей записи.'
     }
   },
   {
@@ -219,26 +274,7 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description: 'Фильтрация по назначенному исполнителю.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableComplect-Column-Stolbec25-25"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="TableComplect-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
-    },
-    content: {
-      title: 'Поиск по обозначению и наименованию',
-      description:
-        'Фильтрация данных по значению «Поиск по обозначению и наименованию».'
+      description: 'Исполнитель, который выполнил комплектацию.'
     }
   }
 ];

@@ -14,20 +14,6 @@ export const modalOperationTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalOperation-Button-Otmenit-1"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOperation-Button-Dobavit-2"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
     attachTo: {
       element: '[data-tour-id="POTableByTypeOperation-Column-Element-1"]'
     },
@@ -42,7 +28,7 @@ export const modalOperationTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'превью детали'
+      description: 'Изображение позиции производственного задания.'
     }
   },
   {
@@ -51,7 +37,7 @@ export const modalOperationTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение позиции производственного задания.'
     }
   },
   {
@@ -60,7 +46,7 @@ export const modalOperationTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование позиции производственного задания.'
     }
   },
   {
@@ -68,8 +54,8 @@ export const modalOperationTour: TourStep[] = [
       element: '[data-tour-id="POTableByTypeOperation-Column-VybrannoeKolVo-5"]'
     },
     content: {
-      title: 'Выбранное кол-во',
-      description: 'Выбранное кол-во для текущей записи.'
+      title: 'Выбранное количество',
+      description: 'Количество для выбранной позиции производственного задания.'
     }
   },
   {
@@ -79,7 +65,17 @@ export const modalOperationTour: TourStep[] = [
     content: {
       title: 'Исполнители',
       description:
-        'При создании и разделении ПЗ можно выбрать любого сотрудника. Зелёный кружок отмечает прикреплённых к типу операции. При создании ПЗ выберите одного исполнителя на операцию; дополнительные назначения добавляются после создания ПЗ в модалке «Разделение операции».'
+        'Исполнители для выбранной позиции производственного задания.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"]'
+    },
+    content: {
+      title: 'Выбор исполнителя',
+      description:
+        'Выберите одного исполнителя для операции. В списке доступен поиск. Зелёный кружок отмечает сотрудников, прикреплённых к типу операции. Дополнительных исполнителей можно назначить после создания ПЗ в окне «Разделение операции».'
     }
   },
   {
@@ -89,16 +85,7 @@ export const modalOperationTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Можно выбрать любое оборудование. Зелёный кружок отмечает прикреплённое к типу операции. При создании ПЗ выберите одну единицу оборудования на операцию. Распределение между несколькими единицами оборудования доступно после создания ПЗ в модалке «Разделение операции».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"]'
-    },
-    content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+        'Оборудование для выбранной позиции производственного задания.'
     }
   },
   {
@@ -106,8 +93,23 @@ export const modalOperationTour: TourStep[] = [
       element: '[data-tour-id="POTableByTypeOperation-Filter-Filtr2-2"]'
     },
     content: {
-      title: 'Фильтр 2',
-      description: 'Фильтрация данных по значению «Фильтр 2».'
+      title: 'Выбор оборудования',
+      description:
+        'Выберите одну единицу оборудования для операции. Зелёный кружок отмечает оборудование, прикреплённое к типу операции. Оборудование, уже выбранное для другой операции этой детали, недоступно. Распределить операцию между несколькими единицами можно после создания ПЗ в окне «Разделение операции».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperation-Button-Otmenit-1"]' },
+    content: {
+      title: 'Отменить',
+      description: 'Закрытие модального окна без сохранения изменений.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperation-Button-Dobavit-2"]' },
+    content: {
+      title: 'Добавить',
+      description: 'Закрытие модального окна с сохранением изменений.'
     }
   }
 ];

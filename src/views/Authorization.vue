@@ -90,26 +90,14 @@
                 <Password
                   v-model="state.loginData.password"
                   data-testid="Authorization-SelectList-Password"
-                  @keyup.enter="
-                    login({
-                      tabel: session.tabel,
-                      password: state.loginData.password,
-                      saveSession: true
-                    })
-                  "
+                  @keyup.enter="loginWithSavedAccount(session.tabel)"
                 />
                 <YButton
-                  class="authorization__login-button"
+                  class="authorization__button--login"
                   data-testid="Authorization-SelectList-Login"
                   size="small"
-                  :disabled="state.isDisabledLogin || isLoginBlocked"
-                  @click="
-                    login({
-                      tabel: session.tabel,
-                      password: state.loginData.password,
-                      saveSession: true
-                    })
-                  "
+                  :disabled="!canLoginWithSavedAccount"
+                  @click="loginWithSavedAccount(session.tabel)"
                   >Войти</YButton
                 >
               </template>
@@ -211,7 +199,6 @@ const state = reactive<{
   loading: boolean;
   image: string[];
   isNotLogin: boolean;
-  isDisabledLogin: boolean;
   sessions: any;
 }>({
   loginData: {
@@ -226,11 +213,26 @@ const state = reactive<{
   loading: false,
   image: [],
   isNotLogin: true,
-  isDisabledLogin: false,
   sessions: null
 });
 
 const getAuth = computed(() => authStore.getAuth);
+const canLoginWithSavedAccount = computed(
+  () => Boolean(state.loginData.password) && !isLoginBlocked.value
+);
+
+/** Отправляет пароль сохранённого аккаунта через общую авторизацию. */
+async function loginWithSavedAccount(
+  tabel: string
+): Promise<void | NavigationFailure> {
+  if (!canLoginWithSavedAccount.value) return;
+
+  return login({
+    tabel,
+    password: state.loginData.password,
+    saveSession: true
+  });
+}
 
 const unAuth = (): void => authStore.unAuth();
 
@@ -248,7 +250,8 @@ const login = async (data: {
 
     const token = authStore.getAuth?.token;
     const params = new URLSearchParams(window.location.search);
-    const redirect = params.get('redirect');
+    const mobileLogin = router.currentRoute.value.name === 'mobile-login';
+    const redirect = mobileLogin ? null : params.get('redirect');
 
     if (redirect && token) {
       try {
@@ -262,6 +265,15 @@ const login = async (data: {
     }
 
     const redirectUrl = sessionStorage.getItem('redirectUrl');
+    if (mobileLogin) {
+      sessionStorage.removeItem('redirectUrl');
+      const destination =
+        redirectUrl && /^\/apps(?:\/|$)/.test(redirectUrl)
+          ? redirectUrl
+          : '/apps/';
+      await router.replace(destination);
+      return;
+    }
 
     if (redirectUrl) {
       sessionStorage.removeItem('redirectUrl');
@@ -449,8 +461,8 @@ section.authorization__block:has(article.authorization__block-sessions) {
       )
   ) {
   &:deep(.select-list-yui-kit__current.active-yui-kit) {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+    border-bottom-left-radius: var(--authorization-account-expanded-radius, 0);
+    border-bottom-right-radius: var(--authorization-account-expanded-radius, 0);
     border-bottom: 0;
   }
 }
@@ -571,13 +583,6 @@ figure.authorization__logo-figure {
   padding-bottom: 18.5px;
 }
 
-:deep(.select-list-yui-kit__list.authorization__account-login)
-  button.button-yui-kit.authorization__login-button {
-  padding: 16px;
-  justify-content: center;
-  font-size: 20px;
-}
-
 .authorization__toolbar {
   display: grid;
   grid-auto-flow: column;
@@ -621,172 +626,81 @@ figure.authorization__logo-figure {
   margin-top: 7vh;
 }
 
-@keyframes --remove-padding-zoom {
-  from {
-    scale: 0;
+@media (max-width: 700px), (max-width: 980px) and (max-height: 600px) {
+  main.authorization,
+  main.authorization:has(.authorization__toolbar) {
+    --max-padding: clamp(8px, 3vw, 20px);
+    height: auto;
+    min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
     padding: var(--max-padding);
   }
-  to {
-    scale: 1;
-    padding: 0;
-  }
-}
 
-@media (max-width: 700px) {
-  .authorization__sessions-subheading {
-    font-size: 22px;
-
+  section.authorization__block,
+  section.authorization__block:has(article.authorization__block-sessions) {
+    min-width: 0;
+    padding: clamp(12px, 3.5vw, 28px);
     justify-content: center;
   }
 
-  .authorization :is(.authorization__account, .authorization__account-section),
-  :deep(.select-list-yui-kit__current.authorization__account-header) {
-    --width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  main.authorization {
-    --max-padding: 15px;
-    --toolbar-height: 6px;
-    padding: 0;
-    padding-inline: 16px;
-    grid-template-rows: auto;
-    padding-block: var(--padding-block);
-    overflow: hidden;
-    height: 100dvh;
-    transform: --remove-padding-zoom 0.4s ease-out forwards;
-  }
-
-  :deep(.authorization__block--login) {
-    font-size: 16px;
-  }
-
-  article.authorization__block-sessions {
-    min-height: calc(100vh - 2 * var(--max-padding) - 149px);
+  section.authorization__block article.authorization__block-sessions {
+    --selection-width: 100%;
+    --authorization-account-expanded-radius: var(--radius);
+    grid-template-columns: minmax(0, 460px);
     height: auto;
+    padding: 0;
+    background: none;
+    border-radius: 0;
   }
 
-  main.authorization:has(.authorization__toolbar) {
-    --padding-block: 0;
-    padding-inline: 0;
-    background-color: var(--surface-overlay);
-    .authorization-logo__session-figure {
-      display: block;
-    }
-    .authorization-figure__logo--login {
-      display: none;
-    }
-    & figure.authorization-logo__mobile {
-      display: none;
-    }
-    & section.authorization__block:has(.authorization__block-sessions-login) {
-      .new-year-lights {
-        display: none;
-      }
-    }
+  .authorization__block-sessions .authorization-figure__logo {
+    justify-self: start;
   }
-  .authorization__toolbar {
-    margin-top: 20px;
-  }
-  main.authorization:not(:has(.authorization__toolbar)) {
-    & :deep(.authorization-figure__logo--login) {
-      display: none;
-    }
-  }
-  :deep(.authorization__block__figure.authorization-logo__mobile) {
-    display: block;
-    justify-self: end;
-    align-self: start;
-    margin-top: 40px;
-  }
-  section.authorization__block {
-    min-height: auto;
-    position: initial;
-    height: min-content;
 
-    & h2.authorization__block-sessions__subheading {
-      font-size: 30.4px;
-    }
+  .authorization__sessions-heading {
+    justify-self: stretch;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 30px;
+    font-weight: normal;
+    text-align: start;
+  }
+
+  .authorization__account-scroll {
+    width: 100%;
+  }
+
+  .authorization__account-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .authorization__sessions-subheading {
+    color: var(--text-primary);
+    font-size: clamp(22px, 6vw, 40px);
+    margin-bottom: 0;
   }
 
   :deep(.select-list-yui-kit__list.authorization__account-login) {
-    padding: 16px;
+    padding: 15px 0 0;
+    background: none;
+    border-radius: 0;
   }
 
-  section.authorization__block:not(:has(.authorization__toolbar)) {
-    padding: 0;
-    margin-top: -120px;
-    & :deep(.authorization__block__login) {
-      margin-bottom: 15.2px;
-    }
+  .authorization__account-overline {
+    display: none;
+  }
+
+  :deep(.select-list-yui-kit__list.authorization__account-login)
+    fieldset.input-yui-kit::before {
+    border: 1px solid var(--border-table);
   }
 
   .authorization__block-sessions-login--page
     :deep(.authorization__block--login) {
-    height: calc(100dvh - 268px);
-    align-content: start;
-  }
-
-  .login-form.authorization__block-sessions-login
-    :deep(
-      header.login-form__header > figure.authorization-figure__logo--login
-    ) {
-    margin-right: 0px;
-  }
-
-  :deep(.authorization__nav-button--back) {
-    margin-top: -24px;
-  }
-  .authorization__block-sessions
-    > .authorization__block__figure--session.authorization-logo__session-figure {
-    margin-top: 25px;
-  }
-  .authorization__block-sessions__account {
-    --width: 332px;
-  }
-  .authorization__block-sessions__account-info__section {
-    --width: 332px;
-  }
-  article.authorization__block-sessions {
-    --selection-width: calc(100vh / 2 - 98px);
-    padding: 15px;
-  }
-  .authorization__sessions-subheading {
-    font-size: 30px;
-  }
-  section.authorization__block:has(.authorization__toolbar) {
-    padding: 45px 10px;
-    padding-top: 30px;
-    &:deep(.authorization__block__login) {
-      margin-top: 63px;
-      margin-bottom: 93px;
-    }
-  }
-}
-
-@media (max-width: 384px) {
-  main.authorization {
-    --max-padding: 0px;
-  }
-  article.authorization__block-sessions {
-    --selection-width: calc(100vh / 2 - 42px);
-  }
-  main.authorization:has(.authorization__toolbar) {
-    overflow: scroll;
-    padding-bottom: 0;
-  }
-  .authorization__toolbar {
     margin-top: 15px;
-  }
-  h1.authorization__sessions-heading {
-    font-size: 22px;
-  }
-  .authorization__sessions-subheading {
-    font-size: 22px;
-  }
-  section.authorization__block:not(:has(.authorization__toolbar)) {
-    margin-top: 0;
   }
 }
 </style>
+
+<style src="@/components/Authorization/login-button.css"></style>

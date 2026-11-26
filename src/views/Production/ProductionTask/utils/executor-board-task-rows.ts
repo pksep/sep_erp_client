@@ -111,7 +111,7 @@ export const getExecutorBoardTaskRows = (
           finish,
           finish && validDue ? finish <= validDue : undefined
         ),
-        // Общая политика карточки: контроллер, исполнитель либо открытые атрибуты проекта.
+        // Используем правила той же роли, что в карточке задачи.
         canEditStartDate:
           task.canReadTask !== false &&
           getTaskFieldPermissions(
@@ -125,7 +125,7 @@ export const getExecutorBoardTaskRows = (
               )
             },
             currentBoardUserId,
-            task.attributesOwnerOnly
+            task.taskPermissions
           ).canEditStartDate,
         cells: {
           [tablesEnumConfig.name]: task.title,

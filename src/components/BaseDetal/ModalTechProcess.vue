@@ -23,7 +23,11 @@
     >
       <YTable
         id="operation-table"
-        class="table-yui-kit"
+        ref="table"
+        class="table-yui-kit modal-tech-process__operations-table"
+        :class="{
+          'production-queue-drag-enabled': state.isCanUpdatedTechProcess
+        }"
         :data-testid="`${props.dataTestid}-Table`"
       >
         <template #head>
@@ -134,6 +138,7 @@
 
         <template #body-group>
           <Draggable
+            v-bind="productionQueueDragOptions"
             class="table-yui-kit__body"
             group="operations"
             handle=".drag-handle_active"
@@ -142,6 +147,9 @@
             :data-testid="`${props.dataTestid}-Tbody`"
             :list="state.operations"
             :move="checkMove"
+            @end="stopQueueDrag"
+            @start="startQueueDrag"
+            @unchoose="stopQueueDrag"
           >
             <template #item="{ element: operation, index: inx }">
               <YTableRow
@@ -548,7 +556,9 @@ import {
   ModelTechProcess
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
+import { Table } from '@pksep/yui';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import {
   IModalTechProcessEmit,
   IModalTechProcessProps
@@ -609,6 +619,14 @@ const state = reactive({
   loader: false,
   isFetchError: false
 });
+
+const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => tableRef.value?.scrollWrapperRef?.slotRef,
+    () => props.open && state.isCanUpdatedTechProcess && !state.loader
+  );
 
 const nameEntity = computed(() => {
   switch (props.entityType) {
@@ -1007,6 +1025,10 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-tech-process__operations-table {
+  max-height: calc(100dvh - 220px);
+}
+
 table.table-yui-kit {
   width: 100%;
   border: 0;

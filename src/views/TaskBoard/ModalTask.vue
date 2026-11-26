@@ -71,7 +71,7 @@
           </YTooltip>
           <YTooltip
             v-if="
-              canDetachSubtask &&
+              canChangeSubtaskColumn &&
               !isArchived &&
               fieldPermissions.canEditAttributes
             "
@@ -85,7 +85,7 @@
               data-tour-id="ModalTask-Button-Deistvie2-2"
               type="secondary"
               :data-testid="`${props.dataTestid}-DetachBtn`"
-              @click.stop="emit('detach-subtask', props.task!.id)"
+              @click.stop="selectParentTask(null)"
             >
               <YIcon
                 color="var(--text-disabled)"
@@ -670,7 +670,7 @@
                     !getTaskFieldPermissions(
                       sub,
                       projectsStore.currentBoardUserId,
-                      props.attributesOwnerOnly
+                      taskPermissions
                     ).canEditAttributes || undefined
                   "
                 >
@@ -692,7 +692,7 @@
                     !getTaskFieldPermissions(
                       sub,
                       projectsStore.currentBoardUserId,
-                      props.attributesOwnerOnly
+                      taskPermissions
                     ).canEditAttributes || undefined
                   "
                 >
@@ -716,7 +716,7 @@
                     !getTaskFieldPermissions(
                       sub,
                       projectsStore.currentBoardUserId,
-                      props.attributesOwnerOnly
+                      taskPermissions
                     ).canEditDueDate || undefined
                   "
                   @click="handleCalendarOpen"
@@ -908,6 +908,13 @@ import {
 } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { getTaskFieldPermissions } from './utils/task-field-permissions';
+import {
+  canCreateProjectTask,
+  canMoveProjectTask,
+  getProjectTaskRoles,
+  getTaskPermissionsForBoard
+} from './utils/project-task-permissions';
+import type { IProjectTaskPermissions } from './interface/project-task-permissions';
 import type {
   ITaskAttributeDefinition,
   TTaskAttributeValue,
@@ -988,7 +995,7 @@ export interface IModalTaskProps {
   users?: IBoardUserOption[];
   columns?: ITaskBoardColumn[];
   taskAttributeDefinitions?: ITaskAttributeDefinition[];
-  attributesOwnerOnly?: boolean;
+  taskPermissions?: IProjectTaskPermissions | null;
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
@@ -1030,7 +1037,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   users: () => [],
   columns: () => [],
   taskAttributeDefinitions: () => [],
-  attributesOwnerOnly: true,
+  taskPermissions: null,
   allTasks: () => [],
   task: null
 });
@@ -1076,6 +1083,35 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const projectsStore = useTaskBoardProjectsStore();
+const locationProjectPermissions = ref(
+  new Map<number, IProjectTaskPermissions | null>()
+);
+
+/** Читает политику указанного проекта, в том числе после выбора другой доски. */
+function permissionsForProject(
+  projectId: number
+): IProjectTaskPermissions | null {
+  if (locationProjectPermissions.value.has(projectId))
+    return locationProjectPermissions.value.get(projectId) ?? null;
+
+  return (
+    projectsStore.projects?.find(project => project.id === projectId)
+      ?.taskPermissions ??
+    (Number(props.projectId || route.params.id) === projectId
+      ? props.taskPermissions
+      : null)
+  );
+}
+
+const taskPermissions = computed(() =>
+  getTaskPermissionsForBoard(
+    permissionsForProject(Number(props.projectId || route.params.id)),
+    props.boardId ?? Number(route.query.board)
+  )
+);
+const currentRoles = computed(() =>
+  getProjectTaskRoles(props.task, projectsStore.currentBoardUserId)
+);
 /** Не допускает пустой список и использует штатное сохранение атрибутов. */
 const handleControllersChange = (ids: string[]): void => {
   if (!ids.length) {
@@ -1089,7 +1125,7 @@ const fieldPermissions = computed(() =>
   getTaskFieldPermissions(
     props.task,
     projectsStore.currentBoardUserId,
-    props.attributesOwnerOnly,
+    taskPermissions.value,
     props.readOnly
   )
 );
@@ -1135,10 +1171,26 @@ const canChangeLocation = computed(
   () =>
     !props.readOnly &&
     ((props.draftKind === 'task' && !props.task?.parentTaskId) ||
-      canChangeSubtaskColumn.value)
+      canChangeSubtaskColumn.value) &&
+    (!props.task?.id ||
+      (props.task.columnId != null &&
+        canMoveProjectTask(
+          taskPermissions.value,
+          currentRoles.value,
+          'moveFromColumnIds',
+          props.task.columnId
+        )))
 );
 const canCreateSubtasks = computed(
-  () => Boolean(props.task?.id) && !props.task?.parentTaskId
+  () =>
+    Boolean(props.task?.id) &&
+    !props.task?.parentTaskId &&
+    props.task?.columnId != null &&
+    canCreateProjectTask(
+      taskPermissions.value,
+      projectsStore.currentBoardUserId,
+      props.task.columnId
+    )
 );
 const draftTitle = computed(() =>
   props.draftKind === 'subtask' ? 'Создание Подзадачи' : 'Создание Задачи'
@@ -1569,21 +1621,28 @@ const loadLocationColumns = async (
     if (!result.ok) {
       throw new Error('fetch board failed');
     }
+    const permissions = getTaskPermissionsForBoard(
+      permissionsForProject(Number(locationState.projectId)),
+      boardId
+    );
     locationState.columns = Array.isArray(result.data?.columns)
       ? result.data.columns.map(
-          (column: {
-            id: number;
-            title: string;
-            status?: string | null;
-          }): ITaskLocationOption => ({
+          (column: { id: number; title: string }): ITaskLocationOption => ({
             key: String(column.id),
             value: column.title,
-            disabled: Boolean(
-              props.task?.id &&
-                column.id !== props.task.columnId &&
-                column.status === 'archived' &&
-                !fieldPermissions.value.canEditAssignees
-            )
+            disabled: props.task?.id
+              ? column.id !== props.task.columnId &&
+                !canMoveProjectTask(
+                  permissions,
+                  currentRoles.value,
+                  'moveToColumnIds',
+                  column.id
+                )
+              : !canCreateProjectTask(
+                  permissions,
+                  projectsStore.currentBoardUserId,
+                  column.id
+                )
           })
         )
       : [];
@@ -1628,6 +1687,7 @@ const hydrateLocation = async (): Promise<void> => {
   locationState.boardId = initial.boardId ? String(initial.boardId) : '';
   locationState.columnId = initial.columnId ? String(initial.columnId) : '';
   locationState.projects = [];
+  locationProjectPermissions.value = new Map();
   locationState.boards = [];
   locationState.columns = [];
   if (props.readOnly) {
@@ -1649,6 +1709,9 @@ const hydrateLocation = async (): Promise<void> => {
     const projects: ITaskLocationProject[] = Array.isArray(result.data)
       ? result.data
       : [];
+    locationProjectPermissions.value = new Map(
+      projects.map(project => [project.id, project.taskPermissions ?? null])
+    );
 
     // Для строки загрузки пересекаем доступные проекты с участием её исполнителя.
     locationState.projects = projects
@@ -2085,7 +2148,7 @@ const mergeRemoteTaskIntoForm = async (
         assigneeIds: nextSnapshot.assigneeIds
       },
       projectsStore.currentBoardUserId,
-      props.attributesOwnerOnly
+      taskPermissions.value
     );
     if (
       JSON.stringify(state.form.linkedEntity) ===
@@ -2237,25 +2300,26 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   if (!baseline || baseline.id !== props.task?.id) return {};
   const patch: ITaskFormPatch = {};
   for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
-    if (
-      !fieldPermissions.value.canEditFields &&
-      !(field === 'startDate' && fieldPermissions.value.canEditStartDate) &&
-      !(field === 'description' && fieldPermissions.value.canEditDescription) &&
-      !(field === 'assigneeIds' && fieldPermissions.value.canEditAssignees) &&
-      !(
-        fieldPermissions.value.canEditAttributes &&
-        [
-          'linkedEntity',
-          'dueDate',
-          'priority',
-          'approvalStatus',
-          'timeNormMinutes',
-          'tags',
-          'customAttributeValues'
-        ].includes(field)
-      )
-    )
-      continue;
+    const access = fieldPermissions.value;
+    const allowed =
+      field === 'startDate'
+        ? access.canEditStartDate
+        : field === 'description'
+          ? access.canEditDescription
+          : field === 'assigneeIds'
+            ? access.canEditAssignees
+            : [
+                  'linkedEntity',
+                  'dueDate',
+                  'priority',
+                  'approvalStatus',
+                  'timeNormMinutes',
+                  'tags',
+                  'customAttributeValues'
+                ].includes(field)
+              ? access.canEditAttributes
+              : access.canEditFields;
+    if (!allowed) continue;
     if (
       serializeTaskField(field, state.form[field]) !==
       serializeTaskField(field, baseline[field])
@@ -2709,7 +2773,7 @@ const handleCancel = async (): Promise<void> => {
     // Архив доступен только для просмотра; его закрытие не требует редактирования дат.
     if (
       !isArchived.value &&
-      fieldPermissions.value.canEditFields &&
+      fieldPermissions.value.canEditDueDate &&
       !validateRequiredTaskDates()
     )
       return;

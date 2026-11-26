@@ -1,0 +1,17 @@
+.authorization .button-yui-kit.authorization__button--login {
+  justify-content: center;
+  padding: 16px 13px;
+  font-size: 20px;
+  background: var(--text-brand);
+}
+
+.authorization
+  .button-yui-kit.authorization__button--login:enabled:is(:focus, :hover) {
+  color: var(--surface-overlay);
+  background: #548cf6;
+}
+
+.authorization .button-yui-kit.authorization__button--login:disabled {
+  color: var(--text-secondary);
+  background: var(--action-disabled-bg);
+}

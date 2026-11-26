@@ -348,6 +348,7 @@ describe('task field permissions', () => {
           props: { open: true, task },
           state: { form },
           projectsStore: { currentBoardUserId: userId },
+          taskPermissions: ref(null),
           getTaskFieldPermissions,
           normalizeTaskEntity,
           nextTick,

@@ -118,6 +118,20 @@ describe('Оборудование: назначение исполнителя 
             return Response.json([]);
           }
 
+          if (url.pathname === '/api/production-task/resource-queue/preview') {
+            // Страница проверяет настройки очереди при открытии и после назначения.
+            return Response.json({
+              entityType: StockOrderType.metall,
+              resourceId: 25,
+              revision: 0,
+              pending: false,
+              queueStart: null,
+              sourceAfter: null,
+              items: [],
+              hasResettableChanges: false
+            });
+          }
+
           if (url.pathname === '/api/production-task/get/start/time/detal/25') {
             return Response.json({ time: '2026-10-29T05:00:00Z' });
           }

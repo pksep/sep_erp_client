@@ -48,6 +48,7 @@
     "content-type": "^1.0.5",
     "core-js": "^3.50.0",
     "cross-env": "^7.0.3",
+    "docx": "9.16.0",
     "js-sha256": "^0.11.1",
     "lodash": "^4.18.1",
     "pinia": "^2.3.1",
@@ -122,7 +123,10 @@
   "patchedDependencies": {
     "@pksep/yui@0.1.330": "patches/@pksep%2Fyui@0.1.330.patch",
     "@pksep/yui@0.1.358": "patches/@pksep%2Fyui@0.1.358.patch",
-    "@pksep/zod-shared@0.0.600": "patches/@pksep%2Fzod-shared@0.0.600.patch"
+    "@pksep/yui@0.1.365": "patches/@pksep%2Fyui@0.1.365.patch",
+    "@pksep/yui@0.1.367": "patches/@pksep%2Fyui@0.1.367.patch",
+    "@pksep/yui@0.1.369": "patches/@pksep%2Fyui@0.1.369.patch",
+    "@pksep/zod-shared@0.0.600": "patches/document-folders/@pksep%2Fzod-shared@0.0.600.patch"
   },
   "workspaces": [
     "packages/*"

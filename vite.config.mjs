@@ -1,16 +1,26 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import { resolve } from 'path';
+import { dirname, resolve } from 'path';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { localDevelopmentLogin } from './scripts/local-development-login';
 import { createDevelopmentLogger } from './scripts/development-logger';
 
+const require = createRequire(import.meta.url);
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  // Vite 5 tracks bun.lockb only; isolate optimized dependencies by the actual Bun lockfile.
+  const yuiLocalPath = process.env.YUI_LOCAL_PATH || env.YUI_LOCAL_PATH;
+  const yuiEntryPath = yuiLocalPath
+    ? resolve(yuiLocalPath, 'dist/sep-yui.mjs')
+    : resolve(dirname(require.resolve('@pksep/yui')), 'sep-yui.mjs');
+
+  // Bun lockfile и сборка YUI вместе определяют кэш: локальные иконки могут
+  // измениться без новой версии пакета и без изменения lockfile.
   const dependencyCacheKey = createHash('sha256')
     .update(readFileSync(resolve(__dirname, 'bun.lock')))
+    .update(readFileSync(yuiEntryPath))
     .digest('hex')
     .slice(0, 16);
   const boardProxyTarget =
@@ -28,7 +38,6 @@ export default defineConfig(({ mode }) => {
     process.env.KNOWLEDGE_BASE_COLLABORATION_PROXY_TARGET ||
     env.KNOWLEDGE_BASE_COLLABORATION_PROXY_TARGET ||
     'ws://localhost:3004';
-  const yuiLocalPath = process.env.YUI_LOCAL_PATH || env.YUI_LOCAL_PATH;
   const yuiAliases = yuiLocalPath
     ? [
         {
@@ -37,7 +46,7 @@ export default defineConfig(({ mode }) => {
         },
         {
           find: /^@pksep\/yui$/,
-          replacement: resolve(yuiLocalPath, 'dist/sep-yui.mjs')
+          replacement: yuiEntryPath
         }
       ]
     : [];

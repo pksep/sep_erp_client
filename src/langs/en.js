@@ -259,6 +259,7 @@ export default {
     [ActionEntityTypes.equipment]: 'Equipment',
     [ActionEntityTypes.provider]: 'Supplier',
     [ActionEntityTypes.document]: 'Document',
+    [ActionEntityTypes.document_folder]: 'Folder',
     [ActionEntityTypes.material]: 'Material',
     [ActionEntityTypes.instrument]: 'Instrument',
     [ActionEntityTypes.tech_process]: 'Technical process',

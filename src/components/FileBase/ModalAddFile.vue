@@ -409,7 +409,8 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   }
 }, 300);
 
-const addFiles = async (getFormData = 'pushfile') => {
+/** Загружает документы в папку, зафиксированную при открытии формы. */
+const addFiles = async (getFormData = 'pushfile'): Promise<void> => {
   if (state.arrItemsFile.some(f => !f.isUnique && !f.newVersion)) {
     showMessage('', 'Файл с таким именем уже существует', 'w');
     return;
@@ -449,6 +450,11 @@ const addFiles = async (getFormData = 'pushfile') => {
   }
 
   formData.append('docs', JSON.stringify(dataArr));
+
+  // Другие редакторы не передают папку и сохраняют прежний сценарий загрузки.
+  if (props.folderId !== undefined) {
+    formData.append('folder_id', String(props.folderId));
+  }
 
   if (getFormData == 'getfile') {
     emit('unmount', {

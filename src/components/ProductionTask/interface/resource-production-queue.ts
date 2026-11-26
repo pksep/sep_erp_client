@@ -19,6 +19,8 @@ export interface IEquipmentQueueMoveEvent {
 }
 
 export interface IResourceProductionQueue {
+  /** Показанный порядок сохраняется до получения пересчитанных строк. */
+  order: Ref<ResourceQueueRef[] | null>;
   tasks: Ref<ResourceQueueTask[]>;
   workdays: Ref<Record<string, number>>;
   makeAutomatic: (source: ResourceQueueRef) => Promise<void>;

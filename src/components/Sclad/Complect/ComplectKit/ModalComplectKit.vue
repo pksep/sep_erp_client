@@ -19,7 +19,10 @@
       <div data-testid="ModalComplectKit-RightContent">
         <div data-testid="ModalComplectKit-Hiddens">
           <div class="head-block" data-testid="ModalComplectKit-ContentWrapper">
-            <div data-testid="ModalComplectKit-AssemblyName">
+            <div
+              data-testid="ModalComplectKit-AssemblyName"
+              data-tour-id="ModalComplectKit-EntityName"
+            >
               <span class="title" data-testid="ModalComplectKit-Cbed-Name-Label"
                 >Наименование:
               </span>
@@ -32,7 +35,10 @@
                 :content="state.assembly?.cbed?.name"
               />
             </div>
-            <div data-testid="ModalComplectKit-AssemblyDesignation">
+            <div
+              data-testid="ModalComplectKit-AssemblyDesignation"
+              data-tour-id="ModalComplectKit-EntityDesignation"
+            >
               <span
                 class="title"
                 data-testid="ModalComplectKit-Cbed-Designation-Label"
@@ -47,7 +53,10 @@
                 :content="state.assembly?.cbed?.designation"
               />
             </div>
-            <div data-testid="ModalComplectKit-AssemblyRequired">
+            <div
+              data-testid="ModalComplectKit-AssemblyRequired"
+              data-tour-id="ModalComplectKit-Required"
+            >
               <span class="title" data-testid="ModalComplectKit-Collected-Label"
                 >Необходимо:
               </span>
@@ -55,7 +64,10 @@
                 state.assembly?.collected
               }}</span>
             </div>
-            <div data-testid="ModalComplectKit-AssemblyTransferred">
+            <div
+              data-testid="ModalComplectKit-AssemblyTransferred"
+              data-tour-id="ModalComplectKit-Transferred"
+            >
               <span class="title" data-testid="ModalComplectKit-Submitted-Label"
                 >Передано:
               </span>
@@ -63,7 +75,10 @@
                 state.assembly?.submitted
               }}</span>
             </div>
-            <div data-testid="ModalComplectKit-AssemblyRemaining">
+            <div
+              data-testid="ModalComplectKit-AssemblyRemaining"
+              data-tour-id="ModalComplectKit-Remaining"
+            >
               <span class="title" data-testid="ModalComplectKit-Remaining-Label"
                 >Осталось:
               </span>

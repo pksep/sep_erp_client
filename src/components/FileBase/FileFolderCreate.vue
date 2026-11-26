@@ -1,0 +1,216 @@
+<template>
+  <YModal
+    aria-label="Создать папку"
+    class="file-folder-create"
+    position="center"
+    width="400px"
+    open
+    :data-testid="props.dataTestid"
+    :disable-close-on-outside-click="isSaving"
+    @cancel.prevent="close"
+    @close="close"
+  >
+    <form
+      class="file-folder-create__form"
+      :aria-busy="isSaving"
+      @submit.prevent="save"
+    >
+      <strong>Создать папку</strong>
+      <YInput
+        v-model="name"
+        aria-label="Наименование папки"
+        autocomplete="off"
+        input-message="Наименование папки"
+        placeholder="Введите наименование"
+        required
+        :data-testid="`${props.dataTestid}-Name`"
+        :disabled="isSaving"
+        :maxlength="255"
+      />
+      <fieldset
+        v-if="!inheritsAccess"
+        class="file-folder-create__access"
+        :disabled="isSaving || !usersLoaded"
+        :inert="isSaving || !usersLoaded || undefined"
+      >
+        <BoardUserFilter
+          v-model="members"
+          default-option="Не выбран"
+          options-align="start"
+          title="Доступ к папке:"
+          fixed-options
+          :data-testid="`${props.dataTestid}-Members`"
+          :options="users"
+          :read-only="isSaving || !usersLoaded"
+        />
+      </fieldset>
+      <span v-if="!usersLoaded && !errorMessage" role="status">
+        Загрузка пользователей…
+      </span>
+      <span
+        v-if="errorMessage"
+        class="file-folder-create__error"
+        role="alert"
+        :data-testid="`${props.dataTestid}-Error`"
+      >
+        {{ errorMessage }}
+      </span>
+      <YButton
+        v-if="!usersLoaded && errorMessage"
+        size="small"
+        :data-testid="`${props.dataTestid}-RetryUsers`"
+        @click.prevent="loadUsers"
+      >
+        Повторить загрузку
+      </YButton>
+      <div class="file-folder-create__buttons">
+        <YButton
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Cancel`"
+          :disabled="isSaving"
+          @click.prevent="close"
+        >
+          Отмена
+        </YButton>
+        <YButton
+          v-permission-disabled="{
+            resource: 'files.library',
+            action: 'create'
+          }"
+          size="small"
+          :data-testid="`${props.dataTestid}-Save`"
+          :disabled="isSaving || !usersLoaded || !name.trim()"
+          @click.prevent="save"
+        >
+          {{ isSaving ? 'Создание…' : 'Создать' }}
+        </YButton>
+      </div>
+    </form>
+  </YModal>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { isClientError } from '@pksep/reqi';
+import useDocuments from '@/api/documents';
+import useUsers from '@/api/users';
+import { useAuthStore } from '@/stores/auth';
+import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
+import { showMessage } from '@/utils';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
+import type {
+  IFileFolderCreateProps,
+  IFileFolderCreateEmit
+} from './interfaces/file-add-actions';
+
+const props = withDefaults(defineProps<IFileFolderCreateProps>(), {
+  dataTestid: 'FileFolderCreate'
+});
+const emit = defineEmits<IFileFolderCreateEmit>();
+const { createFolder } = useDocuments();
+// Переход по папкам во время ввода не меняет выбранное место создания.
+const parentId = props.parentId;
+const inheritsAccess = parentId !== undefined;
+const { fetchGetAllUsers } = useUsers();
+const authStore = useAuthStore();
+const name = ref('');
+const members = ref<string[]>([]);
+const users = ref<IBoardUserOption[]>([]);
+const usersLoaded = ref(inheritsAccess);
+const isSaving = ref(false);
+const errorMessage = ref('');
+
+/** Загружает тот же справочник пользователей, что и редактирование доступа. */
+const loadUsers = async (): Promise<void> => {
+  errorMessage.value = '';
+
+  try {
+    const result = await fetchGetAllUsers({
+      light: true,
+      includeRole: false,
+      checkedCache: false
+    });
+    // Создатель имеет доступ по владению и не добавляется в список получателей.
+    users.value = result
+      .filter(user => user.id !== authStore.getAuth?.id)
+      .map(user => ({
+        key: String(user.id),
+        value: user.initial || user.login || String(user.id),
+        hint: user.login || '',
+        fullName: user.initial || '',
+        serviceNumber: user.tabel || '',
+        image: user.image || null
+      }));
+    usersLoaded.value = true;
+  } catch (error) {
+    errorMessage.value = isClientError(error)
+      ? error.message
+      : 'Не удалось загрузить пользователей';
+  }
+};
+
+/** Не закрывает форму, пока сервер сохраняет папку. */
+const close = (): void => {
+  if (isSaving.value) return;
+
+  emit('close');
+};
+
+/** Создаёт папку на уровне, выбранном при открытии формы, сохраняя ввод при ошибке. */
+const save = async (): Promise<void> => {
+  const normalizedName = name.value.trim();
+
+  // Проверка нужна и для Enter, который не проходит через disabled кнопки.
+  if (!normalizedName || isSaving.value || !usersLoaded.value) return;
+
+  isSaving.value = true;
+  errorMessage.value = '';
+
+  try {
+    const userIds = members.value.map(Number);
+    if (parentId === undefined) await createFolder(normalizedName, userIds);
+    else await createFolder(normalizedName, userIds, parentId);
+    showMessage('', 'Папка создана', 's');
+    emit('created');
+    emit('close');
+  } catch (error) {
+    // Не теряем название и выбранный доступ при отказе сервера или сетевом сбое.
+    errorMessage.value = isClientError(error)
+      ? error.message
+      : 'Не удалось создать папку. Попробуйте ещё раз.';
+  } finally {
+    isSaving.value = false;
+  }
+};
+
+onMounted((): void => {
+  // У вложенной папки нет отдельного списка пользователей.
+  if (!inheritsAccess) void loadUsers();
+});
+</script>
+
+<style scoped>
+.file-folder-create__form {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+}
+
+.file-folder-create__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.file-folder-create__access {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.file-folder-create__error {
+  color: var(--status-error);
+}
+</style>

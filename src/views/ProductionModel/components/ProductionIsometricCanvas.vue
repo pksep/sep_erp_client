@@ -37,6 +37,31 @@
           @keydown.enter.stop.prevent="requestEquipment(cell)"
           @keydown.space.stop.prevent="requestEquipment(cell)"
         />
+        <g class="floor-architecture" pointer-events="none">
+          <g v-for="zone in zones" :key="zone.id">
+            <polygon
+              fill-opacity="0.22"
+              :fill="zone.color"
+              :points="polygon(zone.x, zone.y, zone.width, zone.depth)"
+            />
+            <text
+              fill="var(--text-primary)"
+              text-anchor="middle"
+              :x="project(zone.x + zone.width / 2, zone.y + 0.5).x"
+              :y="project(zone.x + zone.width / 2, zone.y + 0.5).y"
+            >
+              {{ zone.name }}
+            </text>
+          </g>
+          <path
+            v-for="wall in walls"
+            :key="wall.id"
+            fill="var(--surface-overlay)"
+            stroke="var(--text-secondary)"
+            stroke-width="2"
+            :d="wallPath(wall)"
+          />
+        </g>
         <g v-if="addSpace" aria-hidden="true" class="add-space">
           <polygon :points="footprintPoints(addSpace)" />
           <g
@@ -311,7 +336,8 @@ import {
   canPlaceStation,
   PRODUCTION_MODEL_MAX_SIZE,
   stationFootprint,
-  type ProductionStation
+  type ProductionStation,
+  type ProductionWall
 } from '@pksep/zod-shared/dist/production-model';
 import type {
   CanvasDrag,
@@ -338,6 +364,14 @@ const project = (x: number, y: number): GridPoint => ({
   x: 520 + (x - y) * 28,
   y: 115 + (x + y) * 14
 });
+
+/** Разрез стены остаётся видимым и в резервном режиме без WebGL. */
+const wallPath = (wall: ProductionWall): string => {
+  const start = project(wall.x1, wall.y1);
+  const end = project(wall.x2, wall.y2);
+
+  return `M${start.x},${start.y} L${end.x},${end.y} L${end.x},${end.y - 25} L${start.x},${start.y - 25}Z`;
+};
 
 /** Контур прямоугольника в координатах сетки. */
 const polygon = (x: number, y: number, width: number, depth: number): string =>
@@ -399,7 +433,8 @@ const canAddAt = (point: GridPoint): boolean =>
   canPlaceStation(
     { ...equipmentPlacementDefaults, x: point.x, y: point.y },
     props.stations,
-    props.dimensions
+    props.dimensions,
+    props.walls
   );
 
 const cells = computed(() =>
@@ -439,7 +474,7 @@ const ghost = computed(
 const validGhost = computed(
   () =>
     ghost.value &&
-    canPlaceStation(ghost.value, props.stations, props.dimensions)
+    canPlaceStation(ghost.value, props.stations, props.dimensions, props.walls)
 );
 
 /** Центр учитывает занимаемые ячейки после поворота. */
@@ -619,6 +654,11 @@ const resetView = (): void => {
 }
 .factory-scene:active {
   cursor: grabbing;
+}
+.factory-scene:focus,
+.factory-scene:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 .floor-cell {
   fill: var(--surface-overlay);

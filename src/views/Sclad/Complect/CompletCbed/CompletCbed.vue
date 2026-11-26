@@ -3,7 +3,7 @@
     class="complect-cbed"
     data-testid="CompletCbed"
     data-tour-id="CompletCbed-Main"
-    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
+    @unmount-support="startThisTour()"
   >
     <template #title> Комплектация сборок на план </template>
 
@@ -13,6 +13,7 @@
           <OrderFilter
             class="complect-cbed__order"
             data-testid="CompletCbed-Content-OrderFilter"
+            data-tour-id="CompletCbed-Filter-Filtr1-1"
             :selected-ids="staticSelectOrderIds"
             :subtype-entity="[IzdType.cbed]"
             :type-entity="stateTable.typeEntity"
@@ -23,6 +24,7 @@
           <ParentFilter
             class="complect-cbed__filter"
             data-testid="CompletCbed-Content-ParentFilter"
+            data-tour-id="CompletCbed-Filter-Filtr2-2"
             multiple
             :initial-ids="initialParentIds"
             :is-show-detal="false"
@@ -42,6 +44,7 @@
               v-model="stateTable.type"
               class="complect-cbed__chip"
               data-testid="CompletCbed-Content-Table-Chips-All"
+              data-tour-id="CompletCbed-Switch-AllKits"
               name="kits"
               type="radio"
               value="all"
@@ -53,6 +56,7 @@
               v-model="stateTable.type"
               class="complect-cbed__chip"
               data-testid="CompletCbed-Content-Table-Chips-Changed"
+              data-tour-id="CompletCbed-Switch-ChangedKits"
               name="kits"
               type="radio"
               value="changed"
@@ -84,11 +88,6 @@
 <script setup lang="ts">
 import { completCbedTour } from './complet-cbed.tour';
 import { useTour } from '@/extensions/use-tour';
-import { calculatedStartDelayTour } from './calculated-start-delay.tour';
-const { startThisTour: startCalculatedStartDelayTour } = useTour(
-  'CompletCbed-calculated-start-delay',
-  calculatedStartDelayTour
-);
 import { onMounted } from 'vue';
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';

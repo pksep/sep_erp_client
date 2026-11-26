@@ -105,7 +105,7 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
             projectPrefix,
             displayContext,
             columnStatus,
-            attributesOwnerOnly,
+            taskPermissions,
             canReadTask
           }) =>
             tasks.set(task.id, {
@@ -114,7 +114,7 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
               projectPrefix,
               displayContext,
               columnStatus,
-              attributesOwnerOnly,
+              taskPermissions,
               canReadTask
             })
         );

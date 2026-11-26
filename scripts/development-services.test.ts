@@ -397,6 +397,8 @@ describe('development service switches', () => {
       )
     ).toBeNull();
     expect(await files.getLoadFile('blob:local', 'img')).toBe('blob:local');
+    expect(await files.getFileSize('avatar.jpg')).toBeNull();
+    expect(await files.getFileSize('blob:local')).toBeNull();
     await files.downloadFile('avatar.jpg');
   });
 

@@ -3,13 +3,17 @@
     <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->
     <YTableTd
       class="executive-table__td drag-handle"
+      :aria-disabled="props.queueBusy || undefined"
       :class="{
         'drag-handle_active':
+          !props.queueBusy &&
           row.isAutomaticStartTime &&
           !row.isManualStartTime &&
           row.canEditStartDate &&
-          permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+          permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update),
+        'drag-handle_disabled': props.queueBusy
       }"
+      :title="props.queueBusy ? 'Сохраняется порядок позиций' : undefined"
     >
       <div v-if="row.isAutomaticStartTime" class="center_block">
         <YIcon :name="IconNameEnum.move" />

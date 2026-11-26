@@ -1,16 +1,34 @@
 <template>
   <BasePage class="production-model" data-testid="ProductionModel">
     <template #title>Симуляция</template>
-    <div v-if="layoutError" class="notice" role="alert">
-      {{ layoutError }}
-      <button type="button" @click="reloadLayout">Загрузить с сервера</button>
-    </div>
-    <div v-if="catalogsError" class="notice" role="alert">
-      Справочники не загрузились. Сохранённая карта доступна.
-      <button type="button" @click="loadCatalogs">Повторить</button>
+    <div v-if="editing" class="model-tools">
+      <YButton
+        size="small"
+        :disabled="saving || autoPlacing"
+        :type="floorPlanOpen ? 'outline' : 'primary'"
+        @click="floorPlanOpen = false"
+        >Оборудование</YButton
+      >
+      <YButton
+        size="small"
+        :disabled="saving || autoPlacing || Boolean(placing)"
+        :type="floorPlanOpen ? 'primary' : 'outline'"
+        @click="floorPlanOpen = true"
+        >Стены и зоны</YButton
+      >
     </div>
     <div class="model-workspace">
+      <ProductionFloorPlan
+        v-if="editing && floorPlanOpen"
+        :dimensions="dimensions"
+        :disabled="!canEdit || saving || loading || autoPlacing"
+        :stations="displayStations"
+        :walls="walls"
+        :zones="zones"
+        @change="updateArchitecture"
+      />
       <ProductionCanvas
+        v-show="!editing || !floorPlanOpen"
         :activities="activities"
         :dimensions="dimensions"
         :editing="editing && canEdit && !saving && !loading && !autoPlacing"
@@ -18,6 +36,8 @@
         :placing="displayPlacing"
         :selected-id="selectedId"
         :stations="displayStations"
+        :walls="walls"
+        :zones="zones"
         @add="openEquipmentPicker"
         @expand="expandField"
         @move="moveStation"
@@ -101,7 +121,8 @@
     @unmount-confirm="discardEditing"
   >
     <template #title>Отменить изменения планировки?</template>
-    Оборудование вернётся на сохранённые места. Общая карта не изменится.
+    Оборудование, стены и зоны вернутся к сохранённой планировке. Общая карта не
+    изменится.
   </ModalConfirm>
 </template>
 
@@ -119,7 +140,9 @@ import {
   type ProductionModelSnapshot,
   type ProductionStation,
   type ProductionModelDimensions,
-  type ProductionModelLayout
+  type ProductionModelLayout,
+  type ProductionWall,
+  type ProductionZone
 } from '@pksep/zod-shared/dist/production-model';
 import {
   fetchProductionModel,
@@ -138,6 +161,8 @@ import {
   placeActiveEquipment
 } from './equipment-placement';
 import ProductionCanvas from './components/ProductionCanvas.vue';
+import ProductionFloorPlan from './components/ProductionFloorPlan.vue';
+import type { FloorPlanArchitecture } from './interface/floor-plan';
 import { useProductionModelData } from './use-production-model-data';
 import { getStationActivity } from './equipment-activity';
 import type { GridPoint } from './interface';
@@ -151,6 +176,9 @@ const canViewTasks = computed(() =>
   permissions.can('production.tasks', 'view')
 );
 const stations = ref<ProductionStation[]>([]);
+const walls = ref<ProductionWall[]>([]);
+const zones = ref<ProductionZone[]>([]);
+const floorPlanOpen = ref(false);
 const dimensions = ref<ProductionModelDimensions>({
   ...DEFAULT_PRODUCTION_MODEL_DIMENSIONS
 });
@@ -175,6 +203,10 @@ const dirty = computed(
     Boolean(snapshot.value) &&
     (JSON.stringify(stations.value) !==
       JSON.stringify(snapshot.value.layout.stations) ||
+      JSON.stringify(walls.value) !==
+        JSON.stringify(snapshot.value.layout.walls ?? []) ||
+      JSON.stringify(zones.value) !==
+        JSON.stringify(snapshot.value.layout.zones ?? []) ||
       dimensions.value.columns !==
         (snapshot.value.layout.columns ??
           DEFAULT_PRODUCTION_MODEL_DIMENSIONS.columns) ||
@@ -187,7 +219,6 @@ const {
   operations,
   catalogsLoading,
   catalogsError,
-  loadCatalogs,
   queues
 } = useProductionModelData({ stations, canViewTasks });
 
@@ -236,10 +267,38 @@ const displayStation = (station: ProductionStation): ProductionStation => {
 const restoreLayout = (layout: ProductionModelLayout): void => {
   // Снимок в ref является Vue-прокси: восстанавливаем чистые JSON-данные, не сам прокси.
   stations.value = JSON.parse(JSON.stringify(layout.stations));
+  walls.value = (layout.walls ?? []).map(wall => ({ ...wall }));
+  zones.value = (layout.zones ?? []).map(zone => ({ ...zone }));
   dimensions.value = {
     columns: layout.columns ?? DEFAULT_PRODUCTION_MODEL_DIMENSIONS.columns,
     rows: layout.rows ?? DEFAULT_PRODUCTION_MODEL_DIMENSIONS.rows
   };
+};
+
+/** Редактор меняет только общий черновик и проходит ту же проверку, что сервер. */
+const updateArchitecture = (plan: FloorPlanArchitecture): void => {
+  if (
+    !editing.value ||
+    !canEdit.value ||
+    saving.value ||
+    loading.value ||
+    autoPlacing.value
+  )
+    return;
+
+  const result = ProductionModelLayoutSchema.safeParse({
+    version: 1,
+    ...dimensions.value,
+    stations: stations.value,
+    ...plan
+  });
+  if (!result.success) {
+    showMessage('', result.error.issues[0].message, 'w');
+    return;
+  }
+
+  walls.value = plan.walls;
+  zones.value = plan.zones;
 };
 
 /** Добавляет четыре ряда выбранного края в черновик; публикация — только кнопкой сохранения. */
@@ -340,7 +399,8 @@ const autoPlaceEquipment = async (): Promise<void> => {
       activeIds,
       equipment.value,
       stations.value,
-      dimensions.value
+      dimensions.value,
+      walls.value
     );
 
     if (result.addedStations.length) {
@@ -405,7 +465,8 @@ const openEquipmentPicker = (point: GridPoint): void => {
     !canPlaceStation(
       { ...equipmentPlacementDefaults, ...point },
       stations.value,
-      dimensions.value
+      dimensions.value,
+      walls.value
     )
   )
     return;
@@ -457,10 +518,12 @@ const save = async (): Promise<void> => {
   const result = ProductionModelLayoutSchema.safeParse({
     version: 1,
     ...dimensions.value,
-    stations: stations.value
+    stations: stations.value,
+    walls: walls.value,
+    zones: zones.value
   });
   if (!result.success) {
-    showMessage('', 'Проверьте названия и размещение оборудования.', 'w');
+    showMessage('', result.error.issues[0].message, 'w');
     return;
   }
 
@@ -537,7 +600,9 @@ const placeStation = (point: GridPoint): void => {
     return;
 
   const candidate = { ...placing.value, ...point };
-  if (!canPlaceStation(candidate, stations.value, dimensions.value)) {
+  if (
+    !canPlaceStation(candidate, stations.value, dimensions.value, walls.value)
+  ) {
     showMessage(
       '',
       'Место не помещается: выберите свободные ячейки внутри цеха.',
@@ -569,7 +634,12 @@ const updateStation = (
 
   const candidate = { ...previous, ...patch };
   if (
-    !canPlaceStation(candidate, stations.value, dimensions.value) ||
+    !canPlaceStation(
+      candidate,
+      stations.value,
+      dimensions.value,
+      walls.value
+    ) ||
     candidate.width < 1 ||
     candidate.width > 4 ||
     candidate.depth < 1 ||
@@ -731,6 +801,14 @@ onUnmounted(() => {
 }
 .production-model {
   color: var(--text-primary);
+}
+.model-tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.model-tools + .model-workspace :deep(.factory-canvas) {
+  height: calc(100dvh - 258px);
 }
 .model-actions {
   display: flex;

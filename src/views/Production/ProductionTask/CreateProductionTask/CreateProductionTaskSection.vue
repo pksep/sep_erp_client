@@ -42,6 +42,7 @@
       <YSwitch
         v-if="!isDecomposition"
         class="create-production-task__switch"
+        data-tour-id="CreateProductionTask-PositionViewSwitch"
         :default-value="selectedSwitchLabel"
         :disabled="isDisabledTableControls"
         :items="types"
@@ -71,6 +72,7 @@
 
     <YButton
       class="create-production-task__button"
+      data-tour-id="CreateProductionTask-AddPositions"
       size="small"
       :disabled="!state.selectedAvailablePositions.length"
       @click="handleAddPositionsWithEmit"
