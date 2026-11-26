@@ -2,6 +2,7 @@
   <RevisionMaterialPrint
     v-if="isPrint && item"
     :material-name="item.name"
+    :photo-url="item.mainPhoto ? getFileReadUrl(item.mainPhoto) : undefined"
     :value="operationUrl"
   />
   <RevisionObjectPicker
@@ -142,6 +143,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { appRouteNames, getAppRouteNames } from '@/router/routes/apps';
 import { v4 as uuid } from 'uuid';
 import { isForbiddenError, isHttpError } from '@pksep/reqi';
 import { RevisionEntityTypes } from '@pksep/zod-shared';
@@ -163,10 +165,11 @@ import { showMessage } from '@/utils';
 
 const route = useRoute();
 const router = useRouter();
+const routeNames = getAppRouteNames(route.meta);
 const auth = useAuthStore();
 const { getRevisionObject, adjustObject } = useSclad();
 const objectId = Number(route.params.materialId);
-const isPrint = route.name === 'mobile-revision-print';
+const isPrint = route.name === routeNames.print;
 const entityType =
   revisionType(route.params.entityType) ?? RevisionEntityTypes.material;
 const directions = Object.values(revisionActions);
@@ -180,7 +183,7 @@ const photoFailed = ref(false);
 /** В QR попадает ссылка на карточку с действием и текущим адресом ERP. */
 const operationUrl = computed<string>(() => {
   const { href } = router.resolve({
-    name: 'mobile-revision-entry',
+    name: appRouteNames.mobile.entry,
     params: { materialId: objectId },
     query: { action: action.value }
   });
@@ -256,7 +259,7 @@ function setDirection(value: { index: number }): void {
 /** Отдельная вкладка сохраняет введённое количество в открытой форме. */
 function openPrint(): void {
   const { href } = router.resolve({
-    name: 'mobile-revision-print',
+    name: routeNames.print,
     params: { materialId: objectId },
     query: { action: action.value }
   });
@@ -267,14 +270,14 @@ function openPrint(): void {
 /** Карандаш возвращает к выбору объекта того же типа. */
 async function changeObject(): Promise<void> {
   await router.replace({
-    name: 'mobile-revision-entry',
+    name: routeNames.entry,
     params: { materialId: '', entityType }
   });
 }
 
 /** Закрывает редактор без проведения операции. */
 async function cancel(): Promise<void> {
-  await router.replace({ name: 'mobile-revision' });
+  await router.replace({ name: routeNames.history });
 }
 
 /** Повтор после потери связи проводит одну операцию даже при повторном нажатии. */
@@ -309,7 +312,7 @@ async function submit(): Promise<void> {
       operation,
       's'
     );
-    await router.replace({ name: 'mobile-revision' });
+    await router.replace({ name: routeNames.history });
   } catch (error) {
     // Отказ в доступе уже отображает общий обработчик СЭП.
     if (isForbiddenError(error)) return;
@@ -408,6 +411,10 @@ onMounted(() => {
 .revision-entry__amount,
 .revision-entry__amount :deep(.input-yui-kit__input) {
   min-inline-size: 0;
+}
+
+:is([data-theme='light'], .theme-light) .revision-entry__amount {
+  --surface-input-primary: var(--table-surface-header);
 }
 
 .revision-entry__switch :deep(.switch-yui-kit-item) {

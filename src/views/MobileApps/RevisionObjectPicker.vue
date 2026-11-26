@@ -35,7 +35,8 @@
 
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { getAppRouteNames } from '@/router/routes/apps';
 import { RevisionEntityTypes } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import useSclad from '@/api/sclad';
@@ -43,6 +44,7 @@ import { revisionType, revisionTypeNames } from './revision-types';
 
 const props = defineProps<{ initialType?: RevisionEntityTypes }>();
 const router = useRouter();
+const routeNames = getAppRouteNames(useRoute().meta);
 const { fetchRemainsPagination } = useSclad();
 const types = Object.entries(revisionTypeNames).map(([key, value]) => ({
   key,
@@ -108,7 +110,7 @@ async function chooseObject(result: { [key: string]: unknown }): Promise<void> {
   if (!chosenType.value || typeof result.id !== 'number') return;
 
   await router.replace({
-    name: 'mobile-revision-entry',
+    name: routeNames.entry,
     params: {
       entityType: chosenType.value,
       materialId: result.id
@@ -150,6 +152,7 @@ onBeforeUnmount(() => {
 
 .revision-object-picker__search
   :deep(.result-yui-kit__list__item > span:last-child) {
+  color: var(--text-primary);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

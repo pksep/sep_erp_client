@@ -22,8 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { RevisionEntityTypes } from '@pksep/zod-shared';
-import { revisionType, revisionTypeNames } from './revision-types';
+import { getAppsPageTitle } from './revision-types';
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -42,13 +41,7 @@ const showRevisionOperation = computed(
     route.name === 'mobile-revision-print'
 );
 
-const pageTitle = computed(() =>
-  route.name === 'mobile-revision-entry' && route.params.materialId
-    ? revisionTypeNames[
-        revisionType(route.params.entityType) ?? RevisionEntityTypes.material
-      ]
-    : route.meta.title ?? ''
-);
+const pageTitle = computed(() => getAppsPageTitle(route));
 
 /** Названия и адреса берутся из маршрутов, в том числе при входе по прямой ссылке. */
 const breadcrumbs = computed<BreadcrumbsType>(() => {

@@ -13,6 +13,7 @@
       @click.capture="blockRestrictedUserMenuItem"
     >
       <button
+        v-if="!miniApp"
         class="header__icon"
         data-testid="Header-UserMenu-Message"
         @click="goToChat"
@@ -84,6 +85,7 @@
   <Teleport to="body">
     <DownloadsPanel v-if="!miniApp" />
     <QrAuth
+      v-if="!miniApp"
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
       :value="qrChatUrl"
@@ -399,8 +401,7 @@ const context = computed(() => ({
   },
   categories: [
     MenuTypeEnum.profile,
-    MenuTypeEnum.qrAuth,
-    ...(!props.miniApp ? [MenuTypeEnum.downloadChat] : []),
+    ...(!props.miniApp ? [MenuTypeEnum.qrAuth, MenuTypeEnum.downloadChat] : []),
     MenuTypeEnum.theme,
     MenuTypeEnum.options,
     MenuTypeEnum.help,

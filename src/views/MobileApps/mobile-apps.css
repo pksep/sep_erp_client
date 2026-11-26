@@ -19,6 +19,12 @@
   flex-wrap: wrap;
 }
 
+.mobile-apps-content.mobile-apps-content--settings {
+  max-width: var(--mobile-apps-width);
+  margin-inline: 0;
+  padding: 0 0 16px;
+}
+
 .mobile-apps-dropdown {
   position: relative;
 }
@@ -70,4 +76,13 @@
   min-height: var(--mobile-apps-primary-height);
   font-size: 20px;
   font-weight: 600;
+}
+
+.mobile-apps-content--settings .mobile-apps-actions-space {
+  margin-bottom: 0;
+}
+
+.mobile-apps-content--settings .mobile-apps-actions {
+  position: sticky;
+  width: 100%;
 }

@@ -41,11 +41,6 @@
             <YSearch v-model="search" placeholder="Поиск по наименованию" />
           </template>
           <template #body>
-            <YTableRow v-if="!filteredRows.length">
-              <YTableTd class="center" :colspan="3">
-                {{ rows.length ? 'Операции не найдены' : 'Операций пока нет' }}
-              </YTableTd>
-            </YTableRow>
             <YTableRow
               v-for="row in filteredRows"
               :key="row.id"
@@ -59,7 +54,7 @@
                   v-if="canUpdate && row.entity?.name"
                   class="link revision-history__material-link"
                   :to="{
-                    name: 'mobile-revision-entry',
+                    name: routeNames.entry,
                     params: {
                       materialId: row.entity_id,
                       entityType: row.entity_type
@@ -85,7 +80,7 @@
         class="mobile-apps-actions__secondary"
         size="small"
         type="outline"
-        @click="router.push({ name: 'mobile-apps' })"
+        @click="router.push({ name: routeNames.catalog })"
       >
         Назад
       </YButton>
@@ -93,7 +88,7 @@
         v-if="canUpdate"
         class="mobile-apps-actions__primary"
         size="medium"
-        @click="router.push({ name: 'mobile-revision-entry' })"
+        @click="router.push({ name: routeNames.entry })"
       >
         <template #left-icon>
           <YIcon aria-hidden="true" height="16" name="plus" width="16" />
@@ -106,7 +101,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { getAppRouteNames } from '@/router/routes/apps';
 import type { ModelRevision, RevisionEntityTypes } from '@pksep/zod-shared';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
@@ -116,6 +112,7 @@ import { showMessage } from '@/utils';
 import { revisionType, revisionTypeNames } from './revision-types';
 
 const router = useRouter();
+const routeNames = getAppRouteNames(useRoute().meta);
 const permissions = usePermissionsStore();
 const canUpdate = computed(() => permissions.can('apps.revision', 'update'));
 const { getMyRevisions } = useSclad();
