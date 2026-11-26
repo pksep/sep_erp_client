@@ -1,5 +1,5 @@
 <template>
-  <section class="mcp-connect" aria-labelledby="mcp-connect-title">
+  <section aria-labelledby="mcp-connect-title" class="mcp-connect">
     <h1 id="mcp-connect-title">Подключение агента к СЭП</h1>
     <p v-if="loading" role="status">Загружаем запрос подключения...</p>
     <p v-if="error" role="alert">{{ error }}</p>

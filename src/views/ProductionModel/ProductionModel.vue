@@ -214,13 +214,8 @@ const dirty = computed(
         (snapshot.value.layout.rows ??
           DEFAULT_PRODUCTION_MODEL_DIMENSIONS.rows))
 );
-const {
-  equipment,
-  operations,
-  catalogsLoading,
-  catalogsError,
-  queues
-} = useProductionModelData({ stations, canViewTasks });
+const { equipment, operations, catalogsLoading, catalogsError, queues } =
+  useProductionModelData({ stations, canViewTasks });
 
 const activities = computed(() =>
   Object.fromEntries(
