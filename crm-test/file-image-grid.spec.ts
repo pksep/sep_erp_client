@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import FileImageList from '@/components/FileBase/FileImageList.vue';
 import FileFolderList from '@/components/FileBase/FileFolderList.vue';
 import * as elementObservers from '@/utils/observers/shared-element-observers';
 import type { IFileImageCardFile } from '@/components/FileBase/interfaces/file-image-card';
+import type { IFileFolder } from '@/components/FileBase/interfaces/file-folder';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { FILE_CARD_DRAG_TYPE } from '@/components/FileBase/extenstions/file-drag';
 import type { TFileDragTestTransfer } from './interface/file-drag';
@@ -366,6 +368,190 @@ describe('File image grid', (): void => {
     await card.trigger('dragend');
     expect(wrapper.get('[data-testid="FileImageList-Card1"]').element).toBe(
       card.element
+    );
+  });
+});
+
+describe('Collapsible folder grid', (): void => {
+  let callbacks: Map<Element, () => void>;
+
+  beforeEach((): void => {
+    callbacks = trackGridResizes();
+  });
+
+  /** Создаёт реальные карточки папок с управляемой вместимостью строки jsdom. */
+  const folderGrid = async (
+    count: number,
+    columns: number
+  ): Promise<ReturnType<typeof mount>> => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: { template: '<div />' } }]
+    });
+    await router.push('/');
+    await router.isReady();
+    const folders: IFileFolder[] = Array.from(
+      { length: count },
+      (_, index) => ({
+        id: index + 1,
+        name: `Папка ${index + 1}`,
+        parent_id: null,
+        owner_id: 17,
+        ban: false,
+        files_count: index,
+        access_user_ids: [],
+        can_edit: true
+      })
+    );
+    const wrapper = mount(FileFolderList, {
+      attachTo: document.body,
+      props: { folders },
+      global: {
+        plugins: [router],
+        directives: { permissionDisabled: vPermissionDisabled },
+        stubs: { teleport: true }
+      }
+    });
+    await flushPromises();
+    const grid = wrapper.find<HTMLElement>('.file-folder-list__items');
+
+    if (grid.exists()) {
+      grid.element.style.gridTemplateColumns = Array(columns)
+        .fill('140px')
+        .join(' ');
+      callbacks.get(grid.element)!();
+      await flushPromises();
+    }
+
+    return wrapper;
+  };
+
+  it.each([0, 1, 3])(
+    'omits the toggle when %s folders fit in one row',
+    async (count): Promise<void> => {
+      const wrapper = await folderGrid(count, 3);
+
+      expect(wrapper.findAll('.file-folder-card')).toHaveLength(count);
+      expect(
+        wrapper.find('[data-testid="FileFolderList-Toggle"]').exists()
+      ).toBe(false);
+    }
+  );
+
+  it('expands all folders and collapses back without replacing the first row', async (): Promise<void> => {
+    const wrapper = await folderGrid(7, 3);
+    const first = wrapper.get('[data-testid="FileFolderList-Card1"]').element;
+    const toggle = wrapper.get<HTMLButtonElement>(
+      '[data-testid="FileFolderList-Toggle"]'
+    );
+
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(3);
+    expect(wrapper.find('[data-testid="FileFolderList-Card4"]').exists()).toBe(
+      false
+    );
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    expect(toggle.attributes('aria-controls')).toBe(
+      wrapper.get('.file-folder-list__items').attributes('id')
+    );
+    expect(toggle.get('svg').attributes('style')).toContain('width: 18px');
+    toggle.element.focus();
+    await toggle.trigger('click');
+
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(toggle.attributes('aria-label')).toBe('Свернуть папки');
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(7);
+    expect(document.activeElement).toBe(toggle.element);
+    expect(wrapper.get('[data-testid="FileFolderList-Card1"]').element).toBe(
+      first
+    );
+    await wrapper
+      .get('[data-testid="FileFolderList-Card7-Open"]')
+      .trigger('click');
+    expect(wrapper.emitted('open')?.[0]).toEqual([wrapper.props('folders')[6]]);
+    await toggle.trigger('click');
+
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(3);
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.get('[data-testid="FileFolderList-Card1"]').element).toBe(
+      first
+    );
+  });
+
+  it('recalculates the row after resizing and hides the toggle when all folders fit', async (): Promise<void> => {
+    const wrapper = await folderGrid(7, 4);
+    const grid = wrapper.get<HTMLElement>('.file-folder-list__items').element;
+    grid.style.gridTemplateColumns = '140px 140px';
+    callbacks.get(grid)!();
+    await flushPromises();
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(2);
+    await wrapper.get('[data-testid="FileFolderList-Toggle"]').trigger('click');
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(7);
+    grid.style.gridTemplateColumns = Array(8).fill('140px').join(' ');
+    callbacks.get(grid)!();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="FileFolderList-Toggle"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(7);
+    grid.style.gridTemplateColumns = '140px 140px';
+    callbacks.get(grid)!();
+    await flushPromises();
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(2);
+    expect(
+      wrapper
+        .get('[data-testid="FileFolderList-Toggle"]')
+        .attributes('aria-expanded')
+    ).toBe('false');
+  });
+
+  it('starts a new folder level collapsed and preserves filtering by parent', async (): Promise<void> => {
+    const wrapper = await folderGrid(6, 2);
+    await wrapper.get('[data-testid="FileFolderList-Toggle"]').trigger('click');
+    const children = wrapper
+      .props('folders')
+      .map(folder => ({ ...folder, id: folder.id + 10, parent_id: 1 }));
+    await wrapper.setProps({
+      parentId: 1,
+      folders: [...wrapper.props('folders'), ...children]
+    });
+
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(2);
+    expect(
+      wrapper
+        .get('[data-testid="FileFolderList-Toggle"]')
+        .attributes('aria-expanded')
+    ).toBe('false');
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card11"]').exists()).toBe(
+      true
+    );
+    await wrapper.get('[data-testid="FileFolderList-Toggle"]').trigger('click');
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(6);
+    expect(wrapper.find('[data-testid="FileFolderList-Card16"]').exists()).toBe(
+      true
+    );
+  });
+
+  it('shows a skeleton row without a toggle during loading and updates the folder count', async (): Promise<void> => {
+    const wrapper = await folderGrid(7, 3);
+    await wrapper.setProps({ isLoading: true });
+
+    expect(wrapper.find('[data-testid="FileFolderList-Toggle"]').exists()).toBe(
+      false
+    );
+    expect(
+      wrapper.findAll('[data-testid="FileFolderList-Skeleton"]')
+    ).toHaveLength(3);
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(0);
+    await wrapper.setProps({
+      isLoading: false,
+      folders: wrapper.props('folders').slice(0, 2)
+    });
+    expect(wrapper.findAll('.file-folder-card')).toHaveLength(2);
+    expect(wrapper.find('[data-testid="FileFolderList-Toggle"]').exists()).toBe(
+      false
     );
   });
 });

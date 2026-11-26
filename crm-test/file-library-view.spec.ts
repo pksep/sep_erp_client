@@ -58,6 +58,7 @@ const api = vi.hoisted(() => ({
   getFile: vi.fn(),
   headFile: vi.fn()
 }));
+const browserComputedStyle = window.getComputedStyle;
 
 vi.mock('@/utils/api/image-api', () => ({
   default: { get: api.getFile, head: api.headFile }
@@ -110,6 +111,21 @@ function fileDocument(
 
 beforeEach((): void => {
   vi.resetAllMocks();
+  // В jsdom нет layout: библиотека открывается с вместимостью десять папок в строке.
+  vi.spyOn(window, 'getComputedStyle').mockImplementation(
+    (element, pseudo): CSSStyleDeclaration => {
+      const style = browserComputedStyle(element, pseudo);
+      if (
+        element.classList.contains('file-folder-list__items') &&
+        !style.gridTemplateColumns
+      )
+        Object.defineProperty(style, 'gridTemplateColumns', {
+          value: Array(10).fill('140px').join(' ')
+        });
+
+      return style;
+    }
+  );
   // Каждый сценарий начинает без предпочтения, сохранённого предыдущим тестом.
   window.localStorage.removeItem('file-library-view-mode');
 
