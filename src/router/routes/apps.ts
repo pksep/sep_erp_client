@@ -3,12 +3,14 @@ import type { RouteMeta, RouteRecordRaw } from 'vue-router';
 export const appRouteNames = {
   mobile: {
     catalog: 'mobile-apps',
+    photoSearch: 'mobile-photo-search',
     history: 'mobile-revision',
     entry: 'mobile-revision-entry',
     print: 'mobile-revision-print'
   },
   settings: {
     catalog: 'settings-apps',
+    photoSearch: 'settings-apps-photo-search',
     history: 'settings-apps-revision',
     entry: 'settings-apps-revision-entry',
     print: 'settings-apps-revision-print'
@@ -28,6 +30,10 @@ export function createAppRoutes(inSettings: boolean): RouteRecordRaw[] {
   const view = { resource: 'apps.revision', action: 'view' } as const;
   const update = { resource: 'apps.revision', action: 'update' } as const;
   const settings = { resource: 'settings.overview', action: 'view' } as const;
+  const photoSearch = {
+    resource: 'apps.photo-search',
+    action: 'view'
+  } as const;
   const read = inSettings ? { allOf: [settings, view] } : view;
   const write = {
     allOf: inSettings ? [settings, view, update] : [view, update]
@@ -39,6 +45,17 @@ export function createAppRoutes(inSettings: boolean): RouteRecordRaw[] {
       name: names.catalog,
       component: () => import('@/views/MobileApps/AppCatalog.vue'),
       meta: inSettings ? {} : { title: 'Приложения' }
+    },
+    {
+      path: 'photo-search',
+      name: names.photoSearch,
+      component: () => import('@/views/MobileApps/PhotoSearch.vue'),
+      meta: {
+        title: 'Поиск по фото',
+        permission: inSettings
+          ? { allOf: [settings, photoSearch] }
+          : photoSearch
+      }
     },
     {
       path: 'revision',
