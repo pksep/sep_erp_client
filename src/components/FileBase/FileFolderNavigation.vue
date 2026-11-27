@@ -1,12 +1,28 @@
 <template>
-  <header
-    class="file-folder-navigation"
-    data-tour-id="BaseFile-FolderNavigation"
-    :data-testid="`${props.dataTestid}-FolderNavigation`"
+  <Teleport
+    :disabled="!pageBreadcrumbs?.target.value"
+    :to="pageBreadcrumbs?.target.value ?? 'body'"
   >
-    <nav aria-label="Путь к папке">
+    <nav
+      aria-label="Хлебные крошки"
+      class="file-folder-navigation"
+      data-tour-id="BaseFile-FolderNavigation"
+      :data-testid="`${props.dataTestid}-FolderNavigation`"
+      @dragend="emit('dragLeave')"
+    >
       <ol class="file-folder-navigation__breadcrumbs">
         <li>
+          <RouterLink class="file-folder-navigation__link" to="/">
+            Главная
+          </RouterLink>
+        </li>
+        <li>
+          <YIcon
+            aria-hidden="true"
+            :height="24"
+            :name="IconNameEnum.rightSmall"
+            :width="24"
+          />
           <RouterLink
             class="file-folder-navigation__link"
             :aria-current="!props.folder && !props.isLoading ? 'page' : 'false'"
@@ -18,7 +34,7 @@
             @dragleave="emit('dragLeave')"
             @dragover="emit('dragOver', $event, null)"
             @drop="emit('drop', $event, null)"
-            >Общие файлы</RouterLink
+            >База файлов</RouterLink
           >
         </li>
         <li v-for="ancestor in props.ancestors" :key="ancestor.id">
@@ -60,55 +76,15 @@
         </li>
       </ol>
     </nav>
-
-    <div class="file-folder-navigation__heading">
-      <RouterLink
-        v-if="props.folder"
-        aria-current="false"
-        class="file-folder-navigation__back"
-        :aria-label="
-          props.folder.parent_id === null
-            ? 'Вернуться в общие файлы'
-            : 'Вернуться в родительскую папку'
-        "
-        :class="{
-          'file-folder-navigation__drop-target':
-            props.dropTarget === props.folder.parent_id
-        }"
-        :data-testid="`${props.dataTestid}-ParentFolder`"
-        :title="
-          props.folder.parent_id === null
-            ? 'Назад в общие файлы'
-            : 'Назад в родительскую папку'
-        "
-        :to="folderLocation(props.folder.parent_id)"
-        @dragleave="emit('dragLeave')"
-        @dragover="emit('dragOver', $event, props.folder.parent_id)"
-        @drop="emit('drop', $event, props.folder.parent_id)"
-      >
-        <YIcon
-          aria-hidden="true"
-          :height="32"
-          :name="IconNameEnum.arrowLeft"
-          :width="32"
-        />
-      </RouterLink>
-      <YSkeleton
-        v-if="props.isLoading"
-        aria-label="Загрузка папки"
-        class="file-folder-navigation__skeleton"
-      />
-      <h2 v-else :data-testid="`${props.dataTestid}-FolderTitle`">
-        {{ props.folder?.name ?? 'Общие файлы' }}
-      </h2>
-    </div>
-  </header>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
+import { inject, onBeforeUnmount, onMounted } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router';
 import { IconNameEnum } from '@pksep/yui';
+import { PAGE_BREADCRUMBS_KEY } from '@/layouts/interfaces/page-breadcrumbs';
 import type {
   IFileFolderNavigationEmit,
   IFileFolderNavigationProps
@@ -120,10 +96,26 @@ const props = withDefaults(defineProps<IFileFolderNavigationProps>(), {
 });
 const emit = defineEmits<IFileFolderNavigationEmit>();
 const route = useRoute();
+const pageBreadcrumbs = inject(PAGE_BREADCRUMBS_KEY, null);
+
+/** Заменяет маршрутные крошки полным путём папки в общей шапке. */
+onMounted((): void => {
+  // Без layout компонент остаётся доступен в самостоятельном просмотре страницы.
+  if (pageBreadcrumbs) pageBreadcrumbs.isOverridden.value = true;
+});
+
+/** Возвращает стандартные крошки при смене режима или уходе со страницы. */
+onBeforeUnmount((): void => {
+  // Область принадлежит layout и продолжает жить после закрытия сетки.
+  if (pageBreadcrumbs) pageBreadcrumbs.isOverridden.value = false;
+});
 
 /** Сохраняет поиск и фильтры при переходе к предку или в корень сетки. */
 const folderLocation = (id: number | null): RouteLocationRaw => {
   const query: LocationQueryRaw = { ...route.query, viewMode: 'grid' };
+
+  // Номер относится к исходной папке; другую папку открываем с первой страницы.
+  delete query.filePage;
 
   // Старые ссылки без viewMode также должны возвращаться в сетку.
   if (id === null) delete query.folderId;
@@ -135,28 +127,35 @@ const folderLocation = (id: number | null): RouteLocationRaw => {
 
 <style scoped>
 .file-folder-navigation {
-  display: grid;
-  gap: 12px;
   min-width: 0;
-  margin-bottom: 20px;
+  height: 21px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.file-folder-navigation::-webkit-scrollbar {
+  display: none;
 }
 
 .file-folder-navigation__breadcrumbs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
   padding: 0;
   margin: 0;
   list-style: none;
   color: var(--text-disabled);
   font-size: 12px;
-  line-height: 20px;
+  line-height: 15px;
+  height: 21px;
+  white-space: nowrap;
 }
 
 .file-folder-navigation__breadcrumbs li {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  flex-shrink: 0;
+  height: 21px;
   min-width: 0;
 }
 
@@ -169,63 +168,30 @@ const folderLocation = (id: number | null): RouteLocationRaw => {
   color: var(--text-disabled);
   overflow-wrap: anywhere;
   text-decoration: none;
-}
-
-.file-folder-navigation__link,
-.file-folder-navigation__back {
   transition: color 0.2s ease;
 }
 
 .file-folder-navigation__link:hover,
 .file-folder-navigation__link:focus-visible,
-.file-folder-navigation [aria-current='page'],
-.file-folder-navigation__back {
+.file-folder-navigation [aria-current='page'] {
   color: var(--text-link);
 }
 
-.file-folder-navigation__back:hover,
-.file-folder-navigation__back:focus-visible {
-  color: var(--text-brand);
-}
-
-.file-folder-navigation__heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-}
-
-.file-folder-navigation__heading h2 {
-  min-width: 0;
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 32px;
-  overflow-wrap: anywhere;
-}
-
-.file-folder-navigation__back {
-  display: inline-flex;
-  flex-shrink: 0;
-  padding: 0;
-}
-
-.file-folder-navigation__skeleton {
-  width: min(240px, 100%);
-  height: 32px;
+.file-folder-navigation [aria-current='page'] {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: var(--surface-brand);
 }
 
 .file-folder-navigation__drop-target,
 .file-folder-navigation a:focus-visible {
   outline: 2px solid var(--border-hover);
-  outline-offset: 2px;
+  outline-offset: -2px;
   border-radius: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .file-folder-navigation__link,
-  .file-folder-navigation__back {
+  .file-folder-navigation__link {
     transition: none;
   }
 }

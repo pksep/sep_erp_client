@@ -1,7 +1,7 @@
 <template>
   <article
     class="file-folder-card"
-    :aria-busy="props.isMovingFile || undefined"
+    :aria-busy="props.isCreating || props.isMovingFile || undefined"
     :class="{
       'file-folder-card_drop-target': isDragOver && canReceiveFile,
       'file-folder-card_dragging': isDragging
@@ -20,9 +20,10 @@
       type="button"
       :aria-label="`Открыть папку ${props.folder.name}`"
       :data-testid="`${props.dataTestid}-Open`"
+      :disabled="props.isCreating"
       @click="emit('open', props.folder)"
     >
-      <YIcon :height="134" :name="IconNameEnum.folderLarge" :width="130" />
+      <YIcon :height="90" :name="IconNameEnum.folderLarge" :width="90" />
     </button>
     <span
       ref="nameElement"
@@ -34,7 +35,13 @@
       >{{ props.folder.name }}</span
     >
     <div class="file-folder-card__footer">
-      <span>{{ props.isMovingFile ? 'Перенос…' : filesLabel }}</span>
+      <span>{{
+        props.isCreating
+          ? 'Создание…'
+          : props.isMovingFile
+            ? 'Перенос…'
+            : filesLabel
+      }}</span>
       <YPopover :is-show="isMenuOpen" @close="closeMenu">
         <template #trigger>
           <button
@@ -45,6 +52,7 @@
             type="button"
             :aria-expanded="isMenuOpen"
             :data-testid="`${props.dataTestid}-MenuButton`"
+            :disabled="props.isCreating"
             @click.stop="toggleMenu"
             @keydown.esc.stop.prevent="closeAndFocus"
           >
@@ -118,7 +126,8 @@ import {
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { IconNameEnum, VueToolsCore } from '@pksep/yui';
+import { IconNameEnum } from '@pksep/yui';
+import { observeElementResize } from '@/utils/observers/shared-element-observers';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useFileCardMenu } from './extenstions/use-file-card-menu';
 import {
@@ -144,6 +153,7 @@ const nameElement = useTemplateRef('nameElement');
 const menuElement = useTemplateRef('menuElement');
 const menuButton = useTemplateRef('menuButton');
 const isTruncated = ref(false);
+let stopNameResize: (() => void) | undefined;
 const { isMenuOpen } = useFileCardMenu();
 const isDragOver = ref(false);
 const isDragging = ref(false);
@@ -153,11 +163,17 @@ const canDragFolder = computed((): boolean =>
       props.canMoveFolders &&
       props.folder.can_edit &&
       !props.folder.ban &&
+      !props.isCreating &&
       !props.isMovingFile
   )
 );
 const canReceiveFile = computed((): boolean =>
-  Boolean(props.canReceiveFiles && !props.folder.ban && !props.isMovingFile)
+  Boolean(
+    props.canReceiveFiles &&
+      !props.folder.ban &&
+      !props.isMovingFile &&
+      !props.isCreating
+  )
 );
 
 /** Доступная папка принимает файлы; перенос папок сохраняет проверку владения. */
@@ -319,11 +335,14 @@ const share = async (): Promise<void> => {
   );
 };
 
-VueToolsCore.useResizeObserver(nameElement, updateOverflow);
 watch(() => props.folder.name, updateOverflow, { flush: 'post' });
 watch(canReceiveFile, clearDropTarget);
 onMounted(async (): Promise<void> => {
   window.addEventListener('dragend', clearDropTarget);
+  // Папки разделяют наблюдатель размеров с названиями файлов.
+  if (nameElement.value)
+    stopNameResize = observeElementResize(nameElement.value, updateOverflow);
+
   await document.fonts?.ready;
   updateOverflow();
 });
@@ -331,6 +350,7 @@ onMounted(async (): Promise<void> => {
 onUnmounted((): void => {
   if (isDragging.value) emit('dragFolder', null);
   window.removeEventListener('dragend', clearDropTarget);
+  stopNameResize?.();
 });
 </script>
 
@@ -346,11 +366,11 @@ onUnmounted((): void => {
 
 .file-folder-card {
   box-sizing: border-box;
-  width: 180px;
+  width: 140px;
   max-width: 100%;
   min-width: 0;
-  height: 190px;
-  padding: 5px;
+  height: 141px;
+  padding: 4px 5px;
   border-radius: 5px;
   color: var(--text-primary);
   transition: background-color 0.2s ease;
@@ -369,7 +389,7 @@ onUnmounted((): void => {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 134px;
+  height: 90px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -378,6 +398,7 @@ onUnmounted((): void => {
 }
 .file-folder-card__name {
   display: block;
+  font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -388,6 +409,9 @@ onUnmounted((): void => {
   align-items: center;
   justify-content: space-between;
   color: var(--text-secondary);
+}
+.file-folder-card__footer > span {
+  font-size: 12px;
 }
 .file-folder-card__menu-button {
   display: flex;

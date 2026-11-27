@@ -22,8 +22,8 @@
         crossorigin="use-credentials"
         :alt="materialName"
         :src="photoUrl"
-        @load="photoReady = true"
         @error="disablePhoto"
+        @load="photoReady = true"
       />
     </div>
     <div class="revision-material-print__actions">

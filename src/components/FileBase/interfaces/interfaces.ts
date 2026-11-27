@@ -114,6 +114,8 @@ export interface IPropsFileWindow extends IDataTestidProp {
   saveFiltersToQuery?: boolean;
   /** Переносит штатный поиск из таблицы в верхнюю панель фильтров. */
   searchInToolbar?: boolean;
+  /** Размещает шапку над колонками страницы, сохраняя её ширину при смене вида. */
+  toolbarTarget?: HTMLElement | null;
 }
 
 export interface ISelectUniTableEmits extends IUniTableEmits<ModelDocuments> {
