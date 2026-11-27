@@ -14,28 +14,41 @@
       data-testid="PhotoSearch-File"
       type="file"
       hidden
+      multiple
       @change="selectPhoto"
     />
     <div class="photo-search__inputs">
-      <YButton type="outline" @click="cameraInput?.click()">
+      <YButton type="outline" :disabled="loading" @click="cameraInput?.click()">
         <span class="photo-search__input-label">
           <YIcon aria-hidden="true" name="camera" :height="18" :width="18" />
           Снять фото
         </span>
       </YButton>
-      <YButton type="outline" @click="fileInput?.click()">
+      <YButton type="outline" :disabled="loading" @click="fileInput?.click()">
         <span class="photo-search__input-label">
           <YIcon aria-hidden="true" name="folder" :height="18" :width="18" />
           Выбрать фото
         </span>
       </YButton>
     </div>
-    <img
-      v-if="preview"
-      alt="Фото для поиска"
-      class="photo-search__preview"
-      :src="preview"
-    />
+    <div
+      v-if="photos.length"
+      class="photo-search__previews"
+      :style="{ '--photo-count': photos.length }"
+    >
+      <div v-for="(photo, index) in photos" :key="photo.preview">
+        <img alt="Фото для поиска" :src="photo.preview" />
+        <YButton
+          size="small"
+          type="outline"
+          :aria-label="`Убрать фото ${index + 1}`"
+          :disabled="loading"
+          @click="removePhoto(index)"
+        >
+          Убрать
+        </YButton>
+      </div>
+    </div>
     <YDropdown
       v-if="options.length > 2"
       aria-label="Тип объекта"
@@ -49,7 +62,11 @@
     <p v-else-if="result && !result.indexed" role="status">
       Фото из справочников ещё не готовы для поиска
     </p>
-    <PhotoSearchResults v-else-if="result" :matches="result.matches" />
+    <PhotoSearchResults
+      v-else-if="result"
+      :history-id="result.historyId"
+      :matches="result.matches"
+    />
     <footer class="mobile-apps-actions">
       <YButton
         class="mobile-apps-actions__secondary"
@@ -62,7 +79,7 @@
       <YButton
         class="mobile-apps-actions__primary"
         size="medium"
-        :disabled="!file || loading || options.length === 1"
+        :disabled="!photos.length || loading || options.length === 1"
         @click="search"
       >
         {{ loading ? 'Ищем…' : 'Найти по фото' }}
@@ -81,16 +98,19 @@ import serverApi from '@/utils/api/server-api';
 import { getAppRouteNames } from '@/router/routes/apps';
 import PhotoSearchResults from './PhotoSearchResults.vue';
 import { photoSearchTypes } from './photo-search-types';
-import type { PhotoSearchResult } from './interface/photo-search';
+import type {
+  PhotoSearchInput,
+  PhotoSearchResult
+} from './interface/photo-search';
 
 const router = useRouter();
 const routeNames = getAppRouteNames(useRoute().meta);
 const maxPhotoSize = 10 * 1024 * 1024;
+const maxPhotos = 3;
 const permissions = usePermissionsStore();
 const cameraInput = ref<HTMLInputElement>();
 const fileInput = ref<HTMLInputElement>();
-const file = ref<File>();
-const preview = ref('');
+const photos = ref<PhotoSearchInput[]>([]);
 const requestedType = ref('');
 const loading = ref(false);
 const error = ref('');
@@ -116,27 +136,36 @@ function resetResult(): void {
   loading.value = false;
 }
 
-/** Сохраняет снимок только в текущей вкладке. */
+/** Добавляет снимки к тем, которые уже выбраны или сняты на камеру. */
 function selectPhoto(event: Event): void {
   const input = event.target;
   if (!(input instanceof HTMLInputElement)) return;
 
-  const selected = input.files?.[0];
+  const selected = Array.from(input.files ?? []);
   input.value = '';
-  if (!selected) return;
+  if (!selected.length || loading.value) return;
 
   resetResult();
-  if (preview.value) URL.revokeObjectURL(preview.value);
-  file.value = undefined;
-  preview.value = '';
 
-  if (selected.size > maxPhotoSize) {
+  if (photos.value.length + selected.length > maxPhotos) {
+    error.value = 'Для одного поиска можно выбрать до трёх фото';
+    return;
+  }
+  if (selected.some(file => file.size > maxPhotoSize)) {
     error.value = 'Выберите фото размером до 10 МБ';
     return;
   }
 
-  file.value = selected;
-  preview.value = URL.createObjectURL(selected);
+  photos.value.push(
+    ...selected.map(file => ({ file, preview: URL.createObjectURL(file) }))
+  );
+}
+
+/** Удаляет выбранный ракурс до отправки. */
+function removePhoto(index: number): void {
+  const [removed] = photos.value.splice(index, 1);
+  URL.revokeObjectURL(removed.preview);
+  resetResult();
 }
 
 /** Ограничивает следующий поиск выбранным справочником. */
@@ -145,15 +174,15 @@ function selectType(value: string): void {
   resetResult();
 }
 
-/** Отправляет снимок на общий поиск ERP с текущими правами сотрудника. */
+/** Отправляет все ракурсы одним запросом. */
 async function search(): Promise<void> {
-  if (!file.value || loading.value) return;
+  if (!photos.value.length || loading.value) return;
 
   resetResult();
   const current = request;
   loading.value = true;
   const data = new FormData();
-  data.append('photo', file.value);
+  photos.value.forEach(({ file }) => data.append('photo', file));
   const query = requestedType.value
     ? `?type=${encodeURIComponent(requestedType.value)}`
     : '';
@@ -179,7 +208,7 @@ async function search(): Promise<void> {
 
 onBeforeUnmount(() => {
   request += 1;
-  if (preview.value) URL.revokeObjectURL(preview.value);
+  photos.value.forEach(photo => URL.revokeObjectURL(photo.preview));
 });
 </script>
 
@@ -202,9 +231,25 @@ onBeforeUnmount(() => {
   gap: 4px;
 }
 
-.photo-search__preview {
+.photo-search__previews {
+  display: grid;
+  grid-template-columns: repeat(var(--photo-count), minmax(0, 1fr));
+  gap: 10px;
+}
+
+.photo-search__previews > div {
+  display: grid;
+  gap: 4px;
+}
+
+.photo-search__previews img {
   width: 100%;
+  aspect-ratio: 1;
   max-height: 240px;
   object-fit: contain;
+}
+
+.photo-search__previews button {
+  justify-content: center;
 }
 </style>

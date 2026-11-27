@@ -4,11 +4,11 @@
       <span v-if="loading" role="status">Загрузка…</span>
       <template v-else-if="entry">
         <img
-          alt="Сохранённое фото поиска"
+          alt="Сохранённые фото поиска"
           class="photo-history-detail__preview"
           :src="photoSearchHistoryImage(entry.id)"
         />
-        <PhotoSearchResults :matches="entry.matches" />
+        <PhotoSearchResults :history-id="entry.id" :matches="entry.matches" />
       </template>
       <p v-else-if="notFound" role="status">Поиск не найден</p>
       <YButton v-else type="secondary" @click="load">

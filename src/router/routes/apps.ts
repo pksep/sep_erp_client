@@ -6,6 +6,7 @@ export const appRouteNames = {
     photoSearch: 'mobile-photo-search',
     photoSearchNew: 'mobile-photo-search-new',
     photoSearchResult: 'mobile-photo-search-result',
+    photoSearchObject: 'mobile-photo-search-object',
     history: 'mobile-revision',
     entry: 'mobile-revision-entry',
     print: 'mobile-revision-print'
@@ -15,6 +16,7 @@ export const appRouteNames = {
     photoSearch: 'settings-apps-photo-search',
     photoSearchNew: 'settings-apps-photo-search-new',
     photoSearchResult: 'settings-apps-photo-search-result',
+    photoSearchObject: 'settings-apps-photo-search-object',
     history: 'settings-apps-revision',
     entry: 'settings-apps-revision-entry',
     print: 'settings-apps-revision-print'
@@ -67,6 +69,12 @@ export function createAppRoutes(inSettings: boolean): RouteRecordRaw[] {
           name: names.photoSearchNew,
           meta: { title: 'Новый поиск' },
           component: () => import('@/views/MobileApps/PhotoSearch.vue')
+        },
+        {
+          path: 'object/:entityType(material|detal|cbed|product)/:objectId(\\d+)',
+          name: names.photoSearchObject,
+          meta: { title: 'Карточка объекта' },
+          component: () => import('@/views/MobileApps/PhotoSearchObject.vue')
         },
         {
           path: ':id(\\d+)',

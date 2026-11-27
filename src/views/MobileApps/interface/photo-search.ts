@@ -12,6 +12,33 @@ export interface PhotoSearchHit {
 export interface PhotoSearchResult {
   indexed: boolean;
   matches: PhotoSearchHit[];
+  historyId?: number;
+}
+
+export interface PhotoSearchInput {
+  file: File;
+  preview: string;
+}
+
+export interface PhotoSearchObject {
+  id: number;
+  name: string;
+  designation: string | null;
+  description: string | null;
+  responsible: string | null;
+  characteristics: unknown;
+  documents: {
+    id: number;
+    name: string;
+    path: string;
+    ava: boolean;
+    createdAt: string;
+  }[];
+}
+
+export interface PhotoSearchCharacteristic {
+  name: string;
+  value: string;
 }
 
 export interface PhotoSearchHistoryEntry {

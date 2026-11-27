@@ -1,11 +1,19 @@
 import PATH_TO_SERVER from '@/utils/path';
+import type { PhotoObjectType } from './interface/photo-search';
 
 export const photoSearchTypes = {
-  material: { title: 'Материал', catalog: 'materials', route: 'material-edit' },
-  detal: { title: 'Деталь', catalog: 'detals', route: 'detal-edit' },
-  cbed: { title: 'Сборка', catalog: 'cbeds', route: 'cbed-edit' },
-  product: { title: 'Изделие', catalog: 'products', route: 'product-edit' }
+  material: { title: 'Материал', catalog: 'materials' },
+  detal: { title: 'Деталь', catalog: 'detals' },
+  cbed: { title: 'Сборка', catalog: 'cbeds' },
+  product: { title: 'Изделие', catalog: 'products' }
 };
+
+export const weakPhotoMatchThreshold = 55;
+
+/** Сверяет тип карточки из ссылки со справочниками фотопоиска. */
+export function isPhotoObjectType(value: unknown): value is PhotoObjectType {
+  return typeof value === 'string' && Object.hasOwn(photoSearchTypes, value);
+}
 
 /** Открывает сохранённую миниатюру через проверку прав владельца. */
 export function photoSearchHistoryImage(id: number): string {

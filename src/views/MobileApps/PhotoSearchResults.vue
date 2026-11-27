@@ -1,12 +1,18 @@
 <template>
   <p v-if="!matches.length" role="status">Похожих карточек не найдено.</p>
-  <ol v-else aria-label="Похожие объекты" class="photo-search-results">
-    <li v-for="hit in matches" :key="`${hit.type}:${hit.id}`">
+  <ol
+    v-if="visibleMatches.length"
+    id="photo-search-matches"
+    aria-label="Похожие объекты"
+    class="photo-search-results"
+  >
+    <li v-for="hit in visibleMatches" :key="`${hit.type}:${hit.id}`">
       <RouterLink
         class="photo-search-results__link"
         :to="{
-          name: photoSearchTypes[hit.type].route,
-          params: { copy: 'false', id: hit.id }
+          name: routeNames.photoSearchObject,
+          params: { entityType: hit.type, objectId: hit.id },
+          query: historyId ? { search: historyId } : {}
         }"
       >
         <img
@@ -31,7 +37,8 @@
           title="Визуальное сходство"
           :aria-label="`Визуальное сходство ${hit.similarityPercent}%`"
           :class="{
-            'photo-search-results__score--low': hit.similarityPercent < 55,
+            'photo-search-results__score--low':
+              hit.similarityPercent < weakPhotoMatchThreshold,
             'photo-search-results__score--high': hit.similarityPercent >= 75
           }"
         >
@@ -40,14 +47,45 @@
       </RouterLink>
     </li>
   </ol>
+  <YButton
+    v-if="weakCount"
+    type="outline"
+    :aria-expanded="showWeak"
+    @click="showWeak = !showWeak"
+  >
+    {{
+      showWeak ? 'Скрыть слабые совпадения' : `Слабые совпадения (${weakCount})`
+    }}
+  </YButton>
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import { getAppRouteNames } from '@/router/routes/apps';
 import { getFileReadUrl } from '@/utils/file-source';
-import { photoSearchTypes } from './photo-search-types';
+import {
+  photoSearchTypes,
+  weakPhotoMatchThreshold
+} from './photo-search-types';
 import type { PhotoSearchHit } from './interface/photo-search';
 
-defineProps<{ matches: PhotoSearchHit[] }>();
+const props = defineProps<{ matches: PhotoSearchHit[]; historyId?: number }>();
+const routeNames = getAppRouteNames(useRoute().meta);
+const showWeak = ref(false);
+
+/** Для старых записей без оценки сохраняем видимую выдачу. */
+const strongMatches = computed<PhotoSearchHit[]>(() =>
+  props.matches.filter(
+    hit => (hit.similarityPercent ?? 100) >= weakPhotoMatchThreshold
+  )
+);
+const weakCount = computed(
+  () => props.matches.length - strongMatches.value.length
+);
+const visibleMatches = computed(() =>
+  showWeak.value ? props.matches : strongMatches.value
+);
 </script>
 
 <style scoped>

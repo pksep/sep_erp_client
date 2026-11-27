@@ -51,7 +51,8 @@ const breadcrumbs = computed<BreadcrumbsType>(() => {
   if (showRevisionOperation.value) parents.push('mobile-revision');
   if (
     route.name === 'mobile-photo-search-new' ||
-    route.name === 'mobile-photo-search-result'
+    route.name === 'mobile-photo-search-result' ||
+    route.name === 'mobile-photo-search-object'
   ) {
     parents.push('mobile-photo-search');
   }
