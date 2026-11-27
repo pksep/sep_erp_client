@@ -29,6 +29,20 @@
   --mobile-apps-width: 1260px;
 }
 
+.mobile-apps-content .mobile-apps-history-thumbnail {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+  .mobile-apps-content .section-block.mobile-apps-history-panel {
+    padding: 0;
+    background: transparent;
+  }
+}
+
 .mobile-apps-dropdown {
   position: relative;
 }

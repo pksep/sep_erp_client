@@ -4,6 +4,8 @@ export const appRouteNames = {
   mobile: {
     catalog: 'mobile-apps',
     photoSearch: 'mobile-photo-search',
+    photoSearchNew: 'mobile-photo-search-new',
+    photoSearchResult: 'mobile-photo-search-result',
     history: 'mobile-revision',
     entry: 'mobile-revision-entry',
     print: 'mobile-revision-print'
@@ -11,6 +13,8 @@ export const appRouteNames = {
   settings: {
     catalog: 'settings-apps',
     photoSearch: 'settings-apps-photo-search',
+    photoSearchNew: 'settings-apps-photo-search-new',
+    photoSearchResult: 'settings-apps-photo-search-result',
     history: 'settings-apps-revision',
     entry: 'settings-apps-revision-entry',
     print: 'settings-apps-revision-print'
@@ -34,6 +38,9 @@ export function createAppRoutes(inSettings: boolean): RouteRecordRaw[] {
     resource: 'apps.photo-search',
     action: 'view'
   } as const;
+  const photoSearchRead = inSettings
+    ? { allOf: [settings, photoSearch] }
+    : photoSearch;
   const read = inSettings ? { allOf: [settings, view] } : view;
   const write = {
     allOf: inSettings ? [settings, view, update] : [view, update]
@@ -48,14 +55,27 @@ export function createAppRoutes(inSettings: boolean): RouteRecordRaw[] {
     },
     {
       path: 'photo-search',
-      name: names.photoSearch,
-      component: () => import('@/views/MobileApps/PhotoSearch.vue'),
-      meta: {
-        title: 'Поиск по фото',
-        permission: inSettings
-          ? { allOf: [settings, photoSearch] }
-          : photoSearch
-      }
+      meta: { title: 'Поиск по фото', permission: photoSearchRead },
+      children: [
+        {
+          path: '',
+          name: names.photoSearch,
+          component: () => import('@/views/MobileApps/PhotoSearchHistory.vue')
+        },
+        {
+          path: 'new',
+          name: names.photoSearchNew,
+          meta: { title: 'Новый поиск' },
+          component: () => import('@/views/MobileApps/PhotoSearch.vue')
+        },
+        {
+          path: ':id(\\d+)',
+          name: names.photoSearchResult,
+          meta: { title: 'Результаты поиска' },
+          component: () =>
+            import('@/views/MobileApps/PhotoSearchHistoryDetail.vue')
+        }
+      ]
     },
     {
       path: 'revision',

@@ -49,6 +49,12 @@ const breadcrumbs = computed<BreadcrumbsType>(() => {
 
   if (route.name !== 'mobile-apps') parents.push('mobile-apps');
   if (showRevisionOperation.value) parents.push('mobile-revision');
+  if (
+    route.name === 'mobile-photo-search-new' ||
+    route.name === 'mobile-photo-search-result'
+  ) {
+    parents.push('mobile-photo-search');
+  }
 
   return [...parents.map(name => router.resolve({ name })), route].map(
     item => ({

@@ -18,12 +18,17 @@
     />
     <div class="photo-search__inputs">
       <YButton type="outline" @click="cameraInput?.click()">
-        <template #left-icon>
+        <span class="photo-search__input-label">
           <YIcon aria-hidden="true" name="camera" :height="18" :width="18" />
-        </template>
-        Снять фото
+          Снять фото
+        </span>
       </YButton>
-      <YButton type="outline" @click="fileInput?.click()">Выбрать фото</YButton>
+      <YButton type="outline" @click="fileInput?.click()">
+        <span class="photo-search__input-label">
+          <YIcon aria-hidden="true" name="folder" :height="18" :width="18" />
+          Выбрать фото
+        </span>
+      </YButton>
     </div>
     <img
       v-if="preview"
@@ -51,57 +56,30 @@
     <p v-else-if="result && !result.indexed" role="status">
       Фото из справочников ещё не готовы для поиска
     </p>
-    <p v-else-if="result && !result.matches.length" role="status">
-      Похожих карточек не найдено. Попробуйте снять предмет крупнее или с
-      другого ракурса.
-    </p>
-    <ul
-      v-else-if="result"
-      aria-label="Похожие объекты"
-      class="photo-search__results"
+    <PhotoSearchResults v-else-if="result" :matches="result.matches" />
+    <YButton
+      type="outline"
+      @click="router.push({ name: routeNames.photoSearch })"
     >
-      <li v-for="hit in result.matches" :key="`${hit.type}:${hit.id}`">
-        <RouterLink class="photo-search__result" :to="cardLink(hit)">
-          <img
-            alt=""
-            class="photo-search__thumbnail"
-            loading="lazy"
-            :src="getFileReadUrl(hit.photo)"
-          />
-          <span class="photo-search__result-info">
-            <strong>{{ hit.name }}</strong>
-            <span
-              >{{ objectTypes[hit.type].title
-              }}<template v-if="hit.designation">
-                · {{ hit.designation }}</template
-              ></span
-            >
-          </span>
-        </RouterLink>
-      </li>
-    </ul>
+      Назад
+    </YButton>
   </SectionBlock>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
-import type { RouteLocationRaw } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { isForbiddenError, isHttpError } from '@pksep/reqi';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import serverApi from '@/utils/api/server-api';
-import { getFileReadUrl } from '@/utils/file-source';
-import type {
-  PhotoSearchHit,
-  PhotoSearchResult
-} from './interface/photo-search';
+import { getAppRouteNames } from '@/router/routes/apps';
+import PhotoSearchResults from './PhotoSearchResults.vue';
+import { photoSearchTypes } from './photo-search-types';
+import type { PhotoSearchResult } from './interface/photo-search';
 
-const objectTypes = {
-  material: { title: 'Материал', catalog: 'materials', route: 'material-edit' },
-  detal: { title: 'Деталь', catalog: 'detals', route: 'detal-edit' },
-  cbed: { title: 'Сборка', catalog: 'cbeds', route: 'cbed-edit' },
-  product: { title: 'Изделие', catalog: 'products', route: 'product-edit' }
-};
+const router = useRouter();
+const routeNames = getAppRouteNames(useRoute().meta);
 const maxPhotoSize = 10 * 1024 * 1024;
 const permissions = usePermissionsStore();
 const cameraInput = ref<HTMLInputElement>();
@@ -116,7 +94,7 @@ let request = 0;
 
 const options = computed(() => [
   { key: '', value: 'Все объекты' },
-  ...Object.entries(objectTypes)
+  ...Object.entries(photoSearchTypes)
     .filter(
       ([type, config]) =>
         permissions.can(`catalog.${config.catalog}`, 'view') &&
@@ -194,14 +172,6 @@ async function search(): Promise<void> {
   }
 }
 
-/** Открывает штатную карточку найденной позиции. */
-function cardLink(hit: PhotoSearchHit): RouteLocationRaw {
-  return {
-    name: objectTypes[hit.type].route,
-    params: { copy: 'false', id: hit.id }
-  };
-}
-
 onBeforeUnmount(() => {
   request += 1;
   if (preview.value) URL.revokeObjectURL(preview.value);
@@ -220,45 +190,20 @@ onBeforeUnmount(() => {
   justify-content: center;
 }
 
+.photo-search__inputs > button {
+  min-height: 64px;
+  height: auto;
+}
+
+.photo-search__input-label {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
 .photo-search__preview {
   width: 100%;
   max-height: 240px;
   object-fit: contain;
-}
-
-.photo-search__results {
-  display: grid;
-  gap: 10px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.photo-search__result {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border: 1px solid var(--border-table);
-  border-radius: 5px;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-.photo-search__thumbnail {
-  width: 70px;
-  height: 70px;
-  flex: none;
-  object-fit: contain;
-}
-
-.photo-search__result-info {
-  display: grid;
-  gap: 4px;
-  overflow-wrap: anywhere;
-}
-
-.photo-search__result-info > span {
-  color: var(--text-secondary);
 }
 </style>
