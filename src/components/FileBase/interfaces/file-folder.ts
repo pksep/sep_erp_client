@@ -19,6 +19,7 @@ export interface IFileFolderProps extends IDataTestidProp {
   /** Перенос самих папок сохраняет отдельные права владельца. */
   canMoveFolders?: boolean;
   isMovingFile?: boolean;
+  isCreating?: boolean;
   draggingFolderId?: number | null;
 }
 

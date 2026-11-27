@@ -889,6 +889,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     // Исходная дата нужна для сравнения; локализованная строка остаётся для вывода.
     startTimeValue: item.startTime,
+    calculatedStartTimeValue: item.calculatedStartTime,
     isManualStartTime: item.isManualStartTime,
     workStartCalcType: item.workStartCalcType,
 

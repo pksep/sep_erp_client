@@ -24,8 +24,8 @@
           >
           <WidgetAddDropdown
             class="crm-dashboard__chart-picker"
-            :widgets="CRM_DASHBOARD_WIDGETS"
             :layout="layout"
+            :widgets="CRM_DASHBOARD_WIDGETS"
             @add="addWidget"
           />
         </header>

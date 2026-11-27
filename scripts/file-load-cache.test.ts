@@ -109,4 +109,38 @@ describe('createFileLoadCache', () => {
     expect(cache.get('img:/second.png')).toBeNull();
     expect(cache.get('img:/third.png')).toBe('/third.png');
   });
+
+  it('evicts by byte size while retaining recently used images', async (): Promise<void> => {
+    const cache = createFileLoadCache<Blob>(10, {
+      maxBytes: 6,
+      getSize: blob => blob.size
+    });
+    const first = new Blob(['123']);
+    const second = new Blob(['12']);
+    const third = new Blob(['12']);
+    await cache.load('first', async (): Promise<Blob> => first);
+    await cache.load('second', async (): Promise<Blob> => second);
+    cache.get('first');
+    await cache.load('third', async (): Promise<Blob> => third);
+
+    expect(cache.get('first')).toBe(first);
+    expect(cache.get('second')).toBeNull();
+    expect(cache.get('third')).toBe(third);
+  });
+
+  it('returns oversized images without storing them or evicting small images', async (): Promise<void> => {
+    const cache = createFileLoadCache<Blob>(10, {
+      maxBytes: 3,
+      getSize: blob => blob.size
+    });
+    const small = new Blob(['12']);
+    const large = new Blob(['1234']);
+    await cache.load('small', async (): Promise<Blob> => small);
+
+    expect(await cache.load('large', async (): Promise<Blob> => large)).toBe(
+      large
+    );
+    expect(cache.get('large')).toBeNull();
+    expect(cache.get('small')).toBe(small);
+  });
 });

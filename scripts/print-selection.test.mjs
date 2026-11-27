@@ -1153,6 +1153,14 @@ test('BaseImage и печать одинаково обрабатывают CDN,
     'data:image/png;base64,AA=='
   );
   assert.equal(getImageSource('drawing.pdf'), null);
+  assert.equal(
+    getImageSource('thumbnails/photo.webp'),
+    'https://files.example.test/thumbnails/photo.webp'
+  );
+  assert.equal(
+    getImageSource('thumbnails/photo.WEBP?v=1'),
+    'https://files.example.test/thumbnails/photo.WEBP?v=1'
+  );
   assert.equal(getImageSource(''), null);
   assert.equal(getImageSource(null), null);
   assert.equal(getImageSource(), null);

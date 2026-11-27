@@ -3,6 +3,7 @@ import type { IScladFlagsResponse } from '@/stores/interfaces/sclad';
 import type {
   IRevisionMaterial,
   IObjectAdjustment,
+  IRevisionHistoryRow,
   IScladAssemblyRequest,
   IScladAssemblyResponse,
   IScladNeedsByParentResponse,
@@ -131,8 +132,9 @@ const useSclad = () => {
   };
 
   /** Загружает последние изменения текущего сотрудника по всем типам объектов. */
-  const getMyRevisions = (): Promise<IResponseRowsPagination<ModelRevision>> =>
-    serverApi.get('/sclad/revision/mine', { parsed: true });
+  const getMyRevisions = (): Promise<
+    IResponseRowsPagination<IRevisionHistoryRow>
+  > => serverApi.get('/sclad/revision/mine', { parsed: true });
 
   /** Для материала доступны алиасы и единицы, для остальных объектов берём карточку со склада. */
   const getRevisionObject = async (

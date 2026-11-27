@@ -6,6 +6,12 @@ import type {
 
 export type TFileDisplayMode = 'list' | 'grid';
 
+/** Граница загруженных файлов до запроса следующей порции. */
+export interface IFileGridPaginationAnchor {
+  count: number;
+  lastFileKey: number | string;
+}
+
 export interface IFileImageListProps extends IDataTestidProp {
   files: IFileImageCardFile[];
   isLoading?: boolean;
@@ -23,6 +29,5 @@ export interface IFileImageListEmit {
     action: TFileImageCardAction,
     file: IFileImageCardFile
   ): void;
-  (event: 'scroll', value: Event): void;
   (event: 'refresh' | 'loadMore'): void;
 }
