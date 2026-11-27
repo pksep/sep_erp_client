@@ -1,25 +1,31 @@
 <template>
-  <SectionBlock>
-    <span v-if="loading" role="status">Загрузка…</span>
-    <template v-else-if="entry">
-      <img
-        alt="Сохранённое фото поиска"
-        class="photo-history-detail__preview"
-        :src="photoSearchHistoryImage(entry.id)"
-      />
-      <PhotoSearchResults :matches="entry.matches" />
-    </template>
-    <p v-else-if="notFound" role="status">Поиск не найден</p>
-    <YButton v-else type="secondary" @click="load">
-      Повторить загрузку
-    </YButton>
-    <YButton
-      type="outline"
-      @click="router.push({ name: routeNames.photoSearch })"
-    >
-      Назад
-    </YButton>
-  </SectionBlock>
+  <div class="photo-history-detail mobile-apps-actions-space">
+    <SectionBlock>
+      <span v-if="loading" role="status">Загрузка…</span>
+      <template v-else-if="entry">
+        <img
+          alt="Сохранённое фото поиска"
+          class="photo-history-detail__preview"
+          :src="photoSearchHistoryImage(entry.id)"
+        />
+        <PhotoSearchResults :matches="entry.matches" />
+      </template>
+      <p v-else-if="notFound" role="status">Поиск не найден</p>
+      <YButton v-else type="secondary" @click="load">
+        Повторить загрузку
+      </YButton>
+    </SectionBlock>
+    <footer class="mobile-apps-actions">
+      <YButton
+        class="mobile-apps-actions__secondary"
+        size="small"
+        type="outline"
+        @click="router.push({ name: routeNames.photoSearch })"
+      >
+        Назад
+      </YButton>
+    </footer>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -64,6 +70,11 @@ onMounted(load);
 </script>
 
 <style scoped>
+.photo-history-detail {
+  --mobile-apps-primary-height: 0px;
+  --mobile-apps-actions-gap: 0px;
+}
+
 .photo-history-detail__preview {
   width: 100%;
   max-height: 320px;

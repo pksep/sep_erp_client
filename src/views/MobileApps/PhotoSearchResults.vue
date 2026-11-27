@@ -1,6 +1,6 @@
 <template>
   <p v-if="!matches.length" role="status">Похожих карточек не найдено.</p>
-  <ul v-else aria-label="Похожие объекты" class="photo-search-results">
+  <ol v-else aria-label="Похожие объекты" class="photo-search-results">
     <li v-for="hit in matches" :key="`${hit.type}:${hit.id}`">
       <RouterLink
         class="photo-search-results__link"
@@ -24,9 +24,22 @@
             >
           </span>
         </span>
+        <span
+          v-if="hit.similarityPercent !== undefined"
+          class="photo-search-results__score"
+          role="img"
+          title="Визуальное сходство"
+          :aria-label="`Визуальное сходство ${hit.similarityPercent}%`"
+          :class="{
+            'photo-search-results__score--low': hit.similarityPercent < 55,
+            'photo-search-results__score--high': hit.similarityPercent >= 75
+          }"
+        >
+          {{ hit.similarityPercent }}%
+        </span>
       </RouterLink>
     </li>
-  </ul>
+  </ol>
 </template>
 
 <script setup lang="ts">
@@ -66,11 +79,32 @@ defineProps<{ matches: PhotoSearchHit[] }>();
 
 .photo-search-results__info {
   display: grid;
+  flex: 1;
+  min-width: 0;
   gap: 4px;
   overflow-wrap: anywhere;
 }
 
 .photo-search-results__info > span {
   color: var(--text-secondary);
+}
+
+.photo-search-results__score {
+  --score-color: var(--status-warning);
+
+  flex: none;
+  color: color-mix(in srgb, var(--score-color) 55%, var(--text-primary));
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.photo-search-results__score--low {
+  --score-color: var(--status-errorDark);
+}
+
+.photo-search-results__score--high {
+  --score-color: var(--status-success);
 }
 </style>

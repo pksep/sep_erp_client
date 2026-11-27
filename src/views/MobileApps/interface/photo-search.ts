@@ -6,6 +6,7 @@ export interface PhotoSearchHit {
   name: string;
   designation: string | null;
   photo: string;
+  similarityPercent?: number;
 }
 
 export interface PhotoSearchResult {
