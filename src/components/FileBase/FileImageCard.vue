@@ -80,6 +80,7 @@
         tabindex="0"
         :data-testid="`${props.dataTestid}-Name`"
         :title="isNameTruncated ? props.file.name : undefined"
+        @focus="updateNameOverflow"
         @mouseenter="updateNameOverflow"
       >
         {{ props.file.name }}
@@ -129,6 +130,7 @@
           </template>
 
           <div
+            v-if="isMenuOpen"
             ref="menuElement"
             aria-label="Действия с файлом"
             class="file-image-card__menu"
@@ -249,11 +251,9 @@ import FileImagePreview from './FileImagePreview.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { getFileReadUrl } from '@/utils/file-source';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
-import {
-  observeElementResize,
-  observeElementVisibility
-} from '@/utils/observers/shared-element-observers';
+import { observeElementVisibility } from '@/utils/observers/shared-element-observers';
 import useFile from '@/extensions/file/use-file';
+import { useAuthStore } from '@/stores/auth';
 import { FILE_CARD_DRAG_TYPE } from './extenstions/file-drag';
 import { useFileCardMenu } from './extenstions/use-file-card-menu';
 import type {
@@ -278,11 +278,21 @@ const nameElementRef = useTemplateRef('nameElement');
 const menuElementRef = useTemplateRef('menuElement');
 const menuButtonRef = useTemplateRef('menuButton');
 const cardElementRef = useTemplateRef('cardElement');
-const { getFileSize } = useFile();
+const { getFileSize, getCachedFileSize } = useFile();
+const authStore = useAuthStore();
+/** Не смешивает метаданные разных версий документа и пользовательских сессий. */
+const sizeVersion = computed((): string =>
+  JSON.stringify([
+    authStore.getAuth?.id,
+    authStore._sessionRevision,
+    String(props.file.updatedAt ?? '')
+  ])
+);
 const isVisible = ref(false);
-const loadedSize = ref<number | null>(null);
+const loadedSize = ref<number | null>(
+  getCachedFileSize(props.file.path, sizeVersion.value)
+);
 let stopFileVisibility: (() => void) | undefined;
-let stopNameResize: (() => void) | undefined;
 let fileSizeRequest = 0;
 
 /** Передаёт папке ID существующего файла, не запуская загрузку с компьютера. */
@@ -450,12 +460,14 @@ const observeFileVisibility = (): void => {
 
   const path = props.file.path;
   const element = cardElementRef.value;
+  loadedSize.value = getCachedFileSize(path, sizeVersion.value);
 
   if (
     !element ||
     !IS_FILE_SERVICE_ENABLED ||
     isVisible.value ||
     providedSize.value !== null ||
+    loadedSize.value !== null ||
     !path ||
     /^(blob:|data:)/i.test(path)
   )
@@ -467,47 +479,77 @@ const observeFileVisibility = (): void => {
   });
 };
 
-watch(() => props.file.name, updateNameOverflow, { flush: 'post' });
-watch([() => props.file.path, providedSize], observeFileVisibility, {
-  flush: 'post'
-});
+/** При переиспользовании слота измеряем текст только под курсором или с фокусом. */
+watch(
+  () => props.file.name,
+  (): void => {
+    const element = nameElementRef.value;
+
+    if (
+      element &&
+      (element.matches(':hover') || element === document.activeElement)
+    )
+      updateNameOverflow();
+    else isNameTruncated.value = false;
+  },
+  { flush: 'post' }
+);
+
+/** Переиспользованный слот очищает состояние прежнего документа до его отрисовки. */
+watch(
+  [() => props.file.id, () => props.file.path],
+  ([id], [previousId]): void => {
+    // Удалённый документ не передаёт фокус другому файлу, получившему тот же DOM-слот.
+    const active = document.activeElement;
+
+    if (
+      id !== previousId &&
+      active instanceof HTMLElement &&
+      cardElementRef.value?.contains(active)
+    )
+      active.blur();
+
+    closeMenu();
+    isDragging.value = false;
+    isNameTruncated.value = false;
+    isVisible.value = false;
+    fileSizeRequest++;
+    stopFileVisibility?.();
+    stopFileVisibility = undefined;
+    loadedSize.value = getCachedFileSize(props.file.path, sizeVersion.value);
+  }
+);
 
 watch(
-  [() => props.file.path, providedSize, isVisible],
-  async ([path, size, visible]): Promise<void> => {
+  [() => props.file.id, () => props.file.path, providedSize, sizeVersion],
+  observeFileVisibility,
+  {
+    flush: 'post'
+  }
+);
+
+watch(
+  [() => props.file.path, providedSize, sizeVersion, isVisible],
+  async ([path, size, version, visible]): Promise<void> => {
     const request = ++fileSizeRequest;
-    loadedSize.value = null;
+    loadedSize.value = getCachedFileSize(path, version);
 
     // За пределами видимой области не проверяем размеры всей страницы файлов.
-    if (!visible || size !== null || !path) return;
+    if (loadedSize.value !== null || !visible || size !== null || !path) return;
 
-    const bytes = await getFileSize(path);
+    const bytes = await getFileSize(path, version);
 
     // Ответ прежнего файла не должен появиться в переиспользованной карточке.
     if (request === fileSizeRequest) loadedSize.value = bytes;
   }
 );
 
-onMounted(async (): Promise<void> => {
-  observeFileVisibility();
-
-  // Все названия файлов используют один наблюдатель размеров.
-  if (nameElementRef.value)
-    stopNameResize = observeElementResize(
-      nameElementRef.value,
-      updateNameOverflow
-    );
-
-  // Загруженный шрифт может изменить переносы уже отрисованного названия.
-  await document.fonts?.ready;
-  updateNameOverflow();
-});
+onMounted(observeFileVisibility);
 
 onUnmounted((): void => {
   // Запоздалый запрос может пополнить кеш, но уже не обновляет удалённую карточку.
   fileSizeRequest++;
   stopFileVisibility?.();
-  stopNameResize?.();
 });
 </script>
 

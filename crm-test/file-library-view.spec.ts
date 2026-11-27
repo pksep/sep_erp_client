@@ -111,6 +111,8 @@ function fileDocument(
 
 beforeEach((): void => {
   vi.resetAllMocks();
+  // Положение окна проверяется отдельно с измерениями сетки; jsdom не имеет scroll layout.
+  vi.spyOn(window, 'scrollTo').mockImplementation((): void => {});
   // В jsdom нет layout: библиотека открывается с вместимостью десять папок в строке.
   vi.spyOn(window, 'getComputedStyle').mockImplementation(
     (element, pseudo): CSSStyleDeclaration => {
@@ -121,6 +123,13 @@ beforeEach((): void => {
       )
         Object.defineProperty(style, 'gridTemplateColumns', {
           value: Array(10).fill('140px').join(' ')
+        });
+      if (
+        element.classList.contains('file-image-list__grid') &&
+        !style.gridTemplateColumns
+      )
+        Object.defineProperty(style, 'gridTemplateColumns', {
+          value: Array(5).fill('170px').join(' ')
         });
 
       return style;
@@ -256,6 +265,22 @@ async function page(
   await flushPromises();
 
   return { wrapper, router };
+}
+
+/** Открывает меню перед проверкой его действий, как при обычной работе пользователя. */
+async function ensureFileCardMenu(
+  wrapper: ReturnType<typeof mount>,
+  selector: string
+): Promise<void> {
+  if (wrapper.find(selector).exists()) return;
+
+  // Закрытые меню больше не создают скрытые кнопки и подписки для каждой карточки.
+  const card = selector.match(/BaseFile-FileWindow-Grid-Card\d+/)?.[0];
+  if (!card) return;
+  // Ленивые директивы должны читать Pinia этой страницы, а не другого тестового приложения.
+  setActivePinia(wrapper.vm.$pinia);
+  await wrapper.get('[data-testid="' + card + '-MenuButton"]').trigger('click');
+  await flushPromises();
 }
 
 /** Передаёт запрос догрузки от наблюдателя конца сетки. */
@@ -1009,6 +1034,10 @@ describe('File library display modes', () => {
         .attributes('data-open')
     ).toBe('true');
 
+    await ensureFileCardMenu(
+      wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]'
+    );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]')
       .trigger('click');
@@ -1017,6 +1046,10 @@ describe('File library display modes', () => {
       wrapper.getComponent({ name: 'Assign' }).props('modelValue').id
     ).toBe(2);
 
+    await ensureFileCardMenu(
+      wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card2-Archive"]'
+    );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card2-Archive"]')
       .trigger('click');
@@ -1067,11 +1100,19 @@ describe('File library display modes', () => {
         '[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]'
       ).element.checked
     ).toBe(false);
+    await ensureFileCardMenu(
+      wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card1-Archive"]'
+    );
     expect(
       wrapper
         .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Archive"]')
         .text()
     ).toContain('Вернуть из архива');
+    await ensureFileCardMenu(
+      wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card1-Archive"]'
+    );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Archive"]')
       .trigger('click');
@@ -1225,6 +1266,10 @@ describe('File library display modes', () => {
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
     await flushPromises();
+    await ensureFileCardMenu(
+      second.wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card1-Archive"]'
+    );
     await second.wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Archive"]')
       .trigger('click');
@@ -2502,6 +2547,10 @@ describe('File card quick share', (): void => {
 
     await wrapper.get(share).trigger('click');
     await flushPromises();
+    await ensureFileCardMenu(
+      wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]'
+    );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]')
       .trigger('click');
@@ -2545,6 +2594,10 @@ describe('File card quick share', (): void => {
 
   it('keeps sharing available after cancelling the assign form', async (): Promise<void> => {
     const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await ensureFileCardMenu(
+      wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card1-MenuAssign"]'
+    );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-MenuAssign"]')
       .trigger('click');
@@ -3423,7 +3476,10 @@ describe('File grid infinite scroll', (): void => {
         .find('[data-testid="BaseFile-FileWindow-PaginationBottom"]')
         .exists()
     ).toBe(false);
-    expect(wrapper.findAll('.file-image-card')).toHaveLength(250);
+    expect(wrapper.findAll('.file-image-card').length).toBeLessThan(250);
+    expect(wrapper.getComponent(FileImageList).props('files')).toHaveLength(
+      250
+    );
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Skeleton"]').exists()
     ).toBe(false);
@@ -3436,7 +3492,10 @@ describe('File grid infinite scroll', (): void => {
     complete({ rows: [fileDocument(251)], count: 251 });
     await flushPromises();
 
-    expect(wrapper.findAll('.file-image-card')).toHaveLength(251);
+    expect(wrapper.findAll('.file-image-card').length).toBeLessThan(251);
+    expect(wrapper.getComponent(FileImageList).props('files')).toHaveLength(
+      251
+    );
     expect(
       wrapper.get('[data-testid="BaseFile-FileWindow-Grid-Card1"]').element
     ).toBe(first);
@@ -3643,9 +3702,15 @@ describe('File grid infinite scroll', (): void => {
     await flushPromises();
 
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
-    expect(wrapper.findAll('.file-image-card')).toHaveLength(251);
+    expect(wrapper.findAll('.file-image-card').length).toBeLessThan(251);
+    expect(wrapper.getComponent(FileImageList).props('files')).toHaveLength(
+      251
+    );
     expect(
-      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card251"]').exists()
+      wrapper
+        .getComponent(FileImageList)
+        .props('files')
+        .some(file => file.id === 251)
     ).toBe(true);
     expect(wrapper.getComponent(FileImageList).props('hasMore')).toBe(false);
   });
@@ -3726,6 +3791,27 @@ describe('File library card menus', (): void => {
 
   beforeEach((): void => {
     api.fetchFolders.mockResolvedValue([folder(1), folder(2)]);
+  });
+
+  it('creates action buttons only for an open menu and restores keyboard focus when it closes', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    const menu = '[data-testid="BaseFile-FileWindow-Grid-Card1-Menu"]';
+    const edit = '[data-testid="BaseFile-FileWindow-Grid-Card1-Edit"]';
+
+    expect(wrapper.find(menu).exists()).toBe(false);
+    expect(wrapper.find(edit).exists()).toBe(false);
+    await wrapper.get(file1).trigger('click');
+    await flushPromises();
+
+    expect(
+      wrapper.get(menu).findAll('[role="menuitem"]').length
+    ).toBeGreaterThan(0);
+    expect(document.activeElement).toBe(wrapper.get(edit).element);
+    await wrapper.get(menu).trigger('keydown', { key: 'Escape' });
+
+    expect(wrapper.find(menu).exists()).toBe(false);
+    expect(wrapper.find(edit).exists()).toBe(false);
+    expect(document.activeElement).toBe(wrapper.get(file1).element);
   });
 
   it('closes the previous file menu when another file menu opens and toggles the current menu', async (): Promise<void> => {
@@ -3877,7 +3963,11 @@ describe('Removing files from folders through the card menu', (): void => {
         fileQ: ''
       });
 
+      await ensureFileCardMenu(wrapper, remove);
       expect(wrapper.find(remove).exists()).toBe(true);
+      await wrapper
+        .get('[data-testid="BaseFile-FileWindow-Grid-Card2-MenuButton"]')
+        .trigger('click');
       expect(
         wrapper
           .find(
@@ -3893,6 +3983,7 @@ describe('Removing files from folders through the card menu', (): void => {
         });
       await flushPromises();
       expect(wrapper.find(dialog).exists()).toBe(false);
+      await ensureFileCardMenu(wrapper, remove);
       await wrapper.get(remove).trigger('click');
 
       expect(wrapper.get(dialog).text()).toContain('Изображение 1.jpg');
@@ -3913,6 +4004,7 @@ describe('Removing files from folders through the card menu', (): void => {
 
   it('keeps the root card and its links, resets its membership and updates folder counts after confirmation', async (): Promise<void> => {
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, remove);
     await wrapper.get(remove).trigger('click');
     api.fetchFolders.mockResolvedValue([folder(1, { files_count: 0 })]);
     await wrapper.get(confirm).trigger('click');
@@ -3945,6 +4037,7 @@ describe('Removing files from folders through the card menu', (): void => {
       await wrapper
         .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
         .setValue(true);
+      await ensureFileCardMenu(wrapper, remove);
       await wrapper.get(remove).trigger('click');
       await wrapper.get(confirm).trigger('click');
       await flushPromises();
@@ -3967,6 +4060,7 @@ describe('Removing files from folders through the card menu', (): void => {
         })
     );
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, remove);
     await wrapper.get(remove).trigger('click');
     await wrapper.get(confirm).trigger('click');
     await wrapper.get(confirm).trigger('click');
@@ -3989,6 +4083,7 @@ describe('Removing files from folders through the card menu', (): void => {
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
       .setValue(true);
+    await ensureFileCardMenu(wrapper, remove);
     await wrapper.get(remove).trigger('click');
     await wrapper.get(confirm).trigger('click');
     await flushPromises();
@@ -4022,6 +4117,7 @@ describe('Removing files from folders through the card menu', (): void => {
       folderId: '1',
       fileQ: ''
     });
+    await ensureFileCardMenu(wrapper, remove);
     await wrapper.get(remove).trigger('click');
     await wrapper.get(confirm).trigger('click');
     api.fetchFolderFiles.mockResolvedValue({
@@ -4068,8 +4164,12 @@ describe('Removing files from folders through the card menu', (): void => {
           _permissionKeys: ['files.library:view']
         });
         await flushPromises();
+        await ensureFileCardMenu(wrapper, remove);
         expect(wrapper.get(remove).attributes('aria-disabled')).toBe('true');
-      } else expect(wrapper.get(remove).attributes('disabled')).toBeDefined();
+      } else {
+        await ensureFileCardMenu(wrapper, remove);
+        expect(wrapper.get(remove).attributes('disabled')).toBeDefined();
+      }
       wrapper
         .getComponent(FileImageList)
         .vm.$emit('action', 'removeFromFolder', file);
@@ -4082,6 +4182,7 @@ describe('Removing files from folders through the card menu', (): void => {
 
   it('rechecks update permission when confirming a previously opened dialog', async (): Promise<void> => {
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, remove);
     await wrapper.get(remove).trigger('click');
     usePermissionsStore().$patch({ _permissionKeys: ['files.library:view'] });
     await flushPromises();
@@ -4124,6 +4225,7 @@ describe('Moving files through the card menu', (): void => {
       folder(5, { ban: true })
     ]);
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, move);
     await wrapper.get(move).trigger('click');
     await flushPromises();
 
@@ -4171,6 +4273,7 @@ describe('Moving files through the card menu', (): void => {
       count: 1
     });
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, move);
     await wrapper.get(move).trigger('click');
     await flushPromises();
 
@@ -4206,6 +4309,7 @@ describe('Moving files through the card menu', (): void => {
       folder(2, { can_edit: false, owner_id: 2 })
     ]);
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, move);
     await wrapper.get(move).trigger('click');
     await flushPromises();
     await wrapper
@@ -4235,6 +4339,7 @@ describe('Moving files through the card menu', (): void => {
         viewMode: 'grid',
         fileQ: ''
       });
+      await ensureFileCardMenu(wrapper, move);
       await wrapper.get(move).trigger('click');
       await flushPromises();
 
@@ -4246,6 +4351,7 @@ describe('Moving files through the card menu', (): void => {
 
   it('searches by folder name without case sensitivity and disables choices hidden by search', async (): Promise<void> => {
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, move);
     await wrapper.get(move).trigger('click');
     await flushPromises();
     await wrapper
@@ -4274,6 +4380,7 @@ describe('Moving files through the card menu', (): void => {
         })
     );
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, move);
     await wrapper.get(move).trigger('click');
     await flushPromises();
     await wrapper
@@ -4309,6 +4416,7 @@ describe('Moving files through the card menu', (): void => {
   it('keeps the file and selection on failure and allows retrying the same destination', async (): Promise<void> => {
     api.moveFileToFolder.mockRejectedValueOnce(new Error('offline'));
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await ensureFileCardMenu(wrapper, move);
     await wrapper.get(move).trigger('click');
     await flushPromises();
     await wrapper
@@ -4354,6 +4462,7 @@ describe('Moving files through the card menu', (): void => {
       await wrapper
         .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
         .setValue(true);
+      await ensureFileCardMenu(wrapper, move);
       await wrapper.get(move).trigger('click');
       await flushPromises();
       await wrapper
@@ -4377,6 +4486,7 @@ describe('Moving files through the card menu', (): void => {
   it('shows a folder loading failure and retries without moving the file', async (): Promise<void> => {
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
     api.fetchFolders.mockRejectedValueOnce(new Error('offline'));
+    await ensureFileCardMenu(wrapper, move);
     await wrapper.get(move).trigger('click');
     await flushPromises();
 
@@ -4408,6 +4518,8 @@ describe('Moving files through the card menu', (): void => {
         fileQ: ''
       });
       if (restriction === 'no update permission') {
+        // Асинхронные компоненты других тестов не должны выбирать чужую Pinia.
+        setActivePinia(wrapper.vm.$pinia);
         usePermissionsStore().$patch({
           _permissionKeys: ['files.library:view']
         });
@@ -4415,8 +4527,10 @@ describe('Moving files through the card menu', (): void => {
       }
 
       if (restriction === 'no update permission') {
+        await ensureFileCardMenu(wrapper, move);
         expect(wrapper.get(move).attributes('aria-disabled')).toBe('true');
       } else {
+        await ensureFileCardMenu(wrapper, move);
         expect(wrapper.get(move).attributes('disabled')).toBeDefined();
       }
       wrapper
@@ -4804,6 +4918,10 @@ describe('Shared file links', (): void => {
       value: { writeText }
     });
     const { wrapper, router } = await page(undefined, { viewMode: 'grid' });
+    await ensureFileCardMenu(
+      wrapper,
+      '[data-testid="BaseFile-FileWindow-Grid-Card1-Share"]'
+    );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Share"]')
       .trigger('click');

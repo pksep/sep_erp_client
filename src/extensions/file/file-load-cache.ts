@@ -69,6 +69,7 @@ const createFileLoadCache = <T = string>(
       const [oldestKey, oldestValue] = oldest;
       cachedBytes -= options?.getSize(oldestValue) ?? 0;
       successfulValues.delete(oldestKey);
+      options?.onEvict?.(oldestValue);
     }
   };
 

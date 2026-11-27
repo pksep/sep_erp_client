@@ -4,6 +4,7 @@
     decoding="async"
     :alt="props.alt"
     :data-testid="props.dataTestid"
+    :revoke-object-url="false"
     :src="imageUrl"
   />
   <YSkeleton v-else ref="placeholder" :data-testid="props.dataTestid" />
@@ -13,9 +14,9 @@
 import {
   computed,
   nextTick,
-  onMounted,
   onUnmounted,
   ref,
+  shallowRef,
   useTemplateRef,
   watch
 } from 'vue';
@@ -26,12 +27,13 @@ import { useAuthStore } from '@/stores/auth';
 import { getImageSource } from '@/utils/image-source';
 import { observeElementVisibility } from '@/utils/observers/shared-element-observers';
 import type { IFileImagePreviewProps } from './interfaces/file-image-preview';
+import type { IFileImageUrlLease } from '@/extensions/file/interface/use-file';
 
 const props = withDefaults(defineProps<IFileImagePreviewProps>(), {
   dataTestid: 'FileImagePreview',
   version: ''
 });
-const { getImageBlob } = useFile();
+const { getImageBlob, getCachedImageBlob, acquireImageUrl } = useFile();
 const authStore = useAuthStore();
 const source = computed(() => getImageSource(props.src));
 const isRemote = computed((): boolean =>
@@ -51,14 +53,20 @@ const imageUrl = ref<string | null | undefined>(
 const placeholder =
   useTemplateRef<InstanceType<typeof Skeleton>>('placeholder');
 let stopVisibility: (() => void) | undefined;
-let objectUrl: string | null = null;
+const imageLease = shallowRef<IFileImageUrlLease | null>(null);
+let localObjectUrl: string | null = null;
 let requestId = 0;
 
-/** Освобождает URL этого экземпляра, сохраняя бинарные данные в общем кеше. */
-const releaseImage = (): void => {
-  if (objectUrl) URL.revokeObjectURL(objectUrl);
+/** Возвращает владение общему кешу, не лишая соседние карточки их изображения. */
+const releaseImage = (nextLocalUrl: string | null = null): void => {
+  imageLease.value?.release();
+  imageLease.value = null;
 
-  objectUrl = null;
+  // Локальные превью по-прежнему освобождаются владельцем, минуя общий кеш.
+  if (localObjectUrl && localObjectUrl !== nextLocalUrl)
+    URL.revokeObjectURL(localObjectUrl);
+
+  localObjectUrl = null;
 };
 
 /** Загружает изображение только после приближения карточки к экрану. */
@@ -73,9 +81,9 @@ const loadImage = async (): Promise<void> => {
   // Смена документа или уход со страницы не создаёт лишний object URL.
   if (request !== requestId) return;
 
-  objectUrl = blob ? URL.createObjectURL(blob) : null;
+  imageLease.value = blob ? acquireImageUrl(blob) : null;
   // Внешний CDN может разрешать img, но запрещать fetch через CORS.
-  imageUrl.value = objectUrl ?? props.src;
+  imageUrl.value = imageLease.value?.url ?? props.src;
   isReady.value = true;
 };
 
@@ -84,12 +92,27 @@ const observeImage = async (): Promise<void> => {
   const request = ++requestId;
   stopVisibility?.();
   stopVisibility = undefined;
-  releaseImage();
+  releaseImage(props.src?.startsWith('blob:') ? props.src : null);
   imageUrl.value = props.src;
   isReady.value = !isRemote.value;
 
   // Локальные превью и штатная заглушка не требуют сетевого кеша.
-  if (isReady.value) return;
+  if (isReady.value) {
+    localObjectUrl = props.src?.startsWith('blob:') ? props.src : null;
+    return;
+  }
+
+  // Возвращённая виртуализацией карточка сразу показывает сохранённые байты.
+  const cached = source.value
+    ? getCachedImageBlob(source.value, cacheVersion.value)
+    : null;
+
+  if (cached !== null) {
+    imageLease.value = acquireImageUrl(cached);
+    imageUrl.value = imageLease.value.url;
+    isReady.value = true;
+    return;
+  }
 
   await nextTick();
 
@@ -108,13 +131,12 @@ const observeImage = async (): Promise<void> => {
 };
 
 watch([source, cacheVersion, () => props.scrolledElement], observeImage, {
+  immediate: true,
   flush: 'post'
 });
 
-onMounted(observeImage);
-
 onUnmounted((): void => {
-  // Уже загруженные карточки живут при прокрутке; ресурсы освобождаются при уходе.
+  // Кеш сохранит URL до вытеснения; активные соседние карточки продолжают его использовать.
   requestId++;
   stopVisibility?.();
   releaseImage();

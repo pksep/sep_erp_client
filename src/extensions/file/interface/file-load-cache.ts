@@ -8,4 +8,6 @@ export interface IFileLoadCache<T> {
 export interface IFileLoadCacheOptions<T> {
   maxBytes: number;
   getSize: (value: T) => number;
+  /** Освобождает ресурсы записи после её вытеснения из кеша. */
+  onEvict?: (value: T) => void;
 }

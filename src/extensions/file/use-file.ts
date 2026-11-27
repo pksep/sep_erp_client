@@ -3,17 +3,81 @@ import { isNotFoundError } from '@pksep/reqi';
 import createFileLoadCache from './file-load-cache';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 
-import type { IUseFile, TExpectedFileType } from './interface/use-file';
+import type {
+  IFileImageResource,
+  IFileImageUrlLease,
+  IUseFile,
+  TExpectedFileType
+} from './interface/use-file';
 
 const fileLoadCache = createFileLoadCache();
-const fileSizeCache = createFileLoadCache<number>();
-const imageCache = createFileLoadCache<Blob>(250, {
-  maxBytes: 64 * 1024 * 1024,
-  getSize: blob => blob.size
+// Виртуальная сетка может показать больше одной порции файлов; Blob ограничен также по байтам.
+const fileSizeCache = createFileLoadCache<number>(100_000);
+const MAX_IMAGE_CACHE_BYTES = 64 * 1024 * 1024;
+const imageResources = new WeakMap<Blob, IFileImageResource>();
+const imageCache = createFileLoadCache<IFileImageResource>(100_000, {
+  maxBytes: MAX_IMAGE_CACHE_BYTES,
+  getSize: resource => resource.blob.size,
+  /** Вытеснённый URL сохраняется только пока его показывает хотя бы одна карточка. */
+  onEvict: (resource): void => {
+    resource.cached = false;
+
+    if (!resource.users && resource.url) {
+      URL.revokeObjectURL(resource.url);
+      resource.url = null;
+    }
+  }
 });
 
 /** Читает файлы и метаданные через защищённый файловый маршрут ERP. */
 const useFile = (): IUseFile => {
+  /** Общий ключ для загрузки и немедленного восстановления данных той же версии файла. */
+  const getVersionedFileKey = (filePath: string, version: string): string =>
+    JSON.stringify([filePath, version]);
+
+  /** Возвращает уже загруженное изображение без ожидания видимости и сетевого запроса. */
+  const getCachedImageBlob = (filePath: string, version = ''): Blob | null =>
+    IS_FILE_SERVICE_ENABLED
+      ? imageCache.get(getVersionedFileKey(filePath, version))?.blob ?? null
+      : null;
+
+  /** Повторный показ тех же байтов использует прежний URL и ресурс изображения браузера. */
+  const acquireImageUrl = (blob: Blob): IFileImageUrlLease => {
+    let resource = imageResources.get(blob);
+
+    if (!resource) {
+      resource = { blob, url: null, users: 0, cached: false };
+      imageResources.set(blob, resource);
+    }
+
+    const current = resource;
+    current.url ??= URL.createObjectURL(blob);
+    current.users++;
+    let released = false;
+
+    return {
+      url: current.url,
+      /** Последняя карточка освобождает URL, уже удалённый из ограниченного кеша. */
+      release: (): void => {
+        if (released) return;
+
+        released = true;
+        current.users--;
+
+        if (!current.users && !current.cached && current.url) {
+          URL.revokeObjectURL(current.url);
+          current.url = null;
+        }
+      }
+    };
+  };
+
+  /** Восстанавливает известный размер, включая нулевой, до создания наблюдателя видимости. */
+  const getCachedFileSize = (filePath: string, version = ''): number | null =>
+    IS_FILE_SERVICE_ENABLED
+      ? fileSizeCache.get(getVersionedFileKey(filePath, version))
+      : null;
+
   /** Переиспользует содержимое изображения и объединяет одновременные загрузки. */
   const getImageBlob = (
     filePath: string,
@@ -22,32 +86,48 @@ const useFile = (): IUseFile => {
     if (!IS_FILE_SERVICE_ENABLED || !filePath) return Promise.resolve(null);
 
     // Версия включает аккаунт и дату изменения документа, не смешивая разные превью.
-    const key = JSON.stringify([filePath, version]);
+    const key = getVersionedFileKey(filePath, version);
 
-    return imageCache.load(key, async (): Promise<Blob | null> => {
-      try {
-        // Читаем через прежний защищённый маршрут с теми же ERP-cookie.
-        const response = await imageApi.get(filePath);
+    return imageCache
+      .load(key, async (): Promise<IFileImageResource | null> => {
+        try {
+          // Читаем через прежний защищённый маршрут с теми же ERP-cookie.
+          const response = await imageApi.get(filePath);
 
-        if (!response.ok) return null;
+          if (!response.ok) return null;
 
-        const blob = await response.blob();
+          const blob = await response.blob();
 
-        // HTML/JSON ошибки не должны сохраняться под видом изображения.
-        return !blob.type ||
-          blob.type.startsWith('image/') ||
-          blob.type === 'application/octet-stream'
-          ? blob
-          : null;
-      } catch {
-        // Неудачная загрузка не кешируется и допускает повторную попытку.
-        return null;
-      }
-    });
+          // HTML/JSON ошибки не должны сохраняться под видом изображения.
+          const isImage =
+            !blob.type ||
+            blob.type.startsWith('image/') ||
+            blob.type === 'application/octet-stream';
+
+          if (!isImage) return null;
+
+          const resource: IFileImageResource = {
+            blob,
+            url: null,
+            users: 0,
+            cached: blob.size <= MAX_IMAGE_CACHE_BYTES
+          };
+          imageResources.set(blob, resource);
+
+          return resource;
+        } catch {
+          // Неудачная загрузка не кешируется и допускает повторную попытку.
+          return null;
+        }
+      })
+      .then(resource => resource?.blob ?? null);
   };
 
   /** Получает реальный размер объекта, не скачивая содержимое файла. */
-  const getFileSize = (filePath: string): Promise<number | null> => {
+  const getFileSize = (
+    filePath: string,
+    version = ''
+  ): Promise<number | null> => {
     // Локальные превью и отключённый файловый сервис не требуют HEAD-запросов.
     if (
       !IS_FILE_SERVICE_ENABLED ||
@@ -56,25 +136,28 @@ const useFile = (): IUseFile => {
     )
       return Promise.resolve(null);
 
-    return fileSizeCache.load(filePath, async (): Promise<number | null> => {
-      try {
-        const response = await imageApi.head(filePath);
+    return fileSizeCache.load(
+      getVersionedFileKey(filePath, version),
+      async (): Promise<number | null> => {
+        try {
+          const response = await imageApi.head(filePath);
 
-        if (!response.ok) return null;
+          if (!response.ok) return null;
 
-        const length = response.headers.get('content-length')?.trim();
+          const length = response.headers.get('content-length')?.trim();
 
-        // Пустой заголовок не превращаем в ноль, размер ошибки не показываем.
-        if (!length || !/^\d+$/.test(length)) return null;
+          // Пустой заголовок не превращаем в ноль, размер ошибки не показываем.
+          if (!length || !/^\d+$/.test(length)) return null;
 
-        const bytes = Number(length);
+          const bytes = Number(length);
 
-        return Number.isSafeInteger(bytes) ? bytes : null;
-      } catch {
-        // Недоступные метаданные не должны мешать просмотру остальных карточек.
-        return null;
+          return Number.isSafeInteger(bytes) ? bytes : null;
+        } catch {
+          // Недоступные метаданные не должны мешать просмотру остальных карточек.
+          return null;
+        }
       }
-    });
+    );
   };
 
   /**
@@ -219,7 +302,10 @@ const useFile = (): IUseFile => {
   return {
     downloadFile,
     getFileSize,
+    getCachedFileSize,
     getImageBlob,
+    getCachedImageBlob,
+    acquireImageUrl,
     getCachedFileUrl,
     getLoadFile
   };

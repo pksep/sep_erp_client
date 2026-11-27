@@ -13,18 +13,44 @@ import type { TFileDragTestTransfer } from './interface/file-drag';
 enableAutoUnmount(afterEach);
 
 const intersections = new Map<Element, (visible: boolean) => void>();
+const originalStyle = window.getComputedStyle;
+const originalBounds = HTMLElement.prototype.getBoundingClientRect;
+const originalViewport = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+const originalScrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+let scrollPosition = 0;
+let gridOffsetTop = 200;
+
+/** Дожидается одного объединённого обновления окна карточек и отрисовки Vue. */
+const scrollGrid = async (position: number): Promise<void> => {
+  scrollPosition = position;
+  window.dispatchEvent(new Event('scroll'));
+  await new Promise<void>(resolve =>
+    window.requestAnimationFrame(() => resolve())
+  );
+  await flushPromises();
+};
 
 /** Позволяет менять ширину CSS-сетки без отсутствующего в jsdom layout. */
 const trackGridResizes = (): Map<Element, () => void> => {
   const callbacks = new Map<Element, () => void>();
+  const subscriptions = new Map<Element, Set<() => void>>();
 
   vi.spyOn(elementObservers, 'observeElementResize').mockImplementation(
     (element, callback): (() => void) => {
       // Карточки и их сетка сохраняют независимые подписки на размер.
-      callbacks.set(element, callback);
+      const listeners = subscriptions.get(element) ?? new Set<() => void>();
+      listeners.add(callback);
+      subscriptions.set(element, listeners);
+      callbacks.set(element, (): void => {
+        for (const listener of [...listeners]) listener();
+      });
 
       return (): void => {
-        callbacks.delete(element);
+        listeners.delete(callback);
+        if (!listeners.size) {
+          callbacks.delete(element);
+          subscriptions.delete(element);
+        }
       };
     }
   );
@@ -70,6 +96,59 @@ const grid = async (
 
 beforeEach((): void => {
   intersections.clear();
+  scrollPosition = 0;
+  gridOffsetTop = 200;
+  Object.defineProperty(document, 'elementFromPoint', {
+    configurable: true,
+    value: (): Element | null => null
+  });
+  Object.defineProperty(window, 'innerHeight', {
+    configurable: true,
+    value: 600
+  });
+  Object.defineProperty(window, 'scrollY', {
+    configurable: true,
+    get: (): number => scrollPosition
+  });
+  vi.spyOn(window, 'scrollTo').mockImplementation(
+    (options?: ScrollToOptions | number, top?: number): void => {
+      // jsdom не прокручивает документ: моделируем фактическую координату окна.
+      scrollPosition =
+        typeof options === 'number' ? top ?? 0 : options?.top ?? scrollPosition;
+      window.dispatchEvent(new Event('scroll'));
+    }
+  );
+  vi.spyOn(window, 'getComputedStyle').mockImplementation(
+    (element, pseudo): CSSStyleDeclaration => {
+      const style = originalStyle(element, pseudo);
+
+      if (element.classList.contains('file-image-list__grid')) {
+        if (!style.gridTemplateColumns)
+          Object.defineProperty(style, 'gridTemplateColumns', {
+            value: '170px 170px 170px 170px'
+          });
+        if (!style.rowGap)
+          Object.defineProperty(style, 'rowGap', { value: '10px' });
+      }
+
+      return style;
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: HTMLElement): DOMRect {
+      if (this.classList.contains('file-image-list__grid'))
+        return new DOMRect(
+          0,
+          gridOffsetTop - scrollPosition,
+          710,
+          Number.parseFloat(this.style.height) || 190
+        );
+      if (this.classList.contains('file-image-card'))
+        return new DOMRect(0, 0, 170, 190);
+
+      return originalBounds.call(this);
+    }
+  );
   vi.spyOn(globalThis, 'IntersectionObserver').mockImplementation(
     (callback, options) => {
       const targets = new Set<Element>();
@@ -122,29 +201,263 @@ beforeEach((): void => {
 
 afterEach((): void => {
   vi.restoreAllMocks();
+  if (originalViewport)
+    Object.defineProperty(window, 'innerHeight', originalViewport);
+  if (originalScrollY)
+    Object.defineProperty(window, 'scrollY', originalScrollY);
 });
 
 describe('File image grid', (): void => {
-  it('keeps the entire loaded page mounted and does not subscribe to scroll', async (): Promise<void> => {
-    const addListener = vi.spyOn(window, 'addEventListener');
+  it('renders the visible rows and one screen above and below while reserving the full height', async (): Promise<void> => {
     const wrapper = await grid(250);
-    const first = wrapper.get('[data-testid="FileImageList-Card1"]').element;
-    const last = wrapper.get('[data-testid="FileImageList-Card250"]').element;
+    const height = wrapper.get<HTMLElement>('.file-image-list__grid').element
+      .style.height;
 
-    window.dispatchEvent(new Event('scroll'));
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(24);
+    expect(height).toBe('12590px');
+    await scrollGrid(3000);
+
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(40);
+    expect(
+      wrapper.get('[data-testid="FileImageList-Card45"]').attributes('style')
+    ).toContain('top: 2200px');
+    expect(wrapper.find('[data-testid="FileImageList-Card44"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="FileImageList-Card84"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[data-testid="FileImageList-Card85"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="FileImageList-Card1"]').exists()).toBe(
+      false
+    );
+    expect(
+      wrapper.get<HTMLElement>('.file-image-list__grid').element.style.height
+    ).toBe(height);
+    expect(wrapper.find('.scroll-wrapper__slot').exists()).toBe(false);
+  });
+
+  it('reuses the existing card elements without carrying selection or actions to another file', async (): Promise<void> => {
+    const wrapper = await grid(250);
+    await scrollGrid(3000);
+    await wrapper
+      .get('[data-testid="FileImageList-Card45-Checkbox"]')
+      .setValue(true);
+    const elements = new Set(
+      wrapper.findAll('.file-image-card').map(card => card.element)
+    );
+    // Частичные сдвиги строки не должны поочерёдно создавать и удалять её карточки.
+    for (const position of [3050, 3100, 3150, 3200]) {
+      await scrollGrid(position);
+      expect(
+        wrapper
+          .findAll('.file-image-card')
+          .every(card => elements.has(card.element))
+      ).toBe(true);
+    }
+    for (const id of [85, 86, 87, 88]) {
+      expect(
+        wrapper.get<HTMLInputElement>(
+          `[data-testid="FileImageList-Card${id}-Checkbox"]`
+        ).element.checked
+      ).toBe(false);
+    }
+    await wrapper
+      .get('[data-testid="FileImageList-Card85-Open"]')
+      .trigger('click');
+    expect(wrapper.emitted('action')?.at(-1)).toEqual([
+      'open',
+      expect.objectContaining({ id: 85 })
+    ]);
+    await scrollGrid(3000);
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="FileImageList-Card45-Checkbox"]'
+      ).element.checked
+    ).toBe(true);
+  });
+
+  it('restores checked files after their cards leave the DOM and return', async (): Promise<void> => {
+    const wrapper = await grid(250);
+    await wrapper
+      .get('[data-testid="FileImageList-Card1-Checkbox"]')
+      .setValue(true);
+    await scrollGrid(3000);
+    expect(wrapper.find('[data-testid="FileImageList-Card1"]').exists()).toBe(
+      false
+    );
+    await scrollGrid(0);
+
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="FileImageList-Card1-Checkbox"]'
+      ).element.checked
+    ).toBe(true);
+  });
+
+  it('scrolls through reused rows without layout reads, menu scans or renewed resize subscriptions', async (): Promise<void> => {
+    trackGridResizes();
+    const wrapper = await grid(250);
+    await scrollGrid(3000);
+    const element = wrapper.get<HTMLElement>('.file-image-list__grid').element;
+    const query = vi.spyOn(element, 'querySelector');
+    const bounds = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
+    bounds.mockClear();
+    vi.mocked(elementObservers.observeElementResize).mockClear();
+
+    await scrollGrid(3200);
+
+    expect(bounds).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
+    expect(elementObservers.observeElementResize).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-testid="FileImageList-Card85"]').exists()).toBe(
+      true
+    );
+  });
+
+  it('updates the cached grid position when folders above it change the page layout', async (): Promise<void> => {
+    const callbacks = trackGridResizes();
+    const wrapper = await grid(250);
+    await scrollGrid(3000);
+    gridOffsetTop += 400;
+    callbacks.get(document.body)!();
+    await scrollGrid(3000);
+
+    expect(wrapper.find('[data-testid="FileImageList-Card37"]').exists()).toBe(
+      true
+    );
+    expect(
+      wrapper
+        .get('[data-testid="FileImageList-Card37"]')
+        .attributes('data-file-virtual-index')
+    ).toBe('36');
+  });
+
+  it('keeps a focused drag source mounted outside the window until the interaction ends', async (): Promise<void> => {
+    const wrapper = await grid(250);
+    const card = wrapper.get('[data-testid="FileImageList-Card1"]');
+    const name = wrapper.get<HTMLElement>(
+      '[data-testid="FileImageList-Card1-Name"]'
+    );
+    name.element.focus();
+    await card.trigger('dragstart', {
+      dataTransfer: {
+        clearData: vi.fn(),
+        setData: vi.fn(),
+        setDragImage: vi.fn(),
+        effectAllowed: 'none'
+      }
+    });
+    await scrollGrid(3000);
+
+    expect(wrapper.get('[data-testid="FileImageList-Card1"]').element).toBe(
+      card.element
+    );
+    expect(document.activeElement).toBe(name.element);
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(41);
+    name.element.blur();
+    await card.trigger('dragend');
+    await scrollGrid(3000);
+    expect(wrapper.find('[data-testid="FileImageList-Card1"]').exists()).toBe(
+      false
+    );
+  });
+
+  it('preserves the focused document when a preceding file is removed outside the window', async (): Promise<void> => {
+    const wrapper = await grid(250);
+    const name = wrapper.get<HTMLElement>(
+      '[data-testid="FileImageList-Card5-Name"]'
+    );
+    name.element.focus();
+    await scrollGrid(3000);
+    await wrapper.setProps({ files: files(250).slice(1) });
+
+    expect(
+      wrapper.get('[data-testid="FileImageList-Card5-Name"]').element
+    ).toBe(name.element);
+    expect(document.activeElement).toBe(name.element);
+    expect(
+      wrapper
+        .get('[data-testid="FileImageList-Card5"]')
+        .attributes('data-file-virtual-index')
+    ).toBe('3');
+  });
+
+  it('does not pass focus to a different file when its focused document is removed', async (): Promise<void> => {
+    const wrapper = await grid(250);
+    await scrollGrid(3000);
+    const name = wrapper.get<HTMLElement>(
+      '[data-testid="FileImageList-Card49-Name"]'
+    );
+    name.element.focus();
+    await wrapper.setProps({
+      files: files(250).filter(file => file.id !== 49)
+    });
+
+    expect(document.activeElement).not.toBe(name.element);
+    expect(wrapper.find('[data-testid="FileImageList-Card49"]').exists()).toBe(
+      false
+    );
+  });
+
+  it('keeps an open menu owner mounted while the viewport moves away', async (): Promise<void> => {
+    const wrapper = await grid(250);
+    // YUI закрывает перекрытый trigger; здесь проверяем только удержание открытого меню.
+    const trigger = wrapper.get<HTMLElement>(
+      '[data-testid="FileImageList-Card1-MenuButton"]'
+    ).element;
+    Object.defineProperty(document, 'elementFromPoint', {
+      configurable: true,
+      value: (): Element => trigger
+    });
+    await wrapper
+      .get('[data-testid="FileImageList-Card1-MenuButton"]')
+      .trigger('click');
+    await flushPromises();
+    await scrollGrid(3000);
+
+    expect(
+      wrapper
+        .get('[data-testid="FileImageList-Card1-MenuButton"]')
+        .attributes('aria-expanded')
+    ).toBe('true');
+    expect(wrapper.findAll('.file-image-card').length).toBeLessThanOrEqual(41);
+  });
+
+  it('recalculates the window and reserved height after column and viewport changes', async (): Promise<void> => {
+    const callbacks = trackGridResizes();
+    const wrapper = await grid(250);
+    await scrollGrid(3000);
+    const element = wrapper.get<HTMLElement>('.file-image-list__grid').element;
+    element.style.gridTemplateColumns = '170px 170px';
+    callbacks.get(element)!();
     await flushPromises();
 
-    expect(wrapper.findAll('.file-image-card')).toHaveLength(250);
-    expect(wrapper.get('[data-testid="FileImageList-Card1"]').element).toBe(
-      first
-    );
-    expect(wrapper.get('[data-testid="FileImageList-Card250"]').element).toBe(
-      last
-    );
-    expect(wrapper.find('.scroll-wrapper__slot').exists()).toBe(false);
-    expect(
-      addListener.mock.calls.filter(([type]) => type === 'scroll')
-    ).toHaveLength(0);
+    expect(element.style.height).toBe('24990px');
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(20);
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 900
+    });
+    window.dispatchEvent(new Event('resize'));
+    await scrollGrid(3000);
+    expect(wrapper.findAll('.file-image-card')).toHaveLength(30);
+  });
+
+  it('cancels pending viewport work and releases scroll and resize subscriptions on unmount', async (): Promise<void> => {
+    const callbacks = trackGridResizes();
+    const removeListener = vi.spyOn(window, 'removeEventListener');
+    const cancelFrame = vi.spyOn(window, 'cancelAnimationFrame');
+    const wrapper = await grid(250);
+    window.dispatchEvent(new Event('scroll'));
+    wrapper.unmount();
+
+    expect(removeListener).toHaveBeenCalledWith('scroll', expect.any(Function));
+    expect(removeListener).toHaveBeenCalledWith('resize', expect.any(Function));
+    expect(cancelFrame).toHaveBeenCalled();
+    expect(callbacks.size).toBe(0);
   });
 
   it('appends cards without remounting existing images and preserves checked files', async (): Promise<void> => {
@@ -199,6 +512,79 @@ describe('File image grid', (): void => {
     ).toBe(false);
   });
 
+  it('shows the first newly appended row and ignores stale bottom intersections', async (): Promise<void> => {
+    const wrapper = await grid(250, true);
+    await scrollGrid(12300);
+    const sentinel = wrapper.get(
+      '[data-testid="FileImageList-PaginationSentinel"]'
+    ).element;
+    const oldIntersection = intersections.get(sentinel)!;
+    oldIntersection(true);
+    await wrapper.setProps({ isPaginating: true });
+    expect(window.scrollTo).not.toHaveBeenCalled();
+
+    // Воспроизводим прежний перенос браузером к самому низу выросшей страницы.
+    scrollPosition = 24800;
+    await wrapper.setProps({ files: files(500), isPaginating: false });
+    await flushPromises();
+    oldIntersection(true);
+
+    // 251-й файл дополняет неполную строку из четырёх колонок.
+    expect(window.scrollTo).toHaveBeenCalledWith({
+      top: 12600,
+      behavior: 'instant'
+    });
+    expect(scrollPosition).toBe(12600);
+    expect(wrapper.find('[data-testid="FileImageList-Card251"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.emitted('loadMore')).toHaveLength(1);
+  });
+
+  it('keeps the position chosen by the user when they scroll up during loading', async (): Promise<void> => {
+    const wrapper = await grid(250, true);
+    await scrollGrid(12300);
+    await wrapper.setProps({ isPaginating: true });
+    await scrollGrid(3000);
+    await wrapper.setProps({ files: files(500), isPaginating: false });
+
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(scrollPosition).toBe(3000);
+    expect(wrapper.find('[data-testid="FileImageList-Card45"]').exists()).toBe(
+      true
+    );
+  });
+
+  it('does not move the page on a failed batch and shows the new row after retrying', async (): Promise<void> => {
+    const wrapper = await grid(250, true);
+    await scrollGrid(12300);
+    await wrapper.setProps({ isPaginating: true });
+    await wrapper.setProps({ isPaginating: false, isErrorFetch: true });
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    await wrapper.setProps({ isPaginating: true, isErrorFetch: false });
+    await wrapper.setProps({ files: files(500), isPaginating: false });
+
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollPosition).toBe(12600);
+  });
+
+  it('does not move the page when a batch adds no new files or a filter replaces the list', async (): Promise<void> => {
+    const wrapper = await grid(250, true);
+    await scrollGrid(12300);
+    await wrapper.setProps({ isPaginating: true });
+    await wrapper.setProps({ files: files(250), isPaginating: false });
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    await wrapper.setProps({ isPaginating: true });
+    await wrapper.setProps({ isLoading: true });
+    await wrapper.setProps({
+      files: files(500),
+      isLoading: false,
+      isPaginating: false
+    });
+
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+
   it('stops observing after an error and resumes after a manual retry', async (): Promise<void> => {
     const wrapper = await grid(1, true);
     const sentinel = wrapper.get(
@@ -242,7 +628,7 @@ describe('File image grid', (): void => {
     await wrapper.setProps({ isLoading: true });
     expect(
       wrapper.findAll('[data-testid="FileImageList-Skeleton"]')
-    ).toHaveLength(1);
+    ).toHaveLength(4);
     await wrapper.setProps({ isLoading: false, files: [] });
     expect(wrapper.get('[data-testid="FileImageList-Empty"]').text()).toContain(
       'Создать'

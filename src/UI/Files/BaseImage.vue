@@ -26,7 +26,8 @@ import { computed, onMounted, onUnmounted, reactive, useId, watch } from 'vue';
 
 const props = withDefaults(defineProps<IBaseImageProps>(), {
   alt: 'image',
-  dataTestid: 'baseImage'
+  dataTestid: 'baseImage',
+  revokeObjectUrl: true
 });
 
 const state = reactive<{
@@ -84,7 +85,7 @@ watch(
   () => props.src,
   () => {
     // очищаем ссылку из памяти, если поменялся путь
-    URL.revokeObjectURL(state.src);
+    if (props.revokeObjectUrl) URL.revokeObjectURL(state.src);
     // перезапускаем инициализацию файла
     init();
   }
@@ -97,7 +98,7 @@ onMounted((): void => {
 
 onUnmounted(() => {
   // Очищаем из памяти ссылку
-  URL.revokeObjectURL(state.src);
+  if (props.revokeObjectUrl) URL.revokeObjectURL(state.src);
 });
 </script>
 
