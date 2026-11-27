@@ -12,17 +12,28 @@
           data-testid="PhotoSearchObject-Media"
           :data="object.documents"
         />
-        <div class="photo-object__info">
-          <BaseTitle>{{ object.name }}</BaseTitle>
-          <span v-if="object.designation">{{ object.designation }}</span>
-          <p v-if="description" class="photo-object__description">
-            {{ description }}
-          </p>
-          <div v-if="object.responsible">
-            Ответственный
-            <strong>{{ object.responsible }}</strong>
+        <dl class="photo-object__info">
+          <div v-if="object.designation">
+            <dt>Обозначение</dt>
+            <dd>{{ object.designation }}</dd>
           </div>
-        </div>
+          <div>
+            <dt>Наименование</dt>
+            <dd>
+              <BaseTitle>{{ object.name }}</BaseTitle>
+            </dd>
+          </div>
+          <div v-if="description">
+            <dt>Описание</dt>
+            <dd class="photo-object__description">{{ description }}</dd>
+          </div>
+          <div v-if="object.responsible">
+            <dt>Ответственный</dt>
+            <dd>
+              <strong>{{ object.responsible }}</strong>
+            </dd>
+          </div>
+        </dl>
       </template>
     </SectionBlock>
 
@@ -40,10 +51,16 @@
         <YTable
           v-else-if="specification?.length"
           aria-label="Спецификация"
-          :column-count="2"
+          :column-count="3"
         >
+          <template #colspan>
+            <col class="photo-object__designation-column" />
+            <col />
+            <col class="photo-object__quantity-column" />
+          </template>
           <template #head>
-            <YHeadTableRow>
+            <YHeadTableRow class="photo-object__specification-head">
+              <YTableTh scope="col">Обозначение</YTableTh>
               <YTableTh scope="col">Наименование</YTableTh>
               <YTableTh scope="col">Кол-во</YTableTh>
             </YHeadTableRow>
@@ -53,10 +70,8 @@
               v-for="item in specification"
               :key="`${item.type}:${item.id}`"
             >
-              <YTableTd class="photo-object__value">
-                {{ item.name }}
-                <small v-if="item.designation">{{ item.designation }}</small>
-              </YTableTd>
+              <YTableTd>{{ item.designation }}</YTableTd>
+              <YTableTd>{{ item.name }}</YTableTd>
               <YTableTd class="center">{{ item.quantityPerAssembly }}</YTableTd>
             </YTableRow>
           </template>
@@ -374,14 +389,44 @@ onMounted(loadObject);
 .photo-object__info {
   display: grid;
   gap: 8px;
+  margin: 0;
+}
+
+.photo-object__info > div {
+  display: grid;
+  gap: 4px;
+}
+
+.photo-object__info dt {
+  color: var(--text-brand);
+}
+
+.photo-object__info dd {
+  margin: 0;
 }
 
 .photo-object__description {
-  margin: 0;
   white-space: pre-line;
 }
 
-.photo-object__value small,
+.photo-object__specification-head :deep(th) {
+  height: 40px;
+}
+
+.photo-object__designation-column {
+  width: 140px;
+}
+
+.photo-object__quantity-column {
+  width: 56px;
+}
+
+@media (max-width: 400px) {
+  .photo-object__designation-column {
+    width: 96px;
+  }
+}
+
 .photo-object__operations small {
   display: block;
   color: var(--text-secondary);
