@@ -153,7 +153,7 @@
           @click="clearSelection()"
           @keydown.enter.prevent
         >
-          <YIcon height="24" name="cross-large" width="24" />
+          <YIcon height="16" name="cross-large" width="16" />
         </YButton>
       </div>
     </div>
