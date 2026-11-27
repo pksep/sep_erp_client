@@ -1062,9 +1062,8 @@ defineExpose({
   --width: 280px;
   --background: var(--surface-input-secondary);
   flex: 1 1 180px;
-  width: 180px;
   min-width: 189px;
-  max-width: 190px;
+  max-width: 300px;
   height: 40px;
   margin-left: 0;
 }
