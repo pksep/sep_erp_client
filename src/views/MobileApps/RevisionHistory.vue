@@ -3,7 +3,7 @@
     class="revision-history mobile-apps-actions-space"
     :class="{ 'revision-history--read-only': !canUpdate }"
   >
-    <SectionBlock>
+    <SectionBlock class="mobile-apps-history-panel">
       <template #title><BaseTitle>Мои последние операции</BaseTitle></template>
       <span v-if="loading" role="status">Загрузка…</span>
       <YButton
@@ -24,17 +24,23 @@
           :options="typeOptions"
           @change="filterByType"
         />
-        <YTable aria-label="Мои последние операции" :column-count="3">
+        <YTable
+          aria-label="Мои последние операции"
+          class="mobile-apps-history-table"
+          :column-count="4"
+        >
           <template #colspan>
-            <col class="revision-history__date-column" />
+            <col class="revision-history__photo-column" />
             <col />
             <col class="revision-history__delta-column" />
+            <col class="mobile-apps-history-date-column" />
           </template>
           <template #head>
-            <YHeadTableRow class="revision-history__head-row">
-              <YTableTh scope="col">Дата</YTableTh>
+            <YHeadTableRow class="mobile-apps-history-head">
+              <YTableTh scope="col">Фото</YTableTh>
               <YTableTh scope="col">Наименование объекта</YTableTh>
               <YTableTh scope="col">Изменение</YTableTh>
+              <YTableTh scope="col">Дата</YTableTh>
             </YHeadTableRow>
           </template>
           <template #search>
@@ -46,8 +52,15 @@
               :key="row.id"
               class="revision-history__row"
             >
-              <YTableTd class="center revision-history__date">
-                <time>{{ formatDate(row.createdAt) }}</time>
+              <YTableTd class="center">
+                <img
+                  v-if="row.entity?.photo"
+                  alt=""
+                  class="mobile-apps-history-thumbnail"
+                  loading="lazy"
+                  :src="getFileReadUrl(row.entity.photo)"
+                  @error="hideMissingPhoto"
+                />
               </YTableTd>
               <YTableTd class="revision-history__material">
                 <RouterLink
@@ -70,6 +83,9 @@
               <YTableTd class="center revision-history__delta">{{
                 signed.format(row.new_count - row.last_count)
               }}</YTableTd>
+              <YTableTd class="center">
+                <HistoryTimestamp :value="row.createdAt" />
+              </YTableTd>
             </YTableRow>
           </template>
         </YTable>
@@ -103,12 +119,15 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getAppRouteNames } from '@/router/routes/apps';
-import type { ModelRevision, RevisionEntityTypes } from '@pksep/zod-shared';
+import type { RevisionEntityTypes } from '@pksep/zod-shared';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import useSclad from '@/api/sclad';
+import type { IRevisionHistoryRow } from '@/api/interface/sclad.interface';
 import { usePermissionsStore } from '@/stores/permissions';
 import { showMessage } from '@/utils';
+import { getFileReadUrl } from '@/utils/file-source';
+import HistoryTimestamp from './HistoryTimestamp.vue';
 import { revisionType, revisionTypeNames } from './revision-types';
 
 const router = useRouter();
@@ -116,7 +135,7 @@ const routeNames = getAppRouteNames(useRoute().meta);
 const permissions = usePermissionsStore();
 const canUpdate = computed(() => permissions.can('apps.revision', 'update'));
 const { getMyRevisions } = useSclad();
-const rows = ref<ModelRevision[]>([]);
+const rows = ref<IRevisionHistoryRow[]>([]);
 const search = ref('');
 const selectedType = ref<RevisionEntityTypes>();
 const typeOptions = [
@@ -126,11 +145,9 @@ const typeOptions = [
 const loading = ref(true);
 const failed = ref(false);
 const signed = new Intl.NumberFormat('ru-RU', { signDisplay: 'exceptZero' });
-const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short' });
-const timeFormat = new Intl.DateTimeFormat('ru-RU', { timeStyle: 'short' });
 
 /** Ищет по наименованию в загруженных личных операциях выбранного типа. */
-const filteredRows = computed<ModelRevision[]>(() => {
+const filteredRows = computed<IRevisionHistoryRow[]>(() => {
   const query = search.value.trim().toLocaleLowerCase('ru-RU');
 
   return rows.value.filter(
@@ -145,11 +162,9 @@ function filterByType(value: string): void {
   selectedType.value = revisionType(value);
 }
 
-/** Дата и время помещаются в узкой ячейке на отдельных строках. */
-function formatDate(value: string | Date): string {
-  const timestamp = new Date(value);
-
-  return `${dateFormat.format(timestamp)}\n${timeFormat.format(timestamp)}`;
+/** Оставляет поле фото пустым, если файл вложения недоступен. */
+function hideMissingPhoto(event: Event): void {
+  if (event.target instanceof HTMLImageElement) event.target.hidden = true;
 }
 
 /** Заново получает личную историю при возврате после проведения. */
@@ -186,26 +201,18 @@ onMounted(load);
   align-self: flex-start;
 }
 
-.revision-history :deep(.table__head) {
-  position: static;
-}
-
-.revision-history__head-row {
-  --th-vertical-padding: 12px;
-  --th-horizontal-padding: 4px;
-}
-
-.revision-history__date-column {
-  width: 72px;
-}
-
 .revision-history__delta-column {
-  width: 88px;
+  width: 80px;
 }
 
-.revision-history__date time {
-  white-space: pre-line;
-  font-variant-numeric: tabular-nums;
+@media (max-width: 375px) {
+  .revision-history__delta-column {
+    width: 64px;
+  }
+}
+
+.revision-history__photo-column {
+  width: 54px;
 }
 
 .revision-history__row {

@@ -1,19 +1,37 @@
 import {
+  EffectivePermissionSchema,
   PermissionCatalogItemSchema,
+  PermissionResourceCodeSchema,
   RolePermissionSelectionSchema,
   EffectiveRolePermissionsSchema
 } from '@pksep/zod-shared';
+import { z } from 'zod';
 import type {
   IPermissionCatalogItem,
   IRolePermissionsResponse,
   IUserPermissionsResponse
 } from '@/stores/interfaces/permissions/interface';
 
+// Право приложения приходит с ERP-сервера до обновления общего npm-пакета.
+const appResourceCode = PermissionResourceCodeSchema.or(
+  z.literal('apps.photo-search')
+);
+
+const effectivePermissions = EffectiveRolePermissionsSchema.extend({
+  permissions: EffectivePermissionSchema.extend({
+    resource_code: appResourceCode
+  }).array()
+});
+
+const permissionCatalog = PermissionCatalogItemSchema.extend({
+  code: appResourceCode
+}).array();
+
 /** Проверяет JSON до передачи разрешений в хранилище. */
 export const parseUserPermissionsResponse = (
   value: unknown
 ): IUserPermissionsResponse => {
-  const result = EffectiveRolePermissionsSchema.parse(value);
+  const result = effectivePermissions.parse(value);
 
   // Явная проекция сохраняет обязательность полей и при legacy strictNullChecks=false.
   return {
@@ -46,21 +64,19 @@ export const parseRolePermissionsResponse = (
 export const parsePermissionCatalogResponse = (
   value: unknown
 ): IPermissionCatalogItem[] => {
-  return PermissionCatalogItemSchema.array()
-    .parse(value)
-    .map(resource => ({
-      id: resource.id,
-      code: resource.code,
-      parent_id: resource.parent_id,
-      title: resource.title,
-      description: resource.description,
-      sort_order: resource.sort_order,
-      is_active: resource.is_active,
-      permissions: resource.permissions.map(permission => ({
-        id: permission.id,
-        resource_id: permission.resource_id,
-        action: permission.action,
-        description: permission.description
-      }))
-    }));
+  return permissionCatalog.parse(value).map(resource => ({
+    id: resource.id,
+    code: resource.code,
+    parent_id: resource.parent_id,
+    title: resource.title,
+    description: resource.description,
+    sort_order: resource.sort_order,
+    is_active: resource.is_active,
+    permissions: resource.permissions.map(permission => ({
+      id: permission.id,
+      resource_id: permission.resource_id,
+      action: permission.action,
+      description: permission.description
+    }))
+  }));
 };
