@@ -30,7 +30,7 @@
                 alt=""
                 class="mobile-apps-history-thumbnail"
                 loading="lazy"
-                :src="photoSearchHistoryImage(row.id, true)"
+                :src="photoSearchHistoryImage(row.id)"
               />
             </YTableTd>
             <YTableTd>

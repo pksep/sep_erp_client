@@ -7,9 +7,7 @@ export const photoSearchTypes = {
   product: { title: 'Изделие', catalog: 'products', route: 'product-edit' }
 };
 
-/** Открывает исходник или миниатюру через защищённый маршрут ERP. */
-export function photoSearchHistoryImage(id: number, preview = false): string {
-  const url = `${PATH_TO_SERVER}api/photo-search/history/${id}/photo`;
-
-  return preview ? `${url}?preview=true` : url;
+/** Открывает сохранённую миниатюру через проверку прав владельца. */
+export function photoSearchHistoryImage(id: number): string {
+  return `${PATH_TO_SERVER}api/photo-search/history/${id}/photo`;
 }

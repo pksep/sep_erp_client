@@ -3,8 +3,8 @@
     <span v-if="loading" role="status">Загрузка…</span>
     <template v-else-if="entry">
       <img
-        alt="Исходное фото поиска"
-        class="photo-history-detail__original"
+        alt="Сохранённое фото поиска"
+        class="photo-history-detail__preview"
         :src="photoSearchHistoryImage(entry.id)"
       />
       <PhotoSearchResults :matches="entry.matches" />
@@ -64,7 +64,7 @@ onMounted(load);
 </script>
 
 <style scoped>
-.photo-history-detail__original {
+.photo-history-detail__preview {
   width: 100%;
   max-height: 320px;
   object-fit: contain;
