@@ -50,7 +50,7 @@
       <YCheckbox
         v-model="selected"
         class="file-image-card__checkbox"
-        size="small"
+        size="big"
         :aria-label="`Выбрать ${props.file.name}`"
         :data-testid="`${props.dataTestid}-Checkbox`"
       />
@@ -66,9 +66,9 @@
       >
         <YIcon
           color="var(--text-secondary)"
-          :height="16"
+          :height="19"
           :name="IconNameEnum.externalLink"
-          :width="16"
+          :width="19"
         />
       </button>
     </div>
@@ -647,6 +647,7 @@ onUnmounted((): void => {
 }
 
 .file-image-card .file-image-card__checkbox {
+  box-sizing: border-box;
   position: absolute;
   top: 4px;
   left: 4px;
@@ -658,8 +659,8 @@ onUnmounted((): void => {
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--text-secondary);
   border-radius: 4px;
   background: var(--surface-overlay);
