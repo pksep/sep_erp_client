@@ -398,6 +398,7 @@ onUnmounted((): void => {
 }
 .file-folder-card__name {
   display: block;
+  font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -408,6 +409,9 @@ onUnmounted((): void => {
   align-items: center;
   justify-content: space-between;
   color: var(--text-secondary);
+}
+.file-folder-card__footer > span {
+  font-size: 12px;
 }
 .file-folder-card__menu-button {
   display: flex;

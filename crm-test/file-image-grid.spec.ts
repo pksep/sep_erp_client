@@ -512,7 +512,7 @@ describe('File image grid', (): void => {
     ).toBe(false);
   });
 
-  it('shows the first newly appended row and ignores stale bottom intersections', async (): Promise<void> => {
+  it('keeps the exact scroll position when appending files and ignores stale bottom intersections', async (): Promise<void> => {
     const wrapper = await grid(250, true);
     await scrollGrid(12300);
     const sentinel = wrapper.get(
@@ -523,39 +523,42 @@ describe('File image grid', (): void => {
     await wrapper.setProps({ isPaginating: true });
     expect(window.scrollTo).not.toHaveBeenCalled();
 
-    // Воспроизводим прежний перенос браузером к самому низу выросшей страницы.
-    scrollPosition = 24800;
-    await wrapper.setProps({ files: files(500), isPaginating: false });
+    const append = wrapper.setProps({ files: files(500), isPaginating: false });
+    // Браузер переносит якорь после изменения DOM, а не до получения новых props.
+    queueMicrotask((): void => {
+      scrollPosition = 24800;
+    });
+    await append;
     await flushPromises();
     oldIntersection(true);
 
-    // 251-й файл дополняет неполную строку из четырёх колонок.
+    // Не выравниваем новую строку: сохраняем точную координату прежнего экрана.
     expect(window.scrollTo).toHaveBeenCalledWith({
-      top: 12600,
+      top: 12300,
       behavior: 'instant'
     });
-    expect(scrollPosition).toBe(12600);
+    expect(scrollPosition).toBe(12300);
     expect(wrapper.find('[data-testid="FileImageList-Card251"]').exists()).toBe(
       true
     );
     expect(wrapper.emitted('loadMore')).toHaveLength(1);
   });
 
-  it('keeps the position chosen by the user when they scroll up during loading', async (): Promise<void> => {
-    const wrapper = await grid(250, true);
-    await scrollGrid(12300);
-    await wrapper.setProps({ isPaginating: true });
-    await scrollGrid(3000);
-    await wrapper.setProps({ files: files(500), isPaginating: false });
+  it.each([12280, 3000])(
+    'keeps position %i chosen by the user while loading',
+    async (position): Promise<void> => {
+      const wrapper = await grid(250, true);
+      await scrollGrid(12300);
+      await wrapper.setProps({ isPaginating: true });
+      await scrollGrid(position);
+      await wrapper.setProps({ files: files(500), isPaginating: false });
 
-    expect(window.scrollTo).not.toHaveBeenCalled();
-    expect(scrollPosition).toBe(3000);
-    expect(wrapper.find('[data-testid="FileImageList-Card45"]').exists()).toBe(
-      true
-    );
-  });
+      expect(window.scrollTo).not.toHaveBeenCalled();
+      expect(scrollPosition).toBe(position);
+    }
+  );
 
-  it('does not move the page on a failed batch and shows the new row after retrying', async (): Promise<void> => {
+  it('does not move the page on a failed batch or after retrying', async (): Promise<void> => {
     const wrapper = await grid(250, true);
     await scrollGrid(12300);
     await wrapper.setProps({ isPaginating: true });
@@ -564,8 +567,8 @@ describe('File image grid', (): void => {
     await wrapper.setProps({ isPaginating: true, isErrorFetch: false });
     await wrapper.setProps({ files: files(500), isPaginating: false });
 
-    expect(window.scrollTo).toHaveBeenCalledTimes(1);
-    expect(scrollPosition).toBe(12600);
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(scrollPosition).toBe(12300);
   });
 
   it('does not move the page when a batch adds no new files or a filter replaces the list', async (): Promise<void> => {

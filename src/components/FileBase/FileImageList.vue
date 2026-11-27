@@ -97,7 +97,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, toRef, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onUnmounted,
+  toRef,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { IconNameEnum } from '@pksep/yui';
 import FileImageCard from './FileImageCard.vue';
 import { useGridColumnCount } from './extenstions/use-grid-column-count';
@@ -125,7 +132,7 @@ const columnCount = useGridColumnCount(gridElement);
 const {
   items: virtualItems,
   gridStyle: virtualGridStyle,
-  scrollToIndex
+  restoreScrollPosition
 } = useVirtualFileGrid(toRef(props, 'files'), gridElement, columnCount);
 const paginationSentinel = useTemplateRef<HTMLDivElement>('paginationSentinel');
 let paginationObserver: IntersectionObserver | null = null;
@@ -170,10 +177,10 @@ const observePagination = (): void => {
   observer.observe(element);
 };
 
-/** После догрузки показывает начало новых файлов до возобновления наблюдения за концом. */
+/** Сохраняет положение окна при добавлении файлов, компенсируя только якорь браузера. */
 watch(
   [() => props.isPaginating, () => props.isLoading, () => props.isErrorFetch],
-  ([isPaginating, isLoading, isError]): void => {
+  async ([isPaginating, isLoading, isError], _, onCleanup): Promise<void> => {
     // Ошибка и новая выборка не должны переносить старую позицию в другой список.
     if (isLoading || isError) {
       paginationAnchor = null;
@@ -182,13 +189,11 @@ watch(
 
     if (isPaginating) {
       const lastFile = props.files.at(-1);
-      const grid = gridElement.value;
 
-      if (!paginationAnchor && lastFile && grid)
+      if (!paginationAnchor && lastFile)
         paginationAnchor = {
           count: props.files.length,
-          lastFileKey: lastFile.id ?? lastFile.path,
-          boundaryTop: grid.getBoundingClientRect().bottom + window.scrollY
+          lastFileKey: lastFile.id ?? lastFile.path
         };
 
       return;
@@ -204,12 +209,20 @@ watch(
     if ((lastPreviousFile.id ?? lastPreviousFile.path) !== anchor.lastFileKey)
       return;
 
-    // Если пользователь ушёл вверх во время запроса, сохраняем выбранное им место.
-    if (window.scrollY + window.innerHeight < anchor.boundaryTop - 200) return;
+    // До изменения DOM читаем актуальную позицию, включая прокрутку во время запроса.
+    const scrollTop = window.scrollY;
+    let cancelled = false;
 
-    scrollToIndex(anchor.count);
+    onCleanup((): void => {
+      cancelled = true;
+    });
+
+    await nextTick();
+
+    // Смена выборки или уход со страницы отменяет отложенную коррекцию.
+    if (!cancelled) restoreScrollPosition(scrollTop);
   },
-  { flush: 'post' }
+  { flush: 'pre' }
 );
 
 watch(

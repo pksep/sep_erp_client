@@ -220,18 +220,16 @@ export const useVirtualFileGrid = (
     updateViewport();
   };
 
-  /** Совмещает начало новой порции с верхом окна, даже если её карточки ещё виртуальны. */
-  const scrollToIndex = (index: number): void => {
-    if (!gridElement.value || index < 0 || index >= files.value.length) return;
+  /** Возвращает прежнюю координату только если браузер сместил окно при росте сетки. */
+  const restoreScrollPosition = (scrollTop: number): void => {
+    if (!gridElement.value) return;
 
     // После добавления строк сначала учитываем действующие размеры и положение сетки.
     measureGrid();
-    const row = Math.floor(index / columnCount.value);
 
-    window.scrollTo({
-      top: gridTop + row * (rowHeight.value + rowGap.value),
-      behavior: 'instant'
-    });
+    if (window.scrollY !== scrollTop)
+      window.scrollTo({ top: scrollTop, behavior: 'instant' });
+
     // Подготавливаем видимые карточки в том же обновлении, не ожидая scroll-события.
     updateViewport();
   };
@@ -302,5 +300,5 @@ export const useVirtualFileGrid = (
     stopBodyResize?.();
   });
 
-  return { items, gridStyle, scrollToIndex };
+  return { items, gridStyle, restoreScrollPosition };
 };

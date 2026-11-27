@@ -10,7 +10,6 @@ export type TFileDisplayMode = 'list' | 'grid';
 export interface IFileGridPaginationAnchor {
   count: number;
   lastFileKey: number | string;
-  boundaryTop: number;
 }
 
 export interface IFileImageListProps extends IDataTestidProp {

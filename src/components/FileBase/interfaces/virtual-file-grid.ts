@@ -14,6 +14,6 @@ export interface IVirtualFileGridItem {
 export interface IVirtualFileGrid {
   items: ComputedRef<IVirtualFileGridItem[]>;
   gridStyle: ComputedRef<CSSProperties>;
-  /** Показывает строку указанного файла после добавления новой порции. */
-  scrollToIndex: (index: number) => void;
+  /** Сохраняет позицию окна после добавления файлов в сетку. */
+  restoreScrollPosition: (scrollTop: number) => void;
 }
