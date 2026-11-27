@@ -731,7 +731,8 @@ const unmountBuyer = async buyer => {
   state.selectedCompany = buyer;
 };
 
-const unmountProduct = async product => {
+/** Обновляет выбранное изделие и его комплектацию, сохраняя количество заказа. */
+const unmountProduct = async (product): Promise<void> => {
   if (!product) return;
   state.isCustomProduct = false;
   state.list_cbed_detal = [];
@@ -747,7 +748,7 @@ const unmountProduct = async product => {
   state.listPokDet = product.listPokDet;
   state.materialList = product.materialList;
 
-  state.kol = 1;
+  // Количество задаётся для заказа и сохраняется при выборе или смене изделия.
   state.selectedProduct = product;
   state.changeKol = false;
   state.loader = false;
