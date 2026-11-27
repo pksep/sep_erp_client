@@ -62,7 +62,7 @@ const apps = computed(() =>
 <style scoped>
 .mobile-catalog__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
   gap: 15px;
 }
 

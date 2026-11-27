@@ -25,6 +25,10 @@
   padding: 0 0 16px;
 }
 
+.mobile-apps-content:has(.mobile-catalog) {
+  --mobile-apps-width: 1260px;
+}
+
 .mobile-apps-dropdown {
   position: relative;
 }
