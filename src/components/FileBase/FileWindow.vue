@@ -153,7 +153,7 @@
           @click="clearSelection()"
           @keydown.enter.prevent
         >
-          <YIcon height="16" name="cross-small" width="16" />
+          <YIcon height="24" name="cross-large" width="24" />
         </YButton>
       </div>
     </div>
@@ -887,7 +887,7 @@ defineExpose({
   padding: 15px;
   border: 1px solid var(--border-table);
   border-radius: 10px;
-  background: var(--surface-overlay);
+  background: var(--surface-input-primary);
   box-shadow: 0 0 22px 0 #00000012;
   color: var(--text-brand);
 }
@@ -911,7 +911,8 @@ defineExpose({
 
 .file-window__selection .file-window__selection-clear {
   justify-content: center;
-  width: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   color: var(--text-brand);
 }
@@ -1052,6 +1053,7 @@ defineExpose({
 
 .file-window__filters_with-search .file-window__dropdown {
   --width: 280px;
+  --background: var(--surface-input-secondary);
   flex: 1 1 180px;
   width: 180px;
   min-width: 189px;

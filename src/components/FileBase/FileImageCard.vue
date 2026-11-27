@@ -637,21 +637,13 @@ onUnmounted((): void => {
 }
 
 .file-image-card__badge_cover {
-  background: color-mix(
-    in srgb,
-    var(--status-success) 20%,
-    var(--surface-overlay)
-  );
-  color: var(--status-success);
+  background: var(--tag-green-bg);
+  color: var(--tag-green-text);
 }
 
 .file-image-card__badge_archive {
-  background: color-mix(
-    in srgb,
-    var(--status-error) 20%,
-    var(--surface-overlay)
-  );
-  color: var(--status-error);
+  background: var(--tag-red-bg);
+  color: var(--tag-redLight-text);
 }
 
 .file-image-card .file-image-card__checkbox {
