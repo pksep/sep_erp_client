@@ -46,6 +46,10 @@
           >
             <YIcon name="editing" :height="18" :width="18" />
           </YButton>
+          <CatalogEditorButton
+            :object-id="objectId"
+            :object-type="entityType"
+          />
         </div>
       </div>
       <img
@@ -149,6 +153,7 @@ import { isForbiddenError, isHttpError } from '@pksep/reqi';
 import { RevisionEntityTypes } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import CatalogEditorButton from './CatalogEditorButton.vue';
 import RevisionMaterialPrint from './RevisionMaterialPrint.vue';
 import RevisionObjectPicker from './RevisionObjectPicker.vue';
 import {
@@ -344,6 +349,7 @@ onMounted(() => {
 }
 .revision-entry__tools {
   display: flex;
+  align-items: center;
   flex: none;
 }
 
