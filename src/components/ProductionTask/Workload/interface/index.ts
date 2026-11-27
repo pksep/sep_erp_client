@@ -116,6 +116,8 @@ export interface IWorkloadTableEmit {
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
   executers: IWorkloadExecuter[];
+  /** Исполнитель открытой страницы ПЗ; отсутствие значения сохраняет обычный вид таблицы. */
+  selectedExecuterId?: number | null;
   isLoading?: boolean;
   showStartWorkload?: boolean;
   type: StockOrderType;
