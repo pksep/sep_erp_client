@@ -2482,6 +2482,7 @@
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
+            button-type="outline"
             data-testid="ModalAddWaybill-ExcelExport"
             data-tour-id="ModalAddWaybill-ExcelExport"
             selection-key="components/Sclad/Complect/ModalAddWaybill:excel"

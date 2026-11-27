@@ -136,7 +136,7 @@
     <template v-if="state.komplect.length" #bottom>
       <div class="btn-control" data-testid="ModalKomplect-Button-Control">
         <HtmlTablePrintControl
-          button-size="small"
+          button-size="medium"
           class="no-print"
           data-testid="ModalKomplect-Button-Print"
           print-target="#komplect"
@@ -152,6 +152,7 @@
 
         <TableExcelExportControl
           button-size="medium"
+          button-type="outline"
           disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
           selection-key="components/IssueShipment/ModalComplect:excel"
           right-modal
