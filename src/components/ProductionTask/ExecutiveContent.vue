@@ -877,7 +877,8 @@ const displayRows = computed<IExecutiveDisplayRow[]>({
         state.positions,
         props.additionalRows,
         props.sortByStartTime,
-        props.hasMorePositions
+        props.hasMorePositions,
+        props.queueOrder
       ),
       props.queueOrder,
       queueRowRef
