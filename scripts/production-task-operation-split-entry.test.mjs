@@ -2367,6 +2367,70 @@ test('calculation type indicator describes every custom type and reacts when the
   }
 });
 
+test('deadline pin uses exact operation dates and excludes manual and nonautomatic starts', () => {
+  const types = [
+    'automatic',
+    'prevOperationReadinessDate',
+    'nextOperationWorkStart',
+    'byStockOrderDate',
+    'byDeficitChildren'
+  ];
+  const deadlineStart = new Date('2026-11-26T09:00:00Z');
+  const props = reactive({
+    workStartCalcType: 'automatic',
+    isManualStartTime: false,
+    isManualQueuePosition: false,
+    startTime: deadlineStart,
+    calculatedStartTime: deadlineStart
+  });
+  const { indicator } = loadHandlers(
+    'components/ProductionTask/WorkStartCalcTypeIcon.vue',
+    ['indicator'],
+    {
+      props,
+      computed,
+      WorkStartCalcType: Object.fromEntries(types.map(type => [type, type])),
+      IconNameEnum: { hand: 'hand', pin: 'pin' },
+      WorkStartCalcTypeLabelEnum: Object.fromEntries(
+        types.map(type => [type, type])
+      )
+    }
+  );
+
+  for (const [secondsBeforeDeadline, expected] of [
+    [61, false],
+    [60, false],
+    [59, true],
+    [0, true],
+    [-60, true]
+  ]) {
+    props.startTime = new Date(
+      deadlineStart.getTime() - secondsBeforeDeadline * 1000
+    );
+    assert.equal(indicator.value?.icon === 'pin', expected);
+  }
+
+  props.isManualQueuePosition = true;
+  assert.equal(indicator.value.icon, 'pin');
+  assert.equal(indicator.value.label, 'Сущность не может быть подвинута');
+  props.isManualStartTime = true;
+  assert.equal(indicator.value.icon, 'hand');
+  assert.equal(indicator.value.label, 'Начало работ задано вручную');
+  props.isManualStartTime = false;
+  props.isManualQueuePosition = false;
+
+  for (const type of types.slice(1)) {
+    props.workStartCalcType = type;
+    assert.equal(indicator.value.icon, 'hand');
+  }
+
+  props.workStartCalcType = 'automatic';
+  for (const value of [null, undefined, 'invalid']) {
+    props.calculatedStartTime = value;
+    assert.equal(indicator.value, null);
+  }
+});
+
 for (const [component, idKey] of [
   ['ExecutiveContent', 'operationPositionId'],
   ['ExecutiveEquipment', 'operationPosId']
@@ -2412,11 +2476,18 @@ for (const [component, idKey] of [
     const automatic = renderStartTimeControl({
       id: 1,
       [idKey]: 71,
-      workStartCalcType: 'automatic'
+      workStartCalcType: 'automatic',
+      startTimeValue: '2026-11-26T09:00:00Z',
+      calculatedStartTimeValue: '2026-11-26T09:00:00Z'
     });
     assert.equal(automatic.length, 2);
     assert.equal(automatic[0].component, 'calculation-type-icon');
     assert.equal(automatic[0].props.workStartCalcType, 'automatic');
+    assert.equal(automatic[0].props.startTime, '2026-11-26T09:00:00Z');
+    assert.equal(
+      automatic[0].props.calculatedStartTime,
+      '2026-11-26T09:00:00Z'
+    );
     assert.equal(automatic[1].component, 'tooltip');
     assert.equal(automatic[1].slots.default().props.disabled, true);
     assert.equal(automatic[1].props.hint, 'Нет доступа');
@@ -2978,7 +3049,8 @@ test('ExecutiveTableNew: permissions remain enforced for every calculation type'
   const row = {
     operationPosId: 71,
     workStartCalcType: 'automatic',
-    startTimeValue: '2026-10-29T08:00:00Z'
+    startTimeValue: '2026-10-29T08:00:00Z',
+    calculatedStartTimeValue: '2026-10-29T09:00:00Z'
   };
   editor.state.positons = [
     { operationPosId: 72, calculatedCreateTime: '2026-10-29T09:30:00Z' },
@@ -2992,6 +3064,8 @@ test('ExecutiveTableNew: permissions remain enforced for every calculation type'
   editor.openManualStartTimeEditor(row);
   assert.equal(editor.manualStartTimeModal.isOpen, false);
   const control = editor.renderStartTimeControl(row);
+  assert.equal(control[0].props.startTime, row.startTimeValue);
+  assert.equal(control[0].props.calculatedStartTime, row.calculatedStartTimeValue);
   assert.equal(control[1].props.hint, 'Нет доступа');
   assert.equal(control[1].slots.default().props.disabled, true);
 

@@ -40,6 +40,24 @@
       />
     </div>
 
+    <div
+      v-if="stateTable.isBoardUnavailable && !stateTable.isFetchError"
+      class="workload-body__board-warning"
+      role="status"
+      :data-testid="`${dataTestid}-BoardWarning`"
+    >
+      <span>
+        Загрузка по ПЗ доступна. Задачи доски загружены не полностью.
+      </span>
+      <YButton
+        :data-testid="`${dataTestid}-RetryBoard`"
+        :disabled="state.loader || stateTable.isPaginating"
+        @click="refreshWorkload"
+      >
+        Повторить загрузку
+      </YButton>
+    </div>
+
     <WorkloadTable
       class="workload-body__table"
       :data-testid="`${dataTestid}-WorkloadTable`"
@@ -383,6 +401,17 @@ onMounted(refreshWorkload);
 
 .workload-body__switch {
   width: max-content;
+}
+
+.workload-body__board-warning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--status-warning);
+  border-radius: 8px;
 }
 
 .workload-body__filter {

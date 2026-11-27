@@ -8,7 +8,14 @@
     :hint="indicator.label"
     :hint-gap="6"
   >
+    <WorkStartTimePinIcon
+      v-if="indicator.icon === IconNameEnum.pin"
+      role="img"
+      tabindex="0"
+      :aria-label="indicator.label"
+    />
     <Icon
+      v-else
       role="img"
       tabindex="0"
       :aria-label="`Тип расчёта начала работ: ${indicator.label}`"
@@ -24,6 +31,7 @@ import { computed } from 'vue';
 import { Icon, IconNameEnum, Tooltip as YTooltip } from '@pksep/yui';
 import { WorkStartCalcType } from '@pksep/zod-shared';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
+import WorkStartTimePinIcon from './WorkStartTimePinIcon.vue';
 import type {
   IWorkStartCalcTypeIconProps,
   IWorkStartCalcTypeIndicator
@@ -31,9 +39,31 @@ import type {
 
 const props = defineProps<IWorkStartCalcTypeIconProps>();
 
-/** Обозначает ручное начало или неавтоматический расчёт без действия редактирования. */
+/** Обозначает отсутствие минутного запаса, ручную дату или тип расчёта. */
 const indicator = computed<IWorkStartCalcTypeIndicator | null>(
   (): IWorkStartCalcTypeIndicator | null => {
+    // Расчётное начало уже учитывает срок текущей операции, её норму и календарь.
+    // Сравниваем исходные даты до округления просрочки для отображения.
+    if (
+      props.workStartCalcType === WorkStartCalcType.automatic &&
+      !props.isManualStartTime &&
+      props.startTime &&
+      props.calculatedStartTime
+    ) {
+      const start = new Date(props.startTime).getTime();
+      const latestStart = new Date(props.calculatedStartTime).getTime();
+
+      if (
+        Number.isFinite(start) &&
+        Number.isFinite(latestStart) &&
+        start + 60000 > latestStart
+      )
+        return {
+          icon: IconNameEnum.pin,
+          label: 'Сущность не может быть подвинута'
+        };
+    }
+
     // Ручная дата — отдельный признак; она не меняет тип расчёта операции.
     if (props.isManualStartTime) {
       return {

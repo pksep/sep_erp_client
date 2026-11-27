@@ -654,6 +654,8 @@ const renderStartTimeControl = (
   position: IExecutiveTableItemNew
 ): VNodeChild => {
   const indicator = h(WorkStartCalcTypeIcon, {
+    startTime: position.startTimeValue,
+    calculatedStartTime: position.calculatedStartTimeValue,
     workStartCalcType: position.workStartCalcType,
     isManualStartTime: position.isManualStartTime,
     dataTestid: `${props.dataTestid}-Row${position.operationPosId}-WorkStartCalcType`
