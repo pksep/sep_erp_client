@@ -3,6 +3,8 @@ import type {
   IExecutiveDisplayRow,
   IExecutiveSortPosition
 } from '../interface/executive-display-rows';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import { getResourceQueueRefKey } from './resource-queue-order';
 
 /** Отправляет отсутствующие и некорректные даты в конец списка. */
 const getStartTimestamp = (value: Date | string | null | undefined): number => {
@@ -16,7 +18,8 @@ export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
   positions: T[],
   additionalRows: IExecutiveAdditionalRow[],
   sortByStartTime = false,
-  hasMorePositions = false
+  hasMorePositions = false,
+  queueOrder?: readonly ResourceQueueRef[] | null
 ): IExecutiveDisplayRow<T>[] => {
   const productionRows: IExecutiveDisplayRow<T>[] = positions.map(position => ({
     kind: 'production',
@@ -27,14 +30,37 @@ export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
   const pageBoundary = lastPosition
     ? getStartTimestamp(lastPosition.startTimeValue)
     : -Infinity;
+  const queueIndexes = new Map(
+    (queueOrder ?? []).map((item, index) => [
+      getResourceQueueRefKey(item),
+      index
+    ])
+  );
+  const lastIndex = lastPosition
+    ? queueIndexes.get(
+        getResourceQueueRefKey({
+          operationPositionId: lastPosition.operationPositionId,
+          assignmentId: lastPosition.assignmentId ?? null
+        })
+      )
+    : undefined;
   const externalRows: IExecutiveDisplayRow<T>[] = additionalRows
     // Будущие задачи не обгоняют ещё не загруженные ПЗ при постраничной загрузке.
-    .filter(
-      row =>
-        !sortByStartTime ||
-        !hasMorePositions ||
-        getStartTimestamp(row.startTimeValue) < pageBoundary
-    )
+    .filter(row => {
+      if (!sortByStartTime || !hasMorePositions) return true;
+
+      const index = queueIndexes.get(
+        getResourceQueueRefKey({
+          taskId: row.id,
+          assignmentId: null
+        })
+      );
+      // Равные даты и нулевые нормы не должны скрывать задачу перед загруженным ПЗ.
+      if (lastIndex !== undefined && index !== undefined)
+        return index < lastIndex;
+
+      return getStartTimestamp(row.startTimeValue) < pageBoundary;
+    })
     .map(row => ({ kind: 'additional', key: `additional:${row.id}`, row }));
 
   /** Сравнивает исходные даты с учётом времени, включая одинаковые и пустые значения. */

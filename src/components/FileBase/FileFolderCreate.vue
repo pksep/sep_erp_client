@@ -15,18 +15,44 @@
       :aria-busy="isSaving"
       @submit.prevent="save"
     >
-      <strong>Создать папку</strong>
-      <YInput
-        v-model="name"
-        aria-label="Наименование папки"
-        autocomplete="off"
-        input-message="Наименование папки"
-        placeholder="Введите наименование"
-        required
-        :data-testid="`${props.dataTestid}-Name`"
-        :disabled="isSaving"
-        :maxlength="255"
-      />
+      <header class="file-folder-create__heading">
+        <strong>Создать новую папку</strong>
+        <button
+          aria-label="Закрыть окно создания папки"
+          class="file-folder-create__close"
+          type="button"
+          :data-testid="`${props.dataTestid}-Close`"
+          :disabled="isSaving"
+          @click="close"
+        >
+          <YIcon
+            viewBox="5 5 14 14"
+            :height="16"
+            :name="IconNameEnum.crossSmall"
+            :width="16"
+          />
+        </button>
+      </header>
+      <div class="file-folder-create__field">
+        <label
+          class="file-folder-create__label"
+          :for="`${props.dataTestid}-Name`"
+        >
+          Название:
+        </label>
+        <YInput
+          v-model="name"
+          aria-label="Наименование папки"
+          autocomplete="off"
+          class="secondary"
+          placeholder="Введите наименование"
+          required
+          :data-testid="`${props.dataTestid}-Name`"
+          :disabled="isSaving"
+          :input-id="`${props.dataTestid}-Name`"
+          :maxlength="255"
+        />
+      </div>
       <fieldset
         v-if="!inheritsAccess"
         class="file-folder-create__access"
@@ -65,20 +91,12 @@
       </YButton>
       <div class="file-folder-create__buttons">
         <YButton
-          size="small"
-          type="outline"
-          :data-testid="`${props.dataTestid}-Cancel`"
-          :disabled="isSaving"
-          @click.prevent="close"
-        >
-          Отмена
-        </YButton>
-        <YButton
           v-permission-disabled="{
             resource: 'files.library',
             action: 'create'
           }"
-          size="small"
+          class="file-folder-create__save"
+          size="little"
           :data-testid="`${props.dataTestid}-Save`"
           :disabled="isSaving || !usersLoaded || !name.trim()"
           @click.prevent="save"
@@ -92,13 +110,15 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isForbiddenError } from '@pksep/reqi';
+import { IconNameEnum } from '@pksep/yui';
 import useDocuments from '@/api/documents';
 import useUsers from '@/api/users';
 import { useAuthStore } from '@/stores/auth';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import { showMessage } from '@/utils';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
+import type { IFileFolder } from './interfaces/file-folder';
 import type {
   IFileFolderCreateProps,
   IFileFolderCreateEmit
@@ -120,6 +140,7 @@ const users = ref<IBoardUserOption[]>([]);
 const usersLoaded = ref(inheritsAccess);
 const isSaving = ref(false);
 const errorMessage = ref('');
+let nextTemporaryId = 0;
 
 /** Загружает тот же справочник пользователей, что и редактирование доступа. */
 const loadUsers = async (): Promise<void> => {
@@ -166,19 +187,35 @@ const save = async (): Promise<void> => {
 
   isSaving.value = true;
   errorMessage.value = '';
+  const userIds = members.value.map(Number);
+  const temporary: IFileFolder = {
+    id: --nextTemporaryId,
+    name: normalizedName,
+    parent_id: parentId ?? null,
+    owner_id: authStore.getAuth?.id ?? null,
+    ban: false,
+    files_count: 0,
+    access_user_ids: inheritsAccess ? [] : userIds,
+    can_edit: false
+  };
+  emit('creating', temporary);
 
   try {
-    const userIds = members.value.map(Number);
-    if (parentId === undefined) await createFolder(normalizedName, userIds);
-    else await createFolder(normalizedName, userIds, parentId);
+    const folder =
+      parentId === undefined
+        ? await createFolder(normalizedName, userIds)
+        : await createFolder(normalizedName, userIds, parentId);
     showMessage('', 'Папка создана', 's');
-    emit('created');
+    emit('created', folder, temporary.id);
     emit('close');
   } catch (error) {
+    emit('failed', temporary.id);
     // Не теряем название и выбранный доступ при отказе сервера или сетевом сбое.
     errorMessage.value = isClientError(error)
       ? error.message
       : 'Не удалось создать папку. Попробуйте ещё раз.';
+    // Отказ в доступе уже показывает общий обработчик 403.
+    if (!isForbiddenError(error)) showMessage('', errorMessage.value, 'e');
   } finally {
     isSaving.value = false;
   }
@@ -197,10 +234,58 @@ onMounted((): void => {
   padding: 20px;
 }
 
+.file-folder-create__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  /* Сокращаем только отступ под разделителем с 20 до 10 px. */
+  margin-bottom: -10px;
+  margin-inline: -20px;
+  padding: 0 20px 10px;
+  border-bottom: 1px solid var(--border-table);
+}
+
+.file-folder-create__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.file-folder-create__close:disabled {
+  color: var(--text-input-disabled);
+  cursor: default;
+}
+
+.file-folder-create__field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.file-folder-create__label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
 .file-folder-create__buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+}
+
+/* Сохраняем компактный размер little вопреки общему минимуму кнопок клиента. */
+.file-folder-create__save.button-yui-kit {
+  min-height: 30px;
 }
 
 .file-folder-create__access {

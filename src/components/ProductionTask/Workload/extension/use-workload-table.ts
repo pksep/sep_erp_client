@@ -14,6 +14,7 @@ import {
   IWorkloadFilters,
   IWorkloadItem,
   IWorkloadOperation,
+  IWorkloadPage,
   IWorkloadTableState
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
@@ -43,6 +44,7 @@ const useWorkloadTable = (
     dates: [],
     pendingDates: [],
     isFetchError: false,
+    isBoardUnavailable: false,
     isPaginating: false,
     isPaginationError: false,
     hasMoreDates: true
@@ -69,13 +71,14 @@ const useWorkloadTable = (
     dates: string[],
     pageFilters: IWorkloadFilters,
     debtStart: string
-  ): Promise<IWorkloadItem[] | null> => {
+  ): Promise<IWorkloadPage | null> => {
     // Сохраняем прежнее преобразование календарных границ для API.
     const range = getTimeForRequest({
       start: new Date(`${dates[0]}T00:00:00`),
       end: new Date(`${dates[dates.length - 1]}T00:00:00`)
     });
     const tasks: IExecutorWorkloadTask[] = [];
+    let isBoardUnavailable = false;
 
     // Список назначений читается до ERP: иначе сотрудники без ПЗ теряются навсегда.
     if (
@@ -86,17 +89,22 @@ const useWorkloadTable = (
       const start = new Date(`${dates[0]}T00:00:00`);
       const end = new Date(`${dates[dates.length - 1]}T00:00:00`);
       end.setDate(end.getDate() + 1);
-      const result = await fetchExecutorWorkload(
-        undefined,
-        start.toISOString(),
-        end.toISOString(),
-        new Date(`${debtStart}T00:00:00`).toISOString(),
-        options?.onlyProductionProjects
-      );
+      try {
+        const result = await fetchExecutorWorkload(
+          undefined,
+          start.toISOString(),
+          end.toISOString(),
+          new Date(`${debtStart}T00:00:00`).toISOString(),
+          options?.onlyProductionProjects
+        );
 
-      if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
-
-      tasks.push(...result.data);
+        if (result.ok) tasks.push(...result.data);
+        else isBoardUnavailable = true;
+      } catch (error) {
+        // Отмена сохраняет прежнее поведение; отказ доски не скрывает ПЗ.
+        if (isAbortError(error)) throw error;
+        isBoardUnavailable = true;
+      }
     }
 
     const response = await fetchWorkloadByEntity({
@@ -119,7 +127,10 @@ const useWorkloadTable = (
     const items = response.map(getTableItem);
 
     // ERP сохраняет фильтры ресурсов, календари и все показатели операций ПЗ.
-    return addBoardTaskWorkload(items, tasks, dates);
+    return {
+      items: addBoardTaskWorkload(items, tasks, dates),
+      isBoardUnavailable
+    };
   };
 
   /** Запрашивает загрузку с совместимыми фильтрами подразделения и операции. */
@@ -150,6 +161,7 @@ const useWorkloadTable = (
     filters = null;
     isFetching = true;
     state.isFetchError = false;
+    state.isBoardUnavailable = false;
     state.isPaginationError = false;
     state.isPaginating = false;
     state.hasMoreDates = false;
@@ -159,7 +171,7 @@ const useWorkloadTable = (
       // Некорректные границы не превращаются в запрос с неопределёнными датами.
       const res = dates.length
         ? await fetchPage(dates, pageFilters, dates[0])
-        : [];
+        : { items: [], isBoardUnavailable: false };
 
       // Устаревший ответ не меняет строки, даты или ошибки нового запроса.
       if (revision !== requestRevision) return;
@@ -171,7 +183,8 @@ const useWorkloadTable = (
         return;
       }
 
-      state.items = res;
+      state.items = res.items;
+      state.isBoardUnavailable = res.isBoardUnavailable;
       state.dates = dates;
       filters = pageFilters;
       lastAllowedDate = end;
@@ -225,16 +238,19 @@ const useWorkloadTable = (
 
     try {
       // Долг относится к началу выбранного периода, а не к очередной странице.
-      const pageItems = await fetchPage(dates, filters, state.dates[0]);
+      const page = await fetchPage(dates, filters, state.dates[0]);
 
       if (revision !== requestRevision) return;
 
-      if (!pageItems) {
+      if (!page) {
         state.isPaginationError = true;
 
         return;
       }
 
+      // Успешная следующая страница не восполняет задачи, пропущенные раньше.
+      state.isBoardUnavailable ||= page.isBoardUnavailable;
+      const pageItems = page.items;
       const itemsById = new Map(
         pageItems.map(item => [item.executer.id, item])
       );

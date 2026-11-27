@@ -512,6 +512,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         ? getLocalDateAndTime(item.startTime, true)
         : '-',
       startTimeValue: item.startTime,
+      calculatedStartTimeValue: item.calculatedStartTime,
       isManualStartTime: item.isManualStartTime,
       isManualQueuePosition: item.isManualQueuePosition,
       assignmentId: item.assignmentId ?? null,

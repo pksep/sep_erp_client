@@ -6,8 +6,12 @@ import * as Vue from 'vue';
 import { StockOrderType } from '@pksep/zod-shared';
 import { addBoardTaskWorkload } from '../src/components/ProductionTask/Workload/extension/board-task-workload';
 import { mergeWorkloadWorkdays } from '../src/components/ProductionTask/Workload/extension/merge-workload-workdays';
-import type { IWorkloadBoardHarness } from './interface/workload-board-harness';
+import type {
+  IWorkloadBoardHarness,
+  IWorkloadBoardReply
+} from './interface/workload-board-harness';
 import type { IWorkloadCalendarRequest } from '../src/api/interface/workload-calendar-request.interface';
+import type { IWorkloadCalendarResponse } from '../src/api/interface/workload-calendar-response.interface';
 
 const source = readFileSync(
   new URL(
@@ -33,6 +37,7 @@ function harness(
   const calls: IWorkloadBoardHarness['calls'] = [];
   const replies: IWorkloadBoardHarness['replies'] = [];
   const erpCalls: IWorkloadBoardHarness['erpCalls'] = [];
+  const erpReplies: IWorkloadBoardHarness['erpReplies'] = [];
   const imports: Record<string, unknown> = {
     vue: Vue,
     '@pksep/zod-shared': { StockOrderType },
@@ -40,14 +45,18 @@ function harness(
       default: (): object => ({
         fetchWorkloadByEntity: async (
           data: IWorkloadCalendarRequest
-        ): Promise<object[]> => {
+        ): Promise<IWorkloadCalendarResponse[]> => {
           erpCalls.push(data);
+          const response = erpReplies.shift();
+          if (response instanceof Error) throw response;
+          if (response) return response;
           return [
             ...(includePzEmployee
               ? [
                   {
                     responsibleInfo: { id: 71, login: 'Грибовский' },
                     operationWorkload: [],
+                    deltaByDate: [],
                     workdays: []
                   }
                 ]
@@ -57,6 +66,7 @@ function harness(
               .map(id => ({
                 responsibleInfo: { id, login: `Сотрудник ${id}` },
                 operationWorkload: [],
+                deltaByDate: [],
                 workdays: []
               }))
           ];
@@ -71,7 +81,7 @@ function harness(
           end: string,
           debtBefore?: string,
           productionProjectsOnly?: boolean
-        ): Promise<IWorkloadBoardHarness['replies'][number]> => {
+        ): Promise<IWorkloadBoardReply> => {
           calls.push({
             ids,
             start,
@@ -80,7 +90,9 @@ function harness(
             onlyProductionProjects: productionProjectsOnly
           });
 
-          return replies.shift() ?? { ok: true, data: [] };
+          const response = replies.shift();
+          if (response instanceof Error) throw response;
+          return response ?? { ok: true, data: [] };
         }
       })
     },
@@ -135,7 +147,7 @@ function harness(
     module.exports.default({ onlyProductionProjects })
   )!;
 
-  return { model, scope, calls, replies, erpCalls };
+  return { model, scope, calls, replies, erpCalls, erpReplies };
 }
 
 describe('Large workload Board loading', () => {
@@ -382,13 +394,82 @@ describe('Large workload Board loading', () => {
     }
   });
 
-  it('does not display an incomplete zero workload when Board fails', async (): Promise<void> => {
+  it.each([{ ok: false, data: [] }, new Error('Board connection refused')])(
+    'keeps production hours available and marks missing Board data: %s',
+    async (reply): Promise<void> => {
+      const test = harness();
+      test.replies.push(reply);
+      test.erpReplies.push([
+        {
+          responsibleInfo: { id: 71, login: 'Исполнитель ПЗ' },
+          deltaByDate: [],
+          operationWorkload: [
+            {
+              typeOperationId: 2,
+              operationName: 'Сборка',
+              positionsByDate: [
+                {
+                  workDate: '2026-11-06',
+                  positions: { normHours: 120, deltaTime: 0, datesToCheck: [] }
+                }
+              ]
+            }
+          ]
+        }
+      ]);
+      try {
+        await test.model.fetchWorkload(StockOrderType.ass, null, null, {
+          start: new Date(2026, 10, 6),
+          end: null
+        });
+        expect(test.model.state.isFetchError).toBe(false);
+        expect(test.model.state.isBoardUnavailable).toBe(true);
+        expect(test.model.state.items[0].days[0].normHours).toBe(120);
+        expect(test.erpCalls).toHaveLength(1);
+        expect(test.erpCalls[0].additionalExecutorIds).toBeUndefined();
+
+        await test.model.fetchNextDays();
+        expect(test.model.state.dates).toHaveLength(28);
+        expect(test.model.state.isPaginationError).toBe(false);
+        expect(test.model.state.isBoardUnavailable).toBe(true);
+
+        await test.model.fetchWorkload(StockOrderType.ass);
+        expect(test.model.state.isBoardUnavailable).toBe(false);
+      } finally {
+        test.scope.stop();
+      }
+    }
+  );
+
+  it('keeps an ERP failure visible when Board is also unavailable', async (): Promise<void> => {
     const test = harness();
     test.replies.push({ ok: false, data: [] });
+    test.erpReplies.push(new Error('ERP unavailable'));
     try {
       await test.model.fetchWorkload(StockOrderType.ass);
       expect(test.model.state.isFetchError).toBe(true);
       expect(test.model.state.items).toHaveLength(0);
+    } finally {
+      test.scope.stop();
+    }
+  });
+
+  it('does not apply an old Board outage to a newer equipment request', async (): Promise<void> => {
+    const test = harness();
+    let release: (reply: IWorkloadBoardReply) => void;
+    test.replies.push(
+      new Promise<IWorkloadBoardReply>(resolve => {
+        release = resolve;
+      })
+    );
+    try {
+      const previous = test.model.fetchWorkload(StockOrderType.ass);
+      await test.model.fetchWorkload(StockOrderType.metall);
+      release!({ ok: false, data: [] });
+      await previous;
+      expect(test.model.state.isFetchError).toBe(false);
+      expect(test.model.state.isBoardUnavailable).toBe(false);
+      expect(test.model.state.items).toHaveLength(1);
     } finally {
       test.scope.stop();
     }

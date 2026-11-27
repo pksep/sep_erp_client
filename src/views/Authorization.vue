@@ -501,7 +501,9 @@ section.authorization__block:has(article.authorization__block-sessions) {
   font-size: 40px;
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
+  text-align: center;
   hyphens: auto;
   gap: 14px;
   margin: 0;

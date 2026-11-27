@@ -253,6 +253,7 @@ const getProductionTaskProps = (
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
     startTimeValue: position.startTime,
+    calculatedStartTimeValue: position.calculatedStartTime,
     isManualStartTime: position.isManualStartTime,
     isManualQueuePosition: position.isManualQueuePosition,
     assignmentId: position.assignmentId ?? null,

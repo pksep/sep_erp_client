@@ -178,7 +178,12 @@
                       "
                       :positions="automaticTable.state.positions"
                       :queue-busy="resourceQueue.busy.value"
-                      :queue-order="resourceQueue.order.value"
+                      :queue-order="
+                        resourceQueue.order.value ??
+                        (automaticTable.state.sort.length === 0
+                          ? resourceQueue.confirmedOrder.value
+                          : null)
+                      "
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen

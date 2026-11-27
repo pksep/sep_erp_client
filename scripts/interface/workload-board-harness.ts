@@ -2,6 +2,12 @@ import type { EffectScope } from 'vue';
 import type { IUseWorkloadTableReturn } from '../../src/components/ProductionTask/Workload/interface';
 import type { IExecutorWorkloadTask } from '../../src/components/ProductionTask/Workload/interface/board-task-workload';
 import type { IWorkloadCalendarRequest } from '../../src/api/interface/workload-calendar-request.interface';
+import type { IWorkloadCalendarResponse } from '../../src/api/interface/workload-calendar-response.interface';
+
+export interface IWorkloadBoardReply {
+  ok: boolean;
+  data: IExecutorWorkloadTask[];
+}
 
 export interface IWorkloadBoardHarness {
   model: IUseWorkloadTableReturn;
@@ -14,5 +20,6 @@ export interface IWorkloadBoardHarness {
     onlyProductionProjects?: boolean;
   }>;
   erpCalls: IWorkloadCalendarRequest[];
-  replies: Array<{ ok: boolean; data: IExecutorWorkloadTask[] }>;
+  replies: Array<IWorkloadBoardReply | Error | Promise<IWorkloadBoardReply>>;
+  erpReplies: Array<IWorkloadCalendarResponse[] | Error>;
 }

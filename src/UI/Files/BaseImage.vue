@@ -1,8 +1,6 @@
 <template>
-  <YSkeleton v-if="!state.isShow" ref="skeleton" class="base-image" />
-
   <img
-    v-else-if="state.src"
+    v-if="state.src"
     :key="imageKey"
     class="base-image"
     :alt="alt"
@@ -24,36 +22,21 @@
 <script setup lang="ts">
 import { IBaseImageProps } from '@/UI/Files/interface';
 import { getImageSource } from '@/utils/image-source';
-import { Skeleton } from '@pksep/yui';
-import {
-  computed,
-  onMounted,
-  onUnmounted,
-  reactive,
-  useId,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { computed, onMounted, onUnmounted, reactive, useId, watch } from 'vue';
 
 const props = withDefaults(defineProps<IBaseImageProps>(), {
   alt: 'image',
-  dataTestid: 'baseImage'
+  dataTestid: 'baseImage',
+  revokeObjectUrl: true
 });
 
 const state = reactive<{
   src: string;
   key: string;
-  isShow: boolean;
-  observer: IntersectionObserver;
 }>({
   src: '',
-  key: useId(),
-  // Понадобится observer -- ставить false
-  isShow: true,
-  observer: null
+  key: useId()
 });
-
-const skeleton = useTemplateRef<InstanceType<typeof Skeleton>>('skeleton');
 
 // файл передан через blob ссылку или взят из input:file
 const isLocalFile = computed(
@@ -68,31 +51,9 @@ const imageKey = computed(() => {
   return state.key;
 });
 
-const getObserver = (): IntersectionObserver => {
-  const observer = new IntersectionObserver(
-    entiries => {
-      entiries.forEach(entry => {
-        if (entry.isIntersecting) {
-          state.isShow = true;
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      root: props.scrolledElement,
-      rootMargin: '0px 0px 300px 0px'
-    }
-  );
-
-  return observer;
-};
-
+/** Сохраняет прежнюю немедленную загрузку локального или серверного изображения. */
 const init = (): void => {
   // если файл передан локально
-
-  if (skeleton.value) {
-    state.observer.observe(skeleton.value.$el);
-  }
 
   if (isLocalFile.value) {
     state.src = props.src;
@@ -124,33 +85,20 @@ watch(
   () => props.src,
   () => {
     // очищаем ссылку из памяти, если поменялся путь
-    URL.revokeObjectURL(state.src);
+    if (props.revokeObjectUrl) URL.revokeObjectURL(state.src);
     // перезапускаем инициализацию файла
     init();
   }
 );
 
-watch(
-  () => props.scrolledElement,
-  () => {
-    // Прекращаем слежение за объектом
-    state.observer.disconnect();
-
-    // Получаем новый observer с иницилазированным root = props.scrolledElement
-    state.observer = getObserver();
-    if (!state.isShow) state.observer.observe(skeleton.value.$el);
-  }
-);
-
-onMounted(() => {
-  // Получаем observer
-  state.observer = getObserver();
+onMounted((): void => {
+  // Видимость кешируемых превью обрабатывает FileImagePreview.
   init();
 });
 
 onUnmounted(() => {
   // Очищаем из памяти ссылку
-  URL.revokeObjectURL(state.src);
+  if (props.revokeObjectUrl) URL.revokeObjectURL(state.src);
 });
 </script>
 
