@@ -1564,12 +1564,11 @@ section.base-file-page {
 
 /* Шапка опирается на всю страницу, независимо от колонок таблицы и принадлежности. */
 .base-file-page__toolbar :deep(.file-window__toolbar) {
-  grid-template-columns: minmax(min-content, 7fr) minmax(0, 10fr);
-  column-gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .base-file-page__toolbar :deep(.file-window__filters) {
-  min-width: min-content;
+  min-width: 0;
 }
 
 section.base-file-page :deep(.file-window__table-wrapper) {
@@ -1643,22 +1642,6 @@ div.base-file-page__btns {
     font-size: 14px;
     padding: 11.5px 13px;
     gap: 10px;
-  }
-}
-
-@media screen and (width > 1300px) {
-  .base-file-page__toolbar :deep(.file-window__filters) {
-    width: calc(100% + 100px);
-  }
-
-  .base-file-page__toolbar :deep(.file-window__switch) {
-    width: max-content;
-  }
-
-  /* Сохраняем вклад поиска при сжатии, добавляя 100px только ему. */
-  .base-file-page__toolbar :deep(.file-window__toolbar-search) {
-    flex-basis: 280px;
-    flex-shrink: calc(180 / 280);
   }
 }
 

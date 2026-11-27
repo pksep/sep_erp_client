@@ -1010,8 +1010,8 @@ defineExpose({
 
 .file-window__filters_with-search {
   align-items: center;
-  height: 50px;
-  flex-wrap: nowrap;
+  min-height: 50px;
+  flex-wrap: wrap;
   justify-content: flex-start;
   gap: 8px;
 }
@@ -1032,19 +1032,26 @@ defineExpose({
 }
 
 .file-window__filters_with-search .file-window__filter-group {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   gap: 8px;
-  min-width: min-content;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 50px;
 }
 
 .file-window__toolbar-search {
   flex: 1 1 180px;
-  min-width: 80px;
+  /* Минимальные 155px поля плюс отступы его обёртки по 5px. */
+  min-width: calc(155px + 10px);
+  max-width: calc(255px + 10px);
 }
 
 .file-window__search-input {
   width: 100%;
-  min-width: 0;
+  min-width: 155px;
+  max-width: 255px;
 }
 
 .file-window__toolbar-search :deep(.search-yui-kit__input) {
@@ -1057,6 +1064,7 @@ defineExpose({
   flex: 1 1 180px;
   width: 180px;
   min-width: 189px;
+  max-width: 190px;
   height: 40px;
   margin-left: 0;
 }
@@ -1086,7 +1094,11 @@ defineExpose({
 .file-window__filters_with-search .file-window__switch {
   box-sizing: border-box;
   flex-shrink: 0;
-  height: 40px;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
 }
 
 .file-window__filters_with-search
