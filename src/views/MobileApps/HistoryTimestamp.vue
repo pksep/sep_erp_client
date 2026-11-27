@@ -24,7 +24,9 @@ const date = computed<Date | null>(() => {
 
 <style scoped>
 time {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 2px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

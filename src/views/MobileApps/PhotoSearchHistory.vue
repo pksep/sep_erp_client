@@ -2,14 +2,18 @@
   <div class="photo-history mobile-apps-actions-space">
     <SectionBlock class="mobile-apps-history-panel">
       <template #title><BaseTitle>Мои последние поиски</BaseTitle></template>
-      <YTable aria-label="Мои последние поиски" :column-count="3">
+      <YTable
+        aria-label="Мои последние поиски"
+        class="mobile-apps-history-table"
+        :column-count="3"
+      >
         <template #colspan>
           <col class="photo-history__photo-column" />
           <col />
-          <col class="photo-history__date-column" />
+          <col class="mobile-apps-history-date-column" />
         </template>
         <template #head>
-          <YHeadTableRow>
+          <YHeadTableRow class="mobile-apps-history-head">
             <YTableTh scope="col">Фото</YTableTh>
             <YTableTh scope="col">Результат</YTableTh>
             <YTableTh scope="col">Дата</YTableTh>
@@ -59,6 +63,7 @@
     <footer class="mobile-apps-actions">
       <YButton
         class="mobile-apps-actions__secondary"
+        size="small"
         type="outline"
         @click="router.push({ name: routeNames.catalog })"
       >
@@ -66,6 +71,7 @@
       </YButton>
       <YButton
         class="mobile-apps-actions__primary"
+        size="medium"
         @click="router.push({ name: routeNames.photoSearchNew })"
       >
         <template #left-icon>
@@ -128,10 +134,6 @@ onMounted(load);
 <style scoped>
 .photo-history__photo-column {
   width: 54px;
-}
-
-.photo-history__date-column {
-  width: 82px;
 }
 
 .photo-history__row {

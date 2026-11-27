@@ -36,6 +36,29 @@
   vertical-align: middle;
 }
 
+.mobile-apps-history-table .table__head {
+  position: static;
+}
+
+.mobile-apps-history-head {
+  --th-vertical-padding: 12px;
+  --th-horizontal-padding: 4px;
+}
+
+.mobile-apps-history-head th {
+  height: 58px;
+}
+
+.mobile-apps-history-date-column {
+  width: 96px;
+}
+
+@media (max-width: 375px) {
+  .mobile-apps-history-head th {
+    height: 76px;
+  }
+}
+
 @media (max-width: 600px) {
   .mobile-apps-content .section-block.mobile-apps-history-panel {
     padding: 0;

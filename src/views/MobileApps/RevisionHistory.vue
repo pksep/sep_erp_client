@@ -24,15 +24,19 @@
           :options="typeOptions"
           @change="filterByType"
         />
-        <YTable aria-label="Мои последние операции" :column-count="4">
+        <YTable
+          aria-label="Мои последние операции"
+          class="mobile-apps-history-table"
+          :column-count="4"
+        >
           <template #colspan>
             <col class="revision-history__photo-column" />
             <col />
             <col class="revision-history__delta-column" />
-            <col class="revision-history__date-column" />
+            <col class="mobile-apps-history-date-column" />
           </template>
           <template #head>
-            <YHeadTableRow class="revision-history__head-row">
+            <YHeadTableRow class="mobile-apps-history-head">
               <YTableTh scope="col">Фото</YTableTh>
               <YTableTh scope="col">Наименование объекта</YTableTh>
               <YTableTh scope="col">Изменение</YTableTh>
@@ -197,21 +201,14 @@ onMounted(load);
   align-self: flex-start;
 }
 
-.revision-history :deep(.table__head) {
-  position: static;
-}
-
-.revision-history__head-row {
-  --th-vertical-padding: 12px;
-  --th-horizontal-padding: 4px;
-}
-
-.revision-history__date-column {
-  width: 82px;
-}
-
 .revision-history__delta-column {
   width: 80px;
+}
+
+@media (max-width: 375px) {
+  .revision-history__delta-column {
+    width: 64px;
+  }
 }
 
 .revision-history__photo-column {

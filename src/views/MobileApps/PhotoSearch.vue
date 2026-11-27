@@ -1,5 +1,5 @@
 <template>
-  <SectionBlock class="photo-search">
+  <SectionBlock class="photo-search mobile-apps-actions-space">
     <input
       ref="cameraInput"
       accept="image/*"
@@ -44,25 +44,30 @@
       :options="options"
       @change="selectType"
     />
-    <YButton
-      class="photo-search__submit"
-      :disabled="!file || loading || options.length === 1"
-      @click="search"
-    >
-      {{ loading ? 'Ищем…' : 'Найти по фото' }}
-    </YButton>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-else-if="options.length === 1">Нет доступа к фото в справочниках</p>
     <p v-else-if="result && !result.indexed" role="status">
       Фото из справочников ещё не готовы для поиска
     </p>
     <PhotoSearchResults v-else-if="result" :matches="result.matches" />
-    <YButton
-      type="outline"
-      @click="router.push({ name: routeNames.photoSearch })"
-    >
-      Назад
-    </YButton>
+    <footer class="mobile-apps-actions">
+      <YButton
+        class="mobile-apps-actions__secondary"
+        size="small"
+        type="outline"
+        @click="router.push({ name: routeNames.photoSearch })"
+      >
+        Назад
+      </YButton>
+      <YButton
+        class="mobile-apps-actions__primary"
+        size="medium"
+        :disabled="!file || loading || options.length === 1"
+        @click="search"
+      >
+        {{ loading ? 'Ищем…' : 'Найти по фото' }}
+      </YButton>
+    </footer>
   </SectionBlock>
 </template>
 
@@ -185,12 +190,8 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
-.photo-search__inputs > button,
-.photo-search__submit {
-  justify-content: center;
-}
-
 .photo-search__inputs > button {
+  justify-content: center;
   min-height: 64px;
   height: auto;
 }
