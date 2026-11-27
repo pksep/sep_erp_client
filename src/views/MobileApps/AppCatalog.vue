@@ -16,21 +16,12 @@
             @click="navigate"
           >
             <img
-              v-if="app.cover"
               alt=""
               class="mobile-catalog__cover"
               height="640"
               width="640"
               :src="app.cover"
             />
-            <span v-else class="mobile-catalog__cover-icon">
-              <YIcon
-                aria-hidden="true"
-                name="camera"
-                :height="72"
-                :width="72"
-              />
-            </span>
           </a>
           <YButton size="large" @click="navigate()">{{ app.title }}</YButton>
         </YCard>
@@ -42,6 +33,7 @@
 
 <script setup lang="ts">
 import revisionCover from '@/assets/img/material-revision-cover.webp';
+import photoSearchCover from '@/assets/img/photo-search-cover.webp';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { getAppRouteNames } from '@/router/routes/apps';
@@ -60,7 +52,8 @@ const apps = computed(() =>
     {
       title: 'Поиск по фото',
       resource: 'apps.photo-search',
-      route: routeNames.photoSearch
+      route: routeNames.photoSearch,
+      cover: photoSearchCover
     }
   ].filter(app => permissions.can(app.resource, 'view'))
 );
@@ -91,14 +84,6 @@ const apps = computed(() =>
   width: min(100%, 250px);
   height: auto;
   border-radius: inherit;
-}
-
-.mobile-catalog__cover-icon {
-  display: grid;
-  place-items: center;
-  width: min(100%, 250px);
-  aspect-ratio: 1;
-  color: var(--text-brand);
 }
 
 .mobile-catalog__card .button-yui-kit {
