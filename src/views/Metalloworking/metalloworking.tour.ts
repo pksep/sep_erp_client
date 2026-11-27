@@ -128,7 +128,8 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: 'Начало работ',
-      description: 'Дата и время начала работ по детали.'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> начала первой операции изготовления детали.'
     }
   },
   [tablesEnumConfig.workStartReadinessDelay]: {
@@ -171,7 +172,7 @@ export const metalloworkingColumnTourByField: Partial<
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        'Расчётная дата и время завершения последней операции изготовления детали с учётом рабочего календаря.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> окончания последней операции изготовления детали.<br><br>Формула: Начало последней операции + Время её выполнения.<br><br>Расчёт учитывает рабочий календарь оборудования или исполнителя.'
     }
   },
   [tablesEnumConfig.productionDelay]: {
