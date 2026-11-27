@@ -10,6 +10,7 @@ import type { ResourceQueueScope } from '@pksep/zod-shared';
 import useProductionTask from '@/api/production-task';
 import { showMessage } from '@/utils';
 import type { IResourceProductionQueue } from '../interface/resource-production-queue';
+import { isSameResourceQueueRef } from '../utils/resource-queue-order';
 
 /** Общий клиентский сценарий модалки, переноса и сброса локальной очереди. */
 export const useResourceProductionQueue = (
@@ -27,9 +28,11 @@ export const useResourceProductionQueue = (
   const tasks = ref<ResourceQueueTask[]>([]);
   const workdays = ref<Record<string, number>>({});
   const busy = ref(false);
+  const order = ref<ResourceQueueRef[] | null>(null);
   const canReset = ref(false);
   let availabilityRequestId = 0;
   let requestId = 0;
+  let mutationId = 0;
   let active = true;
 
   /** Ответ прежнего пользователя/станка не должен обновить новую открытую страницу. */
@@ -41,6 +44,13 @@ export const useResourceProductionQueue = (
       scope.resourceId === current.resourceId
     );
   };
+
+  /** Запоздавший пересчёт не должен заменить результат более нового переноса. */
+  const isCurrentRequest = (
+    scope: ResourceQueueScope,
+    currentRequest: number
+  ): boolean =>
+    active && isCurrentScope(scope) && mutationId === currentRequest;
 
   /** Проверяет изменения полной очереди независимо от фильтров и пагинации. */
   const refreshResetAvailability = async (): Promise<void> => {
@@ -94,7 +104,9 @@ export const useResourceProductionQueue = (
       tasks.value = [];
       workdays.value = {};
       snapshot.value = null;
+      order.value = null;
       requestId++;
+      mutationId++;
       try {
         // Новый ресурс всегда проверяем до первого доступного сброса.
         await refreshResetAvailability();
@@ -132,26 +144,39 @@ export const useResourceProductionQueue = (
     }
   };
 
-  /** Ждёт фактического завершения пересчёта, сохраняя состояние занятости UI. */
-  const settle = async (result: ResourceQueueSnapshot): Promise<void> => {
+  /** Обновляет пересчитанные данные только для последней операции ресурса. */
+  const settle = async (
+    result: ResourceQueueSnapshot,
+    currentRequest = mutationId,
+    background = false
+  ): Promise<void> => {
     const scope: ResourceQueueScope = {
       entityType: result.entityType,
       resourceId: result.resourceId
     };
     for (
       let attempt = 0;
-      active && isCurrentScope(scope) && result.pending && attempt < 120;
+      isCurrentRequest(scope, currentRequest) &&
+      result.pending &&
+      attempt < 120;
       attempt++
     ) {
       await new Promise<void>(resolve => window.setTimeout(resolve, 1000));
-      if (!active || !isCurrentScope(scope)) return;
+      if (!isCurrentRequest(scope, currentRequest)) return;
       result = await fetchResourceQueue(scope);
     }
-    if (!active || !isCurrentScope(scope)) return;
-    snapshot.value = result;
+    if (!isCurrentRequest(scope, currentRequest)) return;
+    // Фоновые даты не подменяют точки вставки уже открытого модального окна.
+    if (!background) snapshot.value = result;
     tasks.value = result.tasks ?? [];
     workdays.value = result.dailyWorkMinutes ?? {};
     await onChanged();
+    if (!isCurrentRequest(scope, currentRequest)) return;
+
+    // Только полностью обновлённые строки могут заменить показанные перестановки.
+    if (!result.pending) order.value = null;
+    if (background) return;
+
     showMessage(
       '',
       result.pending
@@ -170,6 +195,7 @@ export const useResourceProductionQueue = (
     if (busy.value || !current || current.pending || !isCurrentScope(current))
       return;
     requestId++;
+    mutationId++;
     busy.value = true;
     try {
       await settle(
@@ -189,22 +215,32 @@ export const useResourceProductionQueue = (
   /** Преобразует перенос относительно видимой цели в серверную точку вставки. */
   const drag = async (change: ResourceQueueDrag): Promise<void> => {
     if (busy.value) return;
+
+    const scope = getScope();
+    const currentRequest = ++mutationId;
+    requestId++;
+    const previousOrder = order.value;
     busy.value = true;
+    // Порядок меняется синхронно с drop, до первого обращения к серверу.
+    order.value =
+      change.order ??
+      (change.placement === 'after'
+        ? [change.target, change.source]
+        : [change.source, change.target]);
+    snapshot.value = null;
+
     try {
-      const scope = getScope();
-      await load(change.source);
-      const current = snapshot.value;
-      if (!active || !isCurrentScope(scope)) return;
-      if (!current || current.pending)
-        throw new Error(
-          'Пересчёт ещё выполняется. Повторите перенос после обновления.'
-        );
+      // Полная очередь даёт актуальную ревизию и скрытые фильтром точки вставки.
+      // Сохранённый порядок доступен и во время фонового пересчёта дат.
+      const current = await fetchResourceQueue({
+        ...scope,
+        source: change.source
+      });
+      if (!isCurrentRequest(scope, currentRequest)) return;
+      snapshot.value = current;
       const rows = current.items;
-      const targetIndex = rows.findIndex(
-        row =>
-          row.taskId === change.target.taskId &&
-          row.operationPositionId === change.target.operationPositionId &&
-          row.assignmentId === change.target.assignmentId
+      const targetIndex = rows.findIndex(row =>
+        isSameResourceQueueRef(row, change.target)
       );
       if (targetIndex < 0)
         throw new Error('Строка больше не входит в автоматическую очередь');
@@ -212,20 +248,54 @@ export const useResourceProductionQueue = (
         change.placement === 'after'
           ? rows[targetIndex]
           : rows[targetIndex - 1];
-      await settle(
-        await fetchMoveResourceQueue({
-          ...scope,
-          revision: current.revision,
-          source: change.source,
-          after: predecessor
-            ? {
-                operationPositionId: predecessor.operationPositionId,
-                taskId: predecessor.taskId,
-                assignmentId: predecessor.assignmentId
-              }
-            : null
-        })
+      const result = await fetchMoveResourceQueue({
+        ...scope,
+        revision: current.revision,
+        source: change.source,
+        after: predecessor
+          ? {
+              operationPositionId: predecessor.operationPositionId,
+              taskId: predecessor.taskId,
+              assignmentId: predecessor.assignmentId
+            }
+          : null
+      });
+      if (!isCurrentRequest(scope, currentRequest)) return;
+      snapshot.value = result;
+      showMessage(
+        '',
+        result.pending
+          ? 'Позиция перемещена. Даты пересчитываются.'
+          : 'Позиция перемещена',
+        's'
       );
+
+      // Ответ сохранения освобождает перенос; актуальные даты приходят отдельно.
+      void settle(result, currentRequest, true).catch((): void => {
+        if (!isCurrentRequest(scope, currentRequest)) return;
+        showMessage(
+          '',
+          'Позиция перемещена, но не удалось обновить даты. Обновите данные очереди.',
+          'w'
+        );
+      });
+    } catch (error) {
+      // Ошибка сохранения отменяет только последний перенос, сохраняя подтверждённые.
+      if (!isCurrentRequest(scope, currentRequest)) return;
+      order.value = previousOrder;
+      // Перечитываем возможные изменения другого пользователя, не задерживая разблокировку.
+      void fetchResourceQueue(scope)
+        // Предыдущий успешный перенос может ещё пересчитываться: не заменяем его старыми датами.
+        .then(result => settle(result, currentRequest, true))
+        .catch((): void => {
+          if (!isCurrentRequest(scope, currentRequest)) return;
+          showMessage(
+            '',
+            'Не удалось обновить данные очереди после отмены переноса.',
+            'w'
+          );
+        });
+      throw error;
     } finally {
       busy.value = false;
     }
@@ -235,6 +305,7 @@ export const useResourceProductionQueue = (
   const reset = async (source?: ResourceQueueRef): Promise<void> => {
     if (busy.value) return;
     requestId++;
+    mutationId++;
     busy.value = true;
     try {
       const scope = getScope();
@@ -255,14 +326,18 @@ export const useResourceProductionQueue = (
   onBeforeUnmount((): void => {
     active = false;
     requestId++;
+    mutationId++;
   });
 
   return {
+    order,
     tasks,
     workdays,
     /** Перевод сохраняется сервером до открытия автоматического списка. */
     makeAutomatic: async (source: ResourceQueueRef): Promise<void> => {
       if (busy.value) return;
+      requestId++;
+      mutationId++;
       busy.value = true;
       try {
         await settle(
@@ -279,6 +354,8 @@ export const useResourceProductionQueue = (
       additionalMinutes?: number
     ): Promise<void> => {
       if (busy.value) return;
+      requestId++;
+      mutationId++;
       busy.value = true;
       try {
         await settle(

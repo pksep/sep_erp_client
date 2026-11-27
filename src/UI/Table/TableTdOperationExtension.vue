@@ -387,7 +387,8 @@ td.table-yui-kit__td.table-td-operation {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 5px;
   width: 100%;
-  min-width: 162px;
+  /* Ширину задаёт td; повторный минимум вытесняет рамку за его границу. */
+  min-width: 0;
   min-height: var(--table-td-operation-min-height, 155px);
   height: 100%;
   box-sizing: border-box;

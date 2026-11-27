@@ -178,6 +178,7 @@
                       "
                       :positions="automaticTable.state.positions"
                       :queue-busy="resourceQueue.busy.value"
+                      :queue-order="resourceQueue.order.value"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen
@@ -215,6 +216,7 @@
                           :executor-id="Number(props.userId)"
                           :executor-name="userLogin"
                           :offset="index"
+                          :queue-busy="resourceQueue.busy.value"
                           :rows="boardTaskRowsById.get(id) || []"
                           :selected-columns="
                             isOpen
@@ -397,6 +399,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
@@ -1385,13 +1388,33 @@ const handleChangeEquipment = async (
  */
 const setTime = async (): Promise<void> => {
   const userId = Number(route.params.userId);
+  const requestedTime = date.value.getTime();
 
   try {
     // Сохраняем выбранное время для пользователя.
-    await fetchSetStartTimeByUserId({
+    const saved = await fetchSetStartTimeByUserId({
       userId,
-      time: date.value.toString()
+      time: date.value.toISOString()
     });
+
+    // Запоздалый ответ не меняет другого пользователя или более новый выбор.
+    if (
+      Number(route.params.userId) !== userId ||
+      date.value?.getTime() !== requestedTime
+    ) {
+      return;
+    }
+
+    // Сервер мог перенести начало на доступное время по рабочему календарю.
+    date.value = new Date(saved.time);
+
+    if (date.value.getTime() !== requestedTime) {
+      showMessage(
+        '',
+        `По рабочему календарю начало работ перенесено на ${getLocalDateAndTime(date.value, true)} (местное время).`,
+        'i'
+      );
+    }
   } catch (error) {
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
@@ -1551,10 +1574,11 @@ const moveLocalQueueByDrag = async (
   } catch (error) {
     showMessage(
       '',
-      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось переместить позицию. Порядок восстановлен.',
       'e'
     );
-    await handleProductionTaskUpdated();
   }
 };
 

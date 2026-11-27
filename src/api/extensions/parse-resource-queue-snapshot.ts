@@ -29,7 +29,8 @@ export const resourceQueueSnapshotSchema = ResourceQueueSnapshotSchema.extend({
   dateReferences: z.array(resourceQueueItemSchema).optional(),
   tasks: z.array(resourceQueueTaskSchema).optional(),
   dailyWorkMinutes: z.record(z.number()).optional(),
-  hasResettableChanges: z.boolean().optional()
+  hasResettableChanges: z.boolean().optional(),
+  sourceHasResettableChanges: z.boolean().optional()
 });
 
 /** Явный контракт сохраняет обязательность полей при strictNullChecks=false клиента. */

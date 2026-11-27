@@ -172,6 +172,7 @@
                       resource-queue-enabled
                       :items="stateAutomatic.tasks"
                       :queue-busy="resourceQueue.busy.value"
+                      :queue-order="resourceQueue.order.value"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
@@ -340,6 +341,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
@@ -1152,12 +1154,32 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
 const setTime = async (): Promise<void> => {
   try {
     const equipmentId = Number(route.params.equipmentId);
+    const requestedTime = date.value?.getTime();
 
     // Сохраняем выбранное время для оборудования.
-    await fetchSetStartTimeDetalByEquipmentId(
+    const saved = await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
-      date.value?.toString() || undefined
+      date.value?.toISOString() || undefined
     );
+
+    // Запоздалый ответ не меняет другое оборудование или более новый выбор.
+    if (
+      Number(route.params.equipmentId) !== equipmentId ||
+      date.value?.getTime() !== requestedTime
+    ) {
+      return;
+    }
+
+    // Отображаем сохранённое начало с учётом рабочего календаря оборудования.
+    date.value = new Date(saved.time);
+
+    if (date.value.getTime() !== requestedTime) {
+      showMessage(
+        '',
+        `По рабочему календарю начало работ перенесено на ${getLocalDateAndTime(date.value, true)} (местное время).`,
+        'i'
+      );
+    }
   } catch (error) {
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
@@ -1321,10 +1343,11 @@ const moveLocalQueueByDrag = async (
   } catch (error) {
     showMessage(
       '',
-      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось переместить позицию. Порядок восстановлен.',
       'e'
     );
-    await handleProductionTaskUpdated();
   }
 };
 

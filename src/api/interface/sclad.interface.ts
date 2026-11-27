@@ -1,5 +1,6 @@
 import type {
   IzdType,
+  RevisionEntityTypes,
   ModelCbed,
   ModelDetal,
   ModelMaterial,
@@ -7,11 +8,33 @@ import type {
 } from '@pksep/zod-shared';
 import type { ModelRevision } from '@pksep/zod-shared';
 
+/** Складские поля карточки, доступные в мобильной ревизии. */
+export interface IRevisionMaterial {
+  reserved?: number;
+  id: number;
+  name: string;
+  quantity: number;
+  aliases: string[];
+  baseUnit: string | null;
+  type: string | null;
+  subtype: string | null;
+  photo: string | null;
+  mainPhoto?: string | null;
+}
+
+export interface IObjectAdjustment {
+  entityType: RevisionEntityTypes;
+  entityId: number;
+  delta: number;
+  requestId: string;
+}
+
 /** Дополнительные отображаемые признаки могут отсутствовать в истории. */
 export interface IRevisionHistoryRow extends Omit<ModelRevision, 'entity'> {
   entity?: ModelRevision['entity'] & {
     attention?: boolean;
     description?: string;
+    photo?: string | null;
   };
   discontinued?: boolean;
 }

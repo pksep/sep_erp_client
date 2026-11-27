@@ -274,6 +274,17 @@ export const useAuthStore = defineStore('auth', {
       }
 
       // На главной странице форма входа показывается без смены адреса.
+      const path = window.location.pathname;
+      if (path === '/apps' || path.startsWith('/apps/')) {
+        if (path !== '/apps/login') {
+          sessionStorage.setItem(
+            'redirectUrl',
+            path + window.location.search + window.location.hash
+          );
+          window.location.replace('/apps/login');
+        }
+        return;
+      }
       if (window.location.pathname !== '/') {
         window.location.replace('/');
       }

@@ -3,7 +3,8 @@ import useUsers from '@/api/users';
 import {
   IComment,
   ITableComplectItem,
-  ITableCompletKit
+  ITableCompletKit,
+  TableComplectSortField
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
 import useSignal from '@/extensions/use-signal';
@@ -22,7 +23,8 @@ import {
   ModelUser,
   moreMinusNum,
   OrderTypeEnum,
-  ProductionPlanSortField
+  ProductionPlanSortField,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -69,12 +71,7 @@ const useAssembleComplectTable = (
     isPaginating: boolean;
     isErrorFetch: boolean;
     loader: boolean;
-    sortThColumns: ITableSortThItem<
-      Exclude<
-        ProductionPlanSortField,
-        ProductionPlanSortField.warehouseReadinessDate
-      >
-    >[];
+    sortThColumns: ITableSortThItem<TableComplectSortField>[];
   }>({
     items: [],
     users: [],
@@ -104,6 +101,11 @@ const useAssembleComplectTable = (
     },
     isFetch: true,
     sortThColumns: [
+      // Начало работ имеет приоритет перед требуемой и расчётной готовностью.
+      {
+        sortField: tablesEnumConfig.startTime,
+        sortDesc: false
+      },
       {
         sortField: ProductionPlanSortField.calculatedCreateTime,
         sortDesc: false
@@ -406,12 +408,7 @@ const useAssembleComplectTable = (
   };
 
   const unmountChangeSortTh = (
-    items: ITableSortThItem<
-      Exclude<
-        ProductionPlanSortField,
-        ProductionPlanSortField.warehouseReadinessDate
-      >
-    >[]
+    items: ITableSortThItem<TableComplectSortField>[]
   ): void => {
     state.sortThColumns = items;
   };

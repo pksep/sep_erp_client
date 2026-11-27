@@ -1,7 +1,9 @@
 <template>
   <div
+    ref="dragScroll"
     class="table-specification table-yui-kit__border"
     data-testid="Specification-TableSpecification"
+    :class="{ 'production-queue-drag-enabled': !props.disabled }"
   >
     <table class="table-yui-kit" :data-testid="props.dataTestid">
       <colgroup>
@@ -117,20 +119,25 @@
                   :data-testid="`TableSpecification-DraggableTable${idy}`"
                 >
                   <Draggable
+                    v-bind="productionQueueDragOptions"
                     handle=".table-yui-kit__draggable"
                     item-key="order"
                     tag="tbody"
                     :data-testid="`TableSpecification-DraggableTable-Body${idy}`"
                     :disabled
-                    :group="{ name: `entities`, pull: false, put: false }"
+                    :group="productionQueueDragGroup"
                     :list="specification.entities"
                     @change="unmountChangeDraggable"
+                    @end="stopQueueDrag"
+                    @start="startQueueDrag"
+                    @unchoose="stopQueueDrag"
                   >
                     <template #item="{ element: entity, index: index }">
                       <template v-if="entity">
                         <YTableRow
                           :key="entity.id"
                           class="table-yui-kit__tr table-yui-kit__draggable"
+                          :class="{ 'drag-handle_active': !props.disabled }"
                           :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                         >
                           <YTableTd
@@ -218,7 +225,9 @@
   />
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
+import type { IProductionQueueDragGroup } from '@/components/ProductionTask/interface/production-queue-drag';
 import type {
   ISpecificationProps,
   ISpecificationTableEmit
@@ -254,6 +263,21 @@ const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
   disabled: true
 });
+
+const dragScroll = useTemplateRef<HTMLElement>('dragScroll');
+
+// Разделы изолированы pull/put; ссылка группы не меняется при их обновлении.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'entities',
+  pull: false,
+  put: false
+};
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => dragScroll.value,
+    () => !props.disabled
+  );
 
 const state = reactive<{
   tableSpecification: specificationItemsType[];
@@ -379,6 +403,18 @@ onMounted(async () => {
   height: 40px;
   --td-vertical-padding: 2px;
   --td-horizontal-padding: 5px;
+}
+
+.table-specification.production-queue-drag-enabled {
+  max-height: calc(100dvh - 260px);
+  overflow: auto;
+}
+
+.table-specification.production-queue-drag-enabled > table > thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-overlay);
 }
 
 div.table-yui-kit__border {

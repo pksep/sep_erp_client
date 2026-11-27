@@ -66,7 +66,13 @@ describe('Board tasks in executor production table', () => {
     ).toBe(true);
     expect(
       getExecutorBoardTaskRows(
-        [{ ...tasks[0], attributesOwnerOnly: false }],
+        [
+          {
+            ...tasks[0],
+            responsibleIds: [9],
+            taskPermissions: { responsible: { canEditAttributes: true } }
+          }
+        ],
         '',
         null,
         null,

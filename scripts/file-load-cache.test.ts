@@ -2,6 +2,21 @@ import { describe, expect, it } from 'bun:test';
 import createFileLoadCache from '../src/extensions/file/file-load-cache';
 
 describe('createFileLoadCache', () => {
+  it('keeps zero byte metadata as a successful result', async () => {
+    const cache = createFileLoadCache<number>();
+    let calls = 0;
+    const loader = async (): Promise<number> => {
+      calls += 1;
+
+      return 0;
+    };
+
+    await expect(cache.load('empty.png', loader)).resolves.toBe(0);
+    expect(cache.get('empty.png')).toBe(0);
+    await expect(cache.load('empty.png', loader)).resolves.toBe(0);
+    expect(calls).toBe(1);
+  });
+
   it('deduplicates concurrent loads and caches a successful result', async () => {
     const cache = createFileLoadCache();
     let calls = 0;

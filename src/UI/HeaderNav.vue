@@ -1,13 +1,19 @@
 <template>
-  <header class="header" data-testid="Header" data-tour-id="AppHeader">
-    <div></div>
-    <div></div>
+  <header
+    class="header"
+    data-testid="Header"
+    data-tour-id="AppHeader"
+    :class="{ 'header--mini-app': miniApp }"
+  >
+    <div v-if="!miniApp"></div>
+    <div v-if="!miniApp"></div>
     <div
       class="header__user-menu"
       data-testid="Header-UserMenu"
       @click.capture="blockRestrictedUserMenuItem"
     >
       <button
+        v-if="!miniApp"
         class="header__icon"
         data-testid="Header-UserMenu-Message"
         @click="goToChat"
@@ -15,6 +21,7 @@
         <YIcon name="message" />
       </button>
       <button
+        v-if="!miniApp"
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
         @click="openNotificationModal"
@@ -32,6 +39,7 @@
         </span>
       </button>
       <button
+        v-if="!miniApp"
         class="header__icon header__downloads"
         data-testid="Header-UserMenu-Downloads"
         :aria-expanded="downloads.isOpen"
@@ -65,6 +73,7 @@
   </header>
 
   <NotificationPushMessage
+    v-if="!miniApp"
     :notifications="pushNotifications"
     :open="
       isNotificationPushVisible || taskActivity.pushNotifications.length > 0
@@ -74,14 +83,16 @@
   />
 
   <Teleport to="body">
-    <DownloadsPanel />
+    <DownloadsPanel v-if="!miniApp" />
     <QrAuth
+      v-if="!miniApp"
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
       :value="qrChatUrl"
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
     <NotificationModal
+      v-if="!miniApp"
       :open="state.notificationModalOpen"
       @close="closeNotificationModal"
     />
@@ -89,6 +100,7 @@
 
   <Teleport to="body">
     <DownloadChat
+      v-if="!miniApp"
       data-testid="Header-DownloadChat"
       :open="state.downloadChatModalOpen"
       @unmount-close="() => (state.downloadChatModalOpen = false)"
@@ -130,6 +142,8 @@ import type { IQrLoginCodeResponse } from './QrAuth/interfaces/interfaces';
 import { isHttpError, isUnauthorizedError } from '@pksep/reqi';
 import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
 
+const props = defineProps({ miniApp: Boolean });
+
 const router = useRouter();
 const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
@@ -144,11 +158,13 @@ const openDownloads = (): void => {
   void downloads.open();
 };
 
-watch(
-  () => authStore.getAuth?.id,
-  id => downloads.setUser(id || null),
-  { immediate: true }
-);
+if (!props.miniApp) {
+  watch(
+    () => authStore.getAuth?.id,
+    id => downloads.setUser(id || null),
+    { immediate: true }
+  );
+}
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
@@ -385,8 +401,7 @@ const context = computed(() => ({
   },
   categories: [
     MenuTypeEnum.profile,
-    MenuTypeEnum.qrAuth,
-    MenuTypeEnum.downloadChat,
+    ...(!props.miniApp ? [MenuTypeEnum.qrAuth, MenuTypeEnum.downloadChat] : []),
     MenuTypeEnum.theme,
     MenuTypeEnum.options,
     MenuTypeEnum.help,
@@ -566,7 +581,7 @@ const closeNotificationModal = (): void => {
 watch(
   () => notificationStore.getPushNotificationsKey,
   newKey => {
-    if (!newKey || !pushNotifications.value.length) {
+    if (props.miniApp || !newKey || !pushNotifications.value.length) {
       return;
     }
 
@@ -599,6 +614,8 @@ watch(
 watch(
   () => authStore.getAuth?.token,
   async newToken => {
+    if (props.miniApp) return;
+
     const hasAuthSession = Boolean(authStore.getAuth);
 
     // При выключенном сервисе уведомлений дополнительно гарантируем отсутствие сокета.
@@ -647,12 +664,14 @@ watch(
 );
 
 onMounted(() => {
-  notificationStore.initCrossTabSync();
+  if (!props.miniApp) notificationStore.initCrossTabSync();
 });
 
 onUnmounted(() => {
   isQrDisposed = true;
   cancelQrRefresh();
+  if (props.miniApp) return;
+
   downloads.setUser(null);
   hideNotificationPush();
   notificationStore.cleanupWebSockets();
@@ -679,6 +698,15 @@ onUnmounted(() => {
 
 .logo__text {
   margin-top: 13px;
+}
+
+.header.header--mini-app {
+  position: sticky;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .logo__title {

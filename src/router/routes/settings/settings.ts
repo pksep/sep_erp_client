@@ -1,4 +1,5 @@
 import { RouteRecordRaw } from 'vue-router';
+import { createAppRoutes } from '@/router/routes/apps';
 
 const settingsChildren: RouteRecordRaw[] = [
   {
@@ -6,6 +7,16 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'settings',
     component: () => import('@/views/Settings'),
     meta: {
+      permission: { resource: 'settings.overview', action: 'view' }
+    }
+  },
+  {
+    path: 'apps',
+    component: () => import('@/views/MobileApps/SettingsAppsLayout.vue'),
+    children: createAppRoutes(true),
+    meta: {
+      title: 'Приложения',
+      appsInSettings: true,
       permission: { resource: 'settings.overview', action: 'view' }
     }
   },

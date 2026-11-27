@@ -19,3 +19,11 @@ export const API_ERROR_MESSAGES = {
     'Слишком много запросов. Подождите немного и попробуйте снова.',
   SERVICE_UNAVAILABLE: 'Сервис временно недоступен. Попробуйте позже.'
 } as const;
+
+/** Единое уведомление для локальной и общей обработки отказа в доступе. */
+export const FORBIDDEN_NOTIFICATION = {
+  id: 'global-forbidden-access',
+  title: 'Ограничение доступа',
+  message: API_ERROR_MESSAGES.PERMISSION_DENIED,
+  type: 'e'
+} as const;

@@ -7,10 +7,20 @@
     @file-dropped="fileDropped"
   />
 
+  <input
+    ref="filePicker"
+    type="file"
+    hidden
+    :data-testid="`${props.dataTestid}-FilePicker`"
+    :multiple="!props.singleFileMode"
+    @change="selectFiles"
+  />
+
   <ModalAddFile
     v-if="state.openAddFile"
     :attachment-entity-type="props.attachmentEntityType"
     :data-testid="`${props.dataTestid}-ModalAddFile`"
+    :folder-id="state.uploadFolderId"
     :open="state.openAddFile"
     :parametrs="state.docFiles"
     :upload-permission="props.uploadPermission"
@@ -26,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, reactive } from 'vue';
+import { defineAsyncComponent, reactive, useTemplateRef } from 'vue';
 import { FileDropPayload, IFileLoaderProps } from '@/UI/interfaces/interfaces';
 import DropZone from '@/UI/DropZone.vue';
 
@@ -42,8 +52,27 @@ const emits = defineEmits(['unmount']);
 
 const state = reactive({
   docFiles: [] as File[],
+  uploadFolderId: undefined as number | undefined,
   openAddFile: false
 });
+
+const filePickerRef = useTemplateRef('filePicker');
+
+/** Открывает выбор файлов для внешней кнопки через тот же загрузчик. */
+const openFileDialog = (): void => {
+  // После закрытия загрузчика его поле выбора больше недоступно.
+  if (!filePickerRef.value) return;
+
+  // Сброс позволяет повторно выбрать тот же файл после отмены формы добавления.
+  filePickerRef.value.value = '';
+  filePickerRef.value.click();
+};
+
+/** Передаёт выбранные кнопкой файлы в общий сценарий drag-and-drop. */
+const selectFiles = (): void => {
+  // Общий обработчик игнорирует пустой выбор и открывает существующую форму.
+  fileDropped(filePickerRef.value?.files || null);
+};
 
 /** Передаёт результат загрузки родительскому файловому редактору. */
 const unmount = (res: any): void => emits('unmount', res);
@@ -74,11 +103,13 @@ const fileDropped = (payload: FileDropPayload): void => {
   // Нормализуем формат события до изменения состояния интерфейса.
   const files = normalizeDroppedFiles(payload);
 
-  // Игнорируем отменённый выбор файла и пустой drop.
-  if (!files.length) return;
+  // Повторный drop не должен менять папку уже открытой формы.
+  if (!files.length || state.openAddFile) return;
 
   // Передаём файлы форме и открываем её в рамках одного пользовательского действия.
   state.docFiles = files;
+  // Навигация после открытия формы не должна менять папку назначения.
+  state.uploadFolderId = props.folderId;
   state.openAddFile = true;
 };
 
@@ -87,6 +118,8 @@ const closeModal = (): void => {
   // Закрытие не удаляет уже переданный родителю результат загрузки.
   state.openAddFile = false;
 };
+
+defineExpose({ openFileDialog });
 </script>
 
 <style scoped>

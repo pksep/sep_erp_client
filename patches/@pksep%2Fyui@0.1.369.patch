@@ -1,0 +1,122 @@
+diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
+--- a/dist/sep-yui.mjs
++++ b/dist/sep-yui.mjs
+@@ -84463,35 +84463,87 @@
+     };
+     let h = null, G = !1, W = !1, w = null;
+     const p = () => {
+-      !t.isShow || h !== null || (h = requestAnimationFrame(() => {
+-        if (h = null, !s.value || !o.value || !t.isShow) return;
+-        const R = {}, M = s.value.getBoundingClientRect();
+-        if (G && (G = !1, Y(s.value, M), !t.isShow) || n && W) return;
+-        const S = window.pageYOffset || document.documentElement.scrollTop, v = window.pageXOffset || document.documentElement.scrollLeft;
+-        let L = M.bottom + S, Ig = M.left + v;
+-        const lg = s.value.closest("dialog");
+-        if (lg) {
+-          const x = lg.getBoundingClientRect();
+-          L = M.top - x.top, Ig = M.left - x.left;
+-          const ig = lg.scrollTop, ng = lg.scrollLeft;
+-          L += ig, Ig += ng, L += 10;
++    // Закрытое меню не измеряем, уже запланированный кадр используем повторно.
++    if (!t.isShow || h !== null)
++        return;
++    h = requestAnimationFrame(() => {
++        h = null;
++        if (!s.value || !o.value || !t.isShow)
++            return;
++        const setedStyles = {};
++        const rect = s.value.getBoundingClientRect();
++        // Проверка перекрытия использует то же положение кнопки, что и меню.
++        if (G) {
++            G = false;
++            Y(s.value, rect);
++            if (!t.isShow)
++                return;
+         }
+-        L += 10, R["--popover-top"] = `${L}px`, n || (R["--popover-left"] = `${Ig}px`), ZC(R, o.value), (() => {
+-          if (!o.value) return;
+-          const x = o.value.getBoundingClientRect();
+-          x.right > window.innerWidth && (n ? R["--popover-right"] = "anchor(right) " : R["--popover-right"] = `${M.right - x.width}px`);
+-        })(), R["--popover-right"] && (R.left = "auto", ZC(R, o.value)), W = !0;
+-      }));
+-    }, Y = (R, M) => {
+-      const S = document.elementFromPoint(M.left, M.top), v = document.elementFromPoint(M.right, M.bottom);
+-      !(S && R.contains(S)) && !(v && R.contains(v)) && Z();
+-    }, V = () => {
++        // Измеряем до записи стилей: повторные scroll/resize делят один кадр.
++        const menu = o.value;
++        const floatingRect = menu.getBoundingClientRect();
++        const gap = 10;
++        const padding = 8;
++        const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
++        const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
++        // scrollHeight сохраняет полную высоту, даже если меню уже ограничено max-height.
++        const fullHeight = Math.max(floatingRect.height, menu.scrollHeight + menu.offsetHeight - menu.clientHeight);
++        const below = Math.max(0, viewportHeight - rect.bottom - gap - padding);
++        const above = Math.max(0, rect.top - gap - padding);
++        const opensAbove = fullHeight > below && above > below;
++        const maxHeight = opensAbove ? above : below;
++        const height = Math.min(fullHeight, maxHeight);
++        setedStyles['--popover-max-height'] = `${maxHeight}px`;
++        if (n) {
++            // Anchor сохраняет привязку и внутри dialog, в том числе с transform.
++            setedStyles['--popover-top'] = opensAbove
++                ? 'auto'
++                : `calc(anchor(bottom) + ${gap}px)`;
++            setedStyles['--popover-bottom'] = opensAbove
++                ? `calc(anchor(top) + ${gap}px)`
++                : 'auto';
++            setedStyles['--popover-left'] =
++                rect.left + floatingRect.width > viewportWidth - padding
++                    ? `max(${padding}px, calc(anchor(right) - ${floatingRect.width}px))`
++                    : `max(${padding}px, anchor(left))`;
++        }
++        else {
++            // В браузерах без anchor переводим координаты окна в containing block меню.
++            const parent = menu.offsetParent;
++            const parentRect = parent instanceof HTMLElement && parent !== document.body
++                ? parent.getBoundingClientRect()
++                : null;
++            const offsetTop = parentRect && parent instanceof HTMLElement
++                ? parent.scrollTop - parentRect.top - parent.clientTop
++                : window.scrollY;
++            const offsetLeft = parentRect && parent instanceof HTMLElement
++                ? parent.scrollLeft - parentRect.left - parent.clientLeft
++                : window.scrollX;
++            const top = opensAbove ? rect.top - gap - height : rect.bottom + gap;
++            const left = rect.left + floatingRect.width > viewportWidth - padding
++                ? rect.right - floatingRect.width
++                : rect.left;
++            setedStyles['--popover-top'] = `${Math.max(padding, top) + offsetTop}px`;
++            setedStyles['--popover-left'] =
++                `${Math.max(padding, left) + offsetLeft}px`;
++        }
++        ZC(setedStyles, menu);
++    });
++}, Y = (el, rect) => {
++    const topEl = document.elementFromPoint(rect.left, rect.top);
++    const bottomEl = document.elementFromPoint(rect.right, rect.bottom);
++    // При смене стороны само меню может на один кадр оказаться над кнопкой.
++    if (!(topEl && (el.contains(topEl) || o.value?.contains(topEl))) &&
++        !(bottomEl && (el.contains(bottomEl) || o.value?.contains(bottomEl)))) {
++        Z();
++    }
++}, V = () => {
+       t.isShow && (G = !0, p());
+     }, y = () => {
+       window.addEventListener("scroll", V, {
+         capture: !0,
+         passive: !0
+-      }), n || window.addEventListener("resize", p), w = new IntersectionObserver((R) => {
++      }), window.addEventListener("resize", p), w = new IntersectionObserver((R) => {
+         t.isShow && R.some((M) => !M.isIntersecting) && Z();
+       }), a.value && w.observe(a.value);
+     }, H = () => {
+diff --git a/dist/style.css b/dist/style.css
+--- a/dist/style.css
++++ b/dist/style.css
+@@ -1,0 +2,4 @@
++
++/* Popover viewport placement: keep all actions reachable. */
++.popover-yui-kit__content[data-v-6d2f72d1]{overflow-x:hidden;overflow-y:auto;max-height:var(--popover-max-height,calc(100dvh - 16px));max-width:calc(100dvw - 16px);box-sizing:border-box;transition:background-color .2s ease-in-out,color .2s ease-in-out,border-color .2s ease-in-out,box-shadow .2s ease-in-out}
++@supports(top:anchor(bottom)){.popover-yui-kit__content[data-v-6d2f72d1]{top:var(--popover-top,calc(anchor(bottom) + 10px));bottom:var(--popover-bottom,auto)}}

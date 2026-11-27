@@ -1733,6 +1733,8 @@
                 state.productionTasks.length ||
                 state.isProductionTasksFetchError
               "
+              ref="productionTasksDragTable"
+              class="production-queue-drag-enabled modal-shipments-to-ized__tasks-drag-table"
               data-testid="ModalShipmentsToIzed-ProductionTask-Table"
               :is-error="state.isProductionTasksFetchError"
               @error-handler="handleProductionTasksToggle(true)"
@@ -1804,116 +1806,132 @@
                   </YTableTh>
                 </YHeadTableRow>
               </template>
-              <template #body>
-                <YTableRow
-                  v-for="task of state.productionTasks"
-                  :key="task.id"
-                  class="modal-shipments-to-ized__row"
+              <template #body-group>
+                <Draggable
+                  v-bind="productionQueueDragOptions"
+                  handle=".drag-handle_active"
+                  item-key="id"
+                  tag="tbody"
+                  :disabled="state.isProductionTaskReordering"
+                  :group="productionQueueDragGroup"
+                  :model-value="state.productionTasks"
+                  :move="canMoveProductionTaskRow"
+                  @change="handleProductionTaskOrderChange"
+                  @end="stopQueueDrag"
+                  @start="startQueueDrag"
+                  @unchoose="stopQueueDrag"
                 >
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_production-task-drag"
-                    :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-Drag-${task.id}`"
-                    :draggable="!task.ban && !state.isProductionTaskReordering"
-                    @dragend="resetProductionTaskDrag"
-                    @dragover.prevent="
-                      handleProductionTaskDragOver(task, $event)
-                    "
-                    @dragstart.stop="handleProductionTaskDragStart(task)"
-                    @drop.prevent.stop="handleProductionTaskDrop(task)"
-                    @mousedown.stop
-                  >
-                    <YIcon
-                      v-if="!task.ban"
-                      color="var(--text-light-color)"
-                      name="move"
-                    />
-                  </YTableTd>
-
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_parent-actions"
-                    :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-Actions-${task.id}`"
-                    @click.stop="
-                      !task.parent_production_task_id &&
-                        toggleProductionTaskPopover(
-                          getProductionTaskPopoverKey(task),
-                          $event
-                        )
-                    "
-                    @mousedown.stop
-                  >
-                    <div
-                      class="modal-shipments-to-ized__production-task-actions"
-                    >
-                      <YPopover
-                        v-if="!task.parent_production_task_id"
-                        v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
-                        tooltip="Разделить ПЗ"
-                        :data-testid="`ModalShipmentsToIzed-ProductionTask-${task.id}-Popover`"
-                        :is-show="
-                          productionTaskPopoverState.popoverOpen[
-                            getProductionTaskPopoverKey(task)
-                          ]
-                        "
-                        :options="getProductionTaskPopoverOptions(task)"
-                        @close="
-                          closeProductionTaskPopover(
-                            getProductionTaskPopoverKey(task)
-                          )
-                        "
-                      />
-                    </div>
-                  </YTableTd>
-
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
-                    data-testid="ModalShipmentsToIzed-TbodyProductionTask-Number"
-                  >
-                    <div
-                      class="modal-shipments-to-ized__production-task-number"
-                    >
-                      <span
-                        v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
-                        class="link"
-                        @click.stop="openProductionTask(task.id)"
+                  <template #item="{ element: task }">
+                    <YTableRow class="modal-shipments-to-ized__row">
+                      <YTableTd
+                        class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_production-task-drag"
+                        :class="{
+                          'drag-handle_active':
+                            !task.ban && !state.isProductionTaskReordering
+                        }"
+                        :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-Drag-${task.id}`"
+                        @mousedown.stop
                       >
-                        <ProductionTaskNumber :production-task-id="task.id" />
-                      </span>
-                    </div>
-                  </YTableTd>
+                        <YIcon
+                          v-if="!task.ban"
+                          color="var(--text-light-color)"
+                          name="move"
+                        />
+                      </YTableTd>
 
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
-                    data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
-                  >
-                    {{ getLocalDate(task.due_data) }}
-                  </YTableTd>
+                      <YTableTd
+                        class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_parent-actions"
+                        :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-Actions-${task.id}`"
+                        @click.stop="
+                          !task.parent_production_task_id &&
+                            toggleProductionTaskPopover(
+                              getProductionTaskPopoverKey(task),
+                              $event
+                            )
+                        "
+                        @mousedown.stop
+                      >
+                        <div
+                          class="modal-shipments-to-ized__production-task-actions"
+                        >
+                          <YPopover
+                            v-if="!task.parent_production_task_id"
+                            v-permission-disabled="
+                              PRODUCTION_TASKS_VIEW_PERMISSION
+                            "
+                            tooltip="Разделить ПЗ"
+                            :data-testid="`ModalShipmentsToIzed-ProductionTask-${task.id}-Popover`"
+                            :is-show="
+                              productionTaskPopoverState.popoverOpen[
+                                getProductionTaskPopoverKey(task)
+                              ]
+                            "
+                            :options="getProductionTaskPopoverOptions(task)"
+                            @close="
+                              closeProductionTaskPopover(
+                                getProductionTaskPopoverKey(task)
+                              )
+                            "
+                          />
+                        </div>
+                      </YTableTd>
 
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
-                    data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
-                  >
-                    {{
-                      getLocalDateAndTime(
-                        getProductionTaskPlanReadyDate(task),
-                        true
-                      )
-                    }}
-                  </YTableTd>
+                      <YTableTd
+                        class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                        data-testid="ModalShipmentsToIzed-TbodyProductionTask-Number"
+                      >
+                        <div
+                          class="modal-shipments-to-ized__production-task-number"
+                        >
+                          <span
+                            v-permission-disabled="
+                              PRODUCTION_TASKS_VIEW_PERMISSION
+                            "
+                            class="link"
+                            @click.stop="openProductionTask(task.id)"
+                          >
+                            <ProductionTaskNumber
+                              :production-task-id="task.id"
+                            />
+                          </span>
+                        </div>
+                      </YTableTd>
 
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
-                    data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountShipments"
-                  >
-                    {{ task.quantity }}
-                  </YTableTd>
+                      <YTableTd
+                        class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                        data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
+                      >
+                        {{ getLocalDate(task.due_data) }}
+                      </YTableTd>
 
-                  <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
-                    data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountCreate"
-                  >
-                    {{ task.countCreated }}
-                  </YTableTd>
-                </YTableRow>
+                      <YTableTd
+                        class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                        data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
+                      >
+                        {{
+                          getLocalDateAndTime(
+                            getProductionTaskPlanReadyDate(task),
+                            true
+                          )
+                        }}
+                      </YTableTd>
+
+                      <YTableTd
+                        class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                        data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountShipments"
+                      >
+                        {{ task.quantity }}
+                      </YTableTd>
+
+                      <YTableTd
+                        class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                        data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountCreate"
+                      >
+                        {{ task.countCreated }}
+                      </YTableTd>
+                    </YTableRow>
+                  </template>
+                </Draggable>
               </template>
             </YTable>
 
@@ -2237,8 +2255,17 @@ import {
   onMounted,
   computed,
   watch,
-  defineAsyncComponent
+  defineAsyncComponent,
+  useTemplateRef
 } from 'vue';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
+import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
+import type {
+  IProductionQueueDragGroup,
+  IProductionQueueDragMoveEvent
+} from '@/components/ProductionTask/interface/production-queue-drag';
+import { Table } from '@pksep/yui';
+import Draggable from 'vuedraggable';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -4682,28 +4709,57 @@ const getProductionTaskPopoverOptions = (task: IProductionTaskByEntity) => [
   }
 ];
 
+const productionTasksDragTable = useTemplateRef<InstanceType<typeof Table>>(
+  'productionTasksDragTable'
+);
+
+// Обновления модалки не должны заменять группу уже активного переноса.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'shipment-production-tasks',
+  pull: false,
+  put: false
+};
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => productionTasksDragTable.value?.scrollWrapperRef?.slotRef,
+    () =>
+      state.openModal &&
+      !state.loader &&
+      !state.isProductionTasksLoading &&
+      !state.isProductionTaskReordering
+  );
+
+/** Повторяет ограничения прежнего переноса для источника и цели. */
+const canMoveProductionTaskRow = (
+  event: IProductionQueueDragMoveEvent<IProductionTaskByEntity>
+): boolean => {
+  // Источник и цель должны оставаться активными до завершения переноса.
+  return (
+    !state.isProductionTaskReordering &&
+    !event.draggedContext.element.ban &&
+    Boolean(event.relatedContext.element && !event.relatedContext.element.ban)
+  );
+};
+
+/** Передаёт перенос существующему обработчику сохранения общего порядка. */
+const handleProductionTaskOrderChange = async (
+  change: IResourceQueueOrderChange<IProductionTaskByEntity>
+): Promise<void> => {
+  const target = state.productionTasks[change.moved.newIndex];
+
+  if (!target) return;
+
+  handleProductionTaskDragStart(change.moved.element);
+  await handleProductionTaskDrop(target);
+};
+
 /** Запоминает любое переносимое ПЗ из видимой части глобальной очереди. */
 const handleProductionTaskDragStart = (task: IProductionTaskByEntity): void => {
   // Endpoint таблицы возвращает активные ПЗ, но проверка защищает UI от устаревших данных.
   if (task.ban || state.isProductionTaskReordering) return;
 
   state.draggedProductionTaskId = task.id;
-};
-
-/** Разрешает перенос относительно любого другого ПЗ в таблице. */
-const handleProductionTaskDragOver = (
-  target: IProductionTaskByEntity,
-  event: DragEvent
-): void => {
-  const isAllowed = Boolean(
-    !target.ban &&
-      state.draggedProductionTaskId &&
-      state.draggedProductionTaskId !== target.id
-  );
-
-  if (event.dataTransfer) {
-    event.dataTransfer.dropEffect = isAllowed ? 'move' : 'none';
-  }
 };
 
 /** Сохраняет глобальную перестановку и сразу перечитывает таблицы модалки. */
@@ -4952,6 +5008,10 @@ onMounted(async (): Promise<void> => {
 </script>
 
 <style scoped>
+.modal-shipments-to-ized__tasks-drag-table {
+  max-height: calc(100dvh - 260px);
+}
+
 p {
   margin: 0;
 }

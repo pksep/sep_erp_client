@@ -13,6 +13,7 @@ import type {
   IPersonalTaskSort
 } from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
+import type { IProjectBoardColumnCatalog } from '@/views/TaskBoard/interface/project-task-permissions';
 import type {
   IGanttProjectQuery,
   IGanttProjectSnapshot
@@ -165,6 +166,14 @@ const useBoardApi = () => {
     boardApi.get<any>(`/projects/${projectId}`);
   const fetchProjectBoards = (projectId: number) =>
     boardApi.get<any[]>(`/projects/${projectId}/boards`);
+
+  /** Читает названия колонок для формы проекта тем же списком досок. */
+  const fetchProjectBoardsWithColumnTitles = (
+    projectId: number
+  ): ReturnType<typeof boardApi.get<IProjectBoardColumnCatalog[]>> =>
+    boardApi.get<IProjectBoardColumnCatalog[]>(
+      `/projects/${projectId}/boards?includeColumnTitles=true`
+    );
 
   /** Отбирает исполнителей на сервере, не скачивая полные карточки всех досок. */
   const fetchProjectGantt = (
@@ -472,6 +481,7 @@ const useBoardApi = () => {
     deleteTag,
     fetchProjectInfo,
     fetchProjectBoards,
+    fetchProjectBoardsWithColumnTitles,
     fetchProjectGantt,
     fetchProjectBoardsPage,
     reorderBoards,

@@ -1,4 +1,5 @@
 import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
+import type { IProjectTaskPermissions } from '@/views/TaskBoard/interface/project-task-permissions';
 
 export interface IBoardTagItem {
   value: string;
@@ -29,6 +30,7 @@ export interface IBoardProjectItem {
   description: string;
   tags: IBoardTagItem[];
   attributesOwnerOnly?: boolean;
+  taskPermissions?: IProjectTaskPermissions | null;
   showInProduction?: boolean;
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }
@@ -39,7 +41,7 @@ export interface IBoardProjectForm {
   description: string;
   membersIds: string[];
   tags: IBoardTagItem[];
-  attributesOwnerOnly?: boolean;
+  taskPermissions?: IProjectTaskPermissions | null;
   showInProduction?: boolean;
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }

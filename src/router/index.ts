@@ -52,7 +52,11 @@ router.beforeEach(
       const redirect = to.query.redirect as string | undefined;
       const token = authStore.getAuth?.token;
 
-      if (redirect && token) {
+      if (
+        redirect &&
+        token &&
+        !to.matched.some(record => record.name === 'mobile-app-shell')
+      ) {
         window.location.href = buildRedirectUrl(redirect, token);
         return next(false);
       }

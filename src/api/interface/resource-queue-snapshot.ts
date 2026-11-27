@@ -27,6 +27,8 @@ export interface ResourceQueueSnapshot extends ResourceQueueScope {
   tasks?: ResourceQueueTask[];
   dailyWorkMinutes?: Record<string, number>;
   hasResettableChanges?: boolean;
+  /** Есть сохранённые настройки именно у выбранной работы source. */
+  sourceHasResettableChanges?: boolean;
   dateReferences?: ResourceQueueSnapshot['items'];
 }
 
@@ -63,4 +65,6 @@ export interface ResourceQueueDrag {
   source: ResourceQueueRef;
   target: ResourceQueueRef;
   placement: 'before' | 'after';
+  /** Видимый порядок для мгновенного отображения; не входит в серверную команду. */
+  order?: ResourceQueueRef[];
 }

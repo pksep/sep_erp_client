@@ -1,5 +1,6 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
+import { FORBIDDEN_NOTIFICATION } from '@/utils/constants/api-error-messages';
 import {
   SHOW_MESSAGE_PERSIST_LIFETIME,
   SHOW_MESSAGE_STORAGE_KEY
@@ -136,7 +137,12 @@ const showMessage = (
 
   if (!message) return;
 
-  if (isNeedPersist) {
+  // Отказ в доступе уже показан единым уведомлением и не восстанавливается после reload.
+  const isForbiddenMessage =
+    type === FORBIDDEN_NOTIFICATION.type &&
+    message === FORBIDDEN_NOTIFICATION.message;
+
+  if (isNeedPersist && !isForbiddenMessage) {
     persistShowMessage(title, message, type, id);
   }
 

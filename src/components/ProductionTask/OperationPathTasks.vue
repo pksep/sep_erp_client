@@ -5,7 +5,8 @@
     :aria-busy="isLoading"
   >
     <YTable
-      class="operation-path-tasks__table"
+      ref="dragTable"
+      class="operation-path-tasks__table production-queue-drag-enabled"
       data-testid="OperationPathTasks-Table"
       :is-show-horizontal-scroll="false"
     >
@@ -63,10 +64,24 @@
             v-if="isLoading"
             :count="skeletonTaskCount"
           />
-          <template v-else>
+        </tbody>
+        <Draggable
+          v-if="!isLoading"
+          v-bind="productionQueueDragOptions"
+          handle=".drag-handle_active"
+          item-key="id"
+          tag="tbody"
+          :disabled="isLoading"
+          :group="productionQueueDragGroup"
+          :model-value="state.tasks"
+          :move="canMoveTaskRow"
+          @change="handleTaskRowOrderChange"
+          @end="stopQueueDrag"
+          @start="startQueueDrag"
+          @unchoose="stopQueueDrag"
+        >
+          <template #item="{ element: task }">
             <YTableRow
-              v-for="task of state.tasks"
-              :key="task.id"
               class="operation-path-tasks__task-row"
               :class="{ 'selected-tr': task.id === productionTaskId }"
               :data-testid="`OperationPathTasks-Task-${task.id}`"
@@ -82,12 +97,10 @@
               </YTableTd>
               <YTableTd
                 class="operation-path-tasks__control operation-path-tasks__drag"
-                :draggable="!task.ban && !state.reordering"
+                :class="{
+                  'drag-handle_active': !task.ban && !state.reordering
+                }"
                 @click.stop
-                @dragend="state.draggedId = null"
-                @dragover.prevent
-                @dragstart="state.draggedId = task.id"
-                @drop.prevent.stop="reorderTask(task)"
               >
                 <YIcon
                   v-if="!task.ban"
@@ -150,7 +163,7 @@
               >
             </YTableRow>
           </template>
-        </tbody>
+        </Draggable>
         <OperationPathOrders
           ref="orders"
           :entity-id="entityId"
@@ -182,10 +195,19 @@ import {
   onBeforeUnmount,
   reactive,
   ref,
+  useTemplateRef,
   shallowRef,
   watch
 } from 'vue';
 import type { Component } from 'vue';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
+import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
+import type {
+  IProductionQueueDragGroup,
+  IProductionQueueDragMoveEvent
+} from '@/components/ProductionTask/interface/production-queue-drag';
+import { Table } from '@pksep/yui';
+import Draggable from 'vuedraggable';
 import useProductionTask from '@/api/production-task';
 import { waitForProductionRecalculation } from '@/api/production-recalculation';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
@@ -307,6 +329,31 @@ const refreshTasks = async (): Promise<void> => {
   if (version === state.requestVersion && !state.error) emit('unmount-refresh');
 };
 
+/** Исключает архивные строки и повторный перенос во время сохранения. */
+const canMoveTaskRow = (
+  event: IProductionQueueDragMoveEvent<IProductionTaskByEntity>
+): boolean => {
+  // Сохраняем запрет архивных ПЗ и повторного сохранения очереди.
+  return (
+    !state.reordering &&
+    !event.draggedContext.element.ban &&
+    Boolean(event.relatedContext.element && !event.relatedContext.element.ban)
+  );
+};
+
+/** Сохраняет перенос прежней командой с ожиданием пересчёта и обновления. */
+const handleTaskRowOrderChange = async (
+  change: IResourceQueueOrderChange<IProductionTaskByEntity>
+): Promise<void> => {
+  const target = state.tasks[change.moved.newIndex];
+
+  if (!target) return;
+
+  // Список не меняем до подтверждения серверного порядка.
+  state.draggedId = change.moved.element.id;
+  await reorderTask(target);
+};
+
 /** Сохраняет глобальную очередь тем же endpoint, что и список заказов. */
 const reorderTask = async (target: IProductionTaskByEntity): Promise<void> => {
   const sourceIndex = state.tasks.findIndex(
@@ -394,6 +441,21 @@ const isLoading = computed<boolean>(
   () => state.loading || state.reordering || Boolean(orders.value?.isLoading)
 );
 
+const dragTable = useTemplateRef<InstanceType<typeof Table>>('dragTable');
+
+// Повторный рендер не меняет группу уже захваченной строки.
+const productionQueueDragGroup: IProductionQueueDragGroup = {
+  name: 'operation-path-tasks',
+  pull: false,
+  put: false
+};
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => dragTable.value?.scrollWrapperRef?.slotRef,
+    () => !isLoading.value
+  );
+
 watch(
   isLoading,
   (loading): void => {
@@ -412,6 +474,10 @@ defineExpose({ refresh, isLoading });
 </script>
 
 <style scoped>
+.operation-path-tasks__table {
+  max-height: calc(100dvh - 260px);
+}
+
 .operation-path-tasks {
   /* Штатный scroll-контейнер YTable скругляет рамку и содержимое вместе. */
   --operation-path-orders-height: 356px;

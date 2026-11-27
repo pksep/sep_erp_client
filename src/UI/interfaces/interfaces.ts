@@ -5,6 +5,7 @@ import {
   ActionEntityTypes,
   EnumCompanyType,
   ModelComment,
+  ModelDocuments,
   ModuleIncludeForDocumentEnum,
   ProductionPlanSortField
 } from '@pksep/zod-shared';
@@ -203,7 +204,16 @@ export interface IFileDropEventPayload {
 /** Допустимые варианты данных при выборе или перетаскивании файлов. */
 export type FileDropPayload = File[] | FileList | IFileDropEventPayload | null;
 
+/** Результат общего загрузчика с серверной принадлежностью файлов папке. */
+export interface IFileUploadResult {
+  files?: (ModelDocuments & { folder_id?: number | null })[] | null;
+  message?: string;
+  type?: string;
+}
+
 export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
+  /** Папка запоминается при открытии формы добавления документов. */
+  folderId?: number;
   attachmentEntityType?: ModuleIncludeForDocumentEnum;
   uploadPermission?: TPermissionPolicy;
   typeGetFile?: string;

@@ -1,8 +1,14 @@
 import serverApi from '@/utils/api/server-api';
 import type {
+  IFileFolder,
+  IFileFolderMoveResult,
+  IFileFolderUpdate
+} from '@/components/FileBase/interfaces/file-folder';
+import type {
   IPresignDocumentPutRequest,
   IPresignedDocumentPutResponse
 } from '@/api/interface/documents-presign.interface';
+import type { IBanDocumentRequest } from '@/api/interface/document-archive.interface';
 import {
   AttachDocumentToEntityDtoType,
   IPaginationReturnData,
@@ -28,6 +34,177 @@ export const presignDocumentPut = async (
  * Возвращает методы API для работы с документами.
  */
 const useDocuments = () => {
+  /** Снимает привязку к указанной папке через общий серверный перенос файла. */
+  const removeFileFromFolder = async (
+    folderId: number,
+    documentId: number
+  ): Promise<IFileFolderMoveResult> => {
+    const response = await serverApi.delete<IFileFolderMoveResult>(
+      `/documents/folders/${folderId}/files/${documentId}`,
+      { parsed: true }
+    );
+
+    // Неподтверждённый ответ не должен убирать карточку из текущего списка.
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      response.document_id !== documentId ||
+      response.folder_id !== null ||
+      response.previous_folder_id !== folderId
+    )
+      throw new Error('Некорректный результат переноса файла');
+
+    return response;
+  };
+
+  /** Переносит файл с серверной проверкой доступа к исходной папке и назначению. */
+  const moveFileToFolder = async (
+    folderId: number,
+    documentId: number
+  ): Promise<IFileFolderMoveResult> => {
+    const response = await serverApi.patch<IFileFolderMoveResult>(
+      `/documents/folders/${folderId}/files`,
+      { document_id: documentId },
+      { parsed: true }
+    );
+
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      !('document_id' in response) ||
+      !('folder_id' in response)
+    )
+      throw new Error('Некорректный результат переноса файла');
+
+    return response;
+  };
+
+  /** Возвращает папки выбранного уровня или всех уровней для выбора назначения. */
+  const fetchFolders = async (
+    archived = false,
+    parentId?: number,
+    includeNested = false
+  ): Promise<IFileFolder[]> => {
+    const query = new URLSearchParams({ archived: String(archived) });
+    if (parentId !== undefined) query.set('parent_id', String(parentId));
+    if (includeNested) query.set('include_nested', 'true');
+
+    const response = await serverApi.get<IFileFolder[]>(
+      `/documents/folders?${query}`,
+      {
+        parsed: true
+      }
+    );
+
+    if (!Array.isArray(response)) throw new Error('Некорректный список папок');
+
+    return response;
+  };
+
+  /** Проверяет доступ при переходе по ссылке на папку. */
+  const fetchFolderById = async (id: number): Promise<IFileFolder> => {
+    const response = await serverApi.get<IFileFolder>(
+      `/documents/folders/${id}`,
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
+  /** Использует штатную фильтрацию документов в выбранной папке. */
+  const fetchFolderFiles = async (
+    id: number,
+    data: QueryPaginationDtoType
+  ): Promise<IPaginationReturnData<ModelDocuments>> => {
+    const response = await serverApi.post<
+      IPaginationReturnData<ModelDocuments>
+    >(`/documents/folders/${id}/files`, data, {
+      parsed: true
+    });
+
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      !('rows' in response) ||
+      !('count' in response)
+    )
+      throw new Error('Некорректный список файлов');
+
+    return response;
+  };
+
+  /** Сохраняет название и список пользователей одной операцией. */
+  const updateFolder = async (
+    id: number,
+    data: IFileFolderUpdate
+  ): Promise<IFileFolder> => {
+    const response = await serverApi.patch<IFileFolder>(
+      `/documents/folders/${id}`,
+      data,
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
+  /** Задаёт архивный статус папки без изменения её содержимого. */
+  const archiveFolder = async (
+    id: number,
+    ban: boolean
+  ): Promise<IFileFolder> => {
+    const response = await serverApi.patch<IFileFolder>(
+      `/documents/folders/${id}/archive`,
+      { ban },
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
+  /** Переносит папку целиком, сохраняя её название, файлы и список доступа. */
+  const moveFolder = async (
+    id: number,
+    parentId: number | null
+  ): Promise<IFileFolder> => {
+    const response = await serverApi.patch<IFileFolder>(
+      `/documents/folders/${id}/parent`,
+      { parent_id: parentId },
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
+  /** Создаёт папку выбранного уровня и её доступ одним запросом. */
+  const createFolder = async (
+    name: string,
+    accessUserIds: number[] = [],
+    parentId?: number
+  ): Promise<void> => {
+    // Сохраняем через обычный API-клиент с текущей сессией и обработкой ошибок.
+    await serverApi.post(
+      '/documents/folders',
+      {
+        name,
+        access_user_ids: accessUserIds,
+        ...(parentId === undefined ? {} : { parent_id: parentId })
+      },
+      { parsed: true }
+    );
+  };
+
   /**
    * Получает список документов по параметрам пагинации и фильтрации.
    * @param data параметры пагинации и фильтрации документов
@@ -102,20 +279,22 @@ const useDocuments = () => {
   };
 
   /**
-   * Переключает архивный статус документа.
+   * Переключает архивный статус или явно задаёт его для повторяемого действия.
    * @param data идентификатор документа и флаг открепления
    */
-  const bannedFiles = async (data: {
-    id: number;
-    unpin?: boolean;
-  }): Promise<ModelDocuments | null> => {
+  const bannedFiles = async (
+    data: IBanDocumentRequest
+  ): Promise<ModelDocuments | null> => {
     // Приводим необязательный флаг к boolean для совместимости с текущим URL.
     const unpin = Boolean(data.unpin);
+    const query =
+      data.archived === undefined ? '' : `?archived=${data.archived}`;
 
     // Отправляем DELETE-запрос на архивирование или возврат из архива.
-    const res = await serverApi.delete(`/documents/${data.id}/${unpin}`, {
-      parsed: true
-    });
+    const res = await serverApi.delete(
+      `/documents/${data.id}/${unpin}${query}`,
+      { parsed: true }
+    );
 
     // Возвращаем ответ сервера для обновления состояния и сообщения.
     return res;
@@ -172,6 +351,15 @@ const useDocuments = () => {
   };
 
   return {
+    moveFileToFolder,
+    removeFileFromFolder,
+    moveFolder,
+    fetchFolders,
+    fetchFolderById,
+    fetchFolderFiles,
+    updateFolder,
+    archiveFolder,
+    createFolder,
     fetchFilesByParams,
     fetchArchiveFiles,
     checkNameUniq,

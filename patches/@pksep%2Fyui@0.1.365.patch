@@ -1,0 +1,70 @@
+diff --git a/dist/components/Icon/enum/enum.d.ts b/dist/components/Icon/enum/enum.d.ts
+index 699c411dc02737863dab976d7fb438d591c52210..5b8b7f92a8f89eedabcb2295d340f3e5cf1e5b3e 100644
+--- a/dist/components/Icon/enum/enum.d.ts
++++ b/dist/components/Icon/enum/enum.d.ts
+@@ -191,5 +191,7 @@ export declare enum IconNameEnum {
+     copyValue = "copy-value",
+     computer = "computer",
+     phone = "phone",
+-    plusCycle = "plus-cycle"
++    plusCycle = "plus-cycle",
++    gridView = "grid-view",
++    listView = "list-view"
+ }
+diff --git a/dist/components/Icon/icons.d.ts b/dist/components/Icon/icons.d.ts
+index 380f8f7fd0bac3b99f9d2e7a0b3ea18f2a675b5b..8ac1bfb09e713424a6004754c35e7ea3e8a53125 100644
+--- a/dist/components/Icon/icons.d.ts
++++ b/dist/components/Icon/icons.d.ts
+@@ -205,3 +205,5 @@ export declare const copyValue: IVectorIcon;
+ export declare const computer: IVectorIcon;
+ export declare const phone: IVectorIcon;
+ export declare const plusCycle: IVectorIcon;
++export declare const gridView: IVectorIcon;
++export declare const listView: IVectorIcon;
+diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
+index 47437732e5228ac0182fad4fe7a8536d3d110d77..3a8a3ee4aadde0728d8ec4002f123d150fb6a8f8 100644
+--- a/dist/sep-yui.mjs
++++ b/dist/sep-yui.mjs
+@@ -1876,8 +1876,41 @@ const Dq = {
+     <path d="M5.33337 8H10.6667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+ 
+   `
+-}, UN = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
++};
++bg.gridView = "grid-view";
++bg.listView = "list-view";
++const fileGridViewIcon = {
++  name: bg.gridView,
++  style: 'line',
++  fill: 'none',
++  viewbox: '0 0 16 16',
++  path: `
++    <rect x="1.46667" y="1.46667" width="5.4303" height="5.4303" rx="0.806061" stroke-width="0.933334" stroke="currentColor"/>
++    <rect x="9.1029" y="1.46667" width="5.4303" height="5.4303" rx="0.806061" stroke-width="0.933334" stroke="currentColor"/>
++    <rect x="1.46667" y="9.1029" width="5.4303" height="5.4303" rx="0.806061" stroke-width="0.933334" stroke="currentColor"/>
++    <rect x="9.1029" y="9.10302" width="5.4303" height="5.4303" rx="0.806061" stroke-width="0.933334" stroke="currentColor"/>
++  `
++};
++
++const fileListViewIcon = {
++  name: bg.listView,
++  style: 'line',
++  fill: 'none',
++  viewbox: '0 0 16 16',
++  path: `
++    <path d="M5.33325 4H13.9999" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++    <path d="M5.33325 8H13.9999" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++    <path d="M5.33325 12H13.9999" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++    <path d="M2 4H2.00667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++    <path d="M2 8H2.00667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++    <path d="M2 12H2.00667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++  `
++};
++
++const UN = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+   __proto__: null,
++  gridView: fileGridViewIcon,
++  listView: fileListViewIcon,
+   action: ggg,
+   addPlus: X$,
+   addUser: Qgg,

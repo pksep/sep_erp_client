@@ -1,0 +1,1091 @@
+diff --git a/dist/action/enums/enums.d.ts b/dist/action/enums/enums.d.ts
+index e485acca23f840b14d9aa86187207397c418cee5..5bb68b810da6487f5e4c4a7c47fd27346ae6d349 100644
+--- a/dist/action/enums/enums.d.ts
++++ b/dist/action/enums/enums.d.ts
+@@ -12,6 +12,7 @@ export declare enum ActionEntityTypes {
+     equipment = "equipment",
+     provider = "provider",
+     document = "document",
++    document_folder = "document_folder",
+     material = "material",
+     instrument = "instrument",
+     name_instrument = "name_instrument",
+@@ -92,6 +93,10 @@ export declare const ActionEntityTypesDB: {
+         readonly name: "documents";
+         readonly attributes: readonly ["name"];
+     };
++    readonly document_folder: {
++        readonly name: "document_folders";
++        readonly attributes: readonly ["name"];
++    };
+     readonly material: {
+         readonly name: "material";
+         readonly attributes: readonly ["name"];
+diff --git a/dist/action/enums/enums.js b/dist/action/enums/enums.js
+index 69a1aa7b449e2dfb4c438f4d1ed49a8e637aa474..85f44640774e70162b7069909eea3563993094bd 100644
+--- a/dist/action/enums/enums.js
++++ b/dist/action/enums/enums.js
+@@ -16,6 +16,7 @@ var ActionEntityTypes;
+     ActionEntityTypes["equipment"] = "equipment";
+     ActionEntityTypes["provider"] = "provider";
+     ActionEntityTypes["document"] = "document";
++    ActionEntityTypes["document_folder"] = "document_folder";
+     ActionEntityTypes["material"] = "material";
+     ActionEntityTypes["instrument"] = "instrument";
+     ActionEntityTypes["name_instrument"] = "name_instrument";
+@@ -75,6 +76,10 @@ exports.ActionEntityTypesDB = {
+     [ActionEntityTypes.equipment]: { name: 'equipment', attributes: ['name'] },
+     [ActionEntityTypes.provider]: { name: 'providers', attributes: ['name'] },
+     [ActionEntityTypes.document]: { name: 'documents', attributes: ['name'] },
++    [ActionEntityTypes.document_folder]: {
++        name: 'document_folders',
++        attributes: ['name']
++    },
+     [ActionEntityTypes.material]: { name: 'material', attributes: ['name'] },
+     [ActionEntityTypes.instrument]: {
+         name: 'instrument',
+diff --git a/dist/production-model/index.d.ts b/dist/production-model/index.d.ts
+index 2f3279be333f633f0cc7315c46974de5ef3f9815..5ffa7414f05e2987ebbd587ce82416136d751141 100644
+--- a/dist/production-model/index.d.ts
++++ b/dist/production-model/index.d.ts
+@@ -48,6 +48,54 @@ export declare const ProductionStationSchema: z.ZodObject<{
+ }>;
+ export type ProductionStation = z.infer<typeof ProductionStationSchema>;
+ export type ProductionStationKind = z.infer<typeof ProductionStationKindSchema>;
++/** Стены идут по линиям сетки. Разрыв между отрезками оставляет проход. */
++export declare const ProductionWallSchema: z.ZodObject<{
++    id: z.ZodString;
++    x1: z.ZodNumber;
++    y1: z.ZodNumber;
++    x2: z.ZodNumber;
++    y2: z.ZodNumber;
++}, "strict", z.ZodTypeAny, {
++    id: string;
++    x1: number;
++    y1: number;
++    x2: number;
++    y2: number;
++}, {
++    id: string;
++    x1: number;
++    y1: number;
++    x2: number;
++    y2: number;
++}>;
++export type ProductionWall = z.infer<typeof ProductionWallSchema>;
++/** Зона обозначает участок цеха и не меняет назначения оборудования и ПЗ. */
++export declare const ProductionZoneSchema: z.ZodObject<{
++    id: z.ZodString;
++    name: z.ZodString;
++    color: z.ZodString;
++    x: z.ZodNumber;
++    y: z.ZodNumber;
++    width: z.ZodNumber;
++    depth: z.ZodNumber;
++}, "strict", z.ZodTypeAny, {
++    name: string;
++    id: string;
++    width: number;
++    x: number;
++    y: number;
++    depth: number;
++    color: string;
++}, {
++    name: string;
++    id: string;
++    width: number;
++    x: number;
++    y: number;
++    depth: number;
++    color: string;
++}>;
++export type ProductionZone = z.infer<typeof ProductionZoneSchema>;
+ export declare const ProductionModelDimensionsSchema: z.ZodObject<{
+     columns: z.ZodNumber;
+     rows: z.ZodNumber;
+@@ -65,8 +113,12 @@ export declare const stationFootprint: (station: ProductionStation) => {
+     width: number;
+     depth: number;
+ };
++/** Касание границы допустимо, пересечение внутренней площади станка запрещено. */
++export declare const wallIntersectsStation: (wall: ProductionWall, station: ProductionStation) => boolean;
++/** Единая проверка стены для редактора, перемещения и серверного сохранения. */
++export declare const canPlaceWall: (wall: ProductionWall, walls: readonly ProductionWall[], stations: readonly ProductionStation[], dimensions?: ProductionModelDimensions) => boolean;
+ /** Общая для редактора и сервера проверка границ и пересечений мест. */
+-export declare const canPlaceStation: (station: ProductionStation, stations: readonly ProductionStation[], dimensions?: ProductionModelDimensions) => boolean;
++export declare const canPlaceStation: (station: ProductionStation, stations: readonly ProductionStation[], dimensions?: ProductionModelDimensions, walls?: readonly ProductionWall[]) => boolean;
+ export declare const ProductionModelLayoutSchema: z.ZodEffects<z.ZodObject<{
+     version: z.ZodLiteral<1>;
+     columns: z.ZodOptional<z.ZodNumber>;
+@@ -111,6 +163,50 @@ export declare const ProductionModelLayoutSchema: z.ZodEffects<z.ZodObject<{
+         depth: number;
+         rotation: 0 | 90;
+     }>, "many">;
++    walls: z.ZodOptional<z.ZodArray<z.ZodObject<{
++        id: z.ZodString;
++        x1: z.ZodNumber;
++        y1: z.ZodNumber;
++        x2: z.ZodNumber;
++        y2: z.ZodNumber;
++    }, "strict", z.ZodTypeAny, {
++        id: string;
++        x1: number;
++        y1: number;
++        x2: number;
++        y2: number;
++    }, {
++        id: string;
++        x1: number;
++        y1: number;
++        x2: number;
++        y2: number;
++    }>, "many">>;
++    zones: z.ZodOptional<z.ZodArray<z.ZodObject<{
++        id: z.ZodString;
++        name: z.ZodString;
++        color: z.ZodString;
++        x: z.ZodNumber;
++        y: z.ZodNumber;
++        width: z.ZodNumber;
++        depth: z.ZodNumber;
++    }, "strict", z.ZodTypeAny, {
++        name: string;
++        id: string;
++        width: number;
++        x: number;
++        y: number;
++        depth: number;
++        color: string;
++    }, {
++        name: string;
++        id: string;
++        width: number;
++        x: number;
++        y: number;
++        depth: number;
++        color: string;
++    }>, "many">>;
+ }, "strict", z.ZodTypeAny, {
+     version: 1;
+     stations: {
+@@ -129,6 +225,22 @@ export declare const ProductionModelLayoutSchema: z.ZodEffects<z.ZodObject<{
+     }[];
+     rows?: number | undefined;
+     columns?: number | undefined;
++    walls?: {
++        id: string;
++        x1: number;
++        y1: number;
++        x2: number;
++        y2: number;
++    }[] | undefined;
++    zones?: {
++        name: string;
++        id: string;
++        width: number;
++        x: number;
++        y: number;
++        depth: number;
++        color: string;
++    }[] | undefined;
+ }, {
+     version: 1;
+     stations: {
+@@ -147,6 +259,22 @@ export declare const ProductionModelLayoutSchema: z.ZodEffects<z.ZodObject<{
+     }[];
+     rows?: number | undefined;
+     columns?: number | undefined;
++    walls?: {
++        id: string;
++        x1: number;
++        y1: number;
++        x2: number;
++        y2: number;
++    }[] | undefined;
++    zones?: {
++        name: string;
++        id: string;
++        width: number;
++        x: number;
++        y: number;
++        depth: number;
++        color: string;
++    }[] | undefined;
+ }>, {
+     version: 1;
+     stations: {
+@@ -165,6 +293,22 @@ export declare const ProductionModelLayoutSchema: z.ZodEffects<z.ZodObject<{
+     }[];
+     rows?: number | undefined;
+     columns?: number | undefined;
++    walls?: {
++        id: string;
++        x1: number;
++        y1: number;
++        x2: number;
++        y2: number;
++    }[] | undefined;
++    zones?: {
++        name: string;
++        id: string;
++        width: number;
++        x: number;
++        y: number;
++        depth: number;
++        color: string;
++    }[] | undefined;
+ }, {
+     version: 1;
+     stations: {
+@@ -183,6 +327,22 @@ export declare const ProductionModelLayoutSchema: z.ZodEffects<z.ZodObject<{
+     }[];
+     rows?: number | undefined;
+     columns?: number | undefined;
++    walls?: {
++        id: string;
++        x1: number;
++        y1: number;
++        x2: number;
++        y2: number;
++    }[] | undefined;
++    zones?: {
++        name: string;
++        id: string;
++        width: number;
++        x: number;
++        y: number;
++        depth: number;
++        color: string;
++    }[] | undefined;
+ }>;
+ export declare const SaveProductionModelSchema: z.ZodObject<{
+     revision: z.ZodNumber;
+@@ -230,6 +390,50 @@ export declare const SaveProductionModelSchema: z.ZodObject<{
+             depth: number;
+             rotation: 0 | 90;
+         }>, "many">;
++        walls: z.ZodOptional<z.ZodArray<z.ZodObject<{
++            id: z.ZodString;
++            x1: z.ZodNumber;
++            y1: z.ZodNumber;
++            x2: z.ZodNumber;
++            y2: z.ZodNumber;
++        }, "strict", z.ZodTypeAny, {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }, {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }>, "many">>;
++        zones: z.ZodOptional<z.ZodArray<z.ZodObject<{
++            id: z.ZodString;
++            name: z.ZodString;
++            color: z.ZodString;
++            x: z.ZodNumber;
++            y: z.ZodNumber;
++            width: z.ZodNumber;
++            depth: z.ZodNumber;
++        }, "strict", z.ZodTypeAny, {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }, {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }>, "many">>;
+     }, "strict", z.ZodTypeAny, {
+         version: 1;
+         stations: {
+@@ -248,6 +452,22 @@ export declare const SaveProductionModelSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }, {
+         version: 1;
+         stations: {
+@@ -266,6 +486,22 @@ export declare const SaveProductionModelSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }>, {
+         version: 1;
+         stations: {
+@@ -284,6 +520,22 @@ export declare const SaveProductionModelSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }, {
+         version: 1;
+         stations: {
+@@ -302,6 +554,22 @@ export declare const SaveProductionModelSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }>;
+ }, "strict", z.ZodTypeAny, {
+     revision: number;
+@@ -323,6 +591,22 @@ export declare const SaveProductionModelSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     };
+ }, {
+     revision: number;
+@@ -344,6 +628,22 @@ export declare const SaveProductionModelSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     };
+ }>;
+ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+@@ -392,6 +692,50 @@ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+             depth: number;
+             rotation: 0 | 90;
+         }>, "many">;
++        walls: z.ZodOptional<z.ZodArray<z.ZodObject<{
++            id: z.ZodString;
++            x1: z.ZodNumber;
++            y1: z.ZodNumber;
++            x2: z.ZodNumber;
++            y2: z.ZodNumber;
++        }, "strict", z.ZodTypeAny, {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }, {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }>, "many">>;
++        zones: z.ZodOptional<z.ZodArray<z.ZodObject<{
++            id: z.ZodString;
++            name: z.ZodString;
++            color: z.ZodString;
++            x: z.ZodNumber;
++            y: z.ZodNumber;
++            width: z.ZodNumber;
++            depth: z.ZodNumber;
++        }, "strict", z.ZodTypeAny, {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }, {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }>, "many">>;
+     }, "strict", z.ZodTypeAny, {
+         version: 1;
+         stations: {
+@@ -410,6 +754,22 @@ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }, {
+         version: 1;
+         stations: {
+@@ -428,6 +788,22 @@ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }>, {
+         version: 1;
+         stations: {
+@@ -446,6 +822,22 @@ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }, {
+         version: 1;
+         stations: {
+@@ -464,6 +856,22 @@ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     }>;
+     updatedAt: z.ZodNullable<z.ZodString>;
+     updatedBy: z.ZodNullable<z.ZodNumber>;
+@@ -488,6 +896,22 @@ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     };
+     updatedBy: number | null;
+ }, {
+@@ -511,6 +935,22 @@ export declare const ProductionModelSnapshotSchema: z.ZodObject<{
+         }[];
+         rows?: number | undefined;
+         columns?: number | undefined;
++        walls?: {
++            id: string;
++            x1: number;
++            y1: number;
++            x2: number;
++            y2: number;
++        }[] | undefined;
++        zones?: {
++            name: string;
++            id: string;
++            width: number;
++            x: number;
++            y: number;
++            depth: number;
++            color: string;
++        }[] | undefined;
+     };
+     updatedBy: number | null;
+ }>;
+diff --git a/dist/production-model/index.js b/dist/production-model/index.js
+index 04c0cc4dd53826e08c58c9377a716bcfa724a7ec..6cc68458e642f170d5ded60bde7a37ab676961b3 100644
+--- a/dist/production-model/index.js
++++ b/dist/production-model/index.js
+@@ -1,6 +1,6 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.ProductionModelSnapshotSchema = exports.SaveProductionModelSchema = exports.ProductionModelLayoutSchema = exports.canPlaceStation = exports.stationFootprint = exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS = exports.ProductionModelDimensionsSchema = exports.ProductionStationSchema = exports.ProductionStationKindSchema = exports.PRODUCTION_EQUIPMENT_DEPTH = exports.PRODUCTION_EQUIPMENT_WIDTH = exports.PRODUCTION_MODEL_EXPANSION_STEP = exports.PRODUCTION_MODEL_MAX_SIZE = exports.PRODUCTION_MODEL_ROWS = exports.PRODUCTION_MODEL_COLUMNS = void 0;
++exports.ProductionModelSnapshotSchema = exports.SaveProductionModelSchema = exports.ProductionModelLayoutSchema = exports.canPlaceStation = exports.canPlaceWall = exports.wallIntersectsStation = exports.stationFootprint = exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS = exports.ProductionModelDimensionsSchema = exports.ProductionZoneSchema = exports.ProductionWallSchema = exports.ProductionStationSchema = exports.ProductionStationKindSchema = exports.PRODUCTION_EQUIPMENT_DEPTH = exports.PRODUCTION_EQUIPMENT_WIDTH = exports.PRODUCTION_MODEL_EXPANSION_STEP = exports.PRODUCTION_MODEL_MAX_SIZE = exports.PRODUCTION_MODEL_ROWS = exports.PRODUCTION_MODEL_COLUMNS = void 0;
+ const zod_1 = require("zod");
+ const equipment_preview_schema_1 = require("../equipment/schemas/equipment-preview.schema");
+ exports.PRODUCTION_MODEL_COLUMNS = 20;
+@@ -26,6 +26,28 @@ exports.ProductionStationSchema = zod_1.z
+     rotation: zod_1.z.union([zod_1.z.literal(0), zod_1.z.literal(90)])
+ })
+     .strict();
++/** Стены идут по линиям сетки. Разрыв между отрезками оставляет проход. */
++exports.ProductionWallSchema = zod_1.z
++    .object({
++    id: zod_1.z.string().uuid(),
++    x1: zod_1.z.number().int().nonnegative(),
++    y1: zod_1.z.number().int().nonnegative(),
++    x2: zod_1.z.number().int().nonnegative(),
++    y2: zod_1.z.number().int().nonnegative()
++})
++    .strict();
++/** Зона обозначает участок цеха и не меняет назначения оборудования и ПЗ. */
++exports.ProductionZoneSchema = zod_1.z
++    .object({
++    id: zod_1.z.string().uuid(),
++    name: zod_1.z.string().trim().min(1).max(80),
++    color: zod_1.z.string().regex(/^#[0-9a-fA-F]{6}$/),
++    x: zod_1.z.number().int().nonnegative(),
++    y: zod_1.z.number().int().nonnegative(),
++    width: zod_1.z.number().int().positive(),
++    depth: zod_1.z.number().int().positive()
++})
++    .strict();
+ exports.ProductionModelDimensionsSchema = zod_1.z.object({
+     columns: zod_1.z
+         .number()
+@@ -47,8 +69,46 @@ const stationFootprint = (station) => station.rotation === 90
+     ? { width: station.depth, depth: station.width }
+     : { width: station.width, depth: station.depth };
+ exports.stationFootprint = stationFootprint;
++/** Касание границы допустимо, пересечение внутренней площади станка запрещено. */
++const wallIntersectsStation = (wall, station) => {
++    const size = (0, exports.stationFootprint)(station);
++    return wall.x1 === wall.x2
++        ? wall.x1 > station.x &&
++            wall.x1 < station.x + size.width &&
++            Math.max(wall.y1, wall.y2) > station.y &&
++            Math.min(wall.y1, wall.y2) < station.y + size.depth
++        : wall.y1 > station.y &&
++            wall.y1 < station.y + size.depth &&
++            Math.max(wall.x1, wall.x2) > station.x &&
++            Math.min(wall.x1, wall.x2) < station.x + size.width;
++};
++exports.wallIntersectsStation = wallIntersectsStation;
++/** Единая проверка стены для редактора, перемещения и серверного сохранения. */
++const canPlaceWall = (wall, walls, stations, dimensions = exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS) => {
++    const vertical = wall.x1 === wall.x2;
++    if (!exports.ProductionWallSchema.safeParse(wall).success ||
++        vertical === (wall.y1 === wall.y2) ||
++        Math.max(wall.x1, wall.x2) > dimensions.columns ||
++        Math.max(wall.y1, wall.y2) > dimensions.rows ||
++        stations.some(station => (0, exports.wallIntersectsStation)(wall, station)))
++        return false;
++    return walls.every(other => {
++        if (wall.id === other.id)
++            return true;
++        if (vertical && other.x1 === other.x2 && wall.x1 === other.x1) {
++            return (Math.max(Math.min(wall.y1, wall.y2), Math.min(other.y1, other.y2)) >=
++                Math.min(Math.max(wall.y1, wall.y2), Math.max(other.y1, other.y2)));
++        }
++        if (!vertical && other.y1 === other.y2 && wall.y1 === other.y1) {
++            return (Math.max(Math.min(wall.x1, wall.x2), Math.min(other.x1, other.x2)) >=
++                Math.min(Math.max(wall.x1, wall.x2), Math.max(other.x1, other.x2)));
++        }
++        return true;
++    });
++};
++exports.canPlaceWall = canPlaceWall;
+ /** Общая для редактора и сервера проверка границ и пересечений мест. */
+-const canPlaceStation = (station, stations, dimensions = exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS) => {
++const canPlaceStation = (station, stations, dimensions = exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS, walls = []) => {
+     const size = (0, exports.stationFootprint)(station);
+     if (!Number.isInteger(station.x) ||
+         !Number.isInteger(station.y) ||
+@@ -57,15 +117,16 @@ const canPlaceStation = (station, stations, dimensions = exports.DEFAULT_PRODUCT
+         station.x + size.width > dimensions.columns ||
+         station.y + size.depth > dimensions.rows)
+         return false;
+-    return stations.every(other => {
+-        if (other.id === station.id)
+-            return true;
+-        const otherSize = (0, exports.stationFootprint)(other);
+-        return (station.x + size.width <= other.x ||
+-            other.x + otherSize.width <= station.x ||
+-            station.y + size.depth <= other.y ||
+-            other.y + otherSize.depth <= station.y);
+-    });
++    return (!walls.some(wall => (0, exports.wallIntersectsStation)(wall, station)) &&
++        stations.every(other => {
++            if (other.id === station.id)
++                return true;
++            const otherSize = (0, exports.stationFootprint)(other);
++            return (station.x + size.width <= other.x ||
++                other.x + otherSize.width <= station.x ||
++                station.y + size.depth <= other.y ||
++                other.y + otherSize.depth <= station.y);
++        }));
+ };
+ exports.canPlaceStation = canPlaceStation;
+ exports.ProductionModelLayoutSchema = zod_1.z
+@@ -74,33 +135,60 @@ exports.ProductionModelLayoutSchema = zod_1.z
+     // Старые опубликованные карты без размеров сохраняют исходные границы.
+     columns: exports.ProductionModelDimensionsSchema.shape.columns.optional(),
+     rows: exports.ProductionModelDimensionsSchema.shape.rows.optional(),
+-    stations: zod_1.z.array(exports.ProductionStationSchema).max(60)
++    stations: zod_1.z.array(exports.ProductionStationSchema).max(60),
++    walls: zod_1.z.array(exports.ProductionWallSchema).max(300).optional(),
++    zones: zod_1.z.array(exports.ProductionZoneSchema).max(100).optional()
+ })
+     .strict()
+     .superRefine((layout, context) => {
++    var _a, _b, _c, _d;
+     const ids = new Set();
+     const equipmentIds = new Set();
++    const dimensions = {
++        columns: (_a = layout.columns) !== null && _a !== void 0 ? _a : exports.PRODUCTION_MODEL_COLUMNS,
++        rows: (_b = layout.rows) !== null && _b !== void 0 ? _b : exports.PRODUCTION_MODEL_ROWS
++    };
+     layout.stations.forEach((station, index) => {
+-        var _a, _b;
+         const duplicate = ids.has(station.id) ||
+             (station.equipmentId !== null && equipmentIds.has(station.equipmentId));
+         if (duplicate ||
+-            !(0, exports.canPlaceStation)(station, layout.stations, {
+-                columns: (_a = layout.columns) !== null && _a !== void 0 ? _a : exports.PRODUCTION_MODEL_COLUMNS,
+-                rows: (_b = layout.rows) !== null && _b !== void 0 ? _b : exports.PRODUCTION_MODEL_ROWS
+-            })) {
++            !(0, exports.canPlaceStation)(station, layout.stations, dimensions, layout.walls)) {
+             context.addIssue({
+                 code: zod_1.z.ZodIssueCode.custom,
+                 path: ['stations', index],
+                 message: duplicate
+                     ? 'Место или оборудование уже добавлено на карту'
+-                    : 'Место выходит за границы цеха или пересекается с другим местом'
++                    : 'Место выходит за границы цеха или пересекается с оборудованием или стеной'
+             });
+         }
+         ids.add(station.id);
+         if (station.equipmentId !== null)
+             equipmentIds.add(station.equipmentId);
+     });
++    ((_c = layout.walls) !== null && _c !== void 0 ? _c : []).forEach((wall, index) => {
++        var _a;
++        if (ids.has(wall.id) ||
++            !(0, exports.canPlaceWall)(wall, (_a = layout.walls) !== null && _a !== void 0 ? _a : [], layout.stations, dimensions)) {
++            context.addIssue({
++                code: zod_1.z.ZodIssueCode.custom,
++                path: ['walls', index],
++                message: 'Стена должна идти по сетке внутри цеха, не повторять другую стену и не пересекать оборудование'
++            });
++        }
++        ids.add(wall.id);
++    });
++    ((_d = layout.zones) !== null && _d !== void 0 ? _d : []).forEach((zone, index) => {
++        if (ids.has(zone.id) ||
++            zone.x + zone.width > dimensions.columns ||
++            zone.y + zone.depth > dimensions.rows) {
++            context.addIssue({
++                code: zod_1.z.ZodIssueCode.custom,
++                path: ['zones', index],
++                message: 'Зона выходит за границы цеха или уже добавлена'
++            });
++        }
++        ids.add(zone.id);
++    });
+ });
+ exports.SaveProductionModelSchema = zod_1.z
+     .object({
+diff --git a/dist/assemble/dto/assembly-paginate.dto.js b/dist/assemble/dto/assembly-paginate.dto.js
+--- a/dist/assemble/dto/assembly-paginate.dto.js
++++ b/dist/assemble/dto/assembly-paginate.dto.js
+@@ -1,9 +1,14 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.AssemblyPaginateDtoZod = void 0;
++exports.AssemblyPaginateDtoZod = exports.AssemblyPlanSortRuleSchema = exports.AssemblyPlanSortField = void 0;
+ const zod_1 = require("zod");
+ const utils_1 = require("../../utils");
+ const IzdTypeEnum = zod_1.z.enum([utils_1.IzdType.product, utils_1.IzdType.cbed]);
++/** Начало работ доступно для сортировки комплектации на план. */
++exports.AssemblyPlanSortField = Object.assign(Object.assign({}, utils_1.ProductionPlanSortField), { startTime: utils_1.tablesEnumConfig.startTime });
++exports.AssemblyPlanSortRuleSchema = utils_1.ProductionPlanSortRuleSchema.extend({
++    sortField: zod_1.z.nativeEnum(exports.AssemblyPlanSortField).nullable().optional()
++});
+ exports.AssemblyPaginateDtoZod = zod_1.z.object({
+     type: IzdTypeEnum,
+     page: zod_1.z.number().int().optional(),
+@@ -11,5 +16,5 @@
+     byParents: zod_1.z.custom().nullable().optional(),
+     byOrder: zod_1.z.custom().nullable().optional(),
+     isShowDeactivate: zod_1.z.boolean(),
+-    sort: zod_1.z.array(utils_1.ProductionPlanSortRuleSchema).optional().default([])
++    sort: zod_1.z.array(exports.AssemblyPlanSortRuleSchema).optional().default([])
+ });
+diff --git a/dist/assemble/dto/assembly-paginate.dto.d.ts b/dist/assemble/dto/assembly-paginate.dto.d.ts
+--- a/dist/assemble/dto/assembly-paginate.dto.d.ts
++++ b/dist/assemble/dto/assembly-paginate.dto.d.ts
+@@ -1,6 +1,38 @@
+ import { z } from 'zod';
+-import { IzdType } from '../../utils';
++import { IzdType, ProductionPlanSortField, tablesEnumConfig } from '../../utils';
+ import { IFiltersByByOrder, IFiltersByParents } from '../../production-tasks';
++/** Начало работ доступно для сортировки комплектации на план. */
++export declare const AssemblyPlanSortField: {
++    readonly startTime: tablesEnumConfig.startTime;
++    readonly calculateNeedsTime: ProductionPlanSortField.calculateNeedsTime;
++    readonly calculatedCreateTime: ProductionPlanSortField.calculatedCreateTime;
++    readonly warehouseReadinessDate: ProductionPlanSortField.warehouseReadinessDate;
++    readonly orderedByProduction: ProductionPlanSortField.orderedByProduction;
++    readonly productionDelay: ProductionPlanSortField.productionDelay;
++    readonly startTimeDelay: ProductionPlanSortField.startTimeDelay;
++    readonly calculatedStartTimeDelay: ProductionPlanSortField.calculatedStartTimeDelay;
++};
++export type AssemblyPlanSortField = (typeof AssemblyPlanSortField)[keyof typeof AssemblyPlanSortField];
++export declare const AssemblyPlanSortRuleSchema: z.ZodObject<{
++    sortDesc: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++} & {
++    sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<{
++        readonly startTime: tablesEnumConfig.startTime;
++        readonly calculateNeedsTime: ProductionPlanSortField.calculateNeedsTime;
++        readonly calculatedCreateTime: ProductionPlanSortField.calculatedCreateTime;
++        readonly warehouseReadinessDate: ProductionPlanSortField.warehouseReadinessDate;
++        readonly orderedByProduction: ProductionPlanSortField.orderedByProduction;
++        readonly productionDelay: ProductionPlanSortField.productionDelay;
++        readonly startTimeDelay: ProductionPlanSortField.startTimeDelay;
++        readonly calculatedStartTimeDelay: ProductionPlanSortField.calculatedStartTimeDelay;
++    }>>>;
++}, "strip", z.ZodTypeAny, {
++    sortDesc: boolean;
++    sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
++}, {
++    sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
++    sortDesc?: boolean | undefined;
++}>;
+ export declare const AssemblyPaginateDtoZod: z.ZodObject<{
+     type: z.ZodEnum<[IzdType.product, IzdType.cbed]>;
+     page: z.ZodOptional<z.ZodNumber>;
+@@ -9,20 +41,30 @@
+     byOrder: z.ZodOptional<z.ZodNullable<z.ZodType<IFiltersByByOrder, z.ZodTypeDef, IFiltersByByOrder>>>;
+     isShowDeactivate: z.ZodBoolean;
+     sort: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
+-        sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<typeof import("../../utils").ProductionPlanSortField>>>;
+         sortDesc: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++    } & {
++        sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<{
++            readonly startTime: tablesEnumConfig.startTime;
++            readonly calculateNeedsTime: ProductionPlanSortField.calculateNeedsTime;
++            readonly calculatedCreateTime: ProductionPlanSortField.calculatedCreateTime;
++            readonly warehouseReadinessDate: ProductionPlanSortField.warehouseReadinessDate;
++            readonly orderedByProduction: ProductionPlanSortField.orderedByProduction;
++            readonly productionDelay: ProductionPlanSortField.productionDelay;
++            readonly startTimeDelay: ProductionPlanSortField.startTimeDelay;
++            readonly calculatedStartTimeDelay: ProductionPlanSortField.calculatedStartTimeDelay;
++        }>>>;
+     }, "strip", z.ZodTypeAny, {
+         sortDesc: boolean;
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+     }, {
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+         sortDesc?: boolean | undefined;
+     }>, "many">>>;
+ }, "strip", z.ZodTypeAny, {
+     type: IzdType.product | IzdType.cbed;
+     sort: {
+         sortDesc: boolean;
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+     }[];
+     searchString: string;
+     isShowDeactivate: boolean;
+@@ -33,7 +75,7 @@
+     type: IzdType.product | IzdType.cbed;
+     isShowDeactivate: boolean;
+     sort?: {
+-        sortField?: import("../../utils").ProductionPlanSortField | null | undefined;
++        sortField?: ProductionPlanSortField | tablesEnumConfig.startTime | null | undefined;
+         sortDesc?: boolean | undefined;
+     }[] | undefined;
+     page?: number | undefined;
+diff --git a/dist/unified-mcp.js b/dist/unified-mcp.js
+new file mode 100644
+index 0000000..479fb96
+--- /dev/null
++++ b/dist/unified-mcp.js
+@@ -0,0 +1,33 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.UnifiedMcpConsentViewSchema = exports.UnifiedMcpConsentSchema = exports.UnifiedMcpScopes = void 0;
++const zod_1 = require("zod");
++exports.UnifiedMcpScopes = [
++    'erp:read',
++    'erp:write',
++    'erp:archive',
++    'board:read',
++    'board:write',
++    'board:members',
++    'board:archive',
++    'knowledge:read',
++    'knowledge:write',
++    'knowledge:archive',
++    'chat:read',
++    'chat:write',
++    'chat:react'
++];
++exports.UnifiedMcpConsentSchema = zod_1.z
++    .object({
++    decision: zod_1.z.enum(['approve', 'deny']),
++    scopes: zod_1.z.array(zod_1.z.enum(exports.UnifiedMcpScopes)).max(exports.UnifiedMcpScopes.length),
++    nonce: zod_1.z.string().regex(/^[a-f0-9]{64}$/)
++})
++    .strict();
++exports.UnifiedMcpConsentViewSchema = zod_1.z.object({
++    clientName: zod_1.z.string(),
++    clientId: zod_1.z.string(),
++    redirectOrigin: zod_1.z.string().url(),
++    scopes: zod_1.z.array(zod_1.z.enum(exports.UnifiedMcpScopes)),
++    nonce: zod_1.z.string().regex(/^[a-f0-9]{64}$/)
++});
+diff --git a/dist/unified-mcp.d.ts b/dist/unified-mcp.d.ts
+new file mode 100644
+index 0000000..6b0de21
+--- /dev/null
++++ b/dist/unified-mcp.d.ts
+@@ -0,0 +1,92 @@
++import { z } from 'zod';
++export type UnifiedMcpSource = 'erp' | 'board' | 'knowledge' | 'chat';
++export declare const UnifiedMcpScopes: readonly ["erp:read", "erp:write", "erp:archive", "board:read", "board:write", "board:members", "board:archive", "knowledge:read", "knowledge:write", "knowledge:archive", "chat:read", "chat:write", "chat:react"];
++export type UnifiedMcpScope = (typeof UnifiedMcpScopes)[number];
++export declare const UnifiedMcpConsentSchema: z.ZodObject<{
++    decision: z.ZodEnum<["approve", "deny"]>;
++    scopes: z.ZodArray<z.ZodEnum<["erp:read", "erp:write", "erp:archive", "board:read", "board:write", "board:members", "board:archive", "knowledge:read", "knowledge:write", "knowledge:archive", "chat:read", "chat:write", "chat:react"]>, "many">;
++    nonce: z.ZodString;
++}, "strict", z.ZodTypeAny, {
++    decision: "approve" | "deny";
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++}, {
++    decision: "approve" | "deny";
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++}>;
++export type UnifiedMcpConsent = z.infer<typeof UnifiedMcpConsentSchema>;
++export interface UnifiedMcpAuthorization {
++    clientId: string;
++    clientName: string;
++    redirectUri: string;
++    codeChallenge: string;
++    resource: string;
++    scopes: UnifiedMcpScope[];
++    state?: string;
++    userId?: number;
++    nonce?: string;
++    parentToken?: string;
++    session?: UnifiedMcpSessionBinding;
++}
++export interface UnifiedMcpGrant {
++    clientId: string;
++    resource: string;
++    scopes: UnifiedMcpScope[];
++    parentToken?: string;
++    connectionId?: string;
++    userId: number;
++    expiresAt: number;
++}
++export interface UnifiedMcpSessionBinding {
++    userId: number;
++    sessionId: string;
++    expiresAt: number;
++    centralSessionGrant?: string;
++}
++export interface UnifiedMcpConnection {
++    id: string;
++    clientId: string;
++    resource: string;
++    scopes: UnifiedMcpScope[];
++    userId: number;
++    session: UnifiedMcpSessionBinding;
++    expiresAt: number;
++    refreshHash: string;
++    rotation?: {
++        previousHash: string;
++        nonce: string;
++        accessExpiresAt: number;
++    };
++}
++export interface UnifiedMcpRefreshReference {
++    connectionId: string;
++    clientId: string;
++    expiresAt: number;
++}
++export interface UnifiedMcpActor {
++    id: number;
++    tabel: string;
++    clientId: string;
++    scopes: UnifiedMcpScope[];
++}
++export declare const UnifiedMcpConsentViewSchema: z.ZodObject<{
++    clientName: z.ZodString;
++    clientId: z.ZodString;
++    redirectOrigin: z.ZodString;
++    scopes: z.ZodArray<z.ZodEnum<["erp:read", "erp:write", "erp:archive", "board:read", "board:write", "board:members", "board:archive", "knowledge:read", "knowledge:write", "knowledge:archive", "chat:read", "chat:write", "chat:react"]>, "many">;
++    nonce: z.ZodString;
++}, "strip", z.ZodTypeAny, {
++    clientId: string;
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++    clientName: string;
++    redirectOrigin: string;
++}, {
++    clientId: string;
++    scopes: ("erp:read" | "erp:write" | "erp:archive" | "board:read" | "board:write" | "board:members" | "board:archive" | "knowledge:read" | "knowledge:write" | "knowledge:archive" | "chat:read" | "chat:write" | "chat:react")[];
++    nonce: string;
++    clientName: string;
++    redirectOrigin: string;
++}>;
++export type UnifiedMcpConsentView = z.infer<typeof UnifiedMcpConsentViewSchema>;
+diff --git a/dist/role/enums/permission.enum.d.ts b/dist/role/enums/permission.enum.d.ts
+--- a/dist/role/enums/permission.enum.d.ts
++++ b/dist/role/enums/permission.enum.d.ts
+@@ -28,3 +28,5 @@
+ export declare enum PermissionResource {
++    Apps = "apps",
++    AppsRevision = "apps.revision",
+     General = "general",
+     GeneralHome = "general.home",
+diff --git a/dist/role/enums/permission.enum.js b/dist/role/enums/permission.enum.js
+--- a/dist/role/enums/permission.enum.js
++++ b/dist/role/enums/permission.enum.js
+@@ -36,3 +36,5 @@
+ (function (PermissionResource) {
++    PermissionResource["Apps"] = "apps";
++    PermissionResource["AppsRevision"] = "apps.revision";
+     PermissionResource["General"] = "general";
+     PermissionResource["GeneralHome"] = "general.home";
