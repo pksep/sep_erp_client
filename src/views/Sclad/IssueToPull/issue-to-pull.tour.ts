@@ -1,10 +1,8 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Склад: задачи на отгрузку
+ * @title Склад: Задачи на отгрузку
  * @type Страница
- * Описания и расчёты: erp_docs/src/guide/glossary.md и guide/formulas/0001-formulas.md.
- * Действия: тур страницы «Задачи на отгрузку» и штатные складские формы.
  */
 export const issueToPullTour: TourStep[] = [
   {
@@ -12,9 +10,9 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueToPull-Main"]'
     },
     content: {
-      title: 'Склад: задачи на отгрузку',
+      title: 'Склад: Задачи на отгрузку',
       description:
-        'Раздел предназначен для управления отгрузками, а также контроля сборки и комплектации заказов.'
+        'Подготовка изделий к отгрузке: сроки, готовое количество и оформление отгрузок. Двойной щелчок по строке открывает данные заказа.'
     }
   },
   {
@@ -52,7 +50,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Несоответствие требуемой дате',
       description:
-        'Фильтрует по несоответствию требуемой дате: оставляет позиции, у которых дата требуемой готовности склада ранее текущего момента.'
+        'Фильтрует по дате требуемой готовности склада: оставляет задачи, у которых этот срок уже прошёл.'
     }
   },
   {
@@ -61,7 +59,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Сбросить',
-      description: 'Сброс всех установленных фильтров.'
+      description:
+        'Сбрасывает фильтры и поиск, возвращает статусы «Заказано» и «Просрочено».'
     }
   },
   {
@@ -89,7 +88,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -98,7 +97,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Заказ',
-      description: 'Идентификатор заказа на отгрузку.'
+      description: 'Номер заказа покупателя.'
     }
   },
   {
@@ -107,8 +106,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Артикул изделия',
-      description:
-        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем.'
+      description: 'Артикул изделия для покупателя.'
     }
   },
   {
@@ -117,7 +115,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия.'
+      description:
+        'Наименование изделия. Нажмите на название, чтобы открыть карточку.'
     }
   },
   {
@@ -125,7 +124,7 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-QuanityPies"]'
     },
     content: {
-      title: 'Количество из задачи на отгрузку',
+      title: 'Потребность по заказам покупателя',
       description: 'Количество изделий в задаче на отгрузку.'
     }
   },
@@ -136,7 +135,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Кол-во дней',
       description:
-        'Дневная разница между Дата заказа и "Дата плановой отгрузки".'
+        'Количество календарных дней от даты заказа до даты плановой отгрузки.'
     }
   },
   {
@@ -146,7 +145,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Осталось дней',
       description:
-        'Дневная разница между текущей датой и "Дата плановой отгрузки".'
+        'Количество календарных дней от текущей даты до даты плановой отгрузки.'
     }
   },
   {
@@ -155,7 +154,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Основание',
-      description: 'Документ, являющийся основанием для создания задачи.'
+      description:
+        'Документ, на основании которого создана задача на отгрузку. Нажмите на основание, чтобы открыть документ.'
     }
   },
   {
@@ -164,7 +164,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Покупатель',
-      description: 'Контрагент, оформивший заказ.'
+      description: 'Покупатель, для которого создана задача на отгрузку.'
     }
   },
   {
@@ -172,9 +172,9 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-LevelComplectation"]'
     },
     content: {
-      title: 'Покрытие детей',
+      title: 'Уровень комплектации',
       description:
-        'Среднее покрытие непосредственных детей изделия с равными весами, округлённое до целого процента. Для каждого ребёнка: покрытие = min(свободный остаток / потребность, 1) × 100%; потребность = норма на изделие × количество задачи отгрузки. Свободный остаток = max(0, на складе − в наборах). Избыток одного ребёнка не покрывает нехватку другого. Один полностью обеспеченный ребёнок из восьми даёт 13%, независимо от норм. Дети с нулевой потребностью не участвуют в среднем.'
+        'Средний процент покрытия потребности в комплектующих и материалах для количества из задачи на отгрузку. Для каждой позиции учитывается свободный остаток в пределах потребности.'
     }
   },
   {
@@ -183,7 +183,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Статус',
-      description: 'Текущий статус выполнения задачи.'
+      description:
+        'Текущий статус задачи на отгрузку. Нажмите на статус, чтобы установить или снять «Готово к отгрузке». Готовность доступна при наличии свободного количества изделий, не закреплённого за другими задачами.'
     }
   },
   {
@@ -193,7 +194,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Кол-во готовое к отгрузке',
       description:
-        'Для статуса «Готово к отгрузке» нажмите «Добавить» или сохранённое число, чтобы закрепить количество за этим ЗО в пределах потребности и остатка, не назначенного другим ЗО. При уменьшении остатка сначала сокращается готовое количество у наиболее новых по дате создания ЗО. Для остальных статусов отображается прочерк.'
+        'Количество изделий, закреплённое за задачей для отгрузки. В статусе «Готово к отгрузке» нажмите «Добавить» или число, чтобы изменить количество в пределах потребности и свободного остатка.'
     }
   },
   {
@@ -203,7 +204,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        'Самая ранняя дата начала работ по самому раннему производственному заданию.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> начала первой операции изготовления изделия. При нескольких партиях используется партия с самым ранним началом первой операции.'
     }
   },
   {
@@ -211,9 +212,9 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка начала работ, ч',
+      title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Просрочка начала работ по операции в рабочих часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между расчётным началом работ и началом первой операции, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {
@@ -223,7 +224,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Дата планируемой фактической отгрузки',
       description:
-        'Дата и время, к которым изделие должно быть готово на складе. Нажмите на значение, выберите дату, укажите часы и минуты и нажмите «Сохранить».'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#warehouse-readines-date" target="_blank" rel="noopener noreferrer" class="link">Дата</a>, к которой изделие должно быть готово для передачи на склад. Нажмите на дату, чтобы изменить срок.'
     }
   },
   {
@@ -233,7 +234,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#issue-shipment-calculated-readiness" target="_blank" rel="noopener noreferrer">Расчётное окончание последней операции изделия</a>: начало операции плюс время её выполнения с учётом количества в партии и рабочего календаря. При нескольких партиях используется партия с самым ранним началом первой операции. Если дата отсутствует, ячейка с прочерком выделяется красным.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#issue-shipment-calculated-readiness" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> окончания последней операции изготовления изделия.<br><br>Формула: Начало последней операции + Время её выполнения.<br><br>Расчёт учитывает количество в партии и рабочий календарь оборудования или исполнителя. При нескольких партиях используется партия с самым ранним началом первой операции.'
     }
   },
   {
@@ -243,7 +244,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        'Просрочка изготовления в часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между требуемым временем готовности изделия по ПЗ и расчётной датой изготовления, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемое время готовности − Расчётная дата изготовления.'
     }
   },
   {
@@ -252,7 +253,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Дата запланированной отгрузки.'
+      description: 'Плановая дата отгрузки изделий по задаче.'
     }
   },
   {
@@ -261,7 +262,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'Реальная дата отгрузки заказа.'
+      description: 'Фактическая дата отгрузки изделий по выполненной задаче.'
     }
   },
   {
@@ -270,7 +271,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Комментарии',
-      description: 'Комментарии к текущей записи.'
+      description:
+        'Комментарии и вложения по задаче на отгрузку. Нажмите на ячейку, чтобы открыть комментарии.'
     }
   },
   {
@@ -280,7 +282,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Время на МО ч/мин',
       description:
-        'Общее <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-vremya-mo" target="_blank" rel="noopener noreferrer">время на МО</a> заказанного изделия.'
+        'Суммарное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-vremya-mo" target="_blank" rel="noopener noreferrer" class="link">время на металлообработку</a> изделия и его комплектующих.'
     }
   },
   {
@@ -290,7 +292,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Время на сборку ч/мин',
       description:
-        'Общее <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-vremya-sborki" target="_blank" rel="noopener noreferrer">время на сборку</a> заказанного изделия.'
+        'Суммарное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-vremya-sborki" target="_blank" rel="noopener noreferrer" class="link">время на сборку</a> изделия и входящих сборочных единиц.'
     }
   },
   {
@@ -300,17 +302,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Общая трудоемкость ч/мин',
       description:
-        'Общее время, необходимое на выполнение задачи. <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-obsschaya-trudoemkost" target="_blank" rel="noopener noreferrer">"Время на МО ч/мин" + "Время на сборку ч/мин"</a>.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ShipmentsIssuePullTable-Filter-Filtr2-2"]'
-    },
-    content: {
-      title: 'Изменение статуса',
-      description:
-        'Изменение статуса выбранной задачи на «Готово к отгрузке». Готовность можно установить, если есть количество для прикрепления к этому ЗО. Если остаток занят другими ЗО, выбор статуса недоступен, а задача возвращается в «Заказано» или «Просрочено» по сроку.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-obsschaya-trudoemkost" target="_blank" rel="noopener noreferrer" class="link">Сумма</a> времени на металлообработку и сборку изделия.<br><br>Формула: Время на МО + Время на сборку.'
     }
   },
   {
@@ -328,8 +320,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Отгрузить',
-      description:
-        'Открывает форму отгрузки выбранного заказа. После успешной отгрузки количества и статусы в таблице обновляются автоматически с сохранением фильтров и сортировки.'
+      description: 'Открывает форму отгрузки изделий по выбранной задаче.'
     }
   },
   {
@@ -338,7 +329,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Печать списка задач на отгрузку.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
     }
   },
   {
@@ -347,7 +339,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: 'Выгрузка списка задач на отгрузку в Excel.'
+      description:
+        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
     }
   }
 ];
