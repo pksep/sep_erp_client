@@ -229,6 +229,7 @@
             />
 
             <TableExcelExportControl
+              button-type="outline"
               disabled-reason="Сначала загрузите позиции заказа"
               selection-key="components/IssueShipment/ModalShipments:excel"
               right-modal
@@ -304,6 +305,7 @@
             />
 
             <TableExcelExportControl
+              button-type="outline"
               disabled-reason="Сначала загрузите выбранные позиции"
               selection-key="components/IssueShipment/ModalShipments:excel:2"
               right-modal
