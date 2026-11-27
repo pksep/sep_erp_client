@@ -47,6 +47,7 @@
             <YIcon name="editing" :height="18" :width="18" />
           </YButton>
           <CatalogEditorButton
+            compact
             :object-id="objectId"
             :object-type="entityType"
           />

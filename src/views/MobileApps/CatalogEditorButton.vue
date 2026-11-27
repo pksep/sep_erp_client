@@ -8,11 +8,16 @@
     <YButton
       aria-label="Открыть в редакторе СЭП"
       class="catalog-editor__button"
-      size="medium"
-      type="outline"
+      :size="props.compact ? 'small' : 'medium'"
+      :type="props.compact ? 'ghost' : 'outline'"
       @click="openEditor"
     >
-      <YIcon aria-hidden="true" name="external-link" />
+      <YIcon
+        aria-hidden="true"
+        name="external-link"
+        :height="props.compact ? 18 : undefined"
+        :width="props.compact ? 18 : undefined"
+      />
     </YButton>
   </YTooltip>
 </template>
@@ -58,7 +63,7 @@ function openEditor(): void {
   }
 }
 
-.catalog-editor__button {
+.catalog-editor__button.medium {
   padding: 8px 12px;
 }
 </style>
