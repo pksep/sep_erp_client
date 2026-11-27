@@ -107,4 +107,29 @@ defineProps<{ matches: PhotoSearchHit[] }>();
 .photo-search-results__score--high {
   --score-color: var(--status-success);
 }
+
+@media (max-width: 400px) {
+  .photo-search-results__link {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+
+  .photo-search-results__thumbnail {
+    width: 52px;
+    height: 52px;
+    align-self: start;
+  }
+
+  .photo-search-results__info {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .photo-search-results__score {
+    grid-column: 1;
+    justify-self: center;
+    align-self: start;
+  }
+}
 </style>
