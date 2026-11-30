@@ -28,7 +28,7 @@ import {
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
-  ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -242,7 +242,7 @@ export interface IExecuterEmit {
 export interface IExecutiveTableEmit
   extends IExecuterEmit,
     ITableEmit,
-    ITableSortEmit<ProductionPlanSortField> {
+    ITableSortEmit<ProductionTaskResourceSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-updated'): void;
   (
@@ -357,7 +357,7 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
 
 export interface IExecutiveContentEmit
   extends ITableEmit,
-    ITableSortEmit<ProductionPlanSortField> {
+    ITableSortEmit<ProductionTaskResourceSortField> {
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-split-operation',
@@ -435,7 +435,7 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 
 export interface IExecutiveEquipmentEmit
   extends ITableEmit,
-    ITableSortEmit<ProductionPlanSortField> {
+    ITableSortEmit<ProductionTaskResourceSortField> {
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-change-responsible',

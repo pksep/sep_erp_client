@@ -383,7 +383,6 @@
 import type { IOption } from '@/components/interface';
 import type {
   IExecutiveEquipmentState,
-  TaskDelaySortField,
   ExecutiveEquipmentColumn,
   ExecutiveEquipmentHeaderItem,
   ExecutiveEquipmentResultCell,
@@ -440,6 +439,7 @@ import {
   IzdType,
   ProductionOperationType,
   ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   productionTaskByEquipmentTableConfig,
   StockOrderType,
   tablesEnumConfig,
@@ -495,6 +495,8 @@ import {
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { useExecutiveSorting } from './composables/use-executive-sorting';
+import type { ExecutiveSortField } from './interface/executive-sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalOperationPath = defineAsyncComponent(
@@ -815,6 +817,8 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
+const { sortThColumns, startManualSort } = useExecutiveSorting();
+
 const state = reactive<IExecutiveEquipmentState>({
   isShowCbedModal: false,
   isShowDetalModal: false,
@@ -838,18 +842,7 @@ const state = reactive<IExecutiveEquipmentState>({
   oldPositions: [],
   positions: [],
   searchString: props.searchValue,
-  sortThColumns: {
-    [ProductionPlanSortField.productionDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.calculatedStartTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
-      number: 0
-    }
-  }
+  sortThColumns
 });
 
 let previousEquipmentRows: IExecutiveTableItem[] = [];
@@ -1022,7 +1015,7 @@ const renderSortableEquipmentHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTourId: string,
-  sortType: TaskDelaySortField,
+  sortType: ExecutiveSortField,
   withTooltip = true
 ): VNodeChild => {
   return h(
@@ -2053,10 +2046,11 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderEquipmentHeader(
+            renderSortableEquipmentHeader(
               data,
               'Требуемое время готовности',
               'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              ProductionTaskResourceSortField.entityCalculatedCreateTime,
               false
             ),
           width: 95,
@@ -2095,10 +2089,11 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderEquipmentHeader(
+            renderSortableEquipmentHeader(
               data,
               'Начало работ по операции',
               'ExecutiveTable-Th-StartTime',
+              ProductionTaskResourceSortField.startTime,
               false
             ),
           width: 100,
@@ -2603,7 +2598,7 @@ const getMarkCellValue = (
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<ProductionPlanSortField>[] => {
+  (): ITableSortThItemWithNumber<ExecutiveSortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -2654,21 +2649,24 @@ const normalizeSortNumbers = (): void => {
  * Возвращает активные сортировки для внешнего события без внутреннего number.
  * @returns Отсортированные данные сортировки для emit.
  */
-const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
-  // Внешний контракт не должен получать внутренний number.
-  return getActiveSortColumns()
-    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
-    .map(item => ({
-      sortField: item.sortField,
-      sortDesc: item.sortDesc
-    }));
-};
+const getSortItemsForEmit =
+  (): ITableSortThItem<ProductionTaskResourceSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
 
 /**
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeThSort = (sortType: TaskDelaySortField): void => {
+const handleChangeThSort = (sortType: ExecutiveSortField): void => {
+  startManualSort(sortType);
+
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {

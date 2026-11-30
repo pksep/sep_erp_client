@@ -362,7 +362,6 @@
 
 <script setup lang="ts">
 import type {
-  TaskDelaySortField,
   ExecutiveTableSortItem,
   ExecutiveHeaderItem,
   ExecutiveResultRowCell,
@@ -414,6 +413,7 @@ import { showMessage } from '@/utils';
 import {
   IzdType,
   ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   ProductionOperationType,
   productionTaskByOperationTableConfig,
   StockOrderType,
@@ -453,6 +453,8 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { useExecutiveSorting } from './composables/use-executive-sorting';
+import type { ExecutiveSortField } from './interface/executive-sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   Badges,
@@ -839,6 +841,8 @@ const {
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
+const { sortThColumns, startManualSort } = useExecutiveSorting();
+
 const state = reactive<IExecutiveTableNewState>({
   isShowCbedModal: false,
   isShowProductModal: false,
@@ -860,18 +864,7 @@ const state = reactive<IExecutiveTableNewState>({
   selecteEntityType: null,
   selectProductionTaskId: null,
   searchString: props.searchValue,
-  sortThColumns: {
-    [ProductionPlanSortField.productionDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.calculatedStartTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
-      number: 0
-    }
-  }
+  sortThColumns
 });
 
 const markCountColumn = computed(() => {
@@ -1063,7 +1056,7 @@ const renderSortableExecutiveHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTestId: string,
-  sortType: TaskDelaySortField,
+  sortType: ExecutiveSortField,
   withTooltip = true
 ): VNodeChild => {
   return h(
@@ -2000,10 +1993,11 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderExecutiveHeader(
+            renderSortableExecutiveHeader(
               data,
               'Требуемое время готовности',
               'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              ProductionTaskResourceSortField.entityCalculatedCreateTime,
               false
             ),
           width: 95,
@@ -2041,10 +2035,11 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderExecutiveHeader(
+            renderSortableExecutiveHeader(
               data,
               'Начало работ по операции',
               'ExecutiveTable-Th-StartTime',
+              ProductionTaskResourceSortField.startTime,
               false
             ),
           width: 90,
@@ -2474,7 +2469,7 @@ const sortedColumnItemsBody = computed(() => {
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<TaskDelaySortField>[] => {
+  (): ITableSortThItemWithNumber<ExecutiveSortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -2525,21 +2520,24 @@ const normalizeSortNumbers = (): void => {
  * Возвращает активные сортировки для внешнего события без внутреннего number.
  * @returns Отсортированные данные сортировки для emit.
  */
-const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
-  // Внешний контракт не должен получать внутренний number.
-  return getActiveSortColumns()
-    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
-    .map(item => ({
-      sortField: item.sortField,
-      sortDesc: item.sortDesc
-    }));
-};
+const getSortItemsForEmit =
+  (): ITableSortThItem<ProductionTaskResourceSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
 
 /**
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeThSort = (sortType: TaskDelaySortField): void => {
+const handleChangeThSort = (sortType: ExecutiveSortField): void => {
+  startManualSort(sortType);
+
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
