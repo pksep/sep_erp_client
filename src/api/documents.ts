@@ -9,6 +9,7 @@ import type {
   IPresignedDocumentPutResponse
 } from '@/api/interface/documents-presign.interface';
 import type { IBanDocumentRequest } from '@/api/interface/document-archive.interface';
+import type { IDocumentThumbnailPathsResponse } from './interface/document-thumbnails';
 import {
   AttachDocumentToEntityDtoType,
   IPaginationReturnData,
@@ -17,6 +18,29 @@ import {
   QueryPaginationDtoType,
   UpdateDocumentDtoType
 } from '@pksep/zod-shared';
+
+/** Читает готовые миниатюры известных файлов без загрузки самих изображений. */
+export const fetchDocumentThumbnailPaths = async (
+  paths: string[]
+): Promise<Record<string, string>> => {
+  const response = await serverApi.post<IDocumentThumbnailPathsResponse>(
+    '/documents/thumbnails/paths',
+    { paths },
+    { parsed: true }
+  );
+
+  // При несовместимом ответе общий загрузчик вернёт исходные изображения.
+  if (
+    !response ||
+    typeof response !== 'object' ||
+    !('thumbnails' in response) ||
+    !response.thumbnails ||
+    typeof response.thumbnails !== 'object'
+  )
+    throw new Error('Некорректный ответ миниатюр');
+
+  return response.thumbnails;
+};
 
 /** Получает прямой URL загрузки документа через существующий маршрут. */
 export const presignDocumentPut = async (
