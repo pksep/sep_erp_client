@@ -7,6 +7,7 @@ import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calenda
 import type { IWorkloadProject } from './board-task-workload';
 import {
   EnumSubdivision,
+  ModelTypeOperation,
   StockOrderType,
   WorkloadByEntityDtoZodType
 } from '@pksep/zod-shared';
@@ -97,6 +98,7 @@ export interface IWorkloadItem {
 
 export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   items: IWorkloadItem[];
+  typeOperations?: ModelTypeOperation[];
   dates?: string[];
   pendingDates?: string[];
   type: StockOrderType;
