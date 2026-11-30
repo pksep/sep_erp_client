@@ -26,7 +26,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Фильтр по заказам',
       description:
-        'Фильтрует по выбранным заказам склада или заказам покупателей из задач на отгрузку.'
+        'Фильтрует по выбранным заказам склада или заказам покупателей из задач на отгрузку. <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Подробнее о фильтре</a>.'
     }
   },
   {
@@ -34,7 +34,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Фильтрует по выбранным родительским изделиям или сборочным единицам: показывает необходимые для них сборки.'
+        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий или сборок.'
     }
   },
   {
@@ -56,7 +56,7 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Assembly-ExecutorFilter"]' },
     content: {
       title: 'Исполнители',
-      description: 'Фильтрует по выбранным исполнителям.'
+      description: 'Фильтрует по выбранному исполнителю.'
     }
   },
   {
@@ -113,7 +113,7 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-image"]' },
     content: {
       title: 'Изображение',
-      description: 'Изображение сборочной единицы или изделия.'
+      description: 'Превью сущности.'
     }
   },
   {
@@ -127,7 +127,7 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сборочной единицы или изделия.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -135,7 +135,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование сборочной единицы или изделия. Нажмите на название, чтобы открыть карточку.'
+        'Наименование сущности. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {
@@ -143,7 +143,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> начала первой операции изготовления сборочной единицы или изделия.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> начала первой операции изготовления сущности.'
     }
   },
   {
@@ -173,7 +173,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время, к которым должна быть завершена последняя операция изготовления сборочной единицы или изделия. Нажмите на дату, чтобы открыть «Список заказов».'
+        'Дата и время, к которым должна быть завершена последняя операция изготовления сущности. Нажмите на дату, чтобы открыть «Список заказов».'
     }
   },
   {
@@ -183,7 +183,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> окончания последней операции изготовления сборочной единицы или изделия.<br><br>Формула: Начало последней операции + Время её выполнения.<br><br>Расчёт учитывает рабочий календарь оборудования или исполнителя.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> окончания последней операции изготовления сущности.<br><br>Формула: Начало последней операции + Время её выполнения.<br><br>Расчёт учитывает рабочий календарь оборудования или исполнителя.'
     }
   },
   {
@@ -202,7 +202,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Заказано на складе',
       description:
-        'Количество сборочных единиц или изделий, заказанное складом у производства и ещё не оприходованное.'
+        'Количество сущностей, заказанное складом у производства и ещё не оприходованное.'
     }
   },
   {
@@ -212,7 +212,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Готово к комплектации',
       description:
-        'Количество сборочных единиц или изделий, для которых уже можно скомплектовать наборы из доступных комплектующих.'
+        'Количество сущностей, для которых уже можно скомплектовать наборы из доступных комплектующих.'
     }
   },
   {
