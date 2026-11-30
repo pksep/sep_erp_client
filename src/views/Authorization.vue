@@ -387,6 +387,36 @@ section.authorization__block {
 
 .authorization__block--relative {
   position: relative;
+  isolation: isolate;
+}
+
+/* Декор остаётся за содержимым и не перехватывает нажатия на форму. */
+.authorization__block::before,
+.authorization__block::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 128px;
+  width: min(382px, 21.25%);
+  aspect-ratio: 382 / 365;
+  background: url('@/assets/img/authorization-winter.svg') no-repeat center /
+    contain;
+  pointer-events: none;
+}
+
+.authorization__block::before {
+  left: 0;
+}
+
+.authorization__block::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* На экране выбора аккаунта нет верхней панели с кнопкой «Назад». */
+.authorization__block:has(.authorization__block-sessions)::before,
+.authorization__block:has(.authorization__block-sessions)::after {
+  top: 16px;
 }
 
 .authorization__block:has(.authorization__toolbar) {
@@ -629,6 +659,11 @@ figure.authorization__logo-figure {
 }
 
 @media (max-width: 700px), (max-width: 980px) and (max-height: 600px) {
+  .authorization__block::before,
+  .authorization__block::after {
+    display: none;
+  }
+
   main.authorization,
   main.authorization:has(.authorization__toolbar) {
     --max-padding: clamp(8px, 3vw, 20px);
