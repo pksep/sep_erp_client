@@ -106,7 +106,8 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Артикул изделия',
-      description: 'Артикул изделия для покупателя.'
+      description:
+        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем.'
     }
   },
   {
@@ -116,7 +117,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть карточку.'
+        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {
@@ -204,7 +205,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> начала первой операции изготовления изделия. При нескольких партиях используется партия с самым ранним началом первой операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> начала первой операции изготовления изделия. При нескольких ПЗ используется ПЗ с самым ранним началом первой операции.'
     }
   },
   {
@@ -234,7 +235,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#issue-shipment-calculated-readiness" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> окончания последней операции изготовления изделия.<br><br>Формула: Начало последней операции + Время её выполнения.<br><br>Расчёт учитывает количество в партии и рабочий календарь оборудования или исполнителя. При нескольких партиях используется партия с самым ранним началом первой операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#issue-shipment-calculated-readiness" target="_blank" rel="noopener noreferrer" class="link">Дата и время</a> окончания последней операции изготовления изделия.<br><br>Формула: Начало последней операции + Время её выполнения.<br><br>Расчёт учитывает количество по ПЗ и рабочий календарь оборудования или исполнителя. При нескольких ПЗ используется ПЗ с самым ранним началом первой операции.'
     }
   },
   {

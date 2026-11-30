@@ -76,7 +76,8 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Article"]' },
     content: {
       title: 'Артикул изделия',
-      description: 'Артикул изделия для покупателя.'
+      description:
+        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем.'
     }
   },
   {
@@ -84,7 +85,7 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть карточку.'
+        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {
