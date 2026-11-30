@@ -12,28 +12,35 @@
           data-testid="PhotoSearchObject-Media"
           :data="object.documents"
         />
-        <dl class="photo-object__info">
-          <div v-if="object.designation">
-            <dt>Обозначение</dt>
-            <dd>{{ object.designation }}</dd>
-          </div>
-          <div>
-            <dt>Наименование</dt>
-            <dd>
-              <BaseTitle>{{ object.name }}</BaseTitle>
-            </dd>
-          </div>
-          <div v-if="description">
-            <dt>Описание</dt>
-            <dd class="photo-object__description">{{ description }}</dd>
-          </div>
-          <div v-if="object.responsible">
-            <dt>Ответственный</dt>
-            <dd>
-              <strong>{{ object.responsible }}</strong>
-            </dd>
-          </div>
-        </dl>
+        <div class="photo-object__summary">
+          <dl class="photo-object__info">
+            <div v-if="object.designation">
+              <dt>Обозначение</dt>
+              <dd>{{ object.designation }}</dd>
+            </div>
+            <div>
+              <dt>Наименование</dt>
+              <dd>
+                <BaseTitle>{{ object.name }}</BaseTitle>
+              </dd>
+            </div>
+            <div v-if="description">
+              <dt>Описание</dt>
+              <dd class="photo-object__description">{{ description }}</dd>
+            </div>
+            <div v-if="object.responsible">
+              <dt>Ответственный</dt>
+              <dd>
+                <strong>{{ object.responsible }}</strong>
+              </dd>
+            </div>
+          </dl>
+          <CatalogEditorButton
+            v-if="objectType"
+            :object-id="object.id"
+            :object-type="objectType"
+          />
+        </div>
       </template>
     </SectionBlock>
 
@@ -155,6 +162,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import serverApi from '@/utils/api/server-api';
+import CatalogEditorButton from './CatalogEditorButton.vue';
 import { isPhotoObjectType, photoSearchTypes } from './photo-search-types';
 import type {
   PhotoSearchCharacteristic,
@@ -386,8 +394,16 @@ onMounted(loadObject);
   --mobile-apps-actions-gap: 0px;
 }
 
+.photo-object__summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
 .photo-object__info {
   display: grid;
+  flex: 1;
+  min-width: 0;
   gap: 8px;
   margin: 0;
 }

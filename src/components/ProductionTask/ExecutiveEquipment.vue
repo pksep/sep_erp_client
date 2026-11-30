@@ -653,6 +653,8 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
 const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
   // Индикатор учитывает ручную дату независимо от доступности редактирования.
   const indicator = h(WorkStartCalcTypeIcon, {
+    startTime: item.startTimeValue,
+    calculatedStartTime: item.calculatedStartTimeValue,
     workStartCalcType: item.workStartCalcType,
     isManualStartTime: item.isManualStartTime,
     isManualQueuePosition: item.isManualQueuePosition,

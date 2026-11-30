@@ -9,27 +9,39 @@
     @close="close"
   >
     <form class="file-folder-edit" :aria-busy="isSaving" @submit.prevent="save">
-      <div class="file-folder-edit__heading">
+      <header class="file-folder-edit__heading">
         <strong>Редактирование</strong>
         <button
           aria-label="Закрыть"
           class="file-folder-edit__close"
+          data-testid="FileFolderEdit-Close"
           type="button"
           :disabled="isSaving"
           @click="close"
         >
-          <YIcon :height="16" :name="IconNameEnum.exitSmall" :width="16" />
+          <YIcon
+            viewBox="5 5 14 14"
+            :height="16"
+            :name="IconNameEnum.crossSmall"
+            :width="16"
+          />
         </button>
+      </header>
+      <div class="file-folder-edit__field">
+        <label class="file-folder-edit__label" for="FileFolderEdit-Name">
+          Название:
+        </label>
+        <YInput
+          v-model="name"
+          aria-label="Название папки"
+          class="secondary"
+          data-testid="FileFolderEdit-Name"
+          input-id="FileFolderEdit-Name"
+          required
+          :disabled="isSaving"
+          :maxlength="255"
+        />
       </div>
-      <YInput
-        v-model="name"
-        aria-label="Название папки"
-        data-testid="FileFolderEdit-Name"
-        input-message="Название:"
-        required
-        :disabled="isSaving"
-        :maxlength="255"
-      />
       <fieldset
         v-if="!inheritsAccess"
         class="file-folder-edit__access"
@@ -46,9 +58,6 @@
           :options="users"
         />
       </fieldset>
-      <span v-if="!usersLoaded && !errorMessage" role="status"
-        >Загрузка пользователей…</span
-      >
       <span v-if="errorMessage" class="file-folder-edit__error" role="alert">{{
         errorMessage
       }}</span>
@@ -60,19 +69,13 @@
       >
       <div class="file-folder-edit__buttons">
         <YButton
-          size="small"
-          type="outline"
-          :disabled="isSaving"
-          @click.prevent="close"
-          >Отмена</YButton
-        >
-        <YButton
           v-permission-disabled="{
             resource: 'files.library',
             action: 'update'
           }"
+          class="file-folder-edit__save"
           data-testid="FileFolderEdit-Save"
-          size="small"
+          size="little"
           :disabled="isSaving || !usersLoaded || !name.trim()"
           @click.prevent="save"
           >{{ isSaving ? 'Сохранение…' : 'Сохранить' }}</YButton
@@ -192,16 +195,35 @@ onMounted((): void => {
   gap: 15px;
   padding: 20px;
 }
+
+.file-folder-edit__field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.file-folder-edit__label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
 .file-folder-edit__access {
   min-width: 0;
   border: 0;
   margin: 0;
   padding: 0;
 }
+
 .file-folder-edit__buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+}
+
+/* Сохраняем компактный размер little вопреки общему минимуму кнопок клиента. */
+.file-folder-edit__save.button-yui-kit {
+  min-height: 30px;
 }
 
 .file-folder-edit__heading {
@@ -209,16 +231,32 @@ onMounted((): void => {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  /* Сокращаем только отступ под разделителем с 15 до 10 px. */
+  margin-bottom: -5px;
+  margin-inline: -20px;
+  padding: 0 20px 10px;
+  border-bottom: 1px solid var(--border-table);
 }
 
 .file-folder-edit__close {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
 }
+
+.file-folder-edit__close:disabled {
+  color: var(--text-input-disabled);
+  cursor: default;
+}
+
 .file-folder-edit__error {
   color: var(--status-error);
 }

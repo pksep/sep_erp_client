@@ -111,15 +111,15 @@ const chooseAction = (action: TFileAddAction): void => {
 <style scoped>
 .file-add-actions {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
 }
 
 .file-add-actions__trigger {
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
   padding: 0;
 }
 

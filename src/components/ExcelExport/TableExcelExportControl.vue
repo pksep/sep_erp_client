@@ -15,10 +15,10 @@
     >
       <YButton
         class="table-excel-export-control__button"
-        type="outline"
         :data-testid="`${props.dataTestid}-Button`"
         :disabled="isTriggerDisabled"
         :size="props.buttonSize"
+        :type="props.buttonType"
         @click="openColumnSelection"
       >
         <template v-if="props.buttonIcon" #left-icon>
@@ -125,6 +125,7 @@ import {
 const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
   buttonLabel: 'Экспорт в EXCEL',
+  buttonType: 'primary',
   buttonSize: 'small',
   submitLabel: 'Экспортировать',
   disabled: false,

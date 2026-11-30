@@ -50,8 +50,7 @@
         class="shipment-short-information__buttons"
       >
         <HtmlTablePrintControl
-          button-size="small"
-          class="print-btn"
+          button-size="medium"
           data-tour-id="ModalShipmentComplect-Button-Pechat-2"
           print-target="#table"
           selection-key="components/IssueShipment/ModalShipmentComplect:print"
@@ -66,6 +65,7 @@
 
         <TableExcelExportControl
           button-size="medium"
+          button-type="outline"
           class="shipment-short-information__excel-button"
           disabled-reason="Сначала загрузите сохранённый заказ"
           selection-key="components/IssueShipment/ModalShipmentComplect:excel"
@@ -271,11 +271,6 @@ const { startThisTour } = useTour(
     justify-content: flex-end;
     gap: 10px;
   }
-}
-
-.print-btn {
-  height: 40px;
-  padding-block: 5px;
 }
 
 :deep(.table-yui-kit thead.table-yui-kit__thead) {

@@ -51,19 +51,19 @@ export const useMenuItems: IMenuItem[] = [
   },
   {
     name: 'crm-dashboard',
-    icon: 'chartLine',
+    icon: 'crm-panel',
     label: 'leftMenu.crmPanel',
     permission: { resource: 'general.crm', action: 'view' }
   },
   {
     name: 'crm-deals',
-    icon: 'project',
+    icon: 'crm-deals',
     label: 'leftMenu.crmDeals',
     permission: { resource: 'general.crm', action: 'view' }
   },
   {
     name: 'crm-leads',
-    icon: 'usersGroup',
+    icon: 'crm-appeals',
     label: 'leftMenu.crmLeads',
     permission: { resource: 'general.crm', action: 'view' }
   },

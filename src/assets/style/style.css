@@ -41,7 +41,7 @@ main.base-page .base-page__content :is(.filter__header, .filter-yui-kit__wrapper
   padding-block: 0;
 }
 
-main.base-page .base-page__content .file-window__filters :is(.switch-yui-kit-list, .select-list-yui-kit__current) {
+main.base-page .base-page__content .file-window__filters:not(.file-window__filters_with-search) :is(.switch-yui-kit-list, .select-list-yui-kit__current) {
   box-sizing: border-box;
   height: 44px;
 }
@@ -79,6 +79,18 @@ main.base-page .base-page__content :is(.order-filter-controls > div[class$='__fi
 
   --th-vertical-padding: 2px;
   --th-horizontal-padding: 2px;
+}
+
+/* Короткий skeleton не меняет ширину страницы при исчезновении вертикального скролла. */
+html {
+  scrollbar-gutter: stable;
+}
+
+@supports (scrollbar-gutter: stable) {
+  /* YUI компенсирует скролл inline-отступом body; его место уже сохранено корневым gutter. */
+  body:has(.modal-yui-kit) {
+    padding-right: 0 !important;
+  }
 }
 
 body {
