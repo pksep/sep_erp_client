@@ -176,6 +176,7 @@ export const useProductionQueueDrag = (
 
     scrollElement.scrollTop += event.deltaY * unit;
     scrollElement.scrollLeft += event.deltaX * unit;
+    paintBoundaryOverlay();
     event.preventDefault();
   };
 
@@ -255,7 +256,7 @@ export const useProductionQueueDrag = (
   /** Внутренняя прокрутка не сдвигает закреплённую шапку и границы контейнера. */
   const handleViewportScroll = (event: Event): void => {
     if (event.target !== scrollElement) invalidateViewport();
-    else if (boundaryOverlay) requestScrollFrame();
+    else paintBoundaryOverlay();
   };
 
   /** Повторяет видимую часть разделителя над плавающей копией перетаскиваемой строки. */
