@@ -6,36 +6,42 @@
       :class="{ 'queue-start-boundary_held': held }"
       :style="geometry"
     >
-      <button
-        ref="handle"
-        aria-label="Перенести начало работ к выбранной строке"
-        class="queue-start-boundary__handle"
-        title="Перетащите точку к строке, чтобы установить начало работ"
-        type="button"
-        :disabled="disabled"
-        @blur="cancel"
-        @keydown.down.prevent="step(1)"
-        @keydown.enter.prevent="commit"
-        @keydown.esc.prevent="cancel"
-        @keydown.space.prevent="commit"
-        @keydown.up.prevent="step(-1)"
-        @lostpointercapture="cancel"
-        @pointercancel="cancel"
-        @pointerdown.stop="begin"
-        @pointermove="move"
-        @pointerup="finish"
+      <YTooltip
+        class="queue-start-boundary__tooltip"
+        position="right-center"
+        :hint="handleLabel"
+        :is-can-show="!held && !disabled"
       >
-        <svg aria-hidden="true" height="28" viewBox="0 0 28 28" width="28">
-          <path
-            d="M14 14H28"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          />
-          <circle class="queue-start-boundary__ring" cx="14" cy="14" r="10" />
-          <circle cx="14" cy="14" fill="currentColor" r="5" />
-        </svg>
-      </button>
+        <button
+          ref="handle"
+          :aria-label="handleLabel"
+          class="queue-start-boundary__handle"
+          type="button"
+          :disabled="disabled"
+          @blur="cancel"
+          @keydown.down.prevent="step(1)"
+          @keydown.enter.prevent="commit"
+          @keydown.esc.prevent="cancel"
+          @keydown.space.prevent="commit"
+          @keydown.up.prevent="step(-1)"
+          @lostpointercapture="cancel"
+          @pointercancel="cancel"
+          @pointerdown.stop="begin"
+          @pointermove="move"
+          @pointerup="finish"
+        >
+          <svg aria-hidden="true" height="28" viewBox="0 0 28 28" width="28">
+            <path
+              d="M14 14H28"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <circle class="queue-start-boundary__ring" cx="14" cy="14" r="10" />
+            <circle cx="14" cy="14" fill="currentColor" r="5" />
+          </svg>
+        </button>
+      </YTooltip>
     </div>
   </Teleport>
 </template>
@@ -43,11 +49,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import type { CSSProperties } from 'vue';
+import { Tooltip as YTooltip } from '@pksep/yui';
 import type { IQueueStartBoundaryProps } from './interface/production-queue-drag';
 
 const props = defineProps<IQueueStartBoundaryProps>();
 const emit = defineEmits<{ change: [start: Date] }>();
 const handle = useTemplateRef<HTMLButtonElement>('handle');
+const handleLabel = 'Перенести начало работ списка';
 const host = computed(() =>
   props.viewport?.closest<HTMLElement>('.scroll-wrapper')
 );
@@ -265,10 +273,15 @@ onBeforeUnmount((): void => cancelAnimationFrame(frame));
   pointer-events: none;
 }
 
-.queue-start-boundary__handle {
+.queue-start-boundary > .queue-start-boundary__tooltip {
   position: absolute;
   left: -20px;
   top: -13px;
+  pointer-events: auto;
+}
+
+.queue-start-boundary__handle {
+  display: block;
   width: 28px;
   height: 28px;
   margin: 0;
@@ -276,7 +289,6 @@ onBeforeUnmount((): void => cancelAnimationFrame(frame));
   border: 0;
   background: transparent;
   color: var(--status-error, #ff6868);
-  pointer-events: auto;
   touch-action: none;
   cursor: grab;
 }

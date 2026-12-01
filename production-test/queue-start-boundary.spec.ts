@@ -86,6 +86,13 @@ describe('граница сохранённого начала очереди', 
       // Ручка живёт за пределами table, число и порядок её ячеек прежние.
       const handle = host.querySelector('button');
       expect(handle).toBeTruthy();
+      expect(handle.getAttribute('aria-label')).toBe(
+        'Перенести начало работ списка'
+      );
+      expect(handle.hasAttribute('title')).toBe(false);
+      const trigger = handle.closest('.tooltip-yui-kit');
+      const hintSelector = '.tooltip-yui-kit__hint';
+
       expect(handle.closest('table')).toBeNull();
       expect(rows[0].cells).toHaveLength(1);
       handle.setPointerCapture = vi.fn();
@@ -112,17 +119,19 @@ describe('граница сохранённого начала очереди', 
         pointer('pointerup', 220);
       }
       hit.mockReturnValue(rows[1].cells[0]);
+      trigger.dispatchEvent(new MouseEvent('mouseenter'));
+      await boundary.vm.$nextTick();
+      expect(document.querySelector(hintSelector)?.textContent).toBe(
+        'Перенести начало работ списка'
+      );
       pointer('pointerdown', 180);
       await boundary.vm.$nextTick();
-      expect(
-        handle.parentElement.classList.contains('queue-start-boundary_held')
-      ).toBe(true);
+      expect(document.querySelector(hintSelector)).toBeNull();
+      expect(handle.closest('.queue-start-boundary_held')).toBeTruthy();
       pointer('pointermove', 220);
       handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await boundary.vm.$nextTick();
-      expect(
-        handle.parentElement.classList.contains('queue-start-boundary_held')
-      ).toBe(false);
+      expect(handle.closest('.queue-start-boundary_held')).toBeNull();
       pointer('pointerup', 220);
       expect(boundary.emitted('change')).toBeUndefined();
 

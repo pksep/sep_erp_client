@@ -2131,6 +2131,13 @@ onUnmounted(() => {
   overflow-anchor: none;
 }
 
+@media screen {
+  .task-by-user__table-layout {
+    /* Вместе с полем аккордеона вмещает выступающую кнопку целиком. */
+    padding-inline-start: 8px;
+  }
+}
+
 .task-by-user__content,
 .task-by-user__list {
   display: flex;
