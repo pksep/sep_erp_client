@@ -614,6 +614,15 @@ const equipmentQueueRef = (item: IExecutiveTableItem): ResourceQueueRef => ({
   assignmentId: item.assignmentId ?? null
 });
 
+/** У перечёркнутой ячейки дата начала относится к очереди назначенного исполнителя. */
+const hasEmployeeStartTime = (item: IExecutiveTableItem): boolean =>
+  item.productionOperationType === ProductionOperationType.metalworking &&
+  Boolean(
+    item.responsibleUser?.id &&
+      item.startTimeValue &&
+      Number.isFinite(new Date(item.startTimeValue).getTime())
+  );
+
 /**
  * Передаёт выбранную строку в модальное окно страницы.
  * @param item - Строка производственного задания.
@@ -621,6 +630,19 @@ const equipmentQueueRef = (item: IExecutiveTableItem): ResourceQueueRef => ({
 const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
   // Защищаем emit от строк без допустимой позиции операции.
   if (!canManageManualStartTime(item) || !item.operationPosId) return;
+
+  // Календарь и меню строки объясняют, где меняется дата такой операции.
+  if (hasEmployeeStartTime(item)) {
+    showMessage(
+      '',
+      'Дату начала этой операции можно изменить только в ПЗ по исполнителю.',
+      'i',
+      undefined,
+      false
+    );
+
+    return;
+  }
 
   // Берём фактический порядок таблицы, учитывая долю разделённой операции.
   const positionIndex = state.positions.findIndex(
@@ -1546,14 +1568,7 @@ const renderStartTimeCell = (
   data: ExecutiveEquipmentRenderData
 ): VNodeChild => {
   // Начало назначенной детали принадлежит очереди сотрудника, но видно и на станке.
-  const isEmployeeStart =
-    data.item.productionOperationType ===
-      ProductionOperationType.metalworking &&
-    Boolean(
-      data.item.responsibleUser?.id &&
-        data.item.startTimeValue &&
-        Number.isFinite(new Date(data.item.startTimeValue).getTime())
-    );
+  const isEmployeeStart = hasEmployeeStartTime(data.item);
 
   // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
   const alert = getOperationStartAlert(

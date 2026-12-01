@@ -12,6 +12,9 @@ import {
 } from '@pksep/zod-shared';
 import TaskByEquipment from '@/views/Production/ProductionTask/TaskByEquipment.vue';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import { useNotificationsStore } from '@/stores/notifications';
+import { usePermissionsStore } from '@/stores/permissions';
 import useTablesStore from '@/stores/tables';
 
 enableAutoUnmount(afterEach);
@@ -108,6 +111,10 @@ describe('Оборудование: назначение исполнителя 
       const savedRequests: string[] = [];
       const readRequests: string[] = [];
       const queueRequests: ResourceQueuePreview[] = [];
+      usePermissionsStore().$patch({
+        _available: true,
+        _permissionKeys: ['production.tasks:update']
+      });
 
       // Подменяем только HTTP: страница, API-клиент, mapper и селектор настоящие.
       vi.spyOn(globalThis, 'fetch').mockImplementation(
@@ -355,24 +362,33 @@ describe('Оборудование: назначение исполнителя 
       );
       expect(assignedUsers.get(83)).toBe(18);
 
-      // Редактор даты использует общую очередь назначенного сотрудника с этой же страницы.
-      table.vm.$emit(
-        'unmount-edit-start-time',
-        71,
-        null,
-        false,
-        assignmentId,
-        undefined,
-        true
-      );
+      // Нажимаем именно на календарь строки после обновления её исполнителя.
+      const previewCount = queueRequests.length;
+      const [calendar] = table.findAll('[data-testid$="-EditStartTime"]');
+      await calendar.trigger('click');
       await flushPromises();
-      expect(queueRequests).toContainEqual(
-        expect.objectContaining({
-          entityType: StockOrderType.ass,
-          resourceId: 19,
-          source: { operationPositionId: 71, assignmentId }
-        })
+      const crossed = !isShowCbed && Boolean(initialStartTime);
+      expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
+        !crossed
       );
+      if (crossed) {
+        expect(queueRequests).toHaveLength(previewCount);
+        expect(useNotificationsStore().getUserActionNotified).toContainEqual(
+          expect.objectContaining({
+            type: 'i',
+            message:
+              'Дату начала этой операции можно изменить только в ПЗ по исполнителю.'
+          })
+        );
+      } else if (!isShowCbed) {
+        expect(queueRequests.slice(previewCount)).toContainEqual(
+          expect.objectContaining({
+            entityType: StockOrderType.ass,
+            resourceId: 19,
+            source: { operationPositionId: 71, assignmentId }
+          })
+        );
+      }
 
       if (assignmentId !== null) {
         expect(table.props('items')[1].responsibleUser).toMatchObject({
