@@ -86,6 +86,8 @@
         v-for="(position, pIdx) in state.positons"
         :key="`${position.id}-${position.entityId}-${position.operationPosId}-${position.assignmentId ?? 'operation'}`"
         class="executive-table__row"
+        :data-assignment-id="position.assignmentId ?? 'primary'"
+        :data-operation-position-id="position.operationPosId"
       >
         <template #default>
           <!-- Popopover -->

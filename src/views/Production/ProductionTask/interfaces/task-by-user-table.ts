@@ -1,4 +1,5 @@
 import type useTaskByUserTable from '../extensions/use-task-by-user-table';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import {
   IGetByUser,
   IOperationReadiness,
@@ -25,6 +26,9 @@ export interface ITaskByUserTableOptions {
 }
 
 export interface ITaskByUserResponse {
+  /** Первая нарушенная операция/доля среди всех страниц текущей выборки. */
+  /** Результат проверки приходит только с первой страницей; остальные её не повторяют. */
+  queueViolation?: ResourceQueueRef | null;
   count?: number;
   positions?: TaskByUserPosition[];
   totalData?: {

@@ -96,6 +96,22 @@
                 :type="AccordionTypeEnum.white"
                 @unmount-toggle="handleAutomaticAccordionToggle"
               >
+                <template #title>
+                  <div class="task-by-user__queue-heading">
+                    <h3>Производственные задания</h3>
+                    <QueueViolationNotice
+                      data-testid="TaskByUser-QueueViolation"
+                      :container="queueTableContainer"
+                      :disabled="
+                        automaticTable.state.loader || resourceQueue.busy.value
+                      "
+                      :load-target="automaticTable.loadUntilQueueViolation"
+                      :open-table="() => handleAutomaticAccordionToggle(true)"
+                      :violation="automaticTable.state.data.queueViolation"
+                      @busy-change="isNavigatingQueueViolation = $event"
+                    />
+                  </div>
+                </template>
                 <div
                   id="task-by-user-automatic-print-content"
                   class="task-by-user__print-content"
@@ -163,7 +179,10 @@
                     />
                   </div>
 
-                  <div class="task-by-user__table-layout">
+                  <div
+                    ref="queueTableContainer"
+                    class="task-by-user__table-layout"
+                  >
                     <ExecutiveContent
                       ref="automaticExecutiveContent"
                       class="task-by-user__executive-content"
@@ -211,7 +230,10 @@
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-edit-start-time="openManualStartTimeModal"
-                      @unmount-scroll="automaticTable.callPagination"
+                      @unmount-scroll="
+                        !isNavigatingQueueViolation &&
+                          automaticTable.callPagination($event)
+                      "
                       @unmount-search="automaticTable.handleSearch"
                       @unmount-sort="automaticTable.handleSort"
                       @unmount-split-operation="openOperationSplitModal"
@@ -409,6 +431,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
+import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNotice.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 
@@ -555,6 +578,10 @@ const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const accordionOpenState = reactive({
   automatic: true
 });
+const queueTableContainer = useTemplateRef<HTMLDivElement>(
+  'queueTableContainer'
+);
+const isNavigatingQueueViolation = ref(false);
 const decompositionModal = reactive({
   operationSplitOnly: false,
   operationPositionId: null as number | null,
@@ -2031,9 +2058,29 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.task-by-user__queue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.task-by-user__queue-heading h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: var(--accordion-title-font-weight, 700);
+}
+
 .task-by-user__table-layout {
   /* Перестановка строк не должна переносить прокрутку вслед за якорем браузера. */
   overflow-anchor: none;
+}
+
+.task-by-user__table-layout
+  :deep(.executive-table__row_result > .executive-table__td) {
+  /* Внутренняя линия остаётся видимой при закреплении итогов и прокрутке таблицы. */
+  box-shadow: inset 0 1px 0 var(--border-table);
 }
 
 .task-by-user__content,

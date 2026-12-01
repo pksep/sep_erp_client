@@ -132,6 +132,8 @@
         <template #item="{ element: item, index: idx }">
           <YTableRow
             class="executive-table__row production-queue-drag-compact-row"
+            :data-assignment-id="item.assignmentId ?? 'primary'"
+            :data-operation-position-id="item.operationPosId"
             :data-testid="`${dataTestid}-Row${item.id}`"
           >
             <template #default>

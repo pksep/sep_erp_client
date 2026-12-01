@@ -1,4 +1,6 @@
+import { loadQueueViolationTarget } from '@/components/ProductionTask/utils/load-queue-violation-target';
 import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import {
   CreateProductionTaskUserExcelExportSchema,
   ExcelExportReportType,
@@ -328,6 +330,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     isScrolling: boolean;
     itemsCount: number;
     loader: boolean;
+    isLocatingQueueViolation: boolean;
     page: number;
     positions: IExecutiveContentItem[];
     searchString: string;
@@ -341,6 +344,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     isScrolling: false,
     itemsCount: 0,
     loader: false,
+    isLocatingQueueViolation: false,
     page: 0,
     positions: [],
     searchString: options.filters.q || '',
@@ -350,6 +354,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
 
   let requestRevision = 0;
   let isRefreshing = false;
+  let paginationRequest: Promise<void> | null = null;
+  let scrollRequest: Promise<void> | null = null;
 
   /**
    * Возвращает taskId из текущего маршрута.
@@ -464,7 +470,14 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     // Ответ старой пагинации не добавляется к обновлённой очереди.
     if (revision !== requestRevision) return;
 
-    state.data = data;
+    // Нарушение проверяется первой страницей; дозагрузка строк сохраняет найденную цель.
+    state.data = {
+      ...data,
+      queueViolation:
+        page === 0
+          ? data.queueViolation ?? null
+          : state.data.queueViolation ?? null
+    };
     state.itemsCount = data.count || 0;
     state.page = page;
 
@@ -504,6 +517,10 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
 
     const revision = ++requestRevision;
     const lastPage = preservePosition ? state.page : 0;
+    paginationRequest = null;
+    scrollRequest = null;
+    state.isLocatingQueueViolation = false;
+    state.data.queueViolation = null;
     isRefreshing = true;
 
     try {
@@ -539,13 +556,59 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     }
   };
 
-  /**
-   * Подгружает следующую страницу данных.
-   */
+  /** Скролл и переход к нарушению ожидают один запрос одной и той же страницы. */
+  const loadNextPage = async (): Promise<void> => {
+    if (paginationRequest) return paginationRequest;
+    if (
+      isRefreshing ||
+      options.filters.boardTasksOnly ||
+      state.positions.length >= state.itemsCount
+    )
+      return;
+
+    const request = setData(Number(route.params.userId), state.page + 1);
+    paginationRequest = request;
+    try {
+      // Номер страницы сохраняется только после успешного ответа.
+      await request;
+    } finally {
+      if (paginationRequest === request) paginationRequest = null;
+    }
+  };
+
+  /** Загружает страницы строго последовательно до указанной сервером операции/доли. */
+  const loadUntilQueueViolation =
+    async (): Promise<ResourceQueueRef | null> => {
+      const target = state.data.queueViolation;
+      if (!target || state.isLocatingQueueViolation || isRefreshing)
+        return null;
+
+      const revision = requestRevision;
+      state.isLocatingQueueViolation = true;
+      try {
+        return await loadQueueViolationTarget({
+          getTarget: () => state.data.queueViolation,
+          getRows: () =>
+            state.positions.map(position => ({
+              operationPositionId: position.operationPositionId,
+              assignmentId: position.assignmentId ?? null
+            })),
+          getCount: () => state.itemsCount,
+          isCurrent: () => revision === requestRevision,
+          loadNextPage,
+          waitForScroll: () => scrollRequest
+        });
+      } finally {
+        if (revision === requestRevision)
+          state.isLocatingQueueViolation = false;
+      }
+    };
+
+  /** Подгружает следующую страницу при обычной прокрутке таблицы. */
   const paginationFetch = async (): Promise<void> => {
     try {
       // Загружаем следующую страницу текущего пользователя.
-      await setData(Number(route.params.userId), state.page + 1);
+      await loadNextPage();
     } catch {
       // Номер страницы меняется только после успешного ответа: доступен повтор.
     }
@@ -555,15 +618,16 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    * Обрабатывает scroll таблицы и запускает пагинацию.
    * @param event - Scroll event из таблицы.
    */
-  const callPagination = (event: Event): void => {
+  const callPagination = async (event: Event): Promise<void> => {
     // Не добавляем старую страницу во время перечитывания очереди.
-    if (isRefreshing) return;
+    if (isRefreshing || state.isLocatingQueueViolation) return;
+    if (scrollRequest) return scrollRequest;
 
     // Прокрутка задач досок не запрашивает дополнительные страницы ПЗ.
     if (options.filters.boardTasksOnly) return;
 
     // Общий helper сам проверяет достижение нижней границы.
-    handleScroll({
+    const request = handleScroll({
       event,
       fetchFunction: paginationFetch,
       itemsCount: state.itemsCount,
@@ -571,6 +635,12 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       state,
       scrollElement: '.scroll-wrapper__slot'
     });
+    scrollRequest = request;
+    try {
+      await request;
+    } finally {
+      if (scrollRequest === request) scrollRequest = null;
+    }
   };
 
   /**
@@ -669,6 +739,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   const reset = (): void => {
     // Запоздавшие запросы закрытой страницы больше не меняют её состояние.
     requestRevision++;
+    paginationRequest = null;
+    scrollRequest = null;
+    state.isLocatingQueueViolation = false;
     isRefreshing = false;
     state.loader = false;
 
@@ -703,6 +776,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     requiredReadyRange,
     handleRequiredReadyRange,
     createExcelExportRequest,
+    loadUntilQueueViolation,
     callPagination,
     changeResponsible,
     handleRange,
