@@ -30,6 +30,7 @@ export const useResourceProductionQueue = (
   const busy = ref(false);
   const order = ref<ResourceQueueRef[] | null>(null);
   const confirmedOrder = ref<ResourceQueueRef[] | null>(null);
+  const confirmedRevision = ref<number | null>(null);
   const canReset = ref(false);
   let availabilityRequestId = 0;
   let requestId = 0;
@@ -97,12 +98,14 @@ export const useResourceProductionQueue = (
       tasks.value = result.tasks ?? [];
       workdays.value = result.dailyWorkMinutes ?? {};
       // Ответ проверки, начатой до переноса, не отменяет новый порядок.
-      if (currentMutation === mutationId && !result.pending)
+      if (currentMutation === mutationId && !result.pending) {
+        confirmedRevision.value = result.revision;
         confirmedOrder.value = result.items.map(item => ({
           operationPositionId: item.operationPositionId,
           assignmentId: item.assignmentId,
           taskId: item.taskId
         }));
+      }
     }
   };
 
@@ -115,6 +118,7 @@ export const useResourceProductionQueue = (
       snapshot.value = null;
       order.value = null;
       confirmedOrder.value = null;
+      confirmedRevision.value = null;
       requestId++;
       mutationId++;
       try {
@@ -342,6 +346,7 @@ export const useResourceProductionQueue = (
   return {
     order,
     confirmedOrder,
+    confirmedRevision,
     tasks,
     workdays,
     /** Перевод сохраняется сервером до открытия автоматического списка. */

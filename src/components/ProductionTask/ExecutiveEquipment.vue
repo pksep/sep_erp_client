@@ -551,10 +551,11 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
       : 'tasks'
 );
 
-/** Ручные даты и сборочные операции не являются участниками очереди станка. */
+/** Очередь станка содержит автоматические детали без назначенного сотрудника. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
   item.productionOperationType === ProductionOperationType.metalworking &&
+  !item.responsibleUser?.id &&
   item.workStartCalcType === WorkStartCalcType.automatic &&
   !item.isManualStartTime &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
@@ -1519,6 +1520,16 @@ const renderWorkpieceParametersCell = (
 const renderStartTimeCell = (
   data: ExecutiveEquipmentRenderData
 ): VNodeChild => {
+  // Начало назначенной детали принадлежит очереди сотрудника, но видно и на станке.
+  const isEmployeeStart =
+    data.item.productionOperationType ===
+      ProductionOperationType.metalworking &&
+    Boolean(
+      data.item.responsibleUser?.id &&
+        data.item.startTimeValue &&
+        Number.isFinite(new Date(data.item.startTimeValue).getTime())
+    );
+
   // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
   const alert = getOperationStartAlert(
     data.item.startTimeValue,
@@ -1531,13 +1542,17 @@ const renderStartTimeCell = (
       class: [
         'executive-table__td center',
         alert.className,
+        { 'operation-path-work-start--employee': isEmployeeStart },
         getOperationPathWorkStartBorderClass(
           data.item.workStartCalcType,
           data.item.isManualStartTime,
           data.item.isManualQueuePosition
         )
       ],
-      'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`,
+      title: isEmployeeStart
+        ? 'Начало работ рассчитано по очереди исполнителя'
+        : undefined
     },
     () => [
       data.item.startTime || '-',

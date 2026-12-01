@@ -26,6 +26,7 @@
         :data-testid="`${dataTestid}-TypeOperation`"
         :disabled="state.loader"
         @change="refreshWorkload"
+        @loaded="typeOperations = $event"
       />
 
       <YCalendar
@@ -71,6 +72,7 @@
       :pending-dates="stateTable.pendingDates"
       :search-value="searchValue"
       :type="state.type"
+      :type-operations="typeOperations"
       @unmount-create-task="openTaskModal"
       @unmount-paginate="fetchNextDays"
       @unmount-refresh="refreshWorkload"
@@ -113,6 +115,7 @@ import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import FilterTypeOperation from '@/UI/Filters/FilterTypeOperation.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+import type { ModelTypeOperation } from '@pksep/zod-shared';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   computed,
@@ -180,6 +183,8 @@ const state = reactive<IWorkloadBodyState>({
 });
 
 const searchValue = ref('');
+const typeOperations = ref<ModelTypeOperation[]>([]);
+
 /** Сортирует оборудование и исполнителей по видимому названию. */
 const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
   // Копия массива сохраняет исходные данные и порядок операций внутри групп.

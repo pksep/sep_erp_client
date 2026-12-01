@@ -21,7 +21,9 @@ const useTypeOperationFilter = (type?: StockOrderType) => {
    * Если задан type, то будут выдаваться только опредленного типа операции ass | metall
    * @param options
    */
-  const setOptions = async (options?: ModelTypeOperation[]): Promise<void> => {
+  const setOptions = async (
+    options?: ModelTypeOperation[]
+  ): Promise<ModelTypeOperation[]> => {
     let res: ModelTypeOperation[] = options;
     if (type) {
       if (!options) res = await fetchGetAllTypeOperationsStatic(type);
@@ -38,6 +40,9 @@ const useTypeOperationFilter = (type?: StockOrderType) => {
         key: String(item.id)
       }));
     }
+
+    // Передаём метаданные потребителю без повторной загрузки справочника.
+    return res;
   };
 
   const reset = (): void => {
