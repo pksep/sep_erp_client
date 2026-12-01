@@ -6,9 +6,11 @@
       :class="{ 'queue-start-boundary_held': held }"
       :style="geometry"
     >
+      <!-- У YTooltip сторона обозначает положение стрелки на самой подсказке. -->
       <YTooltip
         class="queue-start-boundary__tooltip"
-        position="right-center"
+        hint-class="queue-start-boundary__hint"
+        position="left-center"
         :hint="handleLabel"
         :is-can-show="!held && !disabled"
       >
@@ -278,6 +280,14 @@ onBeforeUnmount((): void => cancelAnimationFrame(frame));
   left: -20px;
   top: -13px;
   pointer-events: auto;
+}
+
+/* Текст занимает доступное место справа от кнопки и переносится у края окна. */
+:global(.tooltip-yui-kit__hint.queue-start-boundary__hint) {
+  right: 8px;
+  width: fit-content;
+  overflow-wrap: anywhere;
+  pointer-events: none;
 }
 
 .queue-start-boundary__handle {

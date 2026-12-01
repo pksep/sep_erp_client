@@ -121,9 +121,12 @@ describe('граница сохранённого начала очереди', 
       hit.mockReturnValue(rows[1].cells[0]);
       trigger.dispatchEvent(new MouseEvent('mouseenter'));
       await boundary.vm.$nextTick();
-      expect(document.querySelector(hintSelector)?.textContent).toBe(
-        'Перенести начало работ списка'
-      );
+      const hint = document.querySelector(hintSelector);
+      expect(hint?.textContent).toBe('Перенести начало работ списка');
+      expect(
+        hint?.classList.contains('tooltip-yui-kit__hint_left-center')
+      ).toBe(true);
+      expect(hint?.classList.contains('queue-start-boundary__hint')).toBe(true);
       pointer('pointerdown', 180);
       await boundary.vm.$nextTick();
       expect(document.querySelector(hintSelector)).toBeNull();
