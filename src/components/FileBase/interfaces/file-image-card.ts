@@ -10,6 +10,8 @@ export interface IFileImageCardFile
   updatedAt?: string | Date | null;
   folder_id?: number | null;
   has_ties?: boolean;
+  /** Готовая серверная миниатюра; оригинальный path остаётся для открытия и скачивания. */
+  thumbnail_path?: string | null;
 }
 
 export interface IFileImageCardProps extends IDataTestidProp {

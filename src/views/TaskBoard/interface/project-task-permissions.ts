@@ -5,7 +5,11 @@ export interface IProjectBoardColumnCatalog {
   columns: { id: number; title: string }[];
 }
 
-export type TProjectTaskRole = 'assignee' | 'responsible' | 'controller';
+export type TProjectTaskRole =
+  | 'assignee'
+  | 'responsible'
+  | 'controller'
+  | 'otherMember';
 
 export type TProjectTaskMoveDirection = 'moveToColumnIds' | 'moveFromColumnIds';
 
@@ -17,6 +21,7 @@ export interface IProjectTaskPermissionSettingsProps {
 }
 
 export interface IProjectTaskRoleRule {
+  /** null разрешает все колонки. Для участника без роли отсутствие поля запрещает перенос. */
   moveToColumnIds?: number[] | null;
   moveFromColumnIds?: number[] | null;
   canEditAttributes?: boolean | null;

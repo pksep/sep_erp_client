@@ -174,32 +174,32 @@
             </tbody>
           </table>
         </div>
+      </div>
 
+      <div
+        class="base-modal__footer"
+        :data-testid="`${props.dataTestid}-Footer`"
+      >
         <div
-          class="base-modal__footer"
-          :data-testid="`${props.dataTestid}-Footer`"
+          class="base-modal__section-button-return"
+          :data-testid="`${props.dataTestid}-ButtonSection`"
         >
-          <div
-            class="base-modal__section-button-return"
-            :data-testid="`${props.dataTestid}-ButtonSection`"
+          <YButton
+            data-tour-id="ModalListProduct-Button-Otmenit-1"
+            type="outline"
+            :data-testid="`${props.dataTestid}-CancelButton`"
+            @click="closeModal"
           >
-            <YButton
-              data-tour-id="ModalListProduct-Button-Otmenit-1"
-              type="outline"
-              :data-testid="`${props.dataTestid}-CancelButton`"
-              @click="closeModal"
-            >
-              Отменить
-            </YButton>
-            <YButton
-              data-tour-id="ModalListProduct-Button-Dobavit-2"
-              :data-testid="`${props.dataTestid}-AddButton`"
-              :disabled="!state.selectedProducts"
-              @click="selectProduct"
-            >
-              Добавить
-            </YButton>
-          </div>
+            Отменить
+          </YButton>
+          <YButton
+            data-tour-id="ModalListProduct-Button-Dobavit-2"
+            :data-testid="`${props.dataTestid}-AddButton`"
+            :disabled="!state.selectedProducts"
+            @click="selectProduct"
+          >
+            Добавить
+          </YButton>
         </div>
       </div>
     </div>
@@ -340,7 +340,8 @@ const { startThisTour } = useTour(
 .modal-products {
   width: 766px;
   height: 100%;
-  overflow-y: scroll;
+  /* Прокручивается список изделий, а не всё модальное окно. */
+  overflow: hidden;
 
   & .modal-products-content {
     display: grid;
@@ -363,12 +364,6 @@ const { startThisTour } = useTour(
       text-align: center;
       margin: 0 0 10px;
     }
-  }
-
-  & .modal-products-content:after {
-    content: '';
-    display: block;
-    height: 95px;
   }
 }
 .table-content {
@@ -399,10 +394,11 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
-  position: fixed;
-  bottom: 0;
-  background-color: var(--surface-overlay);
-  padding-bottom: 30px;
+  /* Панель следует за таблицей и остаётся доступной при прокрутке окна. */
+  position: sticky;
+  bottom: 30px;
+  width: 100%;
+  z-index: 9;
 }
 
 .base-modal__section-button-return {
@@ -411,17 +407,10 @@ table.table-yui-kit {
   grid-auto-flow: column;
   background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
-  transform: translateX(-12px);
   padding: 15px;
   gap: 20px;
-  width: 700px;
-}
-
-.center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
+  width: 100%;
+  border-radius: 10px;
 }
 
 .table-yui-kit {
@@ -455,11 +444,21 @@ table.table-yui-kit td.table-yui-kit__td {
   height: 100%;
 }
 
-.center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Границы задаются только этой таблице, не затрагивая остальные окна выбора. */
+table.table-yui-kit
+  :is(th.table-yui-kit__th, td.table-yui-kit__td):not(:last-child) {
+  border-right: 0.5px solid var(--border-table);
+}
+
+table.table-yui-kit :is(th, td).center {
+  text-align: center;
+  vertical-align: middle;
   padding: 0;
+}
+
+/* Обёртка флажка YUI блочная, поэтому выравниваем её боковыми отступами. */
+.center :deep(.label-checkbox) {
+  margin-inline: auto;
 }
 
 :deep(.table-yui-kit tbody.table-yui-kit__tbody) {

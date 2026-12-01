@@ -29,6 +29,7 @@ export const useResourceProductionQueue = (
   const workdays = ref<Record<string, number>>({});
   const busy = ref(false);
   const order = ref<ResourceQueueRef[] | null>(null);
+  const confirmedOrder = ref<ResourceQueueRef[] | null>(null);
   const canReset = ref(false);
   let availabilityRequestId = 0;
   let requestId = 0;
@@ -56,6 +57,7 @@ export const useResourceProductionQueue = (
   const refreshResetAvailability = async (): Promise<void> => {
     // Пока ответ не получен, не предлагаем сброс неизвестного состояния.
     const currentRequest = ++availabilityRequestId;
+    const currentMutation = mutationId;
     const scope = getScope();
     canReset.value = false;
 
@@ -94,6 +96,13 @@ export const useResourceProductionQueue = (
       canReset.value = result.hasResettableChanges === true && !result.pending;
       tasks.value = result.tasks ?? [];
       workdays.value = result.dailyWorkMinutes ?? {};
+      // Ответ проверки, начатой до переноса, не отменяет новый порядок.
+      if (currentMutation === mutationId && !result.pending)
+        confirmedOrder.value = result.items.map(item => ({
+          operationPositionId: item.operationPositionId,
+          assignmentId: item.assignmentId,
+          taskId: item.taskId
+        }));
     }
   };
 
@@ -105,6 +114,7 @@ export const useResourceProductionQueue = (
       workdays.value = {};
       snapshot.value = null;
       order.value = null;
+      confirmedOrder.value = null;
       requestId++;
       mutationId++;
       try {
@@ -331,6 +341,7 @@ export const useResourceProductionQueue = (
 
   return {
     order,
+    confirmedOrder,
     tasks,
     workdays,
     /** Перевод сохраняется сервером до открытия автоматического списка. */

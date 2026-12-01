@@ -9,7 +9,13 @@ vi.mock('@/utils/api/server-api', () => ({
 describe('Document folder creation client API', (): void => {
   beforeEach((): void => {
     vi.resetAllMocks();
-    vi.mocked(serverApi.post).mockResolvedValue({ id: 1 });
+    vi.mocked(serverApi.post).mockResolvedValue({
+      id: 1,
+      name: 'Чертежи',
+      parent_id: null,
+      owner_id: 17,
+      ban: false
+    });
   });
 
   it.each([
@@ -19,12 +25,65 @@ describe('Document folder creation client API', (): void => {
   ])(
     'creates folder and access in one request for $selected',
     async ({ selected, expected }): Promise<void> => {
-      await useDocuments().createFolder('Чертежи', selected);
+      const created = await useDocuments().createFolder('Чертежи', selected);
+      expect(created).toEqual({
+        id: 1,
+        name: 'Чертежи',
+        parent_id: null,
+        owner_id: 17,
+        ban: false,
+        files_count: 0,
+        access_user_ids: expected,
+        can_edit: true
+      });
       expect(serverApi.post).toHaveBeenCalledOnce();
       expect(serverApi.post).toHaveBeenCalledWith(
         '/documents/folders',
         { name: 'Чертежи', access_user_ids: expected },
         { parsed: true }
+      );
+    }
+  );
+
+  it('returns a created child without assigning a separate access list', async (): Promise<void> => {
+    vi.mocked(serverApi.post).mockResolvedValue({
+      id: 2,
+      name: 'Вложенная',
+      parent_id: 9,
+      owner_id: 17,
+      ban: false
+    });
+
+    await expect(
+      useDocuments().createFolder('Вложенная', [], 9)
+    ).resolves.toMatchObject({
+      id: 2,
+      parent_id: 9,
+      files_count: 0,
+      access_user_ids: [],
+      can_edit: true
+    });
+    expect(serverApi.post).toHaveBeenCalledWith(
+      '/documents/folders',
+      { name: 'Вложенная', access_user_ids: [], parent_id: 9 },
+      { parsed: true }
+    );
+  });
+
+  it.each([
+    undefined,
+    null,
+    {},
+    { id: -1, name: 'Чертежи', parent_id: null },
+    { id: 1, name: '', parent_id: null },
+    { id: 1, name: 'Чертежи', parent_id: 3 }
+  ])(
+    'rejects an unconfirmed folder creation result %j',
+    async (result): Promise<void> => {
+      vi.mocked(serverApi.post).mockResolvedValue(result);
+
+      await expect(useDocuments().createFolder('Чертежи')).rejects.toThrow(
+        'Некорректный результат создания папки'
       );
     }
   );

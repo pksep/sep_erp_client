@@ -125,6 +125,7 @@
               />
 
               <TableExcelExportControl
+                button-type="outline"
                 disabled-reason="Сначала загрузите полную спецификацию"
                 selection-key="components/BaseProduct/ModalComplect:excel"
                 right-modal

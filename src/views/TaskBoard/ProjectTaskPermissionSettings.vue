@@ -16,7 +16,6 @@
       >
         <span>{{ direction.label }}</span>
         <YBaseFilter
-          default-option="Все колонки"
           title=""
           is-posible-to-clear
           is-search
@@ -24,9 +23,14 @@
           is-use-anchor
           :aria-label="direction.label"
           :data-testid="`${dataTestid}-${role.key}-${direction.key}`"
+          :default-option="
+            role.key === 'otherMember' ? 'Ни одной колонки' : 'Все колонки'
+          "
           :disabled="loading"
           :model-value="moveSelection(role.key, direction.key)"
-          :options="moveOptions"
+          :options="
+            role.key === 'otherMember' ? otherMemberMoveOptions : moveOptions
+          "
           @update:model-value="
             value => setMoveColumns(role.key, direction.key, value)
           "
@@ -112,7 +116,8 @@ const permissions = defineModel<ITaskPermissionRules | null>({
 const roles = [
   { key: 'assignee', label: 'Исполнитель' },
   { key: 'responsible', label: 'Ответственный' },
-  { key: 'controller', label: 'Контроллер' }
+  { key: 'controller', label: 'Контроллер' },
+  { key: 'otherMember', label: 'Остальные участники проекта' }
 ] as const;
 const directions = [
   { key: 'moveToColumnIds', label: 'Может переносить в колонки' },
@@ -126,6 +131,13 @@ const moveOptions = computed(() => [
   { key: 'none', value: 'Ни одной колонки' },
   ...props.columns
 ]);
+
+const otherMemberMoveOptions = computed(
+  (): IProjectTaskPermissionSettingsProps['columns'] => [
+    { key: 'all', value: 'Все колонки' },
+    ...props.columns
+  ]
+);
 
 const creationUserKeys = computed((): string[] => {
   const saved =
@@ -164,6 +176,10 @@ function moveSelection(
 ): string[] {
   const ids = permissions.value?.[role]?.[direction];
 
+  if (role === 'otherMember') {
+    return ids === null ? ['all'] : ids?.map(String) ?? [];
+  }
+
   return ids == null ? [] : ids.length ? ids.map(String) : ['none'];
 }
 
@@ -186,6 +202,17 @@ function setMoveColumns(
 ): void {
   const keys = Array.isArray(value) ? value : [value];
   const ids = selectedIds(keys);
+
+  if (role === 'otherMember') {
+    const wasAll = permissions.value?.otherMember?.[direction] === null;
+
+    setRoleRule(role, {
+      [direction]:
+        keys.includes('all') && !wasAll ? null : ids.length ? ids : undefined
+    });
+    return;
+  }
+
   const wasNoColumns = permissions.value?.[role]?.[direction]?.length === 0;
 
   setRoleRule(role, {

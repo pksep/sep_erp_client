@@ -465,6 +465,7 @@
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
+            button-type="outline"
             selection-key="components/BaseDetal/ModalTechProcess:excel"
             right-modal
             :column-definitions="TechProcessExcelExportColumnDefinitions"

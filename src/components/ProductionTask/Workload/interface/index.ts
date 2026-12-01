@@ -31,8 +31,13 @@ export interface IWorkloadBodyState {
   range: IRangeForDatePicker;
 }
 
-export interface IWorkloadTableState {
+/** Страница производственной загрузки с признаком неполноты данных доски. */
+export interface IWorkloadPage {
   items: IWorkloadItem[];
+  isBoardUnavailable: boolean;
+}
+
+export interface IWorkloadTableState extends IWorkloadPage {
   dates: string[];
   pendingDates: string[];
   isFetchError: boolean;

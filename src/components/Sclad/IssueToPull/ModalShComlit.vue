@@ -609,6 +609,7 @@
       <TableExcelExportControl
         v-if="props.open"
         button-size="medium"
+        button-type="outline"
         selection-key="components/Sclad/IssueToPull/ModalShComlit:excel"
         right-modal
         :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"

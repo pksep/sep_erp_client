@@ -111,6 +111,7 @@ export interface IExecutiveTableItem {
   operationPosId?: number;
   startTime: string;
   startTimeValue?: Date | string | null;
+  calculatedStartTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
   isManualQueuePosition?: boolean;
   assignmentId?: number | null;
@@ -158,6 +159,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   timeToPrepareDeficit: string;
   startTime: string;
   startTimeValue?: Date | string | null;
+  calculatedStartTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
   workStartCalcType?: string;
   quantityByPt: number;
@@ -283,6 +285,7 @@ export interface IExecutiveContentItem
   operationPosId: number;
   startTime: string;
   startTimeValue?: Date | string | null;
+  calculatedStartTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
   isManualQueuePosition?: boolean;
   assignmentId?: number | null;
