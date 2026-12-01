@@ -484,6 +484,18 @@ function loadHandlers(
   )(...Object.values(dependencies));
 }
 
+/**
+ * Includes the equipment cell's ownership check when isolating its calendar handler.
+ * @param {string} component
+ * @returns {string[]}
+ */
+function startTimeEditorHandlers(component) {
+  const handlers = ['canManageManualStartTime', 'openManualStartTimeEditor'];
+  if (component === 'ExecutiveEquipment') handlers.push('hasEmployeeStartTime');
+
+  return handlers;
+}
+
 const { getManualStartTimeEditorValue, getManualStartTimeAdditionalHours } =
   loadHandlers(
     'utils/date/get-manual-start-time-editor-value.ts',
@@ -1130,11 +1142,13 @@ for (const [page, routeParam, tableCount] of [
       ],
       {
         date,
+        savedQueueStart: ref(date.value),
         route: { params: { [routeParam]: '71' } },
         handleChange: value => {
           date.value = value;
         },
         setTime: async () => calls.push(['save', date.value.toISOString()]),
+        reloadStartTime: async id => calls.push(['start', id]),
         automaticTable: { reload: async id => calls.push(['rows', id]) },
         resourceQueue: {
           refreshResetAvailability: async () => calls.push(['reset'])
@@ -1147,7 +1161,7 @@ for (const [page, routeParam, tableCount] of [
     assert.deepEqual(calls, [
       ['save', '2026-11-03T05:12:00.000Z'],
       ...(page === 'TaskByUser'
-        ? [['rows', 71], ['reset'], ['workload', 71]]
+        ? [['rows', 71], ['reset'], ['start', 71], ['workload', 71]]
         : [
             ['workload', 71],
             ['rows', 71]
@@ -1159,10 +1173,11 @@ for (const [page, routeParam, tableCount] of [
     const calls = [];
     const date = ref(new Date('2026-11-02T05:00:00Z'));
     const expected = new Date('2026-11-03T05:00:00Z');
+    const savedQueueStart = ref(null);
     const route = { params: { [routeParam]: '71' } };
     const readStart = async id => {
       calls.push(['start', id]);
-      return { time: expected.toISOString() };
+      return { id: 5, time: expected.toISOString() };
     };
     const stops = [];
     const handlers = loadHandlers(
@@ -1174,6 +1189,7 @@ for (const [page, routeParam, tableCount] of [
       ],
       {
         date,
+        savedQueueStart,
         route,
         fetchGetStartTimeByUserID: readStart,
         fetchGetStartTimeDetalByEquipmentId: readStart,
@@ -1194,10 +1210,11 @@ for (const [page, routeParam, tableCount] of [
       await handlers.refreshAfterWorkdayChange();
       await nextTick();
       assert.equal(date.value.getTime(), expected.getTime());
+      assert.equal(savedQueueStart.value.getTime(), expected.getTime());
       assert.deepEqual(calls, [
         ['start', 71],
         ...(page === 'TaskByUser'
-          ? [['rows', 71], ['reset'], ['workload', 71]]
+          ? [['rows', 71], ['reset'], ['start', 71], ['workload', 71]]
           : [
               ['workload', 71],
               ['rows', 71]
@@ -1231,6 +1248,29 @@ for (const [page, routeParam, tableCount] of [
     finish({ time: '2026-11-03T05:00:00Z' });
     await pending;
     assert.equal(date.value.getTime(), original.getTime());
+  });
+
+  test(`${page}: rejected start restores the confirmed calendar minute`, async () => {
+    const saved = new Date('2026-11-02T05:00:00Z');
+    const date = ref(new Date('2026-11-03T05:12:00Z'));
+    const messages = [];
+    const rejectSave = async () => { throw Error('Ошибка сохранения'); };
+    const { setTime } = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['setTime'],
+      {
+        date,
+        savedQueueStart: ref(saved),
+        route: { params: { [routeParam]: '71' } },
+        fetchSetStartTimeByUserId: rejectSave,
+        fetchSetStartTimeDetalByEquipmentId: rejectSave,
+        isClientError: () => true,
+        showMessage: (...args) => messages.push(args)
+      }
+    );
+    await setTime();
+    assert.deepEqual(messages, [['', 'Ошибка сохранения', 'e']]);
+    assert.equal(date.value.getTime(), saved.getTime());
   });
 
   test(`${page}: split mode, cancellation, and previous task decomposition stay independent`, () => {
@@ -2505,7 +2545,7 @@ for (const [component, idKey] of [
     const events = [];
     const { openManualStartTimeEditor } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         props: { manageManualStartTime: true },
         state: { positions: [] },
@@ -2555,7 +2595,7 @@ for (const [component, idKey, dateKey] of [
     const state = { positions: [previous, current] };
     const { openManualStartTimeEditor } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         // Исходный порядок отличается от отображаемого после перестановки строк.
         props: { manageManualStartTime: true, items: [current, previous] },
@@ -2615,7 +2655,7 @@ for (const [component, idKey, dateKey] of [
     };
     const { openManualStartTimeEditor } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         props: { manageManualStartTime: true },
         state: { positions: [firstShare, selectedShare] },
@@ -2686,7 +2726,7 @@ for (const [component, idKey, dateKey] of [
 
       const { openManualStartTimeEditor } = loadHandlers(
         `components/ProductionTask/${component}.vue`,
-        ['canManageManualStartTime', 'openManualStartTimeEditor'],
+        startTimeEditorHandlers(component),
         {
           props: { manageManualStartTime: true },
           state: { positions },
@@ -2842,7 +2882,7 @@ for (const [component, idKey] of [
     const events = [];
     const editor = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         props: { manageManualStartTime: true, resourceQueueEnabled: true },
         state: { positions: [] },

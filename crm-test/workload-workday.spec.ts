@@ -748,11 +748,14 @@ describe('Дневная норма загрузки', () => {
             });
       wrappers.push(wrapper);
 
-      // Нулевой бейдж показывает кнопку; один прочерк без бейджа — скрывает.
+      // Даже при нулевой загрузке кнопка доступна рядом с бейджем.
       const cells = wrapper.findAll(
         'td[data-testid*="-TableRowExecuter-7-Date"]'
       );
       const showHoursBadge = size !== 'mini-without-start-workload';
+      expect(
+        cells.map(cell => cell.find('[class$="table__timing"]').exists())
+      ).toEqual([false, false, false, true, true, false]);
 
       expect(
         cells.map(cell =>
@@ -768,8 +771,7 @@ describe('Дневная норма загрузки', () => {
       ]);
 
       if (size === 'mini-without-start-workload') {
-        // В ячейке с прочерком не остаётся пустой второй строки.
-        expect(cells[1].text()).toBe('-');
+        expect(cells[1].text()).toBe('');
         expect(
           cells[1].find('.workload-executer-table__day-details').exists()
         ).toBe(false);
@@ -836,10 +838,29 @@ describe('Дневная норма загрузки', () => {
         {
           responsibleInfo: { id: 7, login: 'Исполнитель' },
           workdays: [
-            { workDate: '2026-11-03', minutes: 480, hasReadinessDelay: false },
+            {
+              workDate: '2026-11-03',
+              minutes: 480,
+              hasReadinessDelay: false,
+              chains: [
+                { start: '08:00', end: '10:00' },
+                { start: '11:00', end: '12:00' }
+              ]
+            },
             { workDate: '2026-11-04', minutes: 480, hasReadinessDelay: true }
           ],
-          operationWorkload: [],
+          operationWorkload: [
+            {
+              operationName: 'Сборка',
+              typeOperationId: 1,
+              positionsByDate: [
+                {
+                  workDate: '2026-11-03',
+                  positions: { normHours: 60, deltaTime: 0, datesToCheck: [] }
+                }
+              ]
+            }
+          ],
           deltaByDate: []
         }
       ];
@@ -874,6 +895,32 @@ describe('Дневная норма загрузки', () => {
         props: { executers: mini, type, showStartWorkload: true },
         global
       });
+      for (const wrapper of [largeWrapper, miniWrapper]) {
+        const chains = wrapper.findAll('.workload-day-chain');
+        expect(chains.map(chain => chain.text())).toEqual([
+          '08:00-10:00',
+          '11:00-12:00'
+        ]);
+        expect(chains[0].element.parentElement.firstElementChild).toBe(
+          chains[0].element
+        );
+        expect(chains[0].get('svg').attributes('width')).toBe('16');
+      }
+
+      // Перечитанный рабочий день заменяет всю цепочку, в том числе на пустую.
+      const changed = data.map(item => ({
+        ...item,
+        workdays: item.workdays.map(day => ({ ...day, chains: [] }))
+      }));
+      fetchWorkload.mockResolvedValue(changed);
+      await table.fetchWorkload(type, undefined, undefined, {
+        start: new Date(2026, 10, 3),
+        end: new Date(2026, 10, 4)
+      });
+      await largeWrapper.setProps({ items: table.state.items });
+      await miniWrapper.setProps({ executers: getWorkloadExecuters(changed) });
+      expect(largeWrapper.find('.workload-day-chain').exists()).toBe(false);
+      expect(miniWrapper.find('.workload-day-chain').exists()).toBe(false);
       wrappers.push(largeWrapper, miniWrapper);
 
       const largeTiming = largeWrapper.get('.workload-table__timing');

@@ -32,6 +32,7 @@ export const useProductionQueueDrag = (
   let isDragChosen = false;
   let scrollElement: HTMLElement | null = null;
   let previewElement: HTMLElement | null = null;
+  let boundaryOverlay: HTMLDivElement | null = null;
   let cancelledSelectionElement: HTMLElement | null = null;
   let frameId: number | null = null;
   let paginationResumeFrame: number | null = null;
@@ -233,7 +234,7 @@ export const useProductionQueueDrag = (
   const updateScrollLoop = (): void => {
     if (!scrollElement) return;
 
-    if (viewportDirty || getScrollDirection() !== 0) {
+    if (boundaryOverlay || viewportDirty || getScrollDirection() !== 0) {
       requestScrollFrame();
       return;
     }
@@ -254,6 +255,36 @@ export const useProductionQueueDrag = (
   /** Внутренняя прокрутка не сдвигает закреплённую шапку и границы контейнера. */
   const handleViewportScroll = (event: Event): void => {
     if (event.target !== scrollElement) invalidateViewport();
+    else if (boundaryOverlay) requestScrollFrame();
+  };
+
+  /** Повторяет видимую часть разделителя над плавающей копией перетаскиваемой строки. */
+  const paintBoundaryOverlay = (): void => {
+    if (!boundaryOverlay || !viewport || !scrollElement) return;
+    const row = scrollElement.querySelector<HTMLTableRowElement>(
+      '.executive-table__body > tr[data-queue-start-edge]'
+    );
+    if (!row) {
+      boundaryOverlay.hidden = true;
+      return;
+    }
+
+    const bounds = row.getBoundingClientRect();
+    const y =
+      row.dataset.queueStartEdge === 'after' ? bounds.bottom : bounds.top;
+    const left = Math.max(bounds.left, viewport.left, 0);
+    const right = Math.min(bounds.right, viewport.right, window.innerWidth);
+    if (y < viewport.top || y > viewport.bottom || right <= left) {
+      boundaryOverlay.hidden = true;
+      return;
+    }
+
+    // Шапка, итог и горизонтальная прокрутка ограничивают видимую часть таблицы.
+    const style = boundaryOverlay.style;
+    style.left = `${left}px`;
+    style.top = `${y}px`;
+    style.width = `${right - left}px`;
+    boundaryOverlay.hidden = false;
   };
 
   /** Продолжает прокрутку у края, не измеряя таблицу на каждом кадре. */
@@ -262,6 +293,7 @@ export const useProductionQueueDrag = (
     if (!scrollElement) return;
 
     if (viewportDirty) measureViewport();
+    paintBoundaryOverlay();
     const direction = getScrollDirection();
     if (!viewport || direction === 0) {
       lastFrameTime = 0;
@@ -326,6 +358,9 @@ export const useProductionQueueDrag = (
     window.removeEventListener('resize', invalidateViewport);
     resizeObserver?.disconnect();
     resizeObserver = null;
+    scrollElement?.removeEventListener('change', requestScrollFrame);
+    boundaryOverlay?.remove();
+    boundaryOverlay = null;
     window.removeEventListener('keydown', handleEscape, true);
     window.removeEventListener('blur', stopQueueDrag);
     scrollElement?.classList.remove('production-queue-drag-active');
@@ -445,6 +480,15 @@ export const useProductionQueueDrag = (
     // На iOS Sortable использует absolute и свою систему координат — её сохраняем.
     const dialog = scrollElement.closest('dialog');
     if (dialog && preview?.style.position === 'fixed') dialog.append(preview);
+
+    if (scrollElement.querySelector('[data-queue-start-edge]')) {
+      boundaryOverlay = document.createElement('div');
+      boundaryOverlay.className = 'production-queue-start-overlay';
+      boundaryOverlay.hidden = true;
+      boundaryOverlay.setAttribute('aria-hidden', 'true');
+      (dialog ?? document.body).append(boundaryOverlay);
+      scrollElement.addEventListener('change', requestScrollFrame);
+    }
 
     scrollElement.classList.add('production-queue-drag-active');
     if (scrollElement.closest('.production-queue-drag-hide-controls')) {

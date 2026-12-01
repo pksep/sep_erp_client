@@ -1,14 +1,11 @@
-import type {
-  ITableSortItem,
-  ITableSortThItemWithNumber
-} from '@/UI/interfaces/interfaces';
+import type { ITableSortItem } from '@/UI/interfaces/interfaces';
 import type {
   tablesEnumConfig,
-  ProductionPlanSortField,
   IzdType,
   StockOrderType
 } from '@pksep/zod-shared';
 import type { IExecutiveTableItem } from './index';
+import type { ExecutiveSortColumns } from './executive-sorting';
 
 export type ExecutiveEquipmentColumn = ITableSortItem<tablesEnumConfig> & {
   colClass?: string;
@@ -38,10 +35,6 @@ export type ExecutiveEquipmentRenderData = {
   item: IExecutiveTableItem;
 };
 
-export type TaskDelaySortField =
-  | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.calculatedStartTimeDelay;
-
 export interface IExecutiveEquipmentState {
   selectedId: number | null;
   selectedType: IzdType | null;
@@ -65,8 +58,5 @@ export interface IExecutiveEquipmentState {
   selecteEntityType: StockOrderType | null;
   selectProductionTaskId: number | null;
   searchString: string;
-  sortThColumns: Record<
-    TaskDelaySortField,
-    ITableSortThItemWithNumber<TaskDelaySortField>
-  >;
+  sortThColumns: ExecutiveSortColumns;
 }

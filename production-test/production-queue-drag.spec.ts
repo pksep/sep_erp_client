@@ -112,6 +112,32 @@ describe('прокрутка при переносе строки локальн
     });
   });
 
+  it('показывает границу поверх копии строки только в видимой части очереди', (): void => {
+    row.parentElement.classList.add('executive-table__body');
+    row.dataset.queueStartEdge = 'before';
+    const bounds = vi.spyOn(row, 'getBoundingClientRect');
+    bounds.mockReturnValue(new DOMRect(60, 250, 1200, 48));
+    render();
+    controls.startQueueDrag({ item: row });
+    runFrame();
+
+    const overlay = document.querySelector<HTMLElement>(
+      '.production-queue-start-overlay'
+    );
+    expect(overlay.hidden).toBe(false);
+    expect(overlay.style.top).toBe('250px');
+    expect(overlay.style.left).toBe('100px');
+    expect(overlay.style.width).toBe('600px');
+
+    // После прокрутки за шапку метка не должна перекрывать заголовки.
+    bounds.mockReturnValue(new DOMRect(60, 120, 1200, 48));
+    scrollElement.dispatchEvent(new Event('change'));
+    runFrame();
+    expect(overlay.hidden).toBe(true);
+    controls.stopQueueDrag();
+    expect(overlay.isConnected).toBe(false);
+  });
+
   it('отменяет перенос по Esc, удаляет копию и освобождает прокрутку до отпускания мыши', async (): Promise<void> => {
     render();
     const preview = document.createElement('tr');

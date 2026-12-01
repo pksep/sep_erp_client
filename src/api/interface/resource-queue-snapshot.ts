@@ -65,6 +65,8 @@ export interface ResourceQueueDrag {
   source: ResourceQueueRef;
   target: ResourceQueueRef;
   placement: 'before' | 'after';
+  /** При относительном начале соседняя работа задаёт место среди автоматических работ. */
+  relativeTarget?: boolean;
   /** Видимый порядок для мгновенного отображения; не входит в серверную команду. */
   order?: ResourceQueueRef[];
 }

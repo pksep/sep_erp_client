@@ -65,7 +65,6 @@ export const getExecutorBoardTaskRows = (
 
     if (
       task.deletedAt ||
-      !(task.isProductionInProgress ?? task.columnStatus === 'in_progress') ||
       (query &&
         !`${task.title} ${description} ${task.linkedEntity?.designation || ''}`
           .toLocaleLowerCase()

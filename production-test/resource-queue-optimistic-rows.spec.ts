@@ -203,6 +203,27 @@ describe.each(['user', 'user-detail', 'equipment'])(
           );
       const originalKeys = keys();
 
+      if (kind === 'equipment') {
+        const source = {
+          ...equipment[0],
+          responsibleUser: { id: 12, login: 'Тест' },
+          workStartCalcType: WorkStartCalcType.nextOperationWorkStart
+        };
+        const target = {
+          ...equipment[1],
+          responsibleUser: source.responsibleUser
+        };
+        const canMove = (row: typeof target): boolean =>
+          draggable.props('move')({
+            draggedContext: { element: source },
+            relatedContext: { element: row }
+          });
+        expect(canMove(target)).toBe(true);
+        expect(
+          canMove({ ...target, responsibleUser: { id: 13, login: 'Другой' } })
+        ).toBe(false);
+      }
+
       if (kind !== 'equipment') {
         // Деталь, её доля и задача Board доступны как источник и цель одной очереди.
         const task = initial.find(row => row.kind === 'additional');
@@ -286,6 +307,18 @@ describe.each(['user', 'user-detail', 'equipment'])(
           false
         );
         const relative = draggable.props('modelValue')[0];
+        expect(
+          draggable.props('move')({
+            draggedContext: { element: relative },
+            relatedContext: { element: draggable.props('modelValue')[1] }
+          })
+        ).toBe(true);
+        const moves = wrapper.emitted('resource-queue-move')?.length;
+        draggable.vm.$emit('change', {
+          moved: { oldIndex: 0, newIndex: 0, element: relative }
+        });
+        await flushPromises();
+        expect(wrapper.emitted('resource-queue-move')?.length).toBe(moves);
         expect(
           draggable.props('move')({
             draggedContext: { element: relative },

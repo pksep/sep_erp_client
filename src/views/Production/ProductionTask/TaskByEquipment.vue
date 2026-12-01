@@ -170,14 +170,23 @@
                       allow-operation-split
                       manage-manual-start-time
                       resource-queue-enabled
+                      :has-more-positions="
+                        stateAutomatic.loader ||
+                        stateAutomatic.tasks.length < stateAutomatic.itemsCount
+                      "
                       :items="stateAutomatic.tasks"
-                      :queue-busy="resourceQueue.busy.value"
+                      :queue-busy="
+                        resourceQueue.busy.value ||
+                        personalResourceQueue.busy.value
+                      "
                       :queue-order="
+                        personalResourceQueue.order.value ??
                         resourceQueue.order.value ??
                         (stateAutomatic.sort.length === 0
                           ? resourceQueue.confirmedOrder.value
                           : null)
                       "
+                      :queue-start="savedQueueStart"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
@@ -188,6 +197,7 @@
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateAutomatic.totalInfo"
+                      @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-executer="
@@ -336,6 +346,7 @@ import type { ITaskByEquipmentPageProps } from './interface/task-resource-page';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
+  nextTick,
   ref,
   computed,
   defineAsyncComponent,
@@ -582,6 +593,9 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
+
+// Границу задаёт подтверждённое начало ресурса, включая поправку на рабочую смену.
+const savedQueueStart = ref<Date | null>(null);
 
 const props = withDefaults(defineProps<ITaskByEquipmentPageProps>(), {
   automaticEndDate: null,
@@ -1151,6 +1165,8 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
       minutes
     );
 
+    if (savedQueueStart.value?.getTime() === formattedDate.getTime()) return;
+
     // Передаем дату в calendar composable.
     handleChange(formattedDate);
   } else {
@@ -1158,7 +1174,7 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
     handleChange(null);
   }
 
-  // Сохраняем новое время только после emit change от календаря.
+  // Календарь и перенос границы используют один способ сохранения.
   await setTime();
 
   // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
@@ -1172,10 +1188,10 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
  * Сохраняет время начала работ оборудования.
  */
 const setTime = async (): Promise<void> => {
-  try {
-    const equipmentId = Number(route.params.equipmentId);
-    const requestedTime = date.value?.getTime();
+  const equipmentId = Number(route.params.equipmentId);
+  const requestedTime = date.value?.getTime();
 
+  try {
     // Сохраняем выбранное время для оборудования.
     const saved = await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
@@ -1192,6 +1208,7 @@ const setTime = async (): Promise<void> => {
 
     // Отображаем сохранённое начало с учётом рабочего календаря оборудования.
     date.value = new Date(saved.time);
+    savedQueueStart.value = date.value;
 
     if (date.value.getTime() !== requestedTime) {
       showMessage(
@@ -1201,6 +1218,15 @@ const setTime = async (): Promise<void> => {
       );
     }
   } catch (error) {
+    // После ошибки возвращаем календарю подтверждённое начало текущей очереди.
+    if (
+      savedQueueStart.value &&
+      Number(route.params.equipmentId) === equipmentId &&
+      date.value?.getTime() === requestedTime
+    ) {
+      date.value = savedQueueStart.value;
+    }
+
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -1235,7 +1261,17 @@ const reloadStartTime = async (equipmentId: number): Promise<void> => {
 
   // Сервер выбирает рабочее начало по календарю именно этого оборудования.
   if (res?.time) date.value = new Date(res.time);
+  savedQueueStart.value = res?.id && res.time ? new Date(res.time) : null;
 };
+
+watch(
+  () => route.params.equipmentId,
+  (equipmentId): void => {
+    // При переходе между ресурсами убираем прежнюю границу до ответа по новому.
+    savedQueueStart.value = null;
+    if (equipmentId) void reloadStartTime(Number(equipmentId));
+  }
+);
 
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
@@ -1365,12 +1401,21 @@ const submitLocalQueue = async (
   }
 };
 
-/** Перенос меняет только автоматические операции деталей выбранного станка. */
+/** Переставляет работу в её очереди по текущему назначению. */
 const moveLocalQueueByDrag = async (
   change: ResourceQueueDrag
 ): Promise<void> => {
   try {
-    await resourceQueue.drag(change);
+    if (resourceQueue.busy.value || personalResourceQueue.busy.value) return;
+    const item = stateAutomatic.tasks.find(
+      row =>
+        row.operationPosId === change.source.operationPositionId &&
+        (row.assignmentId ?? null) === change.source.assignmentId
+    );
+    if (!item) return;
+    personalQueueUserId.value = item.responsibleUser?.id ?? null;
+    await nextTick();
+    await selectedResourceQueue.value.drag(change);
   } catch (error) {
     showMessage(
       '',
@@ -1808,6 +1853,13 @@ onUnmounted(() => {
 .task-by-equipment__table-layout {
   /* Перестановка строк не должна переносить прокрутку вслед за якорем браузера. */
   overflow-anchor: none;
+}
+
+@media screen {
+  .task-by-equipment__table-layout {
+    /* Вместе с полем аккордеона вмещает выступающую кнопку целиком. */
+    padding-inline-start: 8px;
+  }
 }
 
 .task-by-equipment__content,

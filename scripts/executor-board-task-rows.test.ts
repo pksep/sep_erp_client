@@ -239,24 +239,28 @@ describe('Board tasks in executor production table', () => {
     }
   });
 
-  it('uses project rules before the board status for rows and workload', () => {
+  it('shows every assignment and counts only the selected columns in workload', () => {
     const selected = {
       ...tasks[0],
       columnStatus: 'queued',
       isProductionInProgress: true
     };
-    const excluded = { ...tasks[1], isProductionInProgress: false };
+    const excluded = {
+      ...tasks[0],
+      id: tasks[1].id,
+      isProductionInProgress: false
+    };
     expect(
       getExecutorBoardTaskRows([selected, excluded], '', null, null).map(
         row => row.id
       )
-    ).toEqual([selected.id]);
+    ).toEqual([selected.id, excluded.id]);
     expect(addExecutorBoardTaskWorkload([], [selected, excluded], 31)).toEqual(
       addExecutorBoardTaskWorkload([], [tasks[0]], 31)
     );
   });
 
-  it('includes only in-progress columns and excludes deleted tasks', () => {
+  it('keeps assignments after moving to any column and omits deleted tasks', () => {
     const inactive = [
       'queued',
       'completed',
@@ -280,7 +284,7 @@ describe('Board tasks in executor production table', () => {
         null,
         null
       ).map(row => row.id)
-    ).toEqual([15, 16]);
+    ).toEqual([15, 16, ...inactive.map(task => task.id)]);
     expect(addExecutorBoardTaskWorkload([], inactive, 31)).toEqual([]);
   });
 

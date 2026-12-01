@@ -31,10 +31,11 @@ import {
   ModelMarks,
   ModelOperation,
   ProductionOperationType,
-  ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
+import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import {
@@ -126,7 +127,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     loader: boolean;
     page: number;
     searchString: string;
-    sort: ITableSortThItem<ProductionPlanSortField>[];
+    sort: ITableSortThItem<ProductionTaskResourceSortField>[];
     tasks: IExecutiveTableItem[];
     totalInfo: IExecutiveBodyTotalProps;
   }>({
@@ -136,7 +137,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     loader: false,
     page: 0,
     searchString: options.filters.q || '',
-    sort: [],
+    sort: [{ ...defaultExecutiveSort }],
     tasks: [],
     totalInfo: createEmptyTotalInfo()
   });
@@ -646,7 +647,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
    * @param sort - Активные правила сортировки в порядке приоритета.
    */
   const handleSort = async (
-    sort: ITableSortThItem<ProductionPlanSortField>[]
+    sort: ITableSortThItem<ProductionTaskResourceSortField>[]
   ): Promise<void> => {
     // Сохраняем правила сортировки текущей табличной секции.
     state.sort = sort;
