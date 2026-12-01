@@ -179,6 +179,7 @@
                       "
                       :positions="automaticTable.state.positions"
                       :queue-busy="resourceQueue.busy.value"
+                      :queue-start="savedQueueStart"
                       :queue-order="
                         resourceQueue.order.value ??
                         (automaticTable.state.sort.length === 0
@@ -571,6 +572,9 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
+
+// Границу задаёт подтверждённое начало ресурса, включая поправку на рабочую смену.
+const savedQueueStart = ref<Date | null>(null);
 
 const props = withDefaults(defineProps<ITaskByUserPageProps>(), {
   automaticEndDate: null,
@@ -1495,6 +1499,7 @@ const setTime = async (): Promise<void> => {
 
     // Сервер мог перенести начало на доступное время по рабочему календарю.
     date.value = new Date(saved.time);
+    savedQueueStart.value = date.value;
 
     if (date.value.getTime() !== requestedTime) {
       showMessage(
@@ -1538,7 +1543,17 @@ const reloadStartTime = async (userId: number): Promise<void> => {
 
   // Сервер учитывает рабочий календарь и нерабочие дни выбранного сотрудника.
   if (res?.time) date.value = new Date(res.time);
+  savedQueueStart.value = res?.id && res.time ? new Date(res.time) : null;
 };
+
+watch(
+  () => route.params.userId,
+  (userId): void => {
+    // При переходе между ресурсами убираем прежнюю границу до ответа по новому.
+    savedQueueStart.value = null;
+    if (userId) void reloadStartTime(Number(userId));
+  }
+);
 
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {

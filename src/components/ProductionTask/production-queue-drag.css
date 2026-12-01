@@ -32,6 +32,62 @@
   user-select: none !important;
 }
 
+/* Горизонтальный вариант отметки даты из диаграммы Ганта внутри рабочей таблицы. */
+.executive-table__body > tr[data-queue-start-edge] {
+  position: relative;
+}
+
+.executive-table__body > tr[data-queue-start-edge='after'] {
+  --queue-start-edge: 100%;
+}
+
+.executive-table__body > tr[data-queue-start-edge]::before,
+.executive-table__body > tr[data-queue-start-edge]::after,
+.production-queue-start-overlay::before,
+.production-queue-start-overlay::after {
+  content: '';
+  position: absolute;
+  top: var(--queue-start-edge, 0%);
+  left: 0;
+  transform: translateY(-50%);
+  background: var(--status-error, #ff6868);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.executive-table__body > tr[data-queue-start-edge]::before,
+.production-queue-start-overlay::before {
+  width: 100%;
+  height: 2px;
+}
+
+.executive-table__body > tr[data-queue-start-edge]::after,
+.production-queue-start-overlay::after {
+  left: var(--queue-start-dot-left, 0);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Копия Sortable вынесена из таблицы и имеет z-index 100000. */
+.production-queue-start-overlay {
+  --queue-start-edge: 50%;
+  position: fixed;
+  z-index: 100001;
+  height: 8px;
+  overflow: hidden;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media print {
+  .executive-table__body > tr[data-queue-start-edge]::before,
+  .executive-table__body > tr[data-queue-start-edge]::after,
+  .production-queue-start-overlay {
+    display: none;
+  }
+}
+
 /* Верхняя и нижняя границы строки Sortable обозначают место вставки. */
 .production-queue-drag-placeholder > td {
   /* Анимация ячеек спецификации не должна задерживать линии места вставки. */

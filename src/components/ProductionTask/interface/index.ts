@@ -203,6 +203,8 @@ export interface IExecutiveTableProps
     ITableSelectProps,
     ITableSortProps<tablesEnumConfig> {
   items: IExecutiveTableItem[];
+  queueStart?: Date | null;
+  hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   isShowExtensionTime?: boolean;
   isTourEnabled?: boolean;
@@ -332,6 +334,7 @@ export interface IExecutiveContentProps<
   /** Дополнительные строки в общем порядке; их ячейки рендерит слот additional-row. */
   additionalRows?: IExecutiveAdditionalRow[];
   sortByStartTime?: boolean;
+  queueStart?: Date | null;
   hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;

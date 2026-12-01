@@ -112,6 +112,7 @@
       <template #body-group>
         <Draggable
           v-model="displayRows"
+          v-queue-start-boundary="queueStartSlot"
           v-bind="productionQueueDragOptions"
           class="table-yui-kit__body executive-table__body"
           handle=".drag-handle_active"
@@ -449,6 +450,10 @@ import {
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import {
+  getQueueStartSlot,
+  vQueueStartBoundary
+} from './utils/queue-start-boundary';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
@@ -885,6 +890,24 @@ const displayRows = computed<IExecutiveDisplayRow[]>({
       row.kind === 'production' ? [row.position] : []
     );
   }
+});
+
+/** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
+const queueStartSlot = computed<number | null>(() => {
+  if (!props.queueStart) return null;
+
+  const sort = state.sortThColumns[ProductionTaskResourceSortField.startTime];
+
+  return getQueueStartSlot(
+    props.queueStart,
+    displayRows.value.map(row =>
+      row.kind === 'production'
+        ? row.position.startTimeValue
+        : row.row.startTimeValue
+    ),
+    sort.number === 1 && sort.sortDesc === true,
+    props.hasMorePositions
+  );
 });
 
 watch([() => props.queueOrder, () => props.additionalRows], (): void => {

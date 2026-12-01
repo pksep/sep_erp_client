@@ -116,6 +116,7 @@
     <template #body-group>
       <draggableComponent
         v-model="displayPositions"
+        v-queue-start-boundary="queueStartSlot"
         v-bind="productionQueueDragOptions"
         class="executive-table__body"
         handle=".drag-handle_active"
@@ -461,6 +462,10 @@ import {
 import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
 import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import {
+  getQueueStartSlot,
+  vQueueStartBoundary
+} from './utils/queue-start-boundary';
 import { applyResourceQueueOrder } from './utils/resource-queue-order';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
@@ -890,6 +895,20 @@ const displayPositions = computed<IExecutiveTableItem[]>({
     }
     state.positions = rows;
   }
+});
+
+/** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
+const queueStartSlot = computed<number | null>(() => {
+  if (!props.queueStart) return null;
+
+  const sort = state.sortThColumns[ProductionTaskResourceSortField.startTime];
+
+  return getQueueStartSlot(
+    props.queueStart,
+    displayPositions.value.map(row => row.startTimeValue),
+    sort.number === 1 && sort.sortDesc === true,
+    props.hasMorePositions
+  );
 });
 
 watch(
