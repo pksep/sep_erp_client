@@ -11,12 +11,12 @@
           v-for="(header, idh) in headers"
           :key="idh"
           class="edizm-table__th"
+          :data-testid="`EdizmTable-HeadRow-th-${idh}`"
           :data-tour-id="
             idh === 0
               ? 'EdizmTable-Column-FullRecord'
               : 'EdizmTable-Column-ShortRecord'
           "
-          :data-testid="`EdizmTable-HeadRow-th-${idh}`"
         >
           {{ header }}
         </YTableTh>
