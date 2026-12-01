@@ -14,9 +14,9 @@
       >
         <button
           ref="handle"
-          :aria-label="handleLabel"
           class="queue-start-boundary__handle"
           type="button"
+          :aria-label="handleLabel"
           :disabled="disabled"
           @blur="cancel"
           @keydown.down.prevent="step(1)"
