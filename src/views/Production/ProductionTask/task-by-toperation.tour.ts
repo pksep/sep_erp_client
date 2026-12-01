@@ -74,7 +74,7 @@ export const taskByTOperationTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-DateRange"]' },
     content: {
-      title: 'Начало работ по операции',
+      title: 'Начало работ по операции (фильтр)',
       description:
         'Фильтрует по дате начала работ по операции за выбранный период.'
     }

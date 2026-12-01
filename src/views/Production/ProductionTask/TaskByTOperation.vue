@@ -69,7 +69,7 @@
           >
             <YCalendar
               data-tour-id="TaskByTOperation-DateRange"
-              title="Начало работ по операции"
+              title="Начало работ по операции (фильтр)"
               is-range
               :range
               @change="handleChange"
