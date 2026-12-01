@@ -128,9 +128,6 @@ describe('прокрутка при переносе строки локальн
     expect(overlay.style.top).toBe('250px');
     expect(overlay.style.left).toBe('100px');
     expect(overlay.style.width).toBe('600px');
-    expect(overlay.style.getPropertyValue('--queue-start-dot-left')).toBe(
-      '-40px'
-    );
 
     // После прокрутки за шапку метка не должна перекрывать заголовки.
     bounds.mockReturnValue(new DOMRect(60, 120, 1200, 48));

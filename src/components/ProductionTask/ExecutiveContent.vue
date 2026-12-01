@@ -97,6 +97,13 @@
       </template>
 
       <template #search>
+        <QueueStartBoundary
+          v-if="props.queueStart"
+          :disabled="props.queueBusy"
+          :starts="queueRowStarts"
+          :viewport="tableRef?.scrollWrapperRef?.slotRef"
+          @change="emit('queue-start-change', $event)"
+        />
         <YSearch
           v-model="state.searchValue"
           class="executive-table__search"
@@ -468,6 +475,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import QueueStartBoundary from './QueueStartBoundary.vue';
 import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
@@ -892,6 +900,15 @@ const displayRows = computed<IExecutiveDisplayRow[]>({
   }
 });
 
+/** Даты строк в том же порядке, в котором их видит пользователь. */
+const queueRowStarts = computed(() =>
+  displayRows.value.map(row =>
+    row.kind === 'production'
+      ? row.position.startTimeValue
+      : row.row.startTimeValue
+  )
+);
+
 /** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
 const queueStartSlot = computed<number | null>(() => {
   if (!props.queueStart) return null;
@@ -900,11 +917,7 @@ const queueStartSlot = computed<number | null>(() => {
 
   return getQueueStartSlot(
     props.queueStart,
-    displayRows.value.map(row =>
-      row.kind === 'production'
-        ? row.position.startTimeValue
-        : row.row.startTimeValue
-    ),
+    queueRowStarts.value,
     sort.number === 1 && sort.sortDesc === true,
     props.hasMorePositions
   );

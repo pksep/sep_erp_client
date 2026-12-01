@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import QueueStartBoundary from '@/components/ProductionTask/QueueStartBoundary.vue';
 import {
   getQueueStartSlot,
   vQueueStartBoundary
@@ -57,6 +58,76 @@ describe('граница сохранённого начала очереди', 
       expect(body.querySelector('[data-queue-start-edge]')).toBeNull();
     } finally {
       table.unmount();
+    }
+  });
+
+  it('захват точки сохраняет дату строки только при отпускании над работой с датой', async (): Promise<void> => {
+    const host = document.createElement('div');
+    host.className = 'scroll-wrapper';
+    host.innerHTML =
+      '<div><table><tbody class="executive-table__body"><tr data-queue-start-edge="before"><td>1</td></tr><tr><td>2</td></tr><tr><td>3</td></tr></tbody></table></div>';
+    document.body.append(host);
+    const viewport = host.firstElementChild as HTMLElement;
+    const rows = viewport.querySelector('tbody').rows;
+    Object.defineProperty(viewport, 'clientHeight', { value: 400 });
+    vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(50, 100, 500, 400)
+    );
+    const hit = vi.fn<Document['elementFromPoint']>();
+    Object.defineProperty(document, 'elementFromPoint', {
+      configurable: true,
+      value: hit
+    });
+    const boundary = mount(QueueStartBoundary, {
+      props: { viewport, starts: [early, later, null] }
+    });
+
+    try {
+      // Ручка живёт за пределами table, число и порядок её ячеек прежние.
+      const handle = host.querySelector('button');
+      expect(handle).toBeTruthy();
+      expect(handle.closest('table')).toBeNull();
+      expect(rows[0].cells).toHaveLength(1);
+      handle.setPointerCapture = vi.fn();
+      handle.hasPointerCapture = (): boolean => false;
+
+      /** Указатель остаётся в поле слева от таблицы на всём пути. */
+      const pointer = (name: string, clientY: number): void => {
+        handle.dispatchEvent(
+          Object.assign(
+            new MouseEvent(name, {
+              button: 0,
+              clientX: 44,
+              clientY
+            }),
+            { isPrimary: true, pointerId: 1 }
+          )
+        );
+      };
+
+      // Отмена, пустое место и работа без даты сохраняют выбранное ранее время.
+      for (const cell of [null, rows[2].cells[0]]) {
+        hit.mockReturnValue(cell);
+        pointer('pointerdown', 180);
+        pointer('pointerup', 220);
+      }
+      hit.mockReturnValue(rows[1].cells[0]);
+      pointer('pointerdown', 180);
+      pointer('pointermove', 220);
+      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      pointer('pointerup', 220);
+      expect(boundary.emitted('change')).toBeUndefined();
+
+      pointer('pointerdown', 180);
+      pointer('pointermove', 220);
+      expect(boundary.emitted('change')).toBeUndefined();
+      pointer('pointerup', 220);
+      expect(boundary.emitted('change')).toEqual([[new Date(later)]]);
+    } finally {
+      boundary.unmount();
+      host.remove();
+      Reflect.deleteProperty(document, 'elementFromPoint');
+      vi.restoreAllMocks();
     }
   });
 });

@@ -193,6 +193,7 @@
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateAutomatic.totalInfo"
+                      @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-executer="
@@ -1159,6 +1160,8 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
       minutes
     );
 
+    if (savedQueueStart.value?.getTime() === formattedDate.getTime()) return;
+
     // Передаем дату в calendar composable.
     handleChange(formattedDate);
   } else {
@@ -1166,7 +1169,7 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
     handleChange(null);
   }
 
-  // Сохраняем новое время только после emit change от календаря.
+  // Календарь и перенос границы используют один способ сохранения.
   await setTime();
 
   // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
@@ -1180,10 +1183,10 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
  * Сохраняет время начала работ оборудования.
  */
 const setTime = async (): Promise<void> => {
-  try {
-    const equipmentId = Number(route.params.equipmentId);
-    const requestedTime = date.value?.getTime();
+  const equipmentId = Number(route.params.equipmentId);
+  const requestedTime = date.value?.getTime();
 
+  try {
     // Сохраняем выбранное время для оборудования.
     const saved = await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
@@ -1210,6 +1213,15 @@ const setTime = async (): Promise<void> => {
       );
     }
   } catch (error) {
+    // После ошибки возвращаем календарю подтверждённое начало текущей очереди.
+    if (
+      savedQueueStart.value &&
+      Number(route.params.equipmentId) === equipmentId &&
+      date.value?.getTime() === requestedTime
+    ) {
+      date.value = savedQueueStart.value;
+    }
+
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');

@@ -195,6 +195,7 @@
                       :sort-arr="visibleColumns"
                       :sort-by-start-time="sortBoardAndProductionByStart"
                       :total-info="totalInfoWithBoardTasks"
+                      @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-equipment="handleChangeEquipment"
@@ -1437,7 +1438,7 @@ const handleChangeDate = async (newDate: Date): Promise<void> => {
   // Передаем дату в calendar composable.
   handleChange(formattedDate);
 
-  // Только выбор в календаре сохраняет начало; чтение API не запускает пересчёт.
+  // Календарь и перенос границы сохраняют выбранную минуту одним способом.
   await setTime();
   // Общий сценарий обновляет также персональные даты задач после пересчёта очереди.
   await handleProductionTaskUpdated();
@@ -1509,6 +1510,15 @@ const setTime = async (): Promise<void> => {
       );
     }
   } catch (error) {
+    // После ошибки возвращаем календарю подтверждённое начало текущей очереди.
+    if (
+      savedQueueStart.value &&
+      Number(route.params.userId) === userId &&
+      date.value?.getTime() === requestedTime
+    ) {
+      date.value = savedQueueStart.value;
+    }
+
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');

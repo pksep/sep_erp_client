@@ -361,6 +361,7 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
 export interface IExecutiveContentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionTaskResourceSortField> {
+  (e: 'queue-start-change', start: Date): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-split-operation',
@@ -439,6 +440,7 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionTaskResourceSortField> {
+  (e: 'queue-start-change', start: Date): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-change-responsible',

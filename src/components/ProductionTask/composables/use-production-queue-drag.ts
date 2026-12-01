@@ -284,7 +284,6 @@ export const useProductionQueueDrag = (
     style.left = `${left}px`;
     style.top = `${y}px`;
     style.width = `${right - left}px`;
-    style.setProperty('--queue-start-dot-left', `${bounds.left - left}px`);
     boundaryOverlay.hidden = false;
   };
 
