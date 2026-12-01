@@ -836,7 +836,15 @@ describe('Дневная норма загрузки', () => {
         {
           responsibleInfo: { id: 7, login: 'Исполнитель' },
           workdays: [
-            { workDate: '2026-11-03', minutes: 480, hasReadinessDelay: false },
+            {
+              workDate: '2026-11-03',
+              minutes: 480,
+              hasReadinessDelay: false,
+              chains: [
+                { start: '08:00', end: '10:00' },
+                { start: '11:00', end: '12:00' }
+              ]
+            },
             { workDate: '2026-11-04', minutes: 480, hasReadinessDelay: true }
           ],
           operationWorkload: [],
@@ -874,6 +882,32 @@ describe('Дневная норма загрузки', () => {
         props: { executers: mini, type, showStartWorkload: true },
         global
       });
+      for (const wrapper of [largeWrapper, miniWrapper]) {
+        const chains = wrapper.findAll('.workload-day-chain');
+        expect(chains.map(chain => chain.text())).toEqual([
+          '08:00-10:00',
+          '11:00-12:00'
+        ]);
+        expect(chains[0].element.parentElement.firstElementChild).toBe(
+          chains[0].element
+        );
+        expect(chains[0].get('svg').attributes('width')).toBe('16');
+      }
+
+      // Перечитанный рабочий день заменяет всю цепочку, в том числе на пустую.
+      const changed = data.map(item => ({
+        ...item,
+        workdays: item.workdays.map(day => ({ ...day, chains: [] }))
+      }));
+      fetchWorkload.mockResolvedValue(changed);
+      await table.fetchWorkload(type, undefined, undefined, {
+        start: new Date(2026, 10, 3),
+        end: new Date(2026, 10, 4)
+      });
+      await largeWrapper.setProps({ items: table.state.items });
+      await miniWrapper.setProps({ executers: getWorkloadExecuters(changed) });
+      expect(largeWrapper.find('.workload-day-chain').exists()).toBe(false);
+      expect(miniWrapper.find('.workload-day-chain').exists()).toBe(false);
       wrappers.push(largeWrapper, miniWrapper);
 
       const largeTiming = largeWrapper.get('.workload-table__timing');

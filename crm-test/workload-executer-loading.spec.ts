@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
+import {
+  enableAutoUnmount,
+  flushPromises,
+  mount,
+  type VueWrapper
+} from '@vue/test-utils';
+import { completedProductionRecalculation } from '@/extensions/use-production-recalculation-notification';
 import { defineComponent, h, nextTick, type VNode } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { StockOrderType } from '@pksep/zod-shared';
@@ -42,17 +48,19 @@ const mountWorkload = (
   type = StockOrderType.metall,
   selectedExecuterId?: number
 ): { model: IUseWorkloadExecuterTable; wrapper: VueWrapper } => {
-  const model = useWorkloadExecuterTable();
-  // render отслеживает reactive-состояние до первого ответа и после его применения.
+  let model: IUseWorkloadExecuterTable;
   const wrapper = mount(
     defineComponent({
-      render: (): VNode =>
-        h(WorkloadExecuterTable, {
-          executers: model.state.items,
-          isLoading: model.state.isLoading,
-          selectedExecuterId,
-          type
-        })
+      setup(): () => VNode {
+        model = useWorkloadExecuterTable();
+        return (): VNode =>
+          h(WorkloadExecuterTable, {
+            executers: model.state.items,
+            isLoading: model.state.isLoading,
+            selectedExecuterId,
+            type
+          });
+      }
     }),
     {
       global: {
@@ -280,5 +288,40 @@ describe('Первоначальная загрузка мини-таблицы 
     resolveSecond([]);
     await second;
     expect(model.state.isLoading).toBe(false);
+  });
+
+  it('после пересчёта показывает свежие интервалы, даже если первый запрос вернулся последним', async (): Promise<void> => {
+    let resolveOld: (value: IWorkloadCalendarResponse[]) => void;
+    const fresh: IWorkloadCalendarResponse[] = [
+      {
+        ...response[0],
+        workdays: [
+          {
+            workDate: '2026-11-19',
+            minutes: 480,
+            chains: [{ start: '10:00', end: '12:00' }]
+          }
+        ]
+      }
+    ];
+    fetchWorkload
+      .mockReturnValueOnce(
+        new Promise(resolve => {
+          resolveOld = resolve;
+        })
+      )
+      .mockResolvedValueOnce(fresh);
+    const { model, wrapper } = mountWorkload();
+    const initial = model.fetchWorkload(StockOrderType.metall, {
+      equipmentId: 7
+    });
+    completedProductionRecalculation.value++;
+    await flushPromises();
+    resolveOld(response);
+    await initial;
+    await nextTick();
+    expect(fetchWorkload).toHaveBeenCalledTimes(2);
+    expect(fetchWorkload.mock.calls[1][0].equipmentId).toBe(7);
+    expect(wrapper.get('.workload-day-chain').text()).toBe('10:00-12:00');
   });
 });

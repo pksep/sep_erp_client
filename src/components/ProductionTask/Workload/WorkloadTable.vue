@@ -314,8 +314,12 @@
                 :data-testid="`${dataTestid}-PendingDate-${executer.executer.id}-${date}`"
               />
 
-              <!-- Время и дельта — сверху, загрузка и редактор — строкой ниже. -->
+              <!-- Цепочки предшествуют часам, отклонению и редактору рабочего дня. -->
               <span v-else class="workload-table__day-values">
+                <WorkloadDayChains
+                  v-if="executer.daysMap[date]?.chains?.length"
+                  :chains="executer.daysMap[date].chains"
+                />
                 <span
                   class="workload-table__timing"
                   :title="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
@@ -388,6 +392,7 @@
 </template>
 
 <script setup lang="ts">
+import WorkloadDayChains from './WorkloadDayChains.vue';
 import {
   IWorkloadDay,
   IWorkloadItem,
@@ -685,6 +690,10 @@ const handleClickOnExecuter = (
 .workload-table__td_date {
   cursor: pointer;
   white-space: nowrap;
+}
+
+.workload-table__td_date:has(.workload-day-chain) {
+  vertical-align: top;
 }
 
 /* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */

@@ -157,6 +157,10 @@
             :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
           >
             <span class="workload-executer-table__day-values">
+              <WorkloadDayChains
+                v-if="executer.daysMap[date]?.chains?.length"
+                :chains="executer.daysMap[date].chains"
+              />
               <YTooltip
                 class="workload-executer-table__timing"
                 position="top-center"
@@ -229,6 +233,7 @@
 </template>
 
 <script setup lang="ts">
+import WorkloadDayChains from './WorkloadDayChains.vue';
 import {
   IWorkloadDay,
   IWorkloadExecuterTableEmit,
@@ -457,6 +462,10 @@ th.workload-executer-table__th {
 
 .workload-executer-table__td_date {
   cursor: pointer;
+}
+
+.workload-executer-table__td_date:has(.workload-day-chain) {
+  vertical-align: top;
 }
 
 .workload-executer-table__td:first-child {
