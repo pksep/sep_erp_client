@@ -2086,7 +2086,6 @@ function canDragSubtask(task: ITask): boolean {
     !props.readOnly &&
     !isArchived.value &&
     !task.isArchived &&
-    !savingSubtaskMove.value &&
     permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update) &&
     props.columns.some(column => canDropSubtask(task, column.id))
   );
@@ -2098,7 +2097,13 @@ async function saveSubtaskMove(
   columnId: number
 ): Promise<void> {
   const task = subtasks.value.find(subtask => subtask.id === taskId);
-  if (!task || !canDragSubtask(task) || !canDropSubtask(task, columnId)) return;
+  if (
+    savingSubtaskMove.value ||
+    !task ||
+    !canDragSubtask(task) ||
+    !canDropSubtask(task, columnId)
+  )
+    return;
 
   savingSubtaskMove.value = true;
   try {
@@ -2135,7 +2140,7 @@ const subtaskDrag = useTaskPointerDrag({
 
 /** Порог движения и отмена клавишей Escape совпадают с поведением доски. */
 function startSubtaskDrag(event: PointerEvent, task: ITask): void {
-  if (canDragSubtask(task))
+  if (!savingSubtaskMove.value && canDragSubtask(task))
     subtaskDrag.start(event, () => {
       draggedSubtask.value = task;
     });
@@ -3646,6 +3651,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
+  padding-inline-start: 32px;
   border-radius: 6px;
   transition: background 0.12s;
 }
@@ -3655,9 +3661,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 .task-modal__subtask-handle {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 50%;
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-  flex-shrink: 0;
   color: var(--text-secondary);
   visibility: hidden;
 }
