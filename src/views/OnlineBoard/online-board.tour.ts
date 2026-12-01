@@ -19,8 +19,18 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Онлайн табло',
       description:
+        'Сводная таблица изготовления деталей. Здесь можно отслеживать сроки готовности, заказанное количество, выполнение операций и оставшееся время работ.'
+    },
+    options: { forType: StockOrderType.metall }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OnlineBoard-Main"]' },
+    content: {
+      title: 'Онлайн табло',
+      description:
         'Сводная таблица изготовления сущностей. Здесь можно отслеживать сроки готовности, заказанное количество, выполнение операций и оставшееся время работ.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
@@ -28,7 +38,17 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Требуемое время готовности',
       description:
         'Фильтрует по дате требуемой готовности детали за выбранный период.'
-    }
+    },
+    options: { forType: StockOrderType.metall }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Фильтрует по дате требуемой готовности сущности за выбранный период.'
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Employees"]' },
@@ -42,7 +62,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Тип',
       description:
-        'Фильтрует по типу позиции: «Сборка» или «Изделие». «Все» показывает оба типа.'
+        'Фильтрует по типу сущности: «Сборка» или «Изделие». «Все» показывает оба типа.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -52,15 +72,6 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Тип операции',
       description: 'Фильтрует по выбранным типам технологических операций.'
     }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BoardFilters-Readiness"]' },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Фильтрует по готовности к комплектации: оставляет сущности, для которых можно скомплектовать хотя бы один набор.'
-    },
-    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-OrderFilter"]' },
@@ -75,8 +86,18 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Фильтрует по выбранным родительским сущностям: показывает необходимые для них комплектующие. <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">Подробнее о фильтре</a>.'
-    }
+        'Фильтрует по выбранным родительским сущностям: показывает необходимые для них детали. <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">Подробнее о фильтре</a>.'
+    },
+    options: { forType: StockOrderType.metall }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BoardFilters-Parents"]' },
+    content: {
+      title: 'Фильтр по родителям',
+      description:
+        'Фильтрует по выбранным родительским сущностям: показывает необходимые для них сущности. <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">Подробнее о фильтре</a>.'
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionFilter"]' },
@@ -84,6 +105,15 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Фильтр по производственным заданиям',
       description: 'Фильтр данных по выбранным производственным заданиям.'
     }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BoardFilters-Readiness"]' },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Фильтрует по готовности к комплектации: оставляет сущности, для которых можно скомплектовать хотя бы один набор.'
+    },
+    options: { forType: StockOrderType.ass }
   },
 
   {
@@ -136,15 +166,42 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-thImage"]' },
     content: {
       title: 'Изображение',
+      description: 'Превью детали.'
+    },
+    options: { forType: StockOrderType.metall }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thImage"]' },
+    content: {
+      title: 'Изображение',
       description: 'Превью сущности.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thDesignation"]' },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение детали.'
+    },
+    options: { forType: StockOrderType.metall }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thDesignation"]' },
     content: {
       title: 'Обозначение',
       description: 'Обозначение сущности.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thName"]' },
+    content: {
+      title: 'Наименование',
+      description:
+        'Наименование детали. Нажмите на название, чтобы открыть краткую информацию.'
+    },
+    options: { forType: StockOrderType.metall }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thName"]' },
@@ -152,13 +209,14 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Наименование',
       description:
         'Наименование сущности. Нажмите на название, чтобы открыть краткую информацию.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thType"]' },
     content: {
       title: 'Тип',
-      description: 'Тип позиции: СБ — сборочная единица, ИЗД — изделие.'
+      description: 'Тип сущности: СБ — сборочная единица, ИЗД — изделие.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -166,8 +224,26 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-thStartTime"]' },
     content: {
       title: 'Начало работ',
+      description: 'Дата и время начала первой операции изготовления детали.'
+    },
+    options: { forType: StockOrderType.metall }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thStartTime"]' },
+    content: {
+      title: 'Начало работ',
       description: 'Дата и время начала первой операции изготовления сущности.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thNeedTime"]' },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Дата и время, к которым должна быть завершена последняя операция изготовления детали. Нажмите на дату, чтобы открыть «Список заказов».'
+    },
+    options: { forType: StockOrderType.metall }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thNeedTime"]' },
@@ -175,7 +251,17 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Требуемое время готовности',
       description:
         'Дата и время, к которым должна быть завершена последняя операция изготовления сущности. Нажмите на дату, чтобы открыть «Список заказов».'
-    }
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thEstimateDate"]' },
+    content: {
+      title: 'Расчётная дата изготовления',
+      description:
+        'Расчётная дата и время завершения последней операции изготовления детали с учётом рабочего календаря.'
+    },
+    options: { forType: StockOrderType.metall }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thEstimateDate"]' },
@@ -183,7 +269,8 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Расчётная дата изготовления',
       description:
         'Расчётная дата и время завершения последней операции изготовления сущности с учётом рабочего календаря.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: {
@@ -222,8 +309,31 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности склада',
       description:
+        'Дата, к которой деталь должна быть готова для передачи на склад.'
+    },
+    options: { forType: StockOrderType.metall }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTable-thWarehouseReadinessDate"]'
+    },
+    content: {
+      title: 'Дата требуемой готовности склада',
+      description:
         'Дата, к которой сущность должна быть готова для передачи на склад.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTable-thOrderedByProduction"]'
+    },
+    content: {
+      title: 'Заказано по ПЗ',
+      description:
+        'Суммарное количество детали, заказанное по производственным заданиям.'
+    },
+    options: { forType: StockOrderType.metall }
   },
   {
     attachTo: {
@@ -233,7 +343,17 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Заказано по ПЗ',
       description:
         'Суммарное количество сущности, заказанное по производственным заданиям.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
+    content: {
+      title: 'Заказано на производстве',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">Количество</a> деталей, заказанное складом у производства и ещё не оприходованное.'
+    },
+    options: { forType: StockOrderType.metall }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
@@ -241,7 +361,8 @@ export const onlineBoardTour: TourStep[] = [
       title: 'Заказано на производстве',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">Количество</a> сущностей, заказанное складом у производства и ещё не оприходованное.'
-    }
+    },
+    options: { forType: StockOrderType.ass }
   },
   {
     attachTo: {
@@ -267,7 +388,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Ячейка операции',
       description:
-        'Слева вверху — время операции в формате «часы / минуты», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+        'Сверху — время операции и сделано / требуется. Под названием — расчётная дата изготовления.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" rel="noopener noreferrer" class="link">Легенда ячейки</a>'
     }
   },
   {
