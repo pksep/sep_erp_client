@@ -97,9 +97,9 @@
           v-for="(executer, idx) in itemsPrepared"
           :key="executer.executer.id"
           class="workload-executer-table__row"
-          :aria-current="executer.isCurrent ? 'true' : undefined"
+          :aria-current="executer.isSelected ? 'true' : undefined"
           :class="{
-            'workload-executer-table__row_current': executer.isCurrent
+            'workload-executer-table__row_selected': executer.isSelected
           }"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}`"
         >
@@ -298,7 +298,10 @@ const itemsPrepared = computed(() => {
     return {
       ...executer,
       daysMap,
-      isCurrent: executer.executer.id === props.currentResourceId
+      // Сопоставляем ID сотрудника, чтобы выделение сохранялось при обновлении строк.
+      isSelected:
+        props.type === StockOrderType.ass &&
+        props.selectedExecuterId === executer.executer.id
     };
   });
 });
@@ -387,17 +390,6 @@ table.workload-executer-table {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-}
-
-/* Подсвечиваем строку целиком, сохраняя цвета загрузки отдельных дней. */
-.workload-executer-table__row_current {
-  outline: 2px solid #000;
-  outline-offset: -2px;
-}
-
-:global([data-theme='dark'] .workload-executer-table__row_current),
-:global(.theme-dark .workload-executer-table__row_current) {
-  outline-color: #fff;
 }
 
 th.workload-executer-table__th {
@@ -493,6 +485,17 @@ th.workload-executer-table__th {
 
 .workload-executer-table__td_red.color_red {
   color: var(--status-errorDark);
+}
+
+/* Чёрная обводка из макета проходит по периметру, сохраняя заливки ячеек. */
+.workload-executer-table__row_selected {
+  outline: 2px solid #000;
+  outline-offset: -2px;
+}
+
+:global([data-theme='dark'] .workload-executer-table__row_selected),
+:global(.theme-dark .workload-executer-table__row_selected) {
+  outline-color: #fff;
 }
 
 /* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */

@@ -1,0 +1,259 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  enableAutoUnmount,
+  flushPromises,
+  shallowMount,
+  type VueWrapper
+} from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import TaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  StockOrderType,
+  tablesEnumConfig,
+  type ResourceQueueSnapshot
+} from '@pksep/zod-shared';
+import type { IExecutorBoardTask } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
+
+const api = vi.hoisted(() => ({
+  queue: vi.fn(),
+  production: vi.fn(),
+  workload: vi.fn(),
+  start: vi.fn(),
+  saveStart: vi.fn()
+}));
+
+const board = vi.hoisted(() => ({
+  state: {
+    tasks: [] as IExecutorBoardTask[],
+    loading: false,
+    initialized: true,
+    failed: false
+  }
+}));
+
+vi.mock('@/api/production-task', () => ({
+  default: (): object => ({
+    fetchResourceQueue: api.queue,
+    fetchGetTaskByUser: api.production,
+    fetchWorkloadByEntity: api.workload,
+    fetchGetStartTimeByUserID: api.start,
+    fetchSetStartTimeByUserId: api.saveStart
+  })
+}));
+
+vi.mock(
+  '@/views/Production/ProductionTask/extensions/use-executor-board-tasks',
+  async () => {
+    const { reactive } = await import('vue');
+    board.state = reactive(board.state);
+
+    return {
+      useExecutorBoardTasks: (): object => ({
+        state: board.state,
+        reload: vi.fn()
+      })
+    };
+  }
+);
+
+enableAutoUnmount(afterEach);
+let page: VueWrapper;
+
+/** Создаёт задачу, включённую в общую очередь сотрудника. */
+const task = (): IExecutorBoardTask => ({
+  id: 99,
+  projectId: 1,
+  title: 'Задача между сборкой и деталью',
+  columnStatus: 'in_progress',
+  timeNormMinutes: 60,
+  startDate: '2026-11-27T05:00:00Z',
+  dueDate: '2026-11-30T13:00:00Z',
+  assignees: [{ userId: 1 }]
+});
+
+/** Ответ очереди после штатного пересчёта сервера. */
+const snapshot = (): ResourceQueueSnapshot => ({
+  entityType: StockOrderType.ass,
+  resourceId: 47,
+  revision: 1,
+  pending: false,
+  queueStart: null,
+  sourceAfter: null,
+  items: [],
+  tasks: [],
+  hasResettableChanges: false
+});
+
+beforeEach(async (): Promise<void> => {
+  vi.resetAllMocks();
+  board.state.tasks = [task()];
+  api.queue.mockResolvedValue(snapshot());
+  api.start.mockResolvedValue({ time: '2026-11-27T05:00:00Z' });
+  api.workload.mockResolvedValue([]);
+  api.production.mockResolvedValue({
+    positions: [],
+    count: 0,
+    user: { id: 47, login: 'Исполнитель' },
+    totalData: {}
+  });
+  usePermissionsStore().$patch({
+    _available: true,
+    _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+  });
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/user/:userId', component: { render: (): null => null } }]
+  });
+  await router.push('/user/47');
+  page = shallowMount(TaskByUser, {
+    props: { userId: '47', taskId: null },
+    global: {
+      plugins: [router],
+      renderStubDefaultSlot: true,
+      stubs: {
+        BasePage: { template: '<main><slot/></main>' },
+        YCalendar: { props: ['setDate'], template: '<div/>' }
+      }
+    }
+  });
+  await flushPromises();
+  api.queue.mockClear();
+  api.production.mockClear();
+  api.workload.mockClear();
+  api.start.mockClear();
+});
+
+describe('обновление общей ёлочки после изменений Board', (): void => {
+  it('показывает начало доступной смены из календаря без сохранения запасной даты', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 27, 23, 45));
+      api.start.mockResolvedValue({ time: '2026-11-27T05:00:00Z' });
+      board.state.tasks = [{ ...task(), timeNormMinutes: 120 }];
+      await flushPromises();
+
+      const calendar = page.getComponent(
+        '[data-testid="TaskByUser-Content-Automatic-DatePicter"]'
+      );
+      expect(calendar.props('setDate')).toEqual(
+        new Date('2026-11-27T05:00:00Z')
+      );
+      expect(api.saveStart).not.toHaveBeenCalled();
+
+      vi.setSystemTime(new Date(2026, 10, 28, 0, 15));
+      api.start.mockResolvedValue({ time: '2026-11-30T05:00:00Z' });
+      board.state.tasks = [{ ...task(), timeNormMinutes: 180 }];
+      await flushPromises();
+      expect(calendar.props('setDate')).toEqual(
+        new Date('2026-11-30T05:00:00Z')
+      );
+      expect(api.saveStart).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['norm', 'status'])(
+    'обновляет даты операций после пересчёта задачи: %s',
+    async (change): Promise<void> => {
+      api.start.mockResolvedValueOnce({ time: '2026-11-27T06:17:00Z' });
+      let finish: (value: ReturnType<typeof snapshot>) => void = (): void => {};
+      api.queue.mockImplementationOnce(
+        () =>
+          new Promise<ResourceQueueSnapshot>(resolve => {
+            finish = resolve;
+          })
+      );
+      board.state.tasks = [
+        {
+          ...task(),
+          ...(change === 'norm'
+            ? { timeNormMinutes: 120 }
+            : { columnStatus: 'completed' })
+        }
+      ];
+      await flushPromises();
+      expect(api.queue).toHaveBeenCalledOnce();
+      expect(api.production).not.toHaveBeenCalled();
+
+      finish(snapshot());
+      await flushPromises();
+      expect(api.production).toHaveBeenCalledOnce();
+      expect(api.workload).toHaveBeenCalledOnce();
+      const calendar = page.getComponent(
+        '[data-testid="TaskByUser-Content-Automatic-DatePicter"]'
+      );
+      expect(calendar.props('setDate').toISOString()).toBe(
+        '2026-11-27T06:17:00.000Z'
+      );
+      expect(api.saveStart).not.toHaveBeenCalled();
+    }
+  );
+
+  it('не теряет обновление дат, если повторный ответ Board пришёл во время ожидания', async (): Promise<void> => {
+    let finish: (value: ResourceQueueSnapshot) => void = (): void => {};
+    api.queue.mockImplementationOnce(
+      () =>
+        new Promise<ResourceQueueSnapshot>(resolve => {
+          finish = resolve;
+        })
+    );
+    board.state.tasks = [{ ...task(), timeNormMinutes: 120 }];
+    await flushPromises();
+    expect(api.production).not.toHaveBeenCalled();
+
+    board.state.tasks = [{ ...task(), timeNormMinutes: 120 }];
+    await flushPromises();
+    expect(api.production).toHaveBeenCalledOnce();
+
+    finish(snapshot());
+    await flushPromises();
+    expect(api.production).toHaveBeenCalledOnce();
+    expect(api.workload).toHaveBeenCalledOnce();
+  });
+
+  it('не перечитывает операции при повторном ответе Board с теми же работами', async (): Promise<void> => {
+    board.state.tasks = [task()];
+    await flushPromises();
+    expect(api.queue).toHaveBeenCalledOnce();
+    expect(api.production).not.toHaveBeenCalled();
+    expect(api.workload).not.toHaveBeenCalled();
+  });
+
+  it('подхватывает расчёт, завершившийся после обновления карточки Board', async (): Promise<void> => {
+    api.queue.mockResolvedValueOnce({ ...snapshot(), revision: 2 });
+    board.state.tasks = [task()];
+    await flushPromises();
+    expect(api.production).toHaveBeenCalledOnce();
+    expect(api.workload).toHaveBeenCalledOnce();
+  });
+
+  it('показывает сентябрьское начало и новый срок из редактора задачи', async (): Promise<void> => {
+    const start = '2026-09-10T06:00:00.000Z';
+    const due = '2026-10-14T06:00:00.000Z';
+    api.queue.mockResolvedValueOnce({
+      ...snapshot(),
+      revision: 2,
+      tasks: [
+        { taskId: 99, startTime: new Date(start), isManualStartTime: true }
+      ]
+    });
+    board.state.tasks = [{ ...task(), startDate: start, dueDate: due }];
+    await flushPromises();
+
+    const rows = page
+      .getComponent({ name: 'ExecutiveContent' })
+      .props('additionalRows');
+    expect(rows[0]).toMatchObject({
+      startTimeValue: start,
+      isManualStartTime: true
+    });
+    expect(rows[0].cells[tablesEnumConfig.calculateNeedsTime]).toContain(
+      '10.09.2026'
+    );
+    expect(rows[0].cells[tablesEnumConfig.calculatedCreateTime]).toContain(
+      '14.10.2026'
+    );
+  });
+});

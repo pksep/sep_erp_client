@@ -17,6 +17,7 @@ Reflect.deleteProperty(globalThis, 'document');
 const tasks: IExecutorBoardTask[] = [
   {
     id: 15,
+    columnStatus: 'in_progress',
     projectId: 3,
     title: 'Проверить чертёж',
     description: '<p>Согласовать размеры</p>',
@@ -29,6 +30,7 @@ const tasks: IExecutorBoardTask[] = [
   },
   {
     id: 16,
+    columnStatus: 'in_progress',
     title: 'Без срока',
     assignees: []
   }
@@ -224,9 +226,18 @@ describe('Board tasks in executor production table', () => {
   });
 
   it('keeps assignments after moving to any column and omits deleted tasks', () => {
-    const inactive = ['completed', 'in_review', 'archived'].map(
-      (columnStatus, index) => ({ ...tasks[0], id: 30 + index, columnStatus })
-    );
+    const inactive = [
+      'queued',
+      'completed',
+      'in_review',
+      'archived',
+      null,
+      undefined
+    ].map((columnStatus, index) => ({
+      ...tasks[0],
+      id: 30 + index,
+      columnStatus
+    }));
     expect(
       getExecutorBoardTaskRows(
         [
@@ -238,7 +249,8 @@ describe('Board tasks in executor production table', () => {
         null,
         null
       ).map(row => row.id)
-    ).toEqual([15, 16, 30, 31, 32]);
+    ).toEqual([15, 16, ...inactive.map(task => task.id)]);
+    expect(addExecutorBoardTaskWorkload([], inactive, 31)).toEqual([]);
   });
 
   it('sums time norms separately by ready and start day without mutating production data', () => {

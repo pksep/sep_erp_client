@@ -48,7 +48,9 @@ const loadOptions = async (): Promise<void> => {
   isLoading.value = true;
 
   try {
-    await setOptions();
+    const operations = await setOptions();
+    // Владелец фильтра использует тот же справочник для оформления строк.
+    emit('loaded', operations);
   } catch (error) {
     // При следующем открытии пустой справочник можно загрузить повторно.
     if (!isAbortError(error)) {

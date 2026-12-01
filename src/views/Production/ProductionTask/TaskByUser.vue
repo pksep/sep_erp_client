@@ -68,9 +68,9 @@
               class="task-by-user__workload-table"
               data-testid="TaskByUser-Content-Accordion-WorkloadTable"
               show-start-workload
-              :current-resource-id="Number(props.userId)"
               :executers="executorWorkload"
               :is-loading="stateWorkload.isLoading"
+              :selected-executer-id="Number(props.userId)"
               :type="StockOrderType.ass"
               @workday-updated="refreshAfterWorkdayChange"
             />
@@ -635,6 +635,73 @@ const sortBoardAndProductionByStart = computed<boolean>(() => {
       first.sortDesc === defaultExecutiveSort.sortDesc)
   );
 });
+
+let boardPlanningRefreshPending = false;
+
+/** Обновление задач подхватывает персональные даты и порядок после пересчёта доски. */
+watch(
+  () => boardTasks.state.tasks,
+  async (tasks, previousTasks, onCleanup): Promise<void> => {
+    const userId = Number(route.params.userId);
+    const previous = new Map(previousTasks.map(task => [task.id, task]));
+    const planningChanged =
+      tasks.length !== previousTasks.length ||
+      tasks.some(task => {
+        const before = previous.get(task.id);
+
+        return (
+          !before ||
+          task.columnStatus !== before.columnStatus ||
+          task.timeNormMinutes !== before.timeNormMinutes ||
+          task.startDate !== before.startDate ||
+          task.dueDate !== before.dueDate ||
+          task.assignees
+            .map(item => item.userId)
+            .sort()
+            .join(',') !==
+            before.assignees
+              .map(item => item.userId)
+              .sort()
+              .join(',')
+        );
+      });
+    // Неизменившийся ответ Board не отменяет ещё не обновлённые даты операций.
+    boardPlanningRefreshPending ||= planningChanged;
+    let cancelled = false;
+    onCleanup((): void => {
+      cancelled = true;
+    });
+
+    // Используем ту же проверку очереди, которая ожидает завершения её ревизии.
+    try {
+      const previousRevision = resourceQueue.confirmedRevision.value;
+      await resourceQueue.refreshResetAvailability();
+      // Уведомление Board могло прийти после первого чтения карточки задачи.
+      if (
+        previousRevision !== null &&
+        previousRevision !== resourceQueue.confirmedRevision.value
+      )
+        boardPlanningRefreshPending = true;
+      if (
+        cancelled ||
+        Number(route.params.userId) !== userId ||
+        !boardPlanningRefreshPending
+      )
+        return;
+
+      // Задача с новой нормой или статусом сдвигает и следующие операции ПЗ.
+      await Promise.all([
+        automaticTable.reload(userId, true),
+        reloadStartTime(userId),
+        reloadWorkload(userId)
+      ]);
+      if (!cancelled) boardPlanningRefreshPending = false;
+    } catch {
+      // При недоступной доске строки ПЗ продолжают обновляться своим загрузчиком.
+    }
+  }
+);
+
 const readOnlyBoardTaskId = ref<number | null>(null);
 const readOnlyBoardTask = computed<IExecutorBoardTask | null>(
   () =>
@@ -1262,7 +1329,10 @@ const handleChangeResponsible = async (
   await resourceQueue.refreshResetAvailability();
 
   // Загрузка оборудования зависит от состава задач пользователя.
-  reloadWorkload(Number(route.params.userId));
+  await Promise.all([
+    reloadStartTime(Number(route.params.userId)),
+    reloadWorkload(Number(route.params.userId))
+  ]);
 };
 
 /**
@@ -1459,14 +1529,15 @@ const reloadWorkload = async (userId: number): Promise<void> => {
   });
 };
 
-/** Читает закреплённое начало очереди без повторного сохранения на сервер. */
+/** Показывает начало автоматической очереди или доступной смены по календарю. */
 const reloadStartTime = async (userId: number): Promise<void> => {
   const res = await fetchGetStartTimeByUserID(userId);
 
   // Не применяем ответ старого пользователя после перехода на другую страницу.
   if (Number(route.params.userId) !== userId) return;
 
-  date.value = new Date(res?.time || Date.now());
+  // Сервер учитывает рабочий календарь и нерабочие дни выбранного сотрудника.
+  if (res?.time) date.value = new Date(res.time);
 };
 
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
@@ -1773,8 +1844,8 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Ручные даты и порядок могли измениться вне видимой страницы таблицы.
   await resourceQueue.refreshResetAvailability();
 
-  // Обновляем агрегированную загрузку после получения актуального состава очередей.
-  await reloadWorkload(userId);
+  // После переноса или сброса меняются первая работа и агрегированная загрузка.
+  await Promise.all([reloadStartTime(userId), reloadWorkload(userId)]);
 };
 
 /** Сохраняет глобальную перестановку и перечитывает общую очередь пользователя. */

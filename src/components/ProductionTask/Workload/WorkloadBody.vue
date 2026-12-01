@@ -26,6 +26,7 @@
         :data-testid="`${dataTestid}-TypeOperation`"
         :disabled="state.loader"
         @change="refreshWorkload"
+        @loaded="typeOperations = $event"
       />
 
       <YCalendar
@@ -71,6 +72,7 @@
       :pending-dates="stateTable.pendingDates"
       :search-value="searchValue"
       :type="state.type"
+      :type-operations="typeOperations"
       @unmount-create-task="openTaskModal"
       @unmount-paginate="fetchNextDays"
       @unmount-refresh="refreshWorkload"
@@ -126,6 +128,7 @@ import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import type { ITaskSavePayload } from '@/views/TaskBoard/ModalTask.vue';
 import { getGanttSelfUser } from '@/views/TaskBoard/utils/projects-gantt';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+import type { ModelTypeOperation } from '@pksep/zod-shared';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   computed,
@@ -194,6 +197,7 @@ const state = reactive<IWorkloadBodyState>({
 });
 
 const searchValue = ref('');
+const typeOperations = ref<ModelTypeOperation[]>([]);
 const taskBoardStore = useTaskBoardStore();
 const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();

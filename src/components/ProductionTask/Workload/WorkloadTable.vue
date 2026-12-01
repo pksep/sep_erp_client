@@ -230,6 +230,15 @@
 
                   <div
                     class="workload-table__cell workload-table__cell_operation link"
+                    :class="{
+                      'workload-table__cell_operation-automatic':
+                        operationCalcTypes.get(operation.typeOperationId) ===
+                        WorkStartCalcType.automatic,
+                      'workload-table__cell_operation-warning':
+                        operationCalcTypes.has(operation.typeOperationId) &&
+                        operationCalcTypes.get(operation.typeOperationId) !==
+                          WorkStartCalcType.automatic
+                    }"
                     @click="handleClickOnOperation(operation.typeOperationId)"
                   >
                     {{ operation.operationName }}
@@ -393,7 +402,11 @@ import {
   EMPLOYEES_VIEW_PERMISSION,
   PROJECTS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
-import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
+import {
+  openInNewTab,
+  StockOrderType,
+  WorkStartCalcType
+} from '@pksep/zod-shared';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
@@ -414,6 +427,7 @@ const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   dataTestid: 'WorkloadTable',
+  typeOperations: () => [],
   searchValue: '',
   pendingDates: () => [],
   isFetchError: false,
@@ -421,6 +435,23 @@ const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   hasMoreDates: true
 });
 const emit = defineEmits<IWorkloadTableEmit>();
+
+/** Связывает цвет ячейки с режимом расчёта в справочнике типов операций. */
+const operationCalcTypes = computed<Map<number, WorkStartCalcType>>(
+  (): Map<number, WorkStartCalcType> => {
+    // Не подменяем режим типа операции персональными настройками назначений.
+    const calcTypes = new Map<number, WorkStartCalcType>();
+
+    for (const operation of props.typeOperations) {
+      if (operation.id != null) {
+        calcTypes.set(operation.id, operation.workStartCalcType);
+      }
+    }
+
+    return calcTypes;
+  }
+);
+
 const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
 const paginationSentinel = ref<HTMLElement | null>(null);
 let paginationObserver: IntersectionObserver | null = null;
@@ -881,6 +912,18 @@ td.workload-table__td_cells {
 .workload-table__cells > .workload-table__cell.workload-table__td_red {
   background-color: var(--table-surface-banActive);
 }
+
+/* Обводка внутри ячейки сохраняет её фон и размеры. */
+.workload-table__cells > .workload-table__cell_operation-automatic {
+  outline: 2px solid var(--calendar-purple-stroke);
+  outline-offset: -2px;
+}
+
+.workload-table__cells > .workload-table__cell_operation-warning {
+  outline: 2px solid var(--status-warning);
+  outline-offset: -2px;
+}
+
 .workload-table__cell_number {
   justify-content: center;
   flex: 0.135 0 50px;

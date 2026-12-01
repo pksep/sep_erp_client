@@ -6,3 +6,11 @@ td.operation-path-work-start--automatic {
 td.operation-path-work-start--other {
   box-shadow: inset 0 0 0 2px var(--status-warning, #ffb833);
 }
+
+/* Крест относится к фону ячейки: дата, время и доступные действия остаются поверх него. */
+td.operation-path-work-start--employee {
+  background-image: url('@/assets/img/operation-employee-start-cross.svg');
+  background-position: center;
+  background-size: 64px 64px;
+  background-repeat: no-repeat;
+}
