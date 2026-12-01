@@ -84,11 +84,11 @@ const startOf = (row: HTMLTableRowElement | null): Date | null => {
 
 /** Объединяет изменения разметки и прокрутки в один кадр. */
 const schedule = (): void => {
-  if (!frame) frame = requestAnimationFrame(paint);
+  if (!frame) frame = requestAnimationFrame(() => paint());
 };
 
-/** Рисует поверх области прокрутки, не добавляя ячеек или строк в таблицу. */
-const paint = (): void => {
+/** Привязывает линию к строке, сохраняя захват у края видимой части таблицы. */
+const paint = (autoScroll = true): void => {
   frame = 0;
   const viewport = props.viewport;
   if (!body || !viewport || !host.value) {
@@ -99,47 +99,66 @@ const paint = (): void => {
   const rect = viewport.getBoundingClientRect();
   const table = body.closest('table');
   const top = Math.max(
+    0,
     rect.top,
     table?.tHead?.getBoundingClientRect().bottom ?? 0
   );
   const total = table?.querySelector('.executive-table__row_result');
   const bottom = Math.min(
+    window.innerHeight,
     rect.top + viewport.clientHeight,
     total?.getBoundingClientRect().top ?? Infinity
   );
 
-  if (pointer !== null && moved) {
-    // Точку можно вести вниз прямо в поле слева от строк.
+  const dragging = pointer !== null && moved;
+  if (dragging) {
     target = null;
-    if (x >= rect.left - 20 && x <= rect.right && y >= top && y < bottom) {
-      const row = document
-        .elementFromPoint(Math.max(rect.left + 12, x), y)
-        ?.closest('tr');
-      if (row && startOf(row)) target = row;
+    if (x >= rect.left - 28 && x < rect.right && top < bottom) {
+      if (autoScroll) {
+        const previous = viewport.scrollTop;
+        if (y < top + 20) viewport.scrollTop -= 8;
+        else if (y > bottom - 20) viewport.scrollTop += 8;
+        if (viewport.scrollTop !== previous) schedule();
+      }
 
-      const speed = y < top + 20 ? -8 : y > bottom - 20 ? 8 : 0;
-      const previous = viewport.scrollTop;
-      viewport.scrollTop += speed;
-      if (viewport.scrollTop !== previous) schedule();
+      // Ищем строку после прокрутки, в том числе когда мышь остаётся в левом поле.
+      if (y >= top && y < bottom) {
+        const row = document
+          .elementFromPoint(Math.max(rect.left + 16, x), y)
+          ?.closest('tr');
+        if (row && startOf(row)) target = row;
+      }
     }
   }
 
   const row =
-    target ??
-    body.querySelector<HTMLTableRowElement>(':scope > [data-queue-start-edge]');
+    dragging || target
+      ? target
+      : body.querySelector<HTMLTableRowElement>(
+          ':scope > [data-queue-start-edge]'
+        );
   const bounds = row?.getBoundingClientRect();
-  const edge =
-    !target && row?.dataset.queueStartEdge === 'after'
-      ? bounds?.bottom
-      : bounds?.top;
-  if (edge === undefined || edge < top - 1 || edge > bottom + 1) {
+  const side =
+    !target && row?.dataset.queueStartEdge === 'after' ? 'bottom' : 'top';
+  const edge = dragging
+    ? Math.min(bottom, Math.max(top, bounds?.top ?? y))
+    : bounds?.[side];
+  if (
+    top >= bottom ||
+    edge === undefined ||
+    edge < top - 1 ||
+    edge > bottom + 1
+  ) {
     geometry.value = undefined;
     return;
   }
 
   const container = host.value.getBoundingClientRect();
   geometry.value = {
-    top: `${edge - container.top}px`,
+    '--queue-start-offset': `${edge - container.top}px`,
+    // В покое браузер прокручивает разделитель вместе с его строкой.
+    '--queue-start-top':
+      !held.value && !target ? `anchor(--queue-start-row ${side})` : undefined,
     left: `${rect.left - container.left}px`,
     width: `${viewport.clientWidth}px`
   };
@@ -152,6 +171,7 @@ const cancel = (): void => {
   held.value = false;
   moved = false;
   target = null;
+  document.removeEventListener('wheel', scrollFromHandle, true);
   if (captured !== null && handle.value?.hasPointerCapture(captured)) {
     handle.value.releasePointerCapture(captured);
   }
@@ -170,10 +190,34 @@ const begin = (event: PointerEvent): void => {
   if (event.button !== 0 || !event.isPrimary || props.disabled) return;
   pointer = event.pointerId;
   held.value = true;
-  originY = event.clientY;
+  x = event.clientX;
+  y = event.clientY;
+  originY = y;
   moved = false;
   target = null;
   handle.value?.setPointerCapture(event.pointerId);
+  document.addEventListener('wheel', scrollFromHandle, {
+    capture: true,
+    passive: false
+  });
+};
+
+/** Колесо над внешней ручкой прокручивает ту же очередь, пока кнопка мыши зажата. */
+const scrollFromHandle = (event: WheelEvent): void => {
+  const viewport = props.viewport;
+  if (pointer === null || !viewport || event.ctrlKey) return;
+  event.preventDefault();
+  const unit =
+    event.deltaMode === 1
+      ? 20
+      : event.deltaMode === 2
+        ? viewport.clientHeight
+        : 1;
+  const previous = viewport.scrollTop;
+  viewport.scrollTop += event.deltaY * unit;
+  viewport.scrollLeft += event.deltaX * unit;
+  moved ||= viewport.scrollTop !== previous;
+  schedule();
 };
 
 /** Двигает только предварительную отметку до отпускания указателя. */
@@ -190,7 +234,7 @@ const finish = (event: PointerEvent): void => {
   if (pointer !== event.pointerId) return;
   move(event);
   cancelAnimationFrame(frame);
-  paint();
+  paint(false);
   commit();
 };
 
@@ -236,13 +280,24 @@ watch(
       attributes: true,
       attributeFilter: ['data-queue-start-edge']
     });
-    viewport.addEventListener('scroll', schedule, { passive: true });
+    /** Учитывает прокрутку таблицы и её внешних контейнеров. */
+    const onScroll = (event: Event): void => {
+      if (event.target instanceof Node && event.target.contains(viewport))
+        schedule();
+    };
+
+    window.addEventListener('scroll', onScroll, {
+      capture: true,
+      passive: true
+    });
+    window.addEventListener('resize', schedule);
     window.addEventListener('blur', cancel);
     schedule();
     cleanup((): void => {
       mutations.disconnect();
       resize.disconnect();
-      viewport.removeEventListener('scroll', schedule);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', schedule);
       window.removeEventListener('blur', cancel);
       body = null;
       cancel();
@@ -264,15 +319,36 @@ onBeforeUnmount((): void => cancelAnimationFrame(frame));
 <style scoped>
 :global(.scroll-wrapper:has(> .queue-start-boundary)) {
   position: relative;
+  anchor-scope: --queue-start-row;
+}
+
+:global(.executive-table__body > tr[data-queue-start-edge]) {
+  anchor-name: --queue-start-row;
 }
 
 .queue-start-boundary {
   position: absolute;
+  top: var(--queue-start-offset);
   z-index: 3;
   height: 2px;
   transform: translateY(-50%);
   background: var(--status-error, #ff6868);
   pointer-events: none;
+}
+
+@supports (anchor-scope: --queue-start-row) and
+  (top: anchor(--queue-start-row top)) {
+  .queue-start-boundary {
+    position-anchor: --queue-start-row;
+    top: var(--queue-start-top, var(--queue-start-offset));
+  }
+}
+
+/* При переносе самой строки поверх её копии уже рисуется тот же разделитель. */
+:global(
+    .scroll-wrapper:has(.production-queue-drag-active) > .queue-start-boundary
+  ) {
+  background: transparent;
 }
 
 .queue-start-boundary > .queue-start-boundary__tooltip {

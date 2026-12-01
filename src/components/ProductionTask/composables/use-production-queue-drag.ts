@@ -293,9 +293,9 @@ export const useProductionQueueDrag = (
     if (!scrollElement) return;
 
     if (viewportDirty) measureViewport();
-    paintBoundaryOverlay();
     const direction = getScrollDirection();
     if (!viewport || direction === 0) {
+      paintBoundaryOverlay();
       lastFrameTime = 0;
       return;
     }
@@ -309,11 +309,13 @@ export const useProductionQueueDrag = (
     );
     // У предела прокрутки не оставляем бессмысленный бесконечный цикл.
     if (next === current) {
+      paintBoundaryOverlay();
       lastFrameTime = 0;
       return;
     }
 
     scrollElement.scrollTop = next;
+    paintBoundaryOverlay();
     requestScrollFrame();
   };
 
