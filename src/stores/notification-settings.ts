@@ -43,7 +43,9 @@ export const useNotificationSettingsStore = defineStore(
         const api = useNotificationApi();
         const result = await api.fetchUserSettings(userId);
         const normalizedSettings = normalizeUserNotificationSettings(
-          result?.settings ?? {}
+          result?.settings ?? {},
+          result?.createdAt,
+          result?.updatedAt
         );
 
         currentUserSettings.value = result
@@ -90,7 +92,9 @@ export const useNotificationSettingsStore = defineStore(
             });
 
         const normalizedSettings = normalizeUserNotificationSettings(
-          result.settings ?? {}
+          result.settings ?? {},
+          result.createdAt,
+          result.updatedAt
         );
 
         currentUserSettings.value = {

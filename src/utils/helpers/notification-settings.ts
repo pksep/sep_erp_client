@@ -124,14 +124,21 @@ export const normalizeUserNotificationSettings = (
               return eventAccumulator;
             }
 
-            // Уже актуальный объект приводим к безопасному виду.
-            if (isUserNotificationEventState(eventValue)) {
+            // Ранние записи содержат только status. При сохранении соседней подписки сохраняем их выбор.
+            if (
+              eventValue &&
+              typeof eventValue === 'object' &&
+              'status' in eventValue &&
+              typeof eventValue.status === 'boolean'
+            ) {
               eventAccumulator[eventKey] = createUserNotificationEventState(
                 eventValue.status,
-                isValidDateString(eventValue.createdAt)
+                'createdAt' in eventValue &&
+                  isValidDateString(eventValue.createdAt)
                   ? eventValue.createdAt
                   : fallbackCreatedAt,
-                isValidDateString(eventValue.updatedAt)
+                'updatedAt' in eventValue &&
+                  isValidDateString(eventValue.updatedAt)
                   ? eventValue.updatedAt
                   : fallbackUpdatedAt
               );

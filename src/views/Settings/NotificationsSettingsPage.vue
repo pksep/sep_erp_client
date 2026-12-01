@@ -42,8 +42,8 @@
             class="notifications-settings-page__board"
             domain="erp"
             entity="board"
-            :events="['assigned', 'moved', 'commented']"
             :disabled="!canChangeNotificationsSettings"
+            :events="['assigned', 'moved', 'commented']"
           />
         </div>
 
