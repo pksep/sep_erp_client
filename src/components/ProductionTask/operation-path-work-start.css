@@ -14,3 +14,7 @@ td.operation-path-work-start--employee {
   background-size: 64px 64px;
   background-repeat: no-repeat;
 }
+
+:is([data-theme='dark'], .theme-dark) td.operation-path-work-start--employee {
+  background-image: url('@/assets/img/operation-employee-start-cross-dark.svg');
+}
