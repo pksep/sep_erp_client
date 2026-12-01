@@ -3,6 +3,7 @@
     <div
       class="notification-accordion__header"
       data-testid="NotificationAccordion-Header"
+      data-tour-id="NotificationAccordion-Header"
       @click="toggle"
     >
       <div
@@ -30,6 +31,7 @@
         <div
           class="notification-accordion__master-toggles"
           data-testid="NotificationAccordion-MasterToggles"
+          data-tour-id="NotificationAccordion-MasterToggles"
         >
           <div
             v-for="event in events"
@@ -69,6 +71,7 @@
         <div
           class="notification-accordion__grid"
           data-testid="NotificationAccordion-Grid"
+          data-tour-id="NotificationAccordion-Grid"
         >
           <NotificationCell
             v-for="entity in entities"

@@ -1,44 +1,52 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title История действий
+ * @title История изменений
  * @type Страница
  */
 export const actionsTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Actions-Main"]' },
     content: {
-      title: 'История действий',
-      description: 'Основные элементы страницы «История действий».'
+      title: 'История изменений',
+      description: 'Просмотр журнала изменений в системе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Actions-Calendar"]' },
+    content: {
+      title: 'Период',
+      description: 'Фильтрует действия по дате выполнения за выбранный период.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Actions-Filter-Sotrudniki-1"]' },
     content: {
       title: 'Сотрудники:',
-      description: 'Фильтрация по одному или нескольким сотрудникам.'
+      description:
+        'Фильтрует по одному или нескольким сотрудникам, выполнившим действия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Actions-Filter-Filtr2-2"]' },
     content: {
-      title: 'Фильтр 2',
-      description: 'Фильтрация данных по значению «Фильтр 2».'
+      title: 'Тип сущности',
+      description:
+        'Фильтрует по типу объекта, с которым связано действие. Выберите «Деталь», чтобы увидеть действия с деталями, или «Все», чтобы снять ограничение по типу объекта.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Actions-Button-Sbrosit-1"]' },
     content: {
       title: 'Сбросить',
-      description: 'Выполняет действие «Сбросить».'
+      description: 'Сброс всех установленных фильтров.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableAction-Column-Stolbec1-1"]' },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступна «Цепочка событий».'
     }
   },
   {
@@ -61,7 +69,8 @@ export const actionsTour: TourStep[] = [
     },
     content: {
       title: 'Тип сущности',
-      description: 'Тип сущности.'
+      description:
+        'Показывает, с каким типом объекта связано действие в этой строке, например «Деталь», «Сборочная единица», «Изделие» или «Документ».'
     }
   },
   {
