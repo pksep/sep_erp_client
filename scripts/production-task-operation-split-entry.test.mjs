@@ -484,6 +484,18 @@ function loadHandlers(
   )(...Object.values(dependencies));
 }
 
+/**
+ * Includes the equipment cell's ownership check when isolating its calendar handler.
+ * @param {string} component
+ * @returns {string[]}
+ */
+function startTimeEditorHandlers(component) {
+  const handlers = ['canManageManualStartTime', 'openManualStartTimeEditor'];
+  if (component === 'ExecutiveEquipment') handlers.push('hasEmployeeStartTime');
+
+  return handlers;
+}
+
 const { getManualStartTimeEditorValue, getManualStartTimeAdditionalHours } =
   loadHandlers(
     'utils/date/get-manual-start-time-editor-value.ts',
@@ -2505,7 +2517,7 @@ for (const [component, idKey] of [
     const events = [];
     const { openManualStartTimeEditor } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         props: { manageManualStartTime: true },
         state: { positions: [] },
@@ -2555,7 +2567,7 @@ for (const [component, idKey, dateKey] of [
     const state = { positions: [previous, current] };
     const { openManualStartTimeEditor } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         // Исходный порядок отличается от отображаемого после перестановки строк.
         props: { manageManualStartTime: true, items: [current, previous] },
@@ -2615,7 +2627,7 @@ for (const [component, idKey, dateKey] of [
     };
     const { openManualStartTimeEditor } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         props: { manageManualStartTime: true },
         state: { positions: [firstShare, selectedShare] },
@@ -2686,7 +2698,7 @@ for (const [component, idKey, dateKey] of [
 
       const { openManualStartTimeEditor } = loadHandlers(
         `components/ProductionTask/${component}.vue`,
-        ['canManageManualStartTime', 'openManualStartTimeEditor'],
+        startTimeEditorHandlers(component),
         {
           props: { manageManualStartTime: true },
           state: { positions },
@@ -2842,7 +2854,7 @@ for (const [component, idKey] of [
     const events = [];
     const editor = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      startTimeEditorHandlers(component),
       {
         props: { manageManualStartTime: true, resourceQueueEnabled: true },
         state: { positions: [] },
