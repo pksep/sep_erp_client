@@ -97,10 +97,10 @@
           v-for="(executer, idx) in itemsPrepared"
           :key="executer.executer.id"
           class="workload-executer-table__row"
+          :aria-current="executer.isCurrent ? 'true' : undefined"
           :class="{
             'workload-executer-table__row_current': executer.isCurrent
           }"
-          :aria-current="executer.isCurrent ? 'true' : undefined"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}`"
         >
           <!-- № -->
