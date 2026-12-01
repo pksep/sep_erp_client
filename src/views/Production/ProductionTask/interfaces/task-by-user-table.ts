@@ -1,5 +1,6 @@
 import type useTaskByUserTable from '../extensions/use-task-by-user-table';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import type { IExecutiveAdditionalRow } from '@/components/ProductionTask/interface/executive-display-rows';
 import {
   IGetByUser,
   IOperationReadiness,
@@ -9,6 +10,9 @@ import {
 } from '@pksep/zod-shared';
 
 export interface ITaskByUserTableOptions {
+  /** Задачи, доступные пользователю при текущих фильтрах общей таблицы. */
+  getAdditionalQueueRows?: () => IExecutiveAdditionalRow[];
+  getQueueOrder?: () => readonly ResourceQueueRef[] | null | undefined;
   filters: {
     boardTasksOnly?: boolean;
     endDate?: string | null;
@@ -29,6 +33,8 @@ export interface ITaskByUserResponse {
   /** Первая нарушенная операция/доля среди всех страниц текущей выборки. */
   /** Результат проверки приходит только с первой страницей; остальные её не повторяют. */
   queueViolation?: ResourceQueueRef | null;
+  /** Нарушения операций и задач в порядке полной очереди; только первая страница. */
+  queueViolations?: ResourceQueueRef[];
   count?: number;
   positions?: TaskByUserPosition[];
   totalData?: {

@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent } from 'vue';
+import { defineComponent, ref } from 'vue';
+import type { IExecutiveAdditionalRow } from '@/components/ProductionTask/interface/executive-display-rows';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use-task-by-user-table';
 import type {
   TaskByUserPosition,
-  ITaskByUserResponse
+  ITaskByUserResponse,
+  ITaskByUserTableOptions
 } from '@/views/Production/ProductionTask/interfaces/task-by-user-table';
 
 const { fetchPage, route } = vi.hoisted(() => ({
@@ -34,9 +37,14 @@ const position = (
   }) as TaskByUserPosition;
 
 /** Создаёт таблицу с теми же действиями загрузки, что использует TaskByUser. */
-const createTable = (): ReturnType<typeof useTaskByUserTable> =>
+const createTable = (
+  options: Partial<ITaskByUserTableOptions> = {},
+  boardTasksOnly = false
+): ReturnType<typeof useTaskByUserTable> =>
   useTaskByUserTable({
+    ...options,
     filters: {
+      boardTasksOnly,
       queryReadyStartDateKey: 'readyStart',
       queryReadyEndDateKey: 'readyEnd',
       queryEndDateKey: 'end',
@@ -240,6 +248,125 @@ describe('employee queue navigation', (): void => {
 
     expect(await table.loadUntilQueueViolation()).toBeNull();
     expect(fetchPage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('common employee queue violation', (): void => {
+  beforeEach((): void => {
+    fetchPage.mockReset();
+    route.params.userId = '7';
+  });
+
+  it.each([false, true])(
+    'navigates to a Board task without loading production pages, board-only=%s',
+    async (boardOnly): Promise<void> => {
+      const target = { taskId: 50, assignmentId: null };
+      fetchPage.mockResolvedValue({
+        positions: [],
+        count: 0,
+        queueViolation: null,
+        queueViolations: [target]
+      });
+      const table = createTable(
+        { getAdditionalQueueRows: () => [{ id: 50 }] },
+        boardOnly
+      );
+      await table.reload(7);
+
+      expect(table.queueViolation.value).toEqual(target);
+      expect(await table.loadUntilQueueViolation()).toEqual(target);
+      expect(fetchPage).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('selects only visible tasks and reacts to a late Board response without rechecking the server', async (): Promise<void> => {
+    const task = { taskId: 50, assignmentId: null };
+    const operation = { operationPositionId: 1, assignmentId: null };
+    const boardRows = ref<IExecutiveAdditionalRow[]>([]);
+    fetchPage.mockResolvedValue({
+      positions: [position(1)],
+      count: 1,
+      queueViolation: operation,
+      queueViolations: [task, operation]
+    });
+    const table = createTable({
+      getAdditionalQueueRows: () => boardRows.value
+    });
+    await table.reload(7);
+    expect(table.queueViolation.value).toEqual(operation);
+
+    boardRows.value = [{ id: 50 }];
+    expect(table.queueViolation.value).toEqual(task);
+    expect(await table.loadUntilQueueViolation()).toEqual(task);
+    boardRows.value = [];
+    expect(table.queueViolation.value).toEqual(operation);
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads pages in order until the Board row crosses the rendered page boundary', async (): Promise<void> => {
+    const target = { taskId: 50, assignmentId: null };
+    const order: ResourceQueueRef[] = Array.from(
+      { length: 121 },
+      (_, index) => ({
+        operationPositionId: index + 1,
+        assignmentId: null
+      })
+    );
+    order.splice(80, 0, target);
+    fetchPage.mockImplementation(
+      async ({ page }): Promise<ITaskByUserResponse> => ({
+        count: 121,
+        positions: Array.from({ length: 40 }, (_, index) =>
+          position(page * 40 + index + 1)
+        ),
+        ...(page === 0
+          ? { queueViolations: [target], queueViolation: null }
+          : {})
+      })
+    );
+    const table = createTable({
+      getAdditionalQueueRows: () => [{ id: 50 }],
+      getQueueOrder: () => order
+    });
+    await table.reload(7);
+
+    expect(await table.loadUntilQueueViolation()).toEqual(target);
+    expect(fetchPage.mock.calls.map(([dto]) => dto.page)).toEqual([0, 1, 2]);
+    expect(table.state.positions).toHaveLength(120);
+    expect(table.state.data.queueViolations).toEqual([target]);
+  });
+
+  it('does not count already loaded tasks as production pagination progress', async (): Promise<void> => {
+    const target = { operationPositionId: 81, assignmentId: null };
+    const boardRows = Array.from({ length: 160 }, (_, index) => ({
+      id: index + 1
+    }));
+    const order: ResourceQueueRef[] = [
+      ...boardRows.map(row => ({ taskId: row.id, assignmentId: null })),
+      ...Array.from({ length: 121 }, (_, index) => ({
+        operationPositionId: index + 1,
+        assignmentId: null
+      }))
+    ];
+    fetchPage.mockImplementation(
+      async ({ page }): Promise<ITaskByUserResponse> => ({
+        count: 121,
+        positions: Array.from({ length: 40 }, (_, index) =>
+          position(page * 40 + index + 1)
+        ),
+        ...(page === 0
+          ? { queueViolations: [target], queueViolation: target }
+          : {})
+      })
+    );
+    const table = createTable({
+      getAdditionalQueueRows: () => boardRows,
+      getQueueOrder: () => order
+    });
+    await table.reload(7);
+
+    expect(await table.loadUntilQueueViolation()).toEqual(target);
+    expect(fetchPage.mock.calls.map(([dto]) => dto.page)).toEqual([0, 1, 2]);
   });
 });
 

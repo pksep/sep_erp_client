@@ -108,7 +108,7 @@
                       "
                       :load-target="automaticTable.loadUntilQueueViolation"
                       :open-table="() => handleAutomaticAccordionToggle(true)"
-                      :violation="automaticTable.state.data.queueViolation"
+                      :violation="automaticTable.queueViolation.value"
                       @busy-change="isNavigatingQueueViolation = $event"
                     />
                   </div>
@@ -619,7 +619,14 @@ const props = withDefaults(defineProps<ITaskByUserPageProps>(), {
 const { selection: calcTypeSelection, filters: calcTypeFilters } =
   useWorkStartCalcFilter('workStartCalcType', true);
 
-const automaticTable = useTaskByUserTable({
+const automaticTable: TaskByUserTable = useTaskByUserTable({
+  // Видимость и граница страниц совпадают с настоящими строками ExecutiveContent.
+  getAdditionalQueueRows: () => boardTaskRows.value,
+  getQueueOrder: () =>
+    resourceQueue.order.value ??
+    (automaticTable.state.sort.length === 0
+      ? resourceQueue.confirmedOrder.value
+      : null),
   filters: {
     /** Исключает ПЗ из строк, итогов, пагинации и экспорта при выборе задач досок. */
     get boardTasksOnly(): boolean {

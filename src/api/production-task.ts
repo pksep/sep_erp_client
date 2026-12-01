@@ -261,6 +261,7 @@ const useProductionTask = () => {
     normalizeRange = true
   ): Promise<{
     queueViolation?: ResourceQueueRef | null;
+    queueViolations?: ResourceQueueRef[];
     positions: IGetByUser[];
     totalData: ITotalTimeData;
     user: ModelUser;

@@ -113,6 +113,9 @@ beforeEach(async (): Promise<void> => {
       renderStubDefaultSlot: true,
       stubs: {
         BasePage: { template: '<main><slot/></main>' },
+        Accordion: {
+          template: '<section><slot name="title"/><slot/></section>'
+        },
         YCalendar: { props: ['setDate'], template: '<div/>' }
       }
     }
@@ -125,6 +128,35 @@ beforeEach(async (): Promise<void> => {
 });
 
 describe('обновление общей ёлочки после изменений Board', (): void => {
+  it('показывает нарушение на задаче без ПЗ и сохраняет плашку в фильтре «Доска задач»', async (): Promise<void> => {
+    const target = { taskId: 99, assignmentId: null };
+    api.production.mockResolvedValue({
+      positions: [],
+      count: 0,
+      user: { id: 47, login: 'Исполнитель' },
+      queueViolation: null,
+      queueViolations: [target]
+    });
+    board.state.tasks = [{ ...task(), timeNormMinutes: 120 }];
+    await flushPromises();
+
+    const notice = page.getComponent({ name: 'QueueViolationNotice' });
+    expect(notice.props('violation')).toEqual(target);
+    page
+      .getComponent({ name: 'FilterStartTime' })
+      .vm.$emit('update:modelValue', 'board');
+    await flushPromises();
+    expect(notice.props('violation')).toEqual(target);
+    expect(
+      page.getComponent({ name: 'ExecutiveContent' }).props('positions')
+    ).toEqual([]);
+
+    // Завершённая задача исчезает из видимых строк и больше не является целью.
+    board.state.tasks = [{ ...task(), columnStatus: 'done' }];
+    await flushPromises();
+    expect(notice.props('violation')).toBeNull();
+  });
+
   it('показывает начало доступной смены из календаря без сохранения запасной даты', async (): Promise<void> => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {

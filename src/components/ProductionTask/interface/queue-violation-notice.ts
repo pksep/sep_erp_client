@@ -5,6 +5,8 @@ export interface IQueueViolationTargetLoader {
   getTarget: () => ResourceQueueRef | null | undefined;
   getRows: () => ResourceQueueRef[];
   getCount: () => number;
+  /** Считает только загружаемые ПЗ, независимо от числа уже доступных задач. */
+  getLoadedCount?: () => number;
   isCurrent: () => boolean;
   loadNextPage: () => Promise<void>;
   waitForScroll?: () => Promise<void> | null;

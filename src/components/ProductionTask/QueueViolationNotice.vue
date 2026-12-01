@@ -67,7 +67,7 @@ const navigate = async (): Promise<void> => {
       if (props.violation)
         showMessage(
           '',
-          'Позиция с нарушением больше недоступна. Обновите таблицу.',
+          'Работа с нарушением больше недоступна. Обновите таблицу.',
           'w'
         );
       return;
@@ -81,11 +81,13 @@ const navigate = async (): Promise<void> => {
     )
       return;
 
-    // Старый ключ строки исполнителя и атрибуты остальных таблиц имеют одну идентичность.
+    // Задачи и операции с одинаковым ID остаются разными строками общей очереди.
     const assignment = target.assignmentId ?? 'primary';
-    const row = props.container?.querySelector<HTMLElement>(
-      `[data-row-key="production:${target.operationPositionId}:${assignment}"], [data-operation-position-id="${target.operationPositionId}"][data-assignment-id="${assignment}"]`
-    );
+    const selector =
+      target.taskId !== undefined
+        ? `[data-row-key="additional:${target.taskId}"]`
+        : `[data-row-key="production:${target.operationPositionId}:${assignment}"], [data-operation-position-id="${target.operationPositionId}"][data-assignment-id="${assignment}"]`;
+    const row = props.container?.querySelector<HTMLElement>(selector);
     if (!row) {
       showMessage(
         '',

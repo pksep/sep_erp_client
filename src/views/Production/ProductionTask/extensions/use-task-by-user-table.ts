@@ -1,4 +1,5 @@
 import { loadQueueViolationTarget } from '@/components/ProductionTask/utils/load-queue-violation-target';
+import { getExecutiveDisplayRows } from '@/components/ProductionTask/utils/executive-display-rows';
 import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import {
@@ -43,7 +44,7 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
 /**
@@ -357,6 +358,24 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   let paginationRequest: Promise<void> | null = null;
   let scrollRequest: Promise<void> | null = null;
 
+  /** Выбирает доступное нарушение из снимка, не запрашивая очередь при загрузке задач. */
+  const queueViolation = computed<ResourceQueueRef | null>(() => {
+    const taskIds = new Set(
+      options.getAdditionalQueueRows?.().map(row => row.id) ?? []
+    );
+    const violations =
+      state.data.queueViolations ??
+      (state.data.queueViolation ? [state.data.queueViolation] : []);
+
+    return (
+      violations.find(ref =>
+        ref.taskId !== undefined
+          ? taskIds.has(ref.taskId)
+          : !options.filters.boardTasksOnly
+      ) ?? null
+    );
+  });
+
   /**
    * Возвращает taskId из текущего маршрута.
    * @returns Id производственного задания или null.
@@ -452,7 +471,13 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     // Сохраняем имя исполнителя и при прямом открытии ссылки «Доска задач».
     // Производственные строки, итоги и пагинация в этот выбор не входят.
     if (options.filters.boardTasksOnly) {
-      return { user: data.user, positions: [], count: 0 };
+      return {
+        user: data.user,
+        positions: [],
+        count: 0,
+        queueViolation: data.queueViolation,
+        queueViolations: data.queueViolations
+      };
     }
 
     // Чтение не меняет видимые строки до завершения всей загрузки.
@@ -476,7 +501,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       queueViolation:
         page === 0
           ? data.queueViolation ?? null
-          : state.data.queueViolation ?? null
+          : state.data.queueViolation ?? null,
+      queueViolations:
+        page === 0 ? data.queueViolations : state.data.queueViolations
     };
     state.itemsCount = data.count || 0;
     state.page = page;
@@ -521,6 +548,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     scrollRequest = null;
     state.isLocatingQueueViolation = false;
     state.data.queueViolation = null;
+    state.data.queueViolations = undefined;
     isRefreshing = true;
 
     try {
@@ -579,7 +607,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   /** Загружает страницы строго последовательно до указанной сервером операции/доли. */
   const loadUntilQueueViolation =
     async (): Promise<ResourceQueueRef | null> => {
-      const target = state.data.queueViolation;
+      const target = queueViolation.value;
       if (!target || state.isLocatingQueueViolation || isRefreshing)
         return null;
 
@@ -587,13 +615,24 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       state.isLocatingQueueViolation = true;
       try {
         return await loadQueueViolationTarget({
-          getTarget: () => state.data.queueViolation,
+          getTarget: () => queueViolation.value,
           getRows: () =>
-            state.positions.map(position => ({
-              operationPositionId: position.operationPositionId,
-              assignmentId: position.assignmentId ?? null
-            })),
+            getExecutiveDisplayRows(
+              state.positions,
+              options.getAdditionalQueueRows?.() ?? [],
+              state.sort.length === 0,
+              state.positions.length < state.itemsCount,
+              options.getQueueOrder?.()
+            ).map(row =>
+              row.kind === 'additional'
+                ? { taskId: row.row.id, assignmentId: null }
+                : {
+                    operationPositionId: row.position.operationPositionId,
+                    assignmentId: row.position.assignmentId ?? null
+                  }
+            ),
           getCount: () => state.itemsCount,
+          getLoadedCount: () => state.positions.length,
           isCurrent: () => revision === requestRevision,
           loadNextPage,
           waitForScroll: () => scrollRequest
@@ -773,6 +812,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   return {
+    queueViolation,
     requiredReadyRange,
     handleRequiredReadyRange,
     createExcelExportRequest,

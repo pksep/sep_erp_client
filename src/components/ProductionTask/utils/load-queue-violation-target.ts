@@ -23,17 +23,21 @@ export const loadQueueViolationTarget = async (
   const hasTarget = (): boolean =>
     options.getRows().some(row => isSameResourceQueueRef(row, target));
 
+  /** Задачи уже загружены отдельно и не сокращают число страниц ПЗ. */
+  const getLoadedCount = (): number =>
+    options.getLoadedCount?.() ?? options.getRows().length;
+
   // Обычная прокрутка сначала должна закончить восстановление прежнего положения.
   await options.waitForScroll?.();
   while (
     isCurrentTarget() &&
     !hasTarget() &&
-    options.getRows().length < options.getCount()
+    getLoadedCount() < options.getCount()
   ) {
-    const length = options.getRows().length;
+    const length = getLoadedCount();
     await options.loadNextPage();
     // Удалённая позиция или пустая страница не запускают бесконечный поиск.
-    if (options.getRows().length <= length) break;
+    if (getLoadedCount() <= length) break;
   }
 
   return isCurrentTarget() && hasTarget() ? target : null;

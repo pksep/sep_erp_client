@@ -257,4 +257,45 @@ describe('shared operation pagination', (): void => {
     });
     expect(wrapper.find('button').exists()).toBe(false);
   });
+
+  it('scrolls to a Board row without confusing an operation with the same ID', async (): Promise<void> => {
+    const target = { taskId: 50, assignmentId: null };
+    const container = ref<HTMLDivElement | null>(null);
+    const scroll = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scroll
+    });
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      (callback: FrameRequestCallback): number => {
+        callback(0);
+        return 0;
+      }
+    );
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h('div', { ref: container }, [
+              h(QueueViolationNotice, {
+                violation: target,
+                container: container.value,
+                loadTarget: async () => target
+              }),
+              h('div', { 'data-row-key': 'production:50:primary' }),
+              h('div', { 'data-row-key': 'additional:50' })
+            ]);
+        }
+      })
+    );
+    await flushPromises();
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect((scroll.mock.instances[0] as HTMLElement).dataset.rowKey).toBe(
+      'additional:50'
+    );
+  });
 });
