@@ -98,6 +98,7 @@
 
 <script setup lang="ts">
 import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
+import { completedProductionRecalculation } from '@/extensions/use-production-recalculation-notification';
 import { normalizeWorkloadRange } from '@/components/ProductionTask/Workload/extension/workload-range';
 import {
   readWorkloadRange,
@@ -259,6 +260,17 @@ watch(
 );
 
 onMounted(refreshWorkload);
+
+// В том числе после переноса в другой вкладке сохраняем уже открытые дни и фильтры.
+watch(completedProductionRecalculation, async (): Promise<void> => {
+  await fetchWorkload(
+    state.type,
+    state.subdivision,
+    state.typeOperationId === '' ? null : Number(state.typeOperationId),
+    state.range,
+    new Set([...stateTable.dates, ...stateTable.pendingDates]).size
+  );
+});
 </script>
 
 <style scoped>

@@ -220,6 +220,30 @@ describe('локальная производственная очередь', (
     expect(api.fetchMoveResourceQueue).toHaveBeenCalledOnce();
   });
 
+  it('возврат к той же работе не изменяет очередь', async (): Promise<void> => {
+    await queue.drag({ source, target: { ...source }, placement: 'after' });
+    expect(api.fetchMoveResourceQueue).not.toHaveBeenCalled();
+    expect(queue.order.value).toBeNull();
+  });
+
+  it('сосед с относительным началом задаёт место без перевода самого соседа', async (): Promise<void> => {
+    api.fetchResourceQueue.mockResolvedValueOnce({ ...snapshot(), items: [] });
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      sourceAfter: hidden
+    });
+    await queue.drag({
+      source,
+      target,
+      placement: 'after',
+      relativeTarget: true
+    });
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ source, after: hidden })
+    );
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledTimes(1);
+  });
+
   it('освобождает перенос после ответа сохранения и сообщает успех до завершения пересчёта', async (): Promise<void> => {
     vi.useFakeTimers();
     let finish!: (result: IResourceQueueSnapshot) => void;

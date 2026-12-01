@@ -1,11 +1,12 @@
 <template>
   <YTable
     ref="table"
-    class="executive-table"
+    class="executive-table production-queue-drag-enabled production-queue-drag-compact"
     :column-count="dynamicCountColumn"
-    @unmount-scroll="$emit('unmount-scroll', $event)"
+    @unmount-scroll="!isPaginationSuspended && $emit('unmount-scroll', $event)"
   >
     <template #colspan>
+      <col class="no-print" style="width: 34px" />
       <!-- popover -->
       <col class="executive-table__col executive-table__col_popover" />
 
@@ -19,6 +20,11 @@
 
     <template #head>
       <YHeadTableRow class="executive-table__head-row">
+        <YTableTh
+          class="no-print"
+          data-tour-id="ExecutiveTable-Th-Drag"
+          :rowspan="markCountColumn > 0 ? 2 : 1"
+        />
         <YTableTh
           class="executive-table__th"
           data-tour-id="ExecutiveTable-Th-Popup"
@@ -81,77 +87,201 @@
       />
     </template>
 
-    <template #body>
-      <YTableRow
-        v-for="(position, pIdx) in state.positons"
-        :key="`${position.id}-${position.entityId}-${position.operationPosId}-${position.assignmentId ?? 'operation'}`"
-        class="executive-table__row"
-        :data-assignment-id="position.assignmentId ?? 'primary'"
-        :data-operation-position-id="position.operationPosId"
-      >
-        <template #default>
-          <!-- Popopover -->
-          <YTableTd
-            class="executive-table__td center"
-            :data-testid="`${dataTestid}-Row${position.id}-Popover`"
-            @click.stop="togglePopover(position.operationPosId, $event)"
-          >
-            <div
-              class="executive-table__wrapper"
-              :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-            >
-              <ActionPopover
-                class="executive-table__popover"
-                :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                :is-show="statePopover.popoverOpen[position.operationPosId]"
-                :options="[
-                  {
-                    value: 'Список заказов',
-                    permission: ORDERS_LIST_VIEW_POLICY,
-                    function: () => {
-                      openShipmentsModal(position);
-                    }
-                  },
-
-                  {
-                    value: 'ПЗ по родителям',
-                    disabled: !permissionsStore.canRequirement(
-                      PRODUCTION_TASKS_VIEW_PERMISSION
-                    ),
-                    disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
-                    function: () => {
-                      openModalPTByParents(position);
-                    }
-                  },
-                  ...getDecompositionOptions(position),
-                  ...getManualStartTimeOptions(position)
-                ]"
-                @click.stop="togglePopover(position.operationPosId, $event)"
-                @close="closePopover(position.operationPosId)"
-              />
-            </div>
+    <template #body-group>
+      <template v-if="isLoading">
+        <YTableRow v-for="row in 20" :key="row" class="executive-table__row">
+          <YTableTd class="no-print" />
+          <!-- popover -->
+          <YTableTd class="executive-table__td no-print">
+            <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
 
-          <template v-for="column in sortedColumnItemsBody" :key="column.key">
-            <component :is="column.render({ position, pIdx })" />
-          </template>
-        </template>
-      </YTableRow>
+          <YTableTd
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
+            class="executive-table__td no-print"
+            :class="{
+              'executive-table__td_operation': isOperationColumn(column.key)
+            }"
+          >
+            <YSkeleton
+              class="executive-table__skeleton"
+              :class="{
+                'executive-table__skeleton_image':
+                  column.key === tablesEnumConfig.image,
+                'executive-table__skeleton_operation': isOperationColumn(
+                  column.key
+                )
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-      <YTableRow
-        v-if="items.length"
-        class="executive-table__row executive-table__row_result no-print"
-      >
-        <YTableTd
-          v-for="cell in resultRowCells"
-          :key="cell.key"
-          class="executive-table__td"
-          :class="cell.classes"
-          :colspan="cell.colspan"
+      <template v-else>
+        <Draggable
+          v-bind="productionQueueDragOptions"
+          class="executive-table__body"
+          handle=".drag-handle_active"
+          tag="tbody"
+          :disabled="operationQueue.busy.value"
+          :item-key="operationRowKey"
+          :model-value="queueRows"
+          :move="canMoveBetweenOperations"
+          @change="moveOperationRow"
+          @end="stopQueueDrag"
+          @start="startQueueDrag"
+          @unchoose="stopQueueDrag"
         >
-          {{ cell.value }}
-        </YTableTd>
-      </YTableRow>
+          <template #item="{ element: position, index: pIdx }">
+            <YTableRow
+              class="executive-table__row production-queue-drag-compact-row"
+              is-observed
+              :data-assignment-id="position.assignmentId ?? 'primary'"
+              :data-operation-position-id="position.operationPosId"
+              :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
+            >
+              <template #default>
+                <YTableTd
+                  class="drag-handle no-print"
+                  :class="{
+                    'drag-handle_active':
+                      canDragOperation(position) && !operationQueue.busy.value
+                  }"
+                >
+                  <YIcon v-if="canDragOperation(position)" name="move" />
+                </YTableTd>
+                <!-- Popopover -->
+                <YTableTd
+                  class="executive-table__td center"
+                  :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+                  @click.stop="togglePopover(position.operationPosId, $event)"
+                >
+                  <div
+                    class="executive-table__wrapper"
+                    :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                  >
+                    <ActionPopover
+                      class="executive-table__popover"
+                      :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                      :is-show="
+                        statePopover.popoverOpen[position.operationPosId]
+                      "
+                      :options="[
+                        {
+                          value: 'Список заказов',
+                          permission: ORDERS_LIST_VIEW_POLICY,
+                          function: () => {
+                            openShipmentsModal(position);
+                          }
+                        },
+
+                        {
+                          value: 'ПЗ по родителям',
+                          disabled: !permissionsStore.canRequirement(
+                            PRODUCTION_TASKS_VIEW_PERMISSION
+                          ),
+                          disabledReason:
+                            PRODUCTION_TASKS_VIEW_PERMISSION.reason,
+                          function: () => {
+                            openModalPTByParents(position);
+                          }
+                        },
+                        ...getDecompositionOptions(position),
+                        ...getManualStartTimeOptions(position)
+                      ]"
+                      @click.stop="
+                        togglePopover(position.operationPosId, $event)
+                      "
+                      @close="closePopover(position.operationPosId)"
+                    />
+                  </div>
+                </YTableTd>
+
+                <template
+                  v-for="column in sortedColumnItemsBody"
+                  :key="column.key"
+                >
+                  <component :is="column.render({ position, pIdx })" />
+                </template>
+              </template>
+
+              <template #skeleton>
+                <YTableTd class="no-print" />
+                <!-- popover -->
+                <YTableTd class="executive-table__td no-print">
+                  <YSkeleton class="executive-table__skeleton" />
+                </YTableTd>
+
+                <YTableTd
+                  v-for="column in sortedColgroupItems"
+                  :key="column.key"
+                  class="executive-table__td no-print"
+                  :class="{
+                    'executive-table__td_operation': isOperationColumn(
+                      column.key
+                    )
+                  }"
+                >
+                  <YSkeleton
+                    class="executive-table__skeleton"
+                    :class="{
+                      'executive-table__skeleton_image':
+                        column.key === tablesEnumConfig.image,
+                      'executive-table__skeleton_operation': isOperationColumn(
+                        column.key
+                      )
+                    }"
+                  />
+                </YTableTd>
+              </template>
+            </YTableRow>
+          </template>
+        </Draggable>
+        <YTableRow v-if="isPaginating" class="executive-table__row">
+          <YTableTd class="no-print" />
+          <!-- popover -->
+          <YTableTd class="executive-table__td no-print">
+            <YSkeleton class="executive-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
+            class="executive-table__td no-print"
+            :class="{
+              'executive-table__td_operation': isOperationColumn(column.key)
+            }"
+          >
+            <YSkeleton
+              class="executive-table__skeleton"
+              :class="{
+                'executive-table__skeleton_image':
+                  column.key === tablesEnumConfig.image,
+                'executive-table__skeleton_operation': isOperationColumn(
+                  column.key
+                )
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          v-if="items.length"
+          class="executive-table__row executive-table__row_result no-print"
+        >
+          <YTableTd
+            v-for="cell in resultRowCells"
+            :key="cell.key"
+            class="executive-table__td"
+            :class="cell.classes"
+            :colspan="cell.colspan"
+          >
+            {{ cell.value }}
+          </YTableTd>
+        </YTableRow>
+      </template>
+
       <Teleport to="body">
         <ManualStartTimeModal
           use-work-calendar
@@ -276,7 +406,6 @@
 
 <script setup lang="ts">
 import type {
-  TaskDelaySortField,
   ExecutiveTableSortItem,
   ExecutiveHeaderItem,
   ExecutiveResultRowCell,
@@ -289,6 +418,17 @@ import {
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import ManualStartTimeModal from './ManualStartTimeModal.vue';
+import Draggable from 'vuedraggable';
+import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import { useResourceProductionQueue } from './composables/use-resource-production-queue';
+import {
+  applyResourceQueueOrder,
+  getResourceQueueRefKey
+} from './utils/resource-queue-order';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import type { ResourceQueueScope } from '@pksep/zod-shared';
+import type { IProductionQueueDragMoveEvent } from './interface/production-queue-drag';
+import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
@@ -328,9 +468,11 @@ import { showMessage } from '@/utils';
 import {
   IzdType,
   ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   ProductionOperationType,
   productionTaskByOperationTableConfig,
   StockOrderType,
+  WorkStartCalcType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
@@ -338,6 +480,8 @@ import {
   defineAsyncComponent,
   h,
   onMounted,
+  nextTick,
+  ref,
   reactive,
   useTemplateRef,
   type VNodeChild,
@@ -367,6 +511,8 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { useExecutiveSorting } from './composables/use-executive-sorting';
+import type { ExecutiveSortField } from './interface/executive-sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   Badges,
@@ -753,6 +899,8 @@ const {
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
+const { sortThColumns, startManualSort } = useExecutiveSorting();
+
 const state = reactive<IExecutiveTableNewState>({
   isShowCbedModal: false,
   isShowProductModal: false,
@@ -774,18 +922,7 @@ const state = reactive<IExecutiveTableNewState>({
   selecteEntityType: null,
   selectProductionTaskId: null,
   searchString: props.searchValue,
-  sortThColumns: {
-    [ProductionPlanSortField.productionDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.calculatedStartTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
-      number: 0
-    }
-  }
+  sortThColumns
 });
 
 const markCountColumn = computed(() => {
@@ -794,15 +931,133 @@ const markCountColumn = computed(() => {
 });
 
 const dynamicCountColumn = computed<number>(() => {
-  // Видимые колонки плюс техническая колонка popover.
+  // Учитываем колонки переноса и меню действий.
   let count = visibleColumns.value.length;
 
-  count += 1;
+  count += 2;
 
   return count;
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+/** Назначенный сотрудник ведёт свою очередь, свободная деталь относится к станку. */
+const scopeForOperation = (
+  row: IExecutiveTableItemNew
+): ResourceQueueScope => ({
+  entityType: row.responsibleUser?.id
+    ? StockOrderType.ass
+    : StockOrderType.metall,
+  resourceId:
+    row.responsibleUser?.id ??
+    (row.metalloworkinId && !row.assembleId
+      ? row.responsibleEquipment?.id
+      : 0) ??
+    0
+});
+
+const operationScope = ref<ResourceQueueScope>({
+  entityType: StockOrderType.ass,
+  resourceId: 0
+});
+const operationQueue = useResourceProductionQueue(
+  () => operationScope.value,
+  async (): Promise<void> => {
+    emit('unmount-updated');
+  }
+);
+const {
+  productionQueueDragOptions,
+  isPaginationSuspended,
+  startQueueDrag,
+  stopQueueDrag
+} = useProductionQueueDrag(
+  () => tableRef.value?.scrollWrapperRef?.slotRef,
+  () => props.manageManualStartTime
+);
+
+/** Адресует конкретную долю операции. */
+const operationRef = (row: IExecutiveTableItemNew): ResourceQueueRef => ({
+  operationPositionId: row.operationPosId,
+  assignmentId: row.assignmentId ?? null
+});
+
+/** Стабильный ключ сохраняет связь строки и задания после сортировки. */
+const operationRowKey = (row: IExecutiveTableItemNew): string =>
+  getResourceQueueRefKey(operationRef(row));
+
+const queueRows = computed(() =>
+  applyResourceQueueOrder(
+    state.positons,
+    operationQueue.order.value,
+    operationRef
+  )
+);
+
+/** Перенос использует право изменения начала работ. */
+const canDragOperation = (row: IExecutiveTableItemNew): boolean =>
+  canManageManualStartTime(row) &&
+  Boolean(scopeForOperation(row).resourceId) &&
+  permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
+
+/** Перестановка сохраняет назначение исполнителя и оборудования. */
+const sameOperationQueue = (
+  source: IExecutiveTableItemNew,
+  target: IExecutiveTableItemNew
+): boolean => {
+  const from = scopeForOperation(source);
+  const to = scopeForOperation(target);
+  return (
+    canDragOperation(source) &&
+    canDragOperation(target) &&
+    from.entityType === to.entityType &&
+    from.resourceId === to.resourceId
+  );
+};
+
+/** Разрешает вставку внутри одной очереди. */
+const canMoveBetweenOperations = (
+  event: IProductionQueueDragMoveEvent<IExecutiveTableItemNew>
+): boolean =>
+  Boolean(
+    event.relatedContext.element &&
+      sameOperationQueue(
+        event.draggedContext.element,
+        event.relatedContext.element
+      )
+  );
+
+/** Передаёт подтверждённый перенос в штатную очередь ресурса. */
+const moveOperationRow = async ({
+  moved
+}: IResourceQueueOrderChange<IExecutiveTableItemNew>): Promise<void> => {
+  if (operationQueue.busy.value || moved.oldIndex === moved.newIndex) return;
+  const source = moved.element;
+  const rows = queueRows.value.slice();
+  const target = rows[moved.newIndex];
+  if (!target || !sameOperationQueue(source, target)) return;
+  rows.splice(moved.oldIndex, 1);
+  rows.splice(moved.newIndex, 0, source);
+  operationScope.value = scopeForOperation(source);
+  await nextTick();
+  try {
+    await operationQueue.drag({
+      source: operationRef(source),
+      target: operationRef(target),
+      placement: moved.oldIndex < moved.newIndex ? 'after' : 'before',
+      relativeTarget:
+        target.workStartCalcType !== WorkStartCalcType.automatic ||
+        target.isManualStartTime,
+      order: rows.map(operationRef)
+    });
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error ? error.message : 'Не удалось переместить работу',
+      'e'
+    );
+  }
+};
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
@@ -977,7 +1232,7 @@ const renderSortableExecutiveHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTestId: string,
-  sortType: TaskDelaySortField,
+  sortType: ExecutiveSortField,
   withTooltip = true
 ): VNodeChild => {
   return h(
@@ -1900,10 +2155,11 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderExecutiveHeader(
+            renderSortableExecutiveHeader(
               data,
               'Требуемое время готовности',
               'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              ProductionTaskResourceSortField.entityCalculatedCreateTime,
               false
             ),
           width: 95,
@@ -1941,10 +2197,11 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderExecutiveHeader(
+            renderSortableExecutiveHeader(
               data,
               'Начало работ по операции',
               'ExecutiveTable-Th-StartTime',
+              ProductionTaskResourceSortField.startTime,
               false
             ),
           width: 90,
@@ -2374,7 +2631,7 @@ const sortedColumnItemsBody = computed(() => {
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<TaskDelaySortField>[] => {
+  (): ITableSortThItemWithNumber<ExecutiveSortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -2425,21 +2682,24 @@ const normalizeSortNumbers = (): void => {
  * Возвращает активные сортировки для внешнего события без внутреннего number.
  * @returns Отсортированные данные сортировки для emit.
  */
-const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
-  // Внешний контракт не должен получать внутренний number.
-  return getActiveSortColumns()
-    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
-    .map(item => ({
-      sortField: item.sortField,
-      sortDesc: item.sortDesc
-    }));
-};
+const getSortItemsForEmit =
+  (): ITableSortThItem<ProductionTaskResourceSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
 
 /**
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeThSort = (sortType: TaskDelaySortField): void => {
+const handleChangeThSort = (sortType: ExecutiveSortField): void => {
+  startManualSort(sortType);
+
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
@@ -2527,7 +2787,7 @@ const createResultRowCell = (
 
 const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
   // Первая техническая колонка popover тоже участвует в colspan итоговой строки.
-  const fixedColumnsCount = 1;
+  const fixedColumnsCount = 2;
 
   // Ячейки итоговой строки строятся в том же порядке, что и body-колонки.
   const cells: ExecutiveResultRowCell[] = [];

@@ -69,6 +69,7 @@ const Empty = defineComponent({
 
 test('renders mixed rows inside the existing draggable body with one root per row', () => {
   const Table = defineComponent({
+    directives: { queueStartBoundary: (): void => {} },
     components: {
       Draggable,
       YTableRow: Row,
@@ -80,6 +81,13 @@ test('renders mixed rows inside the existing draggable body with one root per ro
     render: compile(`<table>${template}</table>`),
     setup() {
       return {
+        props: { queueBusy: false, resourceQueueEnabled: true },
+        productionQueueDragOptions: {},
+        productionQueueDragGroup: undefined,
+        queueStartSlot: null,
+        startQueueDrag: (): void => {},
+        stopQueueDrag: (): void => {},
+        canMoveQueuePosition: (): boolean => true,
         displayRows: getExecutiveDisplayRows(positions, additionalRows, true),
         dataTestid: 'Example',
         tableRef: null,

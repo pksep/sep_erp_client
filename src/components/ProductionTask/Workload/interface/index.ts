@@ -3,7 +3,10 @@ import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
 import type { IRangeForDatePicker } from '@pksep/yui';
-import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
+import type {
+  IWorkloadCalendarResponse,
+  IWorkloadChain
+} from '@/api/interface/workload-calendar-response.interface';
 import type { IWorkloadProject } from './board-task-workload';
 import {
   EnumSubdivision,
@@ -53,13 +56,15 @@ export interface IUseWorkloadTableReturn {
     type: StockOrderType,
     subdivision?: EnumSubdivision | null,
     typeOperationId?: number | null,
-    range?: IRangeForDatePicker
+    range?: IRangeForDatePicker,
+    visibleDays?: number
   ) => Promise<void>;
   fetchNextDays: () => Promise<void>;
 }
 
 export interface IWorkloadDay {
   workDate: string;
+  chains?: IWorkloadChain[];
   hasReadinessDelay?: boolean;
   startWorkloadMinutes?: number;
   workdayMinutes?: number;

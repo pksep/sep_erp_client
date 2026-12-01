@@ -205,6 +205,7 @@
                           ? resourceQueue.confirmedOrder.value
                           : null)
                       "
+                      :queue-start="savedQueueStart"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen
@@ -212,10 +213,9 @@
                           : excelSelection.automatic
                       "
                       :sort-arr="visibleColumns"
-                      :sort-by-start-time="
-                        automaticTable.state.sort.length === 0
-                      "
+                      :sort-by-start-time="sortBoardAndProductionByStart"
                       :total-info="totalInfoWithBoardTasks"
+                      @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-equipment="handleChangeEquipment"
@@ -475,6 +475,7 @@ import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import ExecutorBoardTaskRows from './ExecutorBoardTaskRows.vue';
 import { useExecutorBoardTasks } from './extensions/use-executor-board-tasks';
+import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import {
   addExecutorBoardTaskWorkload,
   getExecutorBoardTaskRows
@@ -602,6 +603,9 @@ const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
 
+// Границу задаёт подтверждённое начало ресурса, включая поправку на рабочую смену.
+const savedQueueStart = ref<Date | null>(null);
+
 const props = withDefaults(defineProps<ITaskByUserPageProps>(), {
   automaticEndDate: null,
   automaticStartDate: null,
@@ -659,6 +663,20 @@ const automaticTable: TaskByUserTable = useTaskByUserTable({
 
 const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
+
+/** Подставляет строки Доски в общий порядок начала работ. */
+const sortBoardAndProductionByStart = computed<boolean>(() => {
+  const sort = automaticTable.state.sort;
+  const [first] = sort;
+
+  return (
+    sort.length === 0 ||
+    (sort.length === 1 &&
+      first?.sortField === defaultExecutiveSort.sortField &&
+      first.sortDesc === defaultExecutiveSort.sortDesc)
+  );
+});
+
 let boardPlanningRefreshPending = false;
 
 /** Обновление задач подхватывает персональные даты и порядок после пересчёта доски. */
@@ -1459,7 +1477,7 @@ const handleChangeDate = async (newDate: Date): Promise<void> => {
   // Передаем дату в calendar composable.
   handleChange(formattedDate);
 
-  // Только выбор в календаре сохраняет начало; чтение API не запускает пересчёт.
+  // Календарь и перенос границы сохраняют выбранную минуту одним способом.
   await setTime();
   // Общий сценарий обновляет также персональные даты задач после пересчёта очереди.
   await handleProductionTaskUpdated();
@@ -1521,6 +1539,7 @@ const setTime = async (): Promise<void> => {
 
     // Сервер мог перенести начало на доступное время по рабочему календарю.
     date.value = new Date(saved.time);
+    savedQueueStart.value = date.value;
 
     if (date.value.getTime() !== requestedTime) {
       showMessage(
@@ -1530,6 +1549,15 @@ const setTime = async (): Promise<void> => {
       );
     }
   } catch (error) {
+    // После ошибки возвращаем календарю подтверждённое начало текущей очереди.
+    if (
+      savedQueueStart.value &&
+      Number(route.params.userId) === userId &&
+      date.value?.getTime() === requestedTime
+    ) {
+      date.value = savedQueueStart.value;
+    }
+
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -1564,7 +1592,17 @@ const reloadStartTime = async (userId: number): Promise<void> => {
 
   // Сервер учитывает рабочий календарь и нерабочие дни выбранного сотрудника.
   if (res?.time) date.value = new Date(res.time);
+  savedQueueStart.value = res?.id && res.time ? new Date(res.time) : null;
 };
+
+watch(
+  () => route.params.userId,
+  (userId): void => {
+    // При переходе между ресурсами убираем прежнюю границу до ответа по новому.
+    savedQueueStart.value = null;
+    if (userId) void reloadStartTime(Number(userId));
+  }
+);
 
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
@@ -2159,6 +2197,13 @@ onUnmounted(() => {
   :deep(.executive-table__row_result > .executive-table__td) {
   /* Внутренняя линия остаётся видимой при закреплении итогов и прокрутке таблицы. */
   box-shadow: inset 0 1px 0 var(--border-table);
+}
+
+@media screen {
+  .task-by-user__table-layout {
+    /* Вместе с полем аккордеона вмещает выступающую кнопку целиком. */
+    padding-inline-start: 8px;
+  }
 }
 
 .task-by-user__content,
