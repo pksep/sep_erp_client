@@ -427,16 +427,6 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProduction-OperationCell"]'
-    },
-    content: {
-      title: 'Ячейка операции',
-      description:
-        'Сверху — время операции и сделано / требуется. Под названием — расчётная дата изготовления.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" rel="noopener noreferrer" class="link">Легенда ячейки</a>'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProduction-thExecutionTime"]'
     },
     content: {
@@ -546,10 +536,8 @@ export const onlineBoardProductionColumnTourSelectors: ColumnTourSelectors<table
       '[data-tour-id="OperationTableProduction-thOrderedTotal"]',
     [tablesEnumConfig.readyToComplect]:
       '[data-tour-id="OperationTableProduction-thRendessToComplectation"]',
-    [tablesEnumConfig.operationList]: [
+    [tablesEnumConfig.operationList]:
       '[data-tour-id="OperationTableProduction-thOperations"]',
-      '[data-tour-id="OperationTableProduction-OperationCell"]'
-    ],
     [tablesEnumConfig.totalTimePerItem]: [
       '[data-tour-id="OperationTableProduction-thExecutionTime"]',
       '[data-tour-id="OperationTableProduction-thItemTime"]'
