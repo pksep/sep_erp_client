@@ -718,6 +718,15 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
   // Создание и удаление имеют отдельную краткую формулировку.
   const titleChange = findChange(event, 'title');
 
+  if (event.actionType === 'commented') {
+    return [
+      {
+        id: `${event.id}-comment`,
+        parts: [textPart('Добавил комментарий к задаче')]
+      }
+    ];
+  }
+
   if (event.metadata.eventType === 'subtask_created') {
     // Событие хранится у родителя, а название созданной подзадачи — в metadata.
     return [

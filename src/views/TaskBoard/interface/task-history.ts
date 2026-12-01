@@ -5,7 +5,12 @@ import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interf
 
 export type TTaskCommentsView = 'comments' | 'history' | 'time';
 
-export type TTaskHistoryAction = 'created' | 'updated' | 'moved' | 'deleted';
+export type TTaskHistoryAction =
+  | 'created'
+  | 'updated'
+  | 'moved'
+  | 'deleted'
+  | 'commented';
 
 export interface ITaskHistoryActor {
   id: number;

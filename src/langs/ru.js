@@ -275,6 +275,9 @@ export default {
       erp: 'ERP'
     },
     events: {
+      assigned: 'Меня назначили ответственным',
+      moved: 'Мою задачу переместили',
+      commented: 'К моей задаче добавили комментарий',
       create: 'Создание',
       change: 'Обновление',
       ban: 'Удаление',
@@ -453,6 +456,7 @@ export default {
     'short record': 'Краткая запись'
   },
   entityNames: {
+    board: 'Доска задач',
     all: 'Все',
     [ActionEntityTypes.production_operation_positions]:
       'Производственная операция',
