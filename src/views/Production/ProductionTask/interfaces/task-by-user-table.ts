@@ -1,4 +1,5 @@
 import type useTaskByUserTable from '../extensions/use-task-by-user-table';
+import type { IOperationPathStartTimeOperation } from '@/components/ProductionTask/interface/operation-path-start-time';
 import {
   IGetByUser,
   IOperationReadiness,
@@ -42,7 +43,7 @@ export type TaskByUserOperation = ModelOperation &
     fullName?: string;
     isCorrectDate?: boolean;
     startTime?: string;
-  };
+  } & Pick<IOperationPathStartTimeOperation, 'userId' | 'startTimeAssignments'>;
 
 export type TaskByUserPosition = IGetByUser & {
   assignmentId?: number | null;

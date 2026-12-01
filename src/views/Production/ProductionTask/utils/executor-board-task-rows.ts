@@ -65,9 +65,6 @@ export const getExecutorBoardTaskRows = (
 
     if (
       task.deletedAt ||
-      ['completed', 'in_review', 'archived'].includes(
-        task.columnStatus || ''
-      ) ||
       (query &&
         !`${task.title} ${description} ${task.linkedEntity?.designation || ''}`
           .toLocaleLowerCase()

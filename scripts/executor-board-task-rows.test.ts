@@ -223,7 +223,7 @@ describe('Board tasks in executor production table', () => {
     }
   });
 
-  it('excludes completed, legacy review, archived columns and deleted tasks', () => {
+  it('keeps assignments after moving to any column and omits deleted tasks', () => {
     const inactive = ['completed', 'in_review', 'archived'].map(
       (columnStatus, index) => ({ ...tasks[0], id: 30 + index, columnStatus })
     );
@@ -238,7 +238,7 @@ describe('Board tasks in executor production table', () => {
         null,
         null
       ).map(row => row.id)
-    ).toEqual([15, 16]);
+    ).toEqual([15, 16, 30, 31, 32]);
   });
 
   it('sums time norms separately by ready and start day without mutating production data', () => {

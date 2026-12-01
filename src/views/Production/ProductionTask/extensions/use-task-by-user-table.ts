@@ -103,16 +103,29 @@ const returnFirstDate = (entity: TaskByUserPosition): string => {
  * @param myQuantity - Количество по производственному заданию.
  * @param remaining - Остаток по операции.
  * @param isHasMaterial - Признак наличия материала.
+ * @param executorId - Исполнитель, чья страница открыта.
+ * @param isCurrentOperation - Текущая операция строки уже отобрана по исполнителю.
  * @returns Описание операции для ExecutiveContent.
  */
 const getOperation = (
   dataOperation: TaskByUserOperation,
   myQuantity: number,
   remaining: number,
-  isHasMaterial: boolean
+  isHasMaterial: boolean,
+  executorId: number,
+  isCurrentOperation = false
 ): IShortOperationItem => {
+  // У разделённой операции проверяем фактические назначения её долей.
+  const assignments = dataOperation.startTimeAssignments;
+  const isExecutorOperation =
+    isCurrentOperation ||
+    (assignments?.length
+      ? assignments.some(assignment => assignment.userId === executorId)
+      : dataOperation.userId === executorId);
+
   // Собираем только поля, которые нужны таблице.
   return {
+    isExecutorOperation,
     operationDelays: dataOperation,
     id: dataOperation.id,
     typeOperationId: Number(dataOperation.name),
@@ -172,7 +185,8 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
  * @returns Строка таблицы производственных заданий.
  */
 const getProductionTaskProps = (
-  position: TaskByUserPosition
+  position: TaskByUserPosition,
+  executorId: number
 ): IExecutiveContentItem => {
   // Получаем типы для бейджа таблицы.
   const [type, typeLabel] = getType(position);
@@ -225,7 +239,9 @@ const getProductionTaskProps = (
           position.mainOperation,
           position.myQuantity,
           position.myQuantity,
-          false
+          false,
+          executorId,
+          true
         )
       : null,
     prevOperation: position.prevOperation
@@ -233,7 +249,8 @@ const getProductionTaskProps = (
           position.prevOperation,
           position.productionPositionQuantity ?? position.myQuantity,
           position.productionPositionQuantity ?? position.myQuantity,
-          false
+          false,
+          executorId
         )
       : null,
     nextOperation: position.nextOperation
@@ -241,7 +258,8 @@ const getProductionTaskProps = (
           position.nextOperation,
           position.productionPositionQuantity ?? position.myQuantity,
           position.productionPositionQuantity ?? position.myQuantity,
-          false
+          false,
+          executorId
         )
       : null,
     marks: position.mainOperation?.marks?.map(getMark) || [],
@@ -471,7 +489,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
 
     // Затем добавляем преобразованные строки в таблицу.
     state.positions = state.positions.concat(
-      state.data.positions?.map(item => getProductionTaskProps(item)) || []
+      state.data.positions?.map(item => getProductionTaskProps(item, userId)) ||
+        []
     );
 
     // Итоги соответствуют последнему набору фильтров.
@@ -528,7 +547,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
 
       // Применяем все страницы одновременно: промежуточного пустого списка нет.
       state.positions = pages.flatMap(
-        data => data.positions?.map(getProductionTaskProps) || []
+        data =>
+          data.positions?.map(item => getProductionTaskProps(item, userId)) ||
+          []
       );
       setTotalTime();
     } finally {

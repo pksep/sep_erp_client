@@ -17,7 +17,10 @@
         class="table-td-operation__wrapper"
         :class="[
           tdClass,
-          { 'table-td-operation__wrapper_expanded': isExpanded }
+          {
+            'table-td-operation__wrapper_expanded': isExpanded,
+            'table-td-operation__wrapper_executor': highlightExecutor && id
+          }
         ]"
         :data-testid="`${dataTestid}-Wrapper`"
         :style="previewStyle"
@@ -400,6 +403,15 @@ td.table-yui-kit__td.table-td-operation {
 
 .table-td-operation__count {
   font-weight: 700;
+}
+
+.table-td-operation__wrapper_executor {
+  box-shadow: inset 0 0 0 2px #000;
+}
+
+:global([data-theme='dark'] .table-td-operation__wrapper_executor),
+:global(.theme-dark .table-td-operation__wrapper_executor) {
+  box-shadow: inset 0 0 0 2px #fff;
 }
 
 .table-td-operation_finished {

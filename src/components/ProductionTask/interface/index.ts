@@ -44,6 +44,7 @@ import type {
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
+  isExecutorOperation?: boolean;
   /** Исходные просрочки API без изменения серверных расчётов. */
   operationDelays?: ITableOperationDelays;
   id: number;
