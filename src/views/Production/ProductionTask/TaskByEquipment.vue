@@ -311,9 +311,9 @@
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :queue-enabled="manualStartTimeModal.queueEnabled"
-          :queue-snapshot="resourceQueue.snapshot.value"
+          :queue-snapshot="selectedResourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
-          :submitting="resourceQueue.busy.value"
+          :submitting="selectedResourceQueue.busy.value"
           @make-automatic="makeSelectedWorkAutomatic"
           @queue-reset="resetSelectedOperation"
           @queue-submit="submitLocalQueue"
@@ -336,6 +336,7 @@ import type { ITaskByEquipmentPageProps } from './interface/task-resource-page';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
+  ref,
   computed,
   defineAsyncComponent,
   onMounted,
@@ -409,6 +410,20 @@ const resourceQueue = useResourceProductionQueue(
   async (): Promise<void> => {
     await handleProductionTaskUpdated();
   }
+);
+const personalQueueUserId = ref<number | null>(null);
+const personalResourceQueue = useResourceProductionQueue(
+  () => ({
+    entityType: StockOrderType.ass,
+    resourceId: personalQueueUserId.value ?? 0
+  }),
+  async (): Promise<void> => {
+    await handleProductionTaskUpdated();
+  }
+);
+/** Начало детали с ответственным редактируется в общей очереди сотрудника. */
+const selectedResourceQueue = computed(() =>
+  personalQueueUserId.value ? personalResourceQueue : resourceQueue
 );
 const router = useRouter();
 const {
@@ -1211,14 +1226,15 @@ const reloadWorkload = async (equipmentId: number): Promise<void> => {
   });
 };
 
-/** Читает закреплённое начало очереди без повторного сохранения на сервер. */
+/** Показывает начало автоматической очереди или доступной смены оборудования. */
 const reloadStartTime = async (equipmentId: number): Promise<void> => {
   const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
 
   // Не применяем ответ старого оборудования после перехода на другую страницу.
   if (Number(route.params.equipmentId) !== equipmentId) return;
 
-  date.value = new Date(res?.time || Date.now());
+  // Сервер выбирает рабочее начало по календарю именно этого оборудования.
+  if (res?.time) date.value = new Date(res.time);
 };
 
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
@@ -1262,6 +1278,12 @@ const openManualStartTimeModal = async (
   queueEnabled = false
 ): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
+  personalQueueUserId.value =
+    stateAutomatic.tasks.find(
+      item =>
+        item.operationPosId === operationPositionId &&
+        (item.assignmentId ?? null) === assignmentId
+    )?.responsibleUser?.id ?? null;
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
@@ -1272,7 +1294,10 @@ const openManualStartTimeModal = async (
   // Остальные типы используют только даты работ, без изменения порядка очереди.
   try {
     if (queueEnabled)
-      await resourceQueue.load({ operationPositionId, assignmentId });
+      await selectedResourceQueue.value.load({
+        operationPositionId,
+        assignmentId
+      });
   } catch (error) {
     if (queueEnabled) closeManualStartTimeModal();
     showMessage(
@@ -1285,14 +1310,14 @@ const openManualStartTimeModal = async (
 
 /** Явно переводит только выбранную персональную работу в автоматическую очередь. */
 const makeSelectedWorkAutomatic = async (): Promise<void> => {
-  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
-    return;
+  const queue = selectedResourceQueue.value;
+  if (!manualStartTimeModal.operationPositionId || queue.busy.value) return;
   const source: ResourceQueueRef = {
     operationPositionId: manualStartTimeModal.operationPositionId,
     assignmentId: manualStartTimeModal.assignmentId
   };
   try {
-    await resourceQueue.makeAutomatic(source);
+    await queue.makeAutomatic(source);
     if (
       manualStartTimeModal.operationPositionId !== source.operationPositionId ||
       manualStartTimeModal.assignmentId !== source.assignmentId
@@ -1300,7 +1325,7 @@ const makeSelectedWorkAutomatic = async (): Promise<void> => {
       return;
     manualStartTimeModal.queueEnabled = true;
     manualStartTimeModal.isManualStartTime = false;
-    await resourceQueue.load(source);
+    await queue.load(source);
   } catch (error) {
     showMessage(
       '',
@@ -1317,8 +1342,9 @@ const submitLocalQueue = async (
   after: ResourceQueueRef | null
 ): Promise<void> => {
   if (!manualStartTimeModal.operationPositionId) return;
+  const queue = selectedResourceQueue.value;
   try {
-    await resourceQueue.move(
+    await queue.move(
       {
         operationPositionId: manualStartTimeModal.operationPositionId,
         assignmentId: manualStartTimeModal.assignmentId
@@ -1332,7 +1358,7 @@ const submitLocalQueue = async (
       isClientError(error) ? error.message : 'Не удалось изменить очередь',
       'e'
     );
-    await resourceQueue.load({
+    await queue.load({
       operationPositionId: manualStartTimeModal.operationPositionId,
       assignmentId: manualStartTimeModal.assignmentId
     });
@@ -1358,10 +1384,10 @@ const moveLocalQueueByDrag = async (
 
 /** Модальный сброс адресуется одной операции или доле выбранного оборудования. */
 const resetSelectedOperation = async (): Promise<void> => {
-  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
-    return;
+  const queue = selectedResourceQueue.value;
+  if (!manualStartTimeModal.operationPositionId || queue.busy.value) return;
   try {
-    await resourceQueue.reset({
+    await queue.reset({
       operationPositionId: manualStartTimeModal.operationPositionId,
       assignmentId: manualStartTimeModal.assignmentId
     });
@@ -1401,6 +1427,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.isManualStartTime = false;
   manualStartTimeModal.initialAdditionalHours = undefined;
   manualStartTimeModal.queueEnabled = false;
+  personalQueueUserId.value = null;
 };
 
 watch(
@@ -1420,10 +1447,10 @@ const submitManualStartTime = async (
   additionalMinutes?: number
 ): Promise<void> => {
   // Без id позиции серверный запрос не формируем.
-  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
-    return;
+  const queue = selectedResourceQueue.value;
+  if (!manualStartTimeModal.operationPositionId || queue.busy.value) return;
 
-  resourceQueue.busy.value = true;
+  queue.busy.value = true;
 
   try {
     // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
@@ -1449,7 +1476,7 @@ const submitManualStartTime = async (
     // Неизвестные ошибки остаются на глобальном обработчике приложения.
     throw error;
   } finally {
-    resourceQueue.busy.value = false;
+    queue.busy.value = false;
   }
 };
 

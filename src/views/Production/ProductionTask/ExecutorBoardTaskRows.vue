@@ -24,15 +24,23 @@
       v-for="column in columns"
       :key="column"
       class="executive-table__td"
-      :class="{
-        'selected-th': selectedColumns.has(column),
-        center: centeredColumns.has(column) || !row.cells[column],
-        'executor-board-task__start-time-cell':
-          column === tablesEnumConfig.startTime,
-        'executor-board-task__finish-time-cell':
-          column === tablesEnumConfig.calculateNeedsTime,
-        'executive-table__td_name': column === tablesEnumConfig.name
-      }"
+      :class="[
+        {
+          'selected-th': selectedColumns.has(column),
+          center: centeredColumns.has(column) || !row.cells[column],
+          'executor-board-task__start-time-cell':
+            column === tablesEnumConfig.startTime,
+          'executor-board-task__finish-time-cell':
+            column === tablesEnumConfig.calculateNeedsTime,
+          'executive-table__td_name': column === tablesEnumConfig.name
+        },
+        column === tablesEnumConfig.startTime && row.isManualStartTime
+          ? getOperationPathWorkStartBorderClass(
+              WorkStartCalcType.automatic,
+              true
+            )
+          : undefined
+      ]"
       :data-excel-column="column"
     >
       <div
@@ -155,6 +163,8 @@
 </template>
 
 <script setup lang="ts">
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import '@/components/ProductionTask/operation-path-work-start.css';
 import { tablesEnumConfig, WorkStartCalcType } from '@pksep/zod-shared';
 import WorkStartCalcTypeIcon from '@/components/ProductionTask/WorkStartCalcTypeIcon.vue';
 import {

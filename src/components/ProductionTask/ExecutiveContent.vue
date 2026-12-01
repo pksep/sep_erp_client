@@ -615,9 +615,8 @@ const queueRowRef = (row: IExecutiveDisplayRow): ResourceQueueRef =>
       }
     : { taskId: row.row.id, assignmentId: null };
 
-/** Только automatic-сборка текущего исполнителя участвует в локальной цепочке. */
+/** Автоматические операции всех типов продукции входят в очередь текущего исполнителя. */
 const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
-  position.type !== IzdType.detal &&
   position.workStartCalcType === WorkStartCalcType.automatic &&
   !position.isManualStartTime &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
@@ -664,7 +663,7 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
     Boolean(position.isManualStartTime),
     position.assignmentId ?? null,
     position.initialAdditionalHours,
-    position.type !== IzdType.detal &&
+    (props.resourceQueueEnabled || position.type !== IzdType.detal) &&
       position.workStartCalcType === WorkStartCalcType.automatic
   );
 };

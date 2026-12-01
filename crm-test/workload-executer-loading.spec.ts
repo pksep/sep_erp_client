@@ -8,7 +8,10 @@ import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calenda
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
-import type { IUseWorkloadExecuterTable } from '@/components/ProductionTask/Workload/interface';
+import type {
+  IUseWorkloadExecuterTable,
+  IWorkloadExecuter
+} from '@/components/ProductionTask/Workload/interface';
 
 const { fetchWorkload } = vi.hoisted(() => ({
   fetchWorkload:
@@ -66,6 +69,65 @@ const mountWorkload = (
 };
 
 describe('Первоначальная загрузка мини-таблицы ресурсов', () => {
+  it('выделяет открытого сотрудника по ID и обновляет выделение без изменения цветов загрузки', async (): Promise<void> => {
+    const executers: IWorkloadExecuter[] = [7, 8].map(id => ({
+      executer: { id, label: 'Исполнитель' },
+      isDebt: true,
+      days: [
+        {
+          workDate: '2026-11-19',
+          normHours: 60,
+          deltaTime: 30,
+          datesToCheck: []
+        }
+      ]
+    }));
+    const wrapper = mount(WorkloadExecuterTable, {
+      props: { executers, type: StockOrderType.ass },
+      global: {
+        plugins: [createRouter({ history: createMemoryHistory(), routes: [] })],
+        directives: { permissionDisabled: (): void => {} }
+      }
+    });
+    expect(
+      wrapper.findAll('.workload-executer-table__row_selected')
+    ).toHaveLength(0);
+
+    await wrapper.setProps({ selectedExecuterId: 8 });
+    expect(
+      wrapper.findAll('.workload-executer-table__row_selected')
+    ).toHaveLength(1);
+    const selected = wrapper.get(
+      '[data-testid="WorkloadExecuterTable-TableRowExecuter-8"]'
+    );
+    expect(selected.attributes('aria-current')).toBe('true');
+    expect(selected.find('.workload-executer-table__td_green').exists()).toBe(
+      true
+    );
+    expect(selected.find('.workload-executer-table__td_red').exists()).toBe(
+      true
+    );
+
+    await wrapper.setProps({
+      selectedExecuterId: 7,
+      executers: [...executers].reverse()
+    });
+    expect(
+      wrapper
+        .get('.workload-executer-table__row_selected')
+        .attributes('data-testid')
+    ).toBe('WorkloadExecuterTable-TableRowExecuter-7');
+    expect(
+      wrapper
+        .get('[data-testid="WorkloadExecuterTable-TableRowExecuter-8"]')
+        .attributes('aria-current')
+    ).toBeUndefined();
+    await wrapper.setProps({ type: StockOrderType.metall });
+    expect(
+      wrapper.findAll('.workload-executer-table__row_selected')
+    ).toHaveLength(0);
+  });
+
   it.each([StockOrderType.ass, StockOrderType.metall])(
     'показывает скелетоны с инициализации до первого ответа %s',
     async (type): Promise<void> => {
