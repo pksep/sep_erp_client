@@ -156,9 +156,9 @@ const paint = (autoScroll = true): void => {
   const container = host.value.getBoundingClientRect();
   geometry.value = {
     '--queue-start-offset': `${edge - container.top}px`,
-    // В покое браузер прокручивает разделитель вместе с его строкой.
-    '--queue-start-top':
-      !held.value && !target ? `anchor(--queue-start-row ${side})` : undefined,
+    // Координата в содержимом таблицы постоянна при прокрутке самой таблицы.
+    '--queue-start-content-top': `${edge - container.top + viewport.scrollTop}px`,
+    '--queue-start-travel': `${viewport.clientHeight - viewport.scrollHeight}px`,
     left: `${rect.left - container.left}px`,
     width: `${viewport.clientWidth}px`
   };
@@ -269,6 +269,7 @@ watch(
     if (!viewport) return;
     body = viewport.querySelector('.executive-table__body');
     if (!body) return;
+    viewport.classList.add('queue-start-boundary-viewport');
     const table = body.closest('table');
     const resize = new ResizeObserver(schedule);
     resize.observe(viewport);
@@ -282,8 +283,16 @@ watch(
     });
     /** Учитывает прокрутку таблицы и её внешних контейнеров. */
     const onScroll = (event: Event): void => {
-      if (event.target instanceof Node && event.target.contains(viewport))
+      if (!(event.target instanceof Node) || !event.target.contains(viewport))
+        return;
+      if (pointer !== null) {
         schedule();
+        return;
+      }
+
+      // Обновляем обрезку шапкой и итогом в этом же событии прокрутки.
+      cancelAnimationFrame(frame);
+      paint(false);
     };
 
     window.addEventListener('scroll', onScroll, {
@@ -294,6 +303,7 @@ watch(
     window.addEventListener('blur', cancel);
     schedule();
     cleanup((): void => {
+      viewport.classList.remove('queue-start-boundary-viewport');
       mutations.disconnect();
       resize.disconnect();
       window.removeEventListener('scroll', onScroll, true);
@@ -319,11 +329,6 @@ onBeforeUnmount((): void => cancelAnimationFrame(frame));
 <style scoped>
 :global(.scroll-wrapper:has(> .queue-start-boundary)) {
   position: relative;
-  anchor-scope: --queue-start-row;
-}
-
-:global(.executive-table__body > tr[data-queue-start-edge]) {
-  anchor-name: --queue-start-row;
 }
 
 .queue-start-boundary {
@@ -336,11 +341,30 @@ onBeforeUnmount((): void => cancelAnimationFrame(frame));
   pointer-events: none;
 }
 
-@supports (anchor-scope: --queue-start-row) and
-  (top: anchor(--queue-start-row top)) {
-  .queue-start-boundary {
-    position-anchor: --queue-start-row;
-    top: var(--queue-start-top, var(--queue-start-offset));
+/* Внешняя ручка и линия прокручиваются на том же кадре, что и содержимое таблицы. */
+@supports (timeline-scope: --queue-start-scroll) and
+  (animation-timeline: --queue-start-scroll) {
+  :global(.scroll-wrapper:has(> .queue-start-boundary)) {
+    timeline-scope: --queue-start-scroll;
+  }
+
+  :global(.queue-start-boundary-viewport) {
+    scroll-timeline: --queue-start-scroll block;
+  }
+
+  .queue-start-boundary:not(.queue-start-boundary_held) {
+    top: var(--queue-start-content-top);
+    animation: queue-start-scroll linear both;
+    animation-timeline: --queue-start-scroll;
+  }
+
+  @keyframes queue-start-scroll {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 var(--queue-start-travel);
+    }
   }
 }
 
