@@ -36,7 +36,8 @@ beforeEach((): void => {
 
 /** Соединяет настоящий загрузчик и таблицу тем же состоянием, что и страницы ПЗ. */
 const mountWorkload = (
-  type = StockOrderType.metall
+  type = StockOrderType.metall,
+  currentResourceId?: number
 ): { model: IUseWorkloadExecuterTable; wrapper: VueWrapper } => {
   const model = useWorkloadExecuterTable();
   // render отслеживает reactive-состояние до первого ответа и после его применения.
@@ -44,6 +45,7 @@ const mountWorkload = (
     defineComponent({
       render: (): VNode =>
         h(WorkloadExecuterTable, {
+          currentResourceId,
           executers: model.state.items,
           isLoading: model.state.isLoading,
           type
@@ -111,12 +113,33 @@ describe('Первоначальная загрузка мини-таблицы 
         false
       );
       expect(wrapper.findAll('tbody tr')).toHaveLength(1);
+      expect(wrapper.find('tbody tr[aria-current]').exists()).toBe(false);
       expect(
         wrapper.find('th.workload-executer-table__th_date').text()
       ).toContain('19.11.2026');
       expect(wrapper.text()).toContain('Ресурс');
     }
   );
+
+  it('выделяет только строку открытого исполнителя после загрузки', async (): Promise<void> => {
+    fetchWorkload.mockResolvedValueOnce([
+      ...response,
+      { ...response[0], responsibleInfo: { id: 39, name: 'Исполнитель' } }
+    ]);
+    const { model, wrapper } = mountWorkload(StockOrderType.ass, 39);
+
+    await model.fetchWorkload(StockOrderType.ass);
+    await nextTick();
+
+    const currentRows = wrapper.findAll('tbody tr[aria-current="true"]');
+    expect(currentRows).toHaveLength(1);
+    expect(currentRows[0].attributes('data-testid')).toBe(
+      'WorkloadExecuterTable-TableRowExecuter-39'
+    );
+    expect(currentRows[0].classes()).toContain(
+      'workload-executer-table__row_current'
+    );
+  });
 
   it('завершает скелетоны при пустом ответе без вымышленных дат и строк', async (): Promise<void> => {
     fetchWorkload.mockResolvedValueOnce([]);

@@ -68,6 +68,7 @@
               class="task-by-user__workload-table"
               data-testid="TaskByUser-Content-Accordion-WorkloadTable"
               show-start-workload
+              :current-resource-id="Number(props.userId)"
               :executers="executorWorkload"
               :is-loading="stateWorkload.isLoading"
               :type="StockOrderType.ass"

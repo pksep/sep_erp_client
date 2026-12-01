@@ -115,6 +115,7 @@ export interface IWorkloadTableEmit {
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
+  currentResourceId?: number;
   executers: IWorkloadExecuter[];
   isLoading?: boolean;
   showStartWorkload?: boolean;

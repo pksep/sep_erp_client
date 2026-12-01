@@ -97,6 +97,10 @@
           v-for="(executer, idx) in itemsPrepared"
           :key="executer.executer.id"
           class="workload-executer-table__row"
+          :class="{
+            'workload-executer-table__row_current': executer.isCurrent
+          }"
+          :aria-current="executer.isCurrent ? 'true' : undefined"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}`"
         >
           <!-- № -->
@@ -293,7 +297,8 @@ const itemsPrepared = computed(() => {
     }
     return {
       ...executer,
-      daysMap
+      daysMap,
+      isCurrent: executer.executer.id === props.currentResourceId
     };
   });
 });
@@ -382,6 +387,17 @@ table.workload-executer-table {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+
+/* Подсвечиваем строку целиком, сохраняя цвета загрузки отдельных дней. */
+.workload-executer-table__row_current {
+  outline: 2px solid #000;
+  outline-offset: -2px;
+}
+
+:global([data-theme='dark'] .workload-executer-table__row_current),
+:global(.theme-dark .workload-executer-table__row_current) {
+  outline-color: #fff;
 }
 
 th.workload-executer-table__th {
