@@ -179,13 +179,13 @@
                       "
                       :positions="automaticTable.state.positions"
                       :queue-busy="resourceQueue.busy.value"
-                      :queue-start="savedQueueStart"
                       :queue-order="
                         resourceQueue.order.value ??
                         (automaticTable.state.sort.length === 0
                           ? resourceQueue.confirmedOrder.value
                           : null)
                       "
+                      :queue-start="savedQueueStart"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen

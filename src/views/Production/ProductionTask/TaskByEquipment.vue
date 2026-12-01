@@ -170,19 +170,19 @@
                       allow-operation-split
                       manage-manual-start-time
                       resource-queue-enabled
-                      :items="stateAutomatic.tasks"
-                      :queue-busy="resourceQueue.busy.value"
-                      :queue-start="savedQueueStart"
                       :has-more-positions="
                         stateAutomatic.loader ||
                         stateAutomatic.tasks.length < stateAutomatic.itemsCount
                       "
+                      :items="stateAutomatic.tasks"
+                      :queue-busy="resourceQueue.busy.value"
                       :queue-order="
                         resourceQueue.order.value ??
                         (stateAutomatic.sort.length === 0
                           ? resourceQueue.confirmedOrder.value
                           : null)
                       "
+                      :queue-start="savedQueueStart"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
