@@ -56,6 +56,20 @@ describe('Board tasks in executor production table', () => {
     ).toBe(true);
     expect(
       getExecutorBoardTaskRows(tasks, '', null, null, '71')[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(
+        [
+          {
+            ...tasks[0],
+            taskPermissions: { otherMember: { canEditAttributes: false } }
+          }
+        ],
+        '',
+        null,
+        null,
+        '71'
+      )[0].canEditStartDate
     ).toBe(false);
     expect(
       getExecutorBoardTaskRows(

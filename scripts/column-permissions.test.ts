@@ -27,7 +27,7 @@ describe('project task permission controls', () => {
     expect(template).toContain(':disabled="!canCreateInColumn(col.id)"');
   });
 
-  it('combines directions independently and preserves denial for members without a rule', (): void => {
+  it('combines directions independently and allows roles without a rule', (): void => {
     const task = {
       id: 1,
       createdById: 1,
@@ -54,7 +54,7 @@ describe('project task permission controls', () => {
         'moveToColumnIds',
         9
       )
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('uses other member permissions only without a task assignment or management role', (): void => {
@@ -65,7 +65,7 @@ describe('project task permission controls', () => {
       assigneeIds: ['4']
     };
     const policy = {
-      assignee: { moveToColumnIds: [] },
+      assignee: { moveToColumnIds: [], canEditAttributes: false },
       otherMember: {
         moveToColumnIds: null,
         moveFromColumnIds: [8],
