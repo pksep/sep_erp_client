@@ -162,6 +162,10 @@
                 :chains="executer.daysMap[date].chains"
               />
               <YTooltip
+                v-if="
+                  executer.daysMap[date]?.normHours ||
+                  executer.daysMap[date]?.deltaTime
+                "
                 class="workload-executer-table__timing"
                 position="top-center"
                 title=""
@@ -169,30 +173,17 @@
                 :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
                 @click="handleClickOnExecuter(executer.executer.id, date)"
               >
-                <template
-                  v-if="
-                    executer.daysMap[date]?.deltaTime !== 0 ||
-                    executer.daysMap[date]?.normHours !== 0
-                  "
-                >
-                  {{
-                    executer.daysMap[date]?.normHours
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.normHours
-                        )
-                      : 0
-                  }}
-                  /
-                  {{
-                    executer.daysMap[date]?.deltaTime
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.deltaTime
-                        )
-                      : 0
-                  }}
-                </template>
-
-                <template v-else> - </template>
+                {{
+                  executer.daysMap[date]?.normHours
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
+                    : 0
+                }}
+                /
+                {{
+                  executer.daysMap[date]?.deltaTime
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
+                    : 0
+                }}
               </YTooltip>
 
               <span

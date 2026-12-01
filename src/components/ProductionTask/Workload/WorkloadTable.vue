@@ -321,35 +321,31 @@
                   :chains="executer.daysMap[date].chains"
                 />
                 <span
+                  v-if="
+                    executer.daysMap[date]?.normHours ||
+                    executer.daysMap[date]?.deltaTime
+                  "
                   class="workload-table__timing"
                   :title="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
                   @click="handleClickOnExecuter(executer.executer.id, date)"
                 >
-                  <template
-                    v-if="
-                      executer.daysMap[date]?.deltaTime !== 0 ||
-                      executer.daysMap[date]?.normHours !== 0
-                    "
-                  >
+                  {{
+                    executer.daysMap[date]?.normHours
+                      ? getTimeHoursFromMinutes(
+                          executer.daysMap[date]?.normHours
+                        )
+                      : 0
+                  }}
+                  /
+                  <span class="workload-table__delta">
                     {{
-                      executer.daysMap[date]?.normHours
+                      executer.daysMap[date]?.deltaTime
                         ? getTimeHoursFromMinutes(
-                            executer.daysMap[date]?.normHours
+                            executer.daysMap[date]?.deltaTime
                           )
                         : 0
                     }}
-                    /
-                    <span class="workload-table__delta">
-                      {{
-                        executer.daysMap[date]?.deltaTime
-                          ? getTimeHoursFromMinutes(
-                              executer.daysMap[date]?.deltaTime
-                            )
-                          : 0
-                      }}
-                    </span>
-                  </template>
-                  <template v-else> - </template>
+                  </span>
                 </span>
                 <span class="workload-table__day-details">
                   <WorkloadHoursBadge

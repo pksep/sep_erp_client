@@ -40,6 +40,7 @@ defineProps<{ chains: IWorkloadChain[] }>();
   align-items: center;
   justify-content: center;
   gap: 4px;
+  font-size: 12px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

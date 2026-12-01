@@ -156,6 +156,7 @@ async function main() {
           ].map((day, index) => ({
             ...day,
             workDate: `2099-01-${String(index + 1).padStart(2, '0')}`,
+            chains: index === 0 ? [{ start: '10:00', end: '12:00' }] : [],
             hasReadinessDelay: index === 0 || index === 2,
             datesToCheck: []
           }))
@@ -170,6 +171,7 @@ async function main() {
           workdays: items[0].days.map(day => ({
             workDate: day.workDate,
             minutes: 480,
+            chains: day.chains,
             hasReadinessDelay: day.hasReadinessDelay
           })),
           deltaByDate: items[0].days.map(day => ({
@@ -354,35 +356,21 @@ async function main() {
           await cells.locator('.workload-hours-badge_overdue').count(),
           2
         );
-        assert.equal(
-          await cells.locator('.workload-table__timing').count(),
-          13
-        );
+        assert.equal(await cells.locator('.workload-table__timing').count(), 3);
         assert.equal(await cells.locator('.workload-table__delta').count(), 3);
         assert.deepEqual(
           (
             await cells.locator('.workload-table__timing').allTextContents()
           ).map(text => text.replace(/\s+/g, ' ').trim()),
-          [
-            '27.50 / -102.33',
-            '1.00 / 2.00',
-            '-',
-            '-',
-            '0 / -0.50',
-            '-',
-            '-',
-            '-',
-            '-',
-            '-',
-            '-',
-            '-',
-            '-'
-          ]
+          ['27.50 / -102.33', '1.00 / 2.00', '0 / -0.50']
         );
         const appearance = await cells.evaluateAll(elements =>
           elements.map(element => {
             const timing = element.querySelector('.workload-table__timing');
             const badge = element.querySelector('.workload-hours-badge');
+            const details = element.querySelector(
+              '.workload-table__day-details'
+            );
             const style = getComputedStyle(badge);
             return {
               background: style.backgroundColor,
@@ -392,14 +380,15 @@ async function main() {
               fontSize: style.fontSize,
               fontWeight: style.fontWeight,
               leftInset:
-                timing.getBoundingClientRect().left -
+                (timing ?? badge).getBoundingClientRect().left -
                 element.getBoundingClientRect().left,
               rightInset:
                 element.getBoundingClientRect().right -
                 badge.getBoundingClientRect().right,
-              gap:
-                badge.getBoundingClientRect().left -
-                timing.getBoundingClientRect().right
+              gap: timing
+                ? details.getBoundingClientRect().top -
+                  timing.getBoundingClientRect().bottom
+                : null
             };
           })
         );
@@ -452,8 +441,8 @@ async function main() {
             `Workload badge overflows its cell by ${-badge.rightInset}px`
           );
           assert.ok(
-            Math.abs(badge.gap - 10) < 0.1,
-            `Expected 10px gap, received ${badge.gap}`
+            badge.gap === null || Math.abs(badge.gap - 4) < 0.1,
+            `Expected 4px between timing and day details, received ${badge.gap}`
           );
         }
         assert.equal(
@@ -516,21 +505,33 @@ async function main() {
         );
         assert.equal(
           await detailCells.locator('.workload-executer-table__timing').count(),
-          13
+          3
         );
+        for (const tableCells of [cells, detailCells]) {
+          assert.equal(
+            await tableCells.getByText('-', { exact: true }).count(),
+            0
+          );
+          const chain = tableCells.locator('.workload-day-chain');
+          assert.equal((await chain.textContent()).trim(), '10:00-12:00');
+          assert.equal(
+            await chain.evaluate(element => getComputedStyle(element).fontSize),
+            '12px'
+          );
+        }
         const detailAppearance = await detailCells.evaluateAll(elements =>
           elements.map(element => {
             const timing = element.querySelector(
               '.workload-executer-table__timing'
             );
-            const badge = element.querySelector('.workload-hours-badge');
+            const details = element.querySelector(
+              '.workload-executer-table__day-details'
+            );
             const wrapper = element.querySelector(
               '.workload-executer-table__day-values'
             );
-            const timingRect = timing.getBoundingClientRect();
-            const badgeRect = badge.getBoundingClientRect();
+            const timingRect = timing?.getBoundingClientRect();
             const wrapperStyle = getComputedStyle(wrapper);
-            const wrapped = badgeRect.top >= timingRect.bottom;
 
             return {
               leftInset:
@@ -539,12 +540,10 @@ async function main() {
               rightInset:
                 element.getBoundingClientRect().right -
                 wrapper.getBoundingClientRect().right,
-              gap: wrapped
-                ? badgeRect.top - timingRect.bottom
-                : badgeRect.left - timingRect.right,
-              expectedGap: Number.parseFloat(
-                wrapped ? wrapperStyle.rowGap : wrapperStyle.columnGap
-              )
+              gap: timingRect
+                ? details.getBoundingClientRect().top - timingRect.bottom
+                : null,
+              expectedGap: Number.parseFloat(wrapperStyle.rowGap)
             };
           })
         );
@@ -559,7 +558,7 @@ async function main() {
             `Detailed workload overflows its cell by ${-cell.rightInset}px`
           );
           assert.ok(
-            Math.abs(cell.gap - cell.expectedGap) < 0.1,
+            cell.gap === null || Math.abs(cell.gap - cell.expectedGap) < 0.1,
             `Expected ${cell.expectedGap}px detailed gap, received ${cell.gap}`
           );
         }
@@ -572,35 +571,36 @@ async function main() {
             .isVisible()
         );
 
-        // Наведение на время, вложенную дельту и часы показывает системную подсказку.
+        // Большая таблица и бейджи используют браузерную подсказку.
         for (const target of [
           cells.locator('.workload-table__timing').first(),
           cells.locator('.workload-table__delta').first(),
           cells.locator('.workload-hours-badge').first(),
-          detailCells.locator('.workload-executer-table__timing').first(),
           detailCells.locator('.workload-hours-badge').first()
         ]) {
-          assert.equal(
-            await target.evaluate(
-              element => element.closest('[title]:not([title=""])') === null
-            ),
-            true
-          );
-          await target.hover();
-          const hint = page.locator('.tooltip-yui-kit__hint_show').last();
-          await hint.waitFor({ state: 'visible' });
           assert.ok(
-            await hint.evaluate(element =>
-              element.classList.contains('tooltip-yui-kit__hint_black')
+            await target.evaluate(
+              element => element.closest('[title]:not([title=""])')?.title
             )
           );
-          assert.equal(
-            await hint.evaluate(
-              element => getComputedStyle(element).backgroundColor
-            ),
-            semanticColors.tooltip
-          );
         }
+        await detailCells
+          .locator('.workload-executer-table__timing')
+          .first()
+          .hover();
+        const hint = page.locator('.tooltip-yui-kit__hint_show').last();
+        await hint.waitFor({ state: 'visible' });
+        assert.ok(
+          await hint.evaluate(element =>
+            element.classList.contains('tooltip-yui-kit__hint_black')
+          )
+        );
+        assert.equal(
+          await hint.evaluate(
+            element => getComputedStyle(element).backgroundColor
+          ),
+          semanticColors.tooltip
+        );
 
         // Проверяем фактический фон вложенных ячеек, включая hover и темы.
         const debts = page.locator(

@@ -748,11 +748,14 @@ describe('Дневная норма загрузки', () => {
             });
       wrappers.push(wrapper);
 
-      // Нулевой бейдж показывает кнопку; один прочерк без бейджа — скрывает.
+      // Даже при нулевой загрузке кнопка доступна рядом с бейджем.
       const cells = wrapper.findAll(
         'td[data-testid*="-TableRowExecuter-7-Date"]'
       );
       const showHoursBadge = size !== 'mini-without-start-workload';
+      expect(
+        cells.map(cell => cell.find('[class$="table__timing"]').exists())
+      ).toEqual([false, false, false, true, true, false]);
 
       expect(
         cells.map(cell =>
@@ -768,8 +771,7 @@ describe('Дневная норма загрузки', () => {
       ]);
 
       if (size === 'mini-without-start-workload') {
-        // В ячейке с прочерком не остаётся пустой второй строки.
-        expect(cells[1].text()).toBe('-');
+        expect(cells[1].text()).toBe('');
         expect(
           cells[1].find('.workload-executer-table__day-details').exists()
         ).toBe(false);
@@ -847,7 +849,18 @@ describe('Дневная норма загрузки', () => {
             },
             { workDate: '2026-11-04', minutes: 480, hasReadinessDelay: true }
           ],
-          operationWorkload: [],
+          operationWorkload: [
+            {
+              operationName: 'Сборка',
+              typeOperationId: 1,
+              positionsByDate: [
+                {
+                  workDate: '2026-11-03',
+                  positions: { normHours: 60, deltaTime: 0, datesToCheck: [] }
+                }
+              ]
+            }
+          ],
           deltaByDate: []
         }
       ];
