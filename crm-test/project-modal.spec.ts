@@ -188,6 +188,43 @@ describe('Доступность сохранения проекта', () => {
     ).toBe(true);
   });
 
+  it('показывает выбор производственных колонок после включения и сохраняет несколько колонок проекта', async (): Promise<void> => {
+    const wrapper = await openProject(savedProject);
+    const selector = '[data-testid="ProjectModal-ProductionColumns"]';
+    expect(wrapper.find(selector).exists()).toBe(false);
+    const accordion = wrapper.get<HTMLDetailsElement>(
+      '[data-testid="ProjectModal-Settings"]'
+    );
+    accordion.element.open = true;
+    await accordion.trigger('toggle');
+    wrapper
+      .getComponent('[data-testid="ProjectModal-ShowInProduction"]')
+      .vm.$emit('update:modelValue', 'yes');
+    await wrapper.vm.$nextTick();
+    const columns = wrapper.getComponent<typeof BaseFilter>(selector);
+    expect(columns.props('options')?.map(option => option.key)).toEqual([
+      '42',
+      '43'
+    ]);
+    columns.vm.$emit('update:modelValue', ['43', '42']);
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-testid="ProjectModal-SaveBtn"]').trigger('click');
+    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
+      showInProduction: true,
+      productionInProgressColumnIds: [42, 43]
+    });
+
+    const reopened = await openProject({
+      ...savedProject,
+      showInProduction: true,
+      productionInProgressColumnIds: [43, 42]
+    });
+    expect(reopened.getComponent(selector).props('modelValue')).toEqual([
+      '42',
+      '43'
+    ]);
+  });
+
   it('учитывает состав участников, теги и дополнительные настройки', async (): Promise<void> => {
     const wrapper = await openProject(savedProject);
     const save = wrapper.get<HTMLButtonElement>(

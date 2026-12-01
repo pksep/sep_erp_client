@@ -239,6 +239,23 @@ describe('Board tasks in executor production table', () => {
     }
   });
 
+  it('uses project rules before the board status for rows and workload', () => {
+    const selected = {
+      ...tasks[0],
+      columnStatus: 'queued',
+      isProductionInProgress: true
+    };
+    const excluded = { ...tasks[1], isProductionInProgress: false };
+    expect(
+      getExecutorBoardTaskRows([selected, excluded], '', null, null).map(
+        row => row.id
+      )
+    ).toEqual([selected.id]);
+    expect(addExecutorBoardTaskWorkload([], [selected, excluded], 31)).toEqual(
+      addExecutorBoardTaskWorkload([], [tasks[0]], 31)
+    );
+  });
+
   it('includes only in-progress columns and excludes deleted tasks', () => {
     const inactive = [
       'queued',

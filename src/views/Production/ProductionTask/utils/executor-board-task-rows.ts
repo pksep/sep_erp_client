@@ -65,7 +65,7 @@ export const getExecutorBoardTaskRows = (
 
     if (
       task.deletedAt ||
-      task.columnStatus !== 'in_progress' ||
+      !(task.isProductionInProgress ?? task.columnStatus === 'in_progress') ||
       (query &&
         !`${task.title} ${description} ${task.linkedEntity?.designation || ''}`
           .toLocaleLowerCase()
@@ -182,7 +182,7 @@ export const addExecutorBoardTaskWorkload = (
   const activeTasks = tasks.filter(
     task =>
       !task.deletedAt &&
-      task.columnStatus === 'in_progress' &&
+      (task.isProductionInProgress ?? task.columnStatus === 'in_progress') &&
       Boolean(task.timeNormMinutes)
   );
   const rows = [...executers];

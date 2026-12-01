@@ -25,6 +25,7 @@ export interface ITaskModalOpenOptions {
 
 /** Группа подзадач, относящихся к одной колонке доски. */
 export interface ISubtaskGroup {
+  columnId: number | null;
   key: string;
   title: string;
   order: number;
