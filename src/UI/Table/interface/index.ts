@@ -42,7 +42,6 @@ export interface ITableOperationDelayItem {
 
 export interface ITableTdOperationExtensionProps
   extends ITableTdOperationProps {
-  highlightExecutor?: boolean;
   id: number | undefined;
   mainTime: number | undefined;
   executionTime?: number | undefined;
