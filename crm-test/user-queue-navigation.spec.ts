@@ -328,6 +328,8 @@ describe('common employee queue violation', (): void => {
       getAdditionalQueueRows: () => [{ id: 50 }],
       getQueueOrder: () => order
     });
+    // Проверяем границу страниц в режиме очереди, независимо от сортировки по умолчанию.
+    table.state.sort = [];
     await table.reload(7);
 
     expect(await table.loadUntilQueueViolation()).toEqual(target);

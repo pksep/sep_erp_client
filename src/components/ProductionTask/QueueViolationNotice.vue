@@ -35,10 +35,31 @@ const props = withDefaults(defineProps<IQueueViolationNoticeProps>(), {
 const emit = defineEmits<IQueueViolationNoticeEmit>();
 const busy = ref(false);
 let navigationId = 0;
+let highlightedRow: HTMLElement | null = null;
+let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Снимает только нашу подсветку, сохраняя выделение и оформление самой таблицы. */
+const clearHighlight = (): void => {
+  // Таймер прежнего перехода не должен снимать подсветку повторного клика.
+  clearTimeout(highlightTimer);
+  highlightTimer = undefined;
+  highlightedRow?.classList.remove('queue-violation-target');
+  highlightedRow = null;
+};
+
+/** Временно отмечает найденную строку после перехода к операции, доле или задаче. */
+const highlightRow = (row: HTMLElement): void => {
+  // В одной таблице выделяем только последнюю цель плашки.
+  clearHighlight();
+  highlightedRow = row;
+  row.classList.add('queue-violation-target');
+  highlightTimer = setTimeout(clearHighlight, 3000);
+};
 
 /** Отменяет прежний переход при смене ресурса, фильтров или найденного нарушения. */
 const cancel = (): void => {
   navigationId++;
+  clearHighlight();
   busy.value = false;
   emit('busy-change', false);
 };
@@ -56,6 +77,8 @@ onBeforeUnmount(cancel);
 const navigate = async (): Promise<void> => {
   if (busy.value || props.disabled || !props.violation) return;
 
+  // Старую цель снимаем и в случае, когда новая загрузка завершится ошибкой.
+  clearHighlight();
   const currentNavigation = ++navigationId;
   busy.value = true;
   emit('busy-change', true);
@@ -102,6 +125,7 @@ const navigate = async (): Promise<void> => {
       block: 'center',
       inline: 'nearest'
     });
+    highlightRow(row);
     // События программной прокрутки не должны подгружать страницу после целевой.
     await new Promise<void>(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
@@ -125,6 +149,12 @@ const navigate = async (): Promise<void> => {
 </script>
 
 <style scoped>
+/* Целевая строка находится вне плашки: рамка не меняет размеры и стили её ячеек. */
+:global(.queue-violation-target) {
+  outline: 2px solid var(--status-errorDark, var(--status-error));
+  outline-offset: -2px;
+}
+
 .queue-violation-notice {
   box-sizing: border-box;
   display: inline-flex;

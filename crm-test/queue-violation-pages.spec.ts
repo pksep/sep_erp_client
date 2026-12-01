@@ -187,6 +187,12 @@ describe('shared operation pagination', (): void => {
       ).toBe('12');
       expect(busy.value).toBe(false);
       expect(state.data.queueViolation).toEqual(target);
+      expect(
+        (scroll.mock.instances[0] as HTMLElement).classList.contains(
+          'queue-violation-target'
+        )
+      ).toBe(true);
+      expect(wrapper.findAll('.queue-violation-target')).toHaveLength(1);
     }
   );
 
@@ -297,5 +303,99 @@ describe('shared operation pagination', (): void => {
     expect((scroll.mock.instances[0] as HTMLElement).dataset.rowKey).toBe(
       'additional:50'
     );
+    expect(wrapper.get('[data-row-key="additional:50"]').classes()).toContain(
+      'queue-violation-target'
+    );
+    expect(
+      wrapper.get('[data-row-key="production:50:primary"]').classes()
+    ).not.toContain('queue-violation-target');
   });
+});
+
+describe('queue target highlighting', (): void => {
+  beforeEach((): void => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: vi.fn()
+    });
+    globalThis.requestAnimationFrame = (
+      callback: FrameRequestCallback
+    ): number => {
+      callback(0);
+      return 0;
+    };
+  });
+
+  afterEach((): void => {
+    vi.useRealTimers();
+  });
+
+  it('removes the frame after three seconds and preserves existing row classes', async (): Promise<void> => {
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<table><tbody><tr class="existing-selection" data-operation-position-id="1" data-assignment-id="primary"><td>Работа</td></tr></tbody></table>';
+    const target = { operationPositionId: 1, assignmentId: null };
+    const wrapper = mount(QueueViolationNotice, {
+      props: { container, violation: target, loadTarget: async () => target }
+    });
+    const row = container.querySelector('tr')!;
+
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    expect(row.classList.contains('queue-violation-target')).toBe(true);
+    vi.advanceTimersByTime(2999);
+    expect(row.classList.contains('queue-violation-target')).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(row.classList.contains('queue-violation-target')).toBe(false);
+    expect(row.classList.contains('existing-selection')).toBe(true);
+  });
+
+  it('starts a new three-second interval on a repeated click', async (): Promise<void> => {
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<table><tbody><tr data-row-key="production:1:primary"><td>Работа</td></tr></tbody></table>';
+    const target = { operationPositionId: 1, assignmentId: null };
+    const wrapper = mount(QueueViolationNotice, {
+      props: { container, violation: target, loadTarget: async () => target }
+    });
+    const row = container.querySelector('tr')!;
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    vi.advanceTimersByTime(2000);
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    vi.advanceTimersByTime(1500);
+    expect(row.classList.contains('queue-violation-target')).toBe(true);
+    vi.advanceTimersByTime(1500);
+    expect(row.classList.contains('queue-violation-target')).toBe(false);
+  });
+
+  it.each(['change', 'clear', 'unmount'])(
+    'cleans up the previous highlight and timer on %s',
+    async (action): Promise<void> => {
+      const container = document.createElement('div');
+      container.innerHTML =
+        '<table><tbody><tr data-row-key="production:1:primary"><td>Первая</td></tr><tr data-row-key="additional:1"><td>Задача</td></tr></tbody></table>';
+      const target = { operationPositionId: 1, assignmentId: null };
+      const wrapper = mount(QueueViolationNotice, {
+        props: { container, violation: target, loadTarget: async () => target }
+      });
+      await wrapper.get('button').trigger('click');
+      await flushPromises();
+      expect(container.querySelector('.queue-violation-target')).not.toBeNull();
+
+      if (action === 'unmount') wrapper.unmount();
+      else if (action === 'clear') await wrapper.setProps({ violation: null });
+      else {
+        const task = { taskId: 1, assignmentId: null };
+        await wrapper.setProps({
+          violation: task,
+          loadTarget: async () => task
+        });
+      }
+      expect(container.querySelector('.queue-violation-target')).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    }
+  );
 });
