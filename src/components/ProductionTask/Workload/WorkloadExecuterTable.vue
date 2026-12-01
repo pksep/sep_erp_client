@@ -157,7 +157,15 @@
             :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
           >
             <span class="workload-executer-table__day-values">
+              <WorkloadDayChains
+                v-if="executer.daysMap[date]?.chains?.length"
+                :chains="executer.daysMap[date].chains"
+              />
               <YTooltip
+                v-if="
+                  executer.daysMap[date]?.normHours ||
+                  executer.daysMap[date]?.deltaTime
+                "
                 class="workload-executer-table__timing"
                 position="top-center"
                 title=""
@@ -165,30 +173,17 @@
                 :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
                 @click="handleClickOnExecuter(executer.executer.id, date)"
               >
-                <template
-                  v-if="
-                    executer.daysMap[date]?.deltaTime !== 0 ||
-                    executer.daysMap[date]?.normHours !== 0
-                  "
-                >
-                  {{
-                    executer.daysMap[date]?.normHours
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.normHours
-                        )
-                      : 0
-                  }}
-                  /
-                  {{
-                    executer.daysMap[date]?.deltaTime
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.deltaTime
-                        )
-                      : 0
-                  }}
-                </template>
-
-                <template v-else> - </template>
+                {{
+                  executer.daysMap[date]?.normHours
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
+                    : 0
+                }}
+                /
+                {{
+                  executer.daysMap[date]?.deltaTime
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
+                    : 0
+                }}
               </YTooltip>
 
               <span
@@ -229,6 +224,7 @@
 </template>
 
 <script setup lang="ts">
+import WorkloadDayChains from './WorkloadDayChains.vue';
 import {
   IWorkloadDay,
   IWorkloadExecuterTableEmit,
@@ -459,6 +455,10 @@ th.workload-executer-table__th {
   cursor: pointer;
 }
 
+.workload-executer-table__td_date:has(.workload-day-chain) {
+  vertical-align: top;
+}
+
 .workload-executer-table__td:first-child {
   background-color: var(--surface-overlay);
 }
@@ -491,6 +491,11 @@ th.workload-executer-table__th {
 .workload-executer-table__row_selected {
   outline: 2px solid #000;
   outline-offset: -2px;
+}
+
+:global([data-theme='dark'] .workload-executer-table__row_selected),
+:global(.theme-dark .workload-executer-table__row_selected) {
+  outline-color: #fff;
 }
 
 /* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */

@@ -1,4 +1,4 @@
-import { onScopeDispose, watch, type Ref } from 'vue';
+import { onScopeDispose, ref, watch, type Ref } from 'vue';
 import { fetchProductionRecalculationStatus } from '@/api/production-recalculation';
 import { useNotificationsStore } from '@/stores/notifications';
 
@@ -6,6 +6,9 @@ const NOTIFICATION_ID = 'production-recalculation';
 const POLL_INTERVAL = 3000;
 const RETRY_INTERVAL = 10000;
 const REQUEST_TIMEOUT = 15000;
+
+/** Открытые таблицы перечитывают загрузку по одному общему опросу производства. */
+export const completedProductionRecalculation = ref(0);
 
 /** Показывает ход перерасчётов и необходимость обновить открытые данные после них. */
 export const useProductionRecalculationNotification = (
@@ -80,6 +83,8 @@ export const useProductionRecalculationNotification = (
       wasPending = status.pending;
 
       if (recalculationObserved && statusChanged) {
+        if (!status.pending) completedProductionRecalculation.value++;
+
         notificationsStore.addUserActionNotified({
           id: NOTIFICATION_ID,
           title: status.pending

@@ -32,6 +32,22 @@
   user-select: none !important;
 }
 
+/* Во время переноса копия строки находится над таблицей. Повторяем только линию. */
+.production-queue-start-overlay {
+  position: fixed;
+  z-index: 100001;
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--status-error, #ff6868);
+  pointer-events: none;
+}
+
+@media print {
+  .production-queue-start-overlay {
+    display: none;
+  }
+}
+
 /* Верхняя и нижняя границы строки Sortable обозначают место вставки. */
 .production-queue-drag-placeholder > td {
   /* Анимация ячеек спецификации не должна задерживать линии места вставки. */

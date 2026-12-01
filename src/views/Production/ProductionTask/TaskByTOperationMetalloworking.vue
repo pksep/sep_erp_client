@@ -217,12 +217,13 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   StockOrderType,
   createCorrectColumnConfig,
   tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
+import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import { getTimeFromMinute } from '@/utils/time';
 import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
@@ -493,7 +494,7 @@ const state = reactive<{
   page: number;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
-  sort: ITableSortThItem<ProductionPlanSortField>[];
+  sort: ITableSortThItem<ProductionTaskResourceSortField>[];
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
@@ -516,7 +517,7 @@ const state = reactive<{
     timeToPrepare: 0
   },
   searchString: '',
-  sort: [],
+  sort: [{ ...defaultExecutiveSort }],
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns()
 });
@@ -698,7 +699,7 @@ const unmountSearch = (value: string): void => {
  * @param sort - Активные правила сортировки в порядке приоритета.
  */
 const handleSort = async (
-  sort: ITableSortThItem<ProductionPlanSortField>[]
+  sort: ITableSortThItem<ProductionTaskResourceSortField>[]
 ): Promise<void> => {
   // Сохраняем правила сортировки текущей таблицы.
   state.sort = sort;

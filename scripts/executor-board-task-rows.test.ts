@@ -225,7 +225,7 @@ describe('Board tasks in executor production table', () => {
     }
   });
 
-  it('includes only in-progress columns and excludes deleted tasks', () => {
+  it('keeps assignments after moving to any column and omits deleted tasks', () => {
     const inactive = [
       'queued',
       'completed',
@@ -249,7 +249,7 @@ describe('Board tasks in executor production table', () => {
         null,
         null
       ).map(row => row.id)
-    ).toEqual([15, 16]);
+    ).toEqual([15, 16, ...inactive.map(task => task.id)]);
     expect(addExecutorBoardTaskWorkload([], inactive, 31)).toEqual([]);
   });
 

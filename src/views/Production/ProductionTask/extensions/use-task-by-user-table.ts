@@ -35,11 +35,12 @@ import {
   IzdType,
   ModelMarks,
   ModelUser,
-  ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   ProductionOperationType,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
+import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
@@ -331,7 +332,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     page: number;
     positions: IExecutiveContentItem[];
     searchString: string;
-    sort: ITableSortThItem<ProductionPlanSortField>[];
+    sort: ITableSortThItem<ProductionTaskResourceSortField>[];
     totalInfo: IExecutiveBodyTotalProps;
   }>({
     data: {
@@ -344,7 +345,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     page: 0,
     positions: [],
     searchString: options.filters.q || '',
-    sort: [],
+    sort: [{ ...defaultExecutiveSort }],
     totalInfo: createEmptyTotalInfo()
   });
 
@@ -593,7 +594,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    * @param sort - Активные правила сортировки в порядке приоритета.
    */
   const handleSort = async (
-    sort: ITableSortThItem<ProductionPlanSortField>[]
+    sort: ITableSortThItem<ProductionTaskResourceSortField>[]
   ): Promise<void> => {
     // Сохраняем правила сортировки текущей табличной секции.
     state.sort = sort;
