@@ -2,7 +2,10 @@
   <TaskDetailLayout
     class="task-modal short-information__modal"
     data-tour-id="ModalTask-Main"
-    :class="{ 'task-modal--read-only': props.readOnly }"
+    :class="{
+      'task-modal--read-only': props.readOnly,
+      'task-modal--dragging-subtask': draggedSubtask !== null
+    }"
     :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
     :expanded="state.isExpanded"
@@ -652,13 +655,16 @@
               v-for="sub in group.tasks"
               :key="sub.id"
               class="task-modal__subtask-row"
+              :class="{
+                'task-modal__subtask-row--picked': draggedSubtask?.id === sub.id
+              }"
+              @pointerdown="startSubtaskDrag($event, sub)"
             >
               <span
                 v-if="canDragSubtask(sub)"
-                class="task-modal__subtask-handle drag-handle_active"
+                class="task-modal__subtask-handle"
                 title="Перетащить подзадачу в другую колонку"
                 :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Drag`"
-                @pointerdown.stop="startSubtaskDrag($event, sub)"
               >
                 <YIcon name="move" :height="16" :width="16" />
               </span>
@@ -681,6 +687,7 @@
                   props.readOnly || isArchived || sub.isArchived || undefined
                 "
                 @click.stop
+                @pointerdown.stop
               >
                 <!-- Приоритет -->
                 <div
@@ -2103,10 +2110,6 @@ async function saveSubtaskMove(
 }
 
 const subtaskDrag = useTaskPointerDrag({
-  getSource: event =>
-    event.currentTarget instanceof Element
-      ? event.currentTarget.closest<HTMLElement>('.task-modal__subtask-row')
-      : null,
   onMove: (x, y) => {
     const group = document
       .elementFromPoint(x, y)
@@ -3656,6 +3659,27 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   align-items: center;
   flex-shrink: 0;
   color: var(--text-secondary);
+  visibility: hidden;
+}
+
+.task-modal__subtask-row:hover > .task-modal__subtask-handle {
+  visibility: visible;
+}
+
+.task-modal__subtask-row:has(> .task-modal__subtask-handle),
+.task-modal__subtask-row:has(> .task-modal__subtask-handle)
+  > .task-modal__subtask-info {
+  cursor: grab;
+}
+
+.task-modal__subtask-row--picked {
+  opacity: 0.5;
+}
+
+.task-modal > .task-modal__subtask-row[aria-hidden='true'] {
+  --kanban-drag-preview-opacity: 0.96;
+  background: var(--surface-overlay, #f8f9fd);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
 }
 
 .task-modal__subtasks-group--dragging {
@@ -3694,6 +3718,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 .task-modal__subtask-controls {
+  cursor: auto;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -3878,6 +3903,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 
 <!-- Unscoped: разрешаем overflow для дропдаунов подзадач внутри модала -->
 <style>
+.task-modal--dragging-subtask,
+.task-modal--dragging-subtask *,
+.task-modal--dragging-subtask::backdrop {
+  cursor: grabbing !important;
+}
+
 .theme-dark .task-modal__subtask-number {
   color: var(--text-primary, #fff);
 }
