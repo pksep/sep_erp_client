@@ -228,7 +228,8 @@ export const useResourceProductionQueue = (
 
   /** Преобразует перенос относительно видимой цели в серверную точку вставки. */
   const drag = async (change: ResourceQueueDrag): Promise<void> => {
-    if (busy.value) return;
+    if (busy.value || isSameResourceQueueRef(change.source, change.target))
+      return;
 
     const scope = getScope();
     const currentRequest = ++mutationId;
@@ -256,12 +257,26 @@ export const useResourceProductionQueue = (
       const targetIndex = rows.findIndex(row =>
         isSameResourceQueueRef(row, change.target)
       );
-      if (targetIndex < 0)
-        throw new Error('Строка больше не входит в автоматическую очередь');
-      const predecessor =
-        change.placement === 'after'
-          ? rows[targetIndex]
-          : rows[targetIndex - 1];
+      let predecessor: ResourceQueueRef | null;
+      if (targetIndex >= 0) {
+        predecessor =
+          rows[change.placement === 'after' ? targetIndex : targetIndex - 1] ??
+          null;
+      } else {
+        if (!change.relativeTarget)
+          throw new Error('Строка больше не входит в автоматическую очередь');
+        // Сосед с собственным расчётом остаётся ориентиром. Его режим не изменяем.
+        const anchor = await fetchResourceQueue({
+          ...scope,
+          source: change.target
+        });
+        if (!isCurrentRequest(scope, currentRequest)) return;
+        if (anchor.revision !== current.revision)
+          throw new Error('Очередь изменилась. Повторите перенос.');
+        predecessor = anchor.sourceAfter;
+        if (predecessor && isSameResourceQueueRef(predecessor, change.source))
+          predecessor = current.sourceAfter;
+      }
       const result = await fetchMoveResourceQueue({
         ...scope,
         revision: current.revision,

@@ -604,6 +604,9 @@ const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
     ? canMoveQueueRow(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
+          (event.draggedContext.element.kind !== 'production' ||
+            event.draggedContext.element.key !==
+              event.relatedContext.element.key) &&
           canMoveQueueRow(event.relatedContext.element)
       )
     : event.draggedContext.element.kind === 'production' &&
@@ -630,10 +633,9 @@ const queueRowRef = (row: IExecutiveDisplayRow): ResourceQueueRef =>
       }
     : { taskId: row.row.id, assignmentId: null };
 
-/** Автоматические операции всех типов продукции входят в очередь текущего исполнителя. */
+/** Работу с любым способом расчёта можно перенести в очередь её исполнителя. */
 const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
-  position.workStartCalcType === WorkStartCalcType.automatic &&
-  !position.isManualStartTime &&
+  Boolean(position.operationPositionId) &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
 /**
@@ -2724,7 +2726,7 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 
 /** Передаёт перенос одной строки в локальную очередь выбранного исполнителя. */
 const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
-  if (props.queueBusy) {
+  if (props.queueBusy || val.moved.oldIndex === val.moved.newIndex) {
     pendingDisplayRows.value = null;
     return;
   }
@@ -2742,6 +2744,10 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
     emit('resource-queue-move', {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
+      relativeTarget:
+        targetRow.kind === 'production' &&
+        (targetRow.position.workStartCalcType !== WorkStartCalcType.automatic ||
+          targetRow.position.isManualStartTime),
       placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
       order: displayRows.value.map(queueRowRef)
     });
@@ -2757,23 +2763,6 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
 
   const target = targetRow.position;
   const source = val.moved.element.position;
-
-  if (props.resourceQueueEnabled) {
-    if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
-    emit('resource-queue-move', {
-      source: {
-        operationPositionId: source.operationPositionId,
-        assignmentId: source.assignmentId ?? null
-      },
-      target: {
-        operationPositionId: target.operationPositionId,
-        assignmentId: target.assignmentId ?? null
-      },
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
-    });
-
-    return;
-  }
 
   if (source.productionTaskId !== target.productionTaskId) {
     emit('reorder-production-tasks', {

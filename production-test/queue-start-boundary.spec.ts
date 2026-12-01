@@ -113,8 +113,16 @@ describe('граница сохранённого начала очереди', 
       }
       hit.mockReturnValue(rows[1].cells[0]);
       pointer('pointerdown', 180);
+      await boundary.vm.$nextTick();
+      expect(
+        handle.parentElement.classList.contains('queue-start-boundary_held')
+      ).toBe(true);
       pointer('pointermove', 220);
       handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await boundary.vm.$nextTick();
+      expect(
+        handle.parentElement.classList.contains('queue-start-boundary_held')
+      ).toBe(false);
       pointer('pointerup', 220);
       expect(boundary.emitted('change')).toBeUndefined();
 

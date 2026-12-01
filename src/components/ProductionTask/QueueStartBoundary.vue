@@ -1,6 +1,11 @@
 <template>
   <Teleport v-if="host" :to="host">
-    <div v-show="geometry" class="queue-start-boundary" :style="geometry">
+    <div
+      v-show="geometry"
+      class="queue-start-boundary"
+      :class="{ 'queue-start-boundary_held': held }"
+      :style="geometry"
+    >
       <button
         ref="handle"
         aria-label="Перенести начало работ к выбранной строке"
@@ -19,7 +24,18 @@
         @pointerdown.stop="begin"
         @pointermove="move"
         @pointerup="finish"
-      />
+      >
+        <svg aria-hidden="true" height="28" viewBox="0 0 28 28" width="28">
+          <path
+            d="M14 14H28"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+          <circle class="queue-start-boundary__ring" cx="14" cy="14" r="10" />
+          <circle cx="14" cy="14" fill="currentColor" r="5" />
+        </svg>
+      </button>
     </div>
   </Teleport>
 </template>
@@ -36,6 +52,7 @@ const host = computed(() =>
   props.viewport?.closest<HTMLElement>('.scroll-wrapper')
 );
 const geometry = ref<CSSProperties>();
+const held = ref(false);
 let body: HTMLTableSectionElement | null = null;
 let target: HTMLTableRowElement | null = null;
 let pointer: number | null = null;
@@ -122,6 +139,7 @@ const paint = (): void => {
 const cancel = (): void => {
   const captured = pointer;
   pointer = null;
+  held.value = false;
   moved = false;
   target = null;
   if (captured !== null && handle.value?.hasPointerCapture(captured)) {
@@ -141,6 +159,7 @@ const commit = (): void => {
 const begin = (event: PointerEvent): void => {
   if (event.button !== 0 || !event.isPrimary || props.disabled) return;
   pointer = event.pointerId;
+  held.value = true;
   originY = event.clientY;
   moved = false;
   target = null;
@@ -243,38 +262,42 @@ onBeforeUnmount((): void => cancelAnimationFrame(frame));
   height: 2px;
   transform: translateY(-50%);
   background: var(--status-error, #ff6868);
-  box-shadow: -6px 0 var(--status-error, #ff6868);
   pointer-events: none;
 }
 
 .queue-start-boundary__handle {
   position: absolute;
-  left: -6px;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 22px;
-  height: 24px;
+  left: -20px;
+  top: -13px;
+  width: 28px;
+  height: 28px;
+  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
+  color: var(--status-error, #ff6868);
   pointer-events: auto;
   touch-action: none;
   cursor: grab;
 }
 
-.queue-start-boundary__handle::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--status-error, #ff6868);
+.queue-start-boundary__handle svg {
+  display: block;
+  pointer-events: none;
 }
 
-.queue-start-boundary__handle:active {
+.queue-start-boundary__ring {
+  fill: var(--surface-overlay);
+  stroke: currentColor;
+  stroke-width: 2px;
+  visibility: hidden;
+}
+
+.queue-start-boundary_held .queue-start-boundary__ring {
+  visibility: visible;
+}
+
+.queue-start-boundary_held .queue-start-boundary__handle {
   cursor: grabbing;
 }
 .queue-start-boundary__handle:disabled {

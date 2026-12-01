@@ -598,26 +598,28 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
       : 'tasks'
 );
 
-/** Очередь станка содержит автоматические детали без назначенного сотрудника. */
+/** Назначенная работа принадлежит очереди сотрудника, свободная деталь принадлежит станку. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
-  item.productionOperationType === ProductionOperationType.metalworking &&
-  !item.responsibleUser?.id &&
-  item.workStartCalcType === WorkStartCalcType.automatic &&
-  !item.isManualStartTime &&
+  Boolean(
+    item.responsibleUser?.id ||
+      item.productionOperationType === ProductionOperationType.metalworking
+  ) &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
 /** Несколько долей одной операции имеют независимые строки на одном станке. */
 const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
   `${item.operationPosId}:${item.assignmentId ?? 0}`;
 
-/** Не позволяет вставить автоматическую строку относительно неучастника очереди. */
+/** Ограничивает вставку работами того же исполнителя или станка. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
   !props.queueBusy &&
   (!props.resourceQueueEnabled ||
     (canMoveQueuePosition(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
+          event.draggedContext.element.responsibleUser?.id ===
+            event.relatedContext.element.responsibleUser?.id &&
           canMoveQueuePosition(event.relatedContext.element)
       )));
 
@@ -3028,7 +3030,7 @@ const handleClickMark = (
 const handleChangeOrder = (
   val: IResourceQueueOrderChange<IExecutiveTableItem>
 ): void => {
-  if (props.queueBusy) {
+  if (props.queueBusy || val.moved.oldIndex === val.moved.newIndex) {
     pendingEquipmentRows.value = null;
     return;
   }
@@ -3040,6 +3042,7 @@ const handleChangeOrder = (
     const source = val.moved.element;
     if (
       !target ||
+      source.responsibleUser?.id !== target.responsibleUser?.id ||
       !canMoveQueuePosition(source) ||
       !canMoveQueuePosition(target)
     ) {
@@ -3056,6 +3059,9 @@ const handleChangeOrder = (
         assignmentId: target.assignmentId ?? null
       },
       placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      relativeTarget:
+        target.workStartCalcType !== WorkStartCalcType.automatic ||
+        target.isManualStartTime,
       order: displayPositions.value.map(equipmentQueueRef)
     });
 

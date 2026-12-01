@@ -175,8 +175,12 @@
                         stateAutomatic.tasks.length < stateAutomatic.itemsCount
                       "
                       :items="stateAutomatic.tasks"
-                      :queue-busy="resourceQueue.busy.value"
+                      :queue-busy="
+                        resourceQueue.busy.value ||
+                        personalResourceQueue.busy.value
+                      "
                       :queue-order="
+                        personalResourceQueue.order.value ??
                         resourceQueue.order.value ??
                         (stateAutomatic.sort.length === 0
                           ? resourceQueue.confirmedOrder.value
@@ -342,6 +346,7 @@ import type { ITaskByEquipmentPageProps } from './interface/task-resource-page';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
+  nextTick,
   ref,
   computed,
   defineAsyncComponent,
@@ -1396,12 +1401,21 @@ const submitLocalQueue = async (
   }
 };
 
-/** Перенос меняет только автоматические операции деталей выбранного станка. */
+/** Переставляет работу в её очереди по текущему назначению. */
 const moveLocalQueueByDrag = async (
   change: ResourceQueueDrag
 ): Promise<void> => {
   try {
-    await resourceQueue.drag(change);
+    if (resourceQueue.busy.value || personalResourceQueue.busy.value) return;
+    const item = stateAutomatic.tasks.find(
+      row =>
+        row.operationPosId === change.source.operationPositionId &&
+        (row.assignmentId ?? null) === change.source.assignmentId
+    );
+    if (!item) return;
+    personalQueueUserId.value = item.responsibleUser?.id ?? null;
+    await nextTick();
+    await selectedResourceQueue.value.drag(change);
   } catch (error) {
     showMessage(
       '',

@@ -110,6 +110,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
+    content: {
+      title: 'Смена приоритета',
+      description:
+        'Перетащите работу на новое место в очереди того же исполнителя или станка. После перестановки начало этой работы будет рассчитываться автоматически. При отмене режим сохраняется.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
     content: {
       title: 'Меню действий',
