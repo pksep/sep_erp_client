@@ -1799,6 +1799,15 @@ const renderOperationCell = (
     {
       operationDelays: operation?.operationDelays,
       id: operation?.id,
+      'data-tour-id': operation?.id
+        ? {
+            [tablesEnumConfig.prevOperation]:
+              'ExecutiveTable-PrevOperationCell',
+            [tablesEnumConfig.currentOperation]:
+              'ExecutiveTable-CurrentOperationCell',
+            [tablesEnumConfig.nextOperation]: 'ExecutiveTable-NextOperationCell'
+          }[key]
+        : undefined,
       class: 'executive-table__td',
       count: operation?.total,
       dateExecute: operation?.dateExecute,

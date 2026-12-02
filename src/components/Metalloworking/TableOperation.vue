@@ -830,6 +830,11 @@
             }"
             :count="item.prevOperation.total"
             :data-testid="`${props.dataTestid}-TdprevOperation-${item.id}`"
+            :data-tour-id="
+              item.prevOperation.id
+                ? 'TableOperation-PrevOperationCell'
+                : undefined
+            "
             :date-execute="item.prevOperation.dateExecute"
             :execution-time="item.prevOperation.executionTime"
             :finished-count="item.prevOperation.complited"
@@ -952,6 +957,11 @@
             }"
             :count="item.nextOperation.total"
             :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
+            :data-tour-id="
+              item.nextOperation.id
+                ? 'TableOperation-NextOperationCell'
+                : undefined
+            "
             :date-execute="item.nextOperation.dateExecute"
             :execution-time="item.nextOperation.executionTime"
             :finished-count="item.nextOperation.complited"

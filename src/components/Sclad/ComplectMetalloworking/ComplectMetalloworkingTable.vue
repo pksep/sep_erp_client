@@ -898,6 +898,11 @@
             }"
             :count="item.prevOperation.total"
             :data-testid="`${props.dataTestid}-TdprevOperation-${item.id}`"
+            :data-tour-id="
+              item.prevOperation.id
+                ? 'ComplectMetalloworkingTable-PrevOperationCell'
+                : undefined
+            "
             :date-execute="item.prevOperation.dateExecute"
             :execution-time="item.prevOperation.executionTime"
             :finished-count="item.prevOperation.complited"
@@ -1020,6 +1025,11 @@
             }"
             :count="item.nextOperation.total"
             :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
+            :data-tour-id="
+              item.nextOperation.id
+                ? 'ComplectMetalloworkingTable-NextOperationCell'
+                : undefined
+            "
             :date-execute="item.nextOperation.dateExecute"
             :execution-time="item.nextOperation.executionTime"
             :finished-count="item.nextOperation.complited"

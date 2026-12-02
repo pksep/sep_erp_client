@@ -981,6 +981,9 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
         {
           operationDelays: operationItem,
           id: operationItem.id,
+          'data-tour-id': operationItem.id
+            ? 'OperationTableProductionMO-OperationCell'
+            : undefined,
           key: `oper_${data.item.detalId}_${operInx}`,
           class: [
             'operation-table-production-mo__td operation-table-production-mo__td_operation',
