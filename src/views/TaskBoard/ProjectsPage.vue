@@ -414,6 +414,7 @@ const state = reactive({
     tags?: TagItem[];
     taskPermissions?: IBoardProjectItem['taskPermissions'];
     showInProduction?: boolean;
+    productionInProgressColumnIds?: number[];
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   }
 });
@@ -637,6 +638,7 @@ const openEditModal = (project: IBoardProjectItem): void => {
     createdById: project.createdById,
     taskPermissions: project.taskPermissions ?? null,
     showInProduction: project.showInProduction ?? false,
+    productionInProgressColumnIds: project.productionInProgressColumnIds ?? [],
     title: project.title,
     prefix: project.prefix,
     description: project.description || '',

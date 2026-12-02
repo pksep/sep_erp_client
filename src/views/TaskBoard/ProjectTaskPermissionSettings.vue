@@ -16,6 +16,7 @@
       >
         <span>{{ direction.label }}</span>
         <YBaseFilter
+          default-option="Все колонки"
           title=""
           is-posible-to-clear
           is-search
@@ -23,14 +24,9 @@
           is-use-anchor
           :aria-label="direction.label"
           :data-testid="`${dataTestid}-${role.key}-${direction.key}`"
-          :default-option="
-            role.key === 'otherMember' ? 'Ни одной колонки' : 'Все колонки'
-          "
           :disabled="loading"
           :model-value="moveSelection(role.key, direction.key)"
-          :options="
-            role.key === 'otherMember' ? otherMemberMoveOptions : moveOptions
-          "
+          :options="moveOptions"
           @update:model-value="
             value => setMoveColumns(role.key, direction.key, value)
           "
@@ -41,16 +37,13 @@
         <span>Можно менять атрибуты</span>
         <YBaseFilter
           aria-label="Можно менять атрибуты"
-          default-option="Нет"
+          default-option="Да"
           title=""
           is-use-anchor
           :data-testid="`${dataTestid}-${role.key}-Attributes`"
           :is-posible-to-clear="false"
           :model-value="
-            permissions?.[role.key]?.canEditAttributes ??
-            role.key === 'controller'
-              ? 'yes'
-              : 'no'
+            permissions?.[role.key]?.canEditAttributes === false ? 'no' : 'yes'
           "
           :options="yesNo"
           @update:model-value="
@@ -132,13 +125,6 @@ const moveOptions = computed(() => [
   ...props.columns
 ]);
 
-const otherMemberMoveOptions = computed(
-  (): IProjectTaskPermissionSettingsProps['columns'] => [
-    { key: 'all', value: 'Все колонки' },
-    ...props.columns
-  ]
-);
-
 const creationUserKeys = computed((): string[] => {
   const saved =
     permissions.value?.createUserIds ??
@@ -176,10 +162,6 @@ function moveSelection(
 ): string[] {
   const ids = permissions.value?.[role]?.[direction];
 
-  if (role === 'otherMember') {
-    return ids === null ? ['all'] : ids?.map(String) ?? [];
-  }
-
   return ids == null ? [] : ids.length ? ids.map(String) : ['none'];
 }
 
@@ -202,16 +184,6 @@ function setMoveColumns(
 ): void {
   const keys = Array.isArray(value) ? value : [value];
   const ids = selectedIds(keys);
-
-  if (role === 'otherMember') {
-    const wasAll = permissions.value?.otherMember?.[direction] === null;
-
-    setRoleRule(role, {
-      [direction]:
-        keys.includes('all') && !wasAll ? null : ids.length ? ids : undefined
-    });
-    return;
-  }
 
   const wasNoColumns = permissions.value?.[role]?.[direction]?.length === 0;
 

@@ -245,6 +245,7 @@
         <YAccordion
           class="project-modal__settings"
           :data-testid="`${props.dataTestid}-Settings`"
+          @toggle="handleSettingsToggle"
         >
           <template #summary>
             <span
@@ -285,6 +286,36 @@
                   value => (state.form.showInProduction = value === 'yes')
                 "
               />
+            </div>
+            <div
+              v-if="state.form.showInProduction"
+              class="short-information__category"
+            >
+              <h4 class="short-information__category-title">
+                Колонки «В работе» для производства
+              </h4>
+              <YBaseFilter
+                aria-label="Выберите колонки для производства"
+                default-option="По статусу «В работе»"
+                title=""
+                is-search
+                is-show-mini-options
+                is-use-anchor
+                :data-testid="`${props.dataTestid}-ProductionColumns`"
+                :disabled="
+                  !props.project ||
+                  permissionColumnsLoading ||
+                  permissionColumnsFailed
+                "
+                :model-value="
+                  state.form.productionInProgressColumnIds.map(String)
+                "
+                :options="allProjectColumns"
+                @update:model-value="setProductionColumns"
+              />
+              <p v-if="permissionColumnsFailed" role="status">
+                Не удалось загрузить колонки проекта.
+              </p>
             </div>
           </div>
         </YAccordion>
@@ -438,6 +469,7 @@ export interface IProjectModalProps {
     tags?: TagItem[];
     taskPermissions?: IProjectTaskPermissions | null;
     showInProduction?: boolean;
+    productionInProgressColumnIds?: number[];
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   } | null;
 }
@@ -461,6 +493,7 @@ const emit = defineEmits<{
       tags: TagItem[];
       taskPermissions: IProjectTaskPermissions | null;
       showInProduction: boolean;
+      productionInProgressColumnIds: number[];
       taskAttributeDefinitions: ITaskAttributeDefinition[];
     }
   ): void;
@@ -527,6 +560,7 @@ const state = reactive({
     tags: [] as TagItem[],
     taskPermissions: null as IProjectTaskPermissions | null,
     showInProduction: false,
+    productionInProgressColumnIds: [] as number[],
     taskAttributeDefinitions: [] as ITaskAttributeDefinition[]
   }
 });
@@ -547,21 +581,23 @@ const permissionBoardOptions = computed(() => [
   }))
 ]);
 
+const allProjectColumns = computed(() =>
+  permissionBoards.value.flatMap(board =>
+    board.columns.map(column => ({
+      key: String(column.id),
+      value: `${column.title} · ${board.title}`
+    }))
+  )
+);
+
 const permissionColumns = computed(() =>
-  permissionBoards.value
-    .filter(
-      board =>
-        permissionBoardId.value === null || board.id === permissionBoardId.value
-    )
-    .flatMap(board =>
-      (board.columns ?? []).map(column => ({
-        key: String(column.id),
-        value:
-          permissionBoardId.value == null
-            ? `${column.title} · ${board.title}`
-            : column.title
-      }))
-    )
+  permissionBoardId.value == null
+    ? allProjectColumns.value
+    : (
+        permissionBoards.value.find(
+          board => board.id === permissionBoardId.value
+        )?.columns ?? []
+      ).map(column => ({ key: String(column.id), value: column.title }))
 );
 
 const selectedBoardPermissionRules = computed(() =>
@@ -655,11 +691,30 @@ const permissionUsers = computed(() => {
 
 /** Загружает только колонки редактируемого проекта при раскрытии настроек. */
 async function loadPermissionColumns(event: Event): Promise<void> {
-  const projectId = props.project?.id;
   if (!(event.target instanceof HTMLDetailsElement) || !props.open) return;
   state.permissionsOpen = event.target.open;
+  if (event.target.open) await loadProjectColumns();
+}
+
+/** При раскрытии дополнительных настроек используется тот же каталог досок. */
+function handleSettingsToggle(event: Event): void {
+  if (event.target instanceof HTMLDetailsElement && event.target.open)
+    void loadProjectColumns();
+}
+
+/** Хранит выбранные колонки в стабильном порядке независимо от порядка кликов. */
+function setProductionColumns(value: string | string[]): void {
+  const keys = Array.isArray(value) ? value : [value];
+  state.form.productionInProgressColumnIds = [
+    ...new Set(keys.filter(Boolean).map(Number))
+  ].sort((a, b) => a - b);
+}
+
+/** Загружает каталог один раз на открытие проекта и отбрасывает устаревший ответ. */
+async function loadProjectColumns(): Promise<void> {
+  const projectId = props.project?.id;
   if (
-    !event.target.open ||
+    !props.open ||
     !projectId ||
     permissionColumnsLoading.value ||
     permissionCatalogProjectId === projectId
@@ -743,6 +798,10 @@ const hasProjectChanges = computed((): boolean => {
       normalizeProjectTaskPermissions(project.taskPermissions)
     ) ||
     state.form.showInProduction !== (project.showInProduction === true) ||
+    !isEqual(
+      state.form.productionInProgressColumnIds,
+      [...(project.productionInProgressColumnIds ?? [])].sort((a, b) => a - b)
+    ) ||
     // Порядок выбора участников не изменяет состав проекта.
     !isEqual(
       [...state.form.membersIds].sort(),
@@ -795,6 +854,9 @@ watch(
           props.project.taskPermissions
         );
         state.form.showInProduction = props.project.showInProduction === true;
+        state.form.productionInProgressColumnIds = [
+          ...(props.project.productionInProgressColumnIds ?? [])
+        ].sort((a, b) => a - b);
         state.form.prefix = props.project.prefix || '';
         state.form.description = props.project.description;
         state.form.membersIds = [...props.project.membersIds];
@@ -806,6 +868,7 @@ watch(
         state.form.name = '';
         state.form.taskPermissions = null;
         state.form.showInProduction = false;
+        state.form.productionInProgressColumnIds = [];
         state.form.prefix = generateProjectPrefix('');
         state.form.description = '';
         state.form.membersIds = ['1'];

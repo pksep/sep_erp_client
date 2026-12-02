@@ -10,6 +10,7 @@ export interface ITask {
   linkedEntity?: ITaskEntity | null;
   createdById?: number;
   controllerIds?: string[];
+  responsibleIds?: string[];
   isArchived?: boolean;
   id: number;
   taskNumber: number;

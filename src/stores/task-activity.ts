@@ -119,12 +119,16 @@ export const useTaskActivityStore = defineStore('task-activity', {
             this.notificationCursor ?? 0,
             this.pendingNotificationCursor ?? this.notificationCursor ?? 0
           );
+      const requestedAtStart = new Set(this.requestedNotificationIds);
       this.pendingNotificationCursor = null;
       this.notificationRefreshing = true;
       this.hasMoreNotifications = false;
 
       try {
-        const result = await api.fetchTaskActivity({ scope: 'mine', afterId });
+        const result = await api.fetchTaskActivity({
+          scope: 'notifications',
+          afterId
+        });
 
         if (
           revision !== this.revision ||
@@ -158,7 +162,21 @@ export const useTaskActivityStore = defineStore('task-activity', {
           return;
         }
 
-        const { items, accessibleProjectIds, nextCursor } = result.data;
+        const { items, accessibleProjectIds, nextCursor, notificationSince } =
+          result.data;
+
+        /** Удаляем старые карточки и после повторного включения разрешения. */
+        const allowed = (event: ITaskActivityEvent): boolean => {
+          const since =
+            event.notificationKind &&
+            notificationSince?.[event.notificationKind];
+          const occurred =
+            typeof event.metadata.commentCreatedAt === 'string'
+              ? event.metadata.commentCreatedAt
+              : event.createdAt;
+
+          return Boolean(since && Date.parse(since) <= Date.parse(occurred));
+        };
         const received = new Map(items.map(event => [event.id, event]));
         const seen = new Set(this.seenNotificationIds);
         const retained = this.pushNotifications.filter(event => {
@@ -166,6 +184,7 @@ export const useTaskActivityStore = defineStore('task-activity', {
           const current = received.get(event.id);
 
           return (
+            allowed(event) &&
             !current?.readAt &&
             current?.isRecipient !== false &&
             (!accessibleProjectIds ||
@@ -177,6 +196,7 @@ export const useTaskActivityStore = defineStore('task-activity', {
           ? []
           : items.filter(event => {
               return (
+                allowed(event) &&
                 !seen.has(event.id) &&
                 // До начальной границы показываем только явно доставленный поздний commit.
                 (event.id > (this.notificationBaseline ?? 0) ||
@@ -196,7 +216,12 @@ export const useTaskActivityStore = defineStore('task-activity', {
           ...new Set([...seen, ...items.map(event => event.id)])
         ];
         this.requestedNotificationIds = this.requestedNotificationIds.filter(
-          id => !received.has(id)
+          id =>
+            !received.has(id) &&
+            !(
+              requestedAtStart.has(id) &&
+              (nextCursor === null || id <= (items.at(-1)?.id ?? 0))
+            )
         );
         this.pushNotifications = [...additions, ...retained]
           .sort((left, right) => right.id - left.id)

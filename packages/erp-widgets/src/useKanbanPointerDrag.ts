@@ -66,11 +66,13 @@ export const useKanbanPointerDrag = (
       letterSpacing: sourceStyle.letterSpacing,
       color: sourceStyle.color,
       pointerEvents: 'none',
-      opacity: '0.65',
+      opacity: 'var(--kanban-drag-preview-opacity, 0.65)',
       zIndex: '2147483000'
     });
     drag.preview = preview;
-    document.body.append(preview);
+    // Открытый диалог находится над страницей независимо от z-index её элементов.
+    const host = drag.source.closest('dialog[open]') ?? document.body;
+    host.append(preview);
     positionPreview();
   };
 

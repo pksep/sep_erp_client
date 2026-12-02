@@ -78,7 +78,7 @@ describe('Shared project kanban scrolling', (): void => {
     }
   });
 
-  it('drags a delegated preview button after movement and cancels on Escape', (): void => {
+  it.each(['section', 'dialog'])('drags in %s', (container): void => {
     const started = vi.fn();
     const ended = vi.fn();
     const moved = vi.fn();
@@ -97,8 +97,9 @@ describe('Shared project kanban scrolling', (): void => {
 
           return (): VNode =>
             h(
-              'section',
+              container,
               {
+                open: container === 'dialog' || undefined,
                 onPointerdown: (event: PointerEvent): void =>
                   pointerDrag.start(event, started)
               },
@@ -134,7 +135,11 @@ describe('Shared project kanban scrolling', (): void => {
     document.dispatchEvent(move);
     expect(started).toHaveBeenCalledTimes(1);
     expect(moved).toHaveBeenCalledWith(120, 100);
-    expect(document.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    const preview = document.querySelector('article[aria-hidden="true"]');
+    expect(preview?.parentElement).toBe(
+      container === 'dialog' ? wrapper.element : document.body
+    );
+    expect(preview?.textContent).toBe('Preview');
 
     document.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })

@@ -181,7 +181,7 @@ export const addExecutorBoardTaskWorkload = (
   const activeTasks = tasks.filter(
     task =>
       !task.deletedAt &&
-      task.columnStatus === 'in_progress' &&
+      (task.isProductionInProgress ?? task.columnStatus === 'in_progress') &&
       Boolean(task.timeNormMinutes)
   );
   const rows = [...executers];
