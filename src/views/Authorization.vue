@@ -6,7 +6,6 @@
       class="authorization__block authorization__block--relative"
       data-testid="Authorization-Section"
     >
-      <NewYearLights />
       <article
         v-if="state.sessions?.length && state.isNotLogin"
         class="authorization__block-sessions"
@@ -176,7 +175,6 @@ import { useUsersStore } from '@/stores/users';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
-import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
 import {
@@ -683,15 +681,57 @@ figure.authorization__logo-figure {
   section.authorization__block article.authorization__block-sessions {
     --selection-width: 100%;
     --authorization-account-expanded-radius: var(--radius);
+    --decoration-width: min(170px, 30vw);
+    position: relative;
+    isolation: isolate;
     grid-template-columns: minmax(0, 460px);
     height: auto;
-    padding: 0;
+    padding: 24px 0 0;
     background: none;
     border-radius: 0;
   }
 
+  /* Ветки привязаны к содержимому, чтобы оставаться рядом с логотипом. */
+  .authorization__block-sessions::before,
+  .authorization__block-sessions::after,
+  :deep(.login-form__header)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    width: var(--decoration-width);
+    aspect-ratio: 382 / 365;
+    background: url('@/assets/img/authorization-winter.svg') no-repeat center /
+      contain;
+    pointer-events: none;
+  }
+
+  .authorization__block-sessions::before {
+    left: 0;
+  }
+
+  .authorization__block-sessions::after {
+    right: 0;
+    transform: scaleX(-1);
+  }
+
   .authorization__block-sessions .authorization-figure__logo {
-    justify-self: start;
+    justify-self: center;
+    /* Заголовок начинается ниже шаров даже на широком мобильном экране. */
+    margin-bottom: max(0px, calc(var(--decoration-width) * 365 / 382 - 100px));
+  }
+
+  :deep(header.login-form__header) {
+    --decoration-width: min(170px, 40vw);
+    position: relative;
+    isolation: isolate;
+    min-height: calc(var(--decoration-width) * 365 / 382);
+    align-items: flex-start;
+  }
+
+  :deep(.login-form__header)::before {
+    right: 60px;
+    transform: scaleX(-1);
   }
 
   .authorization__sessions-heading {

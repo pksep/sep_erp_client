@@ -59,7 +59,6 @@ const mountMenu = async (): Promise<VueWrapper> => {
       plugins: [router],
       mocks: { $tt: (label: string): string => label },
       stubs: {
-        SantaHat: true,
         YIcon: true,
         YBadges: true,
         YTooltip: { template: '<span><slot /></span>' }

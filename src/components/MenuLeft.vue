@@ -7,7 +7,6 @@
     <div class="menu__top" data-testid="Header-Logotype">
       <div class="logo__cont" data-testid="Header-Logotype-Click">
         <router-link class="relative" to="/">
-          <SantaHat is-small />
           <img
             v-if="state.isCollapsed"
             alt="logo"
@@ -194,7 +193,6 @@ import type { IMenuSection } from '@/components/interface/menu-section.interface
 import MenuSection from '@/components/MenuSection.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
-import SantaHat from '@/UI/Holidays/SantaHat.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import ActivityCounter from '@/views/TaskBoard/ActivityCounter.vue';
 import { useTaskActivityStore } from '@/stores/task-activity';
