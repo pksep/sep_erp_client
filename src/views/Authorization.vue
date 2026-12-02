@@ -408,7 +408,9 @@ section.authorization__block {
 
 .authorization__block::after {
   right: 0;
-  transform: scaleX(-1);
+  width: min(448px, 24.92%);
+  aspect-ratio: 448 / 356;
+  background-image: url('@/assets/img/authorization-winter-right.svg');
 }
 
 /* На экране выбора аккаунта нет верхней панели с кнопкой «Назад». */
@@ -675,7 +677,7 @@ figure.authorization__logo-figure {
   section.authorization__block:has(article.authorization__block-sessions) {
     min-width: 0;
     padding: clamp(12px, 3.5vw, 28px);
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   section.authorization__block article.authorization__block-sessions {
@@ -685,10 +687,17 @@ figure.authorization__logo-figure {
     position: relative;
     isolation: isolate;
     grid-template-columns: minmax(0, 460px);
+    flex: 1;
     height: auto;
-    padding: 24px 0 0;
+    padding: 40px 16px 24px;
     background: none;
-    border-radius: 0;
+    border-radius: 25px;
+  }
+
+  :is([data-theme='dark'], .theme-dark)
+    section.authorization__block
+    article.authorization__block-sessions {
+    background: var(--tooltip-table-background-color);
   }
 
   /* Ветки привязаны к содержимому, чтобы оставаться рядом с логотипом. */
@@ -698,7 +707,7 @@ figure.authorization__logo-figure {
     content: '';
     position: absolute;
     z-index: -1;
-    top: 0;
+    top: 11px;
     width: var(--decoration-width);
     aspect-ratio: 382 / 365;
     background: url('@/assets/img/authorization-winter.svg') no-repeat center /
@@ -707,12 +716,19 @@ figure.authorization__logo-figure {
   }
 
   .authorization__block-sessions::before {
-    left: 0;
+    left: 5px;
   }
 
   .authorization__block-sessions::after {
-    right: 0;
-    transform: scaleX(-1);
+    right: 5px;
+    width: calc(var(--decoration-width) * 448 / 382);
+  }
+
+  /* Фиксированный размер сохраняется и в сетке аккаунтов, и в шапке формы. */
+  :deep(.authorization-figure__logo) {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
   }
 
   .authorization__block-sessions .authorization-figure__logo {
@@ -725,13 +741,21 @@ figure.authorization__logo-figure {
     --decoration-width: min(170px, 40vw);
     position: relative;
     isolation: isolate;
-    min-height: calc(var(--decoration-width) * 365 / 382);
+    min-height: calc(var(--decoration-width) * 356 / 448);
     align-items: flex-start;
   }
 
   :deep(.login-form__header)::before {
-    right: 60px;
-    transform: scaleX(-1);
+    /* Ветка перекрывает левый край логотипа на 6 px, как в мобильном макете. */
+    top: 0;
+    right: 54px;
+    z-index: 1;
+  }
+
+  .authorization__block-sessions::after,
+  :deep(.login-form__header)::before {
+    aspect-ratio: 448 / 356;
+    background-image: url('@/assets/img/authorization-winter-right.svg');
   }
 
   .authorization__sessions-heading {
@@ -740,7 +764,7 @@ figure.authorization__logo-figure {
     color: var(--text-primary);
     font-size: 30px;
     font-weight: normal;
-    text-align: start;
+    text-align: center;
   }
 
   .authorization__account-scroll {
