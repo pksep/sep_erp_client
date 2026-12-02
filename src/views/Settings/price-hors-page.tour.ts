@@ -1,22 +1,15 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Стоимость норма-часа
+ * @title Стоимость нормо-часа
  * @type Страница
  */
 export const priceHorsPageTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="PriceHorsPage-Main"]' },
     content: {
-      title: 'Стоимость норма-часа',
-      description: 'Основные элементы страницы «Стоимость норма-часа».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="PriceHorsPage-Button-Sohranit-1"]' },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      title: 'Стоимость нормо-часа',
+      description: 'На этой странице задают расценку за один нормо-час работы.'
     }
   },
   {
@@ -25,21 +18,29 @@ export const priceHorsPageTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Название настраиваемой расценки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="PriceHorsTable-Column-Ed-2"]' },
     content: {
       title: 'Ед',
-      description: 'Ед для текущей записи.'
+      description: 'Стоимость указана в рублях.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="PriceHorsTable-Column-Znachenie-3"]' },
     content: {
       title: 'Значение',
-      description: 'Значение для текущей записи.'
+      description: 'Введите стоимость одного нормо-часа в поле под заголовком.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="PriceHorsPage-Button-Sohranit-1"]' },
+    content: {
+      title: 'Сохранить',
+      description:
+        'Сохраняет новую расценку. Кнопка доступна после изменения значения при наличии права на редактирование.'
     }
   }
 ];

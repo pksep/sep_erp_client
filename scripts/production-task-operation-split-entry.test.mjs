@@ -1254,7 +1254,9 @@ for (const [page, routeParam, tableCount] of [
     const saved = new Date('2026-11-02T05:00:00Z');
     const date = ref(new Date('2026-11-03T05:12:00Z'));
     const messages = [];
-    const rejectSave = async () => { throw Error('Ошибка сохранения'); };
+    const rejectSave = async () => {
+      throw Error('Ошибка сохранения');
+    };
     const { setTime } = loadHandlers(
       `views/Production/ProductionTask/${page}.vue`,
       ['setTime'],
@@ -1314,6 +1316,7 @@ for (const [page, routeParam, tableCount] of [
     const dependencies = {
       route: { params: { [routeParam]: '71' } },
       resourceQueue: { refreshResetAvailability: async () => {} },
+      reloadStartTime: async () => {},
       StockOrderType: { ass: 'ass', metall: 'metall' },
       fetchWorkload: async (type, resource) => {
         calls.push(['workload', type, resource]);
@@ -2844,6 +2847,11 @@ for (const page of ['TaskByUser', 'TaskByEquipment']) {
       {
         manualStartTimeModal,
         resourceQueue: { load: async request => requests.push(request) },
+        selectedResourceQueue: {
+          value: { load: async request => requests.push(request) }
+        },
+        personalQueueUserId: { value: null },
+        stateAutomatic: { tasks: [] },
         isClientError: () => false,
         showMessage: () => assert.fail('Unexpected error')
       }
@@ -2901,7 +2909,7 @@ for (const [component, idKey] of [
     ] of [
       ['automatic', 'cbed', 'metalworking', true],
       ['byStockOrderDate', 'cbed', 'metalworking', false],
-      ['automatic', 'detal', 'assembly', false]
+      ['automatic', 'detal', 'assembly', component === 'ExecutiveContent']
     ]) {
       editor.openManualStartTimeEditor({
         [idKey]: 71,
@@ -3105,7 +3113,10 @@ test('ExecutiveTableNew: permissions remain enforced for every calculation type'
   assert.equal(editor.manualStartTimeModal.isOpen, false);
   const control = editor.renderStartTimeControl(row);
   assert.equal(control[0].props.startTime, row.startTimeValue);
-  assert.equal(control[0].props.calculatedStartTime, row.calculatedStartTimeValue);
+  assert.equal(
+    control[0].props.calculatedStartTime,
+    row.calculatedStartTimeValue
+  );
   assert.equal(control[1].props.hint, 'Нет доступа');
   assert.equal(control[1].slots.default().props.disabled, true);
 
@@ -3161,6 +3172,11 @@ for (const [page, routeParam] of [
       {
         manualStartTimeModal: state,
         resourceQueue: { busy: { value: false }, load: async () => {} },
+        selectedResourceQueue: {
+          value: { busy: { value: false }, load: async () => {} }
+        },
+        personalQueueUserId: { value: null },
+        stateAutomatic: { tasks: [] },
         handleProductionTaskUpdated: async () => reloads.push(9),
         showMessage: () => assert.fail('Unexpected save error'),
         fetchSetOperationPositionStartTime: async request =>

@@ -22,6 +22,7 @@
             <PaginationTableNew
               class="materials-page__table"
               data-testid="MaterialsPage-Content-Row-Column-1-Table"
+              data-tour-id="MaterialsPage-TableType"
               title="Тип (Тип профиля заготовки)"
               :count="state.getMaterialTypesCount"
               :instans="Number(route.params.instance)"
@@ -47,6 +48,7 @@
               ref="selectedObjectRef"
               class="materials-page__table"
               data-testid="MaterialsPage-Content-Row-Column-2-Table"
+              data-tour-id="MaterialsPage-TableSubtype"
               title="Подтип (Материал заготовки)"
               :count="state.getSubtypeMaterialsCount"
               :instans="Number(route.params.instance)"

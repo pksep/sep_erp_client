@@ -6,6 +6,12 @@ export interface ResourceQueueRef {
   taskId?: number;
 }
 
+/** Только исходные даты строк; остальная таблица по-прежнему загружается постранично. */
+export interface ResourceQueueTableRow extends ResourceQueueRef {
+  startTime?: Date | string | null;
+  calculatedCreateTime?: Date | string | null;
+}
+
 export interface ResourceQueueTask {
   taskId: number;
   startTime: Date | null;

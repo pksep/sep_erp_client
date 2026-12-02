@@ -3,7 +3,10 @@ import type {
   IExecutiveDisplayRow,
   IExecutiveSortPosition
 } from '../interface/executive-display-rows';
-import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import type {
+  ResourceQueueRef,
+  ResourceQueueTableRow
+} from '@/api/interface/resource-queue-snapshot';
 import { getResourceQueueRefKey } from './resource-queue-order';
 
 /** Отправляет отсутствующие и некорректные даты в конец списка. */
@@ -89,4 +92,30 @@ export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
     return [...productionRows, ...externalRows.sort(compareRows)];
 
   return [...productionRows, ...externalRows].sort(compareRows);
+};
+
+/** Проверяет исходные даты соседей без исключений по типу, владельцу или календарю. */
+export const findExecutiveQueueViolation = (
+  rows: ResourceQueueTableRow[]
+): ResourceQueueRef | null => {
+  for (let index = 1; index < rows.length; index++) {
+    const current = rows[index];
+    const previous = rows[index - 1];
+    const start = current.startTime
+      ? new Date(current.startTime).getTime()
+      : null;
+    const finish = previous.calculatedCreateTime
+      ? new Date(previous.calculatedCreateTime).getTime()
+      : null;
+
+    if (start === null || finish === null || start !== finish)
+      return {
+        ...(current.taskId !== undefined
+          ? { taskId: current.taskId }
+          : { operationPositionId: current.operationPositionId }),
+        assignmentId: current.assignmentId ?? null
+      };
+  }
+
+  return null;
 };

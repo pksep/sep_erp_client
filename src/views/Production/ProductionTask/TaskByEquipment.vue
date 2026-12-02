@@ -95,6 +95,22 @@
                 :type="AccordionTypeEnum.white"
                 @unmount-toggle="handleAutomaticAccordionToggle"
               >
+                <template #title>
+                  <div class="task-by-equipment__queue-heading">
+                    <h3>Производственные задания</h3>
+                    <QueueViolationNotice
+                      data-testid="TaskByEquipment-QueueViolation"
+                      :container="queueTableContainer"
+                      :disabled="
+                        stateAutomatic.loader || resourceQueue.busy.value
+                      "
+                      :load-target="loadAutomaticQueueViolation"
+                      :open-table="() => handleAutomaticAccordionToggle(true)"
+                      :violation="stateAutomatic.data.queueViolation"
+                      @busy-change="isNavigatingQueueViolation = $event"
+                    />
+                  </div>
+                </template>
                 <div
                   id="task-by-equipment-automatic-print-content"
                   class="task-by-equipment__print-content"
@@ -161,7 +177,10 @@
                     />
                   </div>
 
-                  <div class="task-by-equipment__table-layout">
+                  <div
+                    ref="queueTableContainer"
+                    class="task-by-equipment__table-layout"
+                  >
                     <ExecutiveEquipment
                       ref="automaticExecutiveEquipment"
                       class="task-by-equipment__table"
@@ -213,7 +232,10 @@
                       @unmount-change-responsible="handleChangeResponsible"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-edit-start-time="openManualStartTimeModal"
-                      @unmount-scroll="callPaginationAutomatic"
+                      @unmount-scroll="
+                        !isNavigatingQueueViolation &&
+                          callPaginationAutomatic($event)
+                      "
                       @unmount-search="handleSearchAutomatic"
                       @unmount-sort="handleSortAutomatic"
                       @unmount-split-operation="openOperationSplitModal"
@@ -347,12 +369,12 @@ import { isProductionTaskCompletionColumn } from '@/utils/production-task-comple
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   nextTick,
-  ref,
   computed,
   defineAsyncComponent,
   onMounted,
   onUnmounted,
   reactive,
+  ref,
   useTemplateRef,
   watch
 } from 'vue';
@@ -372,6 +394,7 @@ import {
   type ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNotice.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 
@@ -410,6 +433,11 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
 );
+
+const queueTableContainer = useTemplateRef<HTMLDivElement>(
+  'queueTableContainer'
+);
+const isNavigatingQueueViolation = ref(false);
 
 const route = useRoute();
 const permissionsStore = usePermissionsStore();
@@ -627,6 +655,7 @@ const {
   handleSearch: handleSearchAutomatic,
   handleSort: handleSortAutomatic,
   changeEquipment: changeEquipmentAutomatic,
+  loadUntilQueueViolation: loadAutomaticQueueViolation,
   callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
   filters: {
@@ -1850,6 +1879,20 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.task-by-equipment__queue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.task-by-equipment__queue-heading h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: var(--accordion-title-font-weight, 700);
+}
+
 .task-by-equipment__table-layout {
   /* Перестановка строк не должна переносить прокрутку вслед за якорем браузера. */
   overflow-anchor: none;

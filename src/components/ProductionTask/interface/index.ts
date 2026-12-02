@@ -430,6 +430,7 @@ export interface ITablePTByEntityTask {
 
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
+  highlightParentRows?: boolean;
   summaryByParent?: IOrdersSummaryByParent | null;
 }
 

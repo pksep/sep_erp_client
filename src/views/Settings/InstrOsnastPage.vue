@@ -13,6 +13,7 @@
             <PaginationTableNew
               ref="typeInstrumentRef"
               class="instr-osnast-page__table"
+              data-tour-id="InstrOsnastPage-TableType"
               title="Тип (Инструмента или оснастки)"
               is-type-table
               :count="state.allTypeInstrumentCount"
@@ -34,6 +35,7 @@
             <PaginationTableNew
               ref="subtypeInstrumentRef"
               class="instr-osnast-page__table"
+              data-tour-id="InstrOsnastPage-TableSubtype"
               title="Подтип"
               :count="state.allSubtypeInstrumentCount"
               :is-error-fetch="state.tableLoaders.subType.isErrorFetch"

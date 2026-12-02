@@ -543,7 +543,7 @@
                             PRODUCTION_TASKS_VIEW_PERMISSION
                           "
                           class="link"
-                          @click="openProductionTask(row.parentPTNumber)"
+                          @click="openProductionTask(row.parentPTNumber, true)"
                         >
                           <ProductionTaskNumber
                             :production-task-id="row.parentPTNumber"
@@ -1038,6 +1038,11 @@
                 :is-fetch-error="state.isDemandItemsFetchError"
                 :is-loading="state.isDemandItemsLoading"
                 :items="newState.demandItems"
+                :parent-highlight-source="
+                  props.id && props.type
+                    ? { entityId: props.id, entityType: props.type }
+                    : null
+                "
                 :target-entity-type="props.type as IzdType"
                 @error-handler="handleDemandToggle(true)"
               />
@@ -1559,7 +1564,7 @@
                   v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                   class="modal-shipments-to-ized__row"
                   :data-testid="`ModalShipmentsToIzed-TbodyParentProductionTask-ProductionTask${task.id}`"
-                  @click="openProductionTask(task.id)"
+                  @click="openProductionTask(task.id, true)"
                 >
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center modal-shipments-to-ized__td_parent-actions"
@@ -2146,6 +2151,7 @@
           state.selectProductionTaskDecompositionEntityId
         "
         :open="state.isShowProductionModal"
+        :parent-highlight-source="state.parentHighlightSource"
         @unmount-close="unmountCloseModal"
         @unmount-updated="refreshProductionTaskData"
       />
@@ -2316,6 +2322,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import type { IProductionTaskHighlightEntity } from '@/components/Production/interface/parent-highlight';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import useMaterials from '@/api/materials';
@@ -2452,6 +2459,7 @@ const state = reactive({
   selectCompanyId: null,
   isShowModalScladOrder: false,
   isShowProductionModal: false,
+  parentHighlightSource: null as IProductionTaskHighlightEntity | null,
   isShowShipmentModal: false,
   isShowProductionTaskByParentsModal: false,
   isShowCompanyModal: false,
@@ -4664,10 +4672,16 @@ const computedShipments = async (): Promise<void> => {
   }
 };
 
-const openProductionTask = (taskId: number): void => {
+/** Открывает ПЗ и сохраняет ребёнка только для перехода к его родителям. */
+const openProductionTask = (taskId: number, highlightParents = false): void => {
   if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
     return;
 
+  // Обычный переход по собственному ПЗ очищает выделение предыдущего родителя.
+  state.parentHighlightSource =
+    highlightParents && props.id && props.type
+      ? { entityId: props.id, entityType: props.type }
+      : null;
   state.selectProductionTaskId = taskId;
   state.selectProductionTaskDecompositionEntityId = null;
   state.isShowProductionModal = true;
@@ -4684,6 +4698,7 @@ const getProductionTaskPopoverKey = (task: IProductionTaskByEntity): string =>
 const openProductionTaskDecomposition = (
   task: IProductionTaskByEntity
 ): void => {
+  state.parentHighlightSource = null;
   // Закрываем меню до открытия вложенного модального сценария.
   closeProductionTaskPopover(getProductionTaskPopoverKey(task));
 

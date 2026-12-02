@@ -231,9 +231,14 @@ const useComplectationTable = () => {
           calculatedTimeComplectation: cbed.calculatedNeedsComplectTime
             ? String(cbed.calculatedNeedsComplectTime)
             : null,
-          requiredTime: cbed.calculatedCreateTime
-            ? String(cbed.calculatedCreateTime)
-            : null,
+          // Собственный срок сохраняем, а срок родителя нужен только при дефиците позиции.
+          requiredTime:
+            cbed.calculatedCreateTime ||
+            (cbed.deficitByProductionTask < 0 && cbed.requiredManufactureDate)
+              ? String(
+                  cbed.calculatedCreateTime || cbed.requiredManufactureDate
+                )
+              : null,
           demandByShipment: cbed.needsByCustomerOrders,
           totalDeficit: cbed.totalDeficit,
           demandByStorage: cbed.needsByStockOrders,
@@ -265,9 +270,14 @@ const useComplectationTable = () => {
             ? String(detal.calculateNeedsTime)
             : null,
           productionDelay: detalWithDelay.productionDelay ?? null,
-          requiredTime: detal.calculatedCreateTime
-            ? String(detal.calculatedCreateTime)
-            : null,
+          // Собственный срок сохраняем, а срок родителя нужен только при дефиците позиции.
+          requiredTime:
+            detal.calculatedCreateTime ||
+            (detal.deficitByProductionTask < 0 && detal.requiredManufactureDate)
+              ? String(
+                  detal.calculatedCreateTime || detal.requiredManufactureDate
+                )
+              : null,
           demandByShipment: detal.needsByCustomerOrders,
           totalDeficit: detal.totalDeficit,
           demandByPT: detal.needsByProductionTask,

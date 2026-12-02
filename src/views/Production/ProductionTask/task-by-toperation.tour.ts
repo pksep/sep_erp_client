@@ -48,6 +48,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-CreateTask"]' },
+    content: {
+      title: 'Создать задачу для исполнителя',
+      description:
+        'Нажмите плюс рядом с фамилией, чтобы создать задачу для этого сотрудника. Исполнитель подставляется в форму. Выберите проект, доску и колонку, заполните задачу и сохраните её. После сохранения загрузка обновится.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
     content: {
       title: 'Задолженность',

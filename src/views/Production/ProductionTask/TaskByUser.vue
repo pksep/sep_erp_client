@@ -72,6 +72,7 @@
               :is-loading="stateWorkload.isLoading"
               :selected-executer-id="Number(props.userId)"
               :type="StockOrderType.ass"
+              @task-created="handleWorkloadTaskCreated"
               @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
@@ -96,6 +97,22 @@
                 :type="AccordionTypeEnum.white"
                 @unmount-toggle="handleAutomaticAccordionToggle"
               >
+                <template #title>
+                  <div class="task-by-user__queue-heading">
+                    <h3>Производственные задания</h3>
+                    <QueueViolationNotice
+                      data-testid="TaskByUser-QueueViolation"
+                      :container="queueTableContainer"
+                      :disabled="
+                        automaticTable.state.loader || resourceQueue.busy.value
+                      "
+                      :load-target="automaticTable.loadUntilQueueViolation"
+                      :open-table="() => handleAutomaticAccordionToggle(true)"
+                      :violation="automaticTable.queueViolation.value"
+                      @busy-change="isNavigatingQueueViolation = $event"
+                    />
+                  </div>
+                </template>
                 <div
                   id="task-by-user-automatic-print-content"
                   class="task-by-user__print-content"
@@ -163,7 +180,10 @@
                     />
                   </div>
 
-                  <div class="task-by-user__table-layout">
+                  <div
+                    ref="queueTableContainer"
+                    class="task-by-user__table-layout"
+                  >
                     <ExecutiveContent
                       ref="automaticExecutiveContent"
                       class="task-by-user__executive-content"
@@ -211,7 +231,10 @@
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-edit-start-time="openManualStartTimeModal"
-                      @unmount-scroll="automaticTable.callPagination"
+                      @unmount-scroll="
+                        !isNavigatingQueueViolation &&
+                          automaticTable.callPagination($event)
+                      "
                       @unmount-search="automaticTable.handleSearch"
                       @unmount-sort="automaticTable.handleSort"
                       @unmount-split-operation="openOperationSplitModal"
@@ -409,6 +432,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
+import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNotice.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 
@@ -420,6 +444,7 @@ import {
   WorkStartCalcTypeFilter,
   StockOrderType,
   calculateEndDate,
+  calculateStartDate,
   createCorrectColumnConfig,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -450,7 +475,6 @@ import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import ExecutorBoardTaskRows from './ExecutorBoardTaskRows.vue';
 import { useExecutorBoardTasks } from './extensions/use-executor-board-tasks';
-import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import {
   addExecutorBoardTaskWorkload,
   getExecutorBoardTaskRows
@@ -555,6 +579,10 @@ const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const accordionOpenState = reactive({
   automatic: true
 });
+const queueTableContainer = useTemplateRef<HTMLDivElement>(
+  'queueTableContainer'
+);
+const isNavigatingQueueViolation = ref(false);
 const decompositionModal = reactive({
   operationSplitOnly: false,
   operationPositionId: null as number | null,
@@ -594,7 +622,14 @@ const props = withDefaults(defineProps<ITaskByUserPageProps>(), {
 const { selection: calcTypeSelection, filters: calcTypeFilters } =
   useWorkStartCalcFilter('workStartCalcType', true);
 
-const automaticTable = useTaskByUserTable({
+const automaticTable: TaskByUserTable = useTaskByUserTable({
+  // Видимость и граница страниц совпадают с настоящими строками ExecutiveContent.
+  getAdditionalQueueRows: () => boardTaskRows.value,
+  getQueueOrder: () =>
+    resourceQueue.order.value ??
+    (automaticTable.state.sort.length === 0
+      ? resourceQueue.confirmedOrder.value
+      : null),
   filters: {
     /** Исключает ПЗ из строк, итогов, пагинации и экспорта при выборе задач досок. */
     get boardTasksOnly(): boolean {
@@ -629,17 +664,7 @@ const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
 
 /** Подставляет строки Доски в общий порядок начала работ. */
-const sortBoardAndProductionByStart = computed<boolean>(() => {
-  const sort = automaticTable.state.sort;
-  const [first] = sort;
-
-  return (
-    sort.length === 0 ||
-    (sort.length === 1 &&
-      first?.sortField === defaultExecutiveSort.sortField &&
-      first.sortDesc === defaultExecutiveSort.sortDesc)
-  );
-});
+const sortBoardAndProductionByStart = automaticTable.sortByStartTime;
 
 let boardPlanningRefreshPending = false;
 
@@ -847,7 +872,9 @@ const submitBoardStartTime = async (
     const result = await taskBoardStore.updateTask(selected.id, {
       // Нормализация начала и прибавка совпадают с ручной датой операции ПЗ.
       startDate: calculateEndDate(
-        calculateEndDate(time, additionalMinutes, calendar),
+        additionalMinutes < 0
+          ? calculateStartDate(time, -additionalMinutes, calendar)
+          : calculateEndDate(time, additionalMinutes, calendar),
         0,
         calendar
       )
@@ -929,7 +956,8 @@ const executorWorkload = computed(() =>
     stateWorkload.items,
     scheduledBoardTasks.value,
     Number(props.userId),
-    userLogin.value
+    userLogin.value,
+    automaticTable.state.data.user?.tabel
   )
 );
 
@@ -1572,6 +1600,15 @@ const refreshAfterWorkdayChange = async (): Promise<void> => {
   await Promise.all([reloadStartTime(userId), handleProductionTaskUpdated()]);
 };
 
+/** Показывает созданную задачу и её часы без ожидания фонового обновления. */
+const handleWorkloadTaskCreated = async (): Promise<void> => {
+  // Задача может находиться на доске, которая ещё не открывалась в текущем store.
+  await Promise.all([
+    refreshAfterWorkdayChange(),
+    boardTasks.reload(Number(route.params.userId))
+  ]);
+};
+
 /**
  * Перезагружает общую таблицу страницы.
  * @param userId - Id пользователя из маршрута.
@@ -2126,9 +2163,29 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.task-by-user__queue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.task-by-user__queue-heading h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: var(--accordion-title-font-weight, 700);
+}
+
 .task-by-user__table-layout {
   /* Перестановка строк не должна переносить прокрутку вслед за якорем браузера. */
   overflow-anchor: none;
+}
+
+.task-by-user__table-layout
+  :deep(.executive-table__row_result > .executive-table__td) {
+  /* Внутренняя линия остаётся видимой при закреплении итогов и прокрутке таблицы. */
+  box-shadow: inset 0 1px 0 var(--border-table);
 }
 
 @media screen {
