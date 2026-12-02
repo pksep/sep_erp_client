@@ -56,6 +56,20 @@ describe('Board tasks in executor production table', () => {
     ).toBe(true);
     expect(
       getExecutorBoardTaskRows(tasks, '', null, null, '71')[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(
+        [
+          {
+            ...tasks[0],
+            taskPermissions: { otherMember: { canEditAttributes: false } }
+          }
+        ],
+        '',
+        null,
+        null,
+        '71'
+      )[0].canEditStartDate
     ).toBe(false);
     expect(
       getExecutorBoardTaskRows(
@@ -223,6 +237,27 @@ describe('Board tasks in executor production table', () => {
       expect(row.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('-');
       expect(row.calculatedTimeAlert?.tooltip).toBe('');
     }
+  });
+
+  it('shows every assignment and counts only the selected columns in workload', () => {
+    const selected = {
+      ...tasks[0],
+      columnStatus: 'queued',
+      isProductionInProgress: true
+    };
+    const excluded = {
+      ...tasks[0],
+      id: tasks[1].id,
+      isProductionInProgress: false
+    };
+    expect(
+      getExecutorBoardTaskRows([selected, excluded], '', null, null).map(
+        row => row.id
+      )
+    ).toEqual([selected.id, excluded.id]);
+    expect(addExecutorBoardTaskWorkload([], [selected, excluded], 31)).toEqual(
+      addExecutorBoardTaskWorkload([], [tasks[0]], 31)
+    );
   });
 
   it('keeps assignments after moving to any column and omits deleted tasks', () => {

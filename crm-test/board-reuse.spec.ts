@@ -108,6 +108,21 @@ describe('Original project components remain canonical', () => {
     expect(multiple.emitted('update:modelValue')?.at(-1)).toEqual([[]]);
   });
 
+  it('keeps assignee avatars in numeric user order across board refreshes', async (): Promise<void> => {
+    const ids = ['19', '17', '3'];
+    const wrapper = mount(TaskCard, {
+      props: { task: { ...task, assigneeIds: ids }, users }
+    });
+    const filter = wrapper.getComponent(BoardUserFilter);
+
+    expect(filter.props('modelValue')).toEqual(['3', '17', '19']);
+    expect(ids).toEqual(['19', '17', '3']);
+    await wrapper.setProps({
+      task: { ...task, assigneeIds: ['17', '3', '19'] }
+    });
+    expect(filter.props('modelValue')).toEqual(['3', '17', '19']);
+  });
+
   it('keeps project fields, edits, list and Gantt summary in the same TaskCard', async (): Promise<void> => {
     const wrapper = mount(TaskCard, {
       props: {

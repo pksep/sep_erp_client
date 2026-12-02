@@ -221,7 +221,11 @@ const fieldPermissions = computed(() =>
 );
 
 const assigneeIdsModel = computed({
-  get: (): string[] => props.task?.assigneeIds ?? props.assigneeIds ?? [],
+  // Один порядок для аватаров и подсказки при любом порядке назначений в ответе.
+  get: (): string[] =>
+    [...(props.task?.assigneeIds ?? props.assigneeIds ?? [])].sort(
+      (left, right) => Number(left) - Number(right)
+    ),
   set: (value: string[]): void => emit('update:assigneeIds', value)
 });
 
@@ -230,7 +234,6 @@ const assigneeIdsModel = computed({
  */
 const assignees = computed(() =>
   assigneeIdsModel.value
-    // Сохраняем порядок исполнителей из задачи.
     .map(id => props.users.find(user => user.key === id))
     // Не показываем удаленных или недоступных пользователей.
     .filter((user): user is IBoardUserOption => Boolean(user))

@@ -233,6 +233,7 @@ export const useProductionQueueDrag = (
     scrollElement.scrollTop += event.deltaY * unit;
     scrollElement.scrollLeft += event.deltaX * unit;
     if (previewElement?.style.position === 'absolute') requestScrollFrame();
+    paintBoundaryOverlay();
     event.preventDefault();
   };
 
@@ -313,7 +314,7 @@ export const useProductionQueueDrag = (
   /** Внутренняя прокрутка не сдвигает закреплённую шапку и границы контейнера. */
   const handleViewportScroll = (event: Event): void => {
     if (event.target !== scrollElement) invalidateViewport();
-    else if (boundaryOverlay) requestScrollFrame();
+    else paintBoundaryOverlay();
   };
 
   /** Повторяет видимую часть разделителя над плавающей копией перетаскиваемой строки. */
@@ -352,9 +353,9 @@ export const useProductionQueueDrag = (
 
     alignPreviewWithPointer();
     if (viewportDirty) measureViewport();
-    paintBoundaryOverlay();
     const direction = getScrollDirection();
     if (!viewport || direction === 0) {
+      paintBoundaryOverlay();
       lastFrameTime = 0;
       return;
     }
@@ -368,6 +369,7 @@ export const useProductionQueueDrag = (
     );
     // У предела прокрутки не оставляем бессмысленный бесконечный цикл.
     if (next === current) {
+      paintBoundaryOverlay();
       lastFrameTime = 0;
       return;
     }
@@ -375,6 +377,7 @@ export const useProductionQueueDrag = (
     scrollElement.scrollTop = next;
     if (previewElement?.style.position === 'absolute')
       alignPreviewWithPointer();
+    paintBoundaryOverlay();
     requestScrollFrame();
   };
 

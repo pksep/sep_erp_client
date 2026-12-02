@@ -65,6 +65,8 @@ defineExpose({ wrapperRef, optionsRef, optionsTarget, usesFixedOptions, overlayS
     clearTimeout,
     require: (name: string): unknown => {
       if (name === 'vue') return Vue;
+      if (name === '@pksep/yui')
+        return { CheckboxSizeEnum: { small: 'small' } };
       if (name === './BoardUserAvatar.vue') return { default: {} };
 
       throw new Error(`Unexpected overlay dependency: ${name}`);
@@ -233,6 +235,20 @@ function declarations(
 }
 
 describe('task modal overlay layers', () => {
+  it('reserves the subtask number inset independently of the drag handle', (): void => {
+    const row = declarations(
+      modalSource,
+      '.task-modal__subtask-row[data-v-overlay-test]'
+    );
+    const handle = declarations(
+      modalSource,
+      '.task-modal__subtask-handle[data-v-overlay-test]'
+    );
+
+    expect(row['padding-inline-start']).toBe('32px');
+    expect(handle.position).toBe('absolute');
+  });
+
   it('keeps the task scroll containers stable when field menus or editor menus open', (): void => {
     const layoutSource = readFileSync(
       'src/views/TaskBoard/TaskDetailLayout.vue',

@@ -73,6 +73,9 @@ describe('граница сохранённого начала очереди', 
     vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(50, 100, 500, 400)
     );
+    vi.spyOn(rows[0], 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(50, 180, 500, 40)
+    );
     const hit = vi.fn<Document['elementFromPoint']>();
     Object.defineProperty(document, 'elementFromPoint', {
       configurable: true,
@@ -116,7 +119,18 @@ describe('граница сохранённого начала очереди', 
       for (const cell of [null, rows[2].cells[0]]) {
         hit.mockReturnValue(cell);
         pointer('pointerdown', 180);
+        pointer('pointermove', 220);
+        await new Promise<void>(resolve =>
+          requestAnimationFrame(() => resolve())
+        );
+        await boundary.vm.$nextTick();
+        const line = host.querySelector<HTMLElement>('.queue-start-boundary');
+        expect(line.style.display).not.toBe('none');
+        expect(line.style.getPropertyValue('--queue-start-offset')).toBe(
+          '220px'
+        );
         pointer('pointerup', 220);
+        await boundary.vm.$nextTick();
       }
       hit.mockReturnValue(rows[1].cells[0]);
       trigger.dispatchEvent(new MouseEvent('mouseenter'));
@@ -143,6 +157,24 @@ describe('граница сохранённого начала очереди', 
       expect(boundary.emitted('change')).toBeUndefined();
       pointer('pointerup', 220);
       expect(boundary.emitted('change')).toEqual([[new Date(later)]]);
+
+      // Колесо с неподвижной мышью тоже может подвести к точке другую работу.
+      const wheel = (): WheelEvent => {
+        const event = new WheelEvent('wheel', {
+          deltaY: 40,
+          cancelable: true,
+          bubbles: true
+        });
+        handle.dispatchEvent(event);
+
+        return event;
+      };
+      pointer('pointerdown', 180);
+      expect(wheel().defaultPrevented).toBe(true);
+      expect(viewport.scrollTop).toBe(40);
+      pointer('pointerup', 180);
+      expect(boundary.emitted('change')).toHaveLength(2);
+      expect(wheel().defaultPrevented).toBe(false);
     } finally {
       boundary.unmount();
       host.remove();
