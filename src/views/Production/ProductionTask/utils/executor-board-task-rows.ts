@@ -65,9 +65,6 @@ export const getExecutorBoardTaskRows = (
 
     if (
       task.deletedAt ||
-      ['completed', 'in_review', 'archived'].includes(
-        task.columnStatus || ''
-      ) ||
       (query &&
         !`${task.title} ${description} ${task.linkedEntity?.designation || ''}`
           .toLocaleLowerCase()
@@ -179,14 +176,13 @@ export const addExecutorBoardTaskWorkload = (
   executers: IWorkloadExecuter[],
   tasks: IExecutorBoardTask[],
   executorId: number,
-  executorName = ''
+  executorName = '',
+  executorTabel?: string
 ): IWorkloadExecuter[] => {
   const activeTasks = tasks.filter(
     task =>
       !task.deletedAt &&
-      !['completed', 'in_review', 'archived'].includes(
-        task.columnStatus || ''
-      ) &&
+      (task.isProductionInProgress ?? task.columnStatus === 'in_progress') &&
       Boolean(task.timeNormMinutes)
   );
   const rows = [...executers];
@@ -197,7 +193,12 @@ export const addExecutorBoardTaskWorkload = (
     !rows.some(item => item.executer.id === executorId)
   ) {
     rows.push({
-      executer: { id: executorId, label: executorName },
+      executer: {
+        id: executorId,
+        label: executorName,
+        // Табель нужен для создания следующей задачи из строки без ПЗ.
+        ...(executorTabel ? { tabel: executorTabel } : {})
+      },
       isDebt: false,
       // Повторяем двухнедельное окно штатного запроса, без чужих смен и дельт.
       days: Array.from({ length: WORKLOAD_PAGE_DAYS }, (_, index) => {

@@ -23,6 +23,7 @@ describe('project custom attribute permissions', () => {
     };
     const access = computed(() =>
       getTaskFieldPermissions(task, state.actor, {
+        assignee: { canEditAttributes: false },
         controller: { canEditAttributes: false },
         responsible: { canEditAttributes: state.canEditAttributes }
       })

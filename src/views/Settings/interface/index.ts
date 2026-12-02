@@ -76,6 +76,7 @@ export type TSettingsMaterialTableKey = TSettingsPaginationTableKey;
 
 export interface IPermissionCatalogGroup {
   id: number;
+  code: string;
   title: string;
   resourceHeading?: string;
   resources: IFlatPermissionResource[];

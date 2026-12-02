@@ -22,7 +22,7 @@ describe('task controller permissions', () => {
             responsibleIds: ['5']
           },
           '5',
-          false,
+          null,
           true
         )
       )
@@ -85,10 +85,10 @@ describe('task controller permissions', () => {
     expect(getTaskFieldPermissions(controlled, '3')).toEqual({
       canEditFields: false,
       canEditAssignees: false,
-      canEditAttributes: false,
+      canEditAttributes: true,
       canEditDescription: true,
-      canEditDueDate: false,
-      canEditStartDate: false
+      canEditDueDate: true,
+      canEditStartDate: true
     });
     expect(getTaskFieldPermissions(controlled, '9')).toEqual({
       canEditFields: true,
@@ -101,9 +101,9 @@ describe('task controller permissions', () => {
     expect(getTaskFieldPermissions(controlled, '7')).toEqual({
       canEditFields: false,
       canEditAssignees: false,
-      canEditAttributes: false,
+      canEditAttributes: true,
       canEditDescription: true,
-      canEditDueDate: false,
+      canEditDueDate: true,
       canEditStartDate: true
     });
     expect(getTaskFieldPermissions(controlled, null).canEditFields).toBe(false);
@@ -209,16 +209,22 @@ describe('task field permissions', () => {
     expect(getTaskFieldPermissions(task, '1')).toEqual({
       canEditFields: false,
       canEditAssignees: false,
-      canEditAttributes: false,
+      canEditAttributes: true,
       canEditDescription: true,
-      canEditDueDate: false,
-      canEditStartDate: false
+      canEditDueDate: true,
+      canEditStartDate: true
     });
   });
 
   it('revokes only date editing on removal while keeping description editing for everyone', (): void => {
     const identity = reactive({ ...task, assigneeIds: [...task.assigneeIds] });
-    const access = computed(() => getTaskFieldPermissions(identity, '5'));
+    const policy = {
+      assignee: { canEditAttributes: false },
+      otherMember: { canEditAttributes: false }
+    };
+    const access = computed(() =>
+      getTaskFieldPermissions(identity, '5', policy)
+    );
     expect(access.value).toEqual({
       canEditFields: false,
       canEditAssignees: false,
@@ -227,7 +233,7 @@ describe('task field permissions', () => {
       canEditDueDate: false,
       canEditStartDate: true
     });
-    expect(getTaskFieldPermissions(task, '7')).toEqual(access.value);
+    expect(getTaskFieldPermissions(task, '7', policy)).toEqual(access.value);
     identity.assigneeIds = ['7'];
     expect(access.value).toEqual({
       canEditFields: false,
@@ -239,12 +245,12 @@ describe('task field permissions', () => {
     });
   });
 
-  it('allows all viewers to edit subtask descriptions without granting access to other fields', (): void => {
+  it('allows all viewers to edit subtask descriptions without granting task management', (): void => {
     const child = { id: 152, createdById: 7, assigneeIds: ['1'] };
 
     expect(getTaskFieldPermissions(task, '5').canEditDescription).toBe(true);
     expect(getTaskFieldPermissions(child, '5').canEditDescription).toBe(true);
-    expect(getTaskFieldPermissions(child, '5').canEditStartDate).toBe(false);
+    expect(getTaskFieldPermissions(child, '5').canEditFields).toBe(false);
     expect(getTaskFieldPermissions(child, '7').canEditDescription).toBe(true);
     expect(getTaskFieldPermissions(child, '1').canEditDescription).toBe(true);
     expect(getTaskFieldPermissions(child, '1').canEditFields).toBe(false);
@@ -293,12 +299,22 @@ describe('task field permissions', () => {
   });
 
   it('sends only the permitted patch, including if protected values were changed programmatically', (): void => {
-    expect(patch(getTaskFieldPermissions(task, '5'))).toEqual({
+    const policy = {
+      assignee: { canEditAttributes: false },
+      otherMember: { canEditAttributes: false }
+    };
+    expect(patch(getTaskFieldPermissions(task, '5', policy))).toEqual({
       description: '<p>Changed</p>',
       startDate: '2026-10-12'
     });
-    expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({
+    expect(patch(getTaskFieldPermissions(task, '1', policy))).toEqual({
       description: '<p>Changed</p>'
+    });
+    expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({
+      description: '<p>Changed</p>',
+      dueDate: '2026-10-22',
+      startDate: '2026-10-12',
+      priority: 'high'
     });
     expect(patch(getTaskFieldPermissions(task, '3'))).toEqual({
       title: 'Changed',
@@ -348,7 +364,10 @@ describe('task field permissions', () => {
           props: { open: true, task },
           state: { form },
           projectsStore: { currentBoardUserId: userId },
-          taskPermissions: ref(null),
+          taskPermissions: ref({
+            assignee: { canEditAttributes: false },
+            otherMember: { canEditAttributes: false }
+          }),
           getTaskFieldPermissions,
           normalizeTaskEntity,
           nextTick,

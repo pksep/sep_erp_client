@@ -13,43 +13,6 @@ export const saveBaseDataTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="SaveBaseData-Button-GenerirovatNovuyu-1"]'
-    },
-    content: {
-      title: 'Генерировать новую',
-      description: 'Выполняет действие «Генерировать новую».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Zapustit-2"]' },
-    content: {
-      title: 'Запустить',
-      description: 'Выполняет действие «Запустить».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Udalit-3"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Skachat-4"]' },
-    content: {
-      title: 'Скачать',
-      description: 'Выполняет действие «Скачать».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Sohranit-5"]' },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BaseTable-Column-Element-1"]' },
     content: {
       title: '№',
@@ -75,6 +38,47 @@ export const saveBaseDataTour: TourStep[] = [
     content: {
       title: 'Размер',
       description: 'Размер для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="SaveBaseData-Button-GenerirovatNovuyu-1"]'
+    },
+    content: {
+      title: 'Генерировать новую',
+      description:
+        'Создаёт резервную копию текущей базы данных. После успешного создания копия появляется в списке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Zapustit-2"]' },
+    content: {
+      title: 'Запустить',
+      description:
+        'Восстанавливает рабочую базу данных из выбранной копии. Изменения, внесённые после создания этой копии, будут потеряны.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Udalit-3"]' },
+    content: {
+      title: 'Удалить',
+      description:
+        'Удаляет с сервера файл резервной копии, выбранной в таблице. Удаление запускается сразу после нажатия кнопки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Skachat-4"]' },
+    content: {
+      title: 'Скачать',
+      description:
+        'Скачивает файл резервной копии, выбранной в таблице. Для скачивания используется имя из столбца «Полное название».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SaveBaseData-Button-Sohranit-5"]' },
+    content: {
+      title: 'Сохранить',
+      description: 'Сохранение внесённых изменений.'
     }
   }
 ];

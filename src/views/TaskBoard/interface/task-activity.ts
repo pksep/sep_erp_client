@@ -1,8 +1,11 @@
 import type { ITaskHistoryEvent } from './task-history';
 
+import type { BoardNotificationKind } from '@/types/notification';
+
 export interface ITaskActivityEvent extends ITaskHistoryEvent {
   readAt: string | null;
   isRecipient?: boolean;
+  notificationKind?: BoardNotificationKind | null;
   taskId: number;
   taskProjectId: number;
   taskTitle: string;
@@ -14,12 +17,13 @@ export interface ITaskActivityPage {
   items: ITaskActivityEvent[];
   nextCursor: number | null;
   accessibleProjectIds?: number[];
+  notificationSince?: Partial<Record<BoardNotificationKind, string>>;
 }
 
 export type TTaskActivityScope = 'mine' | 'all';
 
 export interface ITaskActivityQuery {
-  scope?: TTaskActivityScope;
+  scope?: TTaskActivityScope | 'notifications';
   beforeId?: number | null;
   afterId?: number;
 }

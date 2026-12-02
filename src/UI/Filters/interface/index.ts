@@ -1,5 +1,9 @@
 import { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes, WorkStartCalcTypeFilter } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  ModelTypeOperation,
+  WorkStartCalcTypeFilter
+} from '@pksep/zod-shared';
 
 export interface IFilterTypeOption<T> {
   value: T;
@@ -71,4 +75,5 @@ export interface IFilterTypeOperationProps extends IDataTestidProp {
 
 export interface IFilterTypeOperationEmit {
   (e: 'change', value: string): void;
+  (e: 'loaded', operations: ModelTypeOperation[]): void;
 }

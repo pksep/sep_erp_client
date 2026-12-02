@@ -1,0 +1,130 @@
+diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
+index 92fbcd09d422ee57df87d9bafc6b405420ada3ef..a451588f3656233aa2e44d4365b807d12d59f21f 100644
+--- a/dist/sep-yui.mjs
++++ b/dist/sep-yui.mjs
+@@ -57568,7 +57568,7 @@ const zT = (C) => C instanceof Date && !isNaN(C.getTime()), TT = (C) => {
+   }),
+   emits: /* @__PURE__ */ Lt(["change"], ["update:modelValue"]),
+   setup(C, { emit: g }) {
+-    const I = C, e = g, t = ss(C, "modelValue"), i = K(!1), n = K(null), A = K(null), l = K(null), s = K(null), o = K(null), a = K(null), d = K("date"), m = RZ(), Z = Tg({ isOpen: !1, value: 0 }), u = $(() => {
++    const I = C, e = g, t = ss(C, "modelValue"), i = K(!1), n = K(null), A = K(null), l = K(null), s = K(null), o = K(null), d = K("date"), m = RZ(), Z = Tg({ value: 0 }), u = $(() => {
+       if (!t.value) return null;
+       const T = new Date(t.value);
+       return Number.isNaN(T.getTime()) ? null : T;
+@@ -57586,7 +57586,7 @@ const zT = (C) => C instanceof Date && !isNaN(C.getTime()), TT = (C) => {
+         period: "Выбор даты и времени",
+         date: "Установка даты",
+         time: "Установка времени",
+-        addTime: "Добавить время в часах",
++        addTime: "Смещение времени в часах",
+         clear: "Очистить дату и время",
+         clock: "Показать циферблат",
+         keyboard: "Ввести время с клавиатуры",
+@@ -57597,7 +57597,7 @@ const zT = (C) => C instanceof Date && !isNaN(C.getTime()), TT = (C) => {
+         period: "Select date and time",
+         date: "Set date",
+         time: "Set time",
+-        addTime: "Add time in hours",
++        addTime: "Time offset in hours",
+         clear: "Clear date and time",
+         clock: "Show clock",
+         keyboard: "Enter time with keyboard",
+@@ -57614,23 +57614,18 @@ const zT = (C) => C instanceof Date && !isNaN(C.getTime()), TT = (C) => {
+     ), V = (T) => {
+       const j = new Date(T);
+       n.value && p(n.value) !== p(j) && j.setHours(8, 0, 0, 0), n.value = j;
+-    }, y = async () => {
+-      var T, j;
+-      I.disabled || !i.value || (Z.isOpen = !0, await rI(), !(I.disabled || !i.value) && ((j = (T = a.value) == null ? void 0 : T.querySelector(
+-        `[id="${m}-additional-time"] input`
+-      )) == null || j.focus()));
+     }, H = (T) => {
+       const j = Number(String(T).replace(",", "."));
+-      I.disabled || !Number.isFinite(j) || j < 0 || j > 8760 || (Z.value = j);
++      I.disabled || !Number.isFinite(j) || j < -8760 || j > 8760 || (Z.value = j);
+     }, R = () => {
+-      n.value = null, Z.isOpen = !1, Z.value = 0;
++      n.value = null, Z.value = 0;
+     }, M = async (T) => {
+       var j, lg, ng;
+       if (!I.disabled) {
+         if (d.value = T, !i.value) {
+           n.value = u.value ? new Date(u.value) : null;
+           const hg = I.initialAdditionalHours;
+-          typeof hg == "number" && Number.isFinite(hg) && hg >= 0 && hg <= 8760 && (Z.value = hg, Z.isOpen = !0), i.value = !0;
++          typeof hg == "number" && Number.isFinite(hg) && hg >= -8760 && hg <= 8760 && (Z.value = hg), i.value = !0;
+         }
+         await rI(), T === "time" ? (lg = (j = A.value) == null ? void 0 : j.querySelector(".time-picker__input_hour input")) == null || lg.focus() : (ng = A.value) == null || ng.focus({ preventScroll: !0 });
+       }
+@@ -57762,33 +57757,8 @@ const zT = (C) => C instanceof Date && !isNaN(C.getTime()), TT = (C) => {
+                   role: "group",
+                   "aria-label": W.value.time
+                 }, [
+-                  q("div", w_g, [
+-                    qC($g(W.value.time) + " ", 1),
+-                    dg(VI, {
+-                      class: "date-time-picker-yui-kit__add",
+-                      "aria-controls": `${Q(m)}-additional-time`,
+-                      "aria-expanded": Z.isOpen,
+-                      "aria-label": W.value.addTime,
+-                      disabled: I.disabled,
+-                      size: Q(DI).little,
+-                      type: Q(YI).ghost,
+-                      "data-testid": `${I.dataTestid}-Add-time`,
+-                      onClick: y
+-                    }, {
+-                      default: Dg(() => [
+-                        dg(Lg, {
+-                          "aria-hidden": "true",
+-                          name: Q(bg).plus,
+-                          width: 20,
+-                          height: 20
+-                        }, null, 8, ["name"])
+-                      ]),
+-                      _: 1
+-                    }, 8, ["aria-controls", "aria-expanded", "aria-label", "disabled", "size", "type", "data-testid"])
+-                  ]),
++                  q("div", w_g, $g(W.value.time), 1),
+                   q("div", {
+-                    ref_key: "timeEditor",
+-                    ref: a,
+                     class: "date-time-picker-yui-kit__time-editor",
+                     onKeydown: fA(Ig, ["enter"])
+                   }, [
+@@ -57801,7 +57771,7 @@ const zT = (C) => C instanceof Date && !isNaN(C.getTime()), TT = (C) => {
+                       locale: I.locale,
+                       "onUpdate:modelValue": j[3] || (j[3] = (hg) => n.value = hg ? new Date(hg) : null)
+                     }, null, 8, ["model-value", "locale"]),
+-                    Z.isOpen ? (F(), E("label", B_g, [
++                    q("label", B_g, [
+                       q("span", p_g, $g(W.value.addTime), 1),
+                       dg(i2, {
+                         id: `${Q(m)}-additional-time`,
+@@ -57809,12 +57779,12 @@ const zT = (C) => C instanceof Date && !isNaN(C.getTime()), TT = (C) => {
+                         "input-message": "",
+                         disabled: I.disabled,
+                         max: 8760,
+-                        min: 0,
++                        min: -8760,
+                         "model-value": Z.value,
+                         "data-testid": `${I.dataTestid}-Additional-time`,
+                         "onUpdate:modelValue": H
+                       }, null, 8, ["id", "disabled", "model-value", "data-testid"])
+-                    ])) : pg("", !0)
++                    ])
+                   ], 544)
+                 ], 8, W_g)
+               ]),
+diff --git a/dist/style.css b/dist/style.css
+index 0ec7cb898c419fe24876b5ff85abaaad3477c480..26e2b689e8d726f69c96423849eb20dcc08d086b 100644
+--- a/dist/style.css
++++ b/dist/style.css
+@@ -1,0 +2,8 @@
++
++/* Persistent signed hours field in the date and time editor. */
++.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__editors { grid-template-columns: auto minmax(263px, 1fr); }
++.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-field { width: 263px; }
++.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-field .date-time-picker-yui-kit__addition-input { max-width: none; height: 80px; }
++.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-input input { height: 100%; font-size: 55px; font-weight: 400; line-height: 1; }
++.date-time-picker-yui-kit__panel .date-time-picker-yui-kit__addition-field fieldset.date-time-picker-yui-kit__addition-input .input-yui-kit__buttons button { width: 30px; height: 20px; }
++@media (max-width: 600px) { .date-time-picker-yui-kit__panel .date-time-picker-yui-kit__editors { grid-template-columns: minmax(0, 1fr); } }

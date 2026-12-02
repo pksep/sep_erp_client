@@ -3,6 +3,8 @@
  */
 export type NotificationEvent = 'create' | 'change' | 'ban' | 'delete' | 'info';
 
+export type BoardNotificationKind = 'assigned' | 'moved' | 'commented';
+
 /**
  * Поддерживаемые типы diff-элементов в уведомлении.
  */

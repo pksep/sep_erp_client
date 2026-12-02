@@ -265,7 +265,7 @@
                     data-testid="ModalMark-Time2TableData-helperTime"
                     style="padding: 4px 10px"
                   >
-                    {{ Number(state.oldMainTime.toFixed(1)) }}
+                    {{ Number(state.oldMainTime.toFixed(2)) }}
                   </YTableTd>
                   <YTableTd
                     data-testid="ModalMark-Time1TableData-mainTime"
@@ -289,7 +289,7 @@
                     style="padding: 4px 10px"
                   >
                     {{
-                      Number(state.operationExecutionTime.preTime.toFixed(1))
+                      Number(state.operationExecutionTime.preTime.toFixed(2))
                     }}
                   </YTableTd>
                   <YTableTd
@@ -301,7 +301,7 @@
                         (
                           state.operationExecutionTime.helperTime *
                           state.actualKol
-                        ).toFixed(1)
+                        ).toFixed(2)
                       )
                     }}
                   </YTableTd>
@@ -309,7 +309,7 @@
                     data-testid="ModalMark-Time3TableData-mainTime"
                     style="padding: 4px 10px"
                     >{{
-                      Number((state.oldMainTime * state.actualKol).toFixed(1))
+                      Number((state.oldMainTime * state.actualKol).toFixed(2))
                     }}</YTableTd
                   >
                   <YTableTd
@@ -322,7 +322,7 @@
                           state.operationExecutionTime.helperTime *
                             state.actualKol +
                           state.oldMainTime * state.actualKol
-                        ).toFixed(1)
+                        ).toFixed(2)
                       )
                     }}
                   </YTableTd>
@@ -436,7 +436,7 @@
                         state.operationExecutionTime.preTime +
                         state.operationExecutionTime.helperTime +
                         state.operationExecutionTime.mainTime
-                      ).toFixed(1)
+                      ).toFixed(2)
                     )
                   }}</YTableTd
                 >
@@ -464,7 +464,7 @@
                       (
                         state.operationExecutionTime.helperTime *
                         state.actualKol
-                      ).toFixed(1)
+                      ).toFixed(2)
                     )
                   }}
                 </YTableTd>
@@ -479,7 +479,7 @@
                         state.operationExecutionTime.helperTime *
                           state.actualKol -
                         state.operationExecutionTime.preTime
-                      ).toFixed(1)
+                      ).toFixed(2)
                     )
                   }}
                 </YTableTd>
@@ -487,7 +487,7 @@
                   data-testid="ModalMark-Time4TableData-mainTime"
                   style="padding: 4px 10px"
                 >
-                  {{ Number((+state.executionTime || 0).toFixed(1)) }}
+                  {{ Number((+state.executionTime || 0).toFixed(2)) }}
                 </YTableTd>
               </YTableRow>
             </template>
@@ -673,23 +673,27 @@ const state = reactive({
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
-const recalculateExecutionTime = () => {
-  state.executionTime = Number(
-    (
-      (state.operationExecutionTime.mainTime +
-        state.operationExecutionTime.helperTime) *
-        state.actualKol +
-      state.operationExecutionTime.preTime
-    ).toFixed(1)
+/** Пересчитывает время партии с точностью, которая сохраняется в отметке. */
+const recalculateExecutionTime = (): void => {
+  // Подготовительное время учитывается один раз на партию.
+  state.executionTime = _.round(
+    (state.operationExecutionTime.mainTime +
+      state.operationExecutionTime.helperTime) *
+      state.actualKol +
+      state.operationExecutionTime.preTime,
+    2
   );
 };
 
-const handleChangeExecutionTime = () => {
+/** Обновляет время на единицу при ручном вводе времени партии. */
+const handleChangeExecutionTime = (): void => {
   const { helperTime, preTime } = state.operationExecutionTime;
   const { executionTime, actualKol } = state;
 
-  const mainTime = Number(
-    ((executionTime - helperTime * actualKol - preTime) / actualKol).toFixed(1)
+  // Вычитаем подготовку и вспомогательное время из заданного итога партии.
+  const mainTime = _.round(
+    (executionTime - helperTime * actualKol - preTime) / actualKol,
+    2
   );
 
   state.operationExecutionTime.mainTime = mainTime >= 0 ? mainTime : 0;
@@ -790,7 +794,7 @@ const save = async (): Promise<void> => {
     description: state.description,
     metaloworking_id: state.metaloworkingId,
     operation_execution_time: state.operationExecutionTime,
-    execution_time: Math.round(+state.executionTime),
+    execution_time: _.round(+state.executionTime, 2),
     production_task_id: props.productionTaksId || null
   };
 
@@ -829,7 +833,7 @@ const fethUpdate = async (): Promise<void> => {
     brak: state.brak,
     oper_id: state.operationId,
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
-    execution_time: Math.round(+state.executionTime)
+    execution_time: _.round(+state.executionTime, 2)
   });
 
   // Сохраняем прежние уведомления и оставляем форму открытой при ошибке очереди.
@@ -903,7 +907,7 @@ const init = async (): Promise<void> => {
   state.operationExecutionTime.helperTime = state.izd.current?.helperTime || 0;
   state.description = state.izd.current?.description || '';
   state.executionTime =
-    state.izd.execution_time || worksHors(state.izd.current, state.actualKol);
+    state.izd.execution_time ?? worksHors(state.izd.current, state.actualKol);
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId

@@ -62,6 +62,40 @@ const row = (
 });
 
 describe('остальные таблицы с общим переносом', (): void => {
+  it('выделяет только родителей по типу и каталожному id, сохраняя рамку после переноса', async (): Promise<void> => {
+    const items = [
+      row(1),
+      { ...row(2), entityId: 1, entityType: WorkingItemType.cbed },
+      row(3)
+    ];
+    const wrapper = shallowMount(FamilyTable, {
+      props: {
+        items,
+        highlightedParents: [{ entityId: 1, entityType: 'cbed' }]
+      },
+      global
+    });
+    expect(
+      wrapper
+        .findAll('tbody > tr')
+        .map(item => item.classes().includes('production-task-parent-row'))
+    ).toEqual([false, true, false]);
+
+    wrapper.findComponent(Draggable).vm.$emit('change', {
+      moved: { element: items[1], oldIndex: 1, newIndex: 0 }
+    });
+    await wrapper.vm.$nextTick();
+    expect(
+      wrapper
+        .findAll('tbody > tr')
+        .map(item => item.classes().includes('production-task-parent-row'))
+    ).toEqual([true, false, false]);
+
+    await wrapper.setProps({ highlightedParents: [] });
+    expect(wrapper.findAll('.production-task-parent-row')).toHaveLength(0);
+    expect(items.map(item => item.entityPositionId)).toEqual([1, 2, 3]);
+  });
+
   it.each(['button', 'svg'])(
     'переносит всю позицию при захвате %s и блокирует нативный перенос значка',
     async (target): Promise<void> => {

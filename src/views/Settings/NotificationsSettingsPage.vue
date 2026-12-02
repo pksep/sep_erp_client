@@ -29,14 +29,23 @@
           class="notifications-settings-page__accordions"
         >
           <NotificationAccordion
+            data-tour-id="NotificationsSettingsPage-Bases"
             :disabled="!canChangeNotificationsSettings"
             :entities="['product', 'cbed', 'detal', 'material']"
             :title="$tt('notifications.groups.base')"
           />
           <NotificationAccordion
+            data-tour-id="NotificationsSettingsPage-Settings"
             :disabled="!canChangeNotificationsSettings"
             :entities="['user']"
             :title="$tt('notifications.groups.settings')"
+          />
+          <NotificationCell
+            class="notifications-settings-page__board"
+            domain="erp"
+            entity="board"
+            :disabled="!canChangeNotificationsSettings"
+            :events="['assigned', 'moved', 'commented']"
           />
         </div>
 
@@ -56,6 +65,8 @@ import { useNotificationSettingsStore } from '@/stores/notification-settings';
 import { showMessage } from '@/utils';
 import { $tt } from '@/utils/translate';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import NotificationCell from '@/components/Notification/NotificationCell.vue';
+import { useTaskActivityStore } from '@/stores/task-activity';
 import NotificationAccordion from '@/components/Notification/NotificationAccordion.vue';
 import { SETTINGS_NOTIFICATIONS_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
@@ -82,6 +93,12 @@ const saveSettings = async (): Promise<void> => {
 
   const success = await settingsStore.saveSettings(currentUserId.value);
   if (success) {
+    // Повторная проверка убирает открытые карточки сразу после отключения подписки.
+    const activity = useTaskActivityStore();
+    if (activity.notificationCursor !== null) {
+      activity.invalidateNotification(undefined, true);
+      void activity.refreshNotifications();
+    }
     showMessage('', $tt('notifications.success'), 's');
   } else {
     showMessage('', $tt('notifications.error'), 'e');
@@ -96,6 +113,12 @@ const { startThisTour } = useTour(
 <style scoped>
 .notifications-settings-page {
   --base-page-font-size: 16px;
+}
+
+.notifications-settings-page__board {
+  padding: 40px 45px;
+  border-radius: 10px;
+  background-color: var(--surface-overlay);
 }
 
 .notifications-settings-page__content {

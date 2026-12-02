@@ -341,7 +341,8 @@ import {
 } from '@pksep/zod-shared';
 import {
   IOperationTabelProps,
-  IOperationTableEmit
+  IOperationTableEmit,
+  IOnlineBoardProductionMOItem
 } from '@/components/OnlineBoard/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils';
@@ -463,7 +464,7 @@ type OperationListItem = Partial<ModelOperation> & {
   minutesToDo?: number;
 };
 
-type OperationTableItem = IGetDeficitsDetalByProductionTask & {
+type OperationTableItem = IOnlineBoardProductionMOItem & {
   calculatedCreateTime?: string;
   entity?: {
     attention?: boolean;
@@ -761,6 +762,7 @@ const renderImageCell = (data: OperationTableRenderData): VNodeChild =>
           class: 'operation-table__image',
           avaAlt: data.item?.detalAva,
           avaPath: data.item?.detalAva,
+          thumbnailPath: data.item?.detalThumbnailPath,
           scrolledElement: tableRef?.value?.scrollWrapperRef?.slotRef
         })
     }

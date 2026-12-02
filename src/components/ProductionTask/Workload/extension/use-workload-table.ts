@@ -56,9 +56,13 @@ const useWorkloadTable = (
   let lastAllowedDate: string | null = null;
 
   /** Формирует до двух недель, не выходя за выбранный последний день. */
-  const getPageDates = (start: Date, end: string | null): string[] => {
+  const getPageDates = (
+    start: Date,
+    end: string | null,
+    count = WORKLOAD_PAGE_DAYS
+  ): string[] => {
     // Календарный шаг сохраняет границы дней при смене месяца и часового пояса.
-    return Array.from({ length: WORKLOAD_PAGE_DAYS }, (_, offset): string => {
+    return Array.from({ length: count }, (_, offset): string => {
       const date = new Date(start);
       date.setDate(date.getDate() + offset);
 
@@ -138,7 +142,8 @@ const useWorkloadTable = (
     type: StockOrderType,
     subdivision?: EnumSubdivision | null,
     typeOperationId?: number | null,
-    range?: IRangeForDatePicker
+    range?: IRangeForDatePicker,
+    visibleDays = WORKLOAD_PAGE_DAYS
   ): Promise<void> => {
     // Новый набор фильтров отменяет применение незавершённой старой страницы.
     const revision = ++requestRevision;
@@ -156,7 +161,11 @@ const useWorkloadTable = (
     const end = selectedRange.end
       ? getFormatedDate(selectedRange.end).slice(0, 10)
       : null;
-    const dates = getPageDates(start, end);
+    const dates = getPageDates(
+      start,
+      end,
+      Math.max(WORKLOAD_PAGE_DAYS, visibleDays)
+    );
 
     filters = null;
     isFetching = true;

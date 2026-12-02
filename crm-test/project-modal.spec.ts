@@ -188,6 +188,43 @@ describe('Доступность сохранения проекта', () => {
     ).toBe(true);
   });
 
+  it('показывает выбор производственных колонок после включения и сохраняет несколько колонок проекта', async (): Promise<void> => {
+    const wrapper = await openProject(savedProject);
+    const selector = '[data-testid="ProjectModal-ProductionColumns"]';
+    expect(wrapper.find(selector).exists()).toBe(false);
+    const accordion = wrapper.get<HTMLDetailsElement>(
+      '[data-testid="ProjectModal-Settings"]'
+    );
+    accordion.element.open = true;
+    await accordion.trigger('toggle');
+    wrapper
+      .getComponent('[data-testid="ProjectModal-ShowInProduction"]')
+      .vm.$emit('update:modelValue', 'yes');
+    await wrapper.vm.$nextTick();
+    const columns = wrapper.getComponent<typeof BaseFilter>(selector);
+    expect(columns.props('options')?.map(option => option.key)).toEqual([
+      '42',
+      '43'
+    ]);
+    columns.vm.$emit('update:modelValue', ['43', '42']);
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-testid="ProjectModal-SaveBtn"]').trigger('click');
+    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
+      showInProduction: true,
+      productionInProgressColumnIds: [42, 43]
+    });
+
+    const reopened = await openProject({
+      ...savedProject,
+      showInProduction: true,
+      productionInProgressColumnIds: [43, 42]
+    });
+    expect(reopened.getComponent(selector).props('modelValue')).toEqual([
+      '42',
+      '43'
+    ]);
+  });
+
   it('учитывает состав участников, теги и дополнительные настройки', async (): Promise<void> => {
     const wrapper = await openProject(savedProject);
     const save = wrapper.get<HTMLButtonElement>(
@@ -263,16 +300,28 @@ describe('Доступность сохранения проекта', () => {
 
     await choose('assignee-moveToColumnIds', ['42']);
     await choose('assignee-moveFromColumnIds', ['none']);
-    await choose('assignee-Attributes', 'yes');
+    for (const role of [
+      'assignee',
+      'responsible',
+      'controller',
+      'otherMember'
+    ]) {
+      expect(
+        wrapper
+          .getComponent(`[data-testid="${base}-${role}-Attributes"]`)
+          .props('modelValue')
+      ).toBe('yes');
+    }
+    await choose('assignee-Attributes', 'no');
     await choose('controller-Attributes', 'no');
     expect(
       wrapper
         .get(`[data-testid="${base}-otherMember-moveToColumnIds-Current"]`)
         .text()
-    ).toBe('Ни одной колонки');
+    ).toBe('Все колонки');
     await choose('otherMember-moveToColumnIds', ['43']);
-    await choose('otherMember-moveFromColumnIds', ['all']);
-    await choose('otherMember-Attributes', 'yes');
+    await choose('otherMember-moveFromColumnIds', ['none']);
+    await choose('otherMember-Attributes', 'no');
     const filter = wrapper.get(`[data-testid="${base}-CreationUsers"]`);
     expect(
       filter.get(`[data-testid="${base}-CreationUsers-Current"]`).text()
@@ -298,13 +347,13 @@ describe('Доступность сохранения проекта', () => {
         assignee: {
           moveToColumnIds: [42],
           moveFromColumnIds: [],
-          canEditAttributes: true
+          canEditAttributes: false
         },
         controller: { canEditAttributes: false },
         otherMember: {
           moveToColumnIds: [43],
-          moveFromColumnIds: null,
-          canEditAttributes: true
+          moveFromColumnIds: [],
+          canEditAttributes: false
         },
         createUserIds: [7]
       }
@@ -372,9 +421,9 @@ describe('Доступность сохранения проекта', () => {
 
     movement.vm.$emit('update:modelValue', ['none', '43']);
     await wrapper.vm.$nextTick();
-    otherMembersMovement.vm.$emit('update:modelValue', ['43', 'all']);
+    otherMembersMovement.vm.$emit('update:modelValue', []);
     await wrapper.vm.$nextTick();
-    expect(otherMembersMovement.props('modelValue')).toEqual(['all']);
+    expect(otherMembersMovement.props('modelValue')).toEqual([]);
     creation.vm.$emit('update:modelValue', []);
     await wrapper.vm.$nextTick();
     boardFilter.vm.$emit('update:modelValue', 'all');
@@ -383,19 +432,20 @@ describe('Доступность сохранения проекта', () => {
     expect(otherMembersMovement.props('modelValue')).toEqual(['42', '43']);
     expect(creation.props('modelValue')).toEqual(['7', '8']);
     await save.trigger('click');
-    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
-      taskPermissions: {
+    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toHaveProperty(
+      'taskPermissions',
+      {
         assignee: { moveToColumnIds: [42] },
+        otherMember: { moveToColumnIds: [42, 43] },
         boards: [
           {
             boardId: 21,
             assignee: { moveToColumnIds: [43] },
-            otherMember: { moveToColumnIds: null, moveFromColumnIds: null },
             createUserIds: []
           }
         ]
       }
-    });
+    );
   });
 
   it('проверяет названия и типы атрибутов, включая добавление и удаление пустой строки', async (): Promise<void> => {

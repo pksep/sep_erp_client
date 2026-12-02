@@ -1,5 +1,12 @@
 import type { ComputedRef, Ref } from 'vue';
 
+/** Область таблицы и фактические даты строк для выбора начала очереди. */
+export interface IQueueStartBoundaryProps {
+  viewport?: HTMLElement | null;
+  starts: readonly (Date | string | null | undefined)[];
+  disabled?: boolean;
+}
+
 /** Часть события Sortable, необходимая для прокрутки и оформления переноса. */
 export interface IProductionQueueDragEvent {
   item: HTMLElement;

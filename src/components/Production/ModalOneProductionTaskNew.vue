@@ -70,6 +70,7 @@
             class="modal-one-product-task__table"
             allow-split
             :allow-operation-split="parallelAssignmentsEnabled"
+            :highlighted-parents="highlightedParents"
             :items="state.familyItems"
             :selected-excel-columns="selectedExcelColumns"
             @unmount-change-order="unmountChangeQueue"
@@ -286,6 +287,8 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import { getProductionTaskUserPositions } from '@/components/Production/extensions/get-production-task-user-positions';
+import { useProductionTaskParentHighlight } from '@/components/Production/extensions/use-production-task-parent-highlight';
+import type { IProductionTaskHighlightEntity } from './interface/parent-highlight';
 import {
   IProductionTaskFamilyPositionRow,
   IProductionTaskPosition,
@@ -491,6 +494,19 @@ const isDecompositionOnlyScenario = computed(
 /** Разрешает загружать и показывать подробную информацию о ПЗ текущей роли. */
 const canViewProductionTask = computed((): boolean =>
   permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+);
+
+const resolvedParents = useProductionTaskParentHighlight(
+  () => (props.parentHighlightEntities ? null : props.parentHighlightSource),
+  () => props.id,
+  () => Boolean(props.open && canViewProductionTask.value)
+);
+
+/** Дерево потребности уже знает выбранного родителя, поэтому повторный поиск не нужен. */
+const highlightedParents = computed<readonly IProductionTaskHighlightEntity[]>(
+  () => {
+    return props.parentHighlightEntities || resolvedParents.value;
+  }
 );
 
 /** Определяет видимость ПЗ после проверки автоматической декомпозиции. */

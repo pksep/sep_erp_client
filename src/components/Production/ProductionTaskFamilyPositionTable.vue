@@ -180,7 +180,14 @@
         @unchoose="stopQueueDrag"
       >
         <template #item="{ element: item }">
-          <YTableRow class="production-task-family-position-table__row">
+          <YTableRow
+            class="production-task-family-position-table__row"
+            :class="{
+              'production-task-parent-row': highlightedParentKeys.has(
+                `${item.entityType}:${item.entityId}`
+              )
+            }"
+          >
             <YTableTd
               class="production-task-family-position-table__td production-task-family-position-table__td_handle"
               :draggable="false"
@@ -389,7 +396,13 @@ import {
   StockOrderType,
   WorkingItemType
 } from '@pksep/zod-shared';
-import { defineAsyncComponent, reactive, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import type { IResourceQueueOrderChange } from '@/components/ProductionTask/interface/resource-production-queue';
 import type {
@@ -433,6 +446,16 @@ const props = withDefaults(
   }
 );
 const emit = defineEmits<IProductionTaskFamilyPositionTableEmit>();
+
+/** Сопоставляет родителей по типу и каталожному id, независимо от порядка строк. */
+const highlightedParentKeys = computed<ReadonlySet<string>>(() => {
+  // Производственные id не смешиваем с id каталожных деталей и сборок.
+  return new Set(
+    (props.highlightedParents || []).map(
+      parent => `${parent.entityType}:${parent.entityId}`
+    )
+  );
+});
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -762,6 +785,10 @@ const resetDrag = (): void => {
 
 watch(() => props.items, init, { deep: true, immediate: true });
 </script>
+
+<style
+  src="@/components/ProductionTask/production-task-parent-highlight.css"
+></style>
 
 <style scoped>
 .production-task-family-position-table {

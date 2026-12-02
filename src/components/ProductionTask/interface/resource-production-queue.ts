@@ -23,6 +23,8 @@ export interface IResourceProductionQueue {
   order: Ref<ResourceQueueRef[] | null>;
   /** Полный подтверждённый порядок ресурса, включая задачи доски. */
   confirmedOrder: Ref<ResourceQueueRef[] | null>;
+  /** Версия очереди, для которой сервер уже завершил расчёт дат. */
+  confirmedRevision: Ref<number | null>;
   tasks: Ref<ResourceQueueTask[]>;
   workdays: Ref<Record<string, number>>;
   makeAutomatic: (source: ResourceQueueRef) => Promise<void>;

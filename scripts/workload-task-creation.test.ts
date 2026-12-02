@@ -1,24 +1,23 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 
 const source = readFileSync(
   new URL(
-    '../src/components/ProductionTask/Workload/WorkloadBody.vue',
+    '../src/components/ProductionTask/Workload/extension/use-workload-task-creation.ts',
     import.meta.url
   ),
   'utf8'
 );
-const script = parse(source).descriptor.scriptSetup!.content;
 const ast = ts.createSourceFile(
-  'WorkloadBody.ts',
-  script,
+  'use-workload-task-creation.ts',
+  source,
   ts.ScriptTarget.Latest,
   true
 );
-const statement = ast.statements.find(
+const factory = ast.statements.find(ts.isFunctionDeclaration)!;
+const statement = factory.body!.statements.find(
   node =>
     ts.isVariableStatement(node) &&
     node.declarationList.declarations.some(

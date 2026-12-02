@@ -2,6 +2,7 @@ import { ITableItemPopover, ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType, WorkingItemType } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
+import type { IProductionTaskHighlightEntity } from './parent-highlight';
 
 export interface IProductionFetchErrorProps {
   isFetchError?: boolean;
@@ -176,6 +177,7 @@ export interface IProductionTaskFamilyPositionRowWithAction
 export interface IProductionTaskFamilyPositionTableProps
   extends IDataTestidProp {
   items: IProductionTaskFamilyPositionRow[];
+  highlightedParents?: readonly IProductionTaskHighlightEntity[];
   allowSplit?: boolean;
   allowOperationSplit?: boolean;
   selectedExcelColumns?: ReadonlySet<string>;

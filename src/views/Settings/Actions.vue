@@ -11,6 +11,7 @@
         <div class="actions__filters">
           <YCalendar
             class="actions__calendar"
+            data-tour-id="Actions-Calendar"
             is-range
             last-date
             :range

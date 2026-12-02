@@ -17,6 +17,7 @@ Reflect.deleteProperty(globalThis, 'document');
 const tasks: IExecutorBoardTask[] = [
   {
     id: 15,
+    columnStatus: 'in_progress',
     projectId: 3,
     title: 'Проверить чертёж',
     description: '<p>Согласовать размеры</p>',
@@ -29,6 +30,7 @@ const tasks: IExecutorBoardTask[] = [
   },
   {
     id: 16,
+    columnStatus: 'in_progress',
     title: 'Без срока',
     assignees: []
   }
@@ -54,6 +56,20 @@ describe('Board tasks in executor production table', () => {
     ).toBe(true);
     expect(
       getExecutorBoardTaskRows(tasks, '', null, null, '71')[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(
+        [
+          {
+            ...tasks[0],
+            taskPermissions: { otherMember: { canEditAttributes: false } }
+          }
+        ],
+        '',
+        null,
+        null,
+        '71'
+      )[0].canEditStartDate
     ).toBe(false);
     expect(
       getExecutorBoardTaskRows(
@@ -223,10 +239,40 @@ describe('Board tasks in executor production table', () => {
     }
   });
 
-  it('excludes completed, legacy review, archived columns and deleted tasks', () => {
-    const inactive = ['completed', 'in_review', 'archived'].map(
-      (columnStatus, index) => ({ ...tasks[0], id: 30 + index, columnStatus })
+  it('shows every assignment and counts only the selected columns in workload', () => {
+    const selected = {
+      ...tasks[0],
+      columnStatus: 'queued',
+      isProductionInProgress: true
+    };
+    const excluded = {
+      ...tasks[0],
+      id: tasks[1].id,
+      isProductionInProgress: false
+    };
+    expect(
+      getExecutorBoardTaskRows([selected, excluded], '', null, null).map(
+        row => row.id
+      )
+    ).toEqual([selected.id, excluded.id]);
+    expect(addExecutorBoardTaskWorkload([], [selected, excluded], 31)).toEqual(
+      addExecutorBoardTaskWorkload([], [tasks[0]], 31)
     );
+  });
+
+  it('keeps assignments after moving to any column and omits deleted tasks', () => {
+    const inactive = [
+      'queued',
+      'completed',
+      'in_review',
+      'archived',
+      null,
+      undefined
+    ].map((columnStatus, index) => ({
+      ...tasks[0],
+      id: 30 + index,
+      columnStatus
+    }));
     expect(
       getExecutorBoardTaskRows(
         [
@@ -238,7 +284,8 @@ describe('Board tasks in executor production table', () => {
         null,
         null
       ).map(row => row.id)
-    ).toEqual([15, 16]);
+    ).toEqual([15, 16, ...inactive.map(task => task.id)]);
+    expect(addExecutorBoardTaskWorkload([], inactive, 31)).toEqual([]);
   });
 
   it('sums time norms separately by ready and start day without mutating production data', () => {
@@ -301,9 +348,22 @@ describe('Board tasks in executor production table', () => {
       startDate: today.toISOString(),
       assignees: [{ userId: 7 }, { userId: 8 }]
     };
-    const result = addExecutorBoardTaskWorkload([], [task], 31, 'Иванов');
+    const result = addExecutorBoardTaskWorkload(
+      [],
+      [task],
+      31,
+      'Иванов',
+      '0007'
+    );
     expect(result).toHaveLength(1);
-    expect(result[0].executer).toEqual({ id: 31, label: 'Иванов' });
+    expect(result[0].executer).toEqual({
+      id: 31,
+      label: 'Иванов',
+      tabel: '0007'
+    });
+    expect(
+      addExecutorBoardTaskWorkload([], [task], 31, 'Иванов')[0].executer
+    ).toEqual({ id: 31, label: 'Иванов' });
     expect(result[0].days).toHaveLength(14);
     expect(result[0].days[0]).toMatchObject({
       normHours: 90,

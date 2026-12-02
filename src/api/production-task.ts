@@ -1,8 +1,11 @@
+import type { IProductionTaskOperationResponse } from './interface/production-task-operation-response';
 import { parseResourceQueueSnapshot } from './extensions/parse-resource-queue-snapshot';
 
 import type {
   ResourceQueueMove,
   ResourceQueuePreview,
+  ResourceQueueRef,
+  ResourceQueueTableRow,
   ResourceQueuePromote,
   ResourceQueueReset,
   ResourceQueueSnapshot,
@@ -10,10 +13,8 @@ import type {
 } from '@/api/interface/resource-queue-snapshot';
 import {
   GetProductionTaskByEquipmentDtoZodType,
-  IGetByOperation,
   ModelEquipment,
   ModelStartDetalTime,
-  ModelTypeOperation,
   IGetByEquipment,
   IGetByUser,
   ITotalTimeData,
@@ -194,10 +195,7 @@ const useProductionTask = () => {
    */
   const fetchProductionTaskByTOperation = async (
     data: IGetProductionTaskByOperationPayload
-  ): Promise<{
-    positions: IGetByOperation[];
-    operation: ModelTypeOperation;
-  }> => {
+  ): Promise<IProductionTaskOperationResponse> => {
     const range = getOptionalTimeForRequest(data.range as IRangeForDatePicker);
 
     const res = await serverApi.post(
@@ -227,6 +225,7 @@ const useProductionTask = () => {
     data: GetProductionTaskByEquipmentDtoZodType,
     normalizeRange = true
   ): Promise<{
+    queueViolation?: ResourceQueueRef | null;
     positions: IGetByEquipment[];
     equipment: ModelEquipment;
   }> => {
@@ -262,6 +261,9 @@ const useProductionTask = () => {
     data: GetProductionTaskByUserDtoZodType,
     normalizeRange = true
   ): Promise<{
+    queueViolation?: ResourceQueueRef | null;
+    queueViolations?: ResourceQueueRef[];
+    queueRows?: ResourceQueueTableRow[];
     positions: IGetByUser[];
     totalData: ITotalTimeData;
     user: ModelUser;

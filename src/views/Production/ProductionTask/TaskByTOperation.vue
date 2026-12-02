@@ -54,6 +54,7 @@
               :executers="stateWorkload.items"
               :is-loading="isWorkloadLoading"
               :type="workloadType"
+              @task-created="refreshAfterWorkdayChange"
               @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
@@ -69,7 +70,7 @@
           >
             <YCalendar
               data-tour-id="TaskByTOperation-DateRange"
-              title="Начало работ по операции"
+              title="Начало работ по операции (фильтр)"
               is-range
               :range
               @change="handleChange"
@@ -105,7 +106,19 @@
         </div>
 
         <div class="task-by-operation__excel-layout">
+          <div class="task-by-operation__queue-heading">
+            <h3>Производственные задания</h3>
+            <QueueViolationNotice
+              data-testid="TaskByTOperation-QueueViolation"
+              :container="queueTableContainer"
+              :disabled="state.isLoading || state.loader"
+              :load-target="loadQueueViolation"
+              :violation="state.data.queueViolation"
+              @busy-change="isNavigatingQueueViolation = $event"
+            />
+          </div>
           <div
+            ref="queueTableContainer"
             class="task-by-operation__row-table"
             data-testid="TaskByOperation-Content-RowTable"
           >
@@ -223,12 +236,13 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   StockOrderType,
   createCorrectColumnConfig,
   tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
+import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import { getTimeFromMinute } from '@/utils/time';
 import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
@@ -243,7 +257,9 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
-import { handleScroll } from '@/utils/pagination';
+import { useOperationTaskPagination } from './extensions/use-operation-task-pagination';
+import type { IProductionTaskOperationResponse } from '@/api/interface/production-task-operation-response';
+import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNotice.vue';
 import useFilters from '@/extensions/filters/use-filter';
 import {
   getOptionalTimeForRequest,
@@ -268,6 +284,11 @@ import {
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
+
+const queueTableContainer = useTemplateRef<HTMLDivElement>(
+  'queueTableContainer'
+);
+const isNavigatingQueueViolation = ref(false);
 
 const router = useRouter();
 const {
@@ -521,7 +542,7 @@ const state = reactive<{
   loader: boolean;
   isLoading: boolean;
   isPaginating: boolean;
-  data: any;
+  data: IProductionTaskOperationResponse;
   positions: IExecutiveTableItemNew[];
   currentEndTime: Date | null;
   isScrolling: boolean;
@@ -529,7 +550,7 @@ const state = reactive<{
   page: number;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
-  sort: ITableSortThItem<ProductionPlanSortField>[];
+  sort: ITableSortThItem<ProductionTaskResourceSortField>[];
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
@@ -538,7 +559,7 @@ const state = reactive<{
   isPaginating: false,
   data: {
     positions: [],
-    equipment: { name: '' }
+    operation: undefined
   },
   positions: [],
   currentEndTime: null,
@@ -552,7 +573,7 @@ const state = reactive<{
     timeToPrepare: 0
   },
   searchString: '',
-  sort: [],
+  sort: [{ ...defaultExecutiveSort }],
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns()
 });
@@ -773,7 +794,7 @@ const unmountSearch = (value: string): void => {
  * @param sort - Активные правила сортировки в порядке приоритета.
  */
 const handleSort = async (
-  sort: ITableSortThItem<ProductionPlanSortField>[]
+  sort: ITableSortThItem<ProductionTaskResourceSortField>[]
 ): Promise<void> => {
   // Сохраняем правила сортировки текущей таблицы.
   state.sort = sort;
@@ -1080,102 +1101,20 @@ const createExcelExportRequest = (
     }
   });
 
-/** Загружает текущую страницу производственных заданий по операции. */
-const getData = async (): Promise<void> => {
-  state.data = await fetchProductionTaskByTOperation({
-    ...getTableFilters(),
-    page: state.page
-  });
-  state.itemsCount = state.data.count || 0;
-};
-/**
- * Добавляет текущую страницу данных в таблицу.
- */
-const setData = async (): Promise<void> => {
-  // Сначала обновляем сырой ответ API.
-  await getData();
-
-  // Преобразуем позиции API в формат таблицы.
-  const positions =
-    state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
-
-  // Новая страница добавляется к уже отображенным строкам.
-  state.positions = state.positions.concat(positions);
-
-  // Итоги пересчитываются по последнему ответу API.
-  setTotalTime();
-};
-
-/**
- * Сбрасывает состояние пагинации таблицы.
- */
-const clearPagination = (): void => {
-  // Очищаем текущие строки перед новой первой страницей.
-  state.positions = [];
-
-  // Сбрасываем общее количество строк.
-  state.itemsCount = 0;
-
-  // Возвращаем загрузку к первой странице.
-  state.page = 0;
-};
-
-/**
- * Полностью перезагружает таблицу с первой страницы.
- */
-const reloadOperation = async (): Promise<void> => {
-  try {
-    // Скелетон заменяет строки таблицы при полной перезагрузке данных.
-    state.isLoading = true;
-
-    // Фильтры всегда начинают загрузку с первой страницы.
-    clearPagination();
-
-    // Загружаем первую страницу текущего набора фильтров.
-    await setData();
-  } finally {
-    // Скелетон снимается и при успехе, и при ошибке запроса.
-    state.isLoading = false;
-  }
-};
-
-/**
- * Загружает следующую страницу таблицы.
- */
-const paginationFetch = async (): Promise<void> => {
-  try {
-    // Строка скелетона показывает загрузку следующей страницы.
-    state.isPaginating = true;
-
-    // Перед запросом переходим к следующей странице.
-    state.page += 1;
-
-    // Добавляем следующую страницу к текущему списку.
-    await setData();
-  } catch {
-    // При ошибке возвращаем номер страницы назад.
-    state.page -= 1;
-  } finally {
-    // Строка скелетона скрывается после завершения запроса.
-    state.isPaginating = false;
-  }
-};
-
-/**
- * Обрабатывает scroll таблицы и запускает дозагрузку следующей страницы.
- * @param event - Scroll event из таблицы.
- */
-const callPagination = (event: Event): void => {
-  // Общий helper проверяет достижение нижней границы и блокирует повторы.
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.itemsCount,
-    itemsLength: state.positions.length,
-    state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
-};
+const {
+  reload: reloadOperation,
+  callPagination,
+  loadTarget: loadQueueViolation
+} = useOperationTaskPagination({
+  state,
+  getPage: page =>
+    fetchProductionTaskByTOperation({ ...getTableFilters(), page }),
+  mapPosition: getTaskByEquipmentItem,
+  setTotalTime: () => setTotalTime(),
+  isNavigating: () => isNavigatingQueueViolation.value,
+  getContext: () =>
+    JSON.stringify([props.tOperationId, props.productionTaskIds])
+});
 
 /**
  * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
@@ -1228,7 +1167,7 @@ watch(
   }
 );
 
-/** Перечитывает загрузку исполнителей и позиции текущей операции после смены нормы. */
+/** Перечитывает загрузку и позиции после смены нормы или создания задачи. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
   // Сохраняем фильтр типа операции для обеих таблиц.
   await Promise.all([reloadOperation(), loadOperationWorkload()]);
@@ -1263,6 +1202,20 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.task-by-operation__queue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.task-by-operation__queue-heading h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 400;
+}
+
 .task-by-operation__workload-switch {
   width: max-content;
   margin-bottom: 10px;

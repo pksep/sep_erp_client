@@ -33,7 +33,10 @@
 </template>
 
 <script setup lang="ts">
-import type { NotificationEvent } from '@/types/notification';
+import type {
+  NotificationEvent,
+  BoardNotificationKind
+} from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 import { isUserNotificationEventEnabled } from '@/utils/helpers/notification-settings';
 
@@ -41,17 +44,20 @@ interface Props {
   domain: string;
   entity: string;
   disabled?: boolean;
+  events?: (NotificationEvent | BoardNotificationKind)[];
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  events: () => ['create', 'change', 'ban', 'info']
+});
 const settingsStore = useNotificationSettingsStore();
-
-const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
 
 /**
  * Возвращает текущее значение переключателя события.
  */
-const getEventValue = (event: NotificationEvent): boolean => {
+const getEventValue = (
+  event: NotificationEvent | BoardNotificationKind
+): boolean => {
   // Читаем новое состояние события через единый helper, чтобы работать только с полем status.
   return isUserNotificationEventEnabled(
     settingsStore.currentSettings,
@@ -64,7 +70,10 @@ const getEventValue = (event: NotificationEvent): boolean => {
 /**
  * Обновляет текущее значение переключателя события.
  */
-const updateEventValue = (event: NotificationEvent, value: boolean): void => {
+const updateEventValue = (
+  event: NotificationEvent | BoardNotificationKind,
+  value: boolean
+): void => {
   if (props.disabled) return;
 
   // Сохраняем переключение через store, чтобы он выставил createdAt/updatedAt.

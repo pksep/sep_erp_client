@@ -862,7 +862,8 @@ const renderImageCell = (data: OperationProductionRenderData): VNodeChild =>
         h(TableImage, {
           class: 'operation-table__image',
           avaAlt: data.productionItem.entity?.name,
-          avaPath: data.productionItem.entity?.ava_path
+          avaPath: data.productionItem.entity?.ava_path,
+          thumbnailPath: data.productionItem.entity?.ava_thumbnail_path
         })
     }
   );

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
+import {
+  enableAutoUnmount,
+  flushPromises,
+  mount,
+  type VueWrapper
+} from '@vue/test-utils';
+import { completedProductionRecalculation } from '@/extensions/use-production-recalculation-notification';
 import { defineComponent, h, nextTick, type VNode } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { StockOrderType } from '@pksep/zod-shared';
@@ -8,7 +14,10 @@ import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calenda
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
-import type { IUseWorkloadExecuterTable } from '@/components/ProductionTask/Workload/interface';
+import type {
+  IUseWorkloadExecuterTable,
+  IWorkloadExecuter
+} from '@/components/ProductionTask/Workload/interface';
 
 const { fetchWorkload } = vi.hoisted(() => ({
   fetchWorkload:
@@ -36,18 +45,22 @@ beforeEach((): void => {
 
 /** Соединяет настоящий загрузчик и таблицу тем же состоянием, что и страницы ПЗ. */
 const mountWorkload = (
-  type = StockOrderType.metall
+  type = StockOrderType.metall,
+  selectedExecuterId?: number
 ): { model: IUseWorkloadExecuterTable; wrapper: VueWrapper } => {
-  const model = useWorkloadExecuterTable();
-  // render отслеживает reactive-состояние до первого ответа и после его применения.
+  let model: IUseWorkloadExecuterTable;
   const wrapper = mount(
     defineComponent({
-      render: (): VNode =>
-        h(WorkloadExecuterTable, {
-          executers: model.state.items,
-          isLoading: model.state.isLoading,
-          type
-        })
+      setup(): () => VNode {
+        model = useWorkloadExecuterTable();
+        return (): VNode =>
+          h(WorkloadExecuterTable, {
+            executers: model.state.items,
+            isLoading: model.state.isLoading,
+            selectedExecuterId,
+            type
+          });
+      }
     }),
     {
       global: {
@@ -66,6 +79,65 @@ const mountWorkload = (
 };
 
 describe('Первоначальная загрузка мини-таблицы ресурсов', () => {
+  it('выделяет открытого сотрудника по ID и обновляет выделение без изменения цветов загрузки', async (): Promise<void> => {
+    const executers: IWorkloadExecuter[] = [7, 8].map(id => ({
+      executer: { id, label: 'Исполнитель' },
+      isDebt: true,
+      days: [
+        {
+          workDate: '2026-11-19',
+          normHours: 60,
+          deltaTime: 30,
+          datesToCheck: []
+        }
+      ]
+    }));
+    const wrapper = mount(WorkloadExecuterTable, {
+      props: { executers, type: StockOrderType.ass },
+      global: {
+        plugins: [createRouter({ history: createMemoryHistory(), routes: [] })],
+        directives: { permissionDisabled: (): void => {} }
+      }
+    });
+    expect(
+      wrapper.findAll('.workload-executer-table__row_selected')
+    ).toHaveLength(0);
+
+    await wrapper.setProps({ selectedExecuterId: 8 });
+    expect(
+      wrapper.findAll('.workload-executer-table__row_selected')
+    ).toHaveLength(1);
+    const selected = wrapper.get(
+      '[data-testid="WorkloadExecuterTable-TableRowExecuter-8"]'
+    );
+    expect(selected.attributes('aria-current')).toBe('true');
+    expect(selected.find('.workload-executer-table__td_green').exists()).toBe(
+      true
+    );
+    expect(selected.find('.workload-executer-table__td_red').exists()).toBe(
+      true
+    );
+
+    await wrapper.setProps({
+      selectedExecuterId: 7,
+      executers: [...executers].reverse()
+    });
+    expect(
+      wrapper
+        .get('.workload-executer-table__row_selected')
+        .attributes('data-testid')
+    ).toBe('WorkloadExecuterTable-TableRowExecuter-7');
+    expect(
+      wrapper
+        .get('[data-testid="WorkloadExecuterTable-TableRowExecuter-8"]')
+        .attributes('aria-current')
+    ).toBeUndefined();
+    await wrapper.setProps({ type: StockOrderType.metall });
+    expect(
+      wrapper.findAll('.workload-executer-table__row_selected')
+    ).toHaveLength(0);
+  });
+
   it.each([StockOrderType.ass, StockOrderType.metall])(
     'показывает скелетоны с инициализации до первого ответа %s',
     async (type): Promise<void> => {
@@ -111,12 +183,33 @@ describe('Первоначальная загрузка мини-таблицы 
         false
       );
       expect(wrapper.findAll('tbody tr')).toHaveLength(1);
+      expect(wrapper.find('tbody tr[aria-current]').exists()).toBe(false);
       expect(
         wrapper.find('th.workload-executer-table__th_date').text()
       ).toContain('19.11.2026');
       expect(wrapper.text()).toContain('Ресурс');
     }
   );
+
+  it('выделяет только строку открытого исполнителя после загрузки', async (): Promise<void> => {
+    fetchWorkload.mockResolvedValueOnce([
+      ...response,
+      { ...response[0], responsibleInfo: { id: 39, name: 'Исполнитель' } }
+    ]);
+    const { model, wrapper } = mountWorkload(StockOrderType.ass, 39);
+
+    await model.fetchWorkload(StockOrderType.ass);
+    await nextTick();
+
+    const currentRows = wrapper.findAll('tbody tr[aria-current="true"]');
+    expect(currentRows).toHaveLength(1);
+    expect(currentRows[0].attributes('data-testid')).toBe(
+      'WorkloadExecuterTable-TableRowExecuter-39'
+    );
+    expect(currentRows[0].classes()).toContain(
+      'workload-executer-table__row_selected'
+    );
+  });
 
   it('завершает скелетоны при пустом ответе без вымышленных дат и строк', async (): Promise<void> => {
     fetchWorkload.mockResolvedValueOnce([]);
@@ -195,5 +288,40 @@ describe('Первоначальная загрузка мини-таблицы 
     resolveSecond([]);
     await second;
     expect(model.state.isLoading).toBe(false);
+  });
+
+  it('после пересчёта показывает свежие интервалы, даже если первый запрос вернулся последним', async (): Promise<void> => {
+    let resolveOld: (value: IWorkloadCalendarResponse[]) => void;
+    const fresh: IWorkloadCalendarResponse[] = [
+      {
+        ...response[0],
+        workdays: [
+          {
+            workDate: '2026-11-19',
+            minutes: 480,
+            chains: [{ start: '10:00', end: '12:00' }]
+          }
+        ]
+      }
+    ];
+    fetchWorkload
+      .mockReturnValueOnce(
+        new Promise(resolve => {
+          resolveOld = resolve;
+        })
+      )
+      .mockResolvedValueOnce(fresh);
+    const { model, wrapper } = mountWorkload();
+    const initial = model.fetchWorkload(StockOrderType.metall, {
+      equipmentId: 7
+    });
+    completedProductionRecalculation.value++;
+    await flushPromises();
+    resolveOld(response);
+    await initial;
+    await nextTick();
+    expect(fetchWorkload).toHaveBeenCalledTimes(2);
+    expect(fetchWorkload.mock.calls[1][0].equipmentId).toBe(7);
+    expect(wrapper.get('.workload-day-chain').text()).toBe('10:00-12:00');
   });
 });
