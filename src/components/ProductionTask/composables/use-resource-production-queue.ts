@@ -10,7 +10,10 @@ import type { ResourceQueueScope } from '@pksep/zod-shared';
 import useProductionTask from '@/api/production-task';
 import { showMessage } from '@/utils';
 import type { IResourceProductionQueue } from '../interface/resource-production-queue';
-import { isSameResourceQueueRef } from '../utils/resource-queue-order';
+import {
+  getVisibleQueuePredecessor,
+  isSameResourceQueueRef
+} from '../utils/resource-queue-order';
 
 /** Общий клиентский сценарий модалки, переноса и сброса локальной очереди. */
 export const useResourceProductionQueue = (
@@ -258,6 +261,10 @@ export const useResourceProductionQueue = (
         isSameResourceQueueRef(row, change.target)
       );
       const firstVisible = change.order?.[0];
+      const visiblePredecessor =
+        targetIndex < 0 && change.relativeTarget
+          ? getVisibleQueuePredecessor(change, rows)
+          : undefined;
       let predecessor: ResourceQueueRef | null;
 
       if (
@@ -271,10 +278,12 @@ export const useResourceProductionQueue = (
         predecessor =
           rows[change.placement === 'after' ? targetIndex : targetIndex - 1] ??
           null;
+      } else if (visiblePredecessor !== undefined) {
+        predecessor = visiblePredecessor;
       } else {
         if (!change.relativeTarget)
           throw new Error('Строка больше не входит в автоматическую очередь');
-        // Сосед с собственным расчётом остаётся ориентиром. Его режим не изменяем.
+        // Когда в таблице видны только работы со своими датами, место указывает сервер.
         const anchor = await fetchResourceQueue({
           ...scope,
           source: change.target
