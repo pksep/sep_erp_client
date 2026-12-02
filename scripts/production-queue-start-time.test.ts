@@ -71,6 +71,7 @@ const harness = (page: string): IQueueStartTimeTestHarness => {
   const save: unknown = runInNewContext(outputText, {
     Date,
     date,
+    savedQueueStart: ref<Date | null>(null),
     route: { params },
     fetchSetStartTimeByUserId: saveRequest,
     fetchSetStartTimeDetalByEquipmentId: saveRequest,

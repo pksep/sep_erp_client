@@ -115,10 +115,33 @@
           <YTableTd
             v-permission-disabled="executerPermission"
             class="workload-executer-table__td link"
+            :class="{
+              'workload-executer-table__td_executer':
+                type === StockOrderType.ass
+            }"
             :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
             @click="handleClickOnExecuter(executer.executer.id)"
           >
             {{ executer.executer.label }}
+
+            <button
+              v-if="type === StockOrderType.ass"
+              v-permission-disabled="PROJECTS_PERMISSIONS.create"
+              aria-label="Создать задачу для исполнителя"
+              class="workload-executer-table__executer-plus"
+              data-tour-id="WorkloadExecuterTable-CreateTask"
+              title="Создать задачу для исполнителя"
+              type="button"
+              :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
+              @click.stop="openTaskModal(executer.executer)"
+            >
+              <YIcon
+                aria-hidden="true"
+                name="plus-cycle"
+                :height="16"
+                :width="16"
+              />
+            </button>
           </YTableTd>
 
           <!-- Задолжность -->
@@ -220,6 +243,20 @@
         </YTableRow>
       </template>
     </YTable>
+
+    <ModalTask
+      v-if="hasOpenedTaskModal"
+      draft-kind="task"
+      :data-testid="`${dataTestid}-CreateTaskModal`"
+      :initial-assignee-ids="initialAssigneeIds"
+      :initial-location="initialTaskLocation"
+      :is-saving="isTaskSaving"
+      :open="isTaskModalOpen"
+      :project-member-id="initialAssigneeIds[0] ?? null"
+      :users="taskUsers"
+      @unmount-close="closeTaskModal"
+      @unmount-save="createTask"
+    />
   </div>
 </template>
 
@@ -233,19 +270,27 @@ import {
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { usePermissionsStore } from '@/stores/permissions';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
-import { computed, ref } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import { WORKLOAD_PAGE_DAYS } from './constants';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
 import WorkloadWorkdayButton from './WorkloadWorkdayButton.vue';
 import type { IWorkloadWorkdayEditorExpose } from './interface';
+import useWorkloadTaskCreation from './extension/use-workload-task-creation';
 import {
   getWorkloadWeekday,
   isWorkloadWeekend
 } from './extension/workload-date';
+
+const ModalTask = defineAsyncComponent(
+  () => import('@/views/TaskBoard/ModalTask.vue')
+);
 
 defineOptions({
   name: 'WorkloadExecuterTable'
@@ -260,6 +305,21 @@ const props = withDefaults(defineProps<IWorkloadExecuterTableProps>(), {
   dataTestid: 'WorkloadExecuterTable',
   isLoading: false
 });
+
+const {
+  hasOpenedTaskModal,
+  isTaskModalOpen,
+  isTaskSaving,
+  initialTaskLocation,
+  initialAssigneeIds,
+  taskUsers,
+  openTaskModal,
+  closeTaskModal,
+  createTask
+} = useWorkloadTaskCreation(
+  /** Обновляет загрузку и список работ после подтверждённого создания задачи. */
+  (): void => emit('task-created')
+);
 
 /** При повторном чтении сохраняем готовые строки вместо замены их скелетонами. */
 const isInitialLoading = computed<boolean>(
@@ -453,6 +513,39 @@ th.workload-executer-table__th {
 
 .workload-executer-table__td_date {
   cursor: pointer;
+}
+
+/* Плюс остаётся в ячейке имени и не перекрывает переход к заданиям. */
+.workload-executer-table__td_executer {
+  position: relative;
+  padding-right: 30px;
+}
+
+.workload-executer-table__executer-plus {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-brand);
+  background: transparent;
+  cursor: pointer;
+}
+
+.workload-executer-table__executer-plus:hover:not(:disabled),
+.workload-executer-table__executer-plus:focus-visible {
+  background-color: var(--surface-overlay);
+}
+
+.workload-executer-table__executer-plus:focus-visible {
+  outline: 2px solid var(--text-brand);
+  outline-offset: 1px;
 }
 
 .workload-executer-table__td_date:has(.workload-day-chain) {

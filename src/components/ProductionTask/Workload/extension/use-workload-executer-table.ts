@@ -28,7 +28,9 @@ export const getWorkloadExecuters = (
     const current: IWorkloadExecuter = assigned[id] || {
       executer: {
         id,
-        label: item.responsibleInfo?.login || item.responsibleInfo?.name
+        label: item.responsibleInfo?.login || item.responsibleInfo?.name,
+        // Табель связывает строку ERP с исполнителем задачи Board.
+        tabel: item.responsibleInfo?.tabel
       },
       isDebt: false,
       days: []

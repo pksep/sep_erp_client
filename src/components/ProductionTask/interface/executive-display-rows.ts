@@ -11,6 +11,7 @@ export interface IExecutiveSortPosition {
 export interface IExecutiveAdditionalRow {
   isAutomaticStartTime?: boolean;
   isManualStartTime?: boolean;
+  endTimeValue?: Date | string | null;
   canEditStartDate?: boolean;
   canReadTask?: boolean;
   id: number;

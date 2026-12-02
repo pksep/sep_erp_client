@@ -4,6 +4,7 @@ import {
   IDiscontinuedState
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import type { IProductionTaskHighlightEntity } from '@/components/Production/interface/parent-highlight';
 import {
   IzdType,
   Neo4jRelativesStairs,
@@ -112,6 +113,7 @@ export interface ITableDemandOrderTransformItem
 }
 
 export interface ITableDemandOrderProps extends IDataTestidProp {
+  parentHighlightSource?: IProductionTaskHighlightEntity | null;
   targetEntityType: IzdType;
   items: ITableDemandOrderItem[];
   isLoading?: boolean;

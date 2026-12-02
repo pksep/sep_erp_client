@@ -140,9 +140,9 @@
         <template #item="{ element: item, index: idx }">
           <YTableRow
             class="executive-table__row production-queue-drag-compact-row"
-            is-observed
+            :data-assignment-id="item.assignmentId ?? 'primary'"
+            :data-operation-position-id="item.operationPosId"
             :data-testid="`${dataTestid}-Row${item.id}`"
-            :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
           >
             <template #default>
               <!-- drag -->
@@ -234,38 +234,6 @@
                   "
                 />
               </template>
-            </template>
-
-            <template #skeleton>
-              <!-- drag -->
-              <YTableTd class="executive-table__td no-print">
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- popover -->
-              <YTableTd class="executive-table__td no-print">
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <YTableTd
-                v-for="column in sortedColgroupItems"
-                :key="column.key"
-                class="executive-table__td no-print"
-                :class="{
-                  'executive-table__td_operation': isOperationColumn(column.key)
-                }"
-              >
-                <YSkeleton
-                  class="executive-table__skeleton"
-                  :class="{
-                    'executive-table__skeleton_image':
-                      column.key === tablesEnumConfig.image,
-                    'executive-table__skeleton_operation': isOperationColumn(
-                      column.key
-                    )
-                  }"
-                />
-              </YTableTd>
             </template>
           </YTableRow>
         </template>
@@ -2608,20 +2576,6 @@ const isMarkColumn = (key: tablesEnumConfig): boolean => {
 };
 
 /**
- * Проверяет, относится ли колонка к операциям.
- * @param key - Ключ колонки таблицы.
- * @returns true, если колонка содержит карточку операции.
- */
-const isOperationColumn = (key: tablesEnumConfig): boolean => {
-  // Операционные колонки используют растянутый skeleton.
-  return [
-    tablesEnumConfig.prevOperation,
-    tablesEnumConfig.currentOperation,
-    tablesEnumConfig.nextOperation
-  ].includes(key);
-};
-
-/**
  * Возвращает css-класс для ячейки отметки.
  * @param key - Ключ колонки отметки.
  * @returns Css-класс внутренней ячейки отметки.
@@ -3418,24 +3372,6 @@ button.executive-table__start-time-button {
 
 .executive-table__td_operation {
   position: relative;
-}
-
-.executive-table__skeleton {
-  min-height: 1lh;
-}
-
-.executive-table__skeleton_image {
-  width: 100px;
-  height: 100px;
-  margin: 0 auto;
-}
-
-.executive-table__skeleton_operation {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
 }
 
 .executive-table__executer-button {

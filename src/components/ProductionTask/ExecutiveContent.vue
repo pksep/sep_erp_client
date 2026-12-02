@@ -137,10 +137,8 @@
           <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
               class="executive-table__row production-queue-drag-compact-row"
-              is-observed
               :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
-              :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
               <template #default>
                 <slot
@@ -244,36 +242,6 @@
                     <component :is="column.render({ position, pIdx })" />
                   </template>
                 </template>
-              </template>
-
-              <template #skeleton>
-                <!-- Drag -->
-                <YTableTd class="executive-table__td no-print">
-                  <YSkeleton class="executive-table__skeleton" />
-                </YTableTd>
-
-                <!-- popover -->
-                <YTableTd class="executive-table__td no-print">
-                  <YSkeleton class="executive-table__skeleton" />
-                </YTableTd>
-
-                <YTableTd
-                  v-for="column in sortedColumnItems"
-                  :key="column.key"
-                  class="executive-table__td no-print"
-                >
-                  <YSkeleton
-                    class="executive-table__skeleton"
-                    :class="{
-                      'executive-table__skeleton_image':
-                        column.key === tablesEnumConfig.image,
-                      'executive-table__skeleton_operation':
-                        column.key === tablesEnumConfig.nextOperation ||
-                        column.key === tablesEnumConfig.currentOperation ||
-                        column.key === tablesEnumConfig.prevOperation
-                    }"
-                  />
-                </YTableTd>
               </template>
             </YTableRow>
           </template>
@@ -3192,24 +3160,6 @@ td.executive-table__td_name :deep(.table-name-cell) {
 
 .executive-table__td_operation {
   position: relative;
-}
-
-.executive-table__skeleton {
-  min-height: 1lh;
-}
-
-.executive-table__skeleton_image {
-  width: 100px;
-  height: 100px;
-  margin: 0 auto;
-}
-
-.executive-table__skeleton_operation {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
 }
 
 .executive-table__executer-button {

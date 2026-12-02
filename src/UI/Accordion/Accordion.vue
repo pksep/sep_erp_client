@@ -14,9 +14,11 @@
         :data-testid="`${props.dataTestid}-Accordion-Button`"
         :is-open="opened"
       />
-      <h3 v-if="title" :data-testid="`${props.dataTestid}-Title`">
-        {{ props.title }}
-      </h3>
+      <slot name="title">
+        <h3 v-if="title" :data-testid="`${props.dataTestid}-Title`">
+          {{ props.title }}
+        </h3>
+      </slot>
     </div>
     <transition name="fade">
       <div
