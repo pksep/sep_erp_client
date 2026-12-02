@@ -257,8 +257,17 @@ export const useResourceProductionQueue = (
       const targetIndex = rows.findIndex(row =>
         isSameResourceQueueRef(row, change.target)
       );
+      const firstVisible = change.order?.[0];
       let predecessor: ResourceQueueRef | null;
-      if (targetIndex >= 0) {
+
+      if (
+        change.placement === 'before' &&
+        firstVisible &&
+        isSameResourceQueueRef(firstVisible, change.source)
+      ) {
+        // Перенос в самый верх задаёт начало очереди независимо от даты первой строки.
+        predecessor = null;
+      } else if (targetIndex >= 0) {
         predecessor =
           rows[change.placement === 'after' ? targetIndex : targetIndex - 1] ??
           null;
