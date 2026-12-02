@@ -23,6 +23,7 @@
               ref="typeInventarRef"
               class="base-tech-inv-page__table"
               data-testid="BaseTechInvPage-Content-Row-Column-1-Table"
+              data-tour-id="BaseTechInvPage-TableType"
               title="Тип"
               isTypeTable
               :count="state.getTypeInventaryCount"
@@ -48,6 +49,7 @@
               ref="subtypeInventaryRef"
               class="base-tech-inv-page__table"
               data-testid="BaseTechInvPage-Content-Row-Column-2-Table"
+              data-tour-id="BaseTechInvPage-TableSubtype"
               title="Подтип"
               :count="state.getSubtypeInventaryCount"
               :is-error-fetch="state.tableLoaders.subType.isErrorFetch"

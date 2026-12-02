@@ -18,6 +18,7 @@
               ref="typeEquipmentRef"
               class="base-oborud__table"
               data-testid="BaseOborud-Content-Column-1-Table"
+              data-tour-id="BaseOborud-TableType"
               title="Тип"
               isTypeTable
               :count="state.allEquipmentTypeCount"
@@ -43,6 +44,7 @@
               ref="subtypeEquipmentRef"
               class="base-oborud__table"
               data-testid="BaseOborud-Content-Column-2-Table"
+              data-tour-id="BaseOborud-TableSubtype"
               title="Подтип"
               :count="state.allEquipmentSubtypeCount"
               :is-error-fetch="state.tableLoaders.subType.isErrorFetch"

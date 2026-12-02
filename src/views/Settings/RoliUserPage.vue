@@ -43,6 +43,7 @@
           <PermissionGroup
             v-for="(group, index) in catalogGroups"
             :key="group.id"
+            :data-tour-id="`RoliUserPage-Group-${group.code}`"
             :disabled="editingDisabled"
             :disabled-reason="editingDisabledReason"
             :first-open="index === 0"
