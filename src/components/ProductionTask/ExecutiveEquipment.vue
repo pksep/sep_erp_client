@@ -613,6 +613,7 @@ const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
 
 /** Ограничивает вставку работами того же исполнителя или станка. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
+  canMoveQueueDrag() &&
   !props.queueBusy &&
   (!props.resourceQueueEnabled ||
     (canMoveQueuePosition(event.draggedContext.element) &&
@@ -2845,11 +2846,13 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 const {
   productionQueueDragOptions,
   isPaginationSuspended,
+  canMoveQueueDrag,
   startQueueDrag,
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
   () => props.resourceQueueEnabled,
+  true,
   true
 );
 

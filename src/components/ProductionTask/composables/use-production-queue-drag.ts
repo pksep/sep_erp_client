@@ -13,6 +13,7 @@ const CANCELLED_MOVE_EVENTS = [
   'mousemove',
   'touchmove'
 ] as const;
+const COMPACTION_MOVE_TOLERANCE = 4;
 const CANCELLED_RELEASE_EVENTS = [
   'pointerup',
   'mouseup',
@@ -26,7 +27,8 @@ const CANCELLED_RELEASE_EVENTS = [
 export const useProductionQueueDrag = (
   getScrollElement: () => HTMLElement | null | undefined,
   isEnabled: () => boolean,
-  preserveDropPosition = false
+  preserveDropPosition = false,
+  preserveInitialPosition = false
 ): IProductionQueueDragControls => {
   const isPaginationSuspended = ref(false);
   let origin: IProductionQueueDragOrigin | null = null;
@@ -46,6 +48,10 @@ export const useProductionQueueDrag = (
   let lastFrameTime = 0;
   let pointerX = 0;
   let pointerY = 0;
+  let compactionPointerY: number | null = null;
+
+  /** Сужение само по себе не разрешает перенос на строку, оказавшуюся под курсором. */
+  const canMoveQueueDrag = (): boolean => compactionPointerY === null;
 
   const productionQueueDragOptions = computed<IProductionQueueDragOptions>(
     () =>
@@ -101,7 +107,8 @@ export const useProductionQueueDrag = (
   const captureOrigin = (
     item: HTMLElement,
     element: HTMLElement,
-    oldIndex?: number
+    oldIndex?: number,
+    originalEvent?: MouseEvent | TouchEvent
   ): IProductionQueueDragOrigin | null => {
     const parent = item.parentElement;
 
@@ -110,6 +117,15 @@ export const useProductionQueueDrag = (
     const siblings = Array.from(parent.children).filter(
       child => child.tagName !== 'TEMPLATE'
     );
+    const point =
+      originalEvent &&
+      ('touches' in originalEvent ? originalEvent.touches[0] : originalEvent);
+    const bounds = point ? item.getBoundingClientRect() : null;
+    // Доля высоты удерживает край под курсором даже после изменения размера строки.
+    const grabRatioY =
+      point && bounds && bounds.height > 0
+        ? Math.max(0, Math.min(1, (point.clientY - bounds.top) / bounds.height))
+        : null;
 
     return {
       item,
@@ -117,7 +133,8 @@ export const useProductionQueueDrag = (
       index: oldIndex ?? siblings.indexOf(item),
       scrollElement: element,
       scrollTop: element.scrollTop,
-      scrollLeft: element.scrollLeft
+      scrollLeft: element.scrollLeft,
+      grabRatioY
     };
   };
 
@@ -153,6 +170,31 @@ export const useProductionQueueDrag = (
     }
   };
 
+  /** Совмещает сохранённую точку копии с курсором после перемещения Sortable. */
+  const alignPreviewWithPointer = (): void => {
+    if (
+      !previewElement ||
+      origin?.grabRatioY == null ||
+      !scrollElement?.closest('.production-queue-drag-compact')
+    )
+      return;
+
+    const bounds = previewElement.getBoundingClientRect();
+    const currentOffset = Number.parseFloat(
+      previewElement.style.getPropertyValue(
+        '--production-queue-drag-anchor-offset'
+      ) || '0'
+    );
+    const correction =
+      pointerY - bounds.top - bounds.height * origin.grabRatioY;
+
+    // translate не меняет матрицу transform, которую Sortable обновляет на движении.
+    previewElement.style.setProperty(
+      '--production-queue-drag-anchor-offset',
+      `${currentOffset + correction}px`
+    );
+  };
+
   /** Запоминает положение мыши или пальца, в том числе за границами таблицы. */
   const updatePointer = (event: MouseEvent | TouchEvent): void => {
     const point = 'touches' in event ? event.touches[0] : event;
@@ -161,12 +203,24 @@ export const useProductionQueueDrag = (
 
     pointerX = point.clientX;
     pointerY = point.clientY;
+    // Учитываем только движение после сужения, исключая исходный порог захвата Sortable.
+    if (
+      compactionPointerY !== null &&
+      Math.abs(pointerY - compactionPointerY) >= COMPACTION_MOVE_TOLERANCE
+    )
+      compactionPointerY = null;
+
     updateScrollLoop();
+    // Кадр выполняется после обработчика Sortable, включая его первый сдвиг копии.
+    if (previewElement && origin?.grabRatioY != null) requestScrollFrame();
   };
 
   /** Прокручивает только текущую таблицу; поддерживает колесо и трекпад. */
   const handleWheel = (event: WheelEvent): void => {
     if (!scrollElement || event.ctrlKey) return;
+
+    // Прокрутка во время захвата — явный выбор нового места вставки.
+    if (event.deltaY !== 0) compactionPointerY = null;
 
     // WheelEvent может передавать расстояние в пикселях, строках или страницах.
     const unit =
@@ -178,6 +232,7 @@ export const useProductionQueueDrag = (
 
     scrollElement.scrollTop += event.deltaY * unit;
     scrollElement.scrollLeft += event.deltaX * unit;
+    if (previewElement?.style.position === 'absolute') requestScrollFrame();
     event.preventDefault();
   };
 
@@ -209,7 +264,8 @@ export const useProductionQueueDrag = (
 
   /** Вычисляет скорость из сохранённых границ, без чтения layout при движении мыши. */
   const getScrollDirection = (): number => {
-    if (!viewport) return 0;
+    // Старое положение курсора у края тоже не должно запускать перенос после сужения.
+    if (!viewport || compactionPointerY !== null) return 0;
 
     const { left, right, top, bottom } = viewport;
     const edgeSize = Math.min(64, (bottom - top) / 3);
@@ -294,6 +350,7 @@ export const useProductionQueueDrag = (
     frameId = null;
     if (!scrollElement) return;
 
+    alignPreviewWithPointer();
     if (viewportDirty) measureViewport();
     paintBoundaryOverlay();
     const direction = getScrollDirection();
@@ -316,6 +373,8 @@ export const useProductionQueueDrag = (
     }
 
     scrollElement.scrollTop = next;
+    if (previewElement?.style.position === 'absolute')
+      alignPreviewWithPointer();
     requestScrollFrame();
   };
 
@@ -382,11 +441,15 @@ export const useProductionQueueDrag = (
     window.removeEventListener('mousedown', handleCancelDrag, true);
     window.removeEventListener('contextmenu', handleCancelDrag, true);
     window.removeEventListener('blur', stopQueueDrag);
+    previewElement?.style.removeProperty(
+      '--production-queue-drag-anchor-offset'
+    );
     scrollElement?.classList.remove('production-queue-drag-active');
     scrollElement = null;
     previewElement = null;
     isDragChosen = false;
     origin = null;
+    compactionPointerY = null;
     frameId = null;
     lastFrameTime = 0;
     viewport = null;
@@ -490,7 +553,14 @@ export const useProductionQueueDrag = (
       'oldIndex' in event && typeof event.oldIndex === 'number'
         ? event.oldIndex
         : undefined;
-    origin = captureOrigin(event.item, element, oldIndex);
+    const originalEvent =
+      'originalEvent' in event &&
+      (event.originalEvent instanceof MouseEvent ||
+        (typeof TouchEvent !== 'undefined' &&
+          event.originalEvent instanceof TouchEvent))
+        ? event.originalEvent
+        : undefined;
+    origin = captureOrigin(event.item, element, oldIndex, originalEvent);
     suspendPagination();
     isDragChosen = true;
     window.addEventListener('keydown', handleCancelDrag, true);
@@ -514,11 +584,16 @@ export const useProductionQueueDrag = (
     origin =
       chosenOrigin?.item === event.item
         ? chosenOrigin
-        : captureOrigin(event.item, scrollElement, event.oldIndex);
+        : captureOrigin(
+            event.item,
+            scrollElement,
+            event.oldIndex,
+            event.originalEvent
+          );
     suspendPagination();
     const rowBounds = event.item.getBoundingClientRect();
     pointerX = rowBounds.left;
-    pointerY = rowBounds.top + rowBounds.height / 2;
+    pointerY = rowBounds.top + rowBounds.height * (origin?.grabRatioY ?? 0.5);
 
     if (event.originalEvent) updatePointer(event.originalEvent);
 
@@ -565,9 +640,19 @@ export const useProductionQueueDrag = (
     }
 
     if (scrollElement.closest('.production-queue-drag-compact')) {
-      // При существующей прокрутке компенсируем сжатие строк выше захвата.
+      const compactBounds = event.item.getBoundingClientRect();
+      const grabRatioY = origin?.grabRatioY ?? 0;
+      const anchorOffset =
+        (rowBounds.height - compactBounds.height) * grabRatioY;
+
+      // Компенсируем и соседние строки, и уменьшение самой строки до точки захвата.
       scrollElement.scrollTop +=
-        event.item.getBoundingClientRect().top - rowBounds.top;
+        compactBounds.top - rowBounds.top - anchorOffset;
+
+      alignPreviewWithPointer();
+      // Первый hit-test Sortable ещё видит прежний курсор над уже сжатыми соседями.
+      compactionPointerY =
+        preserveInitialPosition && origin?.grabRatioY != null ? pointerY : null;
       invalidateViewport();
     }
     document.addEventListener('pointermove', updatePointer, true);
@@ -641,6 +726,7 @@ export const useProductionQueueDrag = (
   return {
     productionQueueDragOptions,
     isPaginationSuspended,
+    canMoveQueueDrag,
     startQueueDrag,
     stopQueueDrag
   };

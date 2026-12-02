@@ -78,14 +78,18 @@ describe('прокрутка при переносе строки локальн
   });
 
   /** Привязывает lifecycle composable к настоящему компоненту Vue. */
-  const render = (preserveDropPosition = true): ReturnType<typeof mount> =>
+  const render = (
+    preserveDropPosition = true,
+    preserveInitialPosition = true
+  ): ReturnType<typeof mount> =>
     mount(
       defineComponent({
         setup(): () => VNode {
           controls = useProductionQueueDrag(
             () => scrollElement,
             () => enabled.value,
-            preserveDropPosition
+            preserveDropPosition,
+            preserveInitialPosition
           );
 
           return (): VNode => h('div');
@@ -111,6 +115,146 @@ describe('прокрутка при переносе строки локальн
       scroll: false,
       ghostClass: 'production-queue-drag-placeholder'
     });
+  });
+
+  it('сохраняет прежнюю доступность переноса в остальных компактных таблицах', (): void => {
+    scrollElement.classList.add('production-queue-drag-compact');
+    render(true, false);
+    controls.startQueueDrag({
+      item: row,
+      originalEvent: new MouseEvent('mousemove', { clientX: 180, clientY: 307 })
+    });
+    expect(controls.canMoveQueueDrag()).toBe(true);
+  });
+
+  it.each([-10, 10])(
+    'сохраняет исходное место после сужения до продолжения движения на %s px',
+    (deltaY): void => {
+      scrollElement.classList.add('production-queue-drag-compact');
+      render();
+      controls.startQueueDrag({
+        item: row,
+        originalEvent: new MouseEvent('mousemove', {
+          clientX: 180,
+          clientY: 307
+        })
+      });
+      expect(controls.canMoveQueueDrag()).toBe(false);
+      // Неподвижный курсор и движение вбок не должны переставлять первую строку.
+      movePointer(307, 220);
+      movePointer(308, 220);
+      expect(controls.canMoveQueueDrag()).toBe(false);
+      movePointer(307 + deltaY, 220);
+      expect(controls.canMoveQueueDrag()).toBe(true);
+      controls.stopQueueDrag();
+      expect(controls.canMoveQueueDrag()).toBe(true);
+    }
+  );
+
+  it('разрешает новое место при прокрутке, сохраняя блокировку для горизонтального колеса и Ctrl', (): void => {
+    scrollElement.classList.add('production-queue-drag-compact');
+    render();
+    controls.startQueueDrag({
+      item: row,
+      originalEvent: new MouseEvent('mousemove', { clientX: 180, clientY: 307 })
+    });
+    wheel(0, 0, 30);
+    document.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: 100, ctrlKey: true })
+    );
+    expect(controls.canMoveQueueDrag()).toBe(false);
+    wheel(40);
+    expect(controls.canMoveQueueDrag()).toBe(true);
+  });
+
+  it('не запускает автопрокрутку от старой точки захвата у края до продолжения движения', (): void => {
+    scrollElement.classList.add('production-queue-drag-compact');
+    render();
+    controls.startQueueDrag({
+      item: row,
+      originalEvent: new MouseEvent('mousemove', { clientX: 180, clientY: 460 })
+    });
+    const scrollTop = scrollElement.scrollTop;
+    runFrame();
+    expect(controls.canMoveQueueDrag()).toBe(false);
+    expect(scrollElement.scrollTop).toBe(scrollTop);
+    movePointer(470);
+    runFrame();
+    expect(controls.canMoveQueueDrag()).toBe(true);
+    expect(scrollElement.scrollTop).toBeGreaterThan(scrollTop);
+  });
+
+  it.each([0, 0.5, 1])(
+    'удерживает точку захвата на доле высоты %s при сужении строки',
+    (grabRatioY): void => {
+      scrollElement.classList.add('production-queue-drag-compact');
+      vi.mocked(row.getBoundingClientRect).mockImplementation(
+        (): DOMRect =>
+          scrollElement.classList.contains('production-queue-drag-active')
+            ? new DOMRect(100, 150, 600, 48)
+            : new DOMRect(100, 250, 600, 120)
+      );
+      const preview = document.createElement('tr');
+      preview.className = 'production-queue-drag-preview';
+      preview.style.transform = 'matrix(1, 0, 0, 1, 30, 40)';
+      vi.spyOn(preview, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(130, 290, 600, 48)
+      );
+      document.body.append(preview);
+      render();
+
+      try {
+        controls.startQueueDrag({
+          item: row,
+          originalEvent: new MouseEvent('mousedown', {
+            clientX: 180,
+            clientY: 250 + 120 * grabRatioY
+          })
+        });
+        expect(scrollElement.scrollTop).toBe(300 - 100 - 72 * grabRatioY);
+        expect(
+          preview.style.getPropertyValue(
+            '--production-queue-drag-anchor-offset'
+          )
+        ).toBe(`${-40 + 72 * grabRatioY}px`);
+        // Перемещение Sortable остаётся независимым от поправки точки захвата.
+        expect(preview.style.transform).toBe('matrix(1, 0, 0, 1, 30, 40)');
+        controls.stopQueueDrag();
+        expect(
+          preview.style.getPropertyValue(
+            '--production-queue-drag-anchor-offset'
+          )
+        ).toBe('');
+      } finally {
+        preview.remove();
+      }
+    }
+  );
+
+  it('запоминает нижний край при нажатии до движения, запускающего Sortable', (): void => {
+    scrollElement.classList.add('production-queue-drag-compact');
+    vi.mocked(row.getBoundingClientRect).mockImplementation(
+      (): DOMRect =>
+        scrollElement.classList.contains('production-queue-drag-active')
+          ? new DOMRect(100, 250, 600, 48)
+          : new DOMRect(100, 250, 600, 120)
+    );
+    render();
+    scrollElement.dispatchEvent(
+      Object.assign(new Event('choose'), {
+        item: row,
+        oldIndex: 0,
+        originalEvent: new MouseEvent('mousedown', { clientY: 370 })
+      })
+    );
+    controls.startQueueDrag({
+      item: row,
+      originalEvent: new MouseEvent('mousemove', { clientY: 400 })
+    });
+
+    expect(scrollElement.scrollTop).toBe(300 - 72);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(scrollElement.scrollTop).toBe(300);
   });
 
   it('показывает границу поверх копии строки только в видимой части очереди', (): void => {

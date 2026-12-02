@@ -599,6 +599,7 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
 /** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
+  canMoveQueueDrag() &&
   !props.queueBusy &&
   (props.resourceQueueEnabled
     ? canMoveQueueRow(event.draggedContext.element) &&
@@ -1151,11 +1152,13 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 const {
   productionQueueDragOptions,
   isPaginationSuspended,
+  canMoveQueueDrag,
   startQueueDrag,
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
   () => props.resourceQueueEnabled,
+  true,
   true
 );
 

@@ -22,6 +22,8 @@ export interface IProductionQueueDragOrigin {
   scrollElement: HTMLElement;
   scrollTop: number;
   scrollLeft: number;
+  /** Относительная высота точки захвата: 0 — верх строки, 1 — низ. */
+  grabRatioY: number | null;
 }
 
 /** Геометрия области прокрутки обновляется только при изменении её расположения. */
@@ -62,6 +64,7 @@ export interface IProductionQueueDragOptions {
 export interface IProductionQueueDragControls {
   productionQueueDragOptions: ComputedRef<IProductionQueueDragOptions>;
   isPaginationSuspended: Readonly<Ref<boolean>>;
+  canMoveQueueDrag: () => boolean;
   startQueueDrag: (event: IProductionQueueDragEvent) => void;
   stopQueueDrag: () => void;
 }

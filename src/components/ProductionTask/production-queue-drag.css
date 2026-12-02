@@ -64,6 +64,8 @@
 
 .production-queue-drag-preview {
   display: table !important;
+  /* Сохраняем точку захвата при сужении, не меняя transform библиотеки Sortable. */
+  translate: 0 var(--production-queue-drag-anchor-offset, 0px);
   /* Анимация обычной строки не должна задерживать копию относительно указателя. */
   transition: none !important;
   table-layout: fixed;
