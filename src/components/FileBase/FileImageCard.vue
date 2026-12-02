@@ -163,6 +163,15 @@
             <button
               role="menuitem"
               type="button"
+              :data-testid="`${props.dataTestid}-Accessories`"
+              @click="handleAction('accessories')"
+            >
+              <YIcon :height="16" :name="IconNameEnum.link" :width="16" />
+              Принадлежность
+            </button>
+            <button
+              role="menuitem"
+              type="button"
               :data-testid="`${props.dataTestid}-Select`"
               @click="toggleSelected"
             >
@@ -450,7 +459,9 @@ const shareFile = async (): Promise<void> => {
   );
   url.searchParams.set('fileId', String(props.file.id));
 
-  await copyToClipboard(url.href, 'Ссылка на файл', 'скопирована');
+  await copyToClipboard(url.href, 'Ссылка на файл', 'скопирована', {
+    successType: 's'
+  });
 };
 
 /** Следит за видимостью только когда размер файла действительно нужно запросить. */
