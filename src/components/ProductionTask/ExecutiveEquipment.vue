@@ -2849,7 +2849,8 @@ const {
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
-  () => props.resourceQueueEnabled
+  () => props.resourceQueueEnabled,
+  true
 );
 
 const unmountCloseModal = (): void => {

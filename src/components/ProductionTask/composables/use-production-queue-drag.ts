@@ -25,7 +25,8 @@ const CANCELLED_RELEASE_EVENTS = [
 /** Добавляет прокрутку при переносе, сохраняя сортировку и проверки vuedraggable. */
 export const useProductionQueueDrag = (
   getScrollElement: () => HTMLElement | null | undefined,
-  isEnabled: () => boolean
+  isEnabled: () => boolean,
+  preserveDropPosition = false
 ): IProductionQueueDragControls => {
   const isPaginationSuspended = ref(false);
   let origin: IProductionQueueDragOrigin | null = null;
@@ -36,6 +37,7 @@ export const useProductionQueueDrag = (
   let cancelledSelectionElement: HTMLElement | null = null;
   let frameId: number | null = null;
   let paginationResumeFrame: number | null = null;
+  let dropScrollFrame: number | null = null;
   let viewport: IProductionQueueDragViewport | null = null;
   let viewportDirty = false;
   let headElement: HTMLElement | null = null;
@@ -318,7 +320,10 @@ export const useProductionQueueDrag = (
   };
 
   /** Возвращает обычное выделение текста после отпускания отменённого захвата. */
-  const clearCancelledSelectionGuard = (): void => {
+  const clearCancelledSelectionGuard = (event?: Event): void => {
+    // Отпускание правой кнопки не завершает удержание левой после отмены.
+    if (event instanceof MouseEvent && (event.buttons & 1) !== 0) return;
+
     cancelledSelectionElement?.classList.remove(
       'production-queue-drag-cancelled'
     );
@@ -332,7 +337,19 @@ export const useProductionQueueDrag = (
       window.removeEventListener(eventType, clearCancelledSelectionGuard, true);
     }
 
+    window.removeEventListener(
+      'contextmenu',
+      preventCancelledContextMenu,
+      true
+    );
     resumePagination();
+  };
+
+  /** Подавляет меню правой кнопки, пока после отмены ещё удерживается захват. */
+  const preventCancelledContextMenu = (event: MouseEvent): void => {
+    // contextmenu может прийти после mouseup правой кнопки при зажатой левой.
+    event.preventDefault();
+    event.stopImmediatePropagation();
   };
 
   /** Блокирует выделение и браузерную автопрокрутку, пока кнопка ещё зажата. */
@@ -361,7 +378,9 @@ export const useProductionQueueDrag = (
     scrollElement?.removeEventListener('change', requestScrollFrame);
     boundaryOverlay?.remove();
     boundaryOverlay = null;
-    window.removeEventListener('keydown', handleEscape, true);
+    window.removeEventListener('keydown', handleCancelDrag, true);
+    window.removeEventListener('mousedown', handleCancelDrag, true);
+    window.removeEventListener('contextmenu', handleCancelDrag, true);
     window.removeEventListener('blur', stopQueueDrag);
     scrollElement?.classList.remove('production-queue-drag-active');
     scrollElement = null;
@@ -377,11 +396,54 @@ export const useProductionQueueDrag = (
     resumePagination();
   };
 
-  /** Отменяет активный перенос до change и сохраняет открытое модальное окно. */
-  const handleEscape = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || (!scrollElement && !isDragChosen)) return;
+  /** Удерживает строку у места отпускания после возврата обычной высоты таблицы. */
+  const finishQueueDrag = (): void => {
+    const element = scrollElement;
+    const item = origin?.item;
+    // unchoose приходит перед end: положение фиксируем только один раз.
+    const offset =
+      element && item && element.contains(item)
+        ? item.getBoundingClientRect().top - element.getBoundingClientRect().top
+        : null;
+    const scrollLeft = element?.scrollLeft ?? 0;
 
-    // Перехватываем Esc до обработчиков модалки и стандартного закрытия dialog.
+    stopQueueDrag();
+
+    if (!element || !item || offset === null) return;
+
+    // К этому кадру Sortable и Vue завершат перестановку и снимут сжатие строк.
+    dropScrollFrame = window.requestAnimationFrame((): void => {
+      dropScrollFrame = null;
+      if (getScrollElement() !== element || !element.contains(item)) return;
+
+      // Привязываемся к строке, поскольку прежний scrollTop относится к сжатым строкам.
+      element.scrollTop +=
+        item.getBoundingClientRect().top -
+        element.getBoundingClientRect().top -
+        offset;
+      element.scrollLeft = scrollLeft;
+    });
+  };
+
+  /** Новый захват или уход со страницы отменяет отложенное смещение прошлого переноса. */
+  const cancelDropScrollRestore = (): void => {
+    if (dropScrollFrame === null) return;
+
+    window.cancelAnimationFrame(dropScrollFrame);
+    dropScrollFrame = null;
+  };
+
+  /** Отменяет активный перенос до change и сохраняет открытое модальное окно. */
+  const handleCancelDrag = (event: KeyboardEvent | MouseEvent): void => {
+    const isEscape = event instanceof KeyboardEvent && event.key === 'Escape';
+    const isRightClick =
+      event instanceof MouseEvent &&
+      (event.type === 'contextmenu' || event.button === 2);
+
+    if ((!isEscape && !isRightClick) || (!scrollElement && !isDragChosen))
+      return;
+
+    // Отменяем до обработчиков модалки, контекстного меню и mouseup Sortable.
     event.preventDefault();
     event.stopImmediatePropagation();
     const initial = origin;
@@ -408,6 +470,8 @@ export const useProductionQueueDrag = (
     for (const eventType of CANCELLED_RELEASE_EVENTS) {
       window.addEventListener(eventType, clearCancelledSelectionGuard, true);
     }
+
+    window.addEventListener('contextmenu', preventCancelledContextMenu, true);
   };
 
   /** Разрешает отмену сразу после захвата, до появления копии и первого движения. */
@@ -419,6 +483,7 @@ export const useProductionQueueDrag = (
     if (!element || !('item' in event) || !(event.item instanceof HTMLElement))
       return;
 
+    cancelDropScrollRestore();
     clearCancelledSelectionGuard();
     // DOM-событие choose приходит от Sortable только для допустимого захвата.
     const oldIndex =
@@ -428,11 +493,14 @@ export const useProductionQueueDrag = (
     origin = captureOrigin(event.item, element, oldIndex);
     suspendPagination();
     isDragChosen = true;
-    window.addEventListener('keydown', handleEscape, true);
+    window.addEventListener('keydown', handleCancelDrag, true);
+    window.addEventListener('mousedown', handleCancelDrag, true);
+    window.addEventListener('contextmenu', handleCancelDrag, true);
   };
 
   /** Запускает оформление и прокрутку только после фактического захвата строки. */
   const startQueueDrag = (event: IProductionQueueDragEvent): void => {
+    cancelDropScrollRestore();
     clearCancelledSelectionGuard();
     const chosenOrigin = origin;
     stopQueueDrag();
@@ -513,7 +581,9 @@ export const useProductionQueueDrag = (
       passive: false
     });
     window.addEventListener('blur', stopQueueDrag);
-    window.addEventListener('keydown', handleEscape, true);
+    window.addEventListener('keydown', handleCancelDrag, true);
+    window.addEventListener('mousedown', handleCancelDrag, true);
+    window.addEventListener('contextmenu', handleCancelDrag, true);
     window.addEventListener('scroll', handleViewportScroll, true);
     window.addEventListener('resize', invalidateViewport, { passive: true });
     resizeObserver = new ResizeObserver(invalidateViewport);
@@ -532,7 +602,10 @@ export const useProductionQueueDrag = (
 
   // Закрытие модального окна или отключение сортировки тоже завершает прокрутку.
   watch(isEnabled, enabled => {
-    if (!enabled) stopQueueDrag();
+    if (!enabled) {
+      cancelDropScrollRestore();
+      stopQueueDrag();
+    }
   });
 
   // Отслеживаем также нажатую, но ещё не сдвинутую строку; подписку очищает Vue.
@@ -542,14 +615,20 @@ export const useProductionQueueDrag = (
       if (!element) return;
 
       element.addEventListener('choose', prepareQueueDrag);
+      // Нативный unchoose приходит до возврата DOM-строки библиотекой vuedraggable.
+      if (preserveDropPosition)
+        element.addEventListener('unchoose', finishQueueDrag);
+
       onCleanup((): void => {
         element.removeEventListener('choose', prepareQueueDrag);
+        element.removeEventListener('unchoose', finishQueueDrag);
       });
     },
     { immediate: true }
   );
 
   onBeforeUnmount((): void => {
+    cancelDropScrollRestore();
     stopQueueDrag();
     clearCancelledSelectionGuard();
     if (paginationResumeFrame !== null) {

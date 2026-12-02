@@ -78,13 +78,14 @@ describe('прокрутка при переносе строки локальн
   });
 
   /** Привязывает lifecycle composable к настоящему компоненту Vue. */
-  const render = (): ReturnType<typeof mount> =>
+  const render = (preserveDropPosition = true): ReturnType<typeof mount> =>
     mount(
       defineComponent({
         setup(): () => VNode {
           controls = useProductionQueueDrag(
             () => scrollElement,
-            () => enabled.value
+            () => enabled.value,
+            preserveDropPosition
           );
 
           return (): VNode => h('div');
@@ -138,30 +139,136 @@ describe('прокрутка при переносе строки локальн
     expect(overlay.isConnected).toBe(false);
   });
 
-  it('отменяет перенос по Esc, удаляет копию и освобождает прокрутку до отпускания мыши', async (): Promise<void> => {
+  it.each(['keydown', 'mousedown', 'contextmenu'] as const)(
+    'отменяет перенос через %s, возвращает строку и освобождает прокрутку',
+    async (eventType): Promise<void> => {
+      render();
+      const parent = row.parentElement;
+      const nextRow = document.createElement('tr');
+      parent.append(nextRow);
+      const preview = document.createElement('tr');
+      preview.className = 'production-queue-drag-preview';
+      document.body.append(preview);
+      controls.startQueueDrag({ item: row });
+      wheel(200, 0, 100);
+      parent.append(row);
+      const event =
+        eventType === 'keydown'
+          ? new KeyboardEvent(eventType, {
+              key: 'Escape',
+              bubbles: true,
+              cancelable: true
+            })
+          : new MouseEvent(eventType, {
+              button: 2,
+              buttons: 3,
+              bubbles: true,
+              cancelable: true
+            });
+      window.dispatchEvent(event);
+      await nextTick();
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(controls.isPaginationSuspended.value).toBe(true);
+      expect(preview.isConnected).toBe(false);
+      expect(window.cancelAnimationFrame).toHaveBeenCalledWith(17);
+      expect(wheel(100).defaultPrevented).toBe(false);
+      expect(
+        scrollElement.classList.contains('production-queue-drag-active')
+      ).toBe(false);
+      runFrame();
+      expect(scrollElement.scrollTop).toBe(300);
+      expect(scrollElement.scrollLeft).toBe(0);
+      expect(parent.firstElementChild).toBe(row);
+      expect(parent.lastElementChild).toBe(nextRow);
+    }
+  );
+
+  it.each(['mousedown', 'contextmenu'])(
+    'отменяет захват правой кнопкой через %s до первого движения',
+    (eventType): void => {
+      render();
+      scrollElement.dispatchEvent(
+        Object.assign(new Event('choose'), { item: row, oldIndex: 0 })
+      );
+      const event = new MouseEvent(eventType, {
+        button: 2,
+        buttons: 3,
+        bubbles: true,
+        cancelable: true
+      });
+      const downstream = vi.fn();
+      document.addEventListener(eventType, downstream);
+
+      try {
+        document.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(true);
+        expect(downstream).not.toHaveBeenCalled();
+        expect(scrollElement.scrollTop).toBe(300);
+        expect(controls.isPaginationSuspended.value).toBe(true);
+      } finally {
+        document.removeEventListener(eventType, downstream);
+      }
+    }
+  );
+
+  it('ждёт отпускания левой кнопки после отмены правой и подавляет позднее меню', (): void => {
     render();
-    const preview = document.createElement('tr');
-    preview.className = 'production-queue-drag-preview';
-    document.body.append(preview);
     controls.startQueueDrag({ item: row });
-    const event = new KeyboardEvent('keydown', {
-      key: 'Escape',
-      bubbles: true,
+    window.dispatchEvent(
+      new MouseEvent('mousedown', { button: 2, buttons: 3 })
+    );
+    window.dispatchEvent(new MouseEvent('mouseup', { button: 2, buttons: 1 }));
+    const contextMenu = new MouseEvent('contextmenu', {
+      button: 2,
       cancelable: true
     });
-    window.dispatchEvent(event);
-    await nextTick();
+    window.dispatchEvent(contextMenu);
+    const heldMove = new MouseEvent('mousemove', {
+      buttons: 1,
+      cancelable: true
+    });
+    window.dispatchEvent(heldMove);
 
-    expect(event.defaultPrevented).toBe(true);
+    expect(contextMenu.defaultPrevented).toBe(true);
+    expect(heldMove.defaultPrevented).toBe(true);
     expect(controls.isPaginationSuspended.value).toBe(true);
-    expect(preview.isConnected).toBe(false);
-    expect(window.cancelAnimationFrame).toHaveBeenCalledWith(17);
-    expect(wheel(100).defaultPrevented).toBe(false);
-    expect(
-      scrollElement.classList.contains('production-queue-drag-active')
-    ).toBe(false);
+
+    window.dispatchEvent(new MouseEvent('mouseup', { button: 0, buttons: 0 }));
+    const normalMenu = new MouseEvent('contextmenu', {
+      button: 2,
+      cancelable: true
+    });
+    window.dispatchEvent(normalMenu);
     runFrame();
-    expect(scrollElement.scrollTop).toBe(300);
+    runFrame();
+
+    expect(normalMenu.defaultPrevented).toBe(false);
+    expect(controls.isPaginationSuspended.value).toBe(false);
+  });
+
+  it('сохраняет обычные клики и меню вне переноса и очищает обработчики при уходе', (): void => {
+    const wrapper = render();
+    const idleMenu = new MouseEvent('contextmenu', { cancelable: true });
+    window.dispatchEvent(idleMenu);
+    expect(idleMenu.defaultPrevented).toBe(false);
+
+    controls.startQueueDrag({ item: row });
+    for (const button of [0, 1]) {
+      const event = new MouseEvent('mousedown', { button, cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(wheel(20).defaultPrevented).toBe(true);
+    window.dispatchEvent(
+      new MouseEvent('mousedown', { button: 2, buttons: 3 })
+    );
+    wrapper.unmount();
+    const menuAfterUnmount = new MouseEvent('contextmenu', {
+      cancelable: true
+    });
+    window.dispatchEvent(menuAfterUnmount);
+    expect(menuAfterUnmount.defaultPrevented).toBe(false);
   });
 
   it('возвращает высоту соседей до восстановления глубокой прокрутки по Esc', (): void => {
@@ -199,6 +306,95 @@ describe('прокрутка при переносе строки локальн
       scrollElement.classList.contains('production-queue-drag-active')
     ).toBe(false);
     expect(scrollElement.scrollTop).toBe(800);
+  });
+
+  it.each([900, -150])(
+    'удерживает место вставки при изменении высоты строк на %s пикселей',
+    async (heightChange): Promise<void> => {
+      render();
+      controls.startQueueDrag({ item: row });
+      // Колесо доводит таблицу до места вставки, отличного от места захвата.
+      wheel(200);
+      scrollElement.dispatchEvent(new Event('unchoose'));
+      // Отложенные Vue-события end/unchoose не должны терять сохранённую привязку.
+      controls.stopQueueDrag();
+      controls.stopQueueDrag();
+
+      // Vue обновляет порядок, а обычная высота строк сдвигает место вставки.
+      let rowTop = 250 + heightChange;
+      vi.mocked(row.getBoundingClientRect).mockImplementation(
+        (): DOMRect =>
+          new DOMRect(100, rowTop - (scrollElement.scrollTop - 500), 600, 60)
+      );
+      // Временное изъятие строки из DOM может сбросить прокрутку в начало.
+      scrollElement.scrollTop = 0;
+      await nextTick();
+      runFrame();
+
+      expect(scrollElement.scrollTop).toBe(500 + heightChange);
+      expect(row.getBoundingClientRect().top).toBe(250);
+      expect(controls.isPaginationSuspended.value).toBe(true);
+      // Восстановление однократное и не мешает дальнейшей ручной прокрутке.
+      rowTop += 100;
+      expect(wheel(20).defaultPrevented).toBe(false);
+    }
+  );
+
+  it('после drop сохраняет горизонтальную прокрутку и пропускает удалённую строку', (): void => {
+    render();
+    controls.startQueueDrag({ item: row });
+    wheel(100, 0, 120);
+    scrollElement.dispatchEvent(new Event('unchoose'));
+    scrollElement.scrollLeft = 0;
+    runFrame();
+    expect(scrollElement.scrollLeft).toBe(120);
+
+    controls.startQueueDrag({ item: row });
+    scrollElement.dispatchEvent(new Event('unchoose'));
+    row.remove();
+    scrollElement.scrollTop = 50;
+    runFrame();
+    expect(scrollElement.scrollTop).toBe(50);
+  });
+
+  it('сохраняет прежнее завершение переноса в остальных таблицах', (): void => {
+    render(false);
+    controls.startQueueDrag({ item: row });
+    scrollElement.dispatchEvent(new Event('unchoose'));
+    controls.stopQueueDrag();
+    vi.mocked(row.getBoundingClientRect).mockReturnValue(
+      new DOMRect(100, 1000, 600, 60)
+    );
+    runFrame();
+    expect(scrollElement.scrollTop).toBe(300);
+  });
+
+  it('отменяет восстановление места вставки при размонтировании', (): void => {
+    const wrapper = render();
+    controls.startQueueDrag({ item: row });
+    scrollElement.dispatchEvent(new Event('unchoose'));
+    vi.mocked(window.cancelAnimationFrame).mockClear();
+    wrapper.unmount();
+
+    // Удаляем оба отложенных кадра: восстановление позиции и возврат пагинации.
+    expect(window.cancelAnimationFrame).toHaveBeenCalledTimes(2);
+  });
+
+  it('не применяет место вставки при нативном unchoose во время отмены по Esc', (): void => {
+    render();
+    controls.startQueueDrag({ item: row });
+    wheel(200);
+    // При отмене Sortable завершает перенос, пока строка временно вынута из DOM.
+    row.parentElement.addEventListener('mouseup', (): void => {
+      scrollElement.dispatchEvent(new Event('unchoose'));
+    });
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    vi.mocked(row.getBoundingClientRect).mockReturnValue(
+      new DOMRect(100, 1000, 600, 60)
+    );
+    runFrame();
+
+    expect(scrollElement.scrollTop).toBe(300);
   });
 
   it('отменяет захват до первого движения и не передаёт этот Esc обработчику модалки', (): void => {
