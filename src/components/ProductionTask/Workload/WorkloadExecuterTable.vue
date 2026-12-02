@@ -179,11 +179,7 @@
             ]"
             :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
           >
-            <span class="workload-executer-table__day-values">
-              <WorkloadDayChains
-                v-if="executer.daysMap[date]?.chains?.length"
-                :chains="executer.daysMap[date].chains"
-              />
+            <WorkloadDayCell :chains="executer.daysMap[date]?.chains">
               <YTooltip
                 v-if="
                   executer.daysMap[date]?.normHours ||
@@ -238,7 +234,7 @@
                   @open="workdayEditor?.open($event)"
                 />
               </span>
-            </span>
+            </WorkloadDayCell>
           </YTableTd>
         </YTableRow>
       </template>
@@ -261,7 +257,7 @@
 </template>
 
 <script setup lang="ts">
-import WorkloadDayChains from './WorkloadDayChains.vue';
+import WorkloadDayCell from './WorkloadDayCell.vue';
 import {
   IWorkloadDay,
   IWorkloadExecuterTableEmit,
@@ -548,10 +544,6 @@ th.workload-executer-table__th {
   outline-offset: 1px;
 }
 
-.workload-executer-table__td_date:has(.workload-day-chain) {
-  vertical-align: top;
-}
-
 .workload-executer-table__td:first-child {
   background-color: var(--surface-overlay);
 }
@@ -589,18 +581,6 @@ th.workload-executer-table__th {
 :global([data-theme='dark'] .workload-executer-table__row_selected),
 :global(.theme-dark .workload-executer-table__row_selected) {
   outline-color: #fff;
-}
-
-/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
-.workload-executer-table__day-values {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  max-width: 100%;
-  text-align: center;
-  white-space: nowrap;
 }
 
 .workload-executer-table__day-details {

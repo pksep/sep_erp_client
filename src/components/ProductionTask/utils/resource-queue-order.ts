@@ -1,4 +1,7 @@
-import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import type {
+  ResourceQueueDrag,
+  ResourceQueueRef
+} from '@/api/interface/resource-queue-snapshot';
 
 /** Возвращает самостоятельный ключ задачи или конкретной доли операции. */
 export const getResourceQueueRefKey = (ref: ResourceQueueRef): string => {
@@ -13,6 +16,36 @@ export const isSameResourceQueueRef = (
   first: ResourceQueueRef,
   second: ResourceQueueRef
 ): boolean => getResourceQueueRefKey(first) === getResourceQueueRefKey(second);
+
+/** Находит точку вставки среди видимых соседей работы с собственной датой. */
+export const getVisibleQueuePredecessor = (
+  change: ResourceQueueDrag,
+  available: readonly ResourceQueueRef[]
+): ResourceQueueRef | null | undefined => {
+  const visible = change.order ?? [];
+  const sourceIndex = visible.findIndex(row =>
+    isSameResourceQueueRef(row, change.source)
+  );
+  if (sourceIndex < 0) return undefined;
+
+  const indices = new Map(
+    available.map((row, index) => [getResourceQueueRefKey(row), index])
+  );
+  // Сначала ищем со стороны выбранной цели. Если там только закреплённые
+  // строки, ближайшая доступная работа с другой стороны тоже задаёт место.
+  const directions = change.placement === 'after' ? [-1, 1] : [1, -1];
+  for (const step of directions) {
+    for (let i = sourceIndex + step; i >= 0 && i < visible.length; i += step) {
+      const index = indices.get(getResourceQueueRefKey(visible[i]));
+      if (index === undefined) continue;
+
+      // Для вставки перед соседом учитываем и скрытого фильтром предшественника.
+      return step < 0 ? available[index] : available[index - 1] ?? null;
+    }
+  }
+
+  return undefined;
+};
 
 /** Показывает выбранный порядок независимо от ещё не пересчитанных дат строк. */
 export const applyResourceQueueOrder = <T>(

@@ -156,7 +156,14 @@ async function main() {
           ].map((day, index) => ({
             ...day,
             workDate: `2099-01-${String(index + 1).padStart(2, '0')}`,
-            chains: index === 0 ? [{ start: '10:00', end: '12:00' }] : [],
+            chains:
+              [
+                [{ start: '10:00', end: '12:00' }],
+                [
+                  { start: '08:00', end: '10:00' },
+                  { start: '13:00', end: '15:00' }
+                ]
+              ][index] ?? [],
             hasReadinessDelay: index === 0 || index === 2,
             datesToCheck: []
           }))
@@ -513,11 +520,66 @@ async function main() {
             0
           );
           const chain = tableCells.locator('.workload-day-chain');
-          assert.equal((await chain.textContent()).trim(), '10:00-12:00');
+          assert.deepEqual(
+            (await chain.allTextContents()).map(text => text.trim()),
+            ['10:00-12:00', '08:00-10:00', '13:00-15:00']
+          );
           assert.equal(
-            await chain.evaluate(element => getComputedStyle(element).fontSize),
+            await chain
+              .first()
+              .evaluate(element => getComputedStyle(element).fontSize),
             '12px'
           );
+
+          // Проверяем обычную высоту и строку с большим списком операций, как на Производстве.
+          for (const height of ['', '280px']) {
+            const positions = await tableCells.evaluateAll(
+              (elements, height) => {
+                elements[0].closest('tr').style.height = height;
+                return elements.slice(0, 3).map(cell => {
+                  const bounds = cell.getBoundingClientRect();
+                  const timing = cell.querySelector('[class$="__timing"]');
+                  const details = cell
+                    .querySelector('[class$="__day-details"]')
+                    .getBoundingClientRect();
+                  const top =
+                    timing?.getBoundingClientRect().top ?? details.top;
+                  const chains = Array.from(
+                    cell.querySelectorAll('.workload-day-chain'),
+                    chain => chain.getBoundingClientRect()
+                  );
+                  return {
+                    offset:
+                      (top + details.bottom - bounds.top - bounds.bottom) / 2,
+                    topInset: chains.length
+                      ? chains[0].top -
+                        bounds.top -
+                        parseFloat(getComputedStyle(cell).paddingTop)
+                      : 0,
+                    gap: chains.length ? top - chains.at(-1).bottom : null
+                  };
+                });
+              },
+              height
+            );
+            for (const { offset, topInset, gap } of positions) {
+              assert.ok(
+                Math.abs(offset) <= 1,
+                `Day values are off-center by ${offset}px`
+              );
+              assert.ok(
+                Math.abs(topInset) <= 1,
+                `Chain is displaced from the top by ${topInset}px`
+              );
+              assert.ok(
+                gap === null || gap >= 3.5,
+                `Chain overlaps day values (gap ${gap}px)`
+              );
+            }
+          }
+          await tableCells.first().evaluate(cell => {
+            cell.closest('tr').style.height = '';
+          });
         }
         const detailAppearance = await detailCells.evaluateAll(elements =>
           elements.map(element => {
@@ -527,9 +589,7 @@ async function main() {
             const details = element.querySelector(
               '.workload-executer-table__day-details'
             );
-            const wrapper = element.querySelector(
-              '.workload-executer-table__day-values'
-            );
+            const wrapper = element.querySelector('.workload-day-cell__values');
             const timingRect = timing?.getBoundingClientRect();
             const wrapperStyle = getComputedStyle(wrapper);
 
