@@ -40,11 +40,15 @@ beforeEach((): void => {
 
 describe('Количество и даты комплектации производственного пути', () => {
   it.each([
-    ['cbed', 'cbeds'],
-    ['detal', 'detals']
+    ['cbed', 'cbeds', -1],
+    ['cbed', 'cbeds', 0],
+    ['cbed', 'cbeds', 92],
+    ['detal', 'detals', -1],
+    ['detal', 'detals', 0],
+    ['detal', 'detals', 92]
   ] as const)(
-    'показывает срок родителя для %s без дочернего ПЗ при полном наличии на складе',
-    async (childType, tableKey): Promise<void> => {
+    'подставляет срок родителя для %s только при дефиците позиции (%s, дефицит %s)',
+    async (childType, tableKey, deficit): Promise<void> => {
       const requiredManufactureDate = '2026-11-20T08:00:00Z';
       api.children.mockResolvedValue({
         cbed: [],
@@ -56,9 +60,11 @@ describe('Количество и даты комплектации произв
             id: 20,
             quantityPerAssembly: 2,
             needsByProductionTask: 8,
-            deficitByProductionTask: 92,
-            freeQuantity: 100,
-            percentCompletion: 100,
+            deficitByProductionTask: deficit,
+            freeQuantity: 8 + deficit,
+            percentCompletion: deficit < 0 ? 88 : 100,
+            // Дефицит других заказов не должен включать срок родителя этой позиции.
+            totalDeficit: -10,
             calculatedCreateTime: null,
             calculateNeedsTime: null,
             productionDelay: null,
@@ -72,23 +78,27 @@ describe('Количество и даты комплектации произв
       ).toBe(true);
 
       expect(table.state[tableKey][0]).toMatchObject({
-        requiredTime: requiredManufactureDate,
+        requiredTime: deficit < 0 ? requiredManufactureDate : null,
         calculatedTimePreapare: null,
         productionDelay: null,
-        percent: 100,
-        freeCount: 100,
+        percent: deficit < 0 ? 88 : 100,
+        freeCount: 8 + deficit,
         demandByPT: 8,
-        deficitByPT: 0
+        deficitByPT: Math.min(deficit, 0)
       });
     }
   );
 
   it.each([
-    ['cbed', 'cbeds'],
-    ['detal', 'detals']
+    ['cbed', 'cbeds', -1],
+    ['cbed', 'cbeds', 0],
+    ['cbed', 'cbeds', 5],
+    ['detal', 'detals', -1],
+    ['detal', 'detals', 0],
+    ['detal', 'detals', 5]
   ] as const)(
-    'сохраняет срок запущенного %s и отсутствие даты без доступного срока',
-    async (childType, tableKey): Promise<void> => {
+    'сохраняет собственный срок %s и отсутствие даты без доступного срока (%s, дефицит %s)',
+    async (childType, tableKey, deficit): Promise<void> => {
       const calculatedCreateTime = '2026-11-19T08:00:00Z';
       api.children.mockResolvedValue({
         cbed: [],
@@ -98,12 +108,18 @@ describe('Количество и даты комплектации произв
         [childType]: [
           {
             id: 20,
+            deficitByProductionTask: deficit,
             calculatedCreateTime,
             requiredManufactureDate: '2026-11-20T08:00:00Z',
             calculateNeedsTime: '2026-11-19T09:00:00Z',
             productionDelay: -60
           },
-          { id: 21, calculatedCreateTime: null, requiredManufactureDate: null }
+          {
+            id: 21,
+            deficitByProductionTask: deficit,
+            calculatedCreateTime: null,
+            requiredManufactureDate: null
+          }
         ]
       });
       const table = useComplectationTable();

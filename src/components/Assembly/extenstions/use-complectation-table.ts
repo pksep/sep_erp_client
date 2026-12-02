@@ -231,9 +231,10 @@ const useComplectationTable = () => {
           calculatedTimeComplectation: cbed.calculatedNeedsComplectTime
             ? String(cbed.calculatedNeedsComplectTime)
             : null,
-          // Без дочернего ПЗ срок берём из первой операции родителя.
+          // Собственный срок сохраняем, а срок родителя нужен только при дефиците позиции.
           requiredTime:
-            cbed.calculatedCreateTime || cbed.requiredManufactureDate
+            cbed.calculatedCreateTime ||
+            (cbed.deficitByProductionTask < 0 && cbed.requiredManufactureDate)
               ? String(
                   cbed.calculatedCreateTime || cbed.requiredManufactureDate
                 )
@@ -269,9 +270,10 @@ const useComplectationTable = () => {
             ? String(detal.calculateNeedsTime)
             : null,
           productionDelay: detalWithDelay.productionDelay ?? null,
-          // Наличие на складе не отменяет дату потребности родителя.
+          // Собственный срок сохраняем, а срок родителя нужен только при дефиците позиции.
           requiredTime:
-            detal.calculatedCreateTime || detal.requiredManufactureDate
+            detal.calculatedCreateTime ||
+            (detal.deficitByProductionTask < 0 && detal.requiredManufactureDate)
               ? String(
                   detal.calculatedCreateTime || detal.requiredManufactureDate
                 )
