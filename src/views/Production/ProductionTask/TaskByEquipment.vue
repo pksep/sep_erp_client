@@ -429,6 +429,7 @@ import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter'
 import type { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import { useViewportTableResult } from './extensions/use-viewport-table-result';
 
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
@@ -437,6 +438,9 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
   'queueTableContainer'
 );
+
+useViewportTableResult(queueTableContainer);
+
 const isNavigatingQueueViolation = ref(false);
 
 const route = useRoute();
@@ -1925,10 +1929,6 @@ onUnmounted(() => {
   font-size: 18px;
 }
 
-.task-by-equipment__table {
-  max-height: calc(100vh - 344px);
-}
-
 .task-by-equipment__equipment {
   color: var(--text-brand);
   font-weight: 700;
@@ -2112,3 +2112,5 @@ onUnmounted(() => {
   min-width: 0;
 }
 </style>
+
+<style src="./production-task-column-selection.css"></style>

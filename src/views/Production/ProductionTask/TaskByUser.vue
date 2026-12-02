@@ -468,6 +468,7 @@ import { storeToRefs } from 'pinia';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import { useViewportTableResult } from './extensions/use-viewport-table-result';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
@@ -582,6 +583,9 @@ const accordionOpenState = reactive({
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
   'queueTableContainer'
 );
+
+useViewportTableResult(queueTableContainer);
+
 const isNavigatingQueueViolation = ref(false);
 const decompositionModal = reactive({
   operationSplitOnly: false,
@@ -2364,3 +2368,5 @@ onUnmounted(() => {
   --height: 76px;
 }
 </style>
+
+<style src="./production-task-column-selection.css"></style>

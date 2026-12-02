@@ -1,0 +1,15 @@
+.production-task-viewport-footer .executive-table .executive-table__row_result {
+  /* Изменение отступа при прокрутке не должно наследовать transition: all строки. */
+  transition-property: background-color, color;
+}
+
+.production-task-viewport-footer
+  .executive-table
+  > .scroll-wrapper__vertical-wrapper
+  > .scroll-wrapper__horizont-wrapper
+  > .scroll-wrapper__track_horizont:not(.scroll-wrapper__track_hide) {
+  /* Полоса остаётся доступной под итогами и не отстаёт при прокрутке страницы. */
+  z-index: 5;
+  opacity: 1;
+  transition-property: opacity;
+}
