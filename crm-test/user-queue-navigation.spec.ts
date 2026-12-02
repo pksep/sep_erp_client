@@ -59,6 +59,151 @@ describe('employee queue navigation', (): void => {
     route.params.userId = '7';
   });
 
+  it('reports the manually dated overlap from the complete table snapshot and resets it with filters', async (): Promise<void> => {
+    const queueRows = [
+      {
+        operationPositionId: 22901,
+        assignmentId: null,
+        startTime: '2026-11-30T11:25:00Z',
+        calculatedCreateTime: '2026-12-01T11:25:00Z'
+      },
+      {
+        operationPositionId: 23959,
+        assignmentId: 12,
+        startTime: '2026-12-01T06:29:00Z',
+        calculatedCreateTime: '2026-12-01T06:49:00Z'
+      }
+    ];
+    fetchPage.mockImplementation(
+      async ({ page }): Promise<ITaskByUserResponse> => ({
+        count: 2,
+        positions: [
+          position(page === 0 ? 22901 : 23959, page === 0 ? null : 12)
+        ],
+        ...(page === 0 ? { queueRows } : {})
+      })
+    );
+    const table = createTable();
+    await table.reload(7);
+    expect(table.queueViolation.value).toEqual({
+      operationPositionId: 23959,
+      assignmentId: 12
+    });
+    expect(await table.loadUntilQueueViolation()).toEqual(
+      table.queueViolation.value
+    );
+    expect(fetchPage.mock.calls.map(([dto]) => dto.page)).toEqual([0, 1]);
+    expect(table.state.data.queueRows).toEqual(queueRows);
+
+    fetchPage.mockResolvedValueOnce({
+      count: 1,
+      positions: [position(22901)],
+      queueRows: [queueRows[0]]
+    });
+    await table.reload(7);
+    expect(table.queueViolation.value).toBeNull();
+  });
+
+  it('uses only visible Board tasks and detects manually dated tasks without querying production pages', async (): Promise<void> => {
+    const tasks = ref<IExecutiveAdditionalRow[]>([
+      {
+        id: 50,
+        startTimeValue: '2026-12-01T05:00:00Z',
+        endTimeValue: '2026-12-01T06:00:00Z'
+      },
+      {
+        id: 51,
+        isManualStartTime: true,
+        startTimeValue: '2026-12-01T05:30:00Z',
+        endTimeValue: '2026-12-01T06:30:00Z'
+      }
+    ]);
+    fetchPage.mockResolvedValue({ positions: [], count: 0, queueRows: [] });
+    const table = createTable(
+      { getAdditionalQueueRows: () => tasks.value },
+      true
+    );
+    await table.reload(7);
+    expect(table.queueViolation.value).toEqual({
+      taskId: 51,
+      assignmentId: null
+    });
+    expect(await table.loadUntilQueueViolation()).toEqual(
+      table.queueViolation.value
+    );
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+    tasks.value = [tasks.value[0]];
+    expect(table.queueViolation.value).toBeNull();
+  });
+
+  it('interleaves Board tasks with the full table and loads sequentially until a page-three task becomes visible', async (): Promise<void> => {
+    const start = Date.parse('2026-12-01T05:00:00Z');
+    const date = (minutes: number): Date => new Date(start + minutes * 60000);
+    const queueRows = Array.from({ length: 160 }, (_, index) => ({
+      operationPositionId: index + 1,
+      assignmentId: null,
+      startTime: date(index),
+      calculatedCreateTime: date(index + 1)
+    }));
+    const task = {
+      id: 50,
+      isManualStartTime: true,
+      startTimeValue: date(81.5),
+      endTimeValue: date(82)
+    };
+    fetchPage.mockImplementation(
+      async ({ page }): Promise<ITaskByUserResponse> => ({
+        count: 160,
+        positions: Array.from({ length: 40 }, (_, index) => ({
+          ...position(page * 40 + index + 1),
+          startTime: date(page * 40 + index)
+        })),
+        ...(page === 0 ? { queueRows } : {})
+      })
+    );
+    const table = createTable({ getAdditionalQueueRows: () => [task] });
+    await table.reload(7);
+    expect(table.queueViolation.value).toEqual({
+      taskId: 50,
+      assignmentId: null
+    });
+    expect(await table.loadUntilQueueViolation()).toEqual(
+      table.queueViolation.value
+    );
+    expect(fetchPage.mock.calls.map(([dto]) => dto.page)).toEqual([0, 1, 2]);
+    expect(table.state.positions).toHaveLength(120);
+  });
+
+  it('keeps explicit table sorting and confirmed queue order when choosing the first mismatch', async (): Promise<void> => {
+    const queueRows = [
+      {
+        operationPositionId: 1,
+        assignmentId: null,
+        startTime: '2026-12-01T05:00:00Z',
+        calculatedCreateTime: '2026-12-01T06:00:00Z'
+      },
+      {
+        operationPositionId: 2,
+        assignmentId: 12,
+        startTime: '2026-12-01T06:00:00Z',
+        calculatedCreateTime: '2026-12-01T07:00:00Z'
+      }
+    ];
+    fetchPage.mockResolvedValue({ positions: [], count: 0, queueRows });
+    const order = ref<ResourceQueueRef[] | null>(null);
+    const table = createTable({ getQueueOrder: () => order.value });
+    await table.reload(7);
+    expect(table.queueViolation.value).toBeNull();
+    order.value = [
+      { operationPositionId: 2, assignmentId: 12 },
+      { operationPositionId: 1, assignmentId: null }
+    ];
+    expect(table.queueViolation.value).toEqual({
+      operationPositionId: 1,
+      assignmentId: null
+    });
+  });
+
   it('loads page 2 then page 3 and stops at the exact share', async (): Promise<void> => {
     const target = { operationPositionId: 81, assignmentId: 12 };
     let active = 0;

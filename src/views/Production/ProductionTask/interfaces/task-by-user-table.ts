@@ -1,5 +1,8 @@
 import type useTaskByUserTable from '../extensions/use-task-by-user-table';
-import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import type {
+  ResourceQueueRef,
+  ResourceQueueTableRow
+} from '@/api/interface/resource-queue-snapshot';
 import type { IExecutiveAdditionalRow } from '@/components/ProductionTask/interface/executive-display-rows';
 import {
   IGetByUser,
@@ -33,8 +36,10 @@ export interface ITaskByUserResponse {
   /** Первая нарушенная операция/доля среди всех страниц текущей выборки. */
   /** Результат проверки приходит только с первой страницей; остальные её не повторяют. */
   queueViolation?: ResourceQueueRef | null;
-  /** Нарушения операций и задач в порядке полной очереди; только первая страница. */
+  /** Нарушения из ответа сервера в порядке таблицы; только первая страница. */
   queueViolations?: ResourceQueueRef[];
+  /** Даты всех отфильтрованных строк ПЗ в порядке таблицы, только с первой страницей. */
+  queueRows?: ResourceQueueTableRow[];
   count?: number;
   positions?: TaskByUserPosition[];
   totalData?: {

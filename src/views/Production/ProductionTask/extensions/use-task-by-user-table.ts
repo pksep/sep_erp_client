@@ -1,5 +1,9 @@
 import { loadQueueViolationTarget } from '@/components/ProductionTask/utils/load-queue-violation-target';
-import { getExecutiveDisplayRows } from '@/components/ProductionTask/utils/executive-display-rows';
+import {
+  getExecutiveDisplayRows,
+  findExecutiveQueueViolation
+} from '@/components/ProductionTask/utils/executive-display-rows';
+import { applyResourceQueueOrder } from '@/components/ProductionTask/utils/resource-queue-order';
 import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import {
@@ -359,8 +363,71 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   let paginationRequest: Promise<void> | null = null;
   let scrollRequest: Promise<void> | null = null;
 
-  /** Выбирает доступное нарушение из снимка, не запрашивая очередь при загрузке задач. */
+  /** Общая таблица смешивает задачи и ПЗ только при сортировке по началу вверх. */
+  const sortByStartTime = computed<boolean>(() => {
+    const [first] = state.sort;
+
+    return (
+      state.sort.length === 0 ||
+      (state.sort.length === 1 &&
+        first.sortField === defaultExecutiveSort.sortField &&
+        first.sortDesc === defaultExecutiveSort.sortDesc)
+    );
+  });
+
+  /** Сопоставляет полный снимок ПЗ с доступными задачами в том же порядке, что и таблица. */
   const queueViolation = computed<ResourceQueueRef | null>(() => {
+    if (state.data.queueRows) {
+      const positions = options.filters.boardTasksOnly
+        ? []
+        : state.data.queueRows.flatMap(row =>
+            row.operationPositionId === undefined
+              ? []
+              : [
+                  {
+                    operationPositionId: row.operationPositionId,
+                    assignmentId: row.assignmentId,
+                    startTimeValue: row.startTime,
+                    calculatedCreateTime: row.calculatedCreateTime
+                  }
+                ]
+          );
+      const rows = applyResourceQueueOrder(
+        getExecutiveDisplayRows(
+          positions,
+          options.getAdditionalQueueRows?.() ?? [],
+          sortByStartTime.value
+        ),
+        options.getQueueOrder?.(),
+        row =>
+          row.kind === 'additional'
+            ? { taskId: row.row.id, assignmentId: null }
+            : {
+                operationPositionId: row.position.operationPositionId,
+                assignmentId: row.position.assignmentId ?? null
+              }
+      );
+
+      return findExecutiveQueueViolation(
+        rows.map(row =>
+          row.kind === 'additional'
+            ? {
+                taskId: row.row.id,
+                assignmentId: null,
+                startTime: row.row.startTimeValue,
+                calculatedCreateTime: row.row.endTimeValue
+              }
+            : {
+                operationPositionId: row.position.operationPositionId,
+                assignmentId: row.position.assignmentId ?? null,
+                startTime: row.position.startTimeValue,
+                calculatedCreateTime: row.position.calculatedCreateTime
+              }
+        )
+      );
+    }
+
+    // Ответ прежней версии сервера продолжает поддерживаться.
     const taskIds = new Set(
       options.getAdditionalQueueRows?.().map(row => row.id) ?? []
     );
@@ -477,7 +544,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
         positions: [],
         count: 0,
         queueViolation: data.queueViolation,
-        queueViolations: data.queueViolations
+        queueViolations: data.queueViolations,
+        queueRows: data.queueRows
       };
     }
 
@@ -504,7 +572,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
           ? data.queueViolation ?? null
           : state.data.queueViolation ?? null,
       queueViolations:
-        page === 0 ? data.queueViolations : state.data.queueViolations
+        page === 0 ? data.queueViolations : state.data.queueViolations,
+      queueRows: page === 0 ? data.queueRows : state.data.queueRows
     };
     state.itemsCount = data.count || 0;
     state.page = page;
@@ -550,6 +619,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     state.isLocatingQueueViolation = false;
     state.data.queueViolation = null;
     state.data.queueViolations = undefined;
+    state.data.queueRows = undefined;
     isRefreshing = true;
 
     try {
@@ -621,7 +691,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
             getExecutiveDisplayRows(
               state.positions,
               options.getAdditionalQueueRows?.() ?? [],
-              state.sort.length === 0,
+              sortByStartTime.value,
               state.positions.length < state.itemsCount,
               options.getQueueOrder?.()
             ).map(row =>
@@ -814,6 +884,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
 
   return {
     queueViolation,
+    sortByStartTime,
     requiredReadyRange,
     handleRequiredReadyRange,
     createExcelExportRequest,

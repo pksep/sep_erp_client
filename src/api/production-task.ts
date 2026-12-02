@@ -5,6 +5,7 @@ import type {
   ResourceQueueMove,
   ResourceQueuePreview,
   ResourceQueueRef,
+  ResourceQueueTableRow,
   ResourceQueuePromote,
   ResourceQueueReset,
   ResourceQueueSnapshot,
@@ -262,6 +263,7 @@ const useProductionTask = () => {
   ): Promise<{
     queueViolation?: ResourceQueueRef | null;
     queueViolations?: ResourceQueueRef[];
+    queueRows?: ResourceQueueTableRow[];
     positions: IGetByUser[];
     totalData: ITotalTimeData;
     user: ModelUser;

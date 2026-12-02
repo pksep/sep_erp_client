@@ -475,7 +475,6 @@ import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import ExecutorBoardTaskRows from './ExecutorBoardTaskRows.vue';
 import { useExecutorBoardTasks } from './extensions/use-executor-board-tasks';
-import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import {
   addExecutorBoardTaskWorkload,
   getExecutorBoardTaskRows
@@ -665,17 +664,7 @@ const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
 
 /** Подставляет строки Доски в общий порядок начала работ. */
-const sortBoardAndProductionByStart = computed<boolean>(() => {
-  const sort = automaticTable.state.sort;
-  const [first] = sort;
-
-  return (
-    sort.length === 0 ||
-    (sort.length === 1 &&
-      first?.sortField === defaultExecutiveSort.sortField &&
-      first.sortDesc === defaultExecutiveSort.sortDesc)
-  );
-});
+const sortBoardAndProductionByStart = automaticTable.sortByStartTime;
 
 let boardPlanningRefreshPending = false;
 
