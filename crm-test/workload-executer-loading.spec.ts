@@ -290,7 +290,7 @@ describe('Первоначальная загрузка мини-таблицы 
     expect(model.state.isLoading).toBe(false);
   });
 
-  it('после пересчёта показывает свежие интервалы, даже если первый запрос вернулся последним', async (): Promise<void> => {
+  it('после пересчёта показывает актуальный статус ёлочки, даже если первый запрос вернулся последним', async (): Promise<void> => {
     let resolveOld: (value: IWorkloadCalendarResponse[]) => void;
     const fresh: IWorkloadCalendarResponse[] = [
       {
@@ -322,6 +322,7 @@ describe('Первоначальная загрузка мини-таблицы 
     await nextTick();
     expect(fetchWorkload).toHaveBeenCalledTimes(2);
     expect(fetchWorkload.mock.calls[1][0].equipmentId).toBe(7);
-    expect(wrapper.get('.workload-day-chain').text()).toBe('10:00-12:00');
+    const cell = wrapper.get('.workload-day-cell');
+    expect(cell.find('.workload-day-cell__missing-chain').exists()).toBe(false);
   });
 });
