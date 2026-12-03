@@ -56,7 +56,9 @@ export interface ITaskActivityReadBoundary {
 }
 
 export interface IActivityCounterProps {
-  count: number;
+  count?: number;
+  text?: string;
+  hint?: string;
   large?: boolean;
 }
 
