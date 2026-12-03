@@ -83,9 +83,7 @@
               />
               <span>
                 <b>{{ index + 1 }}.</b>
-                <template v-if="item.key === 'start'"
-                  >{{ item.label }}
-                </template>
+                {{ item.key === 'start' ? item.label : '' }}
                 {{ formatQueueOption(item.availableStart) }}
               </span>
               <YBadges
