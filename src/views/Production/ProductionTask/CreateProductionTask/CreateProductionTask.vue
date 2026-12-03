@@ -24,9 +24,14 @@
           >
             Создание производственного задания
           </BaseTitle>
-          <h3 v-else class="create-production-task__title-modal">
+          <BaseTitle
+            v-else
+            class="create-production-task__title-modal"
+            data-testid="CreateProductionTask-SelectPositionsTitle"
+            @unmount-support="emits('unmount-support')"
+          >
             {{ isDecomposition ? 'Разделить ПЗ' : 'Выбрать позиции для ПЗ' }}
-          </h3>
+          </BaseTitle>
           <CreateProductionTaskSection
             ref="taskSectionRef"
             v-model="state"
@@ -54,13 +59,14 @@
               data-testid="CreateProductionTask-SelectedContent"
               data-tour-id="CreateProductionTask-SelectedPositions"
             >
-              <h3
+              <BaseTitle
                 v-if="state.inModal"
-                class="create-production-task__title"
+                class="create-production-task__title create-production-task__selected-title"
                 data-testid="CreateProductionTask-title"
+                @unmount-support="emits('unmount-support')"
               >
                 Выбранные позиции
-              </h3>
+              </BaseTitle>
               <div class="create-production-task__table">
                 <CommonTable
                   data-testid="CreateProductionTask-CommonTable-SelectedPositions"
@@ -242,6 +248,7 @@ const route = useRoute();
 const emits = defineEmits<{
   (e: 'unmount-add-position', positionIds: number[]): void;
   (e: 'unmount-decomposition', result: SplitProductionTaskDtoZodType): void;
+  (e: 'unmount-support'): void;
 }>();
 const props = withDefaults(defineProps<ICreateProductionTask>(), {
   mode: CreateProductionTaskMode.create,
@@ -528,6 +535,8 @@ const visibleTour = computed((): TourStep[] => {
 });
 
 const { startThisTour } = useTour('create-production-task-tour', visibleTour);
+
+defineExpose({ visibleTour });
 </script>
 
 <style scoped>
@@ -639,6 +648,14 @@ const { startThisTour } = useTour('create-production-task-tour', visibleTour);
   padding: 0;
 }
 
+.create-production-task__selected-title {
+  --base-title-font-size: var(--base-page-font-size, 18px);
+
+  & :deep(.base-title__title) {
+    font-weight: inherit;
+  }
+}
+
 .in-modal {
   position: relative;
   & .create-production-task {
@@ -647,6 +664,8 @@ const { startThisTour } = useTour('create-production-task-tour', visibleTour);
     background-color: transparent;
   }
   & .create-production-task__title-modal {
+    --base-title-font-size: 1.17em;
+
     font-weight: 700;
     margin: 0 0 15px;
   }
