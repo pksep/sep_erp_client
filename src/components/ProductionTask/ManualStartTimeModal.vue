@@ -84,15 +84,19 @@
               <span>
                 {{ index + 1 }}.
                 <template v-if="item.key === 'start'"
-                  >В начало списка
+                  >{{ item.label }}
                 </template>
                 {{ formatQueueOption(item.availableStart) }}
               </span>
-              <ActivityCounter
+              <YBadges
                 v-for="metric in delayMetrics"
                 :key="metric.key"
-                :hint="`${metric.title}: ${formatDelayCount(item[metric.key])}`"
-                :text="formatDelayCount(item[metric.key])"
+                class="manual-start-time-modal__delay"
+                disabled
+                :aria-label="`${metric.title}: ${formatDelayHours(item[metric.key])}`"
+                :text="formatDelayHours(item[metric.key])"
+                :title="metric.title"
+                :type="delayBadgeType(item[metric.key])"
               />
             </label>
           </template>
@@ -267,6 +271,8 @@ import type {
   ManualStartTimeMode
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import {
+  Badges as YBadges,
+  BadgesTypeEnum,
   BaseFilter as YBaseFilter,
   Button as YButton,
   ButtonTypeEnum,
@@ -278,7 +284,6 @@ import {
   TimePicker as YTimePicker
 } from '@pksep/yui';
 import type { IOption } from '@/components/interface';
-import ActivityCounter from '@/views/TaskBoard/ActivityCounter.vue';
 import { getTimeHoursFromMinutes } from '@/utils/time';
 import { computed, reactive, ref, useId, useTemplateRef, watch } from 'vue';
 
@@ -344,18 +349,25 @@ const delayMetrics = [
   }
 ] as const;
 
-/** Показывает часы с точностью таблицы ПЗ без лишних нулей в маленьком кружке. */
-const formatDelayCount = (minutes: number | null | undefined): string => {
+/** Показывает часы с точностью таблицы ПЗ без лишних нулей. */
+const formatDelayHours = (minutes: number | null | undefined): string => {
   if (minutes == null) return '-';
 
   return String(Number(getTimeHoursFromMinutes(minutes))).replace('.', ',');
+};
+
+/** Нулевое или неизвестное отклонение сохраняет нейтральный цвет. */
+const delayBadgeType = (minutes: number | null | undefined): BadgesTypeEnum => {
+  if (!minutes) return BadgesTypeEnum.default;
+
+  return minutes < 0 ? BadgesTypeEnum.red : BadgesTypeEnum.green;
 };
 
 /** Первая строка предлагает начало очереди, остальные привязаны к предшественнику. */
 const selectionOptions = computed((): IManualStartTimeReference[] => [
   {
     key: 'start',
-    label: 'В начало списка',
+    label: 'В начало',
     availableStart: props.queueSnapshot?.queueStart ?? null
   },
   ...(props.queueSnapshot?.items ?? []).map(item => ({
@@ -633,7 +645,7 @@ watch(
 
 .manual-start-time-modal__queue-layout {
   display: grid;
-  /* Место двух счётчиков берём из зазора перед прежней правой колонкой. */
+  /* Плашкам хватает места и при длинных значениях в часах. */
   grid-template-columns: minmax(max-content, 12fr) minmax(0, 11fr);
   grid-template-rows: auto 264px;
   row-gap: 12px;
@@ -655,8 +667,6 @@ watch(
   overflow-x: hidden;
   /* Оставляем место для рамки и фокуса у краёв прокручиваемой области. */
   padding: 3px 8px 3px 3px;
-  scrollbar-color: var(--text-link) transparent;
-  scrollbar-width: thin;
 }
 
 .manual-start-time-modal__queue-option {
@@ -678,6 +688,11 @@ watch(
 
 .manual-start-time-modal__queue-option > span:first-of-type {
   flex: 1;
+}
+
+.manual-start-time-modal__delay {
+  flex-shrink: 0;
+  line-height: normal;
 }
 
 .manual-start-time-modal__queue-option input {
