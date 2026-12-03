@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { BaseFilter, Search } from '@pksep/yui';
+import { useAuthStore } from '@/stores/auth';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import ProjectsTasksSection from '@/views/TaskBoard/ProjectsTasksSection.vue';
 import TaskCardCounters from '@/views/TaskBoard/TaskCardCounters.vue';
@@ -44,6 +45,53 @@ const project = {
 };
 
 describe('Personal task tables', () => {
+  it.each([
+    { scope: 'created' as const, accessible: [42], expected: [42] },
+    { scope: 'assigned' as const, accessible: [], expected: [] }
+  ])(
+    'removes unavailable saved columns from the $scope request and preferences',
+    async ({ scope, accessible, expected }): Promise<void> => {
+      const storageKey = `task-board-personal-filters:${useAuthStore().getAuth?.id}:${scope}`;
+      const saved = { projectIds: [1], columnIds: [42, 43], assigneeIds: [17] };
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+      const page = { items: [], offset: 0, total: 0, hasMore: false };
+      const columnOptions = accessible.map(id => ({
+        id,
+        projectId: 1,
+        projectTitle: 'ERP',
+        boardTitle: 'Board',
+        title: 'Work'
+      }));
+      fetchPersonalTasks
+        .mockReset()
+        .mockResolvedValueOnce({ ok: true, data: page })
+        .mockResolvedValue({ ok: true, data: { ...page, columnOptions } });
+
+      const props = { scope, title: 'Задачи' };
+      const initial = mount(ProjectsTasksSection, { props });
+      await flushPromises();
+      expect(fetchPersonalTasks).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual(saved);
+      initial.unmount();
+
+      const reopened = mount(ProjectsTasksSection, { props });
+      await flushPromises();
+      const corrected = { ...saved, columnIds: expected };
+      expect(fetchPersonalTasks).toHaveBeenCalledTimes(3);
+      expect(fetchPersonalTasks.mock.lastCall?.[3]).toMatchObject(corrected);
+      expect(
+        reopened.findAllComponents(BaseFilter)[1].props('modelValue')
+      ).toEqual(expected.map(String));
+      expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual(corrected);
+      reopened.unmount();
+
+      mount(ProjectsTasksSection, { props });
+      await flushPromises();
+      expect(fetchPersonalTasks).toHaveBeenCalledTimes(4);
+      expect(fetchPersonalTasks.mock.lastCall?.[3]).toMatchObject(corrected);
+    }
+  );
+
   it('sorts by due date initially and combines all three multiple-choice filters with title search', async (): Promise<void> => {
     const store = useTaskBoardProjectsStore();
     store.projects = [

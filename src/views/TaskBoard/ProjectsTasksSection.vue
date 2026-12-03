@@ -330,7 +330,22 @@ function formatTaskDate(date: Date | null): string {
 
 const { state, loadMore, reload } = usePersonalTaskList(props.scope, query);
 const columnById = computed(
-  () => new Map(state.columnOptions.map(column => [column.id, column]))
+  () => new Map((state.columnOptions ?? []).map(column => [column.id, column]))
+);
+
+// Проверяем сохранённый выбор только после успешной загрузки справочника этой сессии.
+watch(
+  () => state.columnOptions,
+  columns => {
+    if (!columns) return;
+
+    const selected = selectedFilters.value.columnIds;
+    const available = selected.filter(id => columnById.value.has(id));
+    if (available.length === selected.length) return;
+
+    selectedFilters.value = { ...selectedFilters.value, columnIds: available };
+    sectionPreferences.rememberFilters(props.scope, selectedFilters.value);
+  }
 );
 
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
@@ -339,9 +354,10 @@ const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 function filterColumns(
   projectIds: ReadonlySet<number>
 ): IPersonalTaskColumnOption[] {
-  if (!projectIds.size) return state.columnOptions;
+  const columns = state.columnOptions ?? [];
+  if (!projectIds.size) return columns;
 
-  return state.columnOptions.filter(column => projectIds.has(column.projectId));
+  return columns.filter(column => projectIds.has(column.projectId));
 }
 
 /** Берёт всех участников выбранных проектов, независимо от назначений на задачи. */

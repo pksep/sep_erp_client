@@ -22,7 +22,7 @@ export function usePersonalTaskList(
   const state = reactive<IPersonalTaskListState>({
     total: null,
     items: [],
-    columnOptions: [],
+    columnOptions: null,
     offset: 0,
     hasMore: true,
     loading: false,
@@ -63,8 +63,8 @@ export function usePersonalTaskList(
       // Общее число приходит с той же страницей, без отдельного запроса.
       if (state.offset === 0 && result.data.total !== undefined)
         state.total = result.data.total;
-      if (state.offset === 0)
-        state.columnOptions = result.data.columnOptions ?? [];
+      if (state.offset === 0 && result.data.columnOptions)
+        state.columnOptions = result.data.columnOptions;
       state.offset = result.data.offset;
       state.hasMore = result.data.hasMore;
     } catch (error) {
@@ -99,7 +99,7 @@ export function usePersonalTaskList(
   watch(
     [() => auth._sessionRevision, query],
     ([revision], [previousRevision]) => {
-      if (revision !== previousRevision) state.columnOptions = [];
+      if (revision !== previousRevision) state.columnOptions = null;
       void reload();
     },
     { immediate: true, flush: 'sync' }

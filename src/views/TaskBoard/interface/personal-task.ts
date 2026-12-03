@@ -74,7 +74,7 @@ export interface IPersonalTaskColumnOption {
 export interface IPersonalTaskListState {
   total: number | null;
   items: IPersonalTaskItem[];
-  columnOptions: IPersonalTaskColumnOption[];
+  columnOptions: IPersonalTaskColumnOption[] | null;
   offset: number;
   hasMore: boolean;
   loading: boolean;
