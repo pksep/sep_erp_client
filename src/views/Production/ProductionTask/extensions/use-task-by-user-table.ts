@@ -389,7 +389,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                     assignmentId: row.assignmentId,
                     startTimeValue: row.startTime,
                     calculatedCreateTime: row.calculatedCreateTime,
-                    calendar: row.calendar ?? state.data.queueCalendar
+                    calendar: row.calendar ?? state.data.queueCalendar,
                     requiredTime: row.calculatedCreateTime
                   }
                 ]
