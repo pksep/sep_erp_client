@@ -1,23 +1,30 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Единицы измерений
+ * @title Единицы измерения
  * @type Страница
  */
 export const edizmPageTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="EdizmPage-Main"]' },
     content: {
-      title: 'Единицы измерений',
-      description: 'Основные элементы страницы «Единицы измерений».'
+      title: 'Единицы измерения',
+      description:
+        'Справочник единиц измерения ERP. Единицы сгруппированы по типам, например по массе, длине и объёму.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="EdizmTable-Column-Stolbec1-1"]' },
+    attachTo: { element: '[data-tour-id="EdizmTable-Column-FullRecord"]' },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Полная запись',
+      description: 'Полное наименование единицы, например «Килограмм».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="EdizmTable-Column-ShortRecord"]' },
+    content: {
+      title: 'Краткая запись',
+      description: 'Сокращённое обозначение единицы, например «кг».'
     }
   }
 ];

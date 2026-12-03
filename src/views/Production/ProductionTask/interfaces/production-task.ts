@@ -1,5 +1,6 @@
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IProductionTaskHighlightEntity } from '@/components/Production/interface/parent-highlight';
 
 export interface IModalProductionTaskOneProps extends IDataTestidProp {
   productionTaskId: number;
@@ -7,6 +8,10 @@ export interface IModalProductionTaskOneProps extends IDataTestidProp {
 
 export interface IModalProductionTaskOneNewProps extends IYModal {
   id: number | null | undefined;
+  /** Ребёнок, из которого открыли ПЗ его родителей. */
+  parentHighlightSource?: IProductionTaskHighlightEntity | null;
+  /** Известные родители выбранной строки дерева потребности, включая верхние уровни. */
+  parentHighlightEntities?: readonly IProductionTaskHighlightEntity[];
   decompositionOnly?: boolean;
   operationSplitOnly?: boolean;
   allowTaskSplitFromOperation?: boolean;

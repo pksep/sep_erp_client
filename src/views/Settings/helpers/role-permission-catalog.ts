@@ -77,6 +77,12 @@ export const buildRolePermissionCatalogGroups = (
         ? 'Раздел'
         : undefined;
 
-      return { id: group.id, title: group.title, resourceHeading, resources };
+      return {
+        id: group.id,
+        code: group.code,
+        title: group.title,
+        resourceHeading,
+        resources
+      };
     });
 };

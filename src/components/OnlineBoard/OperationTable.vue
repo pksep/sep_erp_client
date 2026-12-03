@@ -790,7 +790,8 @@ const renderImageCell = (data: OperationRenderData): VNodeChild =>
         h(TableImage, {
           class: 'operation-table__image',
           avaAlt: data.item?.entity?.name,
-          avaPath: data.item.entity?.ava_path
+          avaPath: data.item.entity?.ava_path,
+          thumbnailPath: data.item.entity?.ava_thumbnail_path
         })
     }
   );
@@ -1051,6 +1052,9 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
         {
           operationDelays: operation,
           id: operation.id,
+          'data-tour-id': operation.id
+            ? 'OperationTable-OperationCell'
+            : undefined,
           key: `oper_${data.item.id}_${operInx}`,
           class: 'operation-table__td operation-table__td_operation',
           count: operation.actualCount,

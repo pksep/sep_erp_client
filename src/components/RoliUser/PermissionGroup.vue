@@ -6,6 +6,7 @@
     <div class="permission-group__header">
       <button
         class="permission-group__header-button"
+        data-tour-id="PermissionGroup-Heading"
         type="button"
         :aria-expanded="state.isOpen"
         @click="toggle"

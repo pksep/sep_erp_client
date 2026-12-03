@@ -176,7 +176,8 @@ export const addExecutorBoardTaskWorkload = (
   executers: IWorkloadExecuter[],
   tasks: IExecutorBoardTask[],
   executorId: number,
-  executorName = ''
+  executorName = '',
+  executorTabel?: string
 ): IWorkloadExecuter[] => {
   const activeTasks = tasks.filter(
     task =>
@@ -192,7 +193,12 @@ export const addExecutorBoardTaskWorkload = (
     !rows.some(item => item.executer.id === executorId)
   ) {
     rows.push({
-      executer: { id: executorId, label: executorName },
+      executer: {
+        id: executorId,
+        label: executorName,
+        // Табель нужен для создания следующей задачи из строки без ПЗ.
+        ...(executorTabel ? { tabel: executorTabel } : {})
+      },
       isDebt: false,
       // Повторяем двухнедельное окно штатного запроса, без чужих смен и дельт.
       days: Array.from({ length: WORKLOAD_PAGE_DAYS }, (_, index) => {

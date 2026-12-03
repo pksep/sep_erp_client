@@ -9,29 +9,7 @@ export const dolznUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DolznUser-Main"]' },
     content: {
       title: 'Должности сотрудников',
-      description: 'Основные элементы страницы «Должности сотрудников».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="DolznUser-Button-Dobavit-1"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="DolznUser-Button-Redaktirovat-2"]' },
-    content: {
-      title: 'Редактировать',
-      description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="DolznUser-Button-Arhiv-3"]' },
-    content: {
-      title: 'Архив',
-      description: 'Перемещение завершенных заданий в архив.'
+      description: 'Управление справочником должностей.'
     }
   },
   {
@@ -47,37 +25,32 @@ export const dolznUserTour: TourStep[] = [
     },
     content: {
       title: 'Название должности',
-      description: 'Наименование должности сотрудника.'
+      description:
+        'Наименование должности сотрудника. Нажмите на строку, чтобы выбрать должность для редактирования или архивации.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalRoles-Field-NaprimerSlesar-1"]' },
+    attachTo: { element: '[data-tour-id="DolznUser-Button-Dobavit-1"]' },
     content: {
-      title: 'Например: Слесарь',
-      description: 'Поле «Например: Слесарь».'
+      title: 'Добавить',
+      description:
+        'Открывает форму добавления должности. Введите название, при необходимости добавьте описание и нажмите «Сохранить».'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalRoles-Field-VvediteOpisanie-2"]'
-    },
+    attachTo: { element: '[data-tour-id="DolznUser-Button-Redaktirovat-2"]' },
     content: {
-      title: 'Введите описание',
-      description: 'Поле «Введите описание».'
+      title: 'Редактировать',
+      description:
+        'Выберите должность в таблице и откройте форму редактирования. Измените название или описание и нажмите «Сохранить».'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalRoles-Button-Otmenit-1"]' },
+    attachTo: { element: '[data-tour-id="DolznUser-Button-Arhiv-3"]' },
     content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalRoles-Button-Sohranit-2"]' },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      title: 'Архив',
+      description:
+        'Переносит выбранную должность в архив после подтверждения. Системная роль «Администратор» защищена от архивирования.'
     }
   }
 ];

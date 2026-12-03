@@ -314,12 +314,7 @@
                 :data-testid="`${dataTestid}-PendingDate-${executer.executer.id}-${date}`"
               />
 
-              <!-- Цепочки предшествуют часам, отклонению и редактору рабочего дня. -->
-              <span v-else class="workload-table__day-values">
-                <WorkloadDayChains
-                  v-if="executer.daysMap[date]?.chains?.length"
-                  :chains="executer.daysMap[date].chains"
-                />
+              <WorkloadDayCell v-else :chains="executer.daysMap[date]?.chains">
                 <span
                   v-if="
                     executer.daysMap[date]?.normHours ||
@@ -368,7 +363,7 @@
                     @open="workdayEditor?.open($event)"
                   />
                 </span>
-              </span>
+              </WorkloadDayCell>
             </YTableTd>
 
             <YTableTd v-if="canPaginate" class="workload-table__td">
@@ -388,7 +383,7 @@
 </template>
 
 <script setup lang="ts">
-import WorkloadDayChains from './WorkloadDayChains.vue';
+import WorkloadDayCell from './WorkloadDayCell.vue';
 import {
   IWorkloadDay,
   IWorkloadItem,
@@ -684,22 +679,10 @@ const handleClickOnExecuter = (
 }
 
 .workload-table__td_date {
+  /* Дочерняя сетка занимает фактическую высоту строки нативной таблицы. */
+  height: 1px;
   cursor: pointer;
   white-space: nowrap;
-}
-
-.workload-table__td_date:has(.workload-day-chain) {
-  vertical-align: top;
-}
-
-/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
-.workload-table__day-values {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  text-align: center;
 }
 
 .workload-table__day-details {

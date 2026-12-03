@@ -48,6 +48,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-CreateTask"]' },
+    content: {
+      title: 'Создать задачу для исполнителя',
+      description:
+        'Нажмите плюс рядом с фамилией, чтобы создать задачу для этого сотрудника. Исполнитель подставляется в форму. Выберите проект, доску и колонку, заполните задачу и сохраните её. После сохранения загрузка обновится.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
     content: {
       title: 'Задолженность',
@@ -327,6 +335,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-PrevOperationCell"]' },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «часы / минуты», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]'
     },
@@ -337,11 +353,29 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-CurrentOperationCell"]'
+    },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «часы / минуты», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
     content: {
       title: 'Следующая операция',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" class="link">Информация</a> о следующей операции технологического процесса.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-NextOperationCell"]' },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «часы / минуты», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
     }
   },
 
@@ -364,7 +398,7 @@ export const taskByTOperationTour: TourStep[] = [
 ];
 
 export const taskByTOperationColumnTourSelectors: Partial<
-  Record<tablesEnumConfig, string>
+  Record<tablesEnumConfig, string | string[]>
 > = {
   [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
   [tablesEnumConfig.productionTaskId]:
@@ -405,12 +439,18 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.prevOperation]:
+  [tablesEnumConfig.prevOperation]: [
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
-  [tablesEnumConfig.currentOperation]:
+    '[data-tour-id="ExecutiveTable-PrevOperationCell"]'
+  ],
+  [tablesEnumConfig.currentOperation]: [
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
-  [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
+    '[data-tour-id="ExecutiveTable-CurrentOperationCell"]'
+  ],
+  [tablesEnumConfig.nextOperation]: [
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
+    '[data-tour-id="ExecutiveTable-NextOperationCell"]'
+  ]
 };
 
 export const taskByTOperationFooterTourSelectors = [

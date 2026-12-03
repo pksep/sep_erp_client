@@ -502,7 +502,7 @@
                   class="table-complect__wrapper"
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Image-wrapper`"
                 >
-                  <BaseImage
+                  <TableImagePreview
                     class="table-complect__image"
                     :alt="item.name"
                     :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
@@ -976,7 +976,7 @@ import {
   TableComplectSortField
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
-import BaseImage from '@/UI/Files/BaseImage.vue';
+import TableImagePreview from '@/UI/Files/TableImagePreview.vue';
 import {
   ActionEntityTypes,
   IzdType,

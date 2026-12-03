@@ -1,3 +1,4 @@
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import {
   DetalWorkpieceCharacteristics,
   GetProductionTaskByEquipmentDtoZodType,
@@ -30,6 +31,8 @@ export interface ITaskByEquipmentTableOptions {
 }
 
 export interface ITaskByEquipmentResponse {
+  /** Результат проверки приходит только с первой страницей; остальные её не повторяют. */
+  queueViolation?: ResourceQueueRef | null;
   count?: number;
   equipment?: ModelEquipment;
   positions?: TaskByEquipmentPosition[];

@@ -138,6 +138,105 @@ describe('локальная производственная очередь', (
     expect(changed).toHaveBeenCalledOnce();
   });
 
+  it.each([true, false])(
+    'ставит задачу доски первой при переносе наверх (сосед со своим расчётом: %s)',
+    async relativeTarget => {
+      const task = { taskId: 930, assignmentId: null };
+      const firstRow = relativeTarget
+        ? { operationPositionId: 12, assignmentId: null }
+        : target;
+      api.fetchResourceQueue.mockResolvedValue({
+        ...snapshot(),
+        sourceAfter: hidden
+      });
+
+      await queue.drag({
+        source: task,
+        target: firstRow,
+        placement: 'before',
+        relativeTarget,
+        order: [task, firstRow, hidden]
+      });
+
+      expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({
+        ...scope,
+        revision: 5,
+        source: task,
+        after: null
+      });
+    }
+  );
+
+  it('сохраняет предшественника при переносе в середину перед строкой со своим расчётом', async (): Promise<void> => {
+    const fixed = { operationPositionId: 12, assignmentId: null };
+    api.fetchResourceQueue.mockResolvedValue({
+      ...snapshot(),
+      sourceAfter: target
+    });
+
+    await queue.drag({
+      source,
+      target: fixed,
+      placement: 'before',
+      relativeTarget: true,
+      order: [hidden, source, fixed]
+    });
+
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({
+      ...scope,
+      revision: 5,
+      source,
+      after: hidden
+    });
+  });
+
+  it('ставит задачу на десятую видимую строку при переносе вниз к операции с ручной датой', async (): Promise<void> => {
+    const task = { taskId: 930, assignmentId: null };
+    const fixed = { operationPositionId: 12, assignmentId: null };
+    const automatic = Array.from({ length: 8 }, (_, i) => ({
+      operationPositionId: 100 + i,
+      assignmentId: null
+    }));
+    api.fetchResourceQueue.mockResolvedValue({
+      ...snapshot(),
+      items: automatic,
+      sourceAfter: automatic[3]
+    });
+
+    await queue.drag({
+      source: task,
+      target: fixed,
+      placement: 'after',
+      relativeTarget: true,
+      order: [...automatic, fixed, task]
+    });
+
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ source: task, after: automatic[7] })
+    );
+  });
+
+  it('при переносе вверх учитывает скрытого предшественника следующей доступной строки', async (): Promise<void> => {
+    const fixed = { operationPositionId: 12, assignmentId: null };
+    const otherAssignment = { ...target, assignmentId: 8 };
+    api.fetchResourceQueue.mockResolvedValue({
+      ...snapshot(),
+      sourceAfter: target
+    });
+
+    await queue.drag({
+      source,
+      target: fixed,
+      placement: 'before',
+      relativeTarget: true,
+      order: [otherAssignment, source, fixed, target]
+    });
+
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ source, after: hidden })
+    );
+  });
+
   it('использует один контракт для точки вставки из модалки', async (): Promise<void> => {
     await queue.load(source);
     await queue.move(source, target);

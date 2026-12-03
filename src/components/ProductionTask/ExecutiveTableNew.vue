@@ -137,6 +137,8 @@
             <YTableRow
               class="executive-table__row production-queue-drag-compact-row"
               is-observed
+              :data-assignment-id="position.assignmentId ?? 'primary'"
+              :data-operation-position-id="position.operationPosId"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
               <template #default>
@@ -1262,20 +1264,6 @@ const renderSortableExecutiveHeader = (
 };
 
 /**
- * Проверяет, относится ли колонка к операциям.
- * @param key - Ключ колонки таблицы.
- * @returns true, если колонка содержит карточку операции.
- */
-const isOperationColumn = (key: tablesEnumConfig): boolean => {
-  // Эти колонки имеют растянутый skeleton и общий класс позиционирования.
-  return [
-    tablesEnumConfig.prevOperation,
-    tablesEnumConfig.currentOperation,
-    tablesEnumConfig.nextOperation
-  ].includes(key);
-};
-
-/**
  * Возвращает css-класс для ячейки отметки.
  * @param key - Ключ колонки отметки.
  * @returns Css-класс внутренней ячейки отметки.
@@ -1811,6 +1799,15 @@ const renderOperationCell = (
     {
       operationDelays: operation?.operationDelays,
       id: operation?.id,
+      'data-tour-id': operation?.id
+        ? {
+            [tablesEnumConfig.prevOperation]:
+              'ExecutiveTable-PrevOperationCell',
+            [tablesEnumConfig.currentOperation]:
+              'ExecutiveTable-CurrentOperationCell',
+            [tablesEnumConfig.nextOperation]: 'ExecutiveTable-NextOperationCell'
+          }[key]
+        : undefined,
       class: 'executive-table__td',
       count: operation?.total,
       dateExecute: operation?.dateExecute,
@@ -3358,24 +3355,6 @@ td.executive-table__td_name {
 
 .executive-table__td_operation {
   position: relative;
-}
-
-.executive-table__skeleton {
-  min-height: 1lh;
-}
-
-.executive-table__skeleton_image {
-  width: 85px;
-  height: 75px;
-  margin: 0 auto;
-}
-
-.executive-table__skeleton_operation {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
 }
 
 .executive-table__executer-button {

@@ -1,17 +1,18 @@
 <template>
   <div class="table__image-div" :data-testid="props.dataTestid">
-    <BaseImage
+    <TableImagePreview
       class="table__image"
       :alt="avaAlt"
       :scrolled-element
       :src="props.avaPath"
+      :thumbnail-path="props.thumbnailPath"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { ITableImageProps } from '@/UI/interfaces/table-image';
-import BaseImage from '@/UI/Files/BaseImage.vue';
+import TableImagePreview from '@/UI/Files/TableImagePreview.vue';
 
 const props = withDefaults(defineProps<ITableImageProps>(), {
   dataTestid: 'TableImage'

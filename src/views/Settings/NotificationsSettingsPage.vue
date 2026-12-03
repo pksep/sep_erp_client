@@ -29,11 +29,13 @@
           class="notifications-settings-page__accordions"
         >
           <NotificationAccordion
+            data-tour-id="NotificationsSettingsPage-Bases"
             :disabled="!canChangeNotificationsSettings"
             :entities="['product', 'cbed', 'detal', 'material']"
             :title="$tt('notifications.groups.base')"
           />
           <NotificationAccordion
+            data-tour-id="NotificationsSettingsPage-Settings"
             :disabled="!canChangeNotificationsSettings"
             :entities="['user']"
             :title="$tt('notifications.groups.settings')"

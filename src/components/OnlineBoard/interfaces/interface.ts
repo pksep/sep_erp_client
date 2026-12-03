@@ -4,6 +4,7 @@ import {
   ActionEntityTypes,
   AssembleIzdEnum,
   IFiltersByUserProductionTask,
+  IGetDeficitsDetalByProductionTask,
   ModelMarks,
   ModelOperation,
   ModelProductionTask,
@@ -29,12 +30,19 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 export interface IOnlineBoardProductionEntity {
   attention?: boolean;
   ava_path?: string | null;
+  ava_thumbnail_path?: string | null;
   description?: string | null;
   designation?: string | null;
   discontinued?: boolean;
   id: number;
   name?: string | null;
   warehouseReadinessDate?: string | Date | null;
+}
+
+/** Поддерживает миниатюры и ответы сервера, где они ещё не передаются. */
+export interface IOnlineBoardProductionMOItem
+  extends IGetDeficitsDetalByProductionTask {
+  detalThumbnailPath?: string | null;
 }
 
 export interface IOnlineBoardProductionOperation extends ModelOperation {

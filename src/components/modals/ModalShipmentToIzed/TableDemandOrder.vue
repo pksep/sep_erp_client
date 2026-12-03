@@ -295,7 +295,7 @@
                     :key="idt"
                     v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
                     class="table-demand-order__production-task link"
-                    @click="handleClickOnProductionOrderNumber(task)"
+                    @click="handleClickOnProductionOrderNumber(task, item)"
                   >
                     <ProductionTaskNumber
                       :production-task-id="task.documentId"
@@ -395,6 +395,7 @@
           <ModalOneProductionTaskNew
             :id="state.selectedId"
             :open="state.isShowProducionModal"
+            :parent-highlight-entities="state.parentHighlightEntities"
             @unmount-close="unmountCloseModal"
           />
 
@@ -429,6 +430,7 @@ import {
   ITableDemandOrderTransformItem
 } from '@/components/modals/ModalShipmentToIzed/interface';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import type { IProductionTaskHighlightEntity } from '@/components/Production/interface/parent-highlight';
 import ParentIcon from '@/UI/Icons/ParentIcon.vue';
 import { ITableOrderCountObject } from '@/UI/Table/interface';
 import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
@@ -470,6 +472,7 @@ const state = reactive<{
   isShowShipmentsModal: boolean;
   isShowStockOrderModal: boolean;
   isShowProducionModal: boolean;
+  parentHighlightEntities: IProductionTaskHighlightEntity[];
   isShowMaterialInformationModal: boolean;
   isShowOperationPathModal: boolean;
   isShowOperationPathMetalloworkingModal: boolean;
@@ -482,6 +485,7 @@ const state = reactive<{
   isShowShipmentsModal: false,
   isShowStockOrderModal: false,
   isShowProducionModal: false,
+  parentHighlightEntities: [],
   isShowMaterialInformationModal: false,
   isShowOperationPathModal: false,
   isShowOperationPathMetalloworkingModal: false,
@@ -554,6 +558,7 @@ const unmountCloseModal = (): void => {
 
   // Скрываем модальное окно заказа на производство.
   state.isShowProducionModal = false;
+  state.parentHighlightEntities = [];
 
   // Скрываем модальное окно пути сборки.
   state.isShowOperationPathModal = false;
@@ -604,9 +609,18 @@ const handleClickOnStockOrderNumber = (item: PlanningOrderDocument): void => {
   state.isShowStockOrderModal = true;
 };
 
+/** Выделяет родителей при переходе по ПЗ родительской строки потребности. */
 const handleClickOnProductionOrderNumber = (
-  productionTask: PlanningOrderDocument
+  productionTask: PlanningOrderDocument,
+  item: ITableDemandOrderItem
 ): void => {
+  const source = props.parentHighlightSource;
+  // ПЗ самого ребёнка открывается без выделения, даже если содержит его родителей.
+  state.parentHighlightEntities =
+    source &&
+    (item.entityId !== source.entityId || item.entityType !== source.entityType)
+      ? [{ entityId: item.entityId, entityType: item.entityType }]
+      : [];
   state.selectedId = productionTask.documentId;
   state.isShowProducionModal = true;
 };
