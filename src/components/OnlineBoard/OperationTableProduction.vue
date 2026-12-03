@@ -51,7 +51,7 @@
             }"
             :colspan="timeColumnItems.length"
           >
-            Время выполнения ч/мин.
+            Время выполнения чч:мм.
           </YTableTh>
         </template>
       </YHeadTableRow>
@@ -1547,7 +1547,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              'Просрочка готовности начала работ, чч:мм',
               'OperationTableProduction-thWorkStartReadinessDelay',
               'OperationTableProduction-thWorkStartReadinessDelay',
               false
@@ -1565,7 +1565,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionSortHeader(
               data,
-              'Просрочка расчётного начала работ, ч',
+              'Просрочка расчётного начала работ, чч:мм',
               'OperationTableProduction-thCalculatedStartTimeDelay',
               'OperationTableProduction-thCalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay,
@@ -1585,7 +1585,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionSortHeader(
               data,
-              'Просрочка изготовления, ч',
+              'Просрочка изготовления, чч:мм',
               'OperationTableProduction-thProductionDelay',
               'OperationTableProduction-thProductionDelay',
               ProductionPlanSortField.productionDelay,

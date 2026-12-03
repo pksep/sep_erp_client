@@ -1067,12 +1067,12 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 12
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
+    label: 'Просрочка готовности начала работ, чч:мм',
     field: tablesEnumConfig.workStartReadinessDelay,
     position: 13
   },
   {
-    label: 'Просрочка расчетного начала работ, ч',
+    label: 'Просрочка расчетного начала работ, чч:мм',
     field: tablesEnumConfig.calculatedStartTimeDelay,
     position: 15
   },
@@ -1097,7 +1097,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 19
   },
   {
-    label: 'Просрочка изготовления, ч',
+    label: 'Просрочка изготовления, чч:мм',
     field: tablesEnumConfig.productionDelay,
     position: 20
   },
@@ -1112,7 +1112,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 22
   },
   {
-    label: 'Время на изготовление ч/мин',
+    label: 'Время на изготовление чч:мм',
     field: tablesEnumConfig.timeToProduction,
     position: 23
   },

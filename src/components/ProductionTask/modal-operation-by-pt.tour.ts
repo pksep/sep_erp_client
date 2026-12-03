@@ -79,8 +79,8 @@ export const modalOperationByPtTour: TourStep[] = [
         '[data-tour-id="ModalOperationByPt-Column-VremyaNaIzgotovlenieChMin-2"]'
     },
     content: {
-      title: 'Время на изготовление ч/мин',
-      description: 'Время на изготовление ч/мин для текущей записи.'
+      title: 'Время на изготовление чч:мм',
+      description: 'Время на изготовление чч:мм для текущей записи.'
     }
   },
   {
@@ -435,8 +435,8 @@ export const modalOperationByPtTour: TourStep[] = [
         '[data-tour-id="OperationByPTTable-Column-VremyaVypolneniya1ShtChMin-4"]'
     },
     content: {
-      title: 'Время выполнения 1 шт ч/мин',
-      description: 'Время выполнения 1 шт ч/мин для текущей записи.'
+      title: 'Время выполнения 1 шт чч:мм',
+      description: 'Время выполнения 1 шт чч:мм для текущей записи.'
     }
   },
   {

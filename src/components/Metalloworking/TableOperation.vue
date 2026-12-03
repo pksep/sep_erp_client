@@ -101,7 +101,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnCalculateNeedsTime`"
       />
 
-      <!-- Просрочка изготовления, ч -->
+      <!-- Просрочка изготовления, чч:мм -->
       <col
         style="width: 100px"
         :class="{
@@ -389,7 +389,7 @@
             handleChangeSort(ProductionPlanSortField.productionDelay)
           "
         >
-          Просрочка изготовления, ч
+          Просрочка изготовления, чч:мм
         </TableThSort>
 
         <YTableTh
@@ -479,7 +479,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
         >
-          Норма времени ч/мин
+          Норма времени чч:мм
         </YTableTh>
 
         <YTableTh
@@ -516,7 +516,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
         >
-          Отработано ч/мин
+          Отработано чч:мм
         </YTableTh>
 
         <YTableTh
@@ -773,7 +773,7 @@
             />
           </YTableTd>
 
-          <!-- Просрочка изготовления, ч -->
+          <!-- Просрочка изготовления, чч:мм -->
           <YTableTd
             v-number-colored.isPositive
             class="table-operation-new__td center"

@@ -181,11 +181,11 @@
         >
           <YTooltip
             class="deficit-cbed-table__tooltip"
-            hint="Норма времени на одну единицу ч/мин"
+            hint="Норма времени на одну единицу чч:мм"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThTimeNorm-Tooltip`"
           >
-            Норма времени на одну единицу ч/мин
+            Норма времени на одну единицу чч:мм
           </YTooltip>
         </YTableTh>
 

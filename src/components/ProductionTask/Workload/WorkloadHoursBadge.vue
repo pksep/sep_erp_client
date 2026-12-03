@@ -1,10 +1,10 @@
 <template>
   <span
     class="workload-hours-badge"
+    title="Загрузка по дате начала / продолжительность рабочего дня, чч:мм"
     :class="{
       'workload-hours-badge_overdue': hasReadinessDelay
     }"
-    :title="`Загрузка по дате начала / продолжительность рабочего дня, ${hoursMinutesFormat ? 'чч:мм' : 'ч'}`"
   >
     {{ formatWorkloadHours(totalMinutes) }}/{{
       formatWorkloadHours(workdayMinutes)
@@ -28,16 +28,10 @@ const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
 
 const totalMinutes = computed<number>(() => Math.round(props.minutes));
 
-/** Показывает целые часы как в макете, сохраняя минуты при неполном часе. */
+/** Показывает загрузку и норму дня в одном формате для всех ресурсов. */
 const formatWorkloadHours = (minutes: number): string => {
-  // Страница оборудования использует единый формат для загрузки и нормы дня.
-  if (props.hoursMinutesFormat) return getDurationFromMinutes(minutes);
-
-  // Выделяем часы и оставшиеся минуты из заранее округлённой суммы.
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = String(minutes % 60).padStart(2, '0');
-
-  return `${hours}${minutes % 60 ? `:${remainingMinutes}` : ''} ч`;
+  // Исходные минуты и цвет просрочки не зависят от форматирования текста.
+  return getDurationFromMinutes(minutes);
 };
 </script>
 

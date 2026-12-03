@@ -37,7 +37,7 @@ describe('Hours and minutes duration input', (): void => {
     }
   );
 
-  it('finishes partial input, preserves the hour step and rejects invalid text', async (): Promise<void> => {
+  it('finishes partial input, uses a minute step and rejects invalid text', async (): Promise<void> => {
     const wrapper = mount(InputNumber, {
       props: {
         inputMessage: '',
@@ -49,15 +49,15 @@ describe('Hours and minutes duration input', (): void => {
     });
     const input = wrapper.get<HTMLInputElement>('input');
 
-    // Потеря фокуса дополняет часы и минуты, стрелки сохраняют прежний шаг.
+    // Потеря фокуса дополняет часы и минуты, клавиши стрелок меняют минуты.
     await input.trigger('focus');
     await input.setValue('2');
     await input.trigger('focusout');
     expect(input.element.value).toBe('02:00');
     await input.trigger('keydown', { key: 'ArrowDown' });
-    expect(input.element.value).toBe('01:00');
+    expect(input.element.value).toBe('01:59');
     await input.setValue('invalid');
-    expect(input.element.value).toBe('01:00');
+    expect(input.element.value).toBe('01:59');
     await input.setValue('-0:3');
     await input.trigger('keydown', { key: 'Enter' });
     expect(input.element.value).toBe('-00:03');
@@ -70,6 +70,39 @@ describe('Hours and minutes duration input', (): void => {
     expect(input.element.value).toBe('01:00');
     expect(input.element.selectionStart).toBe(2);
   });
+
+  it.each([
+    [8750, 'up', '8750:01', (8750 * 60 + 1) / 60],
+    [59 / 60, 'up', '01:00', 1],
+    [1, 'down', '00:59', 59 / 60],
+    [0, 'down', '-00:01', -1 / 60],
+    [-1 / 60, 'up', '00:00', 0],
+    [-59 / 60, 'down', '-01:00', -1]
+  ] as const)(
+    'changes %s hours by one minute using the %s button',
+    async (hours, direction, formatted, expectedHours): Promise<void> => {
+      const wrapper = mount(InputNumber, {
+        props: {
+          inputMessage: '',
+          modelValue: hours,
+          hoursMinutesFormat: true,
+          min: -8760,
+          max: 8760
+        }
+      });
+
+      // Нажимаем настоящие кнопки и проверяем текст вместе с числовой моделью.
+      await wrapper
+        .get(`.input-yui-kit__button-${direction}`)
+        .trigger('mousedown');
+      expect(wrapper.get<HTMLInputElement>('input').element.value).toBe(
+        formatted
+      );
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([
+        expectedHours
+      ]);
+    }
+  );
 
   it('keeps ordinary numeric inputs in the existing decimal format', async (): Promise<void> => {
     const wrapper = mount(InputNumber, {

@@ -155,7 +155,7 @@ export const metalloworkingScladTour: TourStep[] = [
         '[data-tour-id="MetalloworkingScladTable-HeadRow-WorkStartReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         'Значение в рабочих часах. Для первой операции: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Начало первой операции − Самая поздняя расчётная готовность дефицитных комплектующих первого уровня</a>. Для второй и последующих операций: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Начало работ текущей операции − Расчётное окончание предыдущей операции</a>.'
     }
@@ -166,7 +166,7 @@ export const metalloworkingScladTour: TourStep[] = [
         '[data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         'Просрочка начала работ по операции в рабочих часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>.'
     }
@@ -209,7 +209,7 @@ export const metalloworkingScladTour: TourStep[] = [
         '[data-tour-id="MetalloworkingScladTable-HeadRow-ProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         'Просрочка изготовления в часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>.'
     }

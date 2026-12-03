@@ -1,5 +1,6 @@
 import type { IRangeForDatePicker } from '@pksep/yui';
 import { getUTCDate } from '@/utils/date/get-utc-date';
+import { getDurationFromMinutes } from '@/utils/time';
 
 export const areDatesEqual = (date1: Date, date2: Date): boolean => {
   if (!date1 || !date2) return false;
@@ -13,11 +14,8 @@ export const areDatesEqual = (date1: Date, date2: Date): boolean => {
 
 export { getTimeHoursFromMinutes } from '@/utils/time';
 
-export const getTimeMinutes = (minutes: number): string => {
-  const minutesFormated = Number(Number(minutes).toFixed(2));
-  const hour = Number(minutesFormated / 60).toFixed(2);
-  return `${hour} / ${minutesFormated}`;
-};
+/** Совместимое имя общего форматтера длительности в минутах. */
+export const getTimeMinutes = getDurationFromMinutes;
 
 // используется для запроса фильтрации
 export const getTimeForRequest = (

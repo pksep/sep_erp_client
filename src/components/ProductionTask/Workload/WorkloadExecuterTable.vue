@@ -189,7 +189,7 @@
                 position="top-center"
                 title=""
                 type="black"
-                :hint="`Время / дельта, ${hoursMinutesFormat ? 'чч:мм' : 'ч'}. Открыть задания на ${getLocalDate(date)}`"
+                :hint="`Время / дельта, чч:мм. Открыть задания на ${getLocalDate(date)}`"
                 @click="handleClickOnExecuter(executer.executer.id, date)"
               >
                 {{ formatWorkloadDuration(executer.daysMap[date]?.normHours) }}
@@ -257,7 +257,6 @@ import {
   IWorkloadExecuterTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { getDurationFromMinutes } from '@/utils/time';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
@@ -292,17 +291,14 @@ const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
 const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadExecuterTableProps>(), {
+  hoursMinutesFormat: true,
   dataTestid: 'WorkloadExecuterTable',
   isLoading: false
 });
 
 /** Форматирует минуты загрузки и дельты согласно настройке страницы. */
 const formatWorkloadDuration = (minutes = 0): string => {
-  // В старом формате пустые значения по-прежнему выводятся обычным нулём.
-  if (!props.hoursMinutesFormat) {
-    return minutes ? getTimeHoursFromMinutes(minutes) : '0';
-  }
-
+  // Все ресурсы используют один формат, включая нулевую длительность.
   return getDurationFromMinutes(minutes);
 };
 

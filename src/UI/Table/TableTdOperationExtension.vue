@@ -199,6 +199,7 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<ITableTdOperationExtensionProps>(), {
+  hoursMinutesFormat: true,
   dataTestid: 'TableTdOperation',
   isShowMaterialInfo: false,
   dateExecute: undefined,
@@ -359,7 +360,7 @@ const tootlipCount = computed(
 );
 
 const tooltipPlannedTime = computed<string>(
-  () => `Оставшееся время в ${props.hoursMinutesFormat ? 'чч:мм' : 'ч/мин'}`
+  () => `Оставшееся время в ${props.hoursMinutesFormat ? 'чч:мм' : 'чч:мм'}`
 );
 
 const tooltipStorage = computed(() => {

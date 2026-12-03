@@ -81,7 +81,7 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_time-to-production"
         >
-          Время изготовления 1 шт ч/мин
+          Время изготовления 1 шт чч:мм
         </YTableTh>
 
         <YTableTh
@@ -109,11 +109,11 @@
         >
           <YTooltip
             class="production-task-position-table__tooltip"
-            hint="Время изготовления СВОЕго ч/мин"
+            hint="Время изготовления СВОЕго чч:мм"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-TimeToProductionMyQuantity-Tooltip`"
           >
-            Время изготовления СВОЕго ч/мин
+            Время изготовления СВОЕго чч:мм
           </YTooltip>
         </YTableTh>
       </YHeadTableRow>
@@ -251,7 +251,7 @@
               {{ entity.deficit }}
             </YTableTd>
 
-            <!-- Время изготовления 1 шт ч/мин -->
+            <!-- Время изготовления 1 шт чч:мм -->
             <YTableTd class="production-task-position-table__td center">
               {{ entity.timeToProduction }}
             </YTableTd>
@@ -288,7 +288,7 @@
               {{ getTransferableQuantity(entity) }}
             </YTableTd>
 
-            <!-- Время изготовления СВОЕго ч/мин -->
+            <!-- Время изготовления СВОЕго чч:мм -->
             <YTableTd class="production-task-position-table__td center">
               {{ entity.timeToProductionMyQuantity }}
             </YTableTd>

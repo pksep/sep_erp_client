@@ -536,6 +536,7 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IExecutiveTableProps>(), {
+  hoursMinutesFormat: true,
   isShowExtensionTime: false,
   isTourEnabled: true,
   searchValue: '',
@@ -2190,7 +2191,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               data,
               props.hoursMinutesFormat
                 ? 'Просрочка готовности начала работ, чч:мм'
-                : 'Просрочка готовности начала работ, ч',
+                : 'Просрочка готовности начала работ, чч:мм',
               'ExecutiveTable-Th-WorkStartReadinessDelay',
               false
             ),
@@ -2213,7 +2214,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               data,
               props.hoursMinutesFormat
                 ? 'Просрочка расчетного начала работ, чч:мм'
-                : 'Просрочка расчетного начала работ, ч',
+                : 'Просрочка расчетного начала работ, чч:мм',
               'ExecutiveTable-Th-CalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay
             ),
@@ -2236,7 +2237,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               data,
               props.hoursMinutesFormat
                 ? 'Просрочка изготовления, чч:мм'
-                : 'Просрочка изготовления, ч',
+                : 'Просрочка изготовления, чч:мм',
               'ExecutiveTable-Th-ProductionDelay',
               ProductionPlanSortField.productionDelay,
               false
@@ -2285,7 +2286,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               data,
               props.hoursMinutesFormat
                 ? 'Расчетное время выполнения, чч:мм'
-                : 'Расчетное время выполнения ч/мин',
+                : 'Расчетное время выполнения чч:мм',
               'ExecutiveTable-Th-CalculateAssembleTime'
             ),
           width: 90,
@@ -2353,7 +2354,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               data,
               props.hoursMinutesFormat
                 ? 'Время на изготовление, чч:мм'
-                : 'Время на изготовление ч/мин',
+                : 'Время на изготовление чч:мм',
               'ExecutiveTable-Th-TimeToPrepare'
             ),
           width: 80,
@@ -2444,7 +2445,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderEquipmentHeader(
               data,
-              props.hoursMinutesFormat ? 'Время, чч:мм' : 'Время ч/мин',
+              props.hoursMinutesFormat ? 'Время, чч:мм' : 'Время чч:мм',
               'ExecutiveTable-Th-TimeExecuteMark',
               false
             ),

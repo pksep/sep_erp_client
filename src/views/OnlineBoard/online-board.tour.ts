@@ -277,7 +277,7 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thWorkStartReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции и готовностью комплектующих или материалов, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -287,7 +287,7 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thCalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом первой операции, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -297,7 +297,7 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемым временем готовности и расчётной датой изготовления, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемое время готовности − Расчётная дата изготовления.'
     }
@@ -388,7 +388,7 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thExecutionTime"]'
     },
     content: {
-      title: 'Время выполнения, ч/мин',
+      title: 'Время выполнения, чч:мм',
       description:
         'Расчётное время по технологическим операциям: на одну штуку, на весь заказанный объём и на оставшееся количество.'
     }

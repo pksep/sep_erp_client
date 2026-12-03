@@ -165,7 +165,7 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой и расчётной датами завершения последней операции детали по ПЗ металлообработки, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -186,7 +186,7 @@ export const boardProductionMOTour: TourStep[] = [
         '[data-tour-id="OperationTableProductionMO-thWorkStartReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции детали по ПЗ металлообработки и готовностью материалов, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -197,7 +197,7 @@ export const boardProductionMOTour: TourStep[] = [
         '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом первой операции детали по ПЗ металлообработки, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -247,7 +247,7 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thExecutionTime"]'
     },
     content: {
-      title: 'Время выполнения, ч/мин',
+      title: 'Время выполнения, чч:мм',
       description:
         'Расчётное время по операциям металлообработки: на одну деталь, на весь объём связанного ПЗ и на оставшееся количество.'
     }

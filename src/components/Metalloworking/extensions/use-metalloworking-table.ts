@@ -125,12 +125,12 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
     },
 
     {
-      label: 'Просрочка готовности начала работ, ч',
+      label: 'Просрочка готовности начала работ, чч:мм',
       field: tablesEnumConfig.workStartReadinessDelay,
       position: 5
     },
     {
-      label: 'Просрочка расчётного начала работ, ч',
+      label: 'Просрочка расчётного начала работ, чч:мм',
       field: tablesEnumConfig.calculatedStartTimeDelay,
       position: 5
     },
@@ -147,7 +147,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
     },
 
     {
-      label: 'Просрочка изготовления, ч',
+      label: 'Просрочка изготовления, чч:мм',
       field: tablesEnumConfig.productionDelay,
       position: 7
     },
@@ -176,7 +176,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
     },
 
     {
-      label: 'Время на изготовление, ч/мин',
+      label: 'Время на изготовление, чч:мм',
       field: tablesEnumConfig.timeToProduction,
       position: 14
     },

@@ -40,7 +40,7 @@ index d2ff4bb3fcf3fdae6aca9f0a4aabdc5ef362237a..a6152c72fc323279de509ed91d21f0a3
  }
  export interface IState {
 diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
-index fa62465fe872b640e4e8784660587daa63a7f38f..0e3f96c78305e27b0477185365675a1293a455eb 100644
+index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f820e31de 100644
 --- a/dist/sep-yui.mjs
 +++ b/dist/sep-yui.mjs
 @@ -15568,7 +15568,7 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
@@ -185,14 +185,14 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..0e3f96c78305e27b0477185365675a12
 +    }, B = () => {
 +      var V, Y;
 +      if (C.hoursMinutesFormat) {
-+        o(s.value + 1), (V = n.value) == null || V.focus();
++        o((Math.round(s.value * 60) + 1) / 60), (V = n.value) == null || V.focus();
 +        return;
 +      }
 +      +t.inputElement + 1 < C.max ? t.inputElement = +t.inputElement + 1 : C.max !== 1 / 0 ? t.inputElement = C.max : t.inputElement = 0, i.test(`${t.inputElement}`) ? (t.inputElement = a(t.inputElement), I("update:modelValue", t.inputElement)) : t.inputElement = t.prevValue, (Y = n.value) == null || Y.focus();
 +    }, y = () => {
 +      var V, Y;
 +      if (C.hoursMinutesFormat) {
-+        o(s.value - 1), (V = n.value) == null || V.focus();
++        o((Math.round(s.value * 60) - 1) / 60), (V = n.value) == null || V.focus();
 +        return;
 +      }
 +      +t.inputElement - 1 > C.min ? t.inputElement = +t.inputElement - 1 : C.min !== -1 / 0 ? t.inputElement = C.min : t.inputElement = 0, t.inputElement = a(t.inputElement), I("update:modelValue", +t.inputElement), (Y = n.value) == null || Y.focus();

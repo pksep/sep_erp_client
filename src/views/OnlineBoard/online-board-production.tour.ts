@@ -287,7 +287,7 @@ export const onlineBoardProductionTour: TourStep[] = [
         '[data-tour-id="OperationTableProduction-thWorkStartReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции по текущему ПЗ и готовностью комплектующих или материалов, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -297,7 +297,7 @@ export const onlineBoardProductionTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProduction-thProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемым временем готовности и расчётной датой изготовления по текущему ПЗ, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемое время готовности − Расчётная дата изготовления.'
     }
@@ -308,7 +308,7 @@ export const onlineBoardProductionTour: TourStep[] = [
         '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом первой операции по текущему ПЗ, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -430,7 +430,7 @@ export const onlineBoardProductionTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProduction-thExecutionTime"]'
     },
     content: {
-      title: 'Время выполнения, ч/мин',
+      title: 'Время выполнения, чч:мм',
       description:
         'Расчётное время по технологическим операциям: на одну штуку, на весь объём текущего ПЗ и на оставшееся количество.'
     }

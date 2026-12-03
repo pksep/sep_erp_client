@@ -92,6 +92,15 @@ const getValue = (
     return null;
   }
 
+  // Просрочки теперь показываются как чч:мм: учитываем знак даже у -00:01.
+  const duration = /^(-?)(\d+):([0-5]\d)$/.exec(String(rawValue).trim());
+
+  if (duration) {
+    return (
+      (duration[1] ? -1 : 1) * (Number(duration[2]) * 60 + Number(duration[3]))
+    );
+  }
+
   // Приводим строку или число к числовому типу для дальнейшего сравнения.
   const value = Number(rawValue);
 

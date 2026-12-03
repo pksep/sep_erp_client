@@ -229,7 +229,7 @@
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
-                Просрочка расчётного начала работ, ч
+                Просрочка расчётного начала работ, чч:мм
               </TableThSort>
 
               <TableThSort
@@ -289,7 +289,7 @@
                 :data-testid="`${props.dataTestid}-Thead-ExpirationMake`"
                 @unmount-change="handleChangeSortTh"
               >
-                Просрочка изготовления, ч
+                Просрочка изготовления, чч:мм
               </TableThSort>
 
               <YTableTh
@@ -345,7 +345,7 @@
                 }"
                 :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
               >
-                Время на МО ч/мин
+                Время на МО чч:мм
               </YTableTh>
 
               <YTableTh
@@ -359,7 +359,7 @@
                 }"
                 :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
               >
-                Время на сборку ч/мин
+                Время на сборку чч:мм
               </YTableTh>
 
               <YTableTh
@@ -375,11 +375,11 @@
               >
                 <YTooltip
                   class="shipments-table__tooltip"
-                  hint="Общая трудоемкость ч/мин"
+                  hint="Общая трудоемкость чч:мм"
                   position="top-right"
                   :data-testid="`${props.dataTestid}-Thead-TimeAtAll-Tooltip`"
                 >
-                  Общая трудоемкость ч/мин
+                  Общая трудоемкость чч:мм
                 </YTooltip>
               </YTableTh>
             </YHeadTableRow>
@@ -745,7 +745,7 @@
                   {{ getLocalDateAndTime(shipments.calculateNeedsTime, true) }}
                 </YTableTd>
 
-                <!-- Просрочка изготовления, ч   -->
+                <!-- Просрочка изготовления, чч:мм   -->
                 <YTableTd
                   v-number-colored.isPositive
                   class="table-yui-kit__td center"
@@ -795,7 +795,7 @@
                   />
                 </YTableTd>
 
-                <!-- Время на МО ч/мин -->
+                <!-- Время на МО чч:мм -->
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_time-on-mo center"
                   width="85"
@@ -808,7 +808,7 @@
                   }}
                 </YTableTd>
 
-                <!-- Время на сборку ч/мин -->
+                <!-- Время на сборку чч:мм -->
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_time-on-assembly center"
                   width="90"
@@ -821,7 +821,7 @@
                   }}
                 </YTableTd>
 
-                <!-- Общая трудоемкость ч/мин -->
+                <!-- Общая трудоемкость чч:мм -->
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_total-time center"
                   width="100"

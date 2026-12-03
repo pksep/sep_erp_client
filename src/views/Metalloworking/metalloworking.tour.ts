@@ -138,7 +138,7 @@ export const metalloworkingColumnTourByField: Partial<
         '[data-tour-id="MetalloworkingTable-HeadRow-WorkStartReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции детали и готовностью материалов, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -149,7 +149,7 @@ export const metalloworkingColumnTourByField: Partial<
         '[data-tour-id="MetalloworkingTable-HeadRow-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом работ по детали, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -180,7 +180,7 @@ export const metalloworkingColumnTourByField: Partial<
       element: '[data-tour-id="MetalloworkingTable-HeadRow-ProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемым временем готовности и расчётной датой изготовления, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемое время готовности − Расчётная дата изготовления.'
     }
@@ -227,7 +227,7 @@ export const metalloworkingColumnTourByField: Partial<
   [tablesEnumConfig.timeToProduction]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Time"]' },
     content: {
-      title: 'Время на изготовление, ч/мин',
+      title: 'Время на изготовление, чч:мм',
       description:
         'Суммарное расчётное время операций металлообработки для количества, заказанного на склад и ещё не оприходованного.'
     }
