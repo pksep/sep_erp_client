@@ -2941,11 +2941,6 @@ defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
   gap: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  max-height: calc(100vh - 310px);
-}
-
-.executive-table {
-  max-height: calc(100vh - 340px);
 }
 
 /* Inline-style заставляет VueDraggable повторно применить group во время переноса. */

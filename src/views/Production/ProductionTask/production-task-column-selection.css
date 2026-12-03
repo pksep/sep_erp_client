@@ -1,0 +1,8 @@
+:is(.task-by-equipment, .task-by-user, .task-by-operation)
+  .table-excel-export-control__column-selection.table-excel-export-control__column-selection_side-panel {
+  /* Панель открывается у нижних кнопок, а не от начала длинной таблицы. */
+  top: auto;
+  bottom: 0;
+  height: calc(100dvh - 100px);
+  max-height: calc(100dvh - 100px);
+}

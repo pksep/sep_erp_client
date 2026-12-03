@@ -601,6 +601,16 @@ const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
 });
 const emit = defineEmits<IExecutiveTableEmit>();
 
+/** Выбирает оформление заглушек трёх колонок технологических операций. */
+const isOperationColumn = (key: tablesEnumConfig): boolean => {
+  // Те же колонки используют ячейки операций после появления строки на экране.
+  return (
+    key === tablesEnumConfig.prevOperation ||
+    key === tablesEnumConfig.currentOperation ||
+    key === tablesEnumConfig.nextOperation
+  );
+};
+
 const { fetchSetOperationPositionStartTime } = useProductionTask();
 const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
   isOpen: false,
