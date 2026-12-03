@@ -80,7 +80,8 @@ describe('прокрутка при переносе строки локальн
   /** Привязывает lifecycle composable к настоящему компоненту Vue. */
   const render = (
     preserveDropPosition = true,
-    preserveInitialPosition = true
+    preserveInitialPosition = true,
+    allowPageScroll = false
   ): ReturnType<typeof mount> =>
     mount(
       defineComponent({
@@ -89,7 +90,8 @@ describe('прокрутка при переносе строки локальн
             () => scrollElement,
             () => enabled.value,
             preserveDropPosition,
-            preserveInitialPosition
+            preserveInitialPosition,
+            allowPageScroll
           );
 
           return (): VNode => h('div');
@@ -115,6 +117,63 @@ describe('прокрутка при переносе строки локальн
       scroll: false,
       ghostClass: 'production-queue-drag-placeholder'
     });
+  });
+
+  it.each(['table', 'page', 'outside'] as const)(
+    'сохраняет нативную прокрутку над %s во время активного переноса',
+    (target): void => {
+      render(true, true, true);
+      controls.startQueueDrag({ item: row });
+      const outside = document.createElement('div');
+      document.body.append(scrollElement, outside);
+
+      try {
+        const event = new WheelEvent('wheel', {
+          deltaY: 120,
+          deltaX: 35,
+          bubbles: true,
+          cancelable: true
+        });
+        (target === 'table'
+          ? row
+          : target === 'page'
+            ? document.body
+            : outside
+        ).dispatchEvent(event);
+
+        // jsdom не прокручивает: проверяем, что выбор области оставлен браузеру.
+        expect(event.defaultPrevented).toBe(false);
+        expect(scrollElement.scrollTop).toBe(300);
+        expect(scrollElement.scrollLeft).toBe(0);
+        expect(controls.isPaginationSuspended.value).toBe(true);
+        expect(
+          scrollElement.classList.contains('production-queue-drag-active')
+        ).toBe(true);
+      } finally {
+        scrollElement.remove();
+        outside.remove();
+      }
+    }
+  );
+
+  it('нативное колесо снимает защиту исходного места, сохраняя блокировку пагинации и отмену', (): void => {
+    scrollElement.classList.add('production-queue-drag-compact');
+    render(true, true, true);
+    controls.startQueueDrag({
+      item: row,
+      originalEvent: new MouseEvent('mousemove', { clientX: 180, clientY: 307 })
+    });
+    expect(controls.canMoveQueueDrag()).toBe(false);
+    expect(wheel(120).defaultPrevented).toBe(false);
+    expect(controls.canMoveQueueDrag()).toBe(true);
+    // Браузер изменил прокрутку; дальнейшее удержание не должно подгружать строки.
+    scrollElement.scrollTop = 420;
+    expect(controls.isPaginationSuspended.value).toBe(true);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(scrollElement.scrollTop).toBe(300);
+    expect(
+      scrollElement.classList.contains('production-queue-drag-active')
+    ).toBe(false);
   });
 
   it('сохраняет прежнюю доступность переноса в остальных компактных таблицах', (): void => {

@@ -4,7 +4,9 @@ import type {
   IProductionQueueDragEvent,
   IProductionQueueDragOrigin,
   IProductionQueueDragOptions,
-  IProductionQueueDragViewport
+  IProductionQueueDragViewport,
+  IProductionQueueDropPlacement,
+  IProductionQueueDropCandidate
 } from '../interface/production-queue-drag';
 import '../production-queue-drag.css';
 import { getVisibleTablePart } from '../utils/get-visible-table-part';
@@ -29,7 +31,9 @@ export const useProductionQueueDrag = (
   getScrollElement: () => HTMLElement | null | undefined,
   isEnabled: () => boolean,
   preserveDropPosition = false,
-  preserveInitialPosition = false
+  preserveInitialPosition = false,
+  allowPageScroll = false,
+  canDropAt?: (sourceKey: string, targetKey: string) => boolean
 ): IProductionQueueDragControls => {
   const isPaginationSuspended = ref(false);
   let origin: IProductionQueueDragOrigin | null = null;
@@ -50,6 +54,105 @@ export const useProductionQueueDrag = (
   let pointerX = 0;
   let pointerY = 0;
   let compactionPointerY: number | null = null;
+  const nearestDrop = ref<IProductionQueueDropPlacement | null>(null);
+
+  /** Для ближайшей вставки DOM переставляется здесь, модель обновляет штатный drop Sortable. */
+  const canUseSortableMove = (): boolean =>
+    !canDropAt || !isEnabled() || !scrollElement;
+
+  /** Прижимает место вставки к ближайшей разрешённой границе, включая уход за таблицу. */
+  const placeAtNearestDrop = (): void => {
+    const item = origin?.item;
+    const parent = origin?.parent;
+    const sourceKey = item?.dataset.queueRowKey;
+    if (
+      !canDropAt ||
+      !isEnabled() ||
+      !item ||
+      !parent ||
+      item.parentElement !== parent ||
+      !sourceKey ||
+      !viewport ||
+      viewport.bottom <= viewport.top ||
+      !canMoveQueueDrag()
+    )
+      return;
+
+    const sourceBounds = item.getBoundingClientRect();
+    const y =
+      Math.max(viewport.top, Math.min(viewport.bottom, pointerY)) -
+      sourceBounds.height * (origin?.grabRatioY ?? 0.5);
+    const children = Array.from(parent.children);
+    const sourceIndex = children.indexOf(item);
+    const siblings = children.filter(
+      child =>
+        child !== item &&
+        child instanceof HTMLElement &&
+        child.dataset.queueRowKey &&
+        child.dataset.queueRowKey !== sourceKey &&
+        !child.classList.contains('production-queue-drag-preview')
+    );
+    const home = siblings[origin.index] ?? null;
+    const last = siblings.at(-1);
+    const homeBounds = (home ?? last)?.getBoundingClientRect();
+    const homeElementIndex = children.indexOf(home ?? last);
+    const homeY = homeBounds
+      ? (home ? homeBounds.top : homeBounds.bottom) -
+        (homeElementIndex > sourceIndex ? sourceBounds.height : 0)
+      : sourceBounds.top;
+    // Исходное место всегда допустимо: рядом с собственной строкой не перепрыгиваем запрещённые работы.
+    let bestDistance = Math.abs(y - homeY);
+    let best: IProductionQueueDropCandidate | null = null;
+
+    for (const [index, child] of children.entries()) {
+      if (
+        !(child instanceof HTMLElement) ||
+        child === item ||
+        child.classList.contains('production-queue-drag-preview')
+      )
+        continue;
+      const key = child.dataset.queueRowKey;
+      if (!key || key === sourceKey || !canDropAt(sourceKey, key)) continue;
+      const bounds = child.getBoundingClientRect();
+      if (bounds.height <= 0) continue;
+      // Вычисляем границы без места, занимаемого переносимой строкой: это убирает колебания.
+      const top = bounds.top - (index > sourceIndex ? sourceBounds.height : 0);
+      for (const placement of ['before', 'after'] as const) {
+        const distance = Math.abs(
+          y - (placement === 'before' ? top : top + bounds.height)
+        );
+        if (distance < bestDistance) {
+          best = { element: child, key, placement };
+          bestDistance = distance;
+        }
+      }
+    }
+
+    const next = best
+      ? best.placement === 'before'
+        ? best.element
+        : best.element.nextSibling
+      : home;
+    if (next !== item && item.nextSibling !== next)
+      parent.insertBefore(item, next);
+    nearestDrop.value = best
+      ? {
+          sourceKey,
+          targetKey: best.key,
+          placement: best.placement
+        }
+      : null;
+  };
+
+  /** Фиксирует последнюю допустимую границу до вычисления индекса штатным drop Sortable. */
+  const completeNearestDrop = (event: Event): void => {
+    if (event instanceof MouseEvent && event.button !== 0) return;
+
+    // Быстрое отпускание не должно использовать позицию предыдущего кадра.
+    if (event instanceof MouseEvent) updatePointer(event);
+    if (viewportDirty) measureViewport();
+    placeAtNearestDrop();
+  };
 
   /** Сужение само по себе не разрешает перенос на строку, оказавшуюся под курсором. */
   const canMoveQueueDrag = (): boolean => compactionPointerY === null;
@@ -186,8 +289,47 @@ export const useProductionQueueDrag = (
         '--production-queue-drag-anchor-offset'
       ) || '0'
     );
-    const correction =
-      pointerY - bounds.top - bounds.height * origin.grabRatioY;
+    let top = pointerY - bounds.height * origin.grabRatioY;
+    if (canDropAt && viewport && viewport.bottom > viewport.top) {
+      const hit = document
+        .elementFromPoint?.(pointerX, pointerY)
+        ?.closest<HTMLElement>('[data-queue-row-key]');
+      const outside =
+        pointerX < viewport.left ||
+        pointerX > viewport.right ||
+        pointerY < viewport.top ||
+        pointerY > viewport.bottom;
+      const blocked =
+        hit?.dataset.queueRowKey &&
+        hit !== origin.item &&
+        !canDropAt(
+          origin.item.dataset.queueRowKey ?? '',
+          hit.dataset.queueRowKey
+        );
+      // За шапкой, итогом и запрещёнными строками копия показывает выбранное допустимое место.
+      if (outside || blocked) top = origin.item.getBoundingClientRect().top;
+      top = Math.max(
+        viewport.top,
+        Math.min(viewport.bottom - bounds.height, top)
+      );
+      const currentX = Number.parseFloat(
+        previewElement.style.getPropertyValue(
+          '--production-queue-drag-anchor-offset-x'
+        ) || '0'
+      );
+      const left = Math.max(
+        viewport.left,
+        Math.min(
+          Math.max(viewport.left, viewport.right - bounds.width),
+          bounds.left
+        )
+      );
+      previewElement.style.setProperty(
+        '--production-queue-drag-anchor-offset-x',
+        `${currentX + left - bounds.left}px`
+      );
+    }
+    const correction = top - bounds.top;
 
     // translate не меняет матрицу transform, которую Sortable обновляет на движении.
     previewElement.style.setProperty(
@@ -216,12 +358,18 @@ export const useProductionQueueDrag = (
     if (previewElement && origin?.grabRatioY != null) requestScrollFrame();
   };
 
-  /** Прокручивает только текущую таблицу; поддерживает колесо и трекпад. */
+  /** Сохраняет нативную прокрутку страницы либо направляет колесо в текущую таблицу. */
   const handleWheel = (event: WheelEvent): void => {
     if (!scrollElement || event.ctrlKey) return;
 
     // Прокрутка во время захвата — явный выбор нового места вставки.
     if (event.deltaY !== 0) compactionPointerY = null;
+
+    if (allowPageScroll) {
+      // Fallback-перенос не блокирует колесо: браузер выбирает область под курсором
+      // и передаёт прокрутку родителю при достижении границы вложенной таблицы.
+      return;
+    }
 
     // WheelEvent может передавать расстояние в пикселях, строках или страницах.
     const unit =
@@ -320,6 +468,11 @@ export const useProductionQueueDrag = (
 
   /** Внутренняя прокрутка не сдвигает закреплённую шапку и границы контейнера. */
   const handleViewportScroll = (event: Event): void => {
+    if (canDropAt) requestScrollFrame();
+    // Нативный скролл может сместить absolute-копию даже без движения указателя.
+    if (allowPageScroll && previewElement?.style.position === 'absolute')
+      requestScrollFrame();
+
     if (event.target !== scrollElement) invalidateViewport();
     else paintBoundaryOverlay();
   };
@@ -358,8 +511,9 @@ export const useProductionQueueDrag = (
     frameId = null;
     if (!scrollElement) return;
 
-    alignPreviewWithPointer();
     if (viewportDirty) measureViewport();
+    placeAtNearestDrop();
+    alignPreviewWithPointer();
     const direction = getScrollDirection();
     if (!viewport || direction === 0) {
       paintBoundaryOverlay();
@@ -382,6 +536,7 @@ export const useProductionQueueDrag = (
     }
 
     scrollElement.scrollTop = next;
+    placeAtNearestDrop();
     if (previewElement?.style.position === 'absolute')
       alignPreviewWithPointer();
     paintBoundaryOverlay();
@@ -440,6 +595,9 @@ export const useProductionQueueDrag = (
     document.removeEventListener('mousemove', updatePointer, true);
     document.removeEventListener('touchmove', updatePointer, true);
     document.removeEventListener('wheel', handleWheel, true);
+    document.removeEventListener('mouseup', completeNearestDrop, true);
+    document.removeEventListener('pointerup', completeNearestDrop, true);
+    document.removeEventListener('touchend', completeNearestDrop, true);
     window.removeEventListener('scroll', handleViewportScroll, true);
     window.removeEventListener('resize', invalidateViewport);
     resizeObserver?.disconnect();
@@ -453,6 +611,9 @@ export const useProductionQueueDrag = (
     window.removeEventListener('blur', stopQueueDrag);
     previewElement?.style.removeProperty(
       '--production-queue-drag-anchor-offset'
+    );
+    previewElement?.style.removeProperty(
+      '--production-queue-drag-anchor-offset-x'
     );
     scrollElement?.classList.remove('production-queue-drag-active');
     scrollElement = null;
@@ -520,6 +681,7 @@ export const useProductionQueueDrag = (
     event.preventDefault();
     event.stopImmediatePropagation();
     const initial = origin;
+    nearestDrop.value = null;
     previewElement?.remove();
 
     // До возврата scrollTop восстанавливаем высоту сжатых соседних строк.
@@ -557,6 +719,7 @@ export const useProductionQueueDrag = (
       return;
 
     cancelDropScrollRestore();
+    nearestDrop.value = null;
     clearCancelledSelectionGuard();
     // DOM-событие choose приходит от Sortable только для допустимого захвата.
     const oldIndex =
@@ -581,6 +744,7 @@ export const useProductionQueueDrag = (
   /** Запускает оформление и прокрутку только после фактического захвата строки. */
   const startQueueDrag = (event: IProductionQueueDragEvent): void => {
     cancelDropScrollRestore();
+    nearestDrop.value = null;
     clearCancelledSelectionGuard();
     const chosenOrigin = origin;
     stopQueueDrag();
@@ -675,6 +839,11 @@ export const useProductionQueueDrag = (
       capture: true,
       passive: false
     });
+    if (canDropAt) {
+      document.addEventListener('mouseup', completeNearestDrop, true);
+      document.addEventListener('pointerup', completeNearestDrop, true);
+      document.addEventListener('touchend', completeNearestDrop, true);
+    }
     window.addEventListener('blur', stopQueueDrag);
     window.addEventListener('keydown', handleCancelDrag, true);
     window.addEventListener('mousedown', handleCancelDrag, true);
@@ -737,6 +906,8 @@ export const useProductionQueueDrag = (
     productionQueueDragOptions,
     isPaginationSuspended,
     canMoveQueueDrag,
+    canUseSortableMove,
+    nearestDrop,
     startQueueDrag,
     stopQueueDrag
   };
