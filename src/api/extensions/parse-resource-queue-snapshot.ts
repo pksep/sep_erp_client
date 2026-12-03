@@ -11,6 +11,8 @@ const resourceQueueRefSchema = z.object({
 
 const resourceQueueItemSchema =
   ResourceQueueSnapshotSchema.shape.items.element.extend({
+    productionDelay: z.number().finite().nullable().optional(),
+    workStartReadinessDelay: z.number().finite().nullable().optional(),
     operationPositionId: z.number().int().positive().optional(),
     productionTaskId: z.number().int().positive().optional(),
     taskId: z.number().int().positive().optional()

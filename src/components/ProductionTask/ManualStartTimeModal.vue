@@ -3,11 +3,15 @@
     aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
     position="center"
-    width="min(600px, calc(100vw - 32px))"
     :class="{
       'manual-start-time-modal_queue': props.queueEnabled
     }"
     :open="props.open"
+    :width="
+      isAutomaticQueue
+        ? 'min(760px, calc(100vw - 32px))'
+        : 'min(600px, calc(100vw - 32px))'
+    "
     @close="closeModal"
   >
     <section class="manual-start-time-modal__content">
@@ -56,44 +60,75 @@
             Загрузка доступных дат…
           </p>
           <template v-else>
-            <label
-              class="manual-start-time-modal__queue-option manual-start-time-modal__queue-start"
-              :class="{ 'is-selected': selectedQueueKey === 'start' }"
-              :title="formatQueueTime(props.queueSnapshot.queueStart)"
-            >
-              <input
-                v-model="selectedQueueKey"
-                type="radio"
-                value="start"
-                :disabled="
-                  props.submitting ||
-                  selectionPending ||
-                  !props.queueSnapshot.queueStart
-                "
-                :name="editorId"
-              />
-              <span>
-                В начало списка
-                {{ formatQueueOption(props.queueSnapshot.queueStart) }}
-              </span>
-            </label>
-            <label
-              v-for="item in selectionOptions"
-              :key="item.key"
-              class="manual-start-time-modal__queue-option"
-              :class="{ 'is-selected': selectedQueueKey === item.key }"
-              :title="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
-            >
-              <input
-                v-model="selectedQueueKey"
-                type="radio"
-                :aria-label="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
-                :disabled="props.submitting || selectionPending"
-                :name="editorId"
-                :value="item.key"
-              />
-              <span>{{ formatQueueOption(item.availableStart) }}</span>
-            </label>
+            <div aria-hidden="true" class="manual-start-time-modal__queue-head">
+              <span>Место и дата</span>
+              <span
+                v-for="metric in delayColumns"
+                :key="metric.key"
+                :title="metric.title"
+                >{{ metric.title }}</span
+              >
+            </div>
+            <ol class="manual-start-time-modal__queue-list">
+              <li v-for="(item, index) in selectionOptions" :key="item.key">
+                <label
+                  class="manual-start-time-modal__queue-option"
+                  :class="{ 'is-selected': selectedQueueKey === item.key }"
+                  :title="
+                    item.key === 'start'
+                      ? formatQueueTime(item.availableStart)
+                      : `${formatQueueTime(item.availableStart)} · после ${item.label}`
+                  "
+                >
+                  <input
+                    v-model="selectedQueueKey"
+                    type="radio"
+                    :disabled="
+                      props.submitting ||
+                      selectionPending ||
+                      !item.availableStart
+                    "
+                    :name="editorId"
+                    :value="item.key"
+                  />
+                  <span class="manual-start-time-modal__option-date">
+                    <span>{{ index + 1 }}.</span>
+                    <span>
+                      <template v-if="item.key === 'start'"
+                        >В начало списка
+                      </template>
+                      <span class="manual-start-time-modal__date-time">{{
+                        formatQueueOption(item.availableStart)
+                      }}</span>
+                      <span
+                        v-if="item.key !== 'start'"
+                        class="manual-start-time-modal__sr-only"
+                        >после {{ item.label }}</span
+                      >
+                    </span>
+                  </span>
+                  <RoundCounter
+                    v-for="metric in delayColumns"
+                    :key="metric.key"
+                    class="manual-start-time-modal__delay"
+                    :class="{
+                      'manual-start-time-modal__delay_empty':
+                        item[metric.key] == null
+                    }"
+                    :title="metric.title"
+                  >
+                    <span class="manual-start-time-modal__sr-only"
+                      >{{ metric.title }}
+                    </span>
+                    {{
+                      item[metric.key] == null
+                        ? '-'
+                        : getTimeHoursFromMinutes(item[metric.key])
+                    }}
+                  </RoundCounter>
+                </label>
+              </li>
+            </ol>
           </template>
         </div>
         <div aria-live="polite" class="manual-start-time-modal__queue-result">
@@ -277,6 +312,8 @@ import {
   TimePicker as YTimePicker
 } from '@pksep/yui';
 import type { IOption } from '@/components/interface';
+import RoundCounter from '@/UI/RoundCounter.vue';
+import { getTimeHoursFromMinutes } from '@/utils/time';
 import { computed, reactive, ref, useId, useTemplateRef, watch } from 'vue';
 
 defineOptions({ name: 'ManualStartTimeModal' });
@@ -332,13 +369,30 @@ const queueKey = (item: ResourceQueueRef): string =>
   item.taskId
     ? `task:${item.taskId}`
     : `${item.operationPositionId}:${item.assignmentId ?? 0}`;
-/** Показывает точки вставки только для уже автоматической работы. */
-const selectionOptions = computed<IManualStartTimeReference[]>(() =>
-  (props.queueSnapshot?.items ?? []).map(item => ({
+
+const delayColumns = [
+  {
+    key: 'productionDelay',
+    title: 'Просрочка изготовления, ч'
+  },
+  {
+    key: 'workStartReadinessDelay',
+    title: 'Просрочка готовности начала работ, ч'
+  }
+] as const;
+
+/** Первый пункт не имеет предшественника, остальные сохраняют порядок сервера. */
+const selectionOptions = computed((): IManualStartTimeReference[] => [
+  {
+    key: 'start',
+    label: 'В начало списка',
+    availableStart: props.queueSnapshot?.queueStart ?? null
+  },
+  ...(props.queueSnapshot?.items ?? []).map(item => ({
     ...item,
     key: queueKey(item)
   }))
-);
+]);
 const selectedQueueItem = computed<
   ResourceQueueSnapshot['items'][number] | undefined
 >(() =>
@@ -608,8 +662,8 @@ watch(
 
 .manual-start-time-modal__queue-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto 264px;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-rows: auto clamp(264px, 40vh, 380px);
   column-gap: 24px;
   row-gap: 12px;
 }
@@ -621,11 +675,7 @@ watch(
 }
 
 .manual-start-time-modal__queue {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
-  grid-auto-rows: max-content;
-  align-content: start;
-  gap: 10px 6px;
+  --queue-columns: minmax(0, 1fr) 24% 28%;
   overflow-y: auto;
   overflow-x: hidden;
   /* Оставляем место для рамки и фокуса у краёв прокручиваемой области. */
@@ -634,27 +684,74 @@ watch(
   scrollbar-width: thin;
 }
 
+.manual-start-time-modal__queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.manual-start-time-modal__queue-head,
+.manual-start-time-modal__queue-option {
+  display: grid;
+  grid-template-columns: var(--queue-columns);
+  align-items: center;
+  gap: 2px;
+}
+
+.manual-start-time-modal__queue-head {
+  position: sticky;
+  top: -3px;
+  z-index: 1;
+  padding: 5px 7px;
+  background: var(--surface-main-modal);
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.manual-start-time-modal__queue-head > :first-child {
+  text-align: left;
+}
+
 .manual-start-time-modal__queue-option {
   box-sizing: border-box;
   position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   min-width: 0;
   min-height: 28px;
-  padding: 2px 4px;
+  padding: 3px 6px;
   border: 1px solid var(--border-table);
   color: var(--text-primary);
   font-size: 14px;
   line-height: 20px;
-  white-space: nowrap;
   cursor: pointer;
 }
 
-.manual-start-time-modal__queue-start {
-  grid-column: 1 / -1;
-  white-space: normal;
-  text-align: center;
+.manual-start-time-modal__option-date {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.manual-start-time-modal__delay {
+  justify-self: center;
+  min-width: 30px;
+  width: max-content;
+  aspect-ratio: 1;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.manual-start-time-modal__date-time {
+  display: inline-block;
+}
+
+.manual-start-time-modal__delay_empty {
+  background: var(--action-secondary-bg);
+  color: var(--text-secondary);
 }
 
 .manual-start-time-modal__queue-option input {
@@ -714,7 +811,7 @@ watch(
   font-size: 14px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .manual-start-time-modal__queue-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 200px auto;
@@ -771,7 +868,8 @@ watch(
 }
 
 /* Назначение прибавки доступно скринридеру без лишней подписи над полем. */
-.manual-start-time-modal__addition-input-label {
+.manual-start-time-modal__addition-input-label,
+.manual-start-time-modal__sr-only {
   position: absolute;
   width: 1px;
   height: 1px;

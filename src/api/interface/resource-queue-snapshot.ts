@@ -22,6 +22,9 @@ export interface ResourceQueueItem extends ResourceQueueRef {
   productionTaskId?: number;
   label: string;
   availableStart: Date;
+  /** Текущие просрочки строки очереди в рабочих минутах. */
+  productionDelay?: number | null;
+  workStartReadinessDelay?: number | null;
 }
 
 export interface ResourceQueueSnapshot extends ResourceQueueScope {
