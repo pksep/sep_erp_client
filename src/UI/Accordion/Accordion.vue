@@ -24,8 +24,8 @@
       <div
         v-if="opened || props.keepMounted"
         class="accordion__content"
-        :hidden="props.keepMounted && !opened"
         :data-testid="`${props.dataTestid}-Content`"
+        :hidden="props.keepMounted && !opened"
       >
         <slot />
       </div>
