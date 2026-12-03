@@ -10,13 +10,48 @@ import type {
 import { getResourceQueueRefKey } from './resource-queue-order';
 
 /** Отправляет отсутствующие и некорректные даты в конец списка. */
-const getStartTimestamp = (value: Date | string | null | undefined): number => {
+const getTimestamp = (value: Date | string | null | undefined): number => {
   const timestamp = value ? new Date(value).getTime() : NaN;
 
   return Number.isFinite(timestamp) ? timestamp : Infinity;
 };
 
-/** Объединяет строки для показа, сохраняя модели ПЗ и их исходный порядок при равных датах. */
+/** При общем начале мгновенные работы предшествуют работам, которые займут время. */
+const compareRows = <T extends IExecutiveSortPosition>(
+  first: IExecutiveDisplayRow<T>,
+  second: IExecutiveDisplayRow<T>
+): number => {
+  const firstStart = getTimestamp(
+    first.kind === 'production'
+      ? first.position.startTimeValue
+      : first.row.startTimeValue
+  );
+  const secondStart = getTimestamp(
+    second.kind === 'production'
+      ? second.position.startTimeValue
+      : second.row.startTimeValue
+  );
+
+  if (firstStart !== secondStart) return firstStart < secondStart ? -1 : 1;
+  if (!Number.isFinite(firstStart)) return 0;
+
+  const firstFinish = getTimestamp(
+    first.kind === 'production'
+      ? first.position.requiredTime
+      : first.row.endTimeValue
+  );
+  const secondFinish = getTimestamp(
+    second.kind === 'production'
+      ? second.position.requiredTime
+      : second.row.endTimeValue
+  );
+
+  return (
+    Number(secondFinish === secondStart) - Number(firstFinish === firstStart)
+  );
+};
+
+/** Объединяет ПЗ и задачи для отображения в хронологическом порядке. */
 export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
   positions: T[],
   additionalRows: IExecutiveAdditionalRow[],
@@ -30,9 +65,7 @@ export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
     position
   }));
   const lastPosition = positions[positions.length - 1];
-  const pageBoundary = lastPosition
-    ? getStartTimestamp(lastPosition.startTimeValue)
-    : -Infinity;
+  const pageBoundary = productionRows[productionRows.length - 1];
   const queueIndexes = new Map(
     (queueOrder ?? []).map((item, index) => [
       getResourceQueueRefKey(item),
@@ -48,13 +81,18 @@ export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
       )
     : undefined;
   const externalRows: IExecutiveDisplayRow<T>[] = additionalRows
+    .map(row => ({
+      kind: 'additional' as const,
+      key: `additional:${row.id}`,
+      row
+    }))
     // Будущие задачи не обгоняют ещё не загруженные ПЗ при постраничной загрузке.
-    .filter(row => {
+    .filter(item => {
       if (!sortByStartTime || !hasMorePositions) return true;
 
       const index = queueIndexes.get(
         getResourceQueueRefKey({
-          taskId: row.id,
+          taskId: item.row.id,
           assignmentId: null
         })
       );
@@ -62,30 +100,8 @@ export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
       if (lastIndex !== undefined && index !== undefined)
         return index < lastIndex;
 
-      return getStartTimestamp(row.startTimeValue) < pageBoundary;
-    })
-    .map(row => ({ kind: 'additional', key: `additional:${row.id}`, row }));
-
-  /** Сравнивает исходные даты с учётом времени, включая одинаковые и пустые значения. */
-  const compareRows = (
-    first: IExecutiveDisplayRow<T>,
-    second: IExecutiveDisplayRow<T>
-  ): number => {
-    const firstDate = getStartTimestamp(
-      first.kind === 'production'
-        ? first.position.startTimeValue
-        : first.row.startTimeValue
-    );
-    const secondDate = getStartTimestamp(
-      second.kind === 'production'
-        ? second.position.startTimeValue
-        : second.row.startTimeValue
-    );
-
-    if (firstDate === secondDate) return 0;
-
-    return firstDate < secondDate ? -1 : 1;
-  };
+      return !!pageBoundary && compareRows(item, pageBoundary) < 0;
+    });
 
   // Явная сортировка колонок ПЗ сохраняет приоритет; задачи упорядочены по своему началу.
   if (!sortByStartTime)

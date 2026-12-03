@@ -36,6 +36,7 @@ export interface IResourceProductionQueue {
   snapshot: Ref<ResourceQueueSnapshot | null>;
   busy: Ref<boolean>;
   canReset: Ref<boolean>;
+  canForm: Ref<boolean>;
   refreshResetAvailability: () => Promise<void>;
   load: (source?: ResourceQueueRef) => Promise<void>;
   move: (
@@ -44,4 +45,5 @@ export interface IResourceProductionQueue {
   ) => Promise<void>;
   drag: (change: ResourceQueueDrag) => Promise<void>;
   reset: (source?: ResourceQueueRef) => Promise<void>;
+  formExecutorQueue: () => Promise<void>;
 }

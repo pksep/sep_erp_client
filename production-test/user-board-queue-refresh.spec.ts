@@ -17,6 +17,7 @@ import type { IExecutorBoardTask } from '@/views/Production/ProductionTask/inter
 
 const api = vi.hoisted(() => ({
   queue: vi.fn(),
+  formQueue: vi.fn(),
   production: vi.fn(),
   workload: vi.fn(),
   start: vi.fn(),
@@ -35,6 +36,7 @@ const board = vi.hoisted(() => ({
 vi.mock('@/api/production-task', () => ({
   default: (): object => ({
     fetchResourceQueue: api.queue,
+    fetchFormExecutorQueue: api.formQueue,
     fetchGetTaskByUser: api.production,
     fetchWorkloadByEntity: api.workload,
     fetchGetStartTimeByUserID: api.start,
@@ -116,7 +118,11 @@ beforeEach(async (): Promise<void> => {
         Accordion: {
           template: '<section><slot name="title"/><slot/></section>'
         },
-        YCalendar: { props: ['setDate'], template: '<div/>' }
+        YCalendar: { props: ['setDate'], template: '<div/>' },
+        YButton: {
+          props: ['disabled'],
+          template: '<button :disabled="disabled"><slot/></button>'
+        }
       }
     }
   });
@@ -128,6 +134,36 @@ beforeEach(async (): Promise<void> => {
 });
 
 describe('обновление общей ёлочки после изменений Board', (): void => {
+  it('показывает стандартный лоадер страницы до получения обновлённых строк', async (): Promise<void> => {
+    let finishReload!: () => void;
+    api.formQueue.mockResolvedValue(snapshot());
+    api.production.mockImplementationOnce(async (): Promise<object> => {
+      await new Promise<void>(resolve => {
+        finishReload = resolve;
+      });
+
+      return { positions: [], count: 0, user: { id: 47 }, totalData: {} };
+    });
+    const button = page.get('[data-testid="TaskByUser-FormQueue"]');
+    const progress = '[data-testid="TaskByUser-Loader"]';
+    await button.trigger('click');
+    await button.trigger('click');
+    await flushPromises();
+    expect(api.formQueue).toHaveBeenCalledOnce();
+    expect(page.find(progress).exists()).toBe(true);
+    expect(button.attributes('disabled')).toBeDefined();
+
+    finishReload();
+    await flushPromises();
+    expect(page.find(progress).exists()).toBe(false);
+
+    api.formQueue.mockRejectedValueOnce(new Error('Ошибка пересчёта'));
+    await button.trigger('click');
+    await flushPromises();
+    expect(api.formQueue).toHaveBeenCalledTimes(2);
+    expect(page.find(progress).exists()).toBe(false);
+  });
+
   it('показывает нарушение на задаче без ПЗ и сохраняет плашку в фильтре «Доска задач»', async (): Promise<void> => {
     const target = { taskId: 99, assignmentId: null };
     api.production.mockResolvedValue({

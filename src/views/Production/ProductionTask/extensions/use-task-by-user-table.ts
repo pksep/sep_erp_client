@@ -388,7 +388,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                     operationPositionId: row.operationPositionId,
                     assignmentId: row.assignmentId,
                     startTimeValue: row.startTime,
-                    calculatedCreateTime: row.calculatedCreateTime
+                    requiredTime: row.calculatedCreateTime
                   }
                 ]
           );
@@ -421,7 +421,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                 operationPositionId: row.position.operationPositionId,
                 assignmentId: row.position.assignmentId ?? null,
                 startTime: row.position.startTimeValue,
-                calculatedCreateTime: row.position.calculatedCreateTime
+                calculatedCreateTime: row.position.requiredTime
               }
         )
       );

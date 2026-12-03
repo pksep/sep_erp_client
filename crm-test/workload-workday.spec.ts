@@ -773,6 +773,11 @@ describe('Дневная норма загрузки', () => {
       if (size === 'mini-without-start-workload') {
         expect(cells[1].text()).toBe('');
         expect(
+          cells[1]
+            .get('.workload-day-cell__missing-chain')
+            .attributes('aria-label')
+        ).toBe('Ёлочка отсутствует');
+        expect(
           cells[1].find('.workload-executer-table__day-details').exists()
         ).toBe(false);
       } else {
@@ -896,15 +901,16 @@ describe('Дневная норма загрузки', () => {
         global
       });
       for (const wrapper of [largeWrapper, miniWrapper]) {
-        const chains = wrapper.findAll('.workload-day-chain');
-        expect(chains.map(chain => chain.text())).toEqual([
-          '08:00-10:00',
-          '11:00-12:00'
-        ]);
-        expect(chains[0].element.parentElement.firstElementChild).toBe(
-          chains[0].element
-        );
-        expect(chains[0].get('svg').attributes('width')).toBe('16');
+        const cells = wrapper.findAll('.workload-day-cell');
+        expect(
+          cells[0].find('.workload-day-cell__missing-chain').exists()
+        ).toBe(false);
+        const marker = cells[1].get('.workload-day-cell__missing-chain');
+        expect(marker.attributes('aria-label')).toBe('Ёлочка отсутствует');
+        expect(marker.findAll('svg')).toHaveLength(1);
+        expect(marker.text()).toBe('');
+        expect(wrapper.text()).not.toContain('08:00-10:00');
+        expect(wrapper.text()).not.toContain('11:00-12:00');
       }
 
       // Перечитанный рабочий день заменяет всю цепочку, в том числе на пустую.
@@ -919,8 +925,11 @@ describe('Дневная норма загрузки', () => {
       });
       await largeWrapper.setProps({ items: table.state.items });
       await miniWrapper.setProps({ executers: getWorkloadExecuters(changed) });
-      expect(largeWrapper.find('.workload-day-chain').exists()).toBe(false);
-      expect(miniWrapper.find('.workload-day-chain').exists()).toBe(false);
+      for (const wrapper of [largeWrapper, miniWrapper]) {
+        expect(
+          wrapper.findAll('.workload-day-cell__missing-chain svg')
+        ).toHaveLength(2);
+      }
       wrappers.push(largeWrapper, miniWrapper);
 
       const largeTiming = largeWrapper.get('.workload-table__timing');
