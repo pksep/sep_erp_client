@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { getVisibleTablePart } from './utils/get-visible-table-part';
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import type { CSSProperties } from 'vue';
 import { Tooltip as YTooltip } from '@pksep/yui';
@@ -97,13 +98,12 @@ const paint = (autoScroll = true): void => {
   }
 
   const rect = viewport.getBoundingClientRect();
-  const table = body.closest('table');
   const top = Math.max(
     0,
     rect.top,
-    table?.tHead?.getBoundingClientRect().bottom ?? 0
+    getVisibleTablePart(viewport, 'head')?.getBoundingClientRect().bottom ?? 0
   );
-  const total = table?.querySelector('.executive-table__row_result');
+  const total = getVisibleTablePart(viewport, 'result');
   const bottom = Math.min(
     window.innerHeight,
     rect.top + viewport.clientHeight,

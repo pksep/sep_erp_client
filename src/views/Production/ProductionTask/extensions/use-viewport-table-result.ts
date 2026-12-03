@@ -1,181 +1,352 @@
-import { onScopeDispose, watch, type Ref } from 'vue';
+import { onScopeDispose, useId, watch, type Ref } from 'vue';
+import { observeElementResize } from '@/utils/observers/shared-element-observers';
+import type { IViewportTableCopy } from '../interface/viewport-table-copy';
+import { createViewportTableCopy } from './viewport-table-copy';
 import './viewport-table-result.css';
 
-/** Закрепляет шапку таблицы сверху, итоги и горизонтальный скролл — снизу. */
+/** Закрепляет копии шапки и итогов нативным sticky без пересчёта отступов при скролле страницы. */
 export const useViewportTableResult = (
   container: Readonly<Ref<HTMLElement | null>>
 ): void => {
+  const ownerId = useId();
+
   const stop = watch(
     container,
     (element, _previous, onCleanup): void => {
-      if (!element) return;
+      const page = element?.closest('main');
 
+      if (!element || !page) return;
+
+      const layer = document.createElement('div');
+      const headRegion = document.createElement('div');
+      const headSticky = document.createElement('div');
+      const bottomSticky = document.createElement('div');
+      let viewport: HTMLElement | null = null;
+      let table: HTMLTableElement | null = null;
+      let header: IViewportTableCopy | null = null;
+      let result: IViewportTableCopy | null = null;
+      let track: IViewportTableCopy | null = null;
       let frame = 0;
+      let horizontalClip = 0;
+      let intersection: IntersectionObserver | null = null;
+      let intersectionMargin = '';
+      let observedParts: HTMLElement[] = [];
+      let stopPartResize: Array<() => void> = [];
+      const originalVisible = new Map<HTMLElement, boolean>();
 
-      // Общие стили включаются только в контейнерах, подключивших закрепление.
+      layer.className = 'production-task-viewport-layer no-print';
+      layer.dataset.viewportTableOwner = ownerId;
+      element.dataset.viewportTableOwner = ownerId;
+      headRegion.className = 'production-task-viewport-head-region';
+      headSticky.className = 'production-task-viewport-head';
+      bottomSticky.className = 'production-task-viewport-bottom';
+      headRegion.append(headSticky);
+      layer.append(headRegion, bottomSticky);
+      // Tab проходит через закреплённый поиск до строк таблицы, как и в оригинале.
+      page.prepend(layer);
       element.classList.add('production-task-viewport-footer');
 
-      /** Удерживает штатную шапку и итоги в видимой области самой таблицы. */
-      const update = (): void => {
-        frame = 0;
-
-        const viewport = element.querySelector<HTMLElement>(
-          '.executive-table .scroll-wrapper__slot'
-        );
-        const result = viewport?.querySelector<HTMLElement>(
-          '.executive-table__row_result'
+      /** Показывает копии только пока оригиналы закрыты краем экрана или scrollport. */
+      const updateVisibility = (): void => {
+        header?.setVisible(!originalVisible.get(header.source));
+        const showBottom = Boolean(
+          (result && !originalVisible.get(result.source)) ||
+            (track && !originalVisible.get(track.source))
         );
 
+        result?.setVisible(showBottom);
+        track?.setVisible(showBottom);
+      };
+
+      /** Синхронизирует горизонтальное движение сразу в событии, без дополнительного кадра. */
+      const syncScroll = (): void => {
         if (!viewport) return;
 
-        const head = viewport.querySelector<HTMLTableElement>('table')?.tHead;
-        const track = viewport.parentElement?.querySelector<HTMLElement>(
-          ':scope > .scroll-wrapper__track_horizont'
+        const left = viewport.scrollLeft + horizontalClip;
+        header?.syncScroll(left);
+        result?.syncScroll(left);
+        const thumb = track?.element.querySelector<HTMLElement>(
+          '.scroll-wrapper__bar'
         );
-        const gap = track
-          ? Number.parseFloat(getComputedStyle(track.parentElement).rowGap) || 0
-          : 0;
-        const trackHeight = track ? track.offsetHeight + gap : 0;
 
-        // Учитываем видимую область при масштабировании и экранной клавиатуре.
-        let visibleBottom = window.visualViewport
-          ? window.visualViewport.offsetTop + window.visualViewport.height
-          : window.innerHeight;
-        let visibleTop = window.visualViewport?.offsetTop ?? 0;
-        const appHeader = document.querySelector<HTMLElement>(
-          '[data-tour-id="AppHeader"]'
+        if (thumb && track) {
+          const width = track.source.clientWidth;
+          const ratio = viewport.clientWidth / viewport.scrollWidth;
+          thumb.style.width = `${width * ratio}px`;
+          thumb.style.left = `${(width * (1 - ratio) * viewport.scrollLeft) / Math.max(1, viewport.scrollWidth - viewport.clientWidth)}px`;
+        }
+      };
+
+      /** Обновляет геометрию только после изменения данных, размеров или вложенного скролла. */
+      const refresh = (): void => {
+        frame = 0;
+        viewport = element.querySelector<HTMLElement>(
+          '.executive-table .scroll-wrapper__slot'
         );
-        const appHeaderBounds = appHeader?.getBoundingClientRect();
+        const nextTable =
+          viewport?.querySelector<HTMLTableElement>('table') ?? null;
+        const root = viewport?.closest<HTMLElement>('.executive-table');
 
-        // Используем фактическую высоту верхней панели, включая мобильный режим.
-        if (appHeaderBounds && appHeaderBounds.top <= visibleTop) {
-          visibleTop = Math.max(visibleTop, appHeaderBounds.bottom);
+        if (!viewport || !nextTable || !root) {
+          layer.hidden = true;
+          return;
         }
 
+        layer.hidden = false;
+        const headSource = nextTable.tHead;
+        const resultSource = nextTable.querySelector<HTMLElement>(
+          '.executive-table__row_result'
+        );
+        const trackSource =
+          viewport.parentElement?.querySelector<HTMLElement>(
+            ':scope > .scroll-wrapper__track_horizont'
+          ) ?? null;
+        const changed =
+          table !== nextTable ||
+          (header?.source ?? null) !== headSource ||
+          (result?.source ?? null) !== resultSource ||
+          (track?.source ?? null) !== trackSource;
+        table = nextTable;
+
+        if (changed) {
+          header?.dispose();
+          result?.dispose();
+          track?.dispose();
+          header = headSource
+            ? createViewportTableCopy(headSource, root, table, schedule)
+            : null;
+          result = resultSource
+            ? createViewportTableCopy(resultSource, root, table, schedule)
+            : null;
+          track = trackSource
+            ? createViewportTableCopy(trackSource, root, null, schedule)
+            : null;
+          headSticky.replaceChildren(...(header ? [header.element] : []));
+          bottomSticky.replaceChildren(
+            ...[result?.element, track?.element].filter(
+              (node): node is HTMLDivElement => Boolean(node)
+            )
+          );
+          stopPartResize.forEach(stopResize => stopResize());
+          stopPartResize = [viewport, table, headSource, resultSource]
+            .filter((node): node is HTMLElement => Boolean(node))
+            .map(node => observeElementResize(node, schedule));
+        } else {
+          header?.refresh();
+          result?.refresh();
+          track?.refresh();
+        }
+
+        const bounds = viewport.getBoundingClientRect();
+        const gap = trackSource
+          ? parseFloat(getComputedStyle(trackSource.parentElement).rowGap) || 0
+          : 0;
+        const bottomHeight =
+          (resultSource?.offsetHeight ?? 0) +
+          (trackSource?.offsetHeight ?? 0) +
+          (resultSource && trackSource ? gap : 0);
+        let left = bounds.left + viewport.clientLeft;
+        let right = left + viewport.clientWidth;
+        let top = bounds.top + viewport.clientTop;
+        let bottom =
+          bounds.top +
+          viewport.clientTop +
+          viewport.clientHeight +
+          (trackSource ? gap + trackSource.offsetHeight : 0);
         let parent = viewport.parentElement;
 
-        // Обёртки сотрудника и операций могут обрезать полосу ниже своей высоты.
-        while (parent) {
-          if (getComputedStyle(parent).overflowY !== 'visible') {
-            const parentBounds = parent.getBoundingClientRect();
+        // Слой расположен вне этих обёрток: учитываем только их реальную обрезку.
+        while (parent && parent !== page) {
+          const style = getComputedStyle(parent);
+          const rect = parent.getBoundingClientRect();
 
-            visibleBottom = Math.min(
-              visibleBottom,
-              parentBounds.top + parent.clientTop + parent.clientHeight
+          if (style.overflowY !== 'visible') {
+            top = Math.max(top, rect.top + parent.clientTop);
+            bottom = Math.min(
+              bottom,
+              rect.top + parent.clientTop + parent.clientHeight
             );
-            visibleTop = Math.max(
-              visibleTop,
-              parentBounds.top + parent.clientTop
+          }
+
+          if (style.overflowX !== 'visible') {
+            left = Math.max(left, rect.left + parent.clientLeft);
+            right = Math.min(
+              right,
+              rect.left + parent.clientLeft + parent.clientWidth
             );
           }
 
           parent = parent.parentElement;
         }
 
-        const bounds = viewport.getBoundingClientRect();
-        // Полоса находится сразу под scrollport: её обычную позицию считаем без top.
-        const footerBottom = bounds.bottom + trackHeight;
-        // Не даём итогам и полосе подняться выше таблицы, когда она ещё под экраном.
-        // Целый отступ не меняется из-за округления дробных координат в CSSOM.
-        const bottom = Math.ceil(
-          Math.max(
-            0,
-            Math.min(
-              footerBottom - visibleBottom,
-              viewport.clientHeight - (result?.offsetHeight ?? 0)
-            )
-          )
+        const context = layer.offsetParent;
+        const contextRect = context?.getBoundingClientRect();
+        const staticBody =
+          context === document.body &&
+          getComputedStyle(document.body).position === 'static';
+        const originTop =
+          staticBody || !contextRect
+            ? -window.scrollY
+            : contextRect.top +
+              (context instanceof HTMLElement
+                ? context.clientTop - context.scrollTop
+                : 0);
+        const originLeft =
+          staticBody || !contextRect
+            ? -window.scrollX
+            : contextRect.left +
+              (context instanceof HTMLElement
+                ? context.clientLeft - context.scrollLeft
+                : 0);
+        horizontalClip = left - bounds.left - viewport.clientLeft;
+        layer.style.top = `${top - originTop}px`;
+        layer.style.left = `${left - originLeft}px`;
+        layer.style.width = `${Math.max(0, right - left)}px`;
+        layer.style.height = `${Math.max(0, bottom - top)}px`;
+        layer.style.setProperty(
+          '--viewport-table-bottom-height',
+          `${bottomHeight}px`
         );
-        const offset = `${bottom}px`;
+        layer.style.setProperty('--viewport-table-track-gap', `${gap}px`);
+        const appHeader = document.querySelector<HTMLElement>(
+          '[data-tour-id="AppHeader"]'
+        );
+        const headerHeight = appHeader?.getBoundingClientRect().height ?? 0;
+        layer.style.setProperty(
+          '--viewport-table-header-top',
+          `${headerHeight}px`
+        );
+        syncScroll();
 
-        if (head) {
-          // Шапка остаётся в той же таблице и не заходит на закреплённые итоги.
-          const top = Math.ceil(
-            Math.max(
-              0,
-              Math.min(
-                visibleTop - bounds.top - viewport.clientTop,
-                viewport.clientHeight -
-                  bottom -
-                  (result?.offsetHeight ?? 0) -
-                  head.offsetHeight
-              )
-            )
+        const parts = [headSource, resultSource, trackSource].filter(
+          (node): node is HTMLElement => Boolean(node)
+        );
+        const margin = `-${headerHeight}px 0px 0px 0px`;
+
+        if (
+          margin !== intersectionMargin ||
+          parts.some((part, index) => part !== observedParts[index]) ||
+          parts.length !== observedParts.length
+        ) {
+          intersection?.disconnect();
+          originalVisible.clear();
+          intersectionMargin = margin;
+          observedParts = parts;
+          intersection = new IntersectionObserver(
+            entries => {
+              for (const entry of entries) {
+                // Горизонтальная обрезка широкой таблицы не скрывает её вертикальную шапку.
+                originalVisible.set(
+                  entry.target as HTMLElement,
+                  entry.intersectionRect.height >=
+                    entry.boundingClientRect.height - 0.5 &&
+                    entry.intersectionRect.width > 0
+                );
+              }
+
+              updateVisibility();
+            },
+            {
+              rootMargin: margin,
+              threshold: Array.from({ length: 101 }, (_, index) => index / 100)
+            }
           );
-          const headOffset = `${top}px`;
 
-          if (head.style.top !== headOffset) head.style.top = headOffset;
+          for (const part of parts) {
+            const rect = part.getBoundingClientRect();
+            originalVisible.set(
+              part,
+              rect.top >= Math.max(top, headerHeight) &&
+                rect.bottom <= Math.min(bottom, window.innerHeight)
+            );
+            intersection.observe(part);
+          }
         }
 
-        // Не запускаем наблюдатели YUI повторно при горизонтальной прокрутке.
-        if (result && result.style.bottom !== offset) {
-          result.style.bottom = offset;
-        }
-
-        // Сдвигаем саму полосу YUI: её ползунок и обработчики остаются штатными.
-        const trackOffset = `${-bottom}px`;
-
-        if (track && track.style.top !== trackOffset) {
-          track.style.top = trackOffset;
-        }
+        updateVisibility();
       };
 
-      /** Объединяет прокрутку и изменения размеров в одно обновление за кадр. */
+      /** Объединяет изменения структуры и размеров; прокрутка страницы сюда не попадает. */
       const schedule = (): void => {
-        if (!frame) frame = requestAnimationFrame(update);
+        if (!frame) frame = requestAnimationFrame(refresh);
       };
 
-      // Capture получает прокрутку страницы и вложенных контейнеров.
-      window.addEventListener('scroll', schedule, {
+      /** Обрабатывает только движение внутри самой таблицы и её локальных обёрток. */
+      const onScroll = (event: Event): void => {
+        if (event.target === viewport) syncScroll();
+        else if (
+          event.target instanceof HTMLElement &&
+          event.target !== document.scrollingElement &&
+          viewport &&
+          event.target.contains(viewport)
+        )
+          schedule();
+        else header?.hideHints();
+      };
+
+      const mutations = new MutationObserver(records => {
+        if (
+          records.some(
+            record =>
+              record.type === 'childList' ||
+              record.type === 'characterData' ||
+              header?.source.contains(record.target) ||
+              result?.source.contains(record.target) ||
+              (record.target instanceof Element &&
+                Boolean(record.target.closest('colgroup')))
+          )
+        )
+          schedule();
+      });
+      mutations.observe(element, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: [
+          'class',
+          'style',
+          'colspan',
+          'rowspan',
+          'disabled',
+          'aria-sort'
+        ]
+      });
+      const stopPageResize = observeElementResize(page, schedule);
+      const stopContainerResize = observeElementResize(element, schedule);
+      const appHeader = document.querySelector<HTMLElement>(
+        '[data-tour-id="AppHeader"]'
+      );
+      const stopHeaderResize = appHeader
+        ? observeElementResize(appHeader, schedule)
+        : undefined;
+      window.addEventListener('scroll', onScroll, {
         capture: true,
         passive: true
       });
       window.addEventListener('resize', schedule);
-      window.visualViewport?.addEventListener('resize', schedule);
-      window.visualViewport?.addEventListener('scroll', schedule);
-
-      const observer = new ResizeObserver(schedule);
-
-      // Загрузка строк, фильтры и сворачивание загрузки оборудования меняют layout.
-      observer.observe(element);
-      observer.observe(element.closest('main') ?? element);
-
-      const appHeader = document.querySelector<HTMLElement>(
-        '[data-tour-id="AppHeader"]'
-      );
-
-      // Перенос элементов верхней панели может менять её высоту без resize окна.
-      if (appHeader) observer.observe(appHeader);
-
-      const mutations = new MutationObserver(schedule);
-
-      // После пустой выборки итоговая строка создаётся заново без смены контейнера.
-      mutations.observe(element, { childList: true, subtree: true });
       schedule();
 
       onCleanup((): void => {
         cancelAnimationFrame(frame);
-        observer.disconnect();
         mutations.disconnect();
-        element.classList.remove('production-task-viewport-footer');
-        window.removeEventListener('scroll', schedule, true);
+        intersection?.disconnect();
+        stopPartResize.forEach(stopResize => stopResize());
+        stopPageResize();
+        stopContainerResize();
+        stopHeaderResize?.();
+        window.removeEventListener('scroll', onScroll, true);
         window.removeEventListener('resize', schedule);
-        window.visualViewport?.removeEventListener('resize', schedule);
-        window.visualViewport?.removeEventListener('scroll', schedule);
-        element
-          .querySelector<HTMLTableElement>('.executive-table table')
-          ?.tHead?.style.removeProperty('top');
-        element
-          .querySelector<HTMLElement>('.executive-table__row_result')
-          ?.style.removeProperty('bottom');
-        element
-          .querySelector<HTMLElement>('.scroll-wrapper__track_horizont')
-          ?.style.removeProperty('top');
+        header?.dispose();
+        result?.dispose();
+        track?.dispose();
+        layer.remove();
+        element.classList.remove('production-task-viewport-footer');
+        delete element.dataset.viewportTableOwner;
       });
     },
     { flush: 'post', immediate: true }
   );
 
-  // Очищаем подписки и при размонтировании, и при закрытии аккордеона.
   onScopeDispose(stop);
 };

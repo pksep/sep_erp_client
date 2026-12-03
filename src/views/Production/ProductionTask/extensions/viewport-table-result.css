@@ -1,6 +1,90 @@
-.production-task-viewport-footer .executive-table .executive-table__row_result {
-  /* Изменение отступа при прокрутке не должно наследовать transition: all строки. */
-  transition-property: background-color, color;
+.production-task-viewport-layer {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.production-task-viewport-layer[hidden] {
+  display: none;
+}
+
+.production-task-viewport-head-region {
+  position: absolute;
+  inset: 0 0 var(--viewport-table-bottom-height, 0px);
+}
+
+.production-task-viewport-head {
+  position: sticky;
+  top: var(--viewport-table-header-top, 0px);
+}
+
+.production-task-viewport-bottom {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--viewport-table-track-gap, 3px);
+  margin-top: auto;
+}
+
+.production-task-viewport-copy {
+  opacity: 0;
+  pointer-events: none;
+  /* Обрезаем горизонтальное содержимое, сохраняя выпадающий список истории поиска. */
+  overflow-x: clip;
+  overflow-y: visible;
+  transition: opacity 80ms linear;
+}
+
+.production-task-viewport-copy[data-visible='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.production-task-viewport-copy > .executive-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+.production-task-viewport-copy .table__table {
+  margin: 0;
+  transform-origin: left top;
+}
+
+.production-task-viewport-copy .scroll-wrapper__track_horizont {
+  width: 100%;
+  opacity: 1;
+}
+
+@media screen {
+  .production-task-viewport-footer [data-viewport-table-obscured] {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  .production-task-viewport-footer
+    [data-viewport-table-obscured]
+    .tooltip-yui-kit {
+    /* Активная CSS-подсказка привязывается к видимой копии с тем же anchor-name. */
+    anchor-name: none !important;
+    translate: 0 var(--viewport-tooltip-offset, 0px);
+  }
+}
+
+@media print {
+  .production-task-viewport-layer {
+    display: none !important;
+  }
+
+  [data-viewport-table-obscured] {
+    opacity: 1 !important;
+  }
 }
 
 .production-task-viewport-footer
@@ -8,8 +92,11 @@
   > .scroll-wrapper__vertical-wrapper
   > .scroll-wrapper__horizont-wrapper
   > .scroll-wrapper__track_horizont:not(.scroll-wrapper__track_hide) {
-  /* Полоса остаётся доступной под итогами и не отстаёт при прокрутке страницы. */
-  z-index: 5;
   opacity: 1;
-  transition-property: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .production-task-viewport-copy {
+    transition: none;
+  }
 }
