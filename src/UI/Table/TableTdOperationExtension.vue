@@ -40,7 +40,11 @@
               :position="positionTooltip"
             >
               <div class="table-td-operation__time">
-                {{ getTimeFromMinute(executionTime || 0) }}
+                {{
+                  hoursMinutesFormat
+                    ? getDurationFromMinutes(executionTime || 0)
+                    : getTimeFromMinute(executionTime || 0)
+                }}
               </div>
             </YTooltip>
           </div>
@@ -148,7 +152,7 @@
               :key="delay.field"
               class="table-td-operation__delay"
               :data-testid="`${dataTestid}-Delay-${delay.field}`"
-              :title="`${delay.label}: ${typeof delay.value === 'number' && Number.isFinite(delay.value) ? getTimeHoursFromMinutes(delay.value) : '—'}`"
+              :title="`${delay.label}: ${formatOperationDelay(delay.value)}`"
             >
               <span class="table-td-operation__delay-short">{{
                 delay.shortLabel
@@ -165,12 +169,7 @@
                     typeof delay.value === 'number' && delay.value >= 0
                 }"
               >
-                {{
-                  typeof delay.value === 'number' &&
-                  Number.isFinite(delay.value)
-                    ? getTimeHoursFromMinutes(delay.value)
-                    : '—'
-                }}
+                {{ formatOperationDelay(delay.value) }}
               </span>
             </div>
           </div>
@@ -191,7 +190,7 @@ import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { getOperationEndAlert } from '@/utils/date/get-operation-date-alert';
-import { getTimeFromMinute } from '@/utils/time';
+import { getDurationFromMinutes, getTimeFromMinute } from '@/utils/time';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import type { CSSProperties } from 'vue';
 
@@ -216,23 +215,37 @@ const isExpanded = ref(false);
 const previewStyle = ref<CSSProperties>({});
 const previewTarget = ref<string | HTMLElement>('body');
 
+/** Показывает просрочку в выбранном формате, сохраняя отсутствие значения. */
+const formatOperationDelay = (minutes?: number | null): string => {
+  // Отсутствие даты нельзя подменять нулевой просрочкой.
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes)) return '—';
+
+  return props.hoursMinutesFormat
+    ? getDurationFromMinutes(minutes)
+    : getTimeHoursFromMinutes(minutes);
+};
+
 /** Использует просрочки операции из API без повторного расчёта дат на клиенте. */
 const delayItems = computed<ITableOperationDelayItem[]>(() => [
   {
     field: 'workStartReadinessDelay',
-    label: 'Готовности начала работ,ч',
+    label: props.hoursMinutesFormat
+      ? 'Готовности начала работ, чч:мм'
+      : 'Готовности начала работ,ч',
     shortLabel: 'Гот.',
     value: props.operationDelays?.workStartReadinessDelay
   },
   {
     field: 'calculatedStartTimeDelay',
-    label: 'Расчётного начала работ,ч',
+    label: props.hoursMinutesFormat
+      ? 'Расчётного начала работ, чч:мм'
+      : 'Расчётного начала работ,ч',
     shortLabel: 'Расч.',
     value: props.operationDelays?.calculatedStartTimeDelay
   },
   {
     field: 'productionDelay',
-    label: 'Изготовления,ч',
+    label: props.hoursMinutesFormat ? 'Изготовления, чч:мм' : 'Изготовления,ч',
     shortLabel: 'Изг.',
     value: props.operationDelays?.productionDelay
   }
@@ -345,7 +358,9 @@ const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`
 );
 
-const tooltipPlannedTime = computed(() => `Оставшееся время в ч/мин`);
+const tooltipPlannedTime = computed<string>(
+  () => `Оставшееся время в ${props.hoursMinutesFormat ? 'чч:мм' : 'ч/мин'}`
+);
 
 const tooltipStorage = computed(() => {
   if (props.isHasMaterial) return 'Материал есть на складе';

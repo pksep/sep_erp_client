@@ -1,10 +1,10 @@
 <template>
   <span
     class="workload-hours-badge"
-    title="Загрузка по дате начала / продолжительность рабочего дня, ч"
     :class="{
       'workload-hours-badge_overdue': hasReadinessDelay
     }"
+    :title="`Загрузка по дате начала / продолжительность рабочего дня, ${hoursMinutesFormat ? 'чч:мм' : 'ч'}`"
   >
     {{ formatWorkloadHours(totalMinutes) }}/{{
       formatWorkloadHours(workdayMinutes)
@@ -15,6 +15,7 @@
 <script setup lang="ts">
 import { IWorkloadHoursBadgeProps } from '@/components/ProductionTask/Workload/interface';
 import { computed } from 'vue';
+import { getDurationFromMinutes } from '@/utils/time';
 
 defineOptions({
   name: 'WorkloadHoursBadge'
@@ -29,6 +30,9 @@ const totalMinutes = computed<number>(() => Math.round(props.minutes));
 
 /** Показывает целые часы как в макете, сохраняя минуты при неполном часе. */
 const formatWorkloadHours = (minutes: number): string => {
+  // Страница оборудования использует единый формат для загрузки и нормы дня.
+  if (props.hoursMinutesFormat) return getDurationFromMinutes(minutes);
+
   // Выделяем часы и оставшиеся минуты из заранее округлённой суммы.
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = String(minutes % 60).padStart(2, '0');

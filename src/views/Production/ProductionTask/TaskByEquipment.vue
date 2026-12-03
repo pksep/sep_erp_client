@@ -68,6 +68,7 @@
             <WorkloadExecuterTable
               class="task-by-equipment__workload-table"
               data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              hours-minutes-format
               show-start-workload
               :executers="stateWorkload.items"
               :is-loading="stateWorkload.isLoading"
@@ -188,6 +189,7 @@
                       data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
                       allow-operation-split
+                      hours-minutes-format
                       manage-manual-start-time
                       resource-queue-enabled
                       :has-more-positions="

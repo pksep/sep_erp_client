@@ -125,7 +125,8 @@
     "@pksep/yui@0.1.358": "patches/@pksep%2Fyui@0.1.358.patch",
     "@pksep/yui@0.1.365": "patches/@pksep%2Fyui@0.1.365.patch",
     "@pksep/yui@0.1.367": "patches/@pksep%2Fyui@0.1.367.patch",
-    "@pksep/yui@0.1.369": "patches/@pksep%2Fyui@0.1.369.patch"
+    "@pksep/yui@0.1.369": "patches/@pksep%2Fyui@0.1.369.patch",
+    "@pksep/yui@0.1.374": "patches/@pksep%2Fyui@0.1.374.patch"
   },
   "workspaces": [
     "packages/*"

@@ -189,20 +189,12 @@
                 position="top-center"
                 title=""
                 type="black"
-                :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
+                :hint="`Время / дельта, ${hoursMinutesFormat ? 'чч:мм' : 'ч'}. Открыть задания на ${getLocalDate(date)}`"
                 @click="handleClickOnExecuter(executer.executer.id, date)"
               >
-                {{
-                  executer.daysMap[date]?.normHours
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
-                    : 0
-                }}
+                {{ formatWorkloadDuration(executer.daysMap[date]?.normHours) }}
                 /
-                {{
-                  executer.daysMap[date]?.deltaTime
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                    : 0
-                }}
+                {{ formatWorkloadDuration(executer.daysMap[date]?.deltaTime) }}
               </YTooltip>
 
               <span
@@ -218,6 +210,7 @@
                   :has-readiness-delay="
                     executer.daysMap[date]?.hasReadinessDelay
                   "
+                  :hours-minutes-format="hoursMinutesFormat"
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
                   :workday-minutes="executer.daysMap[date]?.workdayMinutes"
                   @click="
@@ -265,6 +258,7 @@ import {
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { getDurationFromMinutes } from '@/utils/time';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   EMPLOYEES_VIEW_PERMISSION,
@@ -301,6 +295,16 @@ const props = withDefaults(defineProps<IWorkloadExecuterTableProps>(), {
   dataTestid: 'WorkloadExecuterTable',
   isLoading: false
 });
+
+/** Форматирует минуты загрузки и дельты согласно настройке страницы. */
+const formatWorkloadDuration = (minutes = 0): string => {
+  // В старом формате пустые значения по-прежнему выводятся обычным нулём.
+  if (!props.hoursMinutesFormat) {
+    return minutes ? getTimeHoursFromMinutes(minutes) : '0';
+  }
+
+  return getDurationFromMinutes(minutes);
+};
 
 const {
   hasOpenedTaskModal,

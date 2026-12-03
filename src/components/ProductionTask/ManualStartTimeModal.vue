@@ -171,13 +171,14 @@
 
             <label class="manual-start-time-modal__addition-field">
               <span class="manual-start-time-modal__addition-input-label">
-                Смещение времени в часах
+                Смещение времени в формате чч:мм
               </span>
               <YInputNumber
                 :id="`${editorId}-additional-time`"
                 class="manual-start-time-modal__addition-input"
                 data-testid="ManualStartTimeModal-Additional-time"
                 input-message=""
+                hours-minutes-format
                 :disabled="props.submitting"
                 :max="8760"
                 :min="-8760"

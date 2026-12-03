@@ -127,6 +127,8 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
   selectedExecuterId?: number | null;
   isLoading?: boolean;
   showStartWorkload?: boolean;
+  /** Формат длительности чч:мм вместо десятичных часов. */
+  hoursMinutesFormat?: boolean;
   type: StockOrderType;
 }
 
@@ -134,6 +136,7 @@ export interface IWorkloadHoursBadgeProps {
   minutes?: number;
   workdayMinutes?: number;
   hasReadinessDelay?: boolean;
+  hoursMinutesFormat?: boolean;
 }
 
 export interface IWorkloadWorkdayButtonProps {

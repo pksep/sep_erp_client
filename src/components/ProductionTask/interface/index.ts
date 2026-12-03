@@ -64,6 +64,8 @@ export interface IExecutiveMark {
   id: number;
   dateExecution: string;
   timeExecution: string;
+  /** Исходная длительность для отображения без повторного округления. */
+  executionMinutes?: number;
   countComplited: number;
 }
 
@@ -98,6 +100,8 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  /** Исходные минуты API для смены формата без разбора округлённых строк. */
+  durationMinutes?: Partial<Record<tablesEnumConfig, number | null>>;
   workStartReadinessDelay?: string;
   /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
   initialAdditionalHours?: number;
@@ -214,6 +218,8 @@ export interface IExecutiveTableProps
   queueBusy?: boolean;
   queueOrder?: ResourceQueueRef[] | null;
   resourceQueueEnabled?: boolean;
+  /** Отображать длительности в чч:мм только у включивших этот формат страниц. */
+  hoursMinutesFormat?: boolean;
 }
 
 export interface IExecutiveTableNewProps

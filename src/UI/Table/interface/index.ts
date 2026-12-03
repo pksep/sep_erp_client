@@ -54,6 +54,8 @@ export interface ITableTdOperationExtensionProps
   isHasMaterial?: boolean;
   positionTooltip?: string;
   operationDelays?: ITableOperationDelays | null;
+  /** Формат длительностей и просрочек в ячейке операции. */
+  hoursMinutesFormat?: boolean;
 }
 
 export interface ITableTdOperationEmit {

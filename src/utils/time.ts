@@ -1,3 +1,17 @@
+/** Форматирует длительность в чч:мм, округляя до минуты и сохраняя знак. */
+export const getDurationFromMinutes = (minutes: number): string => {
+  // Округляем общую длительность до разбиения, чтобы минуты не достигали 60.
+  if (!Number.isFinite(minutes)) return '-';
+
+  const totalMinutes = Math.round(Math.abs(minutes));
+  const hours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+  const remainder = String(totalMinutes % 60).padStart(2, '0');
+  // Длительности свыше суток сохраняют полное число часов; ноль не имеет знака.
+  const sign = minutes < 0 && totalMinutes > 0 ? '-' : '';
+
+  return `${sign}${hours}:${remainder}`;
+};
+
 /** Форматирует минуты и, для отчётов о работе, малые доли часа. */
 export const getTimeFromMinute = (
   minute: number,
