@@ -422,6 +422,11 @@ header.authorization__header {
   align-items: center;
 }
 
+/* Логотип остаётся справа, даже когда слот с кнопкой «Назад» пуст. */
+.login-form__header > .authorization-figure__logo {
+  margin-left: auto;
+}
+
 @media (max-width: 700px), (max-width: 980px) and (max-height: 600px) {
   .authorization__block--login {
     align-self: center;
