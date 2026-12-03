@@ -625,6 +625,7 @@ const { selection: calcTypeSelection, filters: calcTypeFilters } =
 const automaticTable: TaskByUserTable = useTaskByUserTable({
   // Видимость и граница страниц совпадают с настоящими строками ExecutiveContent.
   getAdditionalQueueRows: () => boardTaskRows.value,
+  getQueueCalendar: () => ({ dailyWorkMinutes: resourceQueue.workdays.value }),
   getQueueOrder: () =>
     resourceQueue.order.value ??
     (automaticTable.state.sort.length === 0

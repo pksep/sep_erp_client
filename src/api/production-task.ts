@@ -17,6 +17,7 @@ import {
   ModelStartDetalTime,
   IGetByEquipment,
   IGetByUser,
+  HolidayConfig,
   ITotalTimeData,
   GetProductionTaskByUserDtoZodType,
   GetProductionTaskDtoZodType,
@@ -264,6 +265,7 @@ const useProductionTask = () => {
     queueViolation?: ResourceQueueRef | null;
     queueViolations?: ResourceQueueRef[];
     queueRows?: ResourceQueueTableRow[];
+    queueCalendar?: HolidayConfig;
     positions: IGetByUser[];
     totalData: ITotalTimeData;
     user: ModelUser;

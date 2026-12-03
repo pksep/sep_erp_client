@@ -59,6 +59,90 @@ describe('employee queue navigation', (): void => {
     route.params.userId = '7';
   });
 
+  it('keeps the employee calendar across pagination and reports the first actual working gap', async (): Promise<void> => {
+    const queueCalendar = {
+      dailyWorkMinutes: { '2026-12-01': 60, '2026-12-02': 0 }
+    };
+    const queueRows = [
+      {
+        operationPositionId: 1,
+        assignmentId: null,
+        startTime: '2026-12-01T05:00:00Z',
+        calculatedCreateTime: '2026-12-01T06:00:00Z'
+      },
+      {
+        operationPositionId: 2,
+        assignmentId: null,
+        startTime: '2026-12-03T05:00:00Z',
+        calculatedCreateTime: '2026-12-03T06:00:00Z'
+      },
+      {
+        operationPositionId: 3,
+        assignmentId: 12,
+        startTime: '2026-12-03T06:01:00Z',
+        calculatedCreateTime: '2026-12-03T07:00:00Z'
+      }
+    ];
+    fetchPage.mockImplementation(
+      async ({ page }): Promise<ITaskByUserResponse> => ({
+        count: 3,
+        positions: [position(page + 1, page === 2 ? 12 : null)],
+        ...(page === 0 ? { queueRows, queueCalendar } : {})
+      })
+    );
+    const table = createTable();
+    await table.reload(7);
+
+    expect(table.queueViolation.value).toEqual({
+      operationPositionId: 3,
+      assignmentId: 12
+    });
+    expect(await table.loadUntilQueueViolation()).toEqual(
+      table.queueViolation.value
+    );
+    expect(fetchPage.mock.calls.map(([dto]) => dto.page)).toEqual([0, 1, 2]);
+    expect(table.state.data.queueCalendar).toEqual(queueCalendar);
+    expect(table.queueViolation.value).toEqual({
+      operationPositionId: 3,
+      assignmentId: 12
+    });
+  });
+
+  it('uses the existing Board calendar for a manually dated task after a short shift and a closed day', async (): Promise<void> => {
+    const tasks = ref<IExecutiveAdditionalRow[]>([
+      {
+        id: 50,
+        startTimeValue: '2026-12-01T05:00:00Z',
+        endTimeValue: '2026-12-01T06:00:00Z'
+      },
+      {
+        id: 51,
+        isManualStartTime: true,
+        startTimeValue: '2026-12-03T05:00:00Z',
+        endTimeValue: '2026-12-03T06:00:00Z'
+      }
+    ]);
+    fetchPage.mockResolvedValue({ positions: [], count: 0, queueRows: [] });
+    const table = createTable(
+      {
+        getAdditionalQueueRows: () => tasks.value,
+        getQueueCalendar: () => ({
+          dailyWorkMinutes: { '2026-12-01': 60, '2026-12-02': 0 }
+        })
+      },
+      true
+    );
+    await table.reload(7);
+
+    expect(table.queueViolation.value).toBeNull();
+    tasks.value[1].startTimeValue = '2026-12-03T05:01:00Z';
+    expect(table.queueViolation.value).toEqual({
+      taskId: 51,
+      assignmentId: null
+    });
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+  });
+
   it('reports the manually dated overlap from the complete table snapshot and resets it with filters', async (): Promise<void> => {
     const queueRows = [
       {
