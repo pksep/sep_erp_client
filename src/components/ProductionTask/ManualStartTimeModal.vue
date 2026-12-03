@@ -634,7 +634,7 @@ watch(
 .manual-start-time-modal__queue-layout {
   display: grid;
   /* Место двух счётчиков берём из зазора перед прежней правой колонкой. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, calc(50% - 12px));
+  grid-template-columns: minmax(max-content, 12fr) minmax(0, 11fr);
   grid-template-rows: auto 264px;
   row-gap: 12px;
 }
@@ -678,7 +678,6 @@ watch(
 
 .manual-start-time-modal__queue-option > span:first-of-type {
   flex: 1;
-  white-space: normal;
 }
 
 .manual-start-time-modal__queue-option input {
@@ -742,6 +741,10 @@ watch(
   .manual-start-time-modal__queue-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 200px auto;
+  }
+
+  .manual-start-time-modal__queue-option > span:first-of-type {
+    white-space: normal;
   }
 }
 
