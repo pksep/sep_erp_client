@@ -82,7 +82,7 @@
                 :value="item.key"
               />
               <span>
-                {{ index + 1 }}.
+                <b>{{ index + 1 }}.</b>
                 <template v-if="item.key === 'start'"
                   >{{ item.label }}
                 </template>
@@ -645,10 +645,9 @@ watch(
 
 .manual-start-time-modal__queue-layout {
   display: grid;
-  /* Плашкам хватает места и при длинных значениях в часах. */
   grid-template-columns: minmax(max-content, 12fr) minmax(0, 11fr);
   grid-template-rows: auto 264px;
-  row-gap: 12px;
+  gap: 12px;
 }
 
 .manual-start-time-modal__queue-label {
