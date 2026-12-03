@@ -57,42 +57,45 @@
           </p>
           <template v-else>
             <label
-              class="manual-start-time-modal__queue-option manual-start-time-modal__queue-start"
-              :class="{ 'is-selected': selectedQueueKey === 'start' }"
-              :title="formatQueueTime(props.queueSnapshot.queueStart)"
-            >
-              <input
-                v-model="selectedQueueKey"
-                type="radio"
-                value="start"
-                :disabled="
-                  props.submitting ||
-                  selectionPending ||
-                  !props.queueSnapshot.queueStart
-                "
-                :name="editorId"
-              />
-              <span>
-                В начало списка
-                {{ formatQueueOption(props.queueSnapshot.queueStart) }}
-              </span>
-            </label>
-            <label
-              v-for="item in selectionOptions"
+              v-for="(item, index) in selectionOptions"
               :key="item.key"
               class="manual-start-time-modal__queue-option"
               :class="{ 'is-selected': selectedQueueKey === item.key }"
-              :title="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
+              :title="
+                item.key === 'start'
+                  ? formatQueueTime(item.availableStart)
+                  : `${formatQueueTime(item.availableStart)} · после ${item.label}`
+              "
             >
               <input
                 v-model="selectedQueueKey"
                 type="radio"
-                :aria-label="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
-                :disabled="props.submitting || selectionPending"
+                :aria-label="
+                  item.key === 'start'
+                    ? undefined
+                    : `${formatQueueTime(item.availableStart)} · после ${item.label}`
+                "
+                :disabled="
+                  props.submitting || selectionPending || !item.availableStart
+                "
                 :name="editorId"
                 :value="item.key"
               />
-              <span>{{ formatQueueOption(item.availableStart) }}</span>
+              <span>
+                <b>{{ index + 1 }}.</b>
+                {{ item.key === 'start' ? item.label : '' }}
+                {{ formatQueueOption(item.availableStart) }}
+              </span>
+              <YBadges
+                v-for="metric in delayMetrics"
+                :key="metric.key"
+                class="manual-start-time-modal__delay"
+                disabled
+                :aria-label="`${metric.title}: ${formatDelayHours(item[metric.key])}`"
+                :text="formatDelayHours(item[metric.key])"
+                :title="metric.title"
+                :type="delayBadgeType(item[metric.key])"
+              />
             </label>
           </template>
         </div>
@@ -266,6 +269,8 @@ import type {
   ManualStartTimeMode
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import {
+  Badges as YBadges,
+  BadgesTypeEnum,
   BaseFilter as YBaseFilter,
   Button as YButton,
   ButtonTypeEnum,
@@ -277,6 +282,7 @@ import {
   TimePicker as YTimePicker
 } from '@pksep/yui';
 import type { IOption } from '@/components/interface';
+import { getTimeHoursFromMinutes } from '@/utils/time';
 import { computed, reactive, ref, useId, useTemplateRef, watch } from 'vue';
 
 defineOptions({ name: 'ManualStartTimeModal' });
@@ -332,13 +338,42 @@ const queueKey = (item: ResourceQueueRef): string =>
   item.taskId
     ? `task:${item.taskId}`
     : `${item.operationPositionId}:${item.assignmentId ?? 0}`;
-/** Показывает точки вставки только для уже автоматической работы. */
-const selectionOptions = computed<IManualStartTimeReference[]>(() =>
-  (props.queueSnapshot?.items ?? []).map(item => ({
+
+const delayMetrics = [
+  { key: 'productionDelay', title: 'Просрочка изготовления, ч' },
+  {
+    key: 'workStartReadinessDelay',
+    title: 'Просрочка готовности начала работ, ч'
+  }
+] as const;
+
+/** Показывает часы с точностью таблицы ПЗ без лишних нулей. */
+const formatDelayHours = (minutes: number | null | undefined): string => {
+  if (minutes == null) return '-';
+
+  return String(Number(getTimeHoursFromMinutes(minutes))).replace('.', ',');
+};
+
+/** Нулевое или неизвестное отклонение сохраняет нейтральный цвет. */
+const delayBadgeType = (minutes: number | null | undefined): BadgesTypeEnum => {
+  if (!minutes) return BadgesTypeEnum.default;
+
+  return minutes < 0 ? BadgesTypeEnum.red : BadgesTypeEnum.green;
+};
+
+/** Первая строка предлагает начало очереди, остальные привязаны к предшественнику. */
+const selectionOptions = computed((): IManualStartTimeReference[] => [
+  {
+    key: 'start',
+    label: 'В начало',
+    availableStart: props.queueSnapshot?.queueStart ?? null
+  },
+  ...(props.queueSnapshot?.items ?? []).map(item => ({
     ...item,
     key: queueKey(item)
   }))
-);
+]);
+
 const selectedQueueItem = computed<
   ResourceQueueSnapshot['items'][number] | undefined
 >(() =>
@@ -608,10 +643,9 @@ watch(
 
 .manual-start-time-modal__queue-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(max-content, 12fr) minmax(0, 11fr);
   grid-template-rows: auto 264px;
-  column-gap: 24px;
-  row-gap: 12px;
+  gap: 12px;
 }
 
 .manual-start-time-modal__queue-label {
@@ -622,7 +656,7 @@ watch(
 
 .manual-start-time-modal__queue {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
   align-content: start;
   gap: 10px 6px;
@@ -630,15 +664,13 @@ watch(
   overflow-x: hidden;
   /* Оставляем место для рамки и фокуса у краёв прокручиваемой области. */
   padding: 3px 8px 3px 3px;
-  scrollbar-color: var(--text-link) transparent;
-  scrollbar-width: thin;
 }
 
 .manual-start-time-modal__queue-option {
   box-sizing: border-box;
   position: relative;
   display: flex;
-  justify-content: center;
+  gap: 3px;
   align-items: center;
   min-width: 0;
   min-height: 28px;
@@ -651,10 +683,13 @@ watch(
   cursor: pointer;
 }
 
-.manual-start-time-modal__queue-start {
-  grid-column: 1 / -1;
-  white-space: normal;
-  text-align: center;
+.manual-start-time-modal__queue-option > span:first-of-type {
+  flex: 1;
+}
+
+.manual-start-time-modal__delay {
+  flex-shrink: 0;
+  line-height: normal;
 }
 
 .manual-start-time-modal__queue-option input {
@@ -718,6 +753,10 @@ watch(
   .manual-start-time-modal__queue-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 200px auto;
+  }
+
+  .manual-start-time-modal__queue-option > span:first-of-type {
+    white-space: normal;
   }
 }
 

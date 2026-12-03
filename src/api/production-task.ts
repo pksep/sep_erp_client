@@ -599,6 +599,19 @@ const useProductionTask = () => {
     return parseResourceQueueSnapshot(result);
   };
 
+  /** Расставляет полную очередь исполнителя по срокам и текущей просрочке. */
+  const fetchFormExecutorQueue = async (
+    data: Omit<ResourceQueueReset, 'source'>
+  ): Promise<ResourceQueueSnapshot> => {
+    const result = await serverApi.put(
+      '/production-task/resource-queue/form-executor',
+      data,
+      { parsed: true }
+    );
+
+    return parseResourceQueueSnapshot(result);
+  };
+
   /** Снимает ручные начала и порядок только выбранной производственной очереди. */
   const fetchResetResourceQueue = async (
     data: ResourceQueueReset
@@ -1012,6 +1025,7 @@ const useProductionTask = () => {
     fetchResourceTaskStart,
     fetchMoveResourceQueue,
     fetchResetResourceQueue,
+    fetchFormExecutorQueue,
     fetchNeedsByProductionTask,
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,

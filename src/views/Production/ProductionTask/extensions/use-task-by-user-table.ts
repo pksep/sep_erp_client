@@ -390,6 +390,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                     startTimeValue: row.startTime,
                     calculatedCreateTime: row.calculatedCreateTime,
                     calendar: row.calendar ?? state.data.queueCalendar
+                    requiredTime: row.calculatedCreateTime
                   }
                 ]
           );

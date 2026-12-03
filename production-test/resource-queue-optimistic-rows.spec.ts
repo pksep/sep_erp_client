@@ -33,6 +33,100 @@ afterEach((): void => {
   vi.restoreAllMocks();
 });
 
+it('сохраняет разрешённую цель оборудования, когда итоговый индекс указывает на чужого исполнителя', async (): Promise<void> => {
+  vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
+  usePermissionsStore().$patch({
+    _available: true,
+    _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+  });
+  const items = [11, 12, 13, 14, 15].map(id => ({
+    ...equipmentPosition(id),
+    responsibleUser:
+      id === 12 || id === 14 ? { id: 99, login: 'Другой' } : undefined
+  }));
+  const wrapper = shallowMount(ExecutiveEquipment, {
+    props: {
+      items,
+      selectedColumns: new Set(),
+      sortArr: [],
+      resourceQueueEnabled: true,
+      manageManualStartTime: true
+    },
+    global: {
+      renderStubDefaultSlot: true,
+      stubs,
+      plugins: [
+        createRouter({
+          history: createMemoryHistory(),
+          routes: [{ path: '/', component: { render: (): null => null } }]
+        })
+      ],
+      directives: { 'permission-disabled': {}, 'number-colored': {} }
+    }
+  });
+  const draggable = wrapper.findComponent(Draggable);
+  const body = draggable.element;
+  const rows = Array.from(body.children);
+  const viewport = wrapper.get('.executive-table').element;
+  let frame!: FrameRequestCallback;
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
+    frame = callback;
+    return 17;
+  });
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((): void => {});
+  vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(100, 100, 600, 500)
+  );
+  vi.spyOn(
+    wrapper.get('.executive-table__row_result').element,
+    'getBoundingClientRect'
+  ).mockReturnValue(new DOMRect(100, 580, 600, 20));
+  for (const row of rows) {
+    vi.spyOn(row, 'getBoundingClientRect').mockImplementation(
+      (): DOMRect =>
+        new DOMRect(
+          100,
+          160 + Array.from(body.children).indexOf(row) * 48,
+          600,
+          48
+        )
+    );
+  }
+  draggable.vm.$emit('start', {
+    item: rows[2],
+    oldIndex: 2,
+    originalEvent: new MouseEvent('mousemove', { clientX: 180, clientY: 272 })
+  });
+  document.dispatchEvent(
+    new MouseEvent('mousemove', {
+      clientX: 180,
+      clientY: 230,
+      buttons: 1,
+      bubbles: true
+    })
+  );
+  frame(16);
+  expect(Array.from(body.children).indexOf(rows[2])).toBe(1);
+
+  // Настоящий drop Sortable обновляет модель этим же порядком, затем сообщает moved.
+  const moved = [items[0], items[2], items[1], items[3], items[4]];
+  draggable.vm.$emit('unchoose');
+  draggable.vm.$emit('update:modelValue', moved);
+  await flushPromises();
+  draggable.vm.$emit('change', {
+    moved: { oldIndex: 2, newIndex: 1, element: items[2] }
+  });
+  expect(wrapper.emitted('resource-queue-move')).toEqual([
+    [
+      expect.objectContaining({
+        source: { operationPositionId: 13, assignmentId: null },
+        target: { operationPositionId: 11, assignmentId: null },
+        placement: 'after'
+      })
+    ]
+  ]);
+});
+
 /** Создаёт допустимую строку автоматической сборочной очереди с различимым временем. */
 const position = (id: number): IExecutiveContentItem => ({
   id,

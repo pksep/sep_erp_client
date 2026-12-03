@@ -46,6 +46,7 @@
           <YButton
             v-if="props.displayCloseBtn"
             class="modal-right__button"
+            data-tour-id="ModalRight-CloseButton"
             size="small"
             type="ghost"
             :data-testid="`${props.dataTestid}-Main-CloseButton`"

@@ -22,9 +22,10 @@
     </div>
     <transition name="fade">
       <div
-        v-if="opened"
+        v-if="opened || props.keepMounted"
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
+        :hidden="props.keepMounted && !opened"
       >
         <slot />
       </div>
@@ -132,6 +133,10 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 15px;
+}
+
+.accordion__content[hidden] {
+  display: none;
 }
 
 .fade-enter-active {

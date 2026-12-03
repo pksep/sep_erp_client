@@ -82,10 +82,9 @@ export const getExecutorBoardTaskRows = (
     const due = task.dueDate ? new Date(task.dueDate) : null;
     const validStart = start && Number.isFinite(start.getTime()) ? start : null;
     const validDue = due && Number.isFinite(due.getTime()) ? due : null;
-    const finish =
-      hasNorm && validStart
-        ? calculateEndDate(validStart, norm, { dailyWorkMinutes })
-        : null;
+    const finish = validStart
+      ? calculateEndDate(validStart, norm ?? 0, { dailyWorkMinutes })
+      : null;
     const calculatedStart =
       hasNorm && validDue
         ? calculateStartDate(validDue, norm, { dailyWorkMinutes })

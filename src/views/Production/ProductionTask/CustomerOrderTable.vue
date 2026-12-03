@@ -4,6 +4,7 @@
       <YHeadTableRow class="customer-order-table__head-row">
         <YTableTh
           class="customer-order-table__th customer-order-table__th_number"
+          data-tour-id="CustomerOrderTable-Column-Element-1"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('orders.number')
           }"
@@ -13,6 +14,7 @@
 
         <YTableTh
           class="customer-order-table__th customer-order-table__th_choosed"
+          data-tour-id="CustomerOrderTable-Column-VybrannyeZakazyPokupatelya-2"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('orders.name')
           }"
@@ -22,6 +24,7 @@
 
         <YTableTh
           class="customer-order-table__th customer-order-table__th_data-shipment"
+          data-tour-id="CustomerOrderTable-Column-DataPlanovoiOtgruzki-3"
           :class="{
             'selected-th': props.selectedExcelColumns?.has(
               'orders.shipmentDate'

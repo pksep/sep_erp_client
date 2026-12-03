@@ -7,6 +7,7 @@
     <template #title> Производственные задания по операции </template>
 
     <template #default>
+      <ViewportTableControls :container="queueTableContainer" />
       <div
         id="task-by-operation-content"
         class="task-by-operation__content"
@@ -284,10 +285,12 @@ import {
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
+import ViewportTableControls from './ViewportTableControls.vue';
 
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
   'queueTableContainer'
 );
+
 const isNavigatingQueueViolation = ref(false);
 
 const router = useRouter();
@@ -1228,11 +1231,9 @@ onMounted(async () => {
   --accordion-title-font-weight: 400;
 }
 .task-by-operation__list {
-  overflow: auto;
   background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
-  max-height: calc(100vh - 310px);
 }
 
 .task-by-operation__label {
@@ -1243,10 +1244,6 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   font-size: 18px;
-}
-
-.task-by-operation__table {
-  max-height: calc(100vh - 345px);
 }
 
 .task-by-operation__equipment {
@@ -1326,3 +1323,5 @@ onMounted(async () => {
   margin-right: 322px;
 }
 </style>
+
+<style src="./production-task-column-selection.css"></style>

@@ -1,5 +1,4 @@
 import { onUnmounted, reactive, ref, watch, type Ref } from 'vue';
-import type { TColumnStatus } from '../interface/column-status';
 import { normalizeColumnStatus } from '../utils/column-status';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import { useAuthStore } from '@/stores/auth';
@@ -8,17 +7,14 @@ import { useBoardNotifications } from './useBoardNotifications';
 import type {
   IPersonalTaskList,
   IPersonalTaskListState,
-  IPersonalTaskSort,
+  IPersonalTaskQuery,
   TPersonalTaskScope
 } from '../interface/personal-task';
 
 /** Независимый список не меняет выбранный проект, доску и страницы её колонок. */
 export function usePersonalTaskList(
   scope: TPersonalTaskScope,
-  columnStatuses: Ref<TColumnStatus[]> = ref([]),
-  sort: Ref<IPersonalTaskSort | null> = ref(null),
-  columnIds: Ref<number[]> = ref([]),
-  search: Ref<string> = ref('')
+  query: Ref<IPersonalTaskQuery> = ref({})
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
@@ -26,7 +22,7 @@ export function usePersonalTaskList(
   const state = reactive<IPersonalTaskListState>({
     total: null,
     items: [],
-    columnOptions: [],
+    columnOptions: null,
     offset: 0,
     hasMore: true,
     loading: false,
@@ -46,10 +42,7 @@ export function usePersonalTaskList(
         scope,
         state.offset,
         50,
-        columnStatuses.value,
-        sort.value,
-        columnIds.value,
-        search.value
+        query.value
       );
       if (currentGeneration !== generation) return;
       if (!result.ok)
@@ -70,8 +63,8 @@ export function usePersonalTaskList(
       // Общее число приходит с той же страницей, без отдельного запроса.
       if (state.offset === 0 && result.data.total !== undefined)
         state.total = result.data.total;
-      if (state.offset === 0)
-        state.columnOptions = result.data.columnOptions ?? [];
+      if (state.offset === 0 && result.data.columnOptions)
+        state.columnOptions = result.data.columnOptions;
       state.offset = result.data.offset;
       state.hasMore = result.data.hasMore;
     } catch (error) {
@@ -104,9 +97,9 @@ export function usePersonalTaskList(
   }
 
   watch(
-    [() => auth._sessionRevision, columnStatuses, sort, columnIds, search],
+    [() => auth._sessionRevision, query],
     ([revision], [previousRevision]) => {
-      if (revision !== previousRevision) state.columnOptions = [];
+      if (revision !== previousRevision) state.columnOptions = null;
       void reload();
     },
     { immediate: true, flush: 'sync' }

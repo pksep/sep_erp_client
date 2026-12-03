@@ -7,6 +7,7 @@
     <template #title> Производственные задания по исполнителю </template>
 
     <template #default>
+      <ViewportTableControls :container="queueTableContainer" />
       <div
         id="task-by-user-content"
         class="task-by-user__content"
@@ -93,6 +94,7 @@
               <Accordion
                 class="task-by-user__accordion task-by-user__accordion_main"
                 title="Производственные задания"
+                keep-mounted
                 :open="accordionOpenState.automatic"
                 :type="AccordionTypeEnum.white"
                 @unmount-toggle="handleAutomaticAccordionToggle"
@@ -154,7 +156,7 @@
                     />
 
                     <YButton
-                      class="task-by-user__reset-queue no-print"
+                      class="task-by-user__queue-action no-print"
                       data-testid="TaskByUser-ResetQueue"
                       data-tour-id="TaskByUser-ResetQueue"
                       size="small"
@@ -171,6 +173,25 @@
                       @click="resetLocalQueue"
                     >
                       Сбросить порядок операций
+                    </YButton>
+                    <YButton
+                      class="task-by-user__queue-action no-print"
+                      data-testid="TaskByUser-FormQueue"
+                      data-tour-id="TaskByUser-FormQueue"
+                      size="small"
+                      title="Расставить все операции и задачи исполнителя от установленного начала работ"
+                      pill
+                      :disabled="
+                        resourceQueue.busy.value ||
+                        !resourceQueue.canForm.value ||
+                        !permissionsStore.canRequirement(
+                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                        )
+                      "
+                      :type="ButtonTypeEnum.primary"
+                      @click="formExecutorQueue"
+                    >
+                      Сформировать ёлочку
                     </YButton>
                     <SettingsChip
                       v-model="isOpen"
@@ -468,6 +489,7 @@ import { storeToRefs } from 'pinia';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import ViewportTableControls from './ViewportTableControls.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
@@ -582,7 +604,9 @@ const accordionOpenState = reactive({
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
   'queueTableContainer'
 );
+
 const isNavigatingQueueViolation = ref(false);
+const isFormingQueue = ref(false);
 const decompositionModal = reactive({
   operationSplitOnly: false,
   operationPositionId: null as number | null,
@@ -1159,10 +1183,9 @@ const { startThisTour: startTour } = useTour(
   orderedTaskByUserTour
 );
 
-const isPageLoading = computed<boolean>(() => {
-  // Общий loader виден, если грузится хотя бы одна таблица.
-  return automaticTable.state.loader;
-});
+const isPageLoading = computed<boolean>(
+  () => automaticTable.state.loader || isFormingQueue.value
+);
 
 const userLogin = computed<string>(() => {
   // Все типы расчёта приходят одним ответом.
@@ -1774,6 +1797,25 @@ const resetSelectedBoardTask = async (): Promise<void> => {
   }
 };
 
+/** Одним действием расставляет все работы, включая скрытые фильтрами. */
+const formExecutorQueue = async (): Promise<void> => {
+  if (isFormingQueue.value || resourceQueue.busy.value) return;
+
+  // Индикатор охватывает сохранение порядка, пересчёт и обновление строк.
+  isFormingQueue.value = true;
+  try {
+    await resourceQueue.formExecutorQueue();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось сформировать ёлочку',
+      'e'
+    );
+  } finally {
+    isFormingQueue.value = false;
+  }
+};
+
 /** Очищает все ручные даты и связи automatic-сборки выбранного исполнителя. */
 const resetLocalQueue = async (): Promise<void> => {
   try {
@@ -2234,7 +2276,7 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-.task-by-user__reset-queue {
+.task-by-user__queue-action {
   flex-shrink: 0;
   min-height: 44px;
 }
@@ -2365,3 +2407,5 @@ onUnmounted(() => {
   --height: 76px;
 }
 </style>
+
+<style src="./production-task-column-selection.css"></style>
