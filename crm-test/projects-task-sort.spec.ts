@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { BaseFilter, Search } from '@pksep/yui';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
@@ -27,9 +27,37 @@ vi.mock('@/stores/task-comment-counters', () => ({
 }));
 
 enableAutoUnmount(afterEach);
+beforeEach((): void => localStorage.clear());
+
+const project = {
+  id: 1,
+  title: 'ERP',
+  prefix: 'ERP',
+  createdById: 17,
+  membersCount: 1,
+  membersIds: ['17'],
+  createdAt: '2026-11-23',
+  isFavorite: false,
+  description: '',
+  tags: [],
+  taskAttributeDefinitions: []
+};
 
 describe('Personal task tables', () => {
-  it('sorts on the date headers and combines column and title filters', async (): Promise<void> => {
+  it('sorts by due date initially and combines all three multiple-choice filters with title search', async (): Promise<void> => {
+    const store = useTaskBoardProjectsStore();
+    store.projects = [
+      project,
+      { ...project, id: 2, title: 'Производство', membersIds: ['18'] }
+    ];
+    store.usersOptions = [17, 18].map(id => ({
+      key: String(id),
+      value: `Сотрудник ${id}`,
+      fullName: `Сотрудник ${id}`,
+      serviceNumber: String(id),
+      hint: '',
+      image: null
+    }));
     fetchPersonalTasks.mockClear().mockResolvedValue({
       ok: true,
       data: {
@@ -38,8 +66,20 @@ describe('Personal task tables', () => {
         total: 0,
         hasMore: false,
         columnOptions: [
-          { id: 42, projectTitle: 'ERP', boardTitle: 'Доска', title: 'Работа' },
-          { id: 43, projectTitle: 'ERP', boardTitle: 'Планы', title: 'Работа' }
+          {
+            id: 42,
+            projectId: 1,
+            projectTitle: 'ERP',
+            boardTitle: 'Доска',
+            title: 'Работа'
+          },
+          {
+            id: 43,
+            projectId: 1,
+            projectTitle: 'ERP',
+            boardTitle: 'Планы',
+            title: 'Работа'
+          }
         ]
       }
     });
@@ -48,7 +88,7 @@ describe('Personal task tables', () => {
     });
     await flushPromises();
 
-    expect(wrapper.findAll('thead tr:first-child th')).toHaveLength(9);
+    expect(wrapper.findAll('thead tr:first-child th')).toHaveLength(10);
     expect(wrapper.find('.projects-tasks-section__search input').exists()).toBe(
       true
     );
@@ -60,18 +100,36 @@ describe('Personal task tables', () => {
     const due = wrapper.get(
       '[data-testid="ProjectsPage-Tasks-created-Sort-dueDate"]'
     );
-    expect(start.attributes('aria-sort')).toBe('ascending');
-    expect(due.attributes('aria-sort')).toBeUndefined();
-    expect(fetchPersonalTasks).toHaveBeenNthCalledWith(
-      1,
-      'created',
-      0,
-      50,
-      [],
-      { field: 'startDate', descending: false },
-      [],
-      ''
+    expect(due.attributes('aria-sort')).toBe('ascending');
+    expect(start.attributes('aria-sort')).toBeUndefined();
+    expect(fetchPersonalTasks).toHaveBeenNthCalledWith(1, 'created', 0, 50, {
+      sort: { field: 'dueDate', descending: false },
+      columnIds: [],
+      projectIds: [],
+      assigneeIds: [],
+      search: ''
+    });
+
+    const delay = wrapper.get(
+      '[data-testid="ProjectsPage-Tasks-created-Sort-productionDelay"]'
     );
+    await delay.trigger('click');
+    await flushPromises();
+    expect(delay.attributes('aria-sort')).toBe('ascending');
+    expect(fetchPersonalTasks.mock.lastCall?.[3].sort).toEqual({
+      field: 'productionDelay',
+      descending: false
+    });
+    await delay.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(delay.attributes('aria-sort')).toBe('descending');
+    expect(fetchPersonalTasks.mock.lastCall?.[3].sort).toEqual({
+      field: 'productionDelay',
+      descending: true
+    });
+    await delay.trigger('click');
+    await flushPromises();
+    expect(due.attributes('aria-sort')).toBe('ascending');
 
     await start.trigger('click');
     await flushPromises();
@@ -106,6 +164,22 @@ describe('Personal task tables', () => {
     await selectOption('ERP / Планы');
     expect(column.props('modelValue')).toEqual(['42', '43']);
     await flushPromises();
+    for (const [name, keys] of [
+      ['ProjectFilter', ['1', '2']],
+      ['AssigneeFilter', ['17', '18']]
+    ] as const) {
+      const filter = wrapper
+        .findAllComponents(BaseFilter)
+        .find(
+          component =>
+            component.props('dataTestid') ===
+            `ProjectsPage-Tasks-created-${name}`
+        )!;
+      expect(filter.props('options').map(option => option.key)).toEqual(keys);
+      filter.vm.$emit('update:modelValue', [...keys]);
+      await flushPromises();
+      expect(filter.props('modelValue')).toEqual(keys);
+    }
     const search = wrapper
       .findAllComponents(Search)
       .find(
@@ -114,50 +188,154 @@ describe('Personal task tables', () => {
       )!;
     search.vm.$emit('enter', '  Сверка  ');
     await flushPromises();
-    expect(fetchPersonalTasks).toHaveBeenLastCalledWith(
-      'created',
-      0,
-      50,
-      [],
-      { field: 'dueDate', descending: true },
-      [42, 43],
-      'Сверка'
-    );
+    expect(fetchPersonalTasks).toHaveBeenLastCalledWith('created', 0, 50, {
+      sort: { field: 'dueDate', descending: true },
+      columnIds: [42, 43],
+      projectIds: [1, 2],
+      assigneeIds: [17, 18],
+      search: 'Сверка'
+    });
     await selectOption('ERP / Доска');
     expect(column.props('modelValue')).toEqual(['43']);
     await column.get('.filter__cross').trigger('click');
     await flushPromises();
     expect(column.props('modelValue')).toEqual([]);
-    expect(fetchPersonalTasks).toHaveBeenLastCalledWith(
-      'created',
-      0,
-      50,
-      [],
-      { field: 'dueDate', descending: true },
-      [],
-      'Сверка'
-    );
+    expect(fetchPersonalTasks).toHaveBeenLastCalledWith('created', 0, 50, {
+      sort: { field: 'dueDate', descending: true },
+      columnIds: [],
+      projectIds: [1, 2],
+      assigneeIds: [17, 18],
+      search: 'Сверка'
+    });
     expect(wrapper.get('details').attributes('open')).toBeDefined();
   });
 
   it.each(['created', 'assigned'] as const)(
+    'shows project-specific column and assignee choices in the %s table, retaining overlapping choices on project change',
+    async (scope): Promise<void> => {
+      const store = useTaskBoardProjectsStore();
+      store.projects = [
+        { ...project, membersIds: ['17', '18'] },
+        { ...project, id: 2, title: 'Производство', membersIds: ['18', '19'] }
+      ];
+      store.usersOptions = [17, 18, 19, 20].map(id => ({
+        key: String(id),
+        value: `Сотрудник ${id}`,
+        fullName: `Сотрудник ${id}`,
+        serviceNumber: String(id),
+        hint: '',
+        image: null
+      }));
+      fetchPersonalTasks.mockClear().mockResolvedValue({
+        ok: true,
+        data: {
+          items: [],
+          offset: 0,
+          total: 0,
+          hasMore: false,
+          columnOptions: [
+            {
+              id: 42,
+              projectId: 1,
+              projectTitle: 'ERP',
+              boardTitle: 'Доска',
+              title: 'Работа'
+            },
+            {
+              id: 43,
+              projectId: 2,
+              projectTitle: 'Производство',
+              boardTitle: 'Доска',
+              title: 'Работа'
+            }
+          ]
+        }
+      });
+      const wrapper = mount(ProjectsTasksSection, {
+        props: { scope, title: 'Задачи' }
+      });
+      await flushPromises();
+      const [projects, columns, assignees] =
+        wrapper.findAllComponents(BaseFilter);
+      expect(
+        [projects, columns, assignees].map(filter => filter.props('dataTestid'))
+      ).toEqual(
+        ['ProjectFilter', 'ColumnFilter', 'AssigneeFilter'].map(
+          id => `ProjectsPage-Tasks-${scope}-${id}`
+        )
+      );
+
+      projects.vm.$emit('update:modelValue', ['1', '2']);
+      await flushPromises();
+      expect(columns.props('options').map(option => option.key)).toEqual([
+        '42',
+        '43'
+      ]);
+      expect(assignees.props('options').map(option => option.key)).toEqual([
+        '17',
+        '18',
+        '19'
+      ]);
+      columns.vm.$emit('update:modelValue', ['42', '43']);
+      assignees.vm.$emit('update:modelValue', ['17', '18', '19']);
+      await flushPromises();
+
+      const requestCount = fetchPersonalTasks.mock.calls.length;
+      projects.vm.$emit('update:modelValue', ['2']);
+      await flushPromises();
+      expect(columns.props('options').map(option => option.key)).toEqual([
+        '43'
+      ]);
+      expect(assignees.props('options').map(option => option.key)).toEqual([
+        '18',
+        '19'
+      ]);
+      expect(columns.props('modelValue')).toEqual(['43']);
+      expect(assignees.props('modelValue')).toEqual(['18', '19']);
+      expect(fetchPersonalTasks.mock.calls).toHaveLength(requestCount + 1);
+      expect(fetchPersonalTasks).toHaveBeenLastCalledWith(scope, 0, 50, {
+        sort: { field: 'dueDate', descending: false },
+        columnIds: [43],
+        projectIds: [2],
+        assigneeIds: [18, 19],
+        search: ''
+      });
+
+      wrapper.unmount();
+      fetchPersonalTasks.mockClear();
+      const restored = mount(ProjectsTasksSection, {
+        props: { scope, title: 'Задачи' }
+      });
+      await flushPromises();
+      const [restoredProjects, restoredColumns, restoredAssignees] =
+        restored.findAllComponents(BaseFilter);
+      expect(fetchPersonalTasks).toHaveBeenNthCalledWith(1, scope, 0, 50, {
+        sort: { field: 'dueDate', descending: false },
+        columnIds: [43],
+        projectIds: [2],
+        assigneeIds: [18, 19],
+        search: ''
+      });
+      expect(restoredProjects.props('modelValue')).toEqual(['2']);
+      expect(restoredColumns.props('modelValue')).toEqual(['43']);
+      expect(restoredAssignees.props('modelValue')).toEqual(['18', '19']);
+
+      restoredProjects.vm.$emit('update:modelValue', []);
+      await flushPromises();
+      expect(
+        restoredColumns.props('options').map(option => option.key)
+      ).toEqual(['42', '43']);
+      expect(
+        restoredAssignees.props('options').map(option => option.key)
+      ).toEqual(['17', '18', '19', '20']);
+      expect(restoredColumns.props('modelValue')).toEqual(['43']);
+    }
+  );
+
+  it.each(['created', 'assigned'] as const)(
     'shows shared task counters below the name in the %s table',
     async (scope): Promise<void> => {
-      useTaskBoardProjectsStore().projects = [
-        {
-          id: 1,
-          title: 'ERP',
-          prefix: 'ERP',
-          createdById: 17,
-          membersCount: 1,
-          membersIds: ['17'],
-          createdAt: '2026-11-23',
-          isFavorite: false,
-          description: '',
-          tags: [],
-          taskAttributeDefinitions: []
-        }
-      ];
+      useTaskBoardProjectsStore().projects = [project];
       fetchPersonalTasks.mockResolvedValue({
         ok: true,
         data: {
@@ -168,7 +346,10 @@ describe('Personal task tables', () => {
                 taskNumber: 17,
                 title: 'Сверка',
                 commentsCount: 4,
-                parentTaskId: null
+                parentTaskId: null,
+                startDate: '2026-11-25T08:00:00+03:00',
+                dueDate: '2026-11-25T09:00:00+03:00',
+                timeNormMinutes: 120
               },
               projectId: 1,
               projectPrefix: 'ERP',
@@ -186,8 +367,17 @@ describe('Personal task tables', () => {
       await flushPromises();
 
       const headers = wrapper.findAll('thead tr:first-child th');
-      expect(headers).toHaveLength(9);
-      expect(headers.map(header => header.text())).not.toContain('Комментарии');
+      expect(headers).toHaveLength(10);
+      const labels = headers.map(header => header.text());
+      expect(labels).not.toContain('Статус');
+      expect(labels).not.toContain('Комментарии');
+      expect(labels).toContain('Норма времени, мин');
+      expect(labels).toContain('Просрочка изготовления, ч');
+      const cells = wrapper
+        .findAll('.projects-tasks-section__row td')
+        .map(cell => cell.text());
+      expect(cells[6]).toBe('120');
+      expect(cells[7]).toBe('-1.00');
       const nameCell = wrapper.get(
         '.projects-tasks-section__row td:nth-child(2)'
       );

@@ -1,5 +1,4 @@
 import { onUnmounted, reactive, ref, watch, type Ref } from 'vue';
-import type { TColumnStatus } from '../interface/column-status';
 import { normalizeColumnStatus } from '../utils/column-status';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import { useAuthStore } from '@/stores/auth';
@@ -8,17 +7,14 @@ import { useBoardNotifications } from './useBoardNotifications';
 import type {
   IPersonalTaskList,
   IPersonalTaskListState,
-  IPersonalTaskSort,
+  IPersonalTaskQuery,
   TPersonalTaskScope
 } from '../interface/personal-task';
 
 /** Независимый список не меняет выбранный проект, доску и страницы её колонок. */
 export function usePersonalTaskList(
   scope: TPersonalTaskScope,
-  columnStatuses: Ref<TColumnStatus[]> = ref([]),
-  sort: Ref<IPersonalTaskSort | null> = ref(null),
-  columnIds: Ref<number[]> = ref([]),
-  search: Ref<string> = ref('')
+  query: Ref<IPersonalTaskQuery> = ref({})
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
@@ -46,10 +42,7 @@ export function usePersonalTaskList(
         scope,
         state.offset,
         50,
-        columnStatuses.value,
-        sort.value,
-        columnIds.value,
-        search.value
+        query.value
       );
       if (currentGeneration !== generation) return;
       if (!result.ok)
@@ -104,7 +97,7 @@ export function usePersonalTaskList(
   }
 
   watch(
-    [() => auth._sessionRevision, columnStatuses, sort, columnIds, search],
+    [() => auth._sessionRevision, query],
     ([revision], [previousRevision]) => {
       if (revision !== previousRevision) state.columnOptions = [];
       void reload();

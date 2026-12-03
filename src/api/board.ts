@@ -3,14 +3,13 @@ import {
   TASK_DESCRIPTION_MAX_LENGTH,
   TASK_DESCRIPTION_LENGTH_MESSAGE
 } from '@/views/TaskBoard/utils/task-description';
-import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
 import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
 import type { IExecutorWorkloadTask } from '@/components/ProductionTask/Workload/interface/board-task-workload';
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
 import type {
   IPersonalTaskPage,
   TPersonalTaskScope,
-  IPersonalTaskSort
+  IPersonalTaskQuery
 } from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type { IProjectBoardColumnCatalog } from '@/views/TaskBoard/interface/project-task-permissions';
@@ -291,10 +290,7 @@ const useBoardApi = () => {
     scope: TPersonalTaskScope,
     offset: number,
     limit = 50,
-    columnStatuses: TColumnStatus[] = [],
-    sort: IPersonalTaskSort | null = null,
-    columnIds: number[] = [],
-    search = ''
+    options: IPersonalTaskQuery = {}
   ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
     const query = new URLSearchParams({
       scope,
@@ -302,13 +298,16 @@ const useBoardApi = () => {
       limit: String(limit)
     });
 
-    for (const status of columnStatuses) query.append('columnStatuses', status);
-    if (columnIds.length) query.set('columnIds', columnIds.join(','));
-    if (search) query.set('search', search);
+    // Каждый набор отправляется целиком, чтобы отбор выполнялся до пагинации.
+    for (const field of ['columnIds', 'projectIds', 'assigneeIds'] as const) {
+      const ids = options[field];
+      if (ids?.length) query.set(field, ids.join(','));
+    }
+    if (options.search) query.set('search', options.search);
     if (offset === 0) query.set('includeColumnOptions', 'true');
-    if (sort) {
-      query.set('sortBy', sort.field);
-      query.set('sortDirection', sort.descending ? 'desc' : 'asc');
+    if (options.sort) {
+      query.set('sortBy', options.sort.field);
+      query.set('sortDirection', options.sort.descending ? 'desc' : 'asc');
     }
 
     return boardApi.get<IPersonalTaskPage>(

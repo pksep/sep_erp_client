@@ -473,6 +473,7 @@ await check(
       'AccordionButton',
       'ActivityCounter',
       'BoardUserAvatar',
+      'YBaseFilter',
       'YTooltip'
     ]) {
       app.component(
@@ -501,11 +502,18 @@ await check(
         props: { scope: String, title: String },
         render: taskRender,
         setup: (props, { emit }) => ({
-          selectedStatuses: [],
-          setStatuses: (): void => {},
-          statusOptions: [{ key: 'all', value: 'Все статусы' }],
-          sort: null,
-          dateSortOptions: [],
+          selectedFilters: { columnIds: [] },
+          filterGroups: [
+            {
+              field: 'columnIds',
+              testId: 'ColumnFilter',
+              label: 'Все колонки',
+              options: []
+            }
+          ],
+          setFilter: (): void => {},
+          sectionComments: { loaded: false },
+          tableColumns: [],
           visibleItems: [],
           state: { loading: false, hasMore: false, total: null },
           sectionPreferences: {
@@ -539,7 +547,7 @@ await check(
     assert.equal(created.tagName, 'DETAILS');
     assert.equal(created.open, true);
     assert.equal(assigned.open, true);
-    // Выбор статуса внутри заголовка не должен запускать сворачивание details.
+    // Нажатие на фильтр не должно сворачивать блок задач.
     created
       .querySelector<HTMLElement>('.projects-tasks-section__filter')!
       .click();
