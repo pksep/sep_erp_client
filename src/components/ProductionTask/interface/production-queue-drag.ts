@@ -22,6 +22,8 @@ export interface IProductionQueueDragOrigin {
   scrollElement: HTMLElement;
   scrollTop: number;
   scrollLeft: number;
+  /** Относительная высота точки захвата: 0 — верх строки, 1 — низ. */
+  grabRatioY: number | null;
 }
 
 /** Геометрия области прокрутки обновляется только при изменении её расположения. */
@@ -59,9 +61,26 @@ export interface IProductionQueueDragOptions {
   chosenClass?: string;
 }
 
+/** Подтверждённая клиентскими ограничениями точка вставки без изменения модели до drop. */
+export interface IProductionQueueDropPlacement {
+  sourceKey: string;
+  targetKey: string;
+  placement: 'before' | 'after';
+}
+
+/** Измеренная разрешённая граница для выбора ближайшего места вставки. */
+export interface IProductionQueueDropCandidate {
+  element: HTMLElement;
+  key: string;
+  placement: 'before' | 'after';
+}
+
 export interface IProductionQueueDragControls {
   productionQueueDragOptions: ComputedRef<IProductionQueueDragOptions>;
   isPaginationSuspended: Readonly<Ref<boolean>>;
+  canMoveQueueDrag: () => boolean;
+  canUseSortableMove: () => boolean;
+  nearestDrop: Readonly<Ref<IProductionQueueDropPlacement | null>>;
   startQueueDrag: (event: IProductionQueueDragEvent) => void;
   stopQueueDrag: () => void;
 }

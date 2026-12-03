@@ -64,10 +64,15 @@
 
 .production-queue-drag-preview {
   display: table !important;
+  /* Сохраняем точку захвата, не меняя transform библиотеки Sortable. */
+  translate: var(--production-queue-drag-anchor-offset-x, 0px)
+    var(--production-queue-drag-anchor-offset, 0px);
   /* Анимация обычной строки не должна задерживать копию относительно указателя. */
   transition: none !important;
   table-layout: fixed;
   border-collapse: collapse;
+  /* Вне tbody сохраняем его выравнивание: разные базовые линии не увеличивают копию. */
+  vertical-align: middle;
   background: var(--surface-overlay);
   outline: 2px solid var(--text-link);
   box-shadow: 0 6px 18px rgb(0 0 0 / 25%);
@@ -79,7 +84,7 @@
   transition: none !important;
 }
 
-/* Скрываем действия и иконки, сохраняя явно отмеченные элементы, например удаление. */
+/* Скрываем действия и иконки без изменения высоты строк и занимаемого ими места. */
 .production-queue-drag-hide-controls
   .production-queue-drag-active
   tbody
@@ -93,66 +98,5 @@
   :is(button:not(.link), svg, .table-progress-cell__progress):not(
     .production-queue-drag-keep-control
   ) {
-  display: none !important;
-}
-
-/* Отмеченные строки компактны во время переноса, включая место вставки и копию. */
-:is(
-    .production-queue-drag-active .production-queue-drag-compact-row,
-    .production-queue-drag-preview.production-queue-drag-compact-row
-  ) {
-  /* Перекрываем исходную высоту, которую Sortable записывает в style копии. */
-  height: 48px !important;
-  transition: none !important;
-}
-
-:is(
-    .production-queue-drag-active .production-queue-drag-compact-row,
-    .production-queue-drag-preview.production-queue-drag-compact-row
-  )
-  > td {
-  height: 48px !important;
-  min-height: 0 !important;
-  max-height: 48px;
-  padding-block: 3px !important;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Содержимое остаётся смонтированным: после отмены возвращаются те же поля и значения. */
-:is(
-    .production-queue-drag-active .production-queue-drag-compact-row,
-    .production-queue-drag-preview.production-queue-drag-compact-row
-  )
-  > td
-  > * {
-  min-height: 0 !important;
-  max-height: 40px !important;
-  overflow: hidden;
-}
-
-:is(
-    .production-queue-drag-active .production-queue-drag-compact-row,
-    .production-queue-drag-preview.production-queue-drag-compact-row
-  )
-  :is(.executive-table__table-image, .common-table__image) {
-  --width: 36px;
-  --height: 32px;
-}
-
-:is(
-    .production-queue-drag-active .production-queue-drag-compact-row,
-    .production-queue-drag-preview.production-queue-drag-compact-row
-  )
-  .table-name-cell {
-  padding-bottom: 0;
-}
-
-:is(
-    .production-queue-drag-active .production-queue-drag-compact-row,
-    .production-queue-drag-preview.production-queue-drag-compact-row
-  )
-  .table-name-cell__footer {
-  display: none;
+  visibility: hidden !important;
 }

@@ -149,6 +149,16 @@ describe('перенос в общем списке производственн
       );
 
       // Sortable читает живую геометрию DOM, включая перестановки до mouseup.
+      if (mode === 'user') {
+        const viewport = wrapper.get('.executive-table').element;
+        vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(
+          new DOMRect(100, 100, 600, 500)
+        );
+        vi.spyOn(
+          wrapper.get('.executive-table__row_result').element,
+          'getBoundingClientRect'
+        ).mockReturnValue(new DOMRect(100, 580, 600, 20));
+      }
       for (const row of rows) {
         vi.spyOn(row, 'getBoundingClientRect').mockImplementation(
           (): DOMRect =>
@@ -210,7 +220,13 @@ describe('перенос в общем списке производственн
         expect(Array.from(body.children).indexOf(rows[0])).toBe(2);
         expect(wrapper.emitted('reorder-production-tasks')).toBeUndefined();
 
-        document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        document.dispatchEvent(
+          new MouseEvent('mouseup', {
+            bubbles: true,
+            clientX: 120,
+            clientY: 310
+          })
+        );
         await vi.advanceTimersByTimeAsync(60);
         await nextTick();
         expect(

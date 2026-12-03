@@ -127,7 +127,9 @@
           :disabled="operationQueue.busy.value"
           :item-key="operationRowKey"
           :model-value="queueRows"
-          :move="canMoveBetweenOperations"
+          :move="
+            event => canUseSortableMove() && canMoveBetweenOperations(event)
+          "
           @change="moveOperationRow"
           @end="stopQueueDrag"
           @start="startQueueDrag"
@@ -139,6 +141,7 @@
               is-observed
               :data-assignment-id="position.assignmentId ?? 'primary'"
               :data-operation-position-id="position.operationPosId"
+              :data-queue-row-key="operationRowKey(position)"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
               <template #default>
@@ -979,12 +982,31 @@ const operationQueue = useResourceProductionQueue(
 const {
   productionQueueDragOptions,
   isPaginationSuspended,
+  canUseSortableMove,
+  nearestDrop,
   startQueueDrag,
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
-  () => props.manageManualStartTime
+  () => props.manageManualStartTime,
+  false,
+  false,
+  true,
+  canDropOperationRow
 );
+
+/** Ближайшие места принадлежат только той же очереди ресурса, что и переносимая работа. */
+function canDropOperationRow(sourceKey: string, targetKey: string): boolean {
+  const source = dropOperationRowsByKey.value.get(sourceKey);
+  const target = dropOperationRowsByKey.value.get(targetKey);
+
+  return Boolean(
+    !operationQueue.busy.value &&
+      source &&
+      target &&
+      sameOperationQueue(source, target)
+  );
+}
 
 /** Адресует конкретную долю операции. */
 const operationRef = (row: IExecutiveTableItemNew): ResourceQueueRef => ({
@@ -1002,6 +1024,9 @@ const queueRows = computed(() =>
     operationQueue.order.value,
     operationRef
   )
+);
+const dropOperationRowsByKey = computed(
+  () => new Map(queueRows.value.map(row => [operationRowKey(row), row]))
 );
 
 /** Перенос использует право изменения начала работ. */
@@ -1044,7 +1069,12 @@ const moveOperationRow = async ({
   if (operationQueue.busy.value || moved.oldIndex === moved.newIndex) return;
   const source = moved.element;
   const rows = queueRows.value.slice();
-  const target = rows[moved.newIndex];
+  const drop = nearestDrop.value;
+  const selectedDrop =
+    drop?.sourceKey === operationRowKey(source) ? drop : null;
+  const target = selectedDrop
+    ? rows.find(row => operationRowKey(row) === selectedDrop.targetKey)
+    : rows[moved.newIndex];
   if (!target || !sameOperationQueue(source, target)) return;
   rows.splice(moved.oldIndex, 1);
   rows.splice(moved.newIndex, 0, source);
@@ -1054,7 +1084,9 @@ const moveOperationRow = async ({
     await operationQueue.drag({
       source: operationRef(source),
       target: operationRef(target),
-      placement: moved.oldIndex < moved.newIndex ? 'after' : 'before',
+      placement:
+        selectedDrop?.placement ??
+        (moved.oldIndex < moved.newIndex ? 'after' : 'before'),
       relativeTarget:
         target.workStartCalcType !== WorkStartCalcType.automatic ||
         target.isManualStartTime,

@@ -128,7 +128,7 @@
           :disabled="props.queueBusy"
           :group="productionQueueDragGroup"
           :item-key="getPositionKey"
-          :move="canMoveDisplayRow"
+          :move="event => canUseSortableMove() && canMoveDisplayRow(event)"
           @change="handleChangeOrder"
           @end="stopQueueDrag"
           @start="startQueueDrag"
@@ -137,6 +137,7 @@
           <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
               class="executive-table__row production-queue-drag-compact-row"
+              :data-queue-row-key="displayRow.key"
               :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
             >
@@ -567,6 +568,7 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
 /** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
+  canMoveQueueDrag() &&
   !props.queueBusy &&
   (props.resourceQueueEnabled
     ? canMoveQueueRow(event.draggedContext.element) &&
@@ -1119,12 +1121,37 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 const {
   productionQueueDragOptions,
   isPaginationSuspended,
+  canMoveQueueDrag,
+  canUseSortableMove,
+  nearestDrop,
   startQueueDrag,
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
-  () => props.resourceQueueEnabled
+  () => props.resourceQueueEnabled,
+  true,
+  true,
+  true,
+  canDropDisplayRow
 );
+const dropDisplayRowsByKey = computed(
+  () => new Map(displayRows.value.map(row => [row.key, row]))
+);
+
+/** Ближайшая вставка использует те же проверки строк и прав, что и обычный перенос. */
+function canDropDisplayRow(sourceKey: string, targetKey: string): boolean {
+  const source = dropDisplayRowsByKey.value.get(sourceKey);
+  const target = dropDisplayRowsByKey.value.get(targetKey);
+
+  return Boolean(
+    source &&
+      target &&
+      canMoveDisplayRow({
+        draggedContext: { element: source },
+        relatedContext: { element: target }
+      })
+  );
+}
 
 /**
  * Рендерит ячейку с наименованием через функциональные слоты Vue.
@@ -2707,7 +2734,11 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
     pendingDisplayRows.value = null;
     return;
   }
-  const targetRow = previousDisplayRows[val.moved.newIndex];
+  const drop = nearestDrop.value;
+  const targetRow =
+    drop?.sourceKey === val.moved.element.key
+      ? previousDisplayRows.find(row => row.key === drop.targetKey)
+      : previousDisplayRows[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
     if (
@@ -2725,7 +2756,12 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
         targetRow.kind === 'production' &&
         (targetRow.position.workStartCalcType !== WorkStartCalcType.automatic ||
           targetRow.position.isManualStartTime),
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      placement:
+        drop?.sourceKey === val.moved.element.key
+          ? drop.placement
+          : val.moved.oldIndex < val.moved.newIndex
+            ? 'after'
+            : 'before',
       order: displayRows.value.map(queueRowRef)
     });
     return;
