@@ -1,4 +1,5 @@
 import type {
+  ResourceQueueItem,
   ResourceQueueRef,
   ResourceQueueSnapshot
 } from '@/api/interface/resource-queue-snapshot';
@@ -11,10 +12,13 @@ export interface IManualStartTimeCalendarChange {
 export type ManualStartTimeMode = 'automatic' | 'manual';
 
 /** Дата после работы; ключ различает задачи, операции и отдельные доли. */
-export interface IManualStartTimeReference {
+export interface IManualStartTimeReference
+  extends Pick<
+    ResourceQueueItem,
+    'label' | 'productionDelay' | 'workStartReadinessDelay'
+  > {
   key: string;
-  label: string;
-  availableStart: Date;
+  availableStart: Date | null;
 }
 
 export interface IManualStartTimeDraft {
