@@ -2,14 +2,16 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
-    data-tour-id="ModalOneProductionTaskNew-Main"
     width="90vw"
     display-close-btn
+    :data-tour-id="
+      isProductionTaskModalOpen ? 'ModalOneProductionTaskNew-Main' : undefined
+    "
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     :open="isProductionTaskModalOpen"
     @unmount-close="handleTryClose"
     @unmount-end-animation="unmountEndAnimation"
-    @unmount-support="startThisTour"
   >
     <template #title>
       <span class="modal-one-product-task__title">
@@ -26,6 +28,7 @@
 
           <YCalendar
             class="modal-one-product-task__calendar"
+            data-tour-id="ModalOneProductionTaskNew-DueDate"
             :set-date="date"
             @change="handleChagneDate"
           />
@@ -35,7 +38,10 @@
           <div
             class="modal-one-product-task__block modal-one-product-task__block_customer"
           >
-            <div class="modal-one-product-task__block-title">
+            <div
+              class="modal-one-product-task__block-title"
+              data-tour-id="ModalOneProductionTaskNew-CustomerOrders"
+            >
               Заказы покупателя
             </div>
 
@@ -63,7 +69,10 @@
         </div>
 
         <ContrastBlock class="modal-one-product-task__block">
-          <div class="modal-one-product-task__block-title">
+          <div
+            class="modal-one-product-task__block-title"
+            data-tour-id="ModalOneProductionTaskNew-Positions"
+          >
             Информация по производственному заданию
           </div>
           <ProductionTaskFamilyPositionTable
@@ -87,6 +96,7 @@
         >
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_operations"
+            data-tour-id="ModalOneProductionTaskNew-Operations"
             title="Операции"
             open
             :type="AccordionTypeEnum.minor"
@@ -96,6 +106,7 @@
                 v-for="type in state.typeOperations"
                 :key="type.tOperationId"
                 class="modal-one-product-task__link"
+                data-tour-id="ModalOneProductionTaskNew-OperationCard"
                 :to="{
                   name: 'production-task-by-toperation',
                   query: {
@@ -113,6 +124,7 @@
 
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_workers"
+            data-tour-id="ModalOneProductionTaskNew-Executors"
             title="Исполнители"
             open
             :type="AccordionTypeEnum.minor"
@@ -176,6 +188,7 @@
           v-if="props.open"
           button-size="medium"
           button-type="outline"
+          data-tour-id="ModalOneProductionTaskNew-ExcelExport"
           selection-key="components/Production/ModalOneProductionTaskNew:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
@@ -281,7 +294,7 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
-import { modalOneProductionTaskNewTour } from './modal-one-production-task-new.tour';
+import { getModalOneProductionTaskNewTour } from './modal-one-production-task-new.tour';
 import useProductionTask from '@/api/production-task';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
@@ -1842,9 +1855,8 @@ onUnmounted(() => {
   reset();
 });
 
-const { startThisTour } = useTour(
-  'modal-one-production-task-new-tour',
-  modalOneProductionTaskNewTour
+const { startThisTour } = useTour('modal-one-production-task-new-tour', () =>
+  getModalOneProductionTaskNewTour(state.task?.working_type)
 );
 </script>
 

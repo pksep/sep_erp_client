@@ -1,11 +1,11 @@
 <template>
   <ModalRight
     v-bind="props"
-    data-tour-id="ModalProductionTask-Main"
     width="905px"
+    :data-tour-id="props.open ? 'ModalProductionTask-Main' : undefined"
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     @unmount-close="closeModal"
-    @unmount-support="startThisTour"
   >
     <template #title>Действующие производственные задания</template>
 
@@ -21,6 +21,7 @@
     >
       <YSwitch
         data-testid="ModalProductionTask-MiniNavigation"
+        data-tour-id="ModalProductionTask-TypeSwitch"
         style="width: fit-content; margin-bottom: 10px"
         :default-value="selecteSwitchLabel"
         :items="types"
