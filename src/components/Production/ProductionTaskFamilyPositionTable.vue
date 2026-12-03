@@ -5,10 +5,17 @@
   >
     <template #head>
       <YHeadTableRow>
-        <YTableTh class="production-task-family-position-table__th_handle" />
-        <YTableTh class="production-task-family-position-table__th_actions" />
+        <YTableTh
+          class="production-task-family-position-table__th_handle"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Stolbec1-1"
+        />
+        <YTableTh
+          class="production-task-family-position-table__th_actions"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Stolbec2-2"
+        />
         <YTableTh
           class="production-task-family-position-table__th_number"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Element-3"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.number')
           }"
@@ -17,6 +24,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_image"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Izobrazhenie-4"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.image')
           }"
@@ -25,6 +33,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_designation"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Oboznachenie-5"
           :class="{
             'selected-th': props.selectedExcelColumns?.has(
               'positions.designation'
@@ -35,6 +44,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_name"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Naimenovanie-6"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.name')
           }"
@@ -43,6 +53,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_order"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZakazaPokupatelya-7"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.order')
           }"
@@ -51,6 +62,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_date"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-DataPlanovoiOtgruzki-8"
           :class="{
             'selected-th': props.selectedExcelColumns?.has(
               'positions.shipmentDate'
@@ -61,6 +73,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Zakazano-9"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.ordered')
           }"
@@ -69,6 +82,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZaplanirovanoPoPz-10"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.planned')
           }"
@@ -77,6 +91,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-DostupnoKPlanirovaniyuPoPz-11"
           :class="{
             'selected-th': props.selectedExcelColumns?.has(
               'positions.available'
@@ -87,6 +102,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-Deficit-12"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.deficit')
           }"
@@ -95,6 +111,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_time"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniya1ShtChMin-13"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.unitTime')
           }"
@@ -103,6 +120,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ObscheeZakazannoeKolVo-14"
           :class="{
             'selected-th': props.selectedExcelColumns?.has(
               'positions.totalOrdered'
@@ -119,6 +137,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZakazannoeKolVo-15"
           :class="{
             'selected-th': props.selectedExcelColumns?.has(
               'positions.ownQuantity'
@@ -130,6 +149,7 @@
         <YTableTh
           v-if="props.allowSplit"
           class="production-task-family-position-table__th_count"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-MozhnoDekompozirovatPz-16"
           :class="{
             'selected-th': props.selectedExcelColumns?.has(
               'positions.transferable'
@@ -146,6 +166,7 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_time"
+          data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniyaSvoegoChMin-17"
           :class="{
             'selected-th': props.selectedExcelColumns?.has('positions.ownTime')
           }"
