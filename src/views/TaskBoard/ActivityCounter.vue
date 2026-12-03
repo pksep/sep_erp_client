@@ -5,6 +5,11 @@
     role="status"
     :aria-label="hint ?? `Непрочитанных изменений: ${count}`"
     :class="{ 'activity-counter--large': large }"
+    :style="
+      text && text.length > 2
+        ? { fontSize: `${Math.min(10, 26 / text.length)}px` }
+        : undefined
+    "
     :title="hint ?? `Непрочитанных изменений: ${count}`"
   >
     {{ text ?? (count > 9 ? '9+' : count) }}

@@ -91,7 +91,7 @@
               <ActivityCounter
                 v-for="metric in delayMetrics"
                 :key="metric.key"
-                :hint="`${metric.title}: ${item[metric.key] == null ? '-' : getTimeHoursFromMinutes(item[metric.key])}`"
+                :hint="`${metric.title}: ${formatDelayCount(item[metric.key])}`"
                 :text="formatDelayCount(item[metric.key])"
               />
             </label>
@@ -344,17 +344,11 @@ const delayMetrics = [
   }
 ] as const;
 
-/** Сохраняет знак часов и предел компактного счётчика меню. */
+/** Показывает часы с точностью таблицы ПЗ без лишних нулей в маленьком кружке. */
 const formatDelayCount = (minutes: number | null | undefined): string => {
   if (minutes == null) return '-';
-  if (minutes === 0) return '0';
 
-  const hours = Math.abs(minutes) / 60;
-  const sign = minutes < 0 ? '-' : '';
-  if (hours > 9) return `${sign}9+`;
-  if (hours < 1) return `${sign}<1`;
-
-  return `${sign}${Math.floor(hours)}`;
+  return String(Number(getTimeHoursFromMinutes(minutes))).replace('.', ',');
 };
 
 /** Первая строка предлагает начало очереди, остальные привязаны к предшественнику. */
