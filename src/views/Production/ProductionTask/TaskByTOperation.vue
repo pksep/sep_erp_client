@@ -7,6 +7,7 @@
     <template #title> Производственные задания по операции </template>
 
     <template #default>
+      <ViewportTableControls :container="queueTableContainer" />
       <div
         id="task-by-operation-content"
         class="task-by-operation__content"
@@ -284,13 +285,11 @@ import {
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
-import { useViewportTableResult } from './extensions/use-viewport-table-result';
+import ViewportTableControls from './ViewportTableControls.vue';
 
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
   'queueTableContainer'
 );
-
-useViewportTableResult(queueTableContainer);
 
 const isNavigatingQueueViolation = ref(false);
 

@@ -7,6 +7,7 @@
     <template #title> Производственные задания по исполнителю </template>
 
     <template #default>
+      <ViewportTableControls :container="queueTableContainer" />
       <div
         id="task-by-user-content"
         class="task-by-user__content"
@@ -468,7 +469,7 @@ import { storeToRefs } from 'pinia';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
-import { useViewportTableResult } from './extensions/use-viewport-table-result';
+import ViewportTableControls from './ViewportTableControls.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
@@ -583,8 +584,6 @@ const accordionOpenState = reactive({
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
   'queueTableContainer'
 );
-
-useViewportTableResult(queueTableContainer);
 
 const isNavigatingQueueViolation = ref(false);
 const decompositionModal = reactive({

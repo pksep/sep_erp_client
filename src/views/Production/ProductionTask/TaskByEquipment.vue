@@ -7,6 +7,7 @@
     <template #title> Производственные задания по оборудованию </template>
 
     <template #default>
+      <ViewportTableControls :container="queueTableContainer" />
       <div
         id="task-by-equipment-content"
         class="task-by-equipment__content"
@@ -429,7 +430,7 @@ import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter'
 import type { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import { useViewportTableResult } from './extensions/use-viewport-table-result';
+import ViewportTableControls from './ViewportTableControls.vue';
 
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
@@ -438,8 +439,6 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
   'queueTableContainer'
 );
-
-useViewportTableResult(queueTableContainer);
 
 const isNavigatingQueueViolation = ref(false);
 
