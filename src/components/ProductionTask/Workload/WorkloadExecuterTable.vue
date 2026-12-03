@@ -572,15 +572,30 @@ th.workload-executer-table__th {
   color: var(--status-errorDark);
 }
 
-/* Чёрная обводка из макета проходит по периметру, сохраняя заливки ячеек. */
+/* Строка задаёт общий контур, не меняя размеры и заливки ячеек. */
 .workload-executer-table__row_selected {
-  outline: 2px solid #000;
+  --workload-row-outline: #000;
+  outline: 2px solid var(--workload-row-outline);
   outline-offset: -2px;
+}
+
+/* Продолжаем контур на фоне позиционированной ячейки, не создавая табличных боксов. */
+.workload-executer-table__row_selected
+  > .workload-executer-table__td.workload-executer-table__td_executer {
+  border-top-color: var(--workload-row-outline);
+  border-bottom-color: var(--workload-row-outline);
+  background-origin: border-box;
+  background-image: linear-gradient(
+    to bottom,
+    var(--workload-row-outline) 2px,
+    transparent 2px calc(100% - 2px),
+    var(--workload-row-outline) calc(100% - 2px)
+  );
 }
 
 :global([data-theme='dark'] .workload-executer-table__row_selected),
 :global(.theme-dark .workload-executer-table__row_selected) {
-  outline-color: #fff;
+  --workload-row-outline: #fff;
 }
 
 .workload-executer-table__day-details {

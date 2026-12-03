@@ -7,6 +7,7 @@ import type {
   IProductionQueueDragViewport
 } from '../interface/production-queue-drag';
 import '../production-queue-drag.css';
+import { getVisibleTablePart } from '../utils/get-visible-table-part';
 
 const CANCELLED_MOVE_EVENTS = [
   'pointermove',
@@ -242,8 +243,14 @@ export const useProductionQueueDrag = (
     if (!scrollElement) return;
 
     const bounds = scrollElement.getBoundingClientRect();
-    const head = headElement?.getBoundingClientRect();
-    const total = totalElement?.getBoundingClientRect();
+    const head = getVisibleTablePart(
+      scrollElement,
+      'head'
+    )?.getBoundingClientRect();
+    const total = getVisibleTablePart(
+      scrollElement,
+      'result'
+    )?.getBoundingClientRect();
     // Шапка и итог перекрывают строки и не должны уменьшать зону срабатывания.
     viewport = {
       left: bounds.left,

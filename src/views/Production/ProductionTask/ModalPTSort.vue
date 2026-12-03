@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     class="modal-pt-sort"
-    data-tour-id="ModalPTSort-Main"
     :animate-type="props.animateType"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalPTSort-Main' : undefined"
     :display-close-btn="props.displayCloseBtn"
     :height="props.height"
     :is-error="props.isError"
@@ -13,9 +13,9 @@
     :position="props.position"
     :width="props.width"
     @unmount-close="closeModal"
-    @unmount-support="startThisTour"
   >
     <CreateProductionTask
+      ref="production-task"
       :decomposition-positions
       :exclude-ids
       :mode
@@ -23,19 +23,26 @@
       :production-task-id
       @unmount-add-position="unmountAddPosition"
       @unmount-decomposition="unmountDecomposition"
+      @unmount-support="startThisTour"
     />
   </ModalRight>
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
 import { useTour } from '@/extensions/use-tour';
-import { modalPTSortTour } from './modal-ptsort.tour';
+import { getModalPTSortTour } from './modal-ptsort.tour';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
-import { IModalPTSortProps } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
+import { CreateProductionTaskMode } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
+import type { IModalPTSortProps } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ModalRight from '@/UI/ModalRight.vue';
 import type { SplitProductionTaskDtoZodType } from '@pksep/zod-shared';
 
 const props = defineProps<IModalPTSortProps>();
+
+const productionTask =
+  useTemplateRef<InstanceType<typeof CreateProductionTask>>('production-task');
+
 const emits = defineEmits<{
   (e: 'unmount-close'): void;
   (e: 'unmount-add-position', positionIds: number[]): void;
@@ -61,7 +68,12 @@ const unmountDecomposition = (result: SplitProductionTaskDtoZodType): void => {
   emits('unmount-decomposition', result);
 };
 
-const { startThisTour } = useTour('modal-ptsort-tour', modalPTSortTour);
+const { startThisTour } = useTour('modal-ptsort-tour', () =>
+  getModalPTSortTour(
+    productionTask.value?.visibleTour ?? [],
+    props.mode === CreateProductionTaskMode.decomposition
+  )
+);
 </script>
 
 <style scoped>
