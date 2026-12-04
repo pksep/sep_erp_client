@@ -1,8 +1,9 @@
 import { onUnmounted, reactive, ref, watch, type Ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { normalizeColumnStatus } from '../utils/column-status';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import { useAuthStore } from '@/stores/auth';
-import { mapTaskBoardTask } from '@/stores/task-board';
+import { mapTaskBoardTask, useTaskBoardStore } from '@/stores/task-board';
 import { useBoardNotifications } from './useBoardNotifications';
 import type {
   IPersonalTaskList,
@@ -18,6 +19,8 @@ export function usePersonalTaskList(
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
+  const board = useTaskBoardStore();
+  const route = useRoute();
   const { showError } = useBoardNotifications();
   const state = reactive<IPersonalTaskListState>({
     total: null,
@@ -30,6 +33,7 @@ export function usePersonalTaskList(
     initialized: false
   });
   let generation = 0;
+  let pendingListUpdate = false;
 
   /** Только одна порция одновременно; ответ прежней сессии никогда не попадает в новый список. */
   async function loadMore(): Promise<void> {
@@ -83,6 +87,7 @@ export function usePersonalTaskList(
 
   /** Смена фильтра отменяет применение старой страницы и начинает отбор с начала. */
   async function reload(): Promise<void> {
+    pendingListUpdate = false;
     generation += 1;
     Object.assign(state, {
       total: null,
@@ -103,6 +108,21 @@ export function usePersonalTaskList(
       void reload();
     },
     { immediate: true, flush: 'sync' }
+  );
+
+  // Загрузка и закрытие карточки меняют содержимое доски даже при простом просмотре.
+  // Обновляем список после реальных правок, когда пользователь вернулся из карточки.
+  watch(
+    [
+      () => board.taskSnapshotRevision,
+      () => board.columnCatalogRevision,
+      () => route.query.task
+    ],
+    ([tasks, columns, openTask], [previousTasks, previousColumns]) => {
+      if (tasks !== previousTasks || columns !== previousColumns)
+        pendingListUpdate = true;
+      if (!openTask && pendingListUpdate) void reload();
+    }
   );
 
   onUnmounted(() => {

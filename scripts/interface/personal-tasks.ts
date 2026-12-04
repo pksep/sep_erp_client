@@ -9,6 +9,8 @@ import type {
 export interface IPersonalTasksHarness {
   list: IPersonalTaskList;
   auth: { _sessionRevision: number };
+  board: { taskSnapshotRevision: number; columnCatalogRevision: number };
+  route: { query: { task?: string } };
   query: Ref<IPersonalTaskQuery>;
   requests: (IPersonalTaskQuery & {
     scope: string;
