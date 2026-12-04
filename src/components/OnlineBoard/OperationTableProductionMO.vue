@@ -58,7 +58,7 @@
             }"
             :colspan="timeColumnItems.length"
           >
-            Время выполнения, ч/мин
+            Время выполнения, чч:мм
           </YTableTh>
         </template>
       </YHeadTableRow>
@@ -337,7 +337,8 @@ import {
   EntityTypes,
   IzdType,
   tablesEnumConfig,
-  metalDeficitByAssembleTableConfig
+  metalDeficitByAssembleTableConfig,
+  worksHors
 } from '@pksep/zod-shared';
 import {
   IOperationTabelProps,
@@ -346,7 +347,7 @@ import {
 } from '@/components/OnlineBoard/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils';
-import { getTimeFromMinute } from '@/utils/time';
+import { getTimeHoursAndMinutes } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
@@ -374,7 +375,6 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
@@ -721,8 +721,10 @@ const renderSimpleCellWithNumberDirective = (
   className: string | string[],
   dataTestId: string,
   value: string | number,
-  isPositiveColored: boolean = false
+  isPositiveColored: boolean = false,
+  colorValue: string | number = value
 ): VNodeChild =>
+  // Для цвета используем минуты: текст чч:мм не является числом.
   withDirectives(
     h(
       TableTd,
@@ -737,7 +739,7 @@ const renderSimpleCellWithNumberDirective = (
     [
       [
         vNumberColored,
-        value,
+        colorValue,
         undefined,
         {
           isPositive: isPositiveColored
@@ -945,8 +947,9 @@ const renderWorkStartReadinessDelayCell = (
   return renderSimpleCellWithNumberDirective(
     ['center'],
     'OperationTable-tdWorkStartReadinessDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(workStartReadinessDelay) : '-',
-    true
+    isNumberDelay ? getTimeHoursAndMinutes(workStartReadinessDelay) : '-',
+    true,
+    workStartReadinessDelay ?? '-'
   );
 };
 
@@ -960,8 +963,9 @@ const renderCalculatedStartTimeDelayCell = (
   return renderSimpleCellWithNumberDirective(
     ['center'],
     'OperationTable-tdCalculatedStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(calculatedStartTimeDelay) : '-',
-    true
+    isNumberDelay ? getTimeHoursAndMinutes(calculatedStartTimeDelay) : '-',
+    true,
+    calculatedStartTimeDelay ?? '-'
   );
 };
 
@@ -996,7 +1000,15 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
           ],
           count: operationItem.actualCount,
           dateExecute: operationItem.calculateNeedsTime,
-          executionTime: operationItem.minutesToDo,
+          // Время подготовки добавляется один раз к оставшейся партии.
+          executionTime: worksHors(
+            operationItem,
+            Math.max(
+              0,
+              (operationItem.actualCount || 0) -
+                (operationItem.markCreated || 0)
+            )
+          ),
           finishedCount: operationItem.markCreated,
           isCorrectDate: operationItem.isCorrectDate,
           isHasMaterial: data.item.isHasMaterial,
@@ -1226,7 +1238,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              'Просрочка готовности начала работ, чч:мм',
               'OperationTable-thWorkStartReadinessDelay',
               'OperationTableProductionMO-thWorkStartReadinessDelay',
               false
@@ -1244,7 +1256,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoSortHeader(
               data,
-              'Просрочка расчётного начала работ, ч',
+              'Просрочка расчётного начала работ, чч:мм',
               'OperationTable-thCalculatedStartTimeDelay',
               'OperationTableProductionMO-thCalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay,
@@ -1264,7 +1276,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoSortHeader(
               data,
-              'Просрочка изготовления, ч',
+              'Просрочка изготовления, чч:мм',
               'OperationTable-thProductionDelay',
               'OperationTableProductionMO-thProductionDelay',
               ProductionPlanSortField.productionDelay,
@@ -1277,8 +1289,9 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCellWithNumberDirective(
               ['center'],
               'OperationTable-tdProductionDelay',
-              getTimeHoursFromMinutes(data.item.productionDelay),
-              true
+              getTimeHoursAndMinutes(data.item.productionDelay),
+              true,
+              data.item.productionDelay ?? 0
             )
         });
         break;
@@ -1410,7 +1423,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_per-item',
               'OperationTable-tdItemTime',
-              getTimeFromMinute(data.item.productionTime)
+              getTimeHoursAndMinutes(data.item.productionTime)
             )
         });
         break;
@@ -1436,7 +1449,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_total',
               'OperationTable-tdAllTime',
-              getTimeFromMinute(data.item.productionTimeCurrent)
+              getTimeHoursAndMinutes(data.item.productionTimeCurrent)
             )
         });
         break;
@@ -1461,7 +1474,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
             renderSimpleCell(
               'center operation-table__cell_left',
               'OperationTable-tdLeftTime',
-              getTimeFromMinute(data.item.productionTimeRemaining)
+              getTimeHoursAndMinutes(data.item.productionTimeRemaining)
             )
         });
         break;
@@ -1641,13 +1654,13 @@ const getResultColumnValue = (
 ): string | undefined => {
   switch (columnKey) {
     case tablesEnumConfig.totalTimePerItem:
-      return getTimeFromMinute(props.totalTimePerItem);
+      return getTimeHoursAndMinutes(props.totalTimePerItem);
 
     case tablesEnumConfig.totalTime:
-      return getTimeFromMinute(props.totalTime);
+      return getTimeHoursAndMinutes(props.totalTime);
 
     case tablesEnumConfig.totalRemainingTime:
-      return getTimeFromMinute(props.totalRemainingTime);
+      return getTimeHoursAndMinutes(props.totalRemainingTime);
 
     default:
       return undefined;
