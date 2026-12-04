@@ -29,7 +29,7 @@
     "@pksep/erp-widgets": "workspace:*",
     "@pksep/reqi": "^0.0.26",
     "@pksep/yui": "0.1.375",
-    "@pksep/zod-shared": "0.0.602",
+    "@pksep/zod-shared": "0.0.603",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",

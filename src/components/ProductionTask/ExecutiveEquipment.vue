@@ -241,7 +241,8 @@
 
       <YTableRow
         v-if="items.length"
-        class="executive-table__row executive-table__row_result no-print"
+        class="executive-table__row executive-table__row_result"
+        data-print-summary
       >
         <YTableTd
           v-for="cell in resultRowCells"

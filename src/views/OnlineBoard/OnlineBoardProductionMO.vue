@@ -669,12 +669,7 @@ const printPage = async (
       type: 'html',
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло по для МО по ПЗ Сборки',
-      ignoreElements: [
-        'checbox_th',
-        'search_th',
-        'btn-container',
-        'result-row'
-      ],
+      ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
       style: `
         @media print {
           * {

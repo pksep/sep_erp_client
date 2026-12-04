@@ -238,6 +238,7 @@
           v-if="items.length"
           class="td-row operation-table__row operation-table__row_result result-row"
           data-testid="OperationTable-tbodyRow"
+          data-print-summary
         >
           <YTableTd
             v-for="cell in resultRowCells"
