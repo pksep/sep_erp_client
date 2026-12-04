@@ -944,8 +944,9 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"]'
     },
     content: {
-      title: 'Дата заказа',
-      description: 'Дата создания заказа склада.'
+      title: 'Последнее изменение заказа',
+      description:
+        'Дата и время последнего изменения заказа склада. Если заказ ещё не изменяли, отображается дата и время его создания.'
     }
   },
   {
