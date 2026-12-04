@@ -328,7 +328,7 @@ function formatTaskDate(date: Date | null): string {
     : 'Нет даты';
 }
 
-const { state, loadMore, reload } = usePersonalTaskList(props.scope, query);
+const { state, loadMore } = usePersonalTaskList(props.scope, query);
 const columnById = computed(
   () => new Map((state.columnOptions ?? []).map(column => [column.id, column]))
 );
@@ -621,12 +621,6 @@ watch([sentinel, () => state.loading, () => state.offset], observeSentinel, {
   flush: 'post'
 });
 
-watch(
-  () => board.columns.map(column => `${column.id}:${column.status}`).join(','),
-  () => {
-    void reload();
-  }
-);
 onUnmounted(() => {
   if (countersTimer) clearInterval(countersTimer);
   observer?.disconnect();

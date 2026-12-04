@@ -33,6 +33,8 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     }
   ).outputText;
   const auth = reactive({ _sessionRevision: 1 });
+  const board = reactive({ taskSnapshotRevision: 0, columnCatalogRevision: 0 });
+  const route = reactive<IPersonalTasksHarness['route']>({ query: {} });
   const query = ref<IPersonalTaskQuery>({});
   const requests: IPersonalTasksHarness['requests'] = [];
   const pending: ((result: {
@@ -51,6 +53,8 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
       reactive,
       watch,
       useAuthStore: () => auth,
+      useTaskBoardStore: () => board,
+      useRoute: () => route,
       useBoardApi: () => ({
         fetchPersonalTasks: (
           selected: string,
@@ -85,6 +89,8 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
   return {
     list,
     auth,
+    board,
+    route,
     query,
     requests,
     errors,
@@ -103,6 +109,45 @@ async function flush(): Promise<void> {
 }
 
 describe('personal task lists', () => {
+  for (const kind of ['created', 'assigned'] as const) {
+    it(`keeps the ${kind} list on modal navigation and refreshes once after edits`, async (): Promise<void> => {
+      const test = harness(kind);
+      test.resolve({
+        items: [{ task: { id: 1 }, projectId: 3, projectPrefix: 'P' }],
+        offset: 1,
+        hasMore: true
+      });
+      await flush();
+      const row = test.list.state.items[0];
+
+      test.route.query.task = '1';
+      await flush();
+      delete test.route.query.task;
+      await flush();
+      expect(test.requests).toHaveLength(1);
+      expect(test.list.state.items[0]).toBe(row);
+      expect(test.list.state.offset).toBe(1);
+
+      test.route.query.task = '1';
+      test.board.taskSnapshotRevision += 1;
+      await flush();
+      test.route.query.task = '2';
+      test.board.columnCatalogRevision += 1;
+      await flush();
+      expect(test.requests).toHaveLength(1);
+      expect(test.list.state.items[0]).toBe(row);
+
+      delete test.route.query.task;
+      await flush();
+      expect(test.requests).toHaveLength(2);
+      expect(test.requests[1]).toEqual({ scope: kind, offset: 0 });
+      test.resolve({ items: [], offset: 0, hasMore: false });
+      await flush();
+      expect(test.list.state.items).toEqual([]);
+      test.scope.stop();
+    });
+  }
+
   it('resets pagination on a filter change and rejects the previous response', async (): Promise<void> => {
     const test = harness();
     const filters = {
