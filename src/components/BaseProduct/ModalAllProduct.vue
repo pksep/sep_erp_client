@@ -77,7 +77,8 @@ const productStore = useProductStore();
 const emits = defineEmits(['unmount', 'close']);
 
 const props = withDefaults(defineProps<IYModal & IDataTestidProp>(), {
-  dataTestid: 'ModalAllProduct'
+  dataTestid: 'ModalAllProduct',
+  width: 'min(700px, 100vw)'
 });
 
 const state = reactive({
@@ -141,11 +142,7 @@ const { startThisTour } = useTour(
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--surface-overlay);
   gap: 20px;
-}
-.modal-all-product {
-  --width: 27.5vw;
 }
 :deep(div.table-yui-kit__border) {
   margin: 0;
