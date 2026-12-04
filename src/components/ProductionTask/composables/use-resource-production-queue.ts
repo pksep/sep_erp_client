@@ -36,8 +36,10 @@ export const useResourceProductionQueue = (
   const order = ref<ResourceQueueRef[] | null>(null);
   const confirmedOrder = ref<ResourceQueueRef[] | null>(null);
   const confirmedRevision = ref<number | null>(null);
+  const restoring = ref(false);
   const canReset = ref(false);
   const canForm = ref(false);
+  let initialCalculation = Promise.resolve();
   let availabilityRequestId = 0;
   let lastAppliedAvailability = 0;
   let requestId = 0;
@@ -81,8 +83,7 @@ export const useResourceProductionQueue = (
       lastAppliedAvailability = currentRequest;
       canReset.value = !result.pending && result.hasResettableChanges === true;
       canForm.value = !result.pending;
-
-      if (!result.pending || attempt === 120) {
+      if (!result.pending || (attempt >= 120 && !restoring.value)) {
         tasks.value = result.tasks ?? [];
         workdays.value = result.dailyWorkMinutes ?? {};
         if (!result.pending) {
@@ -102,7 +103,7 @@ export const useResourceProductionQueue = (
 
   watch(
     [() => getScope().entityType, () => getScope().resourceId],
-    async (): Promise<void> => {
+    (): void => {
       // Персональные даты прежнего исполнителя нельзя применять к следующему.
       tasks.value = [];
       workdays.value = {};
@@ -114,12 +115,17 @@ export const useResourceProductionQueue = (
       canForm.value = false;
       requestId++;
       mutationId++;
-      try {
-        // Новый ресурс всегда проверяем до первого доступного сброса.
-        await refreshResetAvailability();
-      } catch {
-        showMessage('', 'Не удалось проверить доступность сброса', 'e');
-      }
+      const scope = getScope();
+      restoring.value = scope.resourceId > 0;
+      // Таблица станка может дождаться этого же чтения перед запросом дат.
+      initialCalculation = refreshResetAvailability()
+        .catch((): void => {
+          if (isCurrentScope(scope))
+            showMessage('', 'Не удалось проверить доступность сброса', 'e');
+        })
+        .finally((): void => {
+          if (isCurrentScope(scope)) restoring.value = false;
+        });
     },
     { immediate: true }
   );
@@ -370,6 +376,8 @@ export const useResourceProductionQueue = (
     order,
     confirmedOrder,
     confirmedRevision,
+    restoring,
+    waitForInitialCalculation: (): Promise<void> => initialCalculation,
     tasks,
     workdays,
     /** Перевод сохраняется сервером до открытия автоматического списка. */

@@ -123,6 +123,7 @@
                       data-tour-id="TaskByEquipment-Filter-Automatic-Date"
                       title="Установка начала работ"
                       is-select-time
+                      show-today-button
                       is-small
                       :set-date="date"
                       @change="handleChangeDate"
@@ -169,6 +170,25 @@
                       @click="resetLocalQueue"
                     >
                       Сбросить порядок операций
+                    </YButton>
+                    <YButton
+                      class="task-by-equipment__reset-queue no-print"
+                      data-testid="TaskByEquipment-FormQueue"
+                      data-tour-id="TaskByEquipment-FormQueue"
+                      size="small"
+                      title="Расставить работы выбранного станка от установленного начала"
+                      pill
+                      :disabled="
+                        resourceQueue.busy.value ||
+                        !resourceQueue.canForm.value ||
+                        !permissionsStore.canRequirement(
+                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                        )
+                      "
+                      :type="ButtonTypeEnum.primary"
+                      @click="formEquipmentQueue"
+                    >
+                      Сформировать ёлочку
                     </YButton>
                     <SettingsChip
                       v-model="isOpen"
@@ -441,6 +461,7 @@ const queueTableContainer = useTemplateRef<HTMLDivElement>(
 );
 
 const isNavigatingQueueViolation = ref(false);
+const isFormingQueue = ref(false);
 
 const route = useRoute();
 const permissionsStore = usePermissionsStore();
@@ -863,9 +884,29 @@ const { startThisTour: startTour } = useTour(
   orderedTaskByEquipmentTour
 );
 
+/** Дожидается пересчёта станка и обновления таблицы под стандартным лоадером. */
+const formEquipmentQueue = async (): Promise<void> => {
+  if (isFormingQueue.value || resourceQueue.busy.value) return;
+
+  isFormingQueue.value = true;
+  try {
+    await resourceQueue.formExecutorQueue();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось сформировать ёлочку',
+      'e'
+    );
+  } finally {
+    isFormingQueue.value = false;
+  }
+};
+
 const isPageLoading = computed<boolean>(() => {
   // Загрузка относится к единой таблице всех типов сущностей.
-  return stateAutomatic.loader;
+  return (
+    stateAutomatic.loader || isFormingQueue.value || resourceQueue.restoring.value
+  );
 });
 
 const equipmentName = computed<string>(() => {
@@ -1296,12 +1337,23 @@ const reloadStartTime = async (equipmentId: number): Promise<void> => {
   savedQueueStart.value = res?.id && res.time ? new Date(res.time) : null;
 };
 
+/** При открытии читаем строки только после завершения сохранённого переноса. */
+const loadEquipmentPage = async (equipmentId: number): Promise<void> => {
+  void reloadWorkload(equipmentId);
+  await Promise.all([
+    reloadStartTime(equipmentId),
+    resourceQueue.waitForInitialCalculation()
+  ]);
+  if (Number(route.params.equipmentId) === equipmentId)
+    await reloadTables(equipmentId);
+};
+
 watch(
   () => route.params.equipmentId,
   (equipmentId): void => {
     // При переходе между ресурсами убираем прежнюю границу до ответа по новому.
     savedQueueStart.value = null;
-    if (equipmentId) void reloadStartTime(Number(equipmentId));
+    if (equipmentId) void loadEquipmentPage(Number(equipmentId));
   }
 );
 
@@ -1346,12 +1398,14 @@ const openManualStartTimeModal = async (
   queueEnabled = false
 ): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
-  personalQueueUserId.value =
-    stateAutomatic.tasks.find(
-      item =>
-        item.operationPosId === operationPositionId &&
-        (item.assignmentId ?? null) === assignmentId
-    )?.responsibleUser?.id ?? null;
+  const row = stateAutomatic.tasks.find(
+    item =>
+      item.operationPosId === operationPositionId &&
+      (item.assignmentId ?? null) === assignmentId
+  );
+  personalQueueUserId.value = row?.isCnc
+    ? null
+    : row?.responsibleUser?.id ?? null;
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
@@ -1445,7 +1499,9 @@ const moveLocalQueueByDrag = async (
         (row.assignmentId ?? null) === change.source.assignmentId
     );
     if (!item) return;
-    personalQueueUserId.value = item.responsibleUser?.id ?? null;
+    personalQueueUserId.value = item.isCnc
+      ? null
+      : item.responsibleUser?.id ?? null;
     await nextTick();
     await selectedResourceQueue.value.drag(change);
   } catch (error) {
@@ -1532,6 +1588,7 @@ const submitManualStartTime = async (
   try {
     // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
     await fetchSetOperationPositionStartTime({
+      equipmentId: Number(route.params.equipmentId),
       operationPositionId: manualStartTimeModal.operationPositionId,
       ...(manualStartTimeModal.assignmentId
         ? { assignmentId: manualStartTimeModal.assignmentId }
@@ -1832,6 +1889,8 @@ onBeforeRouteUpdate(async (to, from) => {
   if (isPageEntityChanged(to.params, from.params)) {
     // Сбрасываем данные старого оборудования.
     reset();
+    // Новую очередь читаем после того, как маршрут переключится на её станок.
+    if (to.params.equipmentId !== from.params.equipmentId) return;
 
     // Загружаем общую загрузку для нового оборудования.
     reloadWorkload(equipmentId);
@@ -1855,14 +1914,7 @@ onMounted(async () => {
   }
 
   try {
-    // Получаем сохраненное время начала работ.
-    await reloadStartTime(equipmentId);
-
-    // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
-    reloadWorkload(equipmentId);
-
-    // Сразу загружаем все таблицы страницы.
-    await reloadTables(equipmentId);
+    await loadEquipmentPage(equipmentId);
   } catch (error) {
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {

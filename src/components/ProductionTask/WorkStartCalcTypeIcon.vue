@@ -42,6 +42,12 @@ const props = defineProps<IWorkStartCalcTypeIconProps>();
 /** Обозначает отсутствие минутного запаса, ручную дату или тип расчёта. */
 const indicator = computed<IWorkStartCalcTypeIndicator | null>(
   (): IWorkStartCalcTypeIndicator | null => {
+    if (props.equipmentStart)
+      return {
+        icon: IconNameEnum.hand,
+        label: 'Начало работ задаётся в ПЗ по оборудованию'
+      };
+
     // Расчётное начало уже учитывает срок текущей операции, её норму и календарь.
     // Сравниваем исходные даты до округления просрочки для отображения.
     if (

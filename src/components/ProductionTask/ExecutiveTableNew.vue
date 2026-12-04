@@ -628,7 +628,9 @@ const canManageManualStartTime = (
   position: IExecutiveTableItemNew
 ): boolean => {
   // Явное включение редактора защищает других потребителей общей таблицы.
-  return Boolean(props.manageManualStartTime && position.operationPosId);
+  return Boolean(
+    props.manageManualStartTime && !position.isCnc && position.operationPosId
+  );
 };
 
 /** Открывает существующий редактор с датой предыдущей строки для ручного начала. */

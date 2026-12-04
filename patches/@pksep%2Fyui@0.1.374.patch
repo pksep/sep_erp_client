@@ -1,0 +1,107 @@
+diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
+--- a/dist/sep-yui.mjs
++++ b/dist/sep-yui.mjs
+@@ -57555,6 +57555,7 @@
+     startDate: {},
+     endDate: {},
+     isSelectTime: { type: Boolean },
++    showTodayButton: { type: Boolean },
+     isRange: { type: Boolean },
+     isSmall: { type: Boolean },
+     disabled: { type: Boolean },
+@@ -57587,6 +57588,7 @@
+         clear: "Очистить дату и время",
+         clock: "Показать циферблат",
+         keyboard: "Ввести время с клавиатуры",
++        today: "Сегодня",
+         cancel: "Отменить",
+         reset: "Сбросить",
+         save: "Сохранить"
+@@ -57598,6 +57600,7 @@
+         clear: "Clear date and time",
+         clock: "Show clock",
+         keyboard: "Enter time with keyboard",
++        today: "Today",
+         cancel: "Cancel",
+         reset: "Reset",
+         save: "Save"
+@@ -57637,6 +57640,22 @@
+       !(P.target instanceof HTMLInputElement) || P.isComposing || P.repeat || (P.preventDefault(), P.stopPropagation(), S());
+     }, L = () => {
+       I.disabled || (M(null), R(!0));
++    };
++    const calendarViewKey = K(0);
++    const { now, resume, pause } = fH({ controls: true, interval: 1000 });
++    hg(() => i.value && I.showTodayButton, open => {
++      if (open) {
++        now.value = new Date();
++        resume();
++      } else {
++        pause();
++      }
++    }, { immediate: true });
++    const canSelectToday = gg(() => !!I.showTodayButton && !!n.value && w(n.value) !== w(now.value));
++    const selectToday = () => {
++      Y(new Date());
++      calendarViewKey.value++;
++      A.value?.focus({ preventScroll: true });
+     };
+     return hg(
+       () => t.value,
+@@ -57742,6 +57761,7 @@
+                 }, [
+                   $("div", G_g, $g(G.value.date), 1),
+                   dg(vT, {
++                    key: calendarViewKey.value,
+                     date: n.value,
+                     "start-date": I.startDate,
+                     "end-date": I.endDate,
+@@ -57808,6 +57828,16 @@
+                   }),
+                   _: 1
+                 }, 8, ["type", "size", "aria-label", "aria-pressed", "data-testid"]),
++                canSelectToday.value ? (F(), Ug(VI, {
++                  key: "today",
++                  type: Q(yI).secondary,
++                  size: Q(vI).little,
++                  "data-testid": `${I.dataTestid}-Today`,
++                  onClick: II(selectToday, ["stop"])
++                }, {
++                  default: Dg(() => [AC($g(G.value.today), 1)]),
++                  _: 1
++                }, 8, ["type", "size", "data-testid"])) : Bg("", true),
+                 dg(VI, {
+                   type: Q(yI).ghost,
+                   size: Q(vI).little,
+@@ -57863,6 +57893,7 @@
+     startDate: {},
+     endDate: {},
+     isSelectTime: { type: Boolean },
++    showTodayButton: { type: Boolean },
+     isRange: { type: Boolean },
+     isSmall: { type: Boolean },
+     disabled: { type: Boolean },
+@@ -57929,10 +57960,11 @@
+       locale: I.locale,
+       "is-small": I.isSmall,
+       "initial-additional-hours": I.initialAdditionalHours,
++      "show-today-button": I.showTodayButton,
+       "data-testid": `${I.dataTestid}-DataPicker`,
+       onClick: s[4] || (s[4] = (o) => t("click")),
+       onChange: n
+-    }, null, 8, ["modelValue", "title", "disabled", "start-date", "end-date", "locale", "is-small", "initial-additional-hours", "data-testid"])) : (F(), Ug(o_g, {
++    }, null, 8, ["modelValue", "title", "disabled", "start-date", "end-date", "locale", "is-small", "initial-additional-hours", "show-today-button", "data-testid"])) : (F(), Ug(o_g, {
+       key: 2,
+       modelValue: C.date,
+       "onUpdate:modelValue": s[5] || (s[5] = (o) => C.date = o),
+diff --git a/dist/components/Calendar/interfaces/interfaces.d.ts b/dist/components/Calendar/interfaces/interfaces.d.ts
+--- a/dist/components/Calendar/interfaces/interfaces.d.ts
++++ b/dist/components/Calendar/interfaces/interfaces.d.ts
+@@ -24,6 +24,7 @@
+     startDate?: Date | null;
+     endDate?: Date | null;
+     isSelectTime?: boolean;
++    showTodayButton?: boolean;
+ }
+ export type DateTimePickerUnit = 'hours' | 'minutes';
+ export interface IDateTimePickerAddition {

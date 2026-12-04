@@ -929,6 +929,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     discontinued: item.entity.discontinued,
     id: item.productionTaskId,
     idx: item.operationPosId,
+    isCnc: item.isCnc === true,
     operationPosId: item.operationPosId,
     assignmentId: item.assignmentId ?? null,
     dateExecution: item.productionTaskDueData

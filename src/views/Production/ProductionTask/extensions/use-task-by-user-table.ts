@@ -263,6 +263,7 @@ const getProductionTaskProps = (
     startTimeValue: position.startTime,
     calculatedStartTimeValue: position.calculatedStartTime,
     isManualStartTime: position.isManualStartTime,
+    isCnc: 'isCnc' in position && position.isCnc === true,
     isManualQueuePosition: position.isManualQueuePosition,
     assignmentId: position.assignmentId ?? null,
     workStartCalcType: position.workStartCalcType,

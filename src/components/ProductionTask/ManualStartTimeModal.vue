@@ -61,11 +61,6 @@
               :key="item.key"
               class="manual-start-time-modal__queue-option"
               :class="{ 'is-selected': selectedQueueKey === item.key }"
-              :title="
-                item.key === 'start'
-                  ? formatQueueTime(item.availableStart)
-                  : `${formatQueueTime(item.availableStart)} · после ${item.label}`
-              "
             >
               <input
                 v-model="selectedQueueKey"
@@ -81,21 +76,40 @@
                 :name="editorId"
                 :value="item.key"
               />
-              <span>
+              <span
+                :title="
+                  item.key === 'start'
+                    ? formatQueueTime(item.availableStart)
+                    : `${formatQueueTime(item.availableStart)} · после ${item.label}`
+                "
+              >
                 <b>{{ index + 1 }}.</b>
                 {{ item.key === 'start' ? item.label : '' }}
                 {{ formatQueueOption(item.availableStart) }}
               </span>
-              <YBadges
-                v-for="metric in delayMetrics"
+              <template
+                v-for="(metric, metricIndex) in delayMetrics"
                 :key="metric.key"
-                class="manual-start-time-modal__delay"
-                disabled
-                :aria-label="`${metric.title}: ${formatDelayHours(item[metric.key])}`"
-                :text="formatDelayHours(item[metric.key])"
-                :title="metric.title"
-                :type="delayBadgeType(item[metric.key])"
-              />
+              >
+                <span
+                  v-if="metricIndex"
+                  aria-hidden="true"
+                  class="manual-start-time-modal__separator"
+                  >/</span
+                >
+                <YTooltip :hint="metric.title" position="top-center">
+                  <span
+                    class="manual-start-time-modal__delay"
+                    :class="{
+                      'manual-start-time-modal__delay_overdue':
+                        (item.occupant?.[metric.key] ?? 0) < 0,
+                      'manual-start-time-modal__delay_ahead':
+                        (item.occupant?.[metric.key] ?? 0) > 0
+                    }"
+                    >{{ formatDelayHours(item.occupant?.[metric.key]) }}</span
+                  >
+                </YTooltip>
+              </template>
             </label>
           </template>
         </div>
@@ -256,6 +270,7 @@
 
 <script setup lang="ts">
 import type {
+  ResourceQueuePosition,
   ResourceQueueRef,
   ResourceQueueSnapshot
 } from '@/api/interface/resource-queue-snapshot';
@@ -269,8 +284,6 @@ import type {
   ManualStartTimeMode
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import {
-  Badges as YBadges,
-  BadgesTypeEnum,
   BaseFilter as YBaseFilter,
   Button as YButton,
   ButtonTypeEnum,
@@ -279,7 +292,8 @@ import {
   InputNumber as YInputNumber,
   Modal as YModal,
   SizesEnum,
-  TimePicker as YTimePicker
+  TimePicker as YTimePicker,
+  Tooltip as YTooltip
 } from '@pksep/yui';
 import type { IOption } from '@/components/interface';
 import { getTimeHoursFromMinutes } from '@/utils/time';
@@ -347,32 +361,47 @@ const delayMetrics = [
   }
 ] as const;
 
-/** Показывает часы с точностью таблицы ПЗ без лишних нулей. */
+/** Показывает часы в формате таблицы ПЗ, а для отсутствующего значения оставляет прочерк. */
 const formatDelayHours = (minutes: number | null | undefined): string => {
-  if (minutes == null) return '-';
-
-  return String(Number(getTimeHoursFromMinutes(minutes))).replace('.', ',');
+  return minutes == null ? '-' : getTimeHoursFromMinutes(minutes);
 };
 
-/** Нулевое или неизвестное отклонение сохраняет нейтральный цвет. */
-const delayBadgeType = (minutes: number | null | undefined): BadgesTypeEnum => {
-  if (!minutes) return BadgesTypeEnum.default;
+/** Дату вставки задаёт предыдущая работа, а просрочки принадлежат занимающей место. */
+const selectionOptions = computed((): IManualStartTimeReference[] => {
+  const snapshot = props.queueSnapshot;
+  const items = snapshot?.items ?? [];
+  const options = [
+    {
+      key: 'start',
+      label: 'В начало',
+      availableStart: snapshot?.queueStart ?? null
+    },
+    ...items.map(item => ({
+      key: queueKey(item),
+      label: item.label,
+      availableStart: item.availableStart
+    }))
+  ];
 
-  return minutes < 0 ? BadgesTypeEnum.red : BadgesTypeEnum.green;
-};
+  // Старый ответ не сообщает, занимает ли выбранная работа место в очереди.
+  if (snapshot?.sourcePosition === undefined) return options;
 
-/** Первая строка предлагает начало очереди, остальные привязаны к предшественнику. */
-const selectionOptions = computed((): IManualStartTimeReference[] => [
-  {
-    key: 'start',
-    label: 'В начало',
-    availableStart: props.queueSnapshot?.queueStart ?? null
-  },
-  ...(props.queueSnapshot?.items ?? []).map(item => ({
-    ...item,
-    key: queueKey(item)
-  }))
-]);
+  const occupants: ResourceQueuePosition[] = [...items];
+  if (snapshot.sourcePosition) {
+    const after = snapshot.sourceAfter
+      ? queueKey(snapshot.sourceAfter)
+      : 'start';
+    const currentIndex = options.findIndex(option => option.key === after);
+    if (currentIndex < 0) return options;
+
+    occupants.splice(currentIndex, 0, snapshot.sourcePosition);
+  }
+
+  return options.map((option, index) => ({
+    ...option,
+    occupant: occupants[index]
+  }));
+});
 
 const selectedQueueItem = computed<
   ResourceQueueSnapshot['items'][number] | undefined
@@ -670,7 +699,6 @@ watch(
   box-sizing: border-box;
   position: relative;
   display: flex;
-  gap: 3px;
   align-items: center;
   min-width: 0;
   min-height: 28px;
@@ -685,11 +713,20 @@ watch(
 
 .manual-start-time-modal__queue-option > span:first-of-type {
   flex: 1;
+  margin-right: 3px;
 }
 
-.manual-start-time-modal__delay {
-  flex-shrink: 0;
-  line-height: normal;
+.manual-start-time-modal__delay,
+.manual-start-time-modal__separator {
+  color: var(--text-secondary);
+}
+
+.manual-start-time-modal__delay_overdue {
+  color: var(--status-errorDark);
+}
+
+.manual-start-time-modal__delay_ahead {
+  color: var(--status-success);
 }
 
 .manual-start-time-modal__queue-option input {

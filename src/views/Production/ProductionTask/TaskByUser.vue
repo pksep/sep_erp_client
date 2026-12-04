@@ -126,6 +126,7 @@
                       data-tour-id="TaskByUser-Filter-Date"
                       title="Установка начала работ"
                       is-select-time
+                      show-today-button
                       is-small
                       :set-date="date"
                       @change="handleChangeDate"

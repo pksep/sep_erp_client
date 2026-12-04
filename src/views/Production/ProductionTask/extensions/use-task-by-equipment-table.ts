@@ -528,6 +528,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       startTimeValue: item.startTime,
       calculatedStartTimeValue: item.calculatedStartTime,
       isManualStartTime: item.isManualStartTime,
+      isCnc: 'isCnc' in item && item.isCnc === true,
       isManualQueuePosition: item.isManualQueuePosition,
       assignmentId: item.assignmentId ?? null,
       workStartCalcType: item.workStartCalcType,
