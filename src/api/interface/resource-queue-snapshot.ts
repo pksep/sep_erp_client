@@ -1,4 +1,4 @@
-import type { ResourceQueueScope } from '@pksep/zod-shared';
+import type { HolidayConfig, ResourceQueueScope } from '@pksep/zod-shared';
 
 export interface ResourceQueueRef {
   operationPositionId?: number;
@@ -10,6 +10,7 @@ export interface ResourceQueueRef {
 export interface ResourceQueueTableRow extends ResourceQueueRef {
   startTime?: Date | string | null;
   calculatedCreateTime?: Date | string | null;
+  calendar?: HolidayConfig;
 }
 
 export interface ResourceQueueTask {

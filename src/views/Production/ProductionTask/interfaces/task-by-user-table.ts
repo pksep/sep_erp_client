@@ -6,6 +6,7 @@ import type {
 import type { IExecutiveAdditionalRow } from '@/components/ProductionTask/interface/executive-display-rows';
 import {
   IGetByUser,
+  HolidayConfig,
   IOperationReadiness,
   ModelOperation,
   ModelUser,
@@ -13,6 +14,8 @@ import {
 } from '@pksep/zod-shared';
 
 export interface ITaskByUserTableOptions {
+  /** График исполнителя, уже используемый для дат задач досок. */
+  getQueueCalendar?: () => HolidayConfig;
   /** Задачи, доступные пользователю при текущих фильтрах общей таблицы. */
   getAdditionalQueueRows?: () => IExecutiveAdditionalRow[];
   getQueueOrder?: () => readonly ResourceQueueRef[] | null | undefined;
@@ -40,6 +43,8 @@ export interface ITaskByUserResponse {
   queueViolations?: ResourceQueueRef[];
   /** Даты всех отфильтрованных строк ПЗ в порядке таблицы, только с первой страницей. */
   queueRows?: ResourceQueueTableRow[];
+  /** Общий график исполнителя передаётся один раз вместе со снимком. */
+  queueCalendar?: HolidayConfig;
   count?: number;
   positions?: TaskByUserPosition[];
   totalData?: {

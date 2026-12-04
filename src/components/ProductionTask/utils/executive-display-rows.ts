@@ -1,3 +1,4 @@
+import { calculateEndDate, calculateStartDate } from '@pksep/zod-shared';
 import type {
   IExecutiveAdditionalRow,
   IExecutiveDisplayRow,
@@ -110,7 +111,7 @@ export const getExecutiveDisplayRows = <T extends IExecutiveSortPosition>(
   return [...productionRows, ...externalRows].sort(compareRows);
 };
 
-/** Проверяет исходные даты соседей без исключений по типу, владельцу или календарю. */
+/** Сравнивает даты соседей, пропуская только нерабочее время их календаря. */
 export const findExecutiveQueueViolation = (
   rows: ResourceQueueTableRow[]
 ): ResourceQueueRef | null => {
@@ -124,7 +125,24 @@ export const findExecutiveQueueViolation = (
       ? new Date(previous.calculatedCreateTime).getTime()
       : null;
 
-    if (start === null || finish === null || start !== finish)
+    // Минута вперёд и обратно выбирает начало следующего рабочего интервала.
+    const nextWorkStart =
+      start !== null &&
+      finish !== null &&
+      start > finish &&
+      Number.isFinite(finish)
+        ? calculateStartDate(
+            calculateEndDate(new Date(finish), 1, current.calendar),
+            1,
+            current.calendar
+          ).getTime()
+        : null;
+
+    if (
+      start === null ||
+      finish === null ||
+      (start !== finish && start !== nextWorkStart)
+    )
       return {
         ...(current.taskId !== undefined
           ? { taskId: current.taskId }
