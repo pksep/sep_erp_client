@@ -612,6 +612,8 @@ table.table-yui-kit {
   font-size: 14px;
   border: none;
   width: 100%;
+  /* Таблица выбранных позиций сохраняет стандартный фон поверх фона модалки. */
+  background-color: var(--table-surface);
 }
 
 table.table-yui-kit tbody.table-yui-kit__tbody {
