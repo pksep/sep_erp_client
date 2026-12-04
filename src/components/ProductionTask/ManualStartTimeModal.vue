@@ -97,7 +97,7 @@
                   class="manual-start-time-modal__separator"
                   >/</span
                 >
-                <YTooltip :hint="metric.title" position="top-center">
+                <YTooltip position="top-center" :hint="metric.title">
                   <span
                     class="manual-start-time-modal__delay"
                     :class="{

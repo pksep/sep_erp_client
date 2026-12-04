@@ -123,8 +123,8 @@
                       data-tour-id="TaskByEquipment-Filter-Automatic-Date"
                       title="Установка начала работ"
                       is-select-time
-                      show-today-button
                       is-small
+                      show-today-button
                       :set-date="date"
                       @change="handleChangeDate"
                     />
@@ -905,7 +905,9 @@ const formEquipmentQueue = async (): Promise<void> => {
 const isPageLoading = computed<boolean>(() => {
   // Загрузка относится к единой таблице всех типов сущностей.
   return (
-    stateAutomatic.loader || isFormingQueue.value || resourceQueue.restoring.value
+    stateAutomatic.loader ||
+    isFormingQueue.value ||
+    resourceQueue.restoring.value
   );
 });
 
