@@ -1,133 +1,201 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalAddOperation-Main"]';
+
 /**
  * @title Добавление операции
  * @type Modal
  */
 export const modalAddOperationTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalAddOperation-Main"]' },
-    content: {
-      title: 'Добавление операции',
-      description: 'Основные элементы модального окна «Добавление операции».'
-    }
-  },
-  {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Filter-TipOperacii-1"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Heading"]`
     },
     content: {
-      title: 'Тип операции:',
-      description: 'Фильтрация данных по значению «Тип операции:».'
+      title: 'Операция технологического процесса',
+      description:
+        'В этом окне можно добавить или изменить операцию, указать время и подобрать оборудование, инструмент и оснастку.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalAddOperation-Column-VybrannoeOborudovanie-1"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-OperationType"]`
+    },
+    content: {
+      title: 'Тип операции',
+      description:
+        'Выберите тип операции из справочника. По нему заполняются подготовительное и вспомогательное время и определяется способ расчёта начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-WorkStart"]`
+    },
+    content: {
+      title: 'Расчёт начала работ',
+      description:
+        'Показывает, как для выбранного типа операции определяется дата начала работ. Настройка задаётся в справочнике типов операций.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-PreparationTime"]`
+    },
+    content: {
+      title: 'Подготовительное время, н.м.',
+      description:
+        'Время на подготовку к операции. При выборе типа операции подставляется его норматив.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-AuxiliaryTime"]`
+    },
+    content: {
+      title: 'Вспомогательное время, н.м.',
+      description:
+        'Время на вспомогательные действия при выполнении операции. При выборе типа операции подставляется его норматив.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-MainTime"]`
+    },
+    content: {
+      title: 'Основное время, н.м.',
+      description: 'Укажите время выполнения основной работы по операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-TotalTime"]`
+    },
+    content: {
+      title: 'Общее время',
+      description:
+        'Сумма подготовительного, вспомогательного и основного времени для этой операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Equipment"]`
     },
     content: {
       title: 'Выбранное оборудование',
-      description: 'Выбранное оборудование для текущей записи.'
+      description: 'Оборудование, необходимое для выполнения операции.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Button-Dobavit-1"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-AddEquipment"]`
     },
     content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
+      title: 'Добавить оборудование',
+      description:
+        'Открывает базу оборудования. Выберите нужное оборудование и подтвердите выбор.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalAddOperation-Column-VybrannyeInstrumenty-2"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Tools"]`
     },
     content: {
       title: 'Выбранные инструменты',
-      description: 'Выбранные инструменты для текущей записи.'
+      description: 'Инструменты, необходимые для выполнения операции.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Button-Dobavit-2"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-AddTools"]`
     },
     content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
+      title: 'Добавить инструменты',
+      description: 'Открывает список инструментов для выбора.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Column-VybrannayaOsnastka-3"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Tooling"]`
     },
     content: {
       title: 'Выбранная оснастка',
-      description: 'Выбранная оснастка для текущей записи.'
+      description: 'Оснастка, необходимая для выполнения операции.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Button-Dobavit-3"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-AddTooling"]`
     },
     content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
+      title: 'Добавить оснастку',
+      description: 'Открывает список оснастки для выбора.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalAddOperation-Column-VybrannyiMeritelnyiInstrument-4"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-MeasuringTools"]`
     },
     content: {
       title: 'Выбранный мерительный инструмент',
-      description: 'Выбранный мерительный инструмент для текущей записи.'
+      description:
+        'Инструменты, которыми выполняют измерения и проверяют результат операции.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Button-Dobavit-4"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-AddMeasuringTools"]`
     },
     content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
+      title: 'Добавить мерительный инструмент',
+      description: 'Открывает список мерительных инструментов для выбора.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Field-VveditePrimechanie-1"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Description"]`
     },
     content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
+      title: 'Описание / Примечание',
+      description: 'Описание операции или служебное примечание к ней.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Button-Otmenit-5"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Cancel"]`
     },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без сохранения изменений.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddOperation-Button-Sohranit-6"]'
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Save"]`
     },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      description:
+        'Добавляет новую операцию в техпроцесс или сохраняет изменения существующей операции.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalAddOperation-Button-Pechat-7"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-Print"]`
+    },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description:
+        'Открывает выбор полей карточки для печати. Перед печатью сохраните операцию и её изменения.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddOperation-ExcelExport"]`
+    },
+    content: {
+      title: 'Экспорт в Excel',
+      description:
+        'Открывает выбор полей для выгрузки карточки в Excel. Перед экспортом сохраните операцию и её изменения.'
     }
   }
 ];

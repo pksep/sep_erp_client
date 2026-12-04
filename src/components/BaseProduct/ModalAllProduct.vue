@@ -2,11 +2,11 @@
   <ModalRight
     class="modal-all-product"
     v-bind="props"
-    data-tour-id="ModalAllProduct-Main"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalAllProduct-Main' : undefined"
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     @close="closeModal"
-    @unmount-support="startThisTour"
   >
     <template #title>Выбрать изделие</template>
 
@@ -14,6 +14,7 @@
       <TableProduct
         class="modal-add-product__table"
         data-testid="ModalAllProducts-TableProduct"
+        data-tour-id="ModalAllProduct-Products"
         light
         :status="state.status"
         @unmount-db-set="infoModalProduct"

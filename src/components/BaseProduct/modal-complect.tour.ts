@@ -1,456 +1,398 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalComplect-Main"]';
+
 /**
- * @title Комплект/спецификация изделия
+ * @title Полная спецификация
  * @type Modal
  */
 export const modalComplectTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Комплект/спецификация изделия',
+      title: 'Полная спецификация',
       description:
-        'Основные элементы модального окна «Комплект/спецификация изделия».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
+        'Состав сущности со всеми вложенными сборками, деталями и материалами.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-TipRoditelya-2"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-Image"]`
     },
     content: {
-      title: 'Тип родителя',
-      description: 'Тип родителя для текущей записи.'
+      title: 'Изображение',
+      description: 'Изображение сущности, для которой открыта спецификация.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-IzobrazhenieRoditelya-3"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-Name"]`
     },
     content: {
-      title: 'Изображение родителя',
-      description: 'Изображение родителя для текущей записи.'
+      title: 'Наименование',
+      description:
+        'Наименование сущности. Нажмите значок рядом с названием, чтобы скопировать его.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-OboznachenieRoditelya-4"]'
-    },
-    content: {
-      title: 'Обозначение родителя',
-      description: 'Обозначение родителя для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-KolVoPoRoditelyu-5"]'
-    },
-    content: {
-      title: 'Кол-во по родителю',
-      description: 'Кол-во по родителю для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Foto-6"]' },
-    content: {
-      title: 'Фото',
-      description: 'Фото для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Oboznachenie-7"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-Designation"]`
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description:
+        'Обозначение сущности. Нажмите значок рядом с обозначением, чтобы скопировать его.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-NaimenovanieSb-8"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-Print"]`
+    },
+    content: {
+      title: 'Печать',
+      description:
+        'Открывает выбор столбцов для печати. Отметьте нужные столбцы и нажмите «Печать».'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-ExcelExport"]`
+    },
+    content: {
+      title: 'Экспорт в Excel',
+      description:
+        'Открывает выбор столбцов для файла Excel. Отметьте нужные столбцы и нажмите «Экспортировать».'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-Cbeds"]`
+    },
+    content: {
+      title: 'Сборочные единицы',
+      description:
+        'Вложенные сборочные единицы и их потребность в спецификации. Нажмите на строку, чтобы открыть карточку сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsNumber"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер сборочной единицы в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsParentType"]`
+    },
+    content: {
+      title: 'Тип родителя',
+      description:
+        'Тип родительской сущности, в состав которой входит эта сборочная единица.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsParentImage"]`
+    },
+    content: {
+      title: 'Превью родителя',
+      description:
+        'Превью родительской сущности, в состав которой входит эта сборочная единица.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsParentDesignation"]`
+    },
+    content: {
+      title: 'Обозначение родителя',
+      description:
+        'Обозначение родительской сущности, в состав которой входит эта сборочная единица.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsParentQuantity"]`
+    },
+    content: {
+      title: 'Кол-во по родителю',
+      description:
+        'Сколько единиц этой сборки нужно для указанного родителя в полной спецификации.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsImage"]`
+    },
+    content: {
+      title: 'Фото',
+      description: 'Превью сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsDesignation"]`
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsName"]`
     },
     content: {
       title: 'Наименование СБ',
-      description: 'Наименование СБ для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Potrebnost-9"]' },
-    content: {
-      title: 'Потребность',
-      description: 'Потребность на родителя.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Element-10"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Наименование сборочной единицы.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-TipRoditelya-11"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-CbedsNeeds"]`
+    },
+    content: {
+      title: 'Потребность',
+      description:
+        'Общее количество этой сборочной единицы по всем её родителям в спецификации.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-Detals"]`
+    },
+    content: {
+      title: 'Детали',
+      description:
+        'Детали всех уровней спецификации с их заготовками и потребностью. Нажмите на строку, чтобы открыть карточку детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsNumber"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер детали в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsParentType"]`
     },
     content: {
       title: 'Тип родителя',
-      description: 'Тип родителя для текущей записи.'
+      description: 'Тип родительской сущности, в состав которой входит деталь.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-IzobrazhenieRoditelya-12"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsParentImage"]`
     },
     content: {
-      title: 'Изображение родителя',
-      description: 'Изображение родителя для текущей записи.'
+      title: 'Превью родителя',
+      description:
+        'Превью родительской сущности, в состав которой входит деталь.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-OboznachenieRoditelya-13"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsParentDesignation"]`
     },
     content: {
       title: 'Обозначение родителя',
-      description: 'Обозначение родителя для текущей записи.'
+      description:
+        'Обозначение родительской сущности, в состав которой входит деталь.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-KolVoPoRoditelyu-14"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsParentQuantity"]`
     },
     content: {
       title: 'Кол-во по родителю',
-      description: 'Кол-во по родителю для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Foto-15"]' },
-    content: {
-      title: 'Фото',
-      description: 'Фото для текущей записи.'
+      description:
+        'Сколько экземпляров детали нужно для указанного родителя в полной спецификации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Oboznachenie-16"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsImage"]`
+    },
+    content: {
+      title: 'Фото',
+      description: 'Превью детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsDesignation"]`
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение детали.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-NaimenovanieDetali-17"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsName"]`
     },
     content: {
       title: 'Наименование детали',
-      description: 'Наименование детали для текущей записи.'
+      description: 'Наименование детали.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-MaterialZagotovki-18"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsWorkpiece"]`
     },
     content: {
       title: 'Материал заготовки',
-      description: 'Материал заготовки для текущей записи.'
+      description: 'Материал, из которого изготавливается заготовка детали.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-RazmerZagotovki-19"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsParameters"]`
     },
     content: {
       title: 'Размер заготовки',
-      description: 'Размер заготовки для текущей записи.'
+      description:
+        'Размеры и другие характеристики заготовки детали. Если есть стрелка, нажмите её, чтобы раскрыть все параметры.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Potrebnost-20"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-DetalsNeeds"]`
     },
     content: {
       title: 'Потребность',
-      description: 'Потребность на родителя.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Element-21"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
+      description:
+        'Общее количество этой детали по всем её родителям в спецификации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Naimenovanie-22"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-Bought"]`
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
+      title: 'Покупные материалы',
+      description:
+        'Покупные материалы и их количество в спецификации. Нажмите на строку, чтобы открыть карточку материала.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-KolVo-23"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-BoughtNumber"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер покупного материала в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-BoughtName"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование покупного материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-BoughtQuantity"]`
+    },
     content: {
       title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Element-24"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Общее количество покупного материала в спецификации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Naimenovanie-25"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-Raw"]`
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
+      title: 'Материалы для деталей',
+      description:
+        'Материалы заготовок для деталей из спецификации. Нажмите на строку, чтобы открыть карточку материала.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Parametry-26"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-RawNumber"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер материала для деталей в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-RawName"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование материала заготовок.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-RawParameters"]`
+    },
     content: {
       title: 'Параметры',
-      description: 'Параметры для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Element-27"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
+      description:
+        'Суммарные параметры заготовок деталей из этого материала. Площадь в м², масса в кг и длина в м.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Naimenovanie-28"]'
+      element: `${modalSelector} [data-tour-id="ModalComplect-Consumables"]`
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
+      title: 'Расходные материалы',
+      description:
+        'Расходные материалы, входящие в спецификацию. Нажмите на строку, чтобы открыть карточку материала.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-KolVo-29"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-ConsumablesNumber"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер расходного материала в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-ConsumablesName"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование расходного материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalComplect-ConsumablesQuantity"]`
+    },
     content: {
       title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
+      description: 'Общее количество расходного материала в спецификации.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"]'
+      element: `${modalSelector} [data-tour-id="ModalRight-CloseButton"]`
     },
     content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"]'
-    },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="GeneralTableProvider-Column-Inn-1"]' },
-    content: {
-      title: 'ИНН',
-      description: 'Идентификационный номер налогоплательщика.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="GeneralTableProvider-Column-Naimenovanie-2"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otkryt-1"]' },
-    content: {
-      title: 'Открыть',
-      description: 'Выполняет действие «Открыть».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Skachat-2"]' },
-    content: {
-      title: 'Скачать',
-      description: 'Выполняет действие «Скачать».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Pechat-3"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-IstoriyaIzmenenii-4"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Prinadlezhnost-5"]'
-    },
-    content: {
-      title: 'Принадлежность',
-      description: 'Выполняет действие «Принадлежность».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"]'
-    },
-    content: {
-      title: 'Просмотреть другие версии документа',
-      description: 'Выполняет действие «Просмотреть другие версии документа».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Redaktirovat-7"]'
-    },
-    content: {
-      title: 'Редактировать',
-      description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Field-Pole1-1"]' },
-    content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"]'
-    },
-    content: {
-      title: 'Ответственный:',
-      description: 'Фильтрация данных по значению «Ответственный:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"]'
-    },
-    content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otmena-8"]' },
-    content: {
-      title: 'Отмена',
-      description: 'Выполняет действие «Отмена».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Sohranit-9"]' },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Stolbec2-2"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Крестик в шапке',
+      description: 'Закрывает окно полной спецификации.'
     }
   }
 ];

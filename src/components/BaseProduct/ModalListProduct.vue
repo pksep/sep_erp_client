@@ -1,17 +1,22 @@
 <template>
   <YModal
     class="modal-products right-menu-modal"
-    data-tour-id="ModalListProduct-Main"
     :data-testid="`${props.dataTestid}-Modal`"
+    :data-tour-id="state.openModal ? 'ModalListProduct-Main' : undefined"
     :open="state.openModal"
     @close="closeModal"
-    @unmount-support="startThisTour"
   >
     <div
       class="modal-products-content"
       :data-testid="`${props.dataTestid}-Content`"
     >
-      <h3 :data-testid="`${props.dataTestid}-Title`">Выбрать изделие</h3>
+      <BaseTitle
+        class="modal-products-title"
+        :data-testid="`${props.dataTestid}-Title`"
+        @unmount-support="startThisTour"
+      >
+        Выбрать изделие
+      </BaseTitle>
 
       <Filter
         class="base_company__content__filter_component"
@@ -26,7 +31,12 @@
         class="table-content"
         :data-testid="`${props.dataTestid}-TableContent`"
       >
-        <h4 :data-testid="`${props.dataTestid}-SectionTitle`">Изделие</h4>
+        <h4
+          data-tour-id="ModalListProduct-TableTitle"
+          :data-testid="`${props.dataTestid}-SectionTitle`"
+        >
+          Изделие
+        </h4>
 
         <div
           class="table-yui-kit__border table-yui-kit-with-scroll"
@@ -220,6 +230,7 @@ import { ModelProduct, ModuleInclude } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useProductStore } from '@/stores/product';
 import Filter from '@/UI/Filter.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useProductTable } from '@/extensions/use-product-table';
@@ -348,13 +359,6 @@ const { startThisTour } = useTour(
     gap: 15px;
     padding: 30px;
 
-    & > h3 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 24.2px;
-    }
-
     & h4 {
       font-weight: 700;
       font-size: 16px;
@@ -366,6 +370,14 @@ const { startThisTour } = useTour(
     }
   }
 }
+.modal-products-title {
+  --base-title-font-size: 20px;
+
+  & :deep(.base-title__title) {
+    line-height: 24.2px;
+  }
+}
+
 .table-content {
   padding: 12px;
   background-color: var(--table-surface);

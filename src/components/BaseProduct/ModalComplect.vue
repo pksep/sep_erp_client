@@ -1,9 +1,12 @@
 <template>
   <ModalRight
     class="modal modal-complect right-menu-modal"
+    display-close-btn
     :data-testid="props.dataTestid"
+    :data-tour-id="state.openModal ? 'ModalComplect-Main' : undefined"
+    :on-unmount-support="startSpecificationTour"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <template #title> Полная спецификация </template>
 
@@ -21,6 +24,7 @@
         <div class="head_block" :data-testid="`${props.dataTestid}-HeadBlock`">
           <BaseImage
             class="modal-complect__image"
+            data-tour-id="ModalComplect-Image"
             :alt="state.deepSpetification?.name"
             :src="state.deepSpetification?.ava_path"
           />
@@ -28,7 +32,10 @@
             class="description_main_block"
             :data-testid="`${props.dataTestid}-Description-MainBlock`"
           >
-            <div :data-testid="`${props.dataTestid}-MainBlock-Name`">
+            <div
+              data-tour-id="ModalComplect-Name"
+              :data-testid="`${props.dataTestid}-MainBlock-Name`"
+            >
               <span
                 class="short-information__information-title"
                 :data-testid="`${props.dataTestid}-MainBlockName-Title`"
@@ -68,6 +75,7 @@
 
             <div
               v-if="state.loader || !!state.deepSpetification?.designation"
+              data-tour-id="ModalComplect-Designation"
               :data-testid="`${props.dataTestid}-Tooltip-Designation`"
             >
               <span
@@ -113,6 +121,7 @@
                 id="print-button"
                 button-size="small"
                 class="print-button"
+                data-tour-id="ModalComplect-Print"
                 selection-key="components/BaseProduct/ModalComplect:print"
                 type="primary"
                 right-modal
@@ -126,6 +135,7 @@
 
               <TableExcelExportControl
                 button-type="outline"
+                data-tour-id="ModalComplect-ExcelExport"
                 disabled-reason="Сначала загрузите полную спецификацию"
                 selection-key="components/BaseProduct/ModalComplect:excel"
                 right-modal
@@ -141,13 +151,16 @@
 
         <div class="modal-complect__tables">
           <Accordion
-            open
             :data-testid="`${props.dataTestid}-Accordion-Cbed`"
-            :title="`Сборочная единица (${state.cbeds.length})`"
+            :open="isTourExpanded || expandedSections.cbeds"
             :type="AccordionTypeEnum.minor"
+            @unmount-toggle="expandedSections.cbeds = $event"
           >
-            <template v-slot:summary>
-              <h3 :data-testid="`${props.dataTestid}-AccordionCbed-Title`">
+            <template #title>
+              <h3
+                data-tour-id="ModalComplect-Cbeds"
+                :data-testid="`${props.dataTestid}-Accordion-Cbed-Title`"
+              >
                 Сборочная единица ({{ state.cbeds.length }})
               </h3>
             </template>
@@ -180,6 +193,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.number"
+                      data-tour-id="ModalComplect-CbedsNumber"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.number')
                       }"
@@ -190,6 +204,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.parentType"
+                      data-tour-id="ModalComplect-CbedsParentType"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('cbeds.parentType')
@@ -201,6 +216,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.parentImage"
+                      data-tour-id="ModalComplect-CbedsParentImage"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('cbeds.parentImage')
@@ -212,6 +228,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.parentDesignation"
+                      data-tour-id="ModalComplect-CbedsParentDesignation"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'cbeds.parentDesignation'
@@ -224,6 +241,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.parentQuantity"
+                      data-tour-id="ModalComplect-CbedsParentQuantity"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'cbeds.parentQuantity'
@@ -236,6 +254,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.image"
+                      data-tour-id="ModalComplect-CbedsImage"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.image')
                       }"
@@ -246,6 +265,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.designation"
+                      data-tour-id="ModalComplect-CbedsDesignation"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('cbeds.designation')
@@ -257,6 +277,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.name"
+                      data-tour-id="ModalComplect-CbedsName"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.name')
                       }"
@@ -267,6 +288,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="cbeds.needs"
+                      data-tour-id="ModalComplect-CbedsNeeds"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.needs')
                       }"
@@ -453,15 +475,18 @@
           </Accordion>
 
           <Accordion
-            open
             :data-testid="`${props.dataTestid}-Accordion-Detal`"
-            :title="`Детали (${state.detals.length})`"
+            :open="isTourExpanded || expandedSections.detals"
             :type="AccordionTypeEnum.minor"
+            @unmount-toggle="expandedSections.detals = $event"
           >
-            <template v-slot:summary>
+            <template #title>
               <h3
-                :data-testid="`${props.dataTestid}-AccordionDetal-Title`"
-              ></h3>
+                data-tour-id="ModalComplect-Detals"
+                :data-testid="`${props.dataTestid}-Accordion-Detal-Title`"
+              >
+                Детали ({{ state.detals.length }})
+              </h3>
             </template>
 
             <div
@@ -494,6 +519,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th center"
                       data-excel-column="detals.number"
+                      data-tour-id="ModalComplect-DetalsNumber"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.number')
                       }"
@@ -504,6 +530,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.parentType"
+                      data-tour-id="ModalComplect-DetalsParentType"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.parentType')
@@ -515,6 +542,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.parentImage"
+                      data-tour-id="ModalComplect-DetalsParentImage"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.parentImage')
@@ -526,6 +554,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.parentDesignation"
+                      data-tour-id="ModalComplect-DetalsParentDesignation"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'detals.parentDesignation'
@@ -538,6 +567,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.parentQuantity"
+                      data-tour-id="ModalComplect-DetalsParentQuantity"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'detals.parentQuantity'
@@ -550,6 +580,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.image"
+                      data-tour-id="ModalComplect-DetalsImage"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.image')
                       }"
@@ -560,6 +591,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.designation"
+                      data-tour-id="ModalComplect-DetalsDesignation"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.designation')
@@ -571,6 +603,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.name"
+                      data-tour-id="ModalComplect-DetalsName"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.name')
                       }"
@@ -581,6 +614,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.workpiece"
+                      data-tour-id="ModalComplect-DetalsWorkpiece"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.workpiece')
@@ -592,6 +626,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored table-in-column modal-complect-table__th"
                       data-excel-column="detals.parameters"
+                      data-tour-id="ModalComplect-DetalsParameters"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.parameters')
@@ -603,6 +638,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="detals.needs"
+                      data-tour-id="ModalComplect-DetalsNeeds"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.needs')
                       }"
@@ -797,15 +833,18 @@
           </Accordion>
 
           <Accordion
-            open
             :data-testid="`${props.dataTestid}-Accordion-BuyersMaterial`"
-            :title="`Покупные материалы (${state.materials.two.length})`"
+            :open="isTourExpanded || expandedSections.bought"
             :type="AccordionTypeEnum.minor"
+            @unmount-toggle="expandedSections.bought = $event"
           >
-            <template v-slot:summary>
+            <template #title>
               <h3
-                :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Title`"
-              ></h3>
+                data-tour-id="ModalComplect-Bought"
+                :data-testid="`${props.dataTestid}-Accordion-BuyersMaterial-Title`"
+              >
+                Покупные материалы ({{ state.materials.two.length }})
+              </h3>
             </template>
 
             <div
@@ -830,6 +869,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="bought.number"
+                      data-tour-id="ModalComplect-BoughtNumber"
                       :class="{
                         'selected-th': selectedExcelColumns.has('bought.number')
                       }"
@@ -840,6 +880,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="bought.name"
+                      data-tour-id="ModalComplect-BoughtName"
                       :class="{
                         'selected-th': selectedExcelColumns.has('bought.name')
                       }"
@@ -850,6 +891,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="bought.quantity"
+                      data-tour-id="ModalComplect-BoughtQuantity"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('bought.quantity')
@@ -923,13 +965,16 @@
           </Accordion>
 
           <Accordion
-            open
             :data-testid="`${props.dataTestid}-Accordion-MaterialDetal`"
-            :title="`Материалы для деталей (${state.materials.one.length})`"
+            :open="isTourExpanded || expandedSections.raw"
             :type="AccordionTypeEnum.minor"
+            @unmount-toggle="expandedSections.raw = $event"
           >
-            <template v-slot:summary>
-              <h3 :data-testid="`${props.dataTestid}-MaterialDetal-Title`">
+            <template #title>
+              <h3
+                data-tour-id="ModalComplect-Raw"
+                :data-testid="`${props.dataTestid}-Accordion-MaterialDetal-Title`"
+              >
                 Материалы для деталей ({{ state.materials.one.length }})
               </h3>
             </template>
@@ -956,6 +1001,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="raw.number"
+                      data-tour-id="ModalComplect-RawNumber"
                       :class="{
                         'selected-th': selectedExcelColumns.has('raw.number')
                       }"
@@ -966,6 +1012,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="raw.name"
+                      data-tour-id="ModalComplect-RawName"
                       :class="{
                         'selected-th': selectedExcelColumns.has('raw.name')
                       }"
@@ -977,6 +1024,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="raw.parameters"
+                      data-tour-id="ModalComplect-RawParameters"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('raw.parameters')
@@ -1060,9 +1108,19 @@
 
           <Accordion
             :data-testid="`${props.dataTestid}-Accordion-MaterialRashod`"
-            :title="`Расходные материалы (${state.materials.three.length})`"
+            :open="isTourExpanded || expandedSections.consumables"
             :type="AccordionTypeEnum.minor"
+            @unmount-toggle="expandedSections.consumables = $event"
           >
+            <template #title>
+              <h3
+                data-tour-id="ModalComplect-Consumables"
+                :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Title`"
+              >
+                Расходные материалы ({{ state.materials.three.length }})
+              </h3>
+            </template>
+
             <div
               class="modal_complect_accordion__content"
               :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Content`"
@@ -1085,6 +1143,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="consumables.number"
+                      data-tour-id="ModalComplect-ConsumablesNumber"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('consumables.number')
@@ -1096,6 +1155,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="consumables.name"
+                      data-tour-id="ModalComplect-ConsumablesName"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('consumables.name')
@@ -1107,6 +1167,7 @@
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
                       data-excel-column="consumables.quantity"
+                      data-tour-id="ModalComplect-ConsumablesQuantity"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'consumables.quantity'
@@ -1204,6 +1265,9 @@
 </template>
 <script setup lang="ts">
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { modalComplectTour } from './modal-complect.tour';
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -1215,7 +1279,7 @@ import { showMessage } from '@/utils';
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import { nextTick, ref, reactive, onMounted } from 'vue';
+import { nextTick, ref, reactive, onMounted, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
@@ -1249,6 +1313,34 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
+
+const onboardingStore = useOnboardingStore();
+const { startThisTour } = useTour('modal-complect-tour', modalComplectTour);
+const isTourExpanded = ref(false);
+const expandedSections = reactive({
+  cbeds: true,
+  detals: true,
+  bought: true,
+  raw: true,
+  consumables: false
+});
+
+/** Открывает все разделы, чтобы тур мог найти шаги для их столбцов. */
+const startSpecificationTour = async (): Promise<void> => {
+  // Дожидаемся появления заголовков перед регистрацией шагов.
+  isTourExpanded.value = true;
+  await nextTick();
+
+  startThisTour();
+};
+
+watch(
+  () => onboardingStore.isTourRunning,
+  isRunning => {
+    // После завершения снова отображаем разделы по выбору пользователя.
+    if (!isRunning) isTourExpanded.value = false;
+  }
+);
 
 const MODAL_COMPLECT_SKELETON_ROWS_COUNT = 5;
 const CBEDS_TABLE_COLUMNS_COUNT = 9;
@@ -1362,6 +1454,9 @@ const createExcelRequest = (columns: string[]) =>
  * Закрывает текущую модалку и уведомляет родителя о размонтировании.
  */
 const closeModal = (): void => {
+  // При размонтировании ModalRight может повторно сообщить о закрытии.
+  if (!state.openModal) return;
+
   state.openModal = false;
 
   emit('unmount');

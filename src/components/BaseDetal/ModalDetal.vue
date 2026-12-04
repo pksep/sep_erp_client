@@ -1,14 +1,15 @@
 <template>
   <ModalRight
     class="short-information__modal"
-    data-tour-id="ModalDetal-Main"
+    display-close-btn
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalDetal-Main' : undefined"
     :is-error="state.isFetchError"
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateDetalForModal"
-    @unmount-support="startThisTour"
   >
     <template #title> Краткая информация о детали </template>
 
@@ -20,6 +21,7 @@
         <div class="short-information__informations">
           <div
             class="short-information__information"
+            data-tour-id="ModalDetal-Name"
             :data-testid="`${props.dataTestid}-SectionInformation-Name`"
           >
             <span
@@ -50,6 +52,7 @@
           </div>
           <div
             class="short-information__information"
+            data-tour-id="ModalDetal-Designation"
             :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
           >
             <span
@@ -83,6 +86,7 @@
           </div>
           <div
             class="short-information__information"
+            data-tour-id="ModalDetal-Discontinued"
             :data-testid="`${props.dataTestid}-SectionInformation-Discontinued`"
           >
             <span
@@ -160,12 +164,14 @@
             v-if="state.selectedDetal"
             ref="mediaSliderRef"
             class="short-information__slider"
+            data-tour-id="ModalDetal-MediaSlider"
             :data="state.selectedDetal.documents || []"
             :data-testid="`${props.dataTestid}-MediaSlider`"
           />
         </div>
         <TableDocument
           class="short-information__document"
+          data-tour-id="ModalDetal-Documents"
           permission-resource="files.attachments.detal"
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-TableDocument`"
@@ -177,6 +183,7 @@
         >
           <h4
             class="short-information__category-title"
+            data-tour-id="ModalDetal-Characteristics"
             :data-testid="`${props.dataTestid}-Characteristics-Title`"
           >
             Характеристики
@@ -187,6 +194,7 @@
           >
             <div
               class="short-information__characteristic short-information__characteristic_har"
+              data-tour-id="ModalDetal-Mass"
               :data-testid="`${props.dataTestid}-Characteristics-MassHar`"
             >
               <span
@@ -204,6 +212,7 @@
             </div>
             <div
               class="short-information__characteristic short-information__characteristic_har"
+              data-tour-id="ModalDetal-WorkpieceMaterial"
               :data-testid="`${props.dataTestid}-Characteristics-MaterialHar`"
             >
               <span
@@ -221,6 +230,7 @@
             </div>
             <div
               class="short-information__characteristic short-information__characteristic_har"
+              data-tour-id="ModalDetal-WorkpieceMass"
               :data-testid="`${props.dataTestid}-CharacteristicsMassZag-Har`"
             >
               <span
@@ -243,6 +253,7 @@
             >
               <div
                 class="short-information__characteristic-title short-information__characteristic-title_table"
+                data-tour-id="ModalDetal-WorkpieceCharacteristics"
                 :data-testid="`${props.dataTestid}-CharacteristicsZag-Title`"
               >
                 Характеристики заготовки

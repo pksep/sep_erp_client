@@ -75,6 +75,7 @@
     <div
       v-if="state.isNeedHide"
       class="table-zag__button"
+      data-tour-id="TableZag-Toggle"
       @click.stop="handleChangeHiden"
     >
       <YIcon
