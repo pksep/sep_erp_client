@@ -560,7 +560,12 @@ h3 {
 
 .assign {
   padding: 20px;
-  background-color: var(--table-surface-header);
+  background-color: var(--surface-main-modal);
+}
+
+/* Нижние панели окон выбора используют общий токен в сценарии присвоения. */
+.assign :deep(.base-modal__section-button-return) {
+  background-color: var(--surface-input-primary);
 }
 
 .assign__content {
