@@ -182,7 +182,7 @@ const getTourHeaderBottom = (): number => {
 };
 
 /**
- * Вычисляет пересечение viewport и всех обрезающих родительских контейнеров.
+ * Вычисляет видимые границы цели с учётом viewport и её области прокрутки.
  * @param element - Найденная DOM-цель шага тура.
  * @returns Видимые границы цели или null, если цель полностью скрыта.
  */
@@ -202,9 +202,10 @@ const getTourTargetVisibleBounds = (
     right: window.innerWidth,
     top: getTourHeaderBottom()
   };
-  let parent = element.parentElement;
+  // Модальное окно в верхнем слое не обрезается внешними DOM-контейнерами.
+  const modalDialog = element.closest('dialog:modal');
+  let parent = element === modalDialog ? null : element.parentElement;
 
-  // Каждый scroll/overflow-контейнер дополнительно обрезает доступную область.
   while (parent) {
     // Вычисленные стили учитывают классы и глобальные правила страницы.
     const style = window.getComputedStyle(parent);
@@ -222,7 +223,9 @@ const getTourTargetVisibleBounds = (
       bounds.bottom = Math.min(bounds.bottom, parentRect.bottom);
     }
 
-    // Продолжаем до корня, так как контейнеры могут быть вложенными.
+    // Учитываем прокрутку самого окна, но не overflow за его границами.
+    if (parent === modalDialog) break;
+
     parent = parent.parentElement;
   }
 

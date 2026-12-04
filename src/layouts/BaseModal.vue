@@ -9,12 +9,14 @@
       class="base-modal__section"
       :data-testid="`${props.dataTestid}-Section`"
     >
-      <h3
-        class="base-modal__section-heading"
-        :data-testid="`${props.dataTestid}-Title`"
-      >
-        {{ props.title }}
-      </h3>
+      <slot name="title" :title="props.title">
+        <h3
+          class="base-modal__section-heading"
+          :data-testid="`${props.dataTestid}-Title`"
+        >
+          {{ props.title }}
+        </h3>
+      </slot>
 
       <slot name="filters" />
 
@@ -27,6 +29,7 @@
       <YButton
         v-if="!props.getOne"
         class="base-modal__section-select__button"
+        data-tour-id="BaseModal-AddToList"
         size="small"
         :data-testid="`${props.dataTestid}-Select-Button`"
         :disabled="state.isDisabled"
@@ -43,6 +46,7 @@
         <div
           v-if="state.list.length > 0 && !props.getOne"
           class="table-yui-kit__border"
+          data-tour-id="BaseModal-SelectedList"
           :data-testid="`${props.dataTestid}-Table-Box`"
         >
           <table
@@ -65,6 +69,7 @@
                     v-if="boxFileds(item.label)"
                     :class="`base-modal__table-${item.label}`"
                     :data-testid="`${props.dataTestid}-Thead-${toPascalCase(item.label)}`"
+                    :data-tour-id="`BaseModal-Selected-${item.label}`"
                   >
                     {{ $tt(`baseModal.boxTable.${item.label}`) }}
                   </YTableTh>
@@ -168,6 +173,7 @@
       :data-testid="`${props.dataTestid}-Buttons-Return`"
     >
       <YButton
+        data-tour-id="BaseModal-Cancel"
         type="outline"
         :data-testid="`${props.dataTestid}-Cancel-Button`"
         @click="closeModal"
@@ -176,6 +182,7 @@
       </YButton>
 
       <YButton
+        data-tour-id="BaseModal-Confirm"
         :data-testid="`${props.dataTestid}-Add-Button`"
         :disabled="state.isDisabledAdd"
         @click="returnList"
