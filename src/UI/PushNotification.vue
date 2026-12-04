@@ -29,9 +29,10 @@
             :width="24"
           />
         </template>
-        <template v-if="msg.reload" #actions>
+        <template v-if="msg.reload || msg.onDismiss" #actions>
           <div class="push-notification__actions">
             <YButton
+              v-if="msg.reload"
               class="push-notification__reload"
               size="little"
               @click="reloadPage"
@@ -42,7 +43,7 @@
               aria-label="Закрыть уведомление"
               class="push-notification__close"
               type="button"
-              @click="destroy(msg.id)"
+              @click="destroy(msg)"
             >
               <YIcon
                 aria-hidden="true"
@@ -70,7 +71,7 @@
         :timeout="msg.persistent ? 0 : notificationsStore.getTimeout"
         :title="msg.title"
         :type="getMessageType(msg.type)"
-        @close="!msg.persistent && destroy(msg.id)"
+        @close="!msg.persistent && destroy(msg)"
       />
     </template>
   </div>
@@ -78,6 +79,7 @@
 
 <script setup lang="ts">
 import { useNotificationsStore } from '@/stores/notifications';
+import type { AddUserActionNotifiedDto } from '@/stores/dto/notifications/notifications.dto';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
 import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
 import type { IPushNotificationProps } from './interfaces/interfaces';
@@ -96,9 +98,10 @@ let resizeObserver: ResizeObserver | undefined;
 const messages = computed(() => notificationsStore.getUserActionNotified);
 
 /** Закрывает уведомление с ручным закрытием и очищает его сохранённую копию. */
-const destroy = (id: string): void => {
-  clearPersistedShowMessage(id);
-  notificationsStore.removeUserActionNotified(id);
+const destroy = (message: AddUserActionNotifiedDto): void => {
+  message.onDismiss?.();
+  notificationsStore.removeUserActionNotified(message.id);
+  clearPersistedShowMessage(message.id);
 };
 
 /** Загружает текущую страницу заново вместе с актуальными расчётными данными. */
