@@ -677,6 +677,29 @@ describe('Cached file image preview', (): void => {
     expect(api.get).not.toHaveBeenCalled();
   });
 
+  /** Переиспользованное превью документа не должно сохранять фотографию прошлого файла. */
+  it('clears a recycled photo for a document and restores the cached photo afterwards', async (): Promise<void> => {
+    const path = file().path;
+    const wrapper = preview(path);
+    await reveal(wrapper);
+    const photoUrl = wrapper.get('img').attributes('src');
+
+    // Как и виртуальная сетка, меняем файл без пересоздания компонента изображения.
+    await wrapper.setProps({ src: 'fixture/document.docx' });
+    await flushPromises();
+
+    expect(wrapper.get('img').attributes('src')).toContain('not_fount_img');
+    expect(api.get).toHaveBeenCalledTimes(1);
+
+    // Возврат к фотографии сохраняет прежний URL и не требует повторной загрузки.
+    await wrapper.setProps({ src: path });
+    await flushPromises();
+
+    expect(wrapper.get('img').attributes('src')).toBe(photoUrl);
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalledWith(photoUrl);
+  });
+
   it('keeps a local blob when only its version changes and releases it when the preview leaves', async (): Promise<void> => {
     const wrapper = preview('blob:local-file-preview', 'first');
     await flushPromises();
