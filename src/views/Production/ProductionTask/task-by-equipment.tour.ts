@@ -131,6 +131,14 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-FormQueue"]' },
+    content: {
+      title: 'Сформировать ёлочку',
+      description:
+        'Расставляет работы станка от установленного начала. Операции с ЧПУ учитываются при любом исполнителе. Обычные детали сохраняют порядок между собой.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
       title: 'Конфигурация таблицы',
@@ -167,6 +175,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
         '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]',
         '[data-tour-id="TaskByEquipment-Filter-CalcType"]',
         '[data-tour-id="TaskByEquipment-ResetQueue"]',
+        '[data-tour-id="TaskByEquipment-FormQueue"]',
         '[data-tour-id="TaskByEquipment-Filter-Settings"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',

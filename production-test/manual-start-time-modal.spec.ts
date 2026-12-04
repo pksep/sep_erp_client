@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { TimePicker } from '@pksep/yui';
+import { TimePicker, Tooltip } from '@pksep/yui';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import { parseResourceQueueSnapshot } from '@/api/extensions/parse-resource-queue-snapshot';
 import { StockOrderType, type ResourceQueueSnapshot } from '@pksep/zod-shared';
 
 enableAutoUnmount(afterEach);
@@ -53,6 +54,122 @@ describe('Встраивание в автоматическую очередь'
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
     expect(wrapper.get('output').attributes('title')).toContain('16.11.2026');
   });
+
+  it.each([
+    {
+      after: null,
+      inQueue: true,
+      expected: [
+        ['-2.00', '0.00'],
+        ['1.00', '-'],
+        ['0.00', '0.50']
+      ]
+    },
+    {
+      after: 21,
+      inQueue: true,
+      expected: [
+        ['1.00', '-'],
+        ['-2.00', '0.00'],
+        ['0.00', '0.50']
+      ]
+    },
+    {
+      after: 22,
+      inQueue: true,
+      expected: [
+        ['1.00', '-'],
+        ['0.00', '0.50'],
+        ['-2.00', '0.00']
+      ]
+    },
+    {
+      after: 21,
+      inQueue: false,
+      expected: [
+        ['1.00', '-'],
+        ['0.00', '0.50'],
+        ['-', '-']
+      ]
+    }
+  ])(
+    'показывает просрочки текущих работ по местам при after=$after, inQueue=$inQueue',
+    async ({ after, inQueue, expected }): Promise<void> => {
+      const wrapper = mountEditor();
+      const queueSnapshot = parseResourceQueueSnapshot({
+        ...snapshot,
+        sourceAfter: after
+          ? { operationPositionId: 10, assignmentId: after }
+          : null,
+        sourcePosition: inQueue
+          ? {
+              taskId: 17,
+              assignmentId: null,
+              productionDelay: -120,
+              workStartReadinessDelay: 0
+            }
+          : null,
+        items: [
+          {
+            ...snapshot.items[0],
+            productionDelay: 60,
+            workStartReadinessDelay: null
+          },
+          {
+            ...snapshot.items[1],
+            productionDelay: 0,
+            workStartReadinessDelay: 30
+          }
+        ]
+      });
+
+      await wrapper.setProps({ queueEnabled: true, queueSnapshot });
+      const options = wrapper.findAll('.manual-start-time-modal__queue-option');
+      const displayedDelays = (): string[][] =>
+        options.map(option =>
+          option
+            .findAll('.manual-start-time-modal__delay')
+            .map(value => value.text())
+        );
+
+      expect(displayedDelays()).toEqual(expected);
+      for (const option of options) {
+        expect(option.get('.manual-start-time-modal__separator').text()).toBe(
+          '/'
+        );
+        for (const value of option.findAll('.manual-start-time-modal__delay')) {
+          const hours = Number(value.text());
+          expect(value.classes('manual-start-time-modal__delay_overdue')).toBe(
+            hours < 0
+          );
+          expect(value.classes('manual-start-time-modal__delay_ahead')).toBe(
+            hours > 0
+          );
+        }
+      }
+      const hints = [
+        'Просрочка изготовления, ч',
+        'Просрочка готовности начала работ, ч'
+      ];
+      const targets = options[0].findAllComponents(Tooltip);
+      expect(targets).toHaveLength(2);
+      for (const [index, target] of targets.entries()) {
+        await target.trigger('mouseenter');
+        expect(target.get('.tooltip-yui-kit__hint_show').text()).toBe(
+          hints[index]
+        );
+        await target.trigger('mouseleave');
+      }
+      await options[2].get('input').setValue();
+      expect(displayedDelays()).toEqual(expected);
+      await wrapper
+        .get('.manual-start-time-modal__actions button:last-child')
+        .trigger('click');
+      expect(wrapper.emitted('queue-submit')).toEqual([
+        [{ operationPositionId: 10, assignmentId: 22 }]
+      ]);
+    }
+  );
 
   it('сохраняет прежнее место строки при открытии и блокирует сохранение незавершённого расчёта', async (): Promise<void> => {
     const wrapper = mountEditor();

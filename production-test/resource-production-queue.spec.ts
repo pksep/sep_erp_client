@@ -146,6 +146,24 @@ describe('локальная производственная очередь', (
     expect(queue.canForm.value).toBe(true);
   });
 
+  it('даёт открыть строки станка с готовыми датами после обновления во время пересчёта', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchResourceQueue.mockImplementationOnce(async () => snapshot(true));
+    scope.entityType = StockOrderType.metall;
+    scope.resourceId = 8;
+    await flushPromises();
+    expect(queue.restoring.value).toBe(true);
+    const readRows = vi.fn();
+    const opened = queue.waitForInitialCalculation().then(readRows);
+    await flushPromises();
+    expect(readRows).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1000);
+    await opened;
+    expect(readRows).toHaveBeenCalledTimes(1);
+    expect(queue.restoring.value).toBe(false);
+    expect(queue.confirmedRevision.value).toBe(5);
+  });
+
   it('сохраняет доступность кнопок при медленном или неудачном фоновом чтении', async (): Promise<void> => {
     api.fetchResourceQueue.mockResolvedValueOnce({
       ...snapshot(),

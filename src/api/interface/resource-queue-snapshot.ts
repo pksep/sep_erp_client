@@ -19,13 +19,16 @@ export interface ResourceQueueTask {
   isManualStartTime: boolean;
 }
 
-export interface ResourceQueueItem extends ResourceQueueRef {
-  productionTaskId?: number;
-  label: string;
-  availableStart: Date;
+export interface ResourceQueuePosition extends ResourceQueueRef {
   /** Текущие просрочки строки очереди в рабочих минутах. */
   productionDelay?: number | null;
   workStartReadinessDelay?: number | null;
+}
+
+export interface ResourceQueueItem extends ResourceQueuePosition {
+  productionTaskId?: number;
+  label: string;
+  availableStart: Date;
 }
 
 export interface ResourceQueueSnapshot extends ResourceQueueScope {
@@ -33,6 +36,7 @@ export interface ResourceQueueSnapshot extends ResourceQueueScope {
   pending: boolean;
   queueStart: Date | null;
   sourceAfter: ResourceQueueRef | null;
+  sourcePosition?: ResourceQueuePosition | null;
   items: ResourceQueueItem[];
   tasks?: ResourceQueueTask[];
   dailyWorkMinutes?: Record<string, number>;

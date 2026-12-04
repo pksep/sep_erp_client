@@ -9,10 +9,14 @@ const resourceQueueRefSchema = z.object({
   taskId: z.number().int().positive().optional()
 });
 
+const queueDelayFields = {
+  productionDelay: z.number().finite().nullable().optional(),
+  workStartReadinessDelay: z.number().finite().nullable().optional()
+};
+
 const resourceQueueItemSchema =
   ResourceQueueSnapshotSchema.shape.items.element.extend({
-    productionDelay: z.number().finite().nullable().optional(),
-    workStartReadinessDelay: z.number().finite().nullable().optional(),
+    ...queueDelayFields,
     operationPositionId: z.number().int().positive().optional(),
     productionTaskId: z.number().int().positive().optional(),
     taskId: z.number().int().positive().optional()
@@ -27,6 +31,10 @@ const resourceQueueTaskSchema = z.object({
 /** Расширяет прежний канонический разбор, сохраняя новые поля ответов. */
 export const resourceQueueSnapshotSchema = ResourceQueueSnapshotSchema.extend({
   sourceAfter: resourceQueueRefSchema.nullable(),
+  sourcePosition: resourceQueueRefSchema
+    .extend(queueDelayFields)
+    .nullable()
+    .optional(),
   items: z.array(resourceQueueItemSchema),
   dateReferences: z.array(resourceQueueItemSchema).optional(),
   tasks: z.array(resourceQueueTaskSchema).optional(),
@@ -47,6 +55,14 @@ export const parseResourceQueueSnapshot = (
     revision: result.revision,
     pending: result.pending,
     queueStart: result.queueStart,
+    sourcePosition: result.sourcePosition
+      ? {
+          ...result.sourcePosition,
+          assignmentId: result.sourcePosition.assignmentId ?? null
+        }
+      : result.sourcePosition === null
+        ? null
+        : undefined,
     sourceAfter: result.sourceAfter
       ? {
           ...result.sourceAfter,

@@ -181,6 +181,7 @@
                       :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                     >
                       <YIcon
+                        v-if="!position.isCnc"
                         name="move"
                         :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
                       />
@@ -605,6 +606,7 @@ const queueRowRef = (row: IExecutiveDisplayRow): ResourceQueueRef =>
 
 /** Работу с любым способом расчёта можно перенести в очередь её исполнителя. */
 const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
+  !position.isCnc &&
   Boolean(position.operationPositionId) &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
@@ -628,6 +630,10 @@ const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
 const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   // Не отправляем событие для строки без существующей позиции операции.
   if (!canManageManualStartTime(position)) return;
+  if (position.isCnc) {
+    showMessage('', 'Начало этой операции задаётся в ПЗ по оборудованию.', 'i');
+    return;
+  }
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
   const positionIndex = state.positions.findIndex(
@@ -667,6 +673,7 @@ const renderStartTimeControl = (
   const indicator = h(WorkStartCalcTypeIcon, {
     startTime: position.startTimeValue,
     calculatedStartTime: position.calculatedStartTimeValue,
+    equipmentStart: position.isCnc,
     workStartCalcType: position.workStartCalcType,
     isManualStartTime: position.isManualStartTime,
     isManualQueuePosition: position.isManualQueuePosition,
@@ -1723,6 +1730,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 class: [
                   'executive-table__td center',
                   alert.className,
+                  {
+                    'operation-path-work-start--employee': data.position.isCnc
+                  },
                   getOperationPathWorkStartBorderClass(
                     data.position.workStartCalcType,
                     data.position.isManualStartTime,

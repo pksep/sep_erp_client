@@ -182,7 +182,12 @@ test('renders completion after busy queues and keeps it until the next recalcula
       pendingNotice.findAll('.push-notification__info #info')
     ).toHaveLength(1);
     expect(pendingNotice.findAll('.loader__circle')).toHaveLength(2);
-    expect(pendingNotice.find('button').exists()).toBe(false);
+    expect(
+      pendingNotice.find('[aria-label="Закрыть уведомление"]').exists()
+    ).toBe(true);
+    expect(pendingNotice.find('.push-notification__reload').exists()).toBe(
+      false
+    );
 
     // Опрос не пересоздаёт активную плашку и не скрывает её по обычному таймеру.
     await vi.advanceTimersByTimeAsync(6000);

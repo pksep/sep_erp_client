@@ -571,7 +571,8 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
   Boolean(
-    item.responsibleUser?.id ||
+    item.isCnc ||
+      item.responsibleUser?.id ||
       item.productionOperationType === ProductionOperationType.metalworking
   ) &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
@@ -579,6 +580,10 @@ const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
 /** Несколько долей одной операции имеют независимые строки на одном станке. */
 const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
   `${item.operationPosId}:${item.assignmentId ?? 0}`;
+
+/** ЧПУ принадлежит очереди станка при любом назначенном исполнителе. */
+const getQueueUserId = (row: IExecutiveTableItem): number | undefined =>
+  row.isCnc ? undefined : row.responsibleUser?.id;
 
 /** Ограничивает вставку работами того же исполнителя или станка. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
@@ -588,8 +593,8 @@ const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
     (canMoveQueuePosition(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
-          event.draggedContext.element.responsibleUser?.id ===
-            event.relatedContext.element.responsibleUser?.id &&
+          getQueueUserId(event.draggedContext.element) ===
+            getQueueUserId(event.relatedContext.element) &&
           canMoveQueuePosition(event.relatedContext.element)
       )));
 
@@ -601,6 +606,7 @@ const equipmentQueueRef = (item: IExecutiveTableItem): ResourceQueueRef => ({
 
 /** У перечёркнутой ячейки дата начала относится к очереди назначенного исполнителя. */
 const hasEmployeeStartTime = (item: IExecutiveTableItem): boolean =>
+  !item.isCnc &&
   item.productionOperationType === ProductionOperationType.metalworking &&
   Boolean(
     item.responsibleUser?.id &&
@@ -3034,7 +3040,7 @@ const handleChangeOrder = (
     const source = val.moved.element;
     if (
       !target ||
-      source.responsibleUser?.id !== target.responsibleUser?.id ||
+      getQueueUserId(source) !== getQueueUserId(target) ||
       !canMoveQueuePosition(source) ||
       !canMoveQueuePosition(target)
     ) {

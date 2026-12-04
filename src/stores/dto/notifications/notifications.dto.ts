@@ -11,4 +11,6 @@ export class AddUserActionNotifiedDto {
   icon?: 'info';
   /** Показывает плашку с обновлением страницы и ручным закрытием. */
   reload?: boolean;
+  /** Разрешает закрыть плашку процесса и сообщает об этом её владельцу. */
+  onDismiss?: () => void;
 }

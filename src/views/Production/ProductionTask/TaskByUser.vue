@@ -127,6 +127,7 @@
                       title="Установка начала работ"
                       is-select-time
                       is-small
+                      show-today-button
                       :set-date="date"
                       @change="handleChangeDate"
                     />
