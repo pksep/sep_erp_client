@@ -48,32 +48,29 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
      };
      return hg(
        () => t.value,
-@@ -57742,6 +57761,7 @@
+@@ -57742,6 +57761,20 @@
                  }, [
-                   $("div", G_g, $g(G.value.date), 1),
+-                  $("div", G_g, $g(G.value.date), 1),
++                  $("div", { ...G_g, style: I.showTodayButton ? { position: "relative", justifyContent: "center" } : void 0 }, [
++                    AC($g(G.value.date), 1),
++                    canSelectToday.value ? (F(), Ug(VI, {
++                      key: "today",
++                      style: { position: "absolute", insetInlineEnd: 0 },
++                      type: Q(yI).secondary,
++                      size: Q(vI).little,
++                      "data-testid": `${I.dataTestid}-Today`,
++                      onClick: II(selectToday, ["stop"])
++                    }, {
++                      default: Dg(() => [AC($g(G.value.today), 1)]),
++                      _: 1
++                    }, 8, ["type", "size", "data-testid"])) : Bg("", true),
++                  ], 4),
                    dg(vT, {
 +                    key: calendarViewKey.value,
                      date: n.value,
                      "start-date": I.startDate,
                      "end-date": I.endDate,
-@@ -57808,6 +57828,16 @@
-                   }),
-                   _: 1
-                 }, 8, ["type", "size", "aria-label", "aria-pressed", "data-testid"]),
-+                canSelectToday.value ? (F(), Ug(VI, {
-+                  key: "today",
-+                  type: Q(yI).secondary,
-+                  size: Q(vI).little,
-+                  "data-testid": `${I.dataTestid}-Today`,
-+                  onClick: II(selectToday, ["stop"])
-+                }, {
-+                  default: Dg(() => [AC($g(G.value.today), 1)]),
-+                  _: 1
-+                }, 8, ["type", "size", "data-testid"])) : Bg("", true),
-                 dg(VI, {
-                   type: Q(yI).ghost,
-                   size: Q(vI).little,
-@@ -57863,6 +57893,7 @@
+@@ -57863,6 +57896,7 @@
      startDate: {},
      endDate: {},
      isSelectTime: { type: Boolean },
@@ -81,7 +78,7 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
      isRange: { type: Boolean },
      isSmall: { type: Boolean },
      disabled: { type: Boolean },
-@@ -57929,10 +57960,11 @@
+@@ -57929,10 +57963,11 @@
        locale: I.locale,
        "is-small": I.isSmall,
        "initial-additional-hours": I.initialAdditionalHours,
