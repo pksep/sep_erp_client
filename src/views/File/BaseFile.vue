@@ -4,14 +4,35 @@
     data-tour-id="BaseFile-Main"
     @unmount-support="startThisTour"
   >
-    <template #title>База файлов</template>
+    <template #title>
+      <span data-testid="BaseFile-FolderTitle">
+        {{ (isGridView && selectedFolder?.name) || 'База файлов' }}
+      </span>
+    </template>
 
     <template #default>
+      <FileFolderNavigation
+        v-if="isGridView"
+        data-testid="BaseFile"
+        :ancestors="folderAncestors"
+        :drop-target="navigationDropTarget"
+        :folder="selectedFolder"
+        :is-loading="folderId !== undefined && !selectedFolder && !folderError"
+        @drag-leave="navigationDropTarget = undefined"
+        @drag-over="dragOverNavigation"
+        @drop="dropOnNavigation"
+      />
+      <div
+        v-show="!folderError"
+        ref="fileToolbar"
+        class="base-file-page__toolbar"
+      />
       <section
         class="base-file-page"
         data-testid="BaseFile-Section"
         :class="{ 'base-file-page_grid': isGridView }"
         @dragend="navigationDropTarget = undefined"
+        @pointerdown="startFilePointerDrag"
       >
         <div
           class="base-file-page__files"
@@ -28,16 +49,7 @@
             :can-move-files="canMoveFiles"
             :folder-id="folderId"
             :selection-busy="isSelectionBusy"
-            :style="
-              isGridView
-                ? {
-                    '--file-image-list-max-height':
-                      hasFolders || isFoldersLoading
-                        ? 'max(120px, calc(100vh - 600px))'
-                        : 'max(120px, calc(100vh - 410px))'
-                  }
-                : undefined
-            "
+            :toolbar-target="fileToolbarRef"
             :view-mode="viewMode"
             @archive-selected="requestArchiveSelected"
             @change-category-filter="changeBannedFilterType"
@@ -47,17 +59,6 @@
             @get-files-to-click="getFilesToClick"
           >
             <template #before-grid>
-              <FileFolderNavigation
-                v-if="!folderError"
-                data-testid="BaseFile"
-                :ancestors="folderAncestors"
-                :drop-target="navigationDropTarget"
-                :folder="selectedFolder"
-                :is-loading="folderId !== undefined && !selectedFolder"
-                @drag-leave="navigationDropTarget = undefined"
-                @drag-over="dragOverNavigation"
-                @drop="dropOnNavigation"
-              />
               <FileFolderList
                 :can-move-folders="canMoveFolders"
                 :can-receive-files="canMoveFiles"
@@ -117,15 +118,7 @@
               />
             </template>
           </FileWindow>
-          <template v-if="folderError">
-            <FileFolderNavigation
-              v-if="isGridView"
-              data-testid="BaseFile"
-              :ancestors="[]"
-              :folder="null"
-            />
-            <div role="alert">{{ folderError }}</div>
-          </template>
+          <div v-if="folderError" role="alert">{{ folderError }}</div>
           <div data-testid="BaseFile-DnD">
             <div
               v-permission-disabled="{
@@ -249,7 +242,9 @@
         data-testid="BaseFile-CreateFolder"
         :parent-id="creatingParentId"
         @close="isFolderDialogOpen = false"
-        @created="loadFolders"
+        @created="confirmCreatedFolder"
+        @creating="appendCreatingFolder"
+        @failed="removeCreatingFolder"
       />
       <FileMove
         v-if="movingFile"
@@ -316,6 +311,7 @@
       <YModal
         v-if="archivingFolder"
         aria-label="Архив папки"
+        class="base-file-page__folder-archive-dialog"
         data-testid="BaseFile-FolderArchive"
         position="center"
         width="490px"
@@ -364,7 +360,7 @@
             <YButton
               data-testid="BaseFile-CancelFolderArchive"
               size="small"
-              type="outline"
+              type="secondary"
               :disabled="isFolderArchiving"
               @click="closeFolderArchive"
               >Нет</YButton
@@ -452,6 +448,7 @@ import FileFolderNavigation from '@/components/FileBase/FileFolderNavigation.vue
 import FileMove from '@/components/FileBase/FileMove.vue';
 import { FILE_CARD_MENU_GROUP_KEY } from '@/components/FileBase/interfaces/file-card-menu';
 import usePopover from '@/extensions/popover/use-popover';
+import { useFilePointerDrag } from '@/components/FileBase/extenstions/use-file-pointer-drag';
 import {
   FOLDER_CARD_DRAG_TYPE,
   readFolderDragId
@@ -511,6 +508,7 @@ const { setQueries } = useFilters();
 provide(FILE_CARD_MENU_GROUP_KEY, usePopover());
 
 const folders = ref<IFileFolder[]>([]);
+const createdFolders = ref<IFileFolder[]>([]);
 const foldersError = ref('');
 const isFoldersLoading = ref(false);
 const selectedFolder = ref<IFileFolder | null>(null);
@@ -542,21 +540,42 @@ const visibleFolders = computed((): IFileFolder[] => {
     .toLocaleLowerCase('ru-RU');
 
   // Полный список сохраняется для очистки поиска и обновления карточек после действий.
-  return folders.value.filter(folder =>
+  const existingIds = new Set(folders.value.map(folder => folder.id));
+  const appended = createdFolders.value.filter(
+    folder =>
+      folder.parent_id === (folderId.value ?? null) &&
+      folder.ban === (state.isBanCategory === FileCategory.ban) &&
+      !existingIds.has(folder.id)
+  );
+
+  return [...folders.value, ...appended].filter(folder =>
     folder.name.toLocaleLowerCase('ru-RU').includes(search)
   );
 });
-const hasFolders = computed((): boolean => visibleFolders.value.length > 0);
-/** Восстанавливает режим из ссылки, сохраняя прежний вид ссылок без параметра. */
+const VIEW_MODE_STORAGE_KEY = 'file-library-view-mode';
+
+/** Восстанавливает режим из ссылки или сохранённого выбора пользователя. */
 const viewMode = computed((): TFileDisplayMode => {
   const value = route.query.viewMode;
 
   if (value === 'grid' || value === 'list') return value;
 
-  // Старые ссылки на папку открываются сеткой, общий список — таблицей.
-  return route.query.folderId === undefined ? 'list' : 'grid';
+  // Ссылки на папку продолжают открывать её содержимое в сетке.
+  if (route.query.folderId !== undefined) return 'grid';
+
+  try {
+    const savedMode = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+
+    // Посторонние значения не меняют исходный табличный вид.
+    if (savedMode === 'grid' || savedMode === 'list') return savedMode;
+  } catch {
+    // Недоступное хранилище не мешает открыть страницу.
+  }
+
+  return 'list';
 });
 const isGridView = computed((): boolean => viewMode.value === 'grid');
+const startFilePointerDrag = useFilePointerDrag(isGridView);
 
 /** Учитывает папку только в сетке; таблица и её загрузчик работают со всей базой. */
 const folderId = computed((): number | undefined => {
@@ -608,10 +627,19 @@ const { startThisTour } = useTour('filebase-tour', () => {
   });
 });
 
-/** Сохраняет режим в URL; список обновляет область выборки с прежними фильтрами. */
+/** Сохраняет выбранный режим в URL и localStorage при переключении вида. */
 const changeViewMode = (value: string): void => {
+  const mode: TFileDisplayMode =
+    value === IconNameEnum.gridView ? 'grid' : 'list';
+
   // Общий механизм объединяет быстрые изменения режима, поиска и фильтров.
-  setQueries({ viewMode: value === IconNameEnum.gridView ? 'grid' : 'list' });
+  setQueries({ viewMode: mode, filePage: undefined });
+
+  try {
+    window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+  } catch {
+    // При запрете записи переключение продолжает работать через URL.
+  }
 };
 
 const state = reactive({
@@ -628,6 +656,30 @@ const state = reactive({
 
 let folderListRequest = 0;
 
+/** Добавляет создаваемую папку в конец, не заменяя уже показанные карточки. */
+const appendCreatingFolder = (folder: IFileFolder): void => {
+  // Отдельная коллекция переживает ответы списка, начатые до создания папки.
+  createdFolders.value = [...createdFolders.value, folder];
+};
+
+/** Заменяет только временную карточку подтверждённым результатом существующего POST. */
+const confirmCreatedFolder = (
+  folder: IFileFolder,
+  temporaryId: number
+): void => {
+  // Родитель из ответа сохраняет место создания даже после перехода в другую папку.
+  createdFolders.value = createdFolders.value.map(item =>
+    item.id === temporaryId ? folder : item
+  );
+};
+
+/** Откатывает только неудавшееся создание, сохраняя остальные папки и их порядок. */
+const removeCreatingFolder = (temporaryId: number): void => {
+  createdFolders.value = createdFolders.value.filter(
+    folder => folder.id !== temporaryId
+  );
+};
+
 /** Обновляет только папки текущего уровня и выбранного архивного статуса. */
 const loadFolders = async (): Promise<void> => {
   // Завершившееся действие с папкой не запускает её обновление в режиме списка.
@@ -635,6 +687,11 @@ const loadFolders = async (): Promise<void> => {
 
   const request = ++folderListRequest;
   const parentId = folderId.value;
+  const confirmedBeforeRequest = new Set(
+    createdFolders.value
+      .filter(folder => folder.id > 0)
+      .map(folder => folder.id)
+  );
   foldersError.value = '';
   isFoldersLoading.value = true;
 
@@ -644,10 +701,18 @@ const loadFolders = async (): Promise<void> => {
       parentId === undefined
         ? await fetchFolders(archived)
         : await fetchFolders(archived, parentId);
-    if (request === folderListRequest)
+    if (request === folderListRequest) {
       folders.value = result.filter(
         folder => folder.parent_id === (parentId ?? null)
       );
+      // Старый ответ не удаляет папки, создание которых подтвердилось уже во время этого запроса.
+      createdFolders.value = createdFolders.value.filter(
+        folder =>
+          folder.id < 0 ||
+          folder.parent_id !== (parentId ?? null) ||
+          !confirmedBeforeRequest.has(folder.id)
+      );
+    }
   } catch (error) {
     if (request === folderListRequest)
       foldersError.value = isClientError(error)
@@ -663,7 +728,11 @@ const loadFolders = async (): Promise<void> => {
 const openFolder = async (folder: IFileFolder): Promise<void> => {
   await router.push({
     path: route.path,
-    query: { ...route.query, folderId: String(folder.id) }
+    query: {
+      ...route.query,
+      folderId: String(folder.id),
+      filePage: undefined
+    }
   });
 };
 
@@ -715,7 +784,9 @@ const moveFolderToParent = async (
   parentId: number | null,
   targetName: string
 ): Promise<void> => {
-  const source = folders.value.find(folder => folder.id === sourceId);
+  const source =
+    folders.value.find(folder => folder.id === sourceId) ??
+    createdFolders.value.find(folder => folder.id === sourceId);
   if (
     !canMoveFolders.value ||
     !source?.can_edit ||
@@ -744,6 +815,9 @@ const moveFolderToParent = async (
 /** Сразу обновляет название в карточке и заголовке открытой папки. */
 const folderSaved = (folder: IFileFolder): void => {
   folders.value = folders.value.map(item =>
+    item.id === folder.id ? folder : item
+  );
+  createdFolders.value = createdFolders.value.map(item =>
     item.id === folder.id ? folder : item
   );
   if (selectedFolder.value?.id === folder.id) selectedFolder.value = folder;
@@ -1026,10 +1100,14 @@ watch(
 );
 
 const fileWindowRef = useTemplateRef('fileWindow');
+const fileToolbarRef = useTemplateRef<HTMLDivElement>('fileToolbar');
 const fileLoaderRef = useTemplateRef('fileLoader');
 
 const unmountCloseModal = (): void => {
   state.showModalOpenFile = false;
+
+  // Закрытая карточка не должна снова открываться после обновления этой страницы.
+  if (route.query.fileId !== undefined) setQueries({ fileId: undefined });
 };
 
 /**
@@ -1211,17 +1289,32 @@ const changeBannedFilterType = (val: FileCategory | null): void => {
   state.isBanCategory = val;
 };
 
+let fileDetailsRequest = 0;
+
+/** Загружает выбранный документ; поздний ответ не подменяет более новый выбор. */
 const getFilesToClick = async (
   file: Pick<ModelDocuments, 'id'>
 ): Promise<void> => {
+  const request = ++fileDetailsRequest;
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     try {
       state.itemFiles = null;
       const res = await fetchFileById(file.id);
+
+      // Смена ссылки, закрытие окна и другой выбор отменяют применение старого ответа.
+      if (request !== fileDetailsRequest) return;
+      if (!res || res.id !== file.id) {
+        state.isDisabled = true;
+        showMessage('', 'Файл не найден или недоступен', 'e');
+        return;
+      }
+
       state.itemFiles = { ...res, type_open_modal: 'edit' };
       state.nodeTableKey = random(5, 999);
     } catch (error) {
+      if (request !== fileDetailsRequest) return;
+
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
         return;
@@ -1323,9 +1416,85 @@ const changeBanned = (): void => {
 const exitModalAttach = (): void => {
   state.showMiniModal = false;
 };
+
+/** Открывает карточку из общей ссылки независимо от поиска и загруженных строк. */
+watch(
+  () => route.query.fileId,
+  async (value, previous, onCleanup): Promise<void> => {
+    if (value === undefined) {
+      if (previous !== undefined) {
+        state.showModalOpenFile = false;
+        if (!state.itemFiles) state.isDisabled = true;
+      }
+      return;
+    }
+
+    state.showModalOpenFile = false;
+    let isCurrent = true;
+
+    // Уход со страницы и смена ссылки не дают отложенному ответу открыть другое окно.
+    onCleanup((): void => {
+      isCurrent = false;
+      fileDetailsRequest++;
+    });
+
+    if (
+      typeof value !== 'string' ||
+      !/^[1-9]\d*$/.test(value) ||
+      !Number.isSafeInteger(Number(value))
+    ) {
+      showMessage('', 'Некорректная ссылка на файл', 'e');
+      return;
+    }
+
+    const id = Number(value);
+
+    try {
+      // Используем тот же выбор и то же окно, что и при открытии карточки вручную.
+      const opening = getFilesToClick({ id });
+      if (!state.itemFiles) state.isDisabled = true;
+      await opening;
+
+      if (isCurrent && state.itemFiles?.id === id) {
+        state.isDisabled = false;
+        await dbPushFile(state.itemFiles);
+      }
+    } catch {
+      if (isCurrent) {
+        if (!state.itemFiles) state.isDisabled = true;
+        showMessage('', 'Не удалось открыть файл', 'e');
+      }
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
+/* Окна присвоения сохраняют штатный токен фона модалок. */
+:global(body:has(.base-file-page) .modal-yui-kit:not(.assign, .assign *)) {
+  --surface-main-modal: var(--surface-overlay);
+  background-color: var(--surface-overlay);
+}
+
+/* Просмотрщик задаёт собственный фон окна и внутренней поверхности. */
+:global(body:has(.base-file-page) .modal-yui-kit.slider-modal),
+:global(body:has(.base-file-page) .slider-modal__content),
+:global(body:has(.base-file-page) .slider-modal__bottom) {
+  background-color: var(--surface-overlay);
+}
+
+/* Белые подписи и активные иконки просмотрщика должны читаться в обеих темах. */
+:global(body:has(.base-file-page) .slider-modal__name),
+:global(body:has(.base-file-page) .slider-modal__mobile-header),
+:global(
+    body:has(.base-file-page)
+      .slider-modal__side-button:not(:disabled):not(:hover):not(:active)
+      .slider-modal__icon
+  ) {
+  color: var(--text-primary);
+}
+
 .base-file-page__accessories {
   max-width: calc(100vw - 30px);
 }
@@ -1362,6 +1531,22 @@ const exitModalAttach = (): void => {
   margin: 0;
 }
 
+.base-file-page__folder-archive .base-file-page__folder-heading {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 170px));
+}
+
+.base-file-page__folder-archive
+  .base-file-page__folder-heading
+  :deep(.button-yui-kit) {
+  justify-content: center;
+  width: 100%;
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+}
+
+.base-file-page__folder-archive-dialog :deep(.modal-yui-kit__modal-content),
 .base-file-page__file-remove-dialog :deep(.modal-yui-kit__modal-content) {
   max-width: calc(100vw - 32px);
 }
@@ -1378,13 +1563,13 @@ section.base-file-page {
   gap: 20px;
 }
 
-/* Минимальную ширину колонки задают фильтры, а не содержимое таблицы. */
-section.base-file-page :deep(.file-window__toolbar) {
-  grid-template-columns: minmax(min-content, 1fr);
+/* Шапка опирается на всю страницу, независимо от колонок таблицы и принадлежности. */
+.base-file-page__toolbar :deep(.file-window__toolbar) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-section.base-file-page :deep(.file-window__filters) {
-  min-width: min-content;
+.base-file-page__toolbar :deep(.file-window__filters) {
+  min-width: 0;
 }
 
 section.base-file-page :deep(.file-window__table-wrapper) {
@@ -1393,12 +1578,6 @@ section.base-file-page :deep(.file-window__table-wrapper) {
 
 section.base-file-page_grid {
   grid-template-columns: minmax(0, 1fr);
-}
-
-/* Фильтры занимают левую часть панели; действия располагаются справа. */
-section.base-file-page_grid :deep(.file-window__toolbar) {
-  grid-template-columns: minmax(min-content, 7fr) minmax(0, 10fr);
-  column-gap: 20px;
 }
 
 .base-file-page__files {
@@ -1411,25 +1590,28 @@ section.base-file-page:not(.base-file-page_grid) .base-file-page__files {
 
 .base-file-page__view-switch {
   flex-shrink: 0;
-  gap: 0;
+  gap: 2px;
   width: max-content;
-  padding: 4px;
+  height: 40px;
+  padding: 0;
+  transition: none;
 }
 
 .base-file-page__add-button {
   flex-shrink: 0;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
   padding: 0;
 }
 
 .base-file-page__view-switch :deep(.switch-yui-kit-item) {
   box-sizing: border-box;
-  width: 30px;
-  height: 30px;
-  padding: 7px;
+  width: 40px;
+  height: 40px;
+  padding: 12px;
+  transition: none;
 }
 
 .base-file-page__view-switch :deep(.icon-yui-kit) {
@@ -1464,33 +1646,13 @@ div.base-file-page__btns {
   }
 }
 
-@media screen and (width > 1300px) {
-  section.base-file-page_grid :deep(.file-window__filters) {
-    width: calc(100% + 100px);
-  }
-
-  section.base-file-page_grid :deep(.file-window__switch) {
-    width: max-content;
-  }
-
-  /* Сохраняем вклад поиска при сжатии, добавляя 100px только ему. */
-  section.base-file-page_grid :deep(.file-window__toolbar-search) {
-    flex-basis: 280px;
-    flex-shrink: calc(180 / 280);
-  }
-
-  section.base-file-page_grid :deep(.file-window__selection) {
-    margin-left: 100px;
-  }
-}
-
 @media screen and (width <= 1300px) {
   section.base-file-page {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr;
   }
 
-  section.base-file-page_grid :deep(.file-window__toolbar) {
+  .base-file-page__toolbar :deep(.file-window__toolbar) {
     grid-template-columns: minmax(0, 1fr);
   }
 }

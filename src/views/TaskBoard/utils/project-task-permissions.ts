@@ -48,9 +48,7 @@ export function canMoveProjectTask(
   return roles.some(role => {
     const columns = permissions?.[role]?.[direction];
 
-    if (columns === undefined) return role !== 'otherMember';
-
-    return columns === null || columns.includes(columnId);
+    return columns == null || columns.includes(columnId);
   });
 }
 
@@ -102,18 +100,13 @@ export function normalizeTaskPermissionRules(
     const rule = permissions[role];
     if (!rule) continue;
     const normalized = {
-      ...(rule.moveFromColumnIds === undefined ||
-      (rule.moveFromColumnIds === null && role !== 'otherMember')
+      ...(rule.moveFromColumnIds == null
         ? {}
         : { moveFromColumnIds: rule.moveFromColumnIds }),
-      ...(rule.moveToColumnIds === undefined ||
-      (rule.moveToColumnIds === null && role !== 'otherMember')
+      ...(rule.moveToColumnIds == null
         ? {}
         : { moveToColumnIds: rule.moveToColumnIds }),
-      ...(rule.canEditAttributes == null ||
-      rule.canEditAttributes === (role === 'controller')
-        ? {}
-        : { canEditAttributes: rule.canEditAttributes })
+      ...(rule.canEditAttributes === false ? { canEditAttributes: false } : {})
     };
     if (Object.keys(normalized).length) result[role] = normalized;
   }

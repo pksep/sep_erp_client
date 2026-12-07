@@ -66,11 +66,13 @@ export const useKanbanPointerDrag = (
       letterSpacing: sourceStyle.letterSpacing,
       color: sourceStyle.color,
       pointerEvents: 'none',
-      opacity: '0.65',
+      opacity: 'var(--kanban-drag-preview-opacity, 0.65)',
       zIndex: '2147483000'
     });
     drag.preview = preview;
-    document.body.append(preview);
+    // Открытый диалог находится над страницей независимо от z-index её элементов.
+    const host = drag.source.closest('dialog[open]') ?? document.body;
+    host.append(preview);
     positionPreview();
   };
 
@@ -150,14 +152,20 @@ export const useKanbanPointerDrag = (
     const target = event.target;
     if (
       !(target instanceof Element) ||
-      target.closest(
-        'button, a, input, textarea, select, [role="button"], [role="combobox"], [contenteditable="true"], [data-kanban-no-drag], .task-card__priority, .task-card__tags, .task-card__date, .task-card__assignees'
-      )
+      (!options.getSource &&
+        target.closest(
+          'button, a, input, textarea, select, [role="button"], [role="combobox"], [contenteditable="true"], [data-kanban-no-drag], .task-card__priority, .task-card__tags, .task-card__date, .task-card__assignees'
+        ))
     )
       return;
+    const source = options.getSource
+      ? options.getSource(event)
+      : event.currentTarget;
+
+    if (!(source instanceof HTMLElement)) return;
+
     cancel();
     clearClickGuard();
-    const source = event.currentTarget as HTMLElement;
     const rect = source.getBoundingClientRect();
     drag = {
       pointerId: event.pointerId,

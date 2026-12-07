@@ -1,6 +1,12 @@
 import type useTaskByUserTable from '../extensions/use-task-by-user-table';
+import type {
+  ResourceQueueRef,
+  ResourceQueueTableRow
+} from '@/api/interface/resource-queue-snapshot';
+import type { IExecutiveAdditionalRow } from '@/components/ProductionTask/interface/executive-display-rows';
 import {
   IGetByUser,
+  HolidayConfig,
   IOperationReadiness,
   ModelOperation,
   ModelUser,
@@ -8,6 +14,11 @@ import {
 } from '@pksep/zod-shared';
 
 export interface ITaskByUserTableOptions {
+  /** График исполнителя, уже используемый для дат задач досок. */
+  getQueueCalendar?: () => HolidayConfig;
+  /** Задачи, доступные пользователю при текущих фильтрах общей таблицы. */
+  getAdditionalQueueRows?: () => IExecutiveAdditionalRow[];
+  getQueueOrder?: () => readonly ResourceQueueRef[] | null | undefined;
   filters: {
     boardTasksOnly?: boolean;
     endDate?: string | null;
@@ -25,6 +36,15 @@ export interface ITaskByUserTableOptions {
 }
 
 export interface ITaskByUserResponse {
+  /** Первая нарушенная операция/доля среди всех страниц текущей выборки. */
+  /** Результат проверки приходит только с первой страницей; остальные её не повторяют. */
+  queueViolation?: ResourceQueueRef | null;
+  /** Нарушения из ответа сервера в порядке таблицы; только первая страница. */
+  queueViolations?: ResourceQueueRef[];
+  /** Даты всех отфильтрованных строк ПЗ в порядке таблицы, только с первой страницей. */
+  queueRows?: ResourceQueueTableRow[];
+  /** Общий график исполнителя передаётся один раз вместе со снимком. */
+  queueCalendar?: HolidayConfig;
   count?: number;
   positions?: TaskByUserPosition[];
   totalData?: {

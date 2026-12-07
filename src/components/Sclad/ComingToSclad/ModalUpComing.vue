@@ -129,6 +129,8 @@
 
           <TableExcelExportControl
             v-if="props.open"
+            button-size="medium"
+            button-type="outline"
             disabled-reason="Сначала загрузите сохранённую накладную"
             selection-key="components/Sclad/ComingToSclad/ModalUpComing:excel"
             right-modal

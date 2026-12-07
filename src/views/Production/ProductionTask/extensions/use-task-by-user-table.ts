@@ -1,4 +1,11 @@
+import { loadQueueViolationTarget } from '@/components/ProductionTask/utils/load-queue-violation-target';
+import {
+  getExecutiveDisplayRows,
+  findExecutiveQueueViolation
+} from '@/components/ProductionTask/utils/executive-display-rows';
+import { applyResourceQueueOrder } from '@/components/ProductionTask/utils/resource-queue-order';
 import { getManualStartTimeAdditionalHours } from '@/utils/date/get-manual-start-time-editor-value';
+import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import {
   CreateProductionTaskUserExcelExportSchema,
   ExcelExportReportType,
@@ -35,13 +42,14 @@ import {
   IzdType,
   ModelMarks,
   ModelUser,
-  ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   ProductionOperationType,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
+import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
 /**
@@ -134,7 +142,7 @@ const getOperation = (
 /**
  * Возвращает время изготовления по основной операции.
  * @param item - Строка производственного задания из API.
- * @returns Время изготовления в формате ч/мин.
+ * @returns Время изготовления в формате чч:мм.
  */
 const getTimeToProduction = (item: TaskByUserPosition): string => {
   // Основная операция может отсутствовать в неполных ответах.
@@ -253,7 +261,9 @@ const getProductionTaskProps = (
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
     startTimeValue: position.startTime,
+    calculatedStartTimeValue: position.calculatedStartTime,
     isManualStartTime: position.isManualStartTime,
+    isCnc: 'isCnc' in position && position.isCnc === true,
     isManualQueuePosition: position.isManualQueuePosition,
     assignmentId: position.assignmentId ?? null,
     workStartCalcType: position.workStartCalcType,
@@ -327,10 +337,11 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     isScrolling: boolean;
     itemsCount: number;
     loader: boolean;
+    isLocatingQueueViolation: boolean;
     page: number;
     positions: IExecutiveContentItem[];
     searchString: string;
-    sort: ITableSortThItem<ProductionPlanSortField>[];
+    sort: ITableSortThItem<ProductionTaskResourceSortField>[];
     totalInfo: IExecutiveBodyTotalProps;
   }>({
     data: {
@@ -340,15 +351,104 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     isScrolling: false,
     itemsCount: 0,
     loader: false,
+    isLocatingQueueViolation: false,
     page: 0,
     positions: [],
     searchString: options.filters.q || '',
-    sort: [],
+    sort: [{ ...defaultExecutiveSort }],
     totalInfo: createEmptyTotalInfo()
   });
 
   let requestRevision = 0;
   let isRefreshing = false;
+  let paginationRequest: Promise<void> | null = null;
+  let scrollRequest: Promise<void> | null = null;
+
+  /** Общая таблица смешивает задачи и ПЗ только при сортировке по началу вверх. */
+  const sortByStartTime = computed<boolean>(() => {
+    const [first] = state.sort;
+
+    return (
+      state.sort.length === 0 ||
+      (state.sort.length === 1 &&
+        first.sortField === defaultExecutiveSort.sortField &&
+        first.sortDesc === defaultExecutiveSort.sortDesc)
+    );
+  });
+
+  /** Сопоставляет полный снимок ПЗ с доступными задачами в том же порядке, что и таблица. */
+  const queueViolation = computed<ResourceQueueRef | null>(() => {
+    if (state.data.queueRows) {
+      const positions = options.filters.boardTasksOnly
+        ? []
+        : state.data.queueRows.flatMap(row =>
+            row.operationPositionId === undefined
+              ? []
+              : [
+                  {
+                    operationPositionId: row.operationPositionId,
+                    assignmentId: row.assignmentId,
+                    startTimeValue: row.startTime,
+                    calculatedCreateTime: row.calculatedCreateTime,
+                    calendar: row.calendar ?? state.data.queueCalendar,
+                    requiredTime: row.calculatedCreateTime
+                  }
+                ]
+          );
+      const rows = applyResourceQueueOrder(
+        getExecutiveDisplayRows(
+          positions,
+          options.getAdditionalQueueRows?.() ?? [],
+          sortByStartTime.value
+        ),
+        options.getQueueOrder?.(),
+        row =>
+          row.kind === 'additional'
+            ? { taskId: row.row.id, assignmentId: null }
+            : {
+                operationPositionId: row.position.operationPositionId,
+                assignmentId: row.position.assignmentId ?? null
+              }
+      );
+
+      return findExecutiveQueueViolation(
+        rows.map(row =>
+          row.kind === 'additional'
+            ? {
+                taskId: row.row.id,
+                assignmentId: null,
+                startTime: row.row.startTimeValue,
+                calculatedCreateTime: row.row.endTimeValue,
+                calendar:
+                  options.getQueueCalendar?.() ?? state.data.queueCalendar
+              }
+            : {
+                operationPositionId: row.position.operationPositionId,
+                assignmentId: row.position.assignmentId ?? null,
+                startTime: row.position.startTimeValue,
+                calculatedCreateTime: row.position.calculatedCreateTime,
+                calendar: row.position.calendar
+              }
+        )
+      );
+    }
+
+    // Ответ прежней версии сервера продолжает поддерживаться.
+    const taskIds = new Set(
+      options.getAdditionalQueueRows?.().map(row => row.id) ?? []
+    );
+    const violations =
+      state.data.queueViolations ??
+      (state.data.queueViolation ? [state.data.queueViolation] : []);
+
+    return (
+      violations.find(ref =>
+        ref.taskId !== undefined
+          ? taskIds.has(ref.taskId)
+          : !options.filters.boardTasksOnly
+      ) ?? null
+    );
+  });
 
   /**
    * Возвращает taskId из текущего маршрута.
@@ -445,7 +545,15 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     // Сохраняем имя исполнителя и при прямом открытии ссылки «Доска задач».
     // Производственные строки, итоги и пагинация в этот выбор не входят.
     if (options.filters.boardTasksOnly) {
-      return { user: data.user, positions: [], count: 0 };
+      return {
+        user: data.user,
+        positions: [],
+        count: 0,
+        queueViolation: data.queueViolation,
+        queueViolations: data.queueViolations,
+        queueRows: data.queueRows,
+        queueCalendar: data.queueCalendar
+      };
     }
 
     // Чтение не меняет видимые строки до завершения всей загрузки.
@@ -463,7 +571,18 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     // Ответ старой пагинации не добавляется к обновлённой очереди.
     if (revision !== requestRevision) return;
 
-    state.data = data;
+    // Нарушение проверяется первой страницей; дозагрузка строк сохраняет найденную цель.
+    state.data = {
+      ...data,
+      queueViolation:
+        page === 0
+          ? data.queueViolation ?? null
+          : state.data.queueViolation ?? null,
+      queueViolations:
+        page === 0 ? data.queueViolations : state.data.queueViolations,
+      queueRows: page === 0 ? data.queueRows : state.data.queueRows,
+      queueCalendar: page === 0 ? data.queueCalendar : state.data.queueCalendar
+    };
     state.itemsCount = data.count || 0;
     state.page = page;
 
@@ -503,6 +622,13 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
 
     const revision = ++requestRevision;
     const lastPage = preservePosition ? state.page : 0;
+    paginationRequest = null;
+    scrollRequest = null;
+    state.isLocatingQueueViolation = false;
+    state.data.queueViolation = null;
+    state.data.queueViolations = undefined;
+    state.data.queueRows = undefined;
+    state.data.queueCalendar = undefined;
     isRefreshing = true;
 
     try {
@@ -538,13 +664,70 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     }
   };
 
-  /**
-   * Подгружает следующую страницу данных.
-   */
+  /** Скролл и переход к нарушению ожидают один запрос одной и той же страницы. */
+  const loadNextPage = async (): Promise<void> => {
+    if (paginationRequest) return paginationRequest;
+    if (
+      isRefreshing ||
+      options.filters.boardTasksOnly ||
+      state.positions.length >= state.itemsCount
+    )
+      return;
+
+    const request = setData(Number(route.params.userId), state.page + 1);
+    paginationRequest = request;
+    try {
+      // Номер страницы сохраняется только после успешного ответа.
+      await request;
+    } finally {
+      if (paginationRequest === request) paginationRequest = null;
+    }
+  };
+
+  /** Загружает страницы строго последовательно до указанной сервером операции/доли. */
+  const loadUntilQueueViolation =
+    async (): Promise<ResourceQueueRef | null> => {
+      const target = queueViolation.value;
+      if (!target || state.isLocatingQueueViolation || isRefreshing)
+        return null;
+
+      const revision = requestRevision;
+      state.isLocatingQueueViolation = true;
+      try {
+        return await loadQueueViolationTarget({
+          getTarget: () => queueViolation.value,
+          getRows: () =>
+            getExecutiveDisplayRows(
+              state.positions,
+              options.getAdditionalQueueRows?.() ?? [],
+              sortByStartTime.value,
+              state.positions.length < state.itemsCount,
+              options.getQueueOrder?.()
+            ).map(row =>
+              row.kind === 'additional'
+                ? { taskId: row.row.id, assignmentId: null }
+                : {
+                    operationPositionId: row.position.operationPositionId,
+                    assignmentId: row.position.assignmentId ?? null
+                  }
+            ),
+          getCount: () => state.itemsCount,
+          getLoadedCount: () => state.positions.length,
+          isCurrent: () => revision === requestRevision,
+          loadNextPage,
+          waitForScroll: () => scrollRequest
+        });
+      } finally {
+        if (revision === requestRevision)
+          state.isLocatingQueueViolation = false;
+      }
+    };
+
+  /** Подгружает следующую страницу при обычной прокрутке таблицы. */
   const paginationFetch = async (): Promise<void> => {
     try {
       // Загружаем следующую страницу текущего пользователя.
-      await setData(Number(route.params.userId), state.page + 1);
+      await loadNextPage();
     } catch {
       // Номер страницы меняется только после успешного ответа: доступен повтор.
     }
@@ -554,15 +737,16 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    * Обрабатывает scroll таблицы и запускает пагинацию.
    * @param event - Scroll event из таблицы.
    */
-  const callPagination = (event: Event): void => {
+  const callPagination = async (event: Event): Promise<void> => {
     // Не добавляем старую страницу во время перечитывания очереди.
-    if (isRefreshing) return;
+    if (isRefreshing || state.isLocatingQueueViolation) return;
+    if (scrollRequest) return scrollRequest;
 
     // Прокрутка задач досок не запрашивает дополнительные страницы ПЗ.
     if (options.filters.boardTasksOnly) return;
 
     // Общий helper сам проверяет достижение нижней границы.
-    handleScroll({
+    const request = handleScroll({
       event,
       fetchFunction: paginationFetch,
       itemsCount: state.itemsCount,
@@ -570,6 +754,12 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       state,
       scrollElement: '.scroll-wrapper__slot'
     });
+    scrollRequest = request;
+    try {
+      await request;
+    } finally {
+      if (scrollRequest === request) scrollRequest = null;
+    }
   };
 
   /**
@@ -592,7 +782,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    * @param sort - Активные правила сортировки в порядке приоритета.
    */
   const handleSort = async (
-    sort: ITableSortThItem<ProductionPlanSortField>[]
+    sort: ITableSortThItem<ProductionTaskResourceSortField>[]
   ): Promise<void> => {
     // Сохраняем правила сортировки текущей табличной секции.
     state.sort = sort;
@@ -668,6 +858,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   const reset = (): void => {
     // Запоздавшие запросы закрытой страницы больше не меняют её состояние.
     requestRevision++;
+    paginationRequest = null;
+    scrollRequest = null;
+    state.isLocatingQueueViolation = false;
     isRefreshing = false;
     state.loader = false;
 
@@ -699,9 +892,12 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   return {
+    queueViolation,
+    sortByStartTime,
     requiredReadyRange,
     handleRequiredReadyRange,
     createExcelExportRequest,
+    loadUntilQueueViolation,
     callPagination,
     changeResponsible,
     handleRange,

@@ -76,7 +76,7 @@
             'selected-th': props.selectedExcelColumns?.has('users.time')
           }"
         >
-          Необходимое время на ПЗ ч/мин
+          Необходимое время на ПЗ чч:мм
         </YTableTh>
       </YHeadTableRow>
     </template>

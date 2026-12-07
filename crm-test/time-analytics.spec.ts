@@ -341,11 +341,11 @@ describe('Time analytics over the existing filtered report', () => {
       4
     );
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '3,25 ч',
+      '03:15',
       '2',
       '1',
       '2',
-      '1,08 ч',
+      '01:05',
       '0,8'
     ]);
     await wrapper
@@ -358,11 +358,11 @@ describe('Time analytics over the existing filtered report', () => {
       entries: entries.filter(item => item.source === 'work')
     });
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '1 ч',
+      '01:00',
       '0',
       '1',
       '1',
-      '1 ч',
+      '01:00',
       'Нет данных'
     ]);
     await wrapper.setProps({ loading: true });
@@ -389,11 +389,11 @@ describe('Time analytics over the existing filtered report', () => {
       'За выбранный период время ещё не записано'
     );
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '0 ч',
+      '00:00',
       '0',
       '0',
       '0',
-      '0 ч',
+      '00:00',
       'Нет данных'
     ]);
     expect(wrapper.findAllComponents({ name: 'DashboardChart' })).toHaveLength(
@@ -411,11 +411,11 @@ describe('Time analytics over the existing filtered report', () => {
     await wrapper.setProps({ entries: [], employees: [employees[2]] });
     expect(wrapper.getComponent(WidgetDashboard).vm).toBe(dashboard);
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '0 ч',
+      '00:00',
       '0',
       '0',
       '0',
-      '0 ч',
+      '00:00',
       'Нет данных'
     ]);
     const charts = wrapper.findAllComponents({ name: 'DashboardChart' });
@@ -437,11 +437,11 @@ describe('Time analytics over the existing filtered report', () => {
     await wrapper.setProps({ entries, employees });
     expect(wrapper.getComponent(WidgetDashboard).vm).toBe(dashboard);
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '3,25 ч',
+      '03:15',
       '2',
       '1',
       '2',
-      '1,08 ч',
+      '01:05',
       '0,8'
     ]);
     expect(wrapper.findAllComponents({ name: 'DashboardChart' })).toHaveLength(
@@ -455,11 +455,11 @@ describe('Time analytics over the existing filtered report', () => {
       global: { stubs: { DashboardChart: true } }
     });
     expect(wrapper.findAll('dd').map(item => item.text())).toEqual([
-      '0 ч',
+      '00:00',
       '0',
       '0',
       '0',
-      '0 ч',
+      '00:00',
       'Нет данных'
     ]);
     const charts = wrapper.findAllComponents({ name: 'DashboardChart' });
@@ -489,10 +489,10 @@ describe('Time analytics over the existing filtered report', () => {
       data: ['Перов Д.А.', 'Абрамов И.В.']
     });
     expect(timeAnalyticsChart('employees', data, '#fff').xAxis).toMatchObject({
-      name: 'Часы'
+      name: 'Время, чч:мм'
     });
     expect(timeAnalyticsChart('daily', data, '#fff').yAxis).toMatchObject({
-      name: 'Часы'
+      name: 'Время, чч:мм'
     });
     expect(timeAnalyticsChart('daily', data, '#fff').series).toMatchObject([
       { name: 'Задачи', data: [{ value: 1.5 }, { value: 0.5 }, { value: 0 }] },
@@ -523,10 +523,10 @@ describe('Time analytics over the existing filtered report', () => {
   });
 
   it.each([
-    [0, '0 ч'],
-    [0.25, '0,25 ч'],
-    [1.5, '1,5 ч'],
-    [0.25 / 60, '0,0042 ч']
+    [0, '00:00'],
+    [0.25, '00:15'],
+    [1.5, '01:30'],
+    [0.25 / 60, '00:00']
   ] as const)('formats %s hours as %s', (hours, expected): void => {
     expect(formatTimeAnalyticsHours(hours)).toBe(expected);
   });

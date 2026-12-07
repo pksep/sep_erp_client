@@ -1,84 +1,117 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalListProduct-Main"]';
+const filtersSelector = `${modalSelector} [data-tour-id="ModalListProduct-Filter-Filtr1-1"]`;
+
 /**
  * @title Список изделий
  * @type Modal
  */
 export const modalListProductTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalListProduct-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Список изделий',
-      description: 'Основные элементы модального окна «Список изделий».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListProduct-Filter-Filtr1-1"]' },
-    content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Выбрать изделие',
+      description: 'Выберите одно изделие из базы и нажмите «Добавить».'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalListProduct-Column-Stolbec1-1"]'
+      element: `${filtersSelector} [data-tour-id="Filter-Attention"]`
     },
     content: {
-      title: 'Служебный столбец',
+      title: 'Фильтровать по отметке',
+      description: 'Фильтрует по отметке «Выделить в поиске».'
+    }
+  },
+  {
+    attachTo: { element: `${filtersSelector} [data-tour-id="Filter-Date"]` },
+    content: {
+      title: 'Сортировать по дате создания',
+      description: 'При включении сначала показывает недавно созданные изделия.'
+    }
+  },
+  {
+    attachTo: { element: `${filtersSelector} [data-tour-id="Filter-Own"]` },
+    content: {
+      title: 'Показать мои',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Фильтрует по изделиям, за которые вы отвечаете. В этом окне фильтр недоступен.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalListProduct-Column-Oboznachenie-2"]'
+      element: `${modalSelector} [data-tour-id="ModalListProduct-TableTitle"]`
     },
     content: {
-      title: 'Обозначение',
-      description: '"Обозначение сущности."'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListProduct-Column-Artikul-3"]' },
-    content: {
-      title: 'Артикул',
-      description:
-        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем'
+      title: 'Таблица изделий',
+      description: 'Здесь показаны изделия, найденные по поиску и фильтрам.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalListProduct-Column-Naimenovanie-4"]'
+      element: `${modalSelector} [data-tour-id="ModalListProduct-Column-Stolbec1-1"]`
     },
     content: {
-      title: 'Наименование',
+      title: 'Выбор изделия',
       description:
-        'Наименование изделие. При клике открывает модальное окно с дополнительной инфромацией.'
+        'Нажмите на строку или её флажок, чтобы выбрать изделие. Можно выбрать только одно изделие.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalListProduct-Filter-PoiskPoOboznacheniyuArtikuluINaimenovaniyu-2"]'
+      element: `${modalSelector} [data-tour-id="ModalListProduct-Column-Oboznachenie-2"]`
     },
     content: {
-      title: 'Поиск по обозначению, артикулу и наименованию',
-      description:
-        'Фильтрация данных по значению «Поиск по обозначению, артикулу и наименованию».'
+      title: 'Обозначение изделия',
+      description: 'Обозначение изделия.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalListProduct-Button-Otmenit-1"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListProduct-Column-Artikul-3"]`
+    },
+    content: {
+      title: 'Артикул изделия',
+      description:
+        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListProduct-Column-Naimenovanie-4"]`
+    },
+    content: {
+      title: 'Наименование изделия',
+      description: 'Наименование изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListProduct-Filter-PoiskPoOboznacheniyuArtikuluINaimenovaniyu-2"]`
+    },
+    content: {
+      title: 'Поиск изделий',
+      description:
+        'Поиск по обозначению, артикулу и наименованию изделия. Нажмите Enter, чтобы применить поиск.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListProduct-Button-Otmenit-1"]`
+    },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без подтверждения выбора.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalListProduct-Button-Dobavit-2"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListProduct-Button-Dobavit-2"]`
+    },
     content: {
       title: 'Добавить',
-      description: 'Добавление новой записи.'
+      description: 'Подтверждает выбор изделия и закрывает окно.'
     }
   }
 ];

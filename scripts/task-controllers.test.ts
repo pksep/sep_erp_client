@@ -44,10 +44,10 @@ describe('task controller permissions', () => {
     expect(getTaskFieldPermissions(controlled, '3')).toEqual({
       canEditFields: false,
       canEditAssignees: false,
-      canEditAttributes: false,
+      canEditAttributes: true,
       canEditDescription: true,
-      canEditDueDate: false,
-      canEditStartDate: false
+      canEditDueDate: true,
+      canEditStartDate: true
     });
     expect(getTaskFieldPermissions(controlled, '9')).toEqual({
       canEditFields: true,
@@ -60,9 +60,9 @@ describe('task controller permissions', () => {
     expect(getTaskFieldPermissions(controlled, '7')).toEqual({
       canEditFields: false,
       canEditAssignees: false,
-      canEditAttributes: false,
+      canEditAttributes: true,
       canEditDescription: true,
-      canEditDueDate: false,
+      canEditDueDate: true,
       canEditStartDate: true
     });
     expect(getTaskFieldPermissions(controlled, null).canEditFields).toBe(false);

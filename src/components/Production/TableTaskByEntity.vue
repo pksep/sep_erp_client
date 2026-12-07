@@ -47,7 +47,7 @@
           data-tour-id="EntityTaskTable-Th-Time"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
-          Время выполнения ч/мин
+          Время выполнения чч:мм
         </YTableTh>
 
         <YTableTh
@@ -126,7 +126,7 @@
           </div>
         </YTableTd>
 
-        <!-- Время выполнения ч/мин -->
+        <!-- Время выполнения чч:мм -->
         <YTableTd
           class="table-task-by-entity__td center"
           :data-testid="`${dataTestid}-Row${item.id}-ExecutionTime`"

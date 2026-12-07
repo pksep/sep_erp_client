@@ -104,7 +104,7 @@
                 v-if="har.disabled"
                 :data-testid="`${props.dataTestid}-EzText${inx}`"
               >
-                {{ har.ez }}
+                {{ isHourUnit(har.ez) ? 'чч:мм' : har.ez }}
               </span>
               <YDropdown
                 v-else
@@ -128,7 +128,11 @@
           >
             <template v-if="har.disabled && !har.editableZnach">
               <span :data-testid="`${props.dataTestid}-ZnachText${inx}`">
-                {{ har.znach }}
+                {{
+                  isHourUnit(har.ez)
+                    ? getTimeFromHour(Number(har.znach))
+                    : har.znach
+                }}
               </span>
             </template>
             <template v-else>
@@ -137,6 +141,7 @@
                 class="secondary table-input"
                 size="small"
                 :data-testid="`${props.dataTestid}-ZnachInput${inx}`"
+                :hours-minutes-format="isHourUnit(har.ez)"
                 :min="0"
                 @update:model-value="() => (model = state.characteristic)"
               />
@@ -216,6 +221,7 @@
 
 <script setup lang="ts">
 import { reactive, watchEffect } from 'vue';
+import { getTimeFromHour, isHourUnit } from '@/utils/time';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { UnitsEnum } from '@pksep/zod-shared';
 import IconButton from '@/UI/Button/IconButton.vue';
@@ -224,7 +230,7 @@ const props = withDefaults(defineProps<ICharacteristicTableProps>(), {
   dataTestid: 'CharacteresticsTable'
 });
 
-const model = defineModel();
+const model = defineModel<ICharacteristicTableProps['modelValue']>();
 
 const state = reactive({
   characteristic: model.value,

@@ -39,7 +39,7 @@ export function getTaskFieldPermissions(
   const controller = roles.includes('controller');
   const assignee = roles.includes('assignee');
   const attributes = roles.some(
-    role => taskPermissions?.[role]?.canEditAttributes ?? role === 'controller'
+    role => taskPermissions?.[role]?.canEditAttributes !== false
   );
 
   return {

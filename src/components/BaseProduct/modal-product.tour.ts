@@ -1,468 +1,324 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalProduct-Main"]';
+const documentsSelector = `${modalSelector} [data-tour-id="ModalProduct-Documents"]`;
+const specificationSelector = `${modalSelector} [data-tour-id="ModalProduct-Specification"]`;
+
 /**
  * @title Изделие
  * @type Modal
  */
 export const modalProductTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalProduct-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Изделие',
-      description: 'Основные элементы модального окна «Изделие».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-PolnayaInformaciya-1"]'
-    },
-    content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-2"]'
-    },
-    content: {
-      title: 'Технологический процесс ( )',
-      description: 'Выполняет действие «Технологический процесс ( )».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-3"]'
-    },
-    content: {
-      title: 'Технологический процесс',
-      description: 'Выполняет действие «Технологический процесс».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalProduct-Button-Deistvie4-4"]' },
-    content: {
-      title: 'Действие 4',
-      description: 'Выполняет действие «Действие 4».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalProduct-Field-Otsutstvuet-1"]' },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-Sebestoimost-5"]'
-    },
-    content: {
-      title: 'Себестоимость',
-      description: 'Выполняет действие «Себестоимость».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-IstoriyaIzmenenii-6"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-Komplektaciya-7"]'
-    },
-    content: {
-      title: 'Комплектация',
-      description: 'Выполняет действие «Комплектация».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalProduct-Button-Zakryt-8"]' },
-    content: {
-      title: 'Закрыть',
-      description: 'Закрытие окна.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-Stolbec1-1"]'
-    },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Краткая информация об изделии',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Column-Element-2"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
+        'В карточке можно посмотреть данные изделия, его файлы, спецификацию и трудоёмкость.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"]'
-    },
-    content: {
-      title: 'Наименование операции',
-      description: 'Наименование операции для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"]'
-    },
-    content: {
-      title: 'Подготовительное время, н.м.',
-      description: 'Подготовительное время, н.м. для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"]'
-    },
-    content: {
-      title: 'Вспомогательное время, н.м.',
-      description: 'Вспомогательное время, н.м. для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"]'
-    },
-    content: {
-      title: 'Основное время, н.м.',
-      description: 'Основное время, н.м. для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"]'
-    },
-    content: {
-      title: 'Требуемое оборудование',
-      description: 'Требуемое оборудование для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"]'
-    },
-    content: {
-      title: 'Требуемый инструмент',
-      description: 'Требуемый инструмент для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-Osnastka-9"]'
-    },
-    content: {
-      title: 'Оснастка',
-      description: 'Оснастка для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"]'
-    },
-    content: {
-      title: 'Мерительный инструмент',
-      description: 'Мерительный инструмент для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-DobavitOperaciyu-1"]'
-    },
-    content: {
-      title: 'Добавить операцию',
-      description: 'Выполняет действие «Добавить операцию».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-Redaktirovat-2"]'
-    },
-    content: {
-      title: 'Редактировать',
-      description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Arhiv-3"]' },
-    content: {
-      title: 'Архив',
-      description: 'Перемещение завершенных заданий в архив.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"]'
-    },
-    content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-IstoriyaIzmenenii-4"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Otmenit-5"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-Sohranit-6"]'
-    },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Pechat-7"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
-    },
-    content: {
-      title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalInstrumentInformation-Button-PolnayaInformaciya-1"]'
-    },
-    content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalInstrumentInformation-Field-Otsutstvuet-1"]'
-    },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalInstrumentInformation-Button-IstoriyaIzmenenii-2"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="GeneralTableProvider-Column-Inn-1"]' },
-    content: {
-      title: 'ИНН',
-      description: 'Идентификационный номер налогоплательщика.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="GeneralTableProvider-Column-Naimenovanie-2"]'
+      element: `${modalSelector} [data-tour-id="ModalProduct-Name"]`
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description:
+        'Наименование изделия. Нажмите значок рядом с названием, чтобы скопировать его.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="Specification-Button-PolnayaSpecifikaciya-1"]'
+      element: `${modalSelector} [data-tour-id="ModalProduct-Article"]`
+    },
+    content: {
+      title: 'Артикул',
+      description:
+        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем. Нажмите значок рядом с артикулом, чтобы скопировать его.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Discontinued"]`
+    },
+    content: {
+      title: 'Снято с производства',
+      description: 'Отметка установлена, если изделие снято с производства.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-PolnayaInformaciya-1"]`
+    },
+    content: {
+      title: 'Полная информация',
+      description: 'Открывает полную карточку изделия в новой вкладке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-2"]`
+    },
+    content: {
+      title: 'Технологический процесс',
+      description:
+        'Открывает техпроцесс изделия. В скобках указано количество операций.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-3"]`
+    },
+    content: {
+      title: 'Технологический процесс',
+      description:
+        'Открывает окно, в котором можно добавить операции, если у изделия ещё нет техпроцесса.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-Deistvie4-4"]`
+    },
+    content: {
+      title: 'Внешняя ссылка',
+      description: 'Кнопка перехода по внешней ссылке недоступна.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-MediaSlider"]`
+    },
+    content: {
+      title: 'Медиафайлы',
+      description:
+        'Изображения, документы и другие вложения изделия. Стрелки переключают файлы.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Column-Element-1"]`
+    },
+    content: {
+      title: '№ файла',
+      description: 'Порядковый номер файла в списке вложений изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Column-Faily-2"]`
+    },
+    content: {
+      title: 'Файлы',
+      description: 'Нажмите на имя файла, чтобы открыть его.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Column-Stolbec3-3"]`
+    },
+    content: {
+      title: 'Выбор файлов',
+      description:
+        'Отметьте файлы для печати. Флажок в заголовке столбца выбирает все доступные для печати файлы.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Button-Pechat-1"]`
+    },
+    content: {
+      title: 'Печать',
+      description: 'Отправляет отмеченные файлы на печать.'
+    }
+  },
+  {
+    attachTo: { element: specificationSelector },
+    content: {
+      title: 'Спецификация',
+      description:
+        'Сборочные единицы, детали, покупные детали и материалы, необходимые для изготовления изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${specificationSelector} [data-tour-id="Specification-Button-PolnayaSpecifikaciya-1"]`
     },
     content: {
       title: 'Полная спецификация',
-      description: 'Выполняет действие «Полная спецификация».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Specification-Button-Dobavit-2"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
+      description: 'Открывает полный состав изделия.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Element-1"]'
+      element: `${specificationSelector} [data-tour-id="TableSpecification-Column-Element-1"]`
     },
     content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
+      title: '№ позиции',
+      description: 'Номер строки или группы в таблице спецификации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Oboznachenie-2"]'
+      element: `${specificationSelector} [data-tour-id="TableSpecification-Column-Oboznachenie-2"]`
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение сущности в спецификации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Naimenovanie-3"]'
+      element: `${specificationSelector} [data-tour-id="TableSpecification-Column-Naimenovanie-3"]`
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableSpecification-Column-Ei-4"]' },
-    content: {
-      title: 'ЕИ',
-      description: 'Единица измерения сущности.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableSpecification-Column-KolVo-5"]' },
-    content: {
-      title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
+      title: 'Наименование сущности',
+      description: 'Наименование сущности в спецификации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-PolnayaInformaciya-1"]'
+      element: `${specificationSelector} [data-tour-id="TableSpecification-Column-Ei-4"]`
     },
     content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
+      title: 'Единица измерения',
+      description: 'Единица измерения сущности в спецификации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-2"]'
+      element: `${specificationSelector} [data-tour-id="TableSpecification-Column-KolVo-5"]`
     },
     content: {
-      title: 'Технологический процесс ( )',
-      description: 'Выполняет действие «Технологический процесс ( )».'
+      title: 'Количество',
+      description:
+        'Количество единиц сущности, необходимое для изготовления одного изделия.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-3"]'
+      element: `${modalSelector} [data-tour-id="ModalProduct-Characteristics"]`
     },
     content: {
-      title: 'Технологический процесс',
-      description: 'Выполняет действие «Технологический процесс».'
+      title: 'Характеристики',
+      description:
+        'Здесь показаны характеристики изделия и время на его изготовление.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Deistvie4-4"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-CharacteristicName"]`
+    },
     content: {
-      title: 'Действие 4',
-      description: 'Выполняет действие «Действие 4».'
+      title: 'Наименование характеристики',
+      description: 'В первом столбце указано, какую характеристику измеряют.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalCbed-Field-Otsutstvuet-1"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-CharacteristicUnit"]`
+    },
     content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
+      title: 'Единица измерения характеристики',
+      description: 'Единица, в которой указано значение характеристики.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Sebestoimost-5"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-CharacteristicValue"]`
+    },
+    content: {
+      title: 'Значение характеристики',
+      description: 'Значение характеристики для открытого изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-MetalworkingTime"]`
+    },
+    content: {
+      title: 'Общее время на металлообработку',
+      description: 'Продолжительность металлообработки изделия в часах.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-AssemblyTime"]`
+    },
+    content: {
+      title: 'Общее время на сборку',
+      description: 'Продолжительность сборки изделия в часах.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-TotalLaborTime"]`
+    },
+    content: {
+      title: 'Общая трудоёмкость',
+      description: 'Сумма времени на металлообработку и сборку в часах.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Parameters"]`
+    },
+    content: {
+      title: 'Параметры',
+      description: 'Расчётные параметры изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Field-Otsutstvuet-1"]`
+    },
+    content: {
+      title: 'Описание / Примечание',
+      description: 'Описание изделия или служебное примечание к нему.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-Sebestoimost-5"]`
+    },
     content: {
       title: 'Себестоимость',
-      description: 'Выполняет действие «Себестоимость».'
+      description: 'Кнопка просмотра себестоимости недоступна.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-IstoriyaIzmenenii-6"]'
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-IstoriyaIzmenenii-6"]`
     },
     content: {
       title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      description: 'Открывает список изменений по этому изделию.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Komplektaciya-7"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-Komplektaciya-7"]`
+    },
     content: {
       title: 'Комплектация',
-      description: 'Выполняет действие «Комплектация».'
+      description: 'Открывает окно комплектации изделия.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Zakryt-8"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalProduct-Button-Zakryt-8"]`
+    },
     content: {
       title: 'Закрыть',
-      description: 'Закрытие окна.'
+      description: 'Закрывает карточку изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalRight-CloseButton"]`
+    },
+    content: {
+      title: 'Крестик в шапке',
+      description: 'Закрывает карточку изделия из верхней части окна.'
     }
   }
 ];

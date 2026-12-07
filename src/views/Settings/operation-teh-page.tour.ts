@@ -9,14 +9,15 @@ export const operationTehPageTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTehPage-Main"]' },
     content: {
       title: 'Типы операций',
-      description: 'Основные элементы страницы «Типы операций».'
+      description:
+        'Справочник типов операций, используемых в технологических процессах. В шапке таблицы отдельно сгруппированы учёт выработки и прочие параметры операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTehPage-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер операции в списке.'
     }
   },
   {
@@ -26,7 +27,8 @@ export const operationTehPageTour: TourStep[] = [
     },
     content: {
       title: 'Наименование операции',
-      description: 'Наименование операции для текущей записи.'
+      description:
+        'Наименование типа операции. Нажмите на строку, чтобы выбрать операцию для редактирования или архивации.'
     }
   },
   {
@@ -37,7 +39,40 @@ export const operationTehPageTour: TourStep[] = [
     content: {
       title: 'Учёт выработки сотрудником в нормо-часах',
       description:
-        'Учёт выработки сотрудником в нормо-часах для текущей записи.'
+        'Флажки в этой группе показывают, какие виды времени операции входят в учёт выработки сотрудника в нормо-часах.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersPreparatory-5"]'
+    },
+    content: {
+      title: 'Подготовительное время',
+      description:
+        'Флажок показывает, учитывается ли в выработке время подготовки к выполнению операции.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersAuxiliary-6"]'
+    },
+    content: {
+      title: 'Вспомогательное время',
+      description:
+        'Флажок показывает, учитывается ли в выработке время на вспомогательные действия при выполнении операции.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersMain-7"]'
+    },
+    content: {
+      title: 'Основное время',
+      description:
+        'Флажок показывает, учитывается ли в выработке время непосредственного выполнения операции.'
     }
   },
   {
@@ -47,37 +82,8 @@ export const operationTehPageTour: TourStep[] = [
     },
     content: {
       title: 'Прочие параметры',
-      description: 'Прочие параметры для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersPreparatory-5"]'
-    },
-    content: {
-      title: 'Подготовительное',
-      description: 'Подготовительное для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersAuxiliary-6"]'
-    },
-    content: {
-      title: 'Вспомогательное',
-      description: 'Вспомогательное для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersMain-7"]'
-    },
-    content: {
-      title: 'Основное',
-      description: 'Основное для текущей записи.'
+      description:
+        'В этой группе указаны признаки ЧПУ и резки, ответственные лица и метод расчёта начала работ.'
     }
   },
   {
@@ -87,7 +93,8 @@ export const operationTehPageTour: TourStep[] = [
     },
     content: {
       title: 'С ЧПУ',
-      description: 'С ЧПУ для текущей записи.'
+      description:
+        'Флажок обозначает операции на оборудовании с числовым программным управлением.'
     }
   },
   {
@@ -97,7 +104,7 @@ export const operationTehPageTour: TourStep[] = [
     },
     content: {
       title: 'Резка круга/профиля',
-      description: 'Резка круга/профиля для текущей записи.'
+      description: 'Отмечает операции резки круглого проката или профиля.'
     }
   },
   {
@@ -107,7 +114,7 @@ export const operationTehPageTour: TourStep[] = [
     },
     content: {
       title: 'Листовая резка',
-      description: 'Листовая резка для текущей записи.'
+      description: 'Отмечает операции резки листового материала.'
     }
   },
   {
@@ -117,7 +124,8 @@ export const operationTehPageTour: TourStep[] = [
     },
     content: {
       title: 'Ответственные лица',
-      description: 'Ответственные лица для текущей записи.'
+      description:
+        'Логины сотрудников, назначенных ответственными за операции этого типа.'
     }
   },
   {
@@ -126,15 +134,17 @@ export const operationTehPageTour: TourStep[] = [
         '[data-tour-id="OperationTehPage-Column-MetodRaschetaNachalaRabot-12"]'
     },
     content: {
-      title: 'Метод расчета начала работ',
-      description: 'Метод расчета начала работ для текущей записи.'
+      title: 'Метод расчёта начала работ',
+      description:
+        'Показывает, как определяется начало работ для операций этого типа. При создании типа можно выбрать «Автоматически», «По дате готовности предыдущей операции» или «По началу работ следующей операции».'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTehPage-Button-Sozdat-1"]' },
     content: {
       title: 'Создать',
-      description: 'Добавление новой позиции в справочник.'
+      description:
+        'Открывает форму создания нового типа операции. Укажите наименование, настройте параметры и нажмите «Сохранить».'
     }
   },
   {
@@ -144,14 +154,15 @@ export const operationTehPageTour: TourStep[] = [
     content: {
       title: 'Редактировать',
       description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
+        'Выберите операцию в таблице и откройте форму редактирования. Измените параметры и нажмите «Сохранить».'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTehPage-Button-Arhiv-3"]' },
     content: {
       title: 'Архив',
-      description: 'Перемещение завершенных заданий в архив.'
+      description:
+        'После подтверждения переносит выбранный тип операции и связанные с ним операции техпроцессов в архив.'
     }
   }
 ];

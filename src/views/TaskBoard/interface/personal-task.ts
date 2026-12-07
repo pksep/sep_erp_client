@@ -4,11 +4,34 @@ import type { ITaskCardSubtaskCounter } from './task-card';
 
 export type TPersonalTaskScope = 'created' | 'assigned';
 
-export type TPersonalTaskSortField = 'dueDate' | 'startDate';
+export type TPersonalTaskSortField =
+  | 'dueDate'
+  | 'startDate'
+  | 'productionDelay';
+
+export type TPersonalTaskFilterField =
+  | 'columnIds'
+  | 'projectIds'
+  | 'assigneeIds';
+
+export type TPersonalTaskFilters = Record<TPersonalTaskFilterField, number[]>;
 
 export interface IPersonalTaskSort {
   field: TPersonalTaskSortField;
   descending: boolean;
+}
+
+export interface IPersonalTaskQuery
+  extends Partial<Record<TPersonalTaskFilterField, number[]>> {
+  sort?: IPersonalTaskSort | null;
+  search?: string;
+}
+
+export interface IPersonalTaskFilterGroup {
+  field: TPersonalTaskFilterField;
+  label: string;
+  testId: string;
+  options: { key: string; value: string }[];
 }
 
 export interface IPersonalTaskSectionProps {
@@ -43,6 +66,7 @@ export interface IPersonalTaskPage {
 export interface IPersonalTaskColumnOption {
   id: number;
   title: string;
+  projectId: number;
   boardTitle: string;
   projectTitle: string;
 }
@@ -50,7 +74,7 @@ export interface IPersonalTaskColumnOption {
 export interface IPersonalTaskListState {
   total: number | null;
   items: IPersonalTaskItem[];
-  columnOptions: IPersonalTaskColumnOption[];
+  columnOptions: IPersonalTaskColumnOption[] | null;
   offset: number;
   hasMore: boolean;
   loading: boolean;

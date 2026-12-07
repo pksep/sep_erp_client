@@ -199,7 +199,7 @@
                   }"
                 />
 
-                <!-- Просрочка расчётного начала работ, ч -->
+                <!-- Просрочка расчётного начала работ, чч:мм -->
                 <col
                   class="assembly__table-calculatedCreateTime"
                   style="width: 100px"
@@ -237,7 +237,7 @@
                   }"
                 />
 
-                <!-- Просрочка изготовления, ч  -->
+                <!-- Просрочка изготовления, чч:мм  -->
                 <col
                   class="assembly__table-calculatedCreateTime"
                   style="width: 100px"
@@ -588,7 +588,7 @@
                       )
                     "
                   >
-                    Просрочка изготовления, ч
+                    Просрочка изготовления, чч:мм
                   </TableThSort>
 
                   <TableThSort
@@ -904,7 +904,7 @@
                       />
                     </YTableTd>
 
-                    <!-- Просрочка расчётного начала работ, ч -->
+                    <!-- Просрочка расчётного начала работ, чч:мм -->
                     <YTableTd
                       v-number-colored.isPositive
                       class="center"
@@ -977,7 +977,7 @@
                       }}
                     </YTableTd>
 
-                    <!-- Просрочка изготовления, ч  -->
+                    <!-- Просрочка изготовления, чч:мм  -->
                     <YTableTd
                       id="th6"
                       v-number-colored.isPositive

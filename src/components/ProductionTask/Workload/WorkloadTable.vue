@@ -230,6 +230,15 @@
 
                   <div
                     class="workload-table__cell workload-table__cell_operation link"
+                    :class="{
+                      'workload-table__cell_operation-automatic':
+                        operationCalcTypes.get(operation.typeOperationId) ===
+                        WorkStartCalcType.automatic,
+                      'workload-table__cell_operation-warning':
+                        operationCalcTypes.has(operation.typeOperationId) &&
+                        operationCalcTypes.get(operation.typeOperationId) !==
+                          WorkStartCalcType.automatic
+                    }"
                     @click="handleClickOnOperation(operation.typeOperationId)"
                   >
                     {{ operation.operationName }}
@@ -305,41 +314,33 @@
                 :data-testid="`${dataTestid}-PendingDate-${executer.executer.id}-${date}`"
               />
 
-              <!-- Время и дельта — сверху, загрузка и редактор — строкой ниже. -->
-              <span v-else class="workload-table__day-values">
+              <WorkloadDayCell v-else :chains="executer.daysMap[date]?.chains">
                 <span
+                  v-if="
+                    executer.daysMap[date]?.normHours ||
+                    executer.daysMap[date]?.deltaTime
+                  "
                   class="workload-table__timing"
-                  :title="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
+                  :title="`Время / дельта, чч:мм. Открыть задания на ${getLocalDate(date)}`"
                   @click="handleClickOnExecuter(executer.executer.id, date)"
                 >
-                  <template
-                    v-if="
-                      executer.daysMap[date]?.deltaTime !== 0 ||
-                      executer.daysMap[date]?.normHours !== 0
-                    "
-                  >
+                  {{
+                    getDurationFromMinutes(
+                      executer.daysMap[date]?.normHours || 0
+                    )
+                  }}
+                  /
+                  <span class="workload-table__delta">
                     {{
-                      executer.daysMap[date]?.normHours
-                        ? getTimeHoursFromMinutes(
-                            executer.daysMap[date]?.normHours
-                          )
-                        : 0
+                      getDurationFromMinutes(
+                        executer.daysMap[date]?.deltaTime || 0
+                      )
                     }}
-                    /
-                    <span class="workload-table__delta">
-                      {{
-                        executer.daysMap[date]?.deltaTime
-                          ? getTimeHoursFromMinutes(
-                              executer.daysMap[date]?.deltaTime
-                            )
-                          : 0
-                      }}
-                    </span>
-                  </template>
-                  <template v-else> - </template>
+                  </span>
                 </span>
                 <span class="workload-table__day-details">
                   <WorkloadHoursBadge
+                    hours-minutes-format
                     :has-readiness-delay="
                       executer.daysMap[date]?.hasReadinessDelay
                     "
@@ -359,7 +360,7 @@
                     @open="workdayEditor?.open($event)"
                   />
                 </span>
-              </span>
+              </WorkloadDayCell>
             </YTableTd>
 
             <YTableTd v-if="canPaginate" class="workload-table__td">
@@ -379,6 +380,7 @@
 </template>
 
 <script setup lang="ts">
+import WorkloadDayCell from './WorkloadDayCell.vue';
 import {
   IWorkloadDay,
   IWorkloadItem,
@@ -387,13 +389,17 @@ import {
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { getDurationFromMinutes } from '@/utils/time';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   EMPLOYEES_VIEW_PERMISSION,
   PROJECTS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
-import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
+import {
+  openInNewTab,
+  StockOrderType,
+  WorkStartCalcType
+} from '@pksep/zod-shared';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
@@ -414,6 +420,7 @@ const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   dataTestid: 'WorkloadTable',
+  typeOperations: () => [],
   searchValue: '',
   pendingDates: () => [],
   isFetchError: false,
@@ -421,6 +428,23 @@ const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   hasMoreDates: true
 });
 const emit = defineEmits<IWorkloadTableEmit>();
+
+/** Связывает цвет ячейки с режимом расчёта в справочнике типов операций. */
+const operationCalcTypes = computed<Map<number, WorkStartCalcType>>(
+  (): Map<number, WorkStartCalcType> => {
+    // Не подменяем режим типа операции персональными настройками назначений.
+    const calcTypes = new Map<number, WorkStartCalcType>();
+
+    for (const operation of props.typeOperations) {
+      if (operation.id != null) {
+        calcTypes.set(operation.id, operation.workStartCalcType);
+      }
+    }
+
+    return calcTypes;
+  }
+);
+
 const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
 const paginationSentinel = ref<HTMLElement | null>(null);
 let paginationObserver: IntersectionObserver | null = null;
@@ -652,18 +676,10 @@ const handleClickOnExecuter = (
 }
 
 .workload-table__td_date {
+  /* Дочерняя сетка занимает фактическую высоту строки нативной таблицы. */
+  height: 1px;
   cursor: pointer;
   white-space: nowrap;
-}
-
-/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
-.workload-table__day-values {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  text-align: center;
 }
 
 .workload-table__day-details {
@@ -701,8 +717,8 @@ th.workload-table__th {
 .workload-table__th_debt,
 .workload-table__th_date,
 .workload-table__th_pagination {
-  width: 100px;
-  min-width: 100px;
+  width: 125px;
+  min-width: 125px;
 }
 
 .workload-table__pagination-sentinel {
@@ -881,6 +897,18 @@ td.workload-table__td_cells {
 .workload-table__cells > .workload-table__cell.workload-table__td_red {
   background-color: var(--table-surface-banActive);
 }
+
+/* Обводка внутри ячейки сохраняет её фон и размеры. */
+.workload-table__cells > .workload-table__cell_operation-automatic {
+  outline: 2px solid var(--calendar-purple-stroke);
+  outline-offset: -2px;
+}
+
+.workload-table__cells > .workload-table__cell_operation-warning {
+  outline: 2px solid var(--status-warning);
+  outline-offset: -2px;
+}
+
 .workload-table__cell_number {
   justify-content: center;
   flex: 0.135 0 50px;

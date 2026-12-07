@@ -3,15 +3,11 @@
     aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
     position="center"
+    width="min(600px, calc(100vw - 32px))"
     :class="{
       'manual-start-time-modal_queue': props.queueEnabled
     }"
     :open="props.open"
-    :width="
-      props.queueEnabled
-        ? 'min(600px, calc(100vw - 32px))'
-        : 'min(586px, calc(100vw - 32px))'
-    "
     @close="closeModal"
   >
     <section class="manual-start-time-modal__content">
@@ -61,42 +57,59 @@
           </p>
           <template v-else>
             <label
-              class="manual-start-time-modal__queue-option manual-start-time-modal__queue-start"
-              :class="{ 'is-selected': selectedQueueKey === 'start' }"
-              :title="formatQueueTime(props.queueSnapshot.queueStart)"
-            >
-              <input
-                v-model="selectedQueueKey"
-                type="radio"
-                value="start"
-                :disabled="
-                  props.submitting ||
-                  selectionPending ||
-                  !props.queueSnapshot.queueStart
-                "
-                :name="editorId"
-              />
-              <span>
-                В начало списка
-                {{ formatQueueOption(props.queueSnapshot.queueStart) }}
-              </span>
-            </label>
-            <label
-              v-for="item in selectionOptions"
+              v-for="(item, index) in selectionOptions"
               :key="item.key"
               class="manual-start-time-modal__queue-option"
               :class="{ 'is-selected': selectedQueueKey === item.key }"
-              :title="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
             >
               <input
                 v-model="selectedQueueKey"
                 type="radio"
-                :aria-label="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
-                :disabled="props.submitting || selectionPending"
+                :aria-label="
+                  item.key === 'start'
+                    ? undefined
+                    : `${formatQueueTime(item.availableStart)} · после ${item.label}`
+                "
+                :disabled="
+                  props.submitting || selectionPending || !item.availableStart
+                "
                 :name="editorId"
                 :value="item.key"
               />
-              <span>{{ formatQueueOption(item.availableStart) }}</span>
+              <span
+                :title="
+                  item.key === 'start'
+                    ? formatQueueTime(item.availableStart)
+                    : `${formatQueueTime(item.availableStart)} · после ${item.label}`
+                "
+              >
+                <b>{{ index + 1 }}.</b>
+                {{ item.key === 'start' ? item.label : '' }}
+                {{ formatQueueOption(item.availableStart) }}
+              </span>
+              <template
+                v-for="(metric, metricIndex) in delayMetrics"
+                :key="metric.key"
+              >
+                <span
+                  v-if="metricIndex"
+                  aria-hidden="true"
+                  class="manual-start-time-modal__separator"
+                  >/</span
+                >
+                <YTooltip position="top-center" :hint="metric.title">
+                  <span
+                    class="manual-start-time-modal__delay"
+                    :class="{
+                      'manual-start-time-modal__delay_overdue':
+                        (item.occupant?.[metric.key] ?? 0) < 0,
+                      'manual-start-time-modal__delay_ahead':
+                        (item.occupant?.[metric.key] ?? 0) > 0
+                    }"
+                    >{{ formatDelayHours(item.occupant?.[metric.key]) }}</span
+                  >
+                </YTooltip>
+              </template>
             </label>
           </template>
         </div>
@@ -155,31 +168,12 @@
         <div aria-labelledby="manual-start-time-time-label" role="group">
           <div
             id="manual-start-time-time-label"
-            class="manual-start-time-modal__label manual-start-time-modal__time-label"
+            class="manual-start-time-modal__label"
           >
             Установка времени
-            <YButton
-              aria-label="Добавить время в часах"
-              class="manual-start-time-modal__add"
-              data-testid="ManualStartTimeModal-Add-time"
-              :aria-controls="`${editorId}-additional-time`"
-              :aria-expanded="state.isAdditionOpen"
-              :disabled="props.submitting"
-              :size="SizesEnum.little"
-              :type="ButtonTypeEnum.ghost"
-              @click="openAdditionalTime"
-            >
-              <YIcon
-                aria-hidden="true"
-                :height="20"
-                :name="IconNameEnum.plus"
-                :width="20"
-              />
-            </YButton>
           </div>
 
           <div
-            ref="timeEditor"
             class="manual-start-time-modal__time-editor"
             @keydown.enter="handleTimeEnter"
           >
@@ -192,18 +186,23 @@
               @update:model-value="handleTimeChange"
             />
 
-            <YInputNumber
-              v-if="state.isAdditionOpen"
-              :id="`${editorId}-additional-time`"
-              class="manual-start-time-modal__addition-input"
-              data-testid="ManualStartTimeModal-Additional-time"
-              input-message="Добавить время в часах"
-              :disabled="props.submitting"
-              :max="8760"
-              :min="0"
-              :model-value="state.additionalHours"
-              @update:model-value="updateAdditionalTime"
-            />
+            <label class="manual-start-time-modal__addition-field">
+              <span class="manual-start-time-modal__addition-input-label">
+                Смещение времени в формате чч:мм
+              </span>
+              <YInputNumber
+                :id="`${editorId}-additional-time`"
+                class="manual-start-time-modal__addition-input"
+                data-testid="ManualStartTimeModal-Additional-time"
+                input-message=""
+                hours-minutes-format
+                :disabled="props.submitting"
+                :max="8760"
+                :min="-8760"
+                :model-value="state.additionalHours"
+                @update:model-value="updateAdditionalTime"
+              />
+            </label>
           </div>
         </div>
       </div>
@@ -272,6 +271,7 @@
 
 <script setup lang="ts">
 import type {
+  ResourceQueuePosition,
   ResourceQueueRef,
   ResourceQueueSnapshot
 } from '@/api/interface/resource-queue-snapshot';
@@ -293,18 +293,12 @@ import {
   InputNumber as YInputNumber,
   Modal as YModal,
   SizesEnum,
-  TimePicker as YTimePicker
+  TimePicker as YTimePicker,
+  Tooltip as YTooltip
 } from '@pksep/yui';
 import type { IOption } from '@/components/interface';
-import {
-  computed,
-  nextTick,
-  reactive,
-  ref,
-  useId,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { getTimeHoursFromMinutes } from '@/utils/time';
+import { computed, reactive, ref, useId, useTemplateRef, watch } from 'vue';
 
 defineOptions({ name: 'ManualStartTimeModal' });
 
@@ -359,13 +353,57 @@ const queueKey = (item: ResourceQueueRef): string =>
   item.taskId
     ? `task:${item.taskId}`
     : `${item.operationPositionId}:${item.assignmentId ?? 0}`;
-/** Показывает точки вставки только для уже автоматической работы. */
-const selectionOptions = computed<IManualStartTimeReference[]>(() =>
-  (props.queueSnapshot?.items ?? []).map(item => ({
-    ...item,
-    key: queueKey(item)
-  }))
-);
+
+const delayMetrics = [
+  { key: 'productionDelay', title: 'Просрочка изготовления, ч' },
+  {
+    key: 'workStartReadinessDelay',
+    title: 'Просрочка готовности начала работ, ч'
+  }
+] as const;
+
+/** Показывает часы в формате таблицы ПЗ, а для отсутствующего значения оставляет прочерк. */
+const formatDelayHours = (minutes: number | null | undefined): string => {
+  return minutes == null ? '-' : getTimeHoursFromMinutes(minutes);
+};
+
+/** Дату вставки задаёт предыдущая работа, а просрочки принадлежат занимающей место. */
+const selectionOptions = computed((): IManualStartTimeReference[] => {
+  const snapshot = props.queueSnapshot;
+  const items = snapshot?.items ?? [];
+  const options = [
+    {
+      key: 'start',
+      label: 'В начало',
+      availableStart: snapshot?.queueStart ?? null
+    },
+    ...items.map(item => ({
+      key: queueKey(item),
+      label: item.label,
+      availableStart: item.availableStart
+    }))
+  ];
+
+  // Старый ответ не сообщает, занимает ли выбранная работа место в очереди.
+  if (snapshot?.sourcePosition === undefined) return options;
+
+  const occupants: ResourceQueuePosition[] = [...items];
+  if (snapshot.sourcePosition) {
+    const after = snapshot.sourceAfter
+      ? queueKey(snapshot.sourceAfter)
+      : 'start';
+    const currentIndex = options.findIndex(option => option.key === after);
+    if (currentIndex < 0) return options;
+
+    occupants.splice(currentIndex, 0, snapshot.sourcePosition);
+  }
+
+  return options.map((option, index) => ({
+    ...option,
+    occupant: occupants[index]
+  }));
+});
+
 const selectedQueueItem = computed<
   ResourceQueueSnapshot['items'][number] | undefined
 >(() =>
@@ -417,10 +455,8 @@ watch(
 );
 const timePicker =
   useTemplateRef<InstanceType<typeof YTimePicker>>('timePicker');
-const timeEditor = useTemplateRef<HTMLDivElement>('timeEditor');
 const state = reactive<IManualStartTimeDraft>({
   selectedDate: null,
-  isAdditionOpen: false,
   additionalHours: 0
 });
 const calendarIcons = [
@@ -432,34 +468,15 @@ const calendarIcons = [
   { slot: 'years-icon-right', name: IconNameEnum.chevronRight }
 ];
 
-/** Раскрывает единственное поле дробных часов и переводит в него фокус. */
-const openAdditionalTime = async (): Promise<void> => {
-  if (props.submitting) return;
-
-  // Повторный клик сохраняет введённую длительность и не создаёт новый инпут.
-  state.isAdditionOpen = true;
-
-  await nextTick();
-
-  // Ждём появления инпута, не возвращая фокус в уже закрытое окно.
-  if (!props.open || props.submitting) return;
-
-  timeEditor.value
-    ?.querySelector<HTMLInputElement>(
-      `[id="${editorId}-additional-time"] input`
-    )
-    ?.focus();
-};
-
-/** Хранит числовую прибавку отдельно от выбранной исходной даты. */
+/** Хранит смещение в дробных часах отдельно от выбранной исходной даты. */
 const updateAdditionalTime = (value: number | string): void => {
   const amount = Number(String(value).replace(',', '.'));
 
-  // Дробные часы допустимы; прежний предел часов и неотрицательность сохранены.
+  // Отрицательные часы сдвигают начало назад в пределах того же годового лимита.
   if (
     props.submitting ||
     !Number.isFinite(amount) ||
-    amount < 0 ||
+    amount < -8760 ||
     amount > 8760
   )
     return;
@@ -469,8 +486,7 @@ const updateAdditionalTime = (value: number | string): void => {
 
 /** Удаляет прибавку при завершении редактирования или смене строки. */
 const clearAdditionalTime = (): void => {
-  // Новый сеанс начинается со скрытого поля и нулевой прибавки.
-  state.isAdditionOpen = false;
+  // Новый сеанс начинается с нулевого смещения в постоянно видимом поле.
   state.additionalHours = 0;
 };
 
@@ -550,7 +566,7 @@ const saveStartTime = (): void => {
   const additionalMinutes = Math.round(state.additionalHours * 60);
 
   // ПЗ считает рабочие интервалы на сервере по актуальному графику адресата.
-  if (props.useWorkCalendar && additionalMinutes > 0) {
+  if (props.useWorkCalendar && additionalMinutes !== 0) {
     emit('unmount-submit', new Date(state.selectedDate), additionalMinutes);
 
     return;
@@ -616,11 +632,10 @@ watch(
       isOpen &&
       typeof initialHours === 'number' &&
       Number.isFinite(initialHours) &&
-      initialHours >= 0 &&
+      initialHours >= -8760 &&
       initialHours <= 8760
     ) {
       state.additionalHours = initialHours;
-      state.isAdditionOpen = true;
     }
   },
   { immediate: true }
@@ -658,10 +673,9 @@ watch(
 
 .manual-start-time-modal__queue-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(max-content, 12fr) minmax(0, 11fr);
   grid-template-rows: auto 264px;
-  column-gap: 24px;
-  row-gap: 12px;
+  gap: 12px;
 }
 
 .manual-start-time-modal__queue-label {
@@ -672,7 +686,7 @@ watch(
 
 .manual-start-time-modal__queue {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
   align-content: start;
   gap: 10px 6px;
@@ -680,15 +694,12 @@ watch(
   overflow-x: hidden;
   /* Оставляем место для рамки и фокуса у краёв прокручиваемой области. */
   padding: 3px 8px 3px 3px;
-  scrollbar-color: var(--text-link) transparent;
-  scrollbar-width: thin;
 }
 
 .manual-start-time-modal__queue-option {
   box-sizing: border-box;
   position: relative;
   display: flex;
-  justify-content: center;
   align-items: center;
   min-width: 0;
   min-height: 28px;
@@ -701,10 +712,22 @@ watch(
   cursor: pointer;
 }
 
-.manual-start-time-modal__queue-start {
-  grid-column: 1 / -1;
-  white-space: normal;
-  text-align: center;
+.manual-start-time-modal__queue-option > span:first-of-type {
+  flex: 1;
+  margin-right: 3px;
+}
+
+.manual-start-time-modal__delay,
+.manual-start-time-modal__separator {
+  color: var(--text-secondary);
+}
+
+.manual-start-time-modal__delay_overdue {
+  color: var(--status-errorDark);
+}
+
+.manual-start-time-modal__delay_ahead {
+  color: var(--status-success);
 }
 
 .manual-start-time-modal__queue-option input {
@@ -769,6 +792,10 @@ watch(
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 200px auto;
   }
+
+  .manual-start-time-modal__queue-option > span:first-of-type {
+    white-space: normal;
+  }
 }
 
 .manual-start-time-modal__title {
@@ -794,14 +821,12 @@ watch(
   line-height: 20px;
 }
 
-.manual-start-time-modal__time-label {
-  gap: 4px;
-}
-
 .manual-start-time-modal__time-editor {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   align-content: start;
+  width: 263px;
+  max-width: 100%;
 }
 
 /* Встраиваем штатные часы над прибавкой, а циферблат — под ней. */
@@ -823,7 +848,7 @@ watch(
 }
 
 /* Назначение прибавки доступно скринридеру без лишней подписи над полем. */
-.manual-start-time-modal__addition-input :deep(legend) {
+.manual-start-time-modal__addition-input-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -831,31 +856,40 @@ watch(
   clip-path: inset(50%);
 }
 
-.manual-start-time-modal__content .manual-start-time-modal__add {
-  justify-content: center;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
-  padding: 0;
-  color: var(--text-link);
+.manual-start-time-modal__addition-field {
+  display: block;
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
+  margin-top: 16px;
 }
 
 .manual-start-time-modal__content .manual-start-time-modal__addition-input {
   box-sizing: border-box;
-  grid-row: 2;
   grid-template-columns: minmax(0, 1fr) min-content;
   width: 100%;
   min-width: 0;
-  max-width: 217px;
-  margin: 16px 0 0;
+  height: 80px;
+  margin: 0;
   background: var(--surface-input-secondary);
 }
 
 .manual-start-time-modal__addition-input :deep(input) {
   width: 100%;
   min-width: 0;
+  height: 100%;
   padding: 10px 6px;
+  font-size: 55px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Размер каждой стрелки соответствует увеличенному полю смещения. */
+.manual-start-time-modal__content
+  .manual-start-time-modal__addition-input
+  :deep(.input-yui-kit__buttons button) {
+  width: 30px;
+  height: 20px;
 }
 
 /* Сохраняем оформление календаря из штатной панели выбора даты и времени. */

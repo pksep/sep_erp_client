@@ -1,14 +1,15 @@
 <template>
   <ModalRight
     class="short-information__modal"
-    data-tour-id="ModalCbed-Main"
+    display-close-btn
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalCbed-Main' : undefined"
     :is-error="state.isFetchError"
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateCbedForModal"
-    @unmount-support="startThisTour"
   >
     <template #title> Краткая информация о Cборочной единице </template>
 
@@ -20,6 +21,7 @@
         <div class="short-information__informations">
           <div
             class="short-information__information"
+            data-tour-id="ModalCbed-Name"
             :data-testid="`${props.dataTestid}-Section-Information`"
           >
             <span
@@ -51,6 +53,7 @@
 
           <div
             class="short-information__information"
+            data-tour-id="ModalCbed-Designation"
             :data-testid="`${props.dataTestid}-Information-Designation`"
           >
             <span
@@ -83,6 +86,7 @@
 
           <div
             class="short-information__information"
+            data-tour-id="ModalCbed-Discontinued"
             :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
           >
             <span
@@ -157,6 +161,7 @@
           <MediaSlider
             ref="mediaSliderRef"
             class="short-information__slider"
+            data-tour-id="ModalCbed-MediaSlider"
             :data="state.selectedCbEd.documents || []"
             :data-testid="`${props.dataTestid}-MediaSlider`"
           />
@@ -165,6 +170,7 @@
         <TableDocument
           :key="state.selectedCbEd.id"
           class="short-information__document"
+          data-tour-id="ModalCbed-Documents"
           permission-resource="files.attachments.cbed"
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-TableDocument`"
@@ -174,6 +180,7 @@
         <Specification
           :key="state.selectedCbEd.id"
           class="short-information__specification"
+          data-tour-id="ModalCbed-Specification"
           title="Спецификация"
           disabled
           :data-testid="`${props.dataTestid}-Specification`"
@@ -189,6 +196,7 @@
         >
           <h4
             class="short-information__category-title"
+            data-tour-id="ModalCbed-Characteristics"
             :data-testid="`${props.dataTestid}-CategoryCharactestic-Title`"
           >
             Характеристики
@@ -203,17 +211,20 @@
             >
               <span
                 class="short-information__characteristic-title short-information__characteristic-title__blue"
+                data-tour-id="ModalCbed-CharacteristicName"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
               </span>
               <span
                 class="short-information__characteristic-title short-information__characteristic-title__blue"
+                data-tour-id="ModalCbed-CharacteristicUnit"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 ЕИ
               </span>
               <span
                 class="short-information__characteristic-title short-information__characteristic-title__blue"
+                data-tour-id="ModalCbed-CharacteristicValue"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >Значение
               </span>
@@ -234,16 +245,21 @@
                 class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
-                {{ har.ez }}
+                {{ isHourUnit(har.ez) ? 'чч:мм' : har.ez }}
               </span>
               <span
                 class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
-                >{{ har?.znach }}
+                >{{
+                  isHourUnit(har?.ez)
+                    ? getTimeFromHour(Number(har?.znach))
+                    : har?.znach
+                }}
               </span>
             </div>
             <div
               class="short-information__characteristic-scoped short-information__characteristic_har"
+              data-tour-id="ModalCbed-MetalworkingTime"
               :data-testid="`${props.dataTestid}-Characteristic-Table`"
             >
               <span
@@ -256,20 +272,23 @@
                 class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
-                ч
+                чч:мм
               </span>
               <span
                 class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{
-                  calculateProducitonTime(
-                    state.selectedCbEd?.production_time_metalloworking
+                  getDurationFromMinutes(
+                    calculateProducitonTime(
+                      state.selectedCbEd?.production_time_metalloworking
+                    )
                   )
                 }}
               </span>
             </div>
             <div
               class="short-information__characteristic-scoped short-information__characteristic_har"
+              data-tour-id="ModalCbed-AssemblyTime"
               :data-testid="`${props.dataTestid}-Characteristic-Table`"
             >
               <span
@@ -282,21 +301,24 @@
                 class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
-                ч
+                чч:мм
               </span>
               <span
                 class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >
                 {{
-                  calculateProducitonTime(
-                    state.selectedCbEd?.production_time_assemble
+                  getDurationFromMinutes(
+                    calculateProducitonTime(
+                      state.selectedCbEd?.production_time_assemble
+                    )
                   )
                 }}
               </span>
             </div>
             <div
               class="short-information__characteristic-scoped short-information__characteristic_har"
+              data-tour-id="ModalCbed-TotalLaborTime"
               :data-testid="`${props.dataTestid}-Characteristic-Table`"
             >
               <span
@@ -309,20 +331,20 @@
                 class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
-                ч
+                чч:мм
               </span>
               <span
                 class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{
-                  Number(
+                  getDurationFromMinutes(
                     calculateProducitonTime(
                       state.selectedCbEd?.production_time_metalloworking
                     ) +
                       calculateProducitonTime(
                         state.selectedCbEd?.production_time_assemble
                       )
-                  ).toFixed(2)
+                  )
                 }}
               </span>
             </div>
@@ -331,6 +353,7 @@
         <div
           v-if="state.selectedCbEd?.parametrs"
           class="short-information__category"
+          data-tour-id="ModalCbed-Parameters"
           :data-testid="`${props.dataTestid}-Parameters-Category`"
         >
           <h4
@@ -466,6 +489,11 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import {
+  getDurationFromMinutes,
+  getTimeFromHour,
+  isHourUnit
+} from '@/utils/time';
 import { useTour } from '@/extensions/use-tour';
 import { modalCbedTour } from './modal-cbed.tour';
 /**
@@ -610,10 +638,13 @@ const showTechProcess = () => {
   state.isShowTechProcessModal = true;
 };
 
+/** Возвращает исходные минуты трудоёмкости для форматирования после суммирования. */
 const calculateProducitonTime = (operationTime: ProductionTimeType): number => {
   if (!operationTime) return 0;
   const productionTime = new OperationTime(operationTime);
-  return Number((productionTime.count / 60).toFixed(2));
+  // Не округляем отдельные виды работ до расчёта общей длительности.
+
+  return productionTime.count;
 };
 
 const openDrafts = async () => {

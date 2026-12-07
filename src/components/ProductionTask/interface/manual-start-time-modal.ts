@@ -1,4 +1,5 @@
 import type {
+  ResourceQueuePosition,
   ResourceQueueRef,
   ResourceQueueSnapshot
 } from '@/api/interface/resource-queue-snapshot';
@@ -14,12 +15,12 @@ export type ManualStartTimeMode = 'automatic' | 'manual';
 export interface IManualStartTimeReference {
   key: string;
   label: string;
-  availableStart: Date;
+  availableStart: Date | null;
+  occupant?: ResourceQueuePosition;
 }
 
 export interface IManualStartTimeDraft {
   selectedDate: Date | null;
-  isAdditionOpen: boolean;
   /** Длительность в дробных часах: 1,50 = 1 час 30 минут. */
   additionalHours: number;
 }
@@ -39,7 +40,7 @@ export interface IManualStartTimeModalProps extends IYModal {
   canMakeAutomatic?: boolean;
   isManualStartTime?: boolean;
   startTime?: Date | string | null;
-  /** Начальная прибавка в дробных часах; переданное значение сразу раскрывает поле. */
+  /** Начальное смещение в дробных часах, включая отрицательные значения. */
   initialAdditionalHours?: number | null;
   title?: string;
   showReset?: boolean;

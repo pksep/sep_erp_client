@@ -41,17 +41,6 @@ export const createProductionTaskTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="CreateProductionTask-ComplectationReadinessFilter"]'
-    },
-    content: {
-      title: 'Фильтр по готовности к комплектации',
-      description:
-        'Фильтрует по готовности к комплектации. В скобках указано количество готовых сборок.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="CreateProductionTask-OrderFilter"]' },
     content: {
       title: 'Фильтр по заказу',
@@ -74,6 +63,17 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Фильтр по производственным заданиям',
       description: 'Фильтрует по выбранным производственным заданиям.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CreateProductionTask-ComplectationReadinessFilter"]'
+    },
+    content: {
+      title: 'Фильтр по готовности к комплектации',
+      description:
+        'Фильтрует по готовности к комплектации. В скобках указано количество готовых сборок.'
     }
   },
   {
@@ -146,7 +146,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CommonTable-Column-Tip-7"]' },
     content: {
       title: 'Тип',
-      description: 'Тип позиции: сборочная единица или изделие.'
+      description: 'Тип сущности — сборочная единица или изделие.'
     }
   },
   {
@@ -254,7 +254,7 @@ export const createProductionTaskTour: TourStep[] = [
         '[data-tour-id="CommonTable-Column-VremyaIzgotovleniya1ShtChMin-19"]'
     },
     content: {
-      title: 'Время изготовления 1 шт ч/мин',
+      title: 'Время изготовления 1 шт чч:мм',
       description:
         'Суммарное время изготовления одной единицы по всем операциям технологического процесса.'
     }
@@ -291,7 +291,7 @@ export const createProductionTaskTour: TourStep[] = [
         '[data-tour-id="CommonTable-Column-VremyaIzgotovleniyaSvoeChMin-23"]'
     },
     content: {
-      title: 'Время изготовления СВОЕ ч/мин',
+      title: 'Время изготовления СВОЕ чч:мм',
       description:
         'Расчётное время изготовления введённого количества по операциям технологического процесса.'
     }
@@ -407,11 +407,11 @@ export const getCreateProductionTaskTour = (
   // Общие столбцы показывают изделия и сборки вместо деталей.
   const assemblyColumnDescriptions: Record<string, string> = {
     '[data-tour-id="CommonTable-Column-Izobrazhenie-6"]':
-      'Изображение позиции.',
+      'Изображение сущности.',
     '[data-tour-id="CommonTable-Column-Oboznachenie-8"]':
-      'Обозначение позиции.',
+      'Обозначение сущности.',
     '[data-tour-id="CommonTable-Column-Naimenovanie-9"]':
-      'Наименование позиции.'
+      'Наименование сущности.'
   };
 
   // Оставляем общий порядок тура и заменяем только тексты режимных шагов.

@@ -14,15 +14,18 @@
         :data-testid="`${props.dataTestid}-Accordion-Button`"
         :is-open="opened"
       />
-      <h3 v-if="title" :data-testid="`${props.dataTestid}-Title`">
-        {{ props.title }}
-      </h3>
+      <slot name="title">
+        <h3 v-if="title" :data-testid="`${props.dataTestid}-Title`">
+          {{ props.title }}
+        </h3>
+      </slot>
     </div>
     <transition name="fade">
       <div
-        v-if="opened"
+        v-if="opened || props.keepMounted"
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
+        :hidden="props.keepMounted && !opened"
       >
         <slot />
       </div>
@@ -130,6 +133,10 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 15px;
+}
+
+.accordion__content[hidden] {
+  display: none;
 }
 
 .fade-enter-active {

@@ -15,10 +15,10 @@
     >
       <YButton
         class="table-excel-export-control__button"
-        type="outline"
         :data-testid="`${props.dataTestid}-Button`"
         :disabled="isTriggerDisabled"
         :size="props.buttonSize"
+        :type="props.buttonType"
         @click="openColumnSelection"
       >
         <template v-if="props.buttonIcon" #left-icon>
@@ -106,6 +106,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDurationLabel } from '@/utils/time';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import type { TableExcelExportControlProps } from './interface/table-excel-export-control';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
@@ -125,6 +126,7 @@ import {
 const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
   buttonLabel: 'Экспорт в EXCEL',
+  buttonType: 'primary',
   buttonSize: 'small',
   submitLabel: 'Экспортировать',
   disabled: false,
@@ -158,7 +160,7 @@ const isSubmitting = computed<boolean>(() =>
 const columns = computed(() =>
   Object.entries(props.columnDefinitions).map(([field, definition]) => ({
     field,
-    label: definition.header,
+    label: formatDurationLabel(definition.header),
     group: definition.group
   }))
 );

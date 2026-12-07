@@ -126,6 +126,7 @@
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
+            button-type="outline"
             data-tour-id="ModalDeficitForObject-ExcelExport"
             disabled-reason="Сначала загрузите таблицы дефицита"
             selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:excel"

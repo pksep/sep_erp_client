@@ -98,14 +98,14 @@ describe('Онлайн-табло по ПЗ: просрочки внутри к�
       wrapper
         .findAll('.table-td-operation__delay-value')
         .map(value => value.text())
-    ).toEqual(['-0.50', '-0.50', '-0.50', '1.00', '-2.00', '0.00']);
+    ).toEqual(['-00:30', '-00:30', '-00:30', '01:00', '-02:00', '00:00']);
     expect(
       wrapper
         .findAll(
           '[data-testid="OperationTableProduction-tdWorkStartReadinessDelay"]'
         )
         .map(cell => cell.text())
-    ).toEqual(['10.00', '10.00']);
+    ).toEqual(['10:00', '10:00']);
 
     await wrapper.setProps({
       items: [
@@ -129,6 +129,6 @@ describe('Онлайн-табло по ПЗ: просрочки внутри к�
       wrapper
         .findAll('.table-td-operation__delay-value')
         .map(value => value.text())
-    ).toEqual(['0.00', '—', '1.50', '1.00', '-2.00', '0.00']);
+    ).toEqual(['00:00', '—', '01:30', '01:00', '-02:00', '00:00']);
   });
 });

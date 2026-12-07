@@ -44,11 +44,11 @@
         >
           <YTooltip
             class="table-pt-by-entity__tooltip"
-            hint="Просрочка расчётного начала работ, ч"
+            hint="Просрочка расчётного начала работ, чч:мм"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay-Tooltip`"
           >
-            Просрочка расчётного начала работ, ч
+            Просрочка расчётного начала работ, чч:мм
           </YTooltip>
         </YTableTh>
 
@@ -173,6 +173,7 @@
           :key="`${task.id}-${item.id}`"
           class="table-pt-by-entity__row table-pt-by-entity__row_entity"
           :class="{
+            'production-task-parent-row': props.highlightParentRows,
             'table-pt-by-entity__row_not-deficit': props.summaryByParent
               ? getSummaryDeficit(task) === 0
               : item.deficit === 0
@@ -390,6 +391,8 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
   openInNewTab(route.fullPath);
 };
 </script>
+
+<style src="./production-task-parent-highlight.css"></style>
 
 <style scoped>
 th.table-pt-by-entity__th {

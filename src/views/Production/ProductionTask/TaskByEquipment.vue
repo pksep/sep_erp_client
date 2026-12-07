@@ -7,6 +7,7 @@
     <template #title> Производственные задания по оборудованию </template>
 
     <template #default>
+      <ViewportTableControls :container="queueTableContainer" />
       <div
         id="task-by-equipment-content"
         class="task-by-equipment__content"
@@ -67,6 +68,7 @@
             <WorkloadExecuterTable
               class="task-by-equipment__workload-table"
               data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              hours-minutes-format
               show-start-workload
               :executers="stateWorkload.items"
               :is-loading="stateWorkload.isLoading"
@@ -95,6 +97,22 @@
                 :type="AccordionTypeEnum.white"
                 @unmount-toggle="handleAutomaticAccordionToggle"
               >
+                <template #title>
+                  <div class="task-by-equipment__queue-heading">
+                    <h3>Производственные задания</h3>
+                    <QueueViolationNotice
+                      data-testid="TaskByEquipment-QueueViolation"
+                      :container="queueTableContainer"
+                      :disabled="
+                        stateAutomatic.loader || resourceQueue.busy.value
+                      "
+                      :load-target="loadAutomaticQueueViolation"
+                      :open-table="() => handleAutomaticAccordionToggle(true)"
+                      :violation="stateAutomatic.data.queueViolation"
+                      @busy-change="isNavigatingQueueViolation = $event"
+                    />
+                  </div>
+                </template>
                 <div
                   id="task-by-equipment-automatic-print-content"
                   class="task-by-equipment__print-content"
@@ -107,6 +125,7 @@
                       title="Установка начала работ"
                       is-select-time
                       is-small
+                      show-today-button
                       :set-date="date"
                       @change="handleChangeDate"
                     />
@@ -153,6 +172,25 @@
                     >
                       Сбросить порядок операций
                     </YButton>
+                    <YButton
+                      class="task-by-equipment__reset-queue no-print"
+                      data-testid="TaskByEquipment-FormQueue"
+                      data-tour-id="TaskByEquipment-FormQueue"
+                      size="small"
+                      title="Расставить работы выбранного станка от установленного начала"
+                      pill
+                      :disabled="
+                        resourceQueue.busy.value ||
+                        !resourceQueue.canForm.value ||
+                        !permissionsStore.canRequirement(
+                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                        )
+                      "
+                      :type="ButtonTypeEnum.primary"
+                      @click="formEquipmentQueue"
+                    >
+                      Сформировать ёлочку
+                    </YButton>
                     <SettingsChip
                       v-model="isOpen"
                       class="task-by-equipment__settings no-print"
@@ -161,18 +199,36 @@
                     />
                   </div>
 
-                  <div class="task-by-equipment__table-layout">
+                  <div
+                    ref="queueTableContainer"
+                    class="task-by-equipment__table-layout"
+                  >
                     <ExecutiveEquipment
                       ref="automaticExecutiveEquipment"
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
                       allow-operation-split
+                      hours-minutes-format
                       manage-manual-start-time
                       resource-queue-enabled
+                      :has-more-positions="
+                        stateAutomatic.loader ||
+                        stateAutomatic.tasks.length < stateAutomatic.itemsCount
+                      "
                       :items="stateAutomatic.tasks"
-                      :queue-busy="resourceQueue.busy.value"
-                      :queue-order="resourceQueue.order.value"
+                      :queue-busy="
+                        resourceQueue.busy.value ||
+                        personalResourceQueue.busy.value
+                      "
+                      :queue-order="
+                        personalResourceQueue.order.value ??
+                        resourceQueue.order.value ??
+                        (stateAutomatic.sort.length === 0
+                          ? resourceQueue.confirmedOrder.value
+                          : null)
+                      "
+                      :queue-start="savedQueueStart"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
@@ -183,6 +239,7 @@
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateAutomatic.totalInfo"
+                      @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-executer="
@@ -198,7 +255,10 @@
                       @unmount-change-responsible="handleChangeResponsible"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-edit-start-time="openManualStartTimeModal"
-                      @unmount-scroll="callPaginationAutomatic"
+                      @unmount-scroll="
+                        !isNavigatingQueueViolation &&
+                          callPaginationAutomatic($event)
+                      "
                       @unmount-search="handleSearchAutomatic"
                       @unmount-sort="handleSortAutomatic"
                       @unmount-split-operation="openOperationSplitModal"
@@ -306,9 +366,9 @@
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :queue-enabled="manualStartTimeModal.queueEnabled"
-          :queue-snapshot="resourceQueue.snapshot.value"
+          :queue-snapshot="selectedResourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
-          :submitting="resourceQueue.busy.value"
+          :submitting="selectedResourceQueue.busy.value"
           @make-automatic="makeSelectedWorkAutomatic"
           @queue-reset="resetSelectedOperation"
           @queue-submit="submitLocalQueue"
@@ -331,11 +391,13 @@ import type { ITaskByEquipmentPageProps } from './interface/task-resource-page';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
+  nextTick,
   computed,
   defineAsyncComponent,
   onMounted,
   onUnmounted,
   reactive,
+  ref,
   useTemplateRef,
   watch
 } from 'vue';
@@ -355,6 +417,7 @@ import {
   type ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNotice.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 
@@ -389,10 +452,18 @@ import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter'
 import type { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import ViewportTableControls from './ViewportTableControls.vue';
 
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
 );
+
+const queueTableContainer = useTemplateRef<HTMLDivElement>(
+  'queueTableContainer'
+);
+
+const isNavigatingQueueViolation = ref(false);
+const isFormingQueue = ref(false);
 
 const route = useRoute();
 const permissionsStore = usePermissionsStore();
@@ -404,6 +475,20 @@ const resourceQueue = useResourceProductionQueue(
   async (): Promise<void> => {
     await handleProductionTaskUpdated();
   }
+);
+const personalQueueUserId = ref<number | null>(null);
+const personalResourceQueue = useResourceProductionQueue(
+  () => ({
+    entityType: StockOrderType.ass,
+    resourceId: personalQueueUserId.value ?? 0
+  }),
+  async (): Promise<void> => {
+    await handleProductionTaskUpdated();
+  }
+);
+/** Начало детали с ответственным редактируется в общей очереди сотрудника. */
+const selectedResourceQueue = computed(() =>
+  personalQueueUserId.value ? personalResourceQueue : resourceQueue
 );
 const router = useRouter();
 const {
@@ -563,6 +648,9 @@ const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
 
+// Границу задаёт подтверждённое начало ресурса, включая поправку на рабочую смену.
+const savedQueueStart = ref<Date | null>(null);
+
 const props = withDefaults(defineProps<ITaskByEquipmentPageProps>(), {
   automaticEndDate: null,
   automaticStartDate: null,
@@ -593,6 +681,7 @@ const {
   handleSearch: handleSearchAutomatic,
   handleSort: handleSortAutomatic,
   changeEquipment: changeEquipmentAutomatic,
+  loadUntilQueueViolation: loadAutomaticQueueViolation,
   callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
   filters: {
@@ -668,12 +757,12 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 13
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
+    label: 'Просрочка готовности начала работ, чч:мм',
     field: tablesEnumConfig.workStartReadinessDelay,
     position: 14
   },
   {
-    label: 'Просрочка расчетного начала работ, ч',
+    label: 'Просрочка расчетного начала работ, чч:мм',
     field: tablesEnumConfig.calculatedStartTimeDelay,
     position: 16
   },
@@ -698,12 +787,12 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 20
   },
   {
-    label: 'Расчетное время выполнения ч/мин',
+    label: 'Расчетное время выполнения чч:мм',
     field: tablesEnumConfig.calculateAssembleTime,
     position: 21
   },
   {
-    label: 'Просрочка изготовления, ч',
+    label: 'Просрочка изготовления, чч:мм',
     field: tablesEnumConfig.productionDelay,
     position: 22
   },
@@ -718,7 +807,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 24
   },
   {
-    label: 'Время на изготовление ч/мин',
+    label: 'Время на изготовление чч:мм',
     field: tablesEnumConfig.timeToProduction,
     position: 25
   },
@@ -797,9 +886,31 @@ const { startThisTour: startTour } = useTour(
   orderedTaskByEquipmentTour
 );
 
+/** Дожидается пересчёта станка и обновления таблицы под стандартным лоадером. */
+const formEquipmentQueue = async (): Promise<void> => {
+  if (isFormingQueue.value || resourceQueue.busy.value) return;
+
+  isFormingQueue.value = true;
+  try {
+    await resourceQueue.formExecutorQueue();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось сформировать ёлочку',
+      'e'
+    );
+  } finally {
+    isFormingQueue.value = false;
+  }
+};
+
 const isPageLoading = computed<boolean>(() => {
   // Загрузка относится к единой таблице всех типов сущностей.
-  return stateAutomatic.loader;
+  return (
+    stateAutomatic.loader ||
+    isFormingQueue.value ||
+    resourceQueue.restoring.value
+  );
 });
 
 const equipmentName = computed<string>(() => {
@@ -1131,6 +1242,8 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
       minutes
     );
 
+    if (savedQueueStart.value?.getTime() === formattedDate.getTime()) return;
+
     // Передаем дату в calendar composable.
     handleChange(formattedDate);
   } else {
@@ -1138,7 +1251,7 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
     handleChange(null);
   }
 
-  // Сохраняем новое время только после emit change от календаря.
+  // Календарь и перенос границы используют один способ сохранения.
   await setTime();
 
   // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
@@ -1152,10 +1265,10 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
  * Сохраняет время начала работ оборудования.
  */
 const setTime = async (): Promise<void> => {
-  try {
-    const equipmentId = Number(route.params.equipmentId);
-    const requestedTime = date.value?.getTime();
+  const equipmentId = Number(route.params.equipmentId);
+  const requestedTime = date.value?.getTime();
 
+  try {
     // Сохраняем выбранное время для оборудования.
     const saved = await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
@@ -1172,6 +1285,7 @@ const setTime = async (): Promise<void> => {
 
     // Отображаем сохранённое начало с учётом рабочего календаря оборудования.
     date.value = new Date(saved.time);
+    savedQueueStart.value = date.value;
 
     if (date.value.getTime() !== requestedTime) {
       showMessage(
@@ -1181,6 +1295,15 @@ const setTime = async (): Promise<void> => {
       );
     }
   } catch (error) {
+    // После ошибки возвращаем календарю подтверждённое начало текущей очереди.
+    if (
+      savedQueueStart.value &&
+      Number(route.params.equipmentId) === equipmentId &&
+      date.value?.getTime() === requestedTime
+    ) {
+      date.value = savedQueueStart.value;
+    }
+
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -1206,15 +1329,37 @@ const reloadWorkload = async (equipmentId: number): Promise<void> => {
   });
 };
 
-/** Читает закреплённое начало очереди без повторного сохранения на сервер. */
+/** Показывает начало автоматической очереди или доступной смены оборудования. */
 const reloadStartTime = async (equipmentId: number): Promise<void> => {
   const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
 
   // Не применяем ответ старого оборудования после перехода на другую страницу.
   if (Number(route.params.equipmentId) !== equipmentId) return;
 
-  date.value = new Date(res?.time || Date.now());
+  // Сервер выбирает рабочее начало по календарю именно этого оборудования.
+  if (res?.time) date.value = new Date(res.time);
+  savedQueueStart.value = res?.id && res.time ? new Date(res.time) : null;
 };
+
+/** При открытии читаем строки только после завершения сохранённого переноса. */
+const loadEquipmentPage = async (equipmentId: number): Promise<void> => {
+  void reloadWorkload(equipmentId);
+  await Promise.all([
+    reloadStartTime(equipmentId),
+    resourceQueue.waitForInitialCalculation()
+  ]);
+  if (Number(route.params.equipmentId) === equipmentId)
+    await reloadTables(equipmentId);
+};
+
+watch(
+  () => route.params.equipmentId,
+  (equipmentId): void => {
+    // При переходе между ресурсами убираем прежнюю границу до ответа по новому.
+    savedQueueStart.value = null;
+    if (equipmentId) void loadEquipmentPage(Number(equipmentId));
+  }
+);
 
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
@@ -1257,6 +1402,14 @@ const openManualStartTimeModal = async (
   queueEnabled = false
 ): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
+  const row = stateAutomatic.tasks.find(
+    item =>
+      item.operationPosId === operationPositionId &&
+      (item.assignmentId ?? null) === assignmentId
+  );
+  personalQueueUserId.value = row?.isCnc
+    ? null
+    : row?.responsibleUser?.id ?? null;
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
@@ -1267,7 +1420,10 @@ const openManualStartTimeModal = async (
   // Остальные типы используют только даты работ, без изменения порядка очереди.
   try {
     if (queueEnabled)
-      await resourceQueue.load({ operationPositionId, assignmentId });
+      await selectedResourceQueue.value.load({
+        operationPositionId,
+        assignmentId
+      });
   } catch (error) {
     if (queueEnabled) closeManualStartTimeModal();
     showMessage(
@@ -1280,14 +1436,14 @@ const openManualStartTimeModal = async (
 
 /** Явно переводит только выбранную персональную работу в автоматическую очередь. */
 const makeSelectedWorkAutomatic = async (): Promise<void> => {
-  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
-    return;
+  const queue = selectedResourceQueue.value;
+  if (!manualStartTimeModal.operationPositionId || queue.busy.value) return;
   const source: ResourceQueueRef = {
     operationPositionId: manualStartTimeModal.operationPositionId,
     assignmentId: manualStartTimeModal.assignmentId
   };
   try {
-    await resourceQueue.makeAutomatic(source);
+    await queue.makeAutomatic(source);
     if (
       manualStartTimeModal.operationPositionId !== source.operationPositionId ||
       manualStartTimeModal.assignmentId !== source.assignmentId
@@ -1295,7 +1451,7 @@ const makeSelectedWorkAutomatic = async (): Promise<void> => {
       return;
     manualStartTimeModal.queueEnabled = true;
     manualStartTimeModal.isManualStartTime = false;
-    await resourceQueue.load(source);
+    await queue.load(source);
   } catch (error) {
     showMessage(
       '',
@@ -1312,8 +1468,9 @@ const submitLocalQueue = async (
   after: ResourceQueueRef | null
 ): Promise<void> => {
   if (!manualStartTimeModal.operationPositionId) return;
+  const queue = selectedResourceQueue.value;
   try {
-    await resourceQueue.move(
+    await queue.move(
       {
         operationPositionId: manualStartTimeModal.operationPositionId,
         assignmentId: manualStartTimeModal.assignmentId
@@ -1327,19 +1484,30 @@ const submitLocalQueue = async (
       isClientError(error) ? error.message : 'Не удалось изменить очередь',
       'e'
     );
-    await resourceQueue.load({
+    await queue.load({
       operationPositionId: manualStartTimeModal.operationPositionId,
       assignmentId: manualStartTimeModal.assignmentId
     });
   }
 };
 
-/** Перенос меняет только автоматические операции деталей выбранного станка. */
+/** Переставляет работу в её очереди по текущему назначению. */
 const moveLocalQueueByDrag = async (
   change: ResourceQueueDrag
 ): Promise<void> => {
   try {
-    await resourceQueue.drag(change);
+    if (resourceQueue.busy.value || personalResourceQueue.busy.value) return;
+    const item = stateAutomatic.tasks.find(
+      row =>
+        row.operationPosId === change.source.operationPositionId &&
+        (row.assignmentId ?? null) === change.source.assignmentId
+    );
+    if (!item) return;
+    personalQueueUserId.value = item.isCnc
+      ? null
+      : item.responsibleUser?.id ?? null;
+    await nextTick();
+    await selectedResourceQueue.value.drag(change);
   } catch (error) {
     showMessage(
       '',
@@ -1353,10 +1521,10 @@ const moveLocalQueueByDrag = async (
 
 /** Модальный сброс адресуется одной операции или доле выбранного оборудования. */
 const resetSelectedOperation = async (): Promise<void> => {
-  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
-    return;
+  const queue = selectedResourceQueue.value;
+  if (!manualStartTimeModal.operationPositionId || queue.busy.value) return;
   try {
-    await resourceQueue.reset({
+    await queue.reset({
       operationPositionId: manualStartTimeModal.operationPositionId,
       assignmentId: manualStartTimeModal.assignmentId
     });
@@ -1396,6 +1564,7 @@ const closeManualStartTimeModal = (): void => {
   manualStartTimeModal.isManualStartTime = false;
   manualStartTimeModal.initialAdditionalHours = undefined;
   manualStartTimeModal.queueEnabled = false;
+  personalQueueUserId.value = null;
 };
 
 watch(
@@ -1415,14 +1584,15 @@ const submitManualStartTime = async (
   additionalMinutes?: number
 ): Promise<void> => {
   // Без id позиции серверный запрос не формируем.
-  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
-    return;
+  const queue = selectedResourceQueue.value;
+  if (!manualStartTimeModal.operationPositionId || queue.busy.value) return;
 
-  resourceQueue.busy.value = true;
+  queue.busy.value = true;
 
   try {
     // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
     await fetchSetOperationPositionStartTime({
+      equipmentId: Number(route.params.equipmentId),
       operationPositionId: manualStartTimeModal.operationPositionId,
       ...(manualStartTimeModal.assignmentId
         ? { assignmentId: manualStartTimeModal.assignmentId }
@@ -1444,7 +1614,7 @@ const submitManualStartTime = async (
     // Неизвестные ошибки остаются на глобальном обработчике приложения.
     throw error;
   } finally {
-    resourceQueue.busy.value = false;
+    queue.busy.value = false;
   }
 };
 
@@ -1723,6 +1893,8 @@ onBeforeRouteUpdate(async (to, from) => {
   if (isPageEntityChanged(to.params, from.params)) {
     // Сбрасываем данные старого оборудования.
     reset();
+    // Новую очередь читаем после того, как маршрут переключится на её станок.
+    if (to.params.equipmentId !== from.params.equipmentId) return;
 
     // Загружаем общую загрузку для нового оборудования.
     reloadWorkload(equipmentId);
@@ -1746,14 +1918,7 @@ onMounted(async () => {
   }
 
   try {
-    // Получаем сохраненное время начала работ.
-    await reloadStartTime(equipmentId);
-
-    // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
-    reloadWorkload(equipmentId);
-
-    // Сразу загружаем все таблицы страницы.
-    await reloadTables(equipmentId);
+    await loadEquipmentPage(equipmentId);
   } catch (error) {
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
@@ -1773,9 +1938,30 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.task-by-equipment__queue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.task-by-equipment__queue-heading h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: var(--accordion-title-font-weight, 700);
+}
+
 .task-by-equipment__table-layout {
   /* Перестановка строк не должна переносить прокрутку вслед за якорем браузера. */
   overflow-anchor: none;
+}
+
+@media screen {
+  .task-by-equipment__table-layout {
+    /* Вместе с полем аккордеона вмещает выступающую кнопку целиком. */
+    padding-inline-start: 8px;
+  }
 }
 
 .task-by-equipment__content,
@@ -1796,10 +1982,6 @@ onUnmounted(() => {
   display: flex;
   gap: 10px;
   font-size: 18px;
-}
-
-.task-by-equipment__table {
-  max-height: calc(100vh - 344px);
 }
 
 .task-by-equipment__equipment {
@@ -1985,3 +2167,5 @@ onUnmounted(() => {
   min-width: 0;
 }
 </style>
+
+<style src="./production-task-column-selection.css"></style>

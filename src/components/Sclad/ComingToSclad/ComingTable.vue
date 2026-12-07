@@ -110,7 +110,7 @@
         <YTableTh
           class="coming-table__th coming-table__th_production-delay"
           data-tour-id="ComingTable-Column-ProductionDelay-12"
-          hint="Просрочка изготовления, ч"
+          hint="Просрочка изготовления, чч:мм"
           :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
         >
           Просрочка изготовления

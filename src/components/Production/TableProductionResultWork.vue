@@ -76,7 +76,7 @@
           :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
-          Затраченное время ч/мин
+          Затраченное время чч:мм
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -135,7 +135,7 @@
           class="center"
           :data-testid="`${dataTestid}-Row${item.id}-ExecutionTime`"
         >
-          {{ getTimeFromMinute(item.executionTime) }}
+          {{ getTimeFromMinute(item.executionTime, true) }}
         </YTableTd>
       </YTableRow>
 
@@ -154,7 +154,7 @@
           class="result-work__td result-work__td_all-time center"
           data-testid="ResultWork-TbodyRowTotal-AllTime"
         >
-          {{ getTimeFromMinute(totalTimeMinutes) }}
+          {{ getTimeFromMinute(totalTimeMinutes, true) }}
         </YTableTd>
       </YTableRow>
     </template>

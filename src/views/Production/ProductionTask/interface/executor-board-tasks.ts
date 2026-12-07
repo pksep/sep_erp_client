@@ -21,6 +21,7 @@ export interface IExecutorTaskDisplayContext {
 
 /** Только поля общего списка Board, используемые строками ПЗ по исполнителю. */
 export interface IExecutorBoardTask {
+  isProductionInProgress?: boolean;
   isAutomaticStartTime?: boolean;
   isManualStartTime?: boolean;
   id: number;
@@ -61,6 +62,7 @@ export interface IExecutorBoardTask {
 
 export interface IExecutorBoardTaskPage {
   items: {
+    isProductionInProgress?: boolean;
     task: IExecutorBoardTask;
     projectId: number;
     projectPrefix: string;

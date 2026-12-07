@@ -45,8 +45,12 @@ export function useKanbanDragScroll(
       return;
     }
 
-    const bounds = columns.getBoundingClientRect();
-    const scale = bounds.width / columns.offsetWidth || 1;
+    // Для страницы краями служат границы окна, а не высота всего документа.
+    const isPage = columns === document.scrollingElement;
+    const bounds = isPage
+      ? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+      : columns.getBoundingClientRect();
+    const scale = isPage ? 1 : bounds.width / columns.offsetWidth || 1;
     const x = pointerX;
     const y = pointerY;
     if (
@@ -61,7 +65,10 @@ export function useKanbanDragScroll(
     }
 
     const viewport = options.getViewport(x, y, columns);
-    const verticalBounds = viewport?.getBoundingClientRect();
+    const verticalBounds =
+      viewport === document.scrollingElement
+        ? bounds
+        : viewport?.getBoundingClientRect();
     const speedY = verticalBounds
       ? edgeSpeed(
           y,

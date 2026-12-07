@@ -261,50 +261,68 @@
             {{ mark.kol }}
           </YTableTd>
 
-          <!-- Подг.вр., н-ч/мин -->
+          <!-- Подг.вр., чч:мм -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-            {{ getTimeFromMinute(mark.operation_execution_time?.preTime ?? 0) }}
-          </YTableTd>
-
-          <!-- Всп.вр., н-ч/мин -->
-          <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-            {{
-              getTimeFromMinute(mark.operation_execution_time?.helperTime ?? 0)
-            }}
-          </YTableTd>
-
-          <!-- Маш.вр., н-ч/мин -->
-          <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
-            {{
-              getTimeFromMinute(mark.operation_execution_time?.mainTime ?? 0)
-            }}
-          </YTableTd>
-
-          <!-- Подг.вр., н-ч/мин -->
-          <YTableTd
-            class="center"
-            data-testid="ResultWork-TbodyRow-preparationTime"
-          >
-            {{ getTimeFromMinute(mark.operation_execution_time?.preTime ?? 0) }}
-          </YTableTd>
-
-          <!-- Всп.вр., н-ч/мин -->
-          <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
             {{
               getTimeFromMinute(
-                (mark.operation_execution_time?.helperTime ?? 0) * mark.kol
+                mark.operation_execution_time?.preTime ?? 0,
+                true
               )
             }}
           </YTableTd>
 
-          <!-- Маш.вр., н-ч/мин -->
+          <!-- Всп.вр., чч:мм -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
+            {{
+              getTimeFromMinute(
+                mark.operation_execution_time?.helperTime ?? 0,
+                true
+              )
+            }}
+          </YTableTd>
+
+          <!-- Маш.вр., чч:мм -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
+            {{
+              getTimeFromMinute(
+                mark.operation_execution_time?.mainTime ?? 0,
+                true
+              )
+            }}
+          </YTableTd>
+
+          <!-- Подг.вр., чч:мм -->
+          <YTableTd
+            class="center"
+            data-testid="ResultWork-TbodyRow-preparationTime"
+          >
+            {{
+              getTimeFromMinute(
+                mark.operation_execution_time?.preTime ?? 0,
+                true
+              )
+            }}
+          </YTableTd>
+
+          <!-- Всп.вр., чч:мм -->
+          <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
+            {{
+              getTimeFromMinute(
+                (mark.operation_execution_time?.helperTime ?? 0) * mark.kol,
+                true
+              )
+            }}
+          </YTableTd>
+
+          <!-- Маш.вр., чч:мм -->
           <YTableTd
             class="center"
             data-testid="ResultWork-TbodyRow-machineTime"
           >
             {{
               getTimeFromMinute(
-                (mark.operation_execution_time?.mainTime ?? 0) * mark.kol
+                (mark.operation_execution_time?.mainTime ?? 0) * mark.kol,
+                true
               )
             }}
           </YTableTd>
@@ -314,7 +332,7 @@
             class="center result-work__td_all-time"
             data-testid="ResultWork-TbodyRow-allTime"
           >
-            {{ getTimeFromMinute(mark.execution_time) }}
+            {{ getTimeFromMinute(mark.execution_time, true) }}
           </YTableTd>
         </YTableRow>
 
@@ -361,7 +379,7 @@
             data-testid="ResultWork-TbodyRowTotal-AllTime"
             data-tour-id="ResultWork-TbodyRowTotal-Alltime"
           >
-            {{ getTimeFromMinute(props.totalTime) }}
+            {{ getTimeFromMinute(props.totalTime, true) }}
           </YTableTd>
         </YTableRow>
       </template>

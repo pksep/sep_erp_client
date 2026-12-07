@@ -1,6 +1,10 @@
 <template>
   <section class="accessory" :data-testid="props.dataTestid">
-    <h3 class="accessory__headings" :data-testid="`${props.dataTestid}-Title`">
+    <h3
+      class="accessory__headings"
+      data-tour-id="Accessory-Heading"
+      :data-testid="`${props.dataTestid}-Title`"
+    >
       Принадлежность
     </h3>
 

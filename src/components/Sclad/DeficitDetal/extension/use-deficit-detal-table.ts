@@ -434,7 +434,7 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
 
       time = time / 60;
 
-      return time.toFixed(2);
+      return String(time);
     } catch (e) {
       console.error(e);
       return '0';

@@ -48,6 +48,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-CreateTask"]' },
+    content: {
+      title: 'Создать задачу для исполнителя',
+      description:
+        'Нажмите плюс рядом с фамилией, чтобы создать задачу для этого сотрудника. Исполнитель подставляется в форму. Выберите проект, доску и колонку, заполните задачу и сохраните её. После сохранения загрузка обновится.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
     content: {
       title: 'Задолженность',
@@ -60,7 +68,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Сегодня',
       description:
-        'Верхнее значение «время / дельта» показывает расчётное время работ со сроком готовности сегодня и отклонение от требуемого срока в часах. Например, «6.50 / -1.00» означает 6 часов 30 минут работ и отставание на 1 час; положительная дельта означает запас времени.<br><br>Фон ячейки зелёный, если дельта неотрицательная и расчётное время больше нуля. Отрицательная дельта окрашивает фон в красный. Если оба значения равны нулю, подсветки нет.<br><br>Нажмите на верхнее значение, чтобы открыть в новой вкладке страницу ПЗ оборудования или исполнителя с фильтром «Дата требуемой готовности на операцию» на сегодня.<br><br>Значок часов с плюсом рядом открывает «Установка рабочих часов». Настройка действует только на этот день для выбранного оборудования или исполнителя; после сохранения очередь работ пересчитывается.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#production-workload-today" target="_blank" class="link">Подробнее о показателях</a>.'
+        'Красная иконка вверху ячейки означает, что в этот день нет цепочки последовательных работ. При наведении на неё появляется подсказка «Ёлочка отсутствует».<br><br>Значение «время / дельта» показывает расчётное время работ со сроком готовности сегодня и отклонение от требуемого срока в часах. Например, «06:30 / -01:00» означает 6 часов 30 минут работ и отставание на 1 час; положительная дельта означает запас времени.<br><br>Фон ячейки зелёный, если дельта неотрицательная и расчётное время больше нуля. Отрицательная дельта окрашивает фон в красный. Если оба значения равны нулю, подсветки нет.<br><br>Нажмите на верхнее значение, чтобы открыть в новой вкладке страницу ПЗ оборудования или исполнителя с фильтром «Дата требуемой готовности на операцию» на сегодня.<br><br>Значок часов с плюсом рядом открывает «Установка рабочих часов». Настройка действует только на этот день для выбранного оборудования или исполнителя; после сохранения очередь работ пересчитывается.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#production-workload-today" target="_blank" class="link">Подробнее о показателях</a>.'
     }
   },
   {
@@ -74,7 +82,7 @@ export const taskByTOperationTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-DateRange"]' },
     content: {
-      title: 'Начало работ по операции',
+      title: 'Начало работ по операции (фильтр)',
       description:
         'Фильтрует по дате начала работ по операции за выбранный период.'
     }
@@ -107,6 +115,14 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Поиск',
       description: 'Поиск по обозначению и наименованию сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
+    content: {
+      title: 'Смена приоритета',
+      description:
+        'Перетащите работу на новое место в очереди того же исполнителя или станка. После перестановки начало этой работы будет рассчитываться автоматически. При отмене режим сохраняется.'
     }
   },
   {
@@ -236,7 +252,7 @@ export const taskByTOperationTour: TourStep[] = [
       element: '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -246,7 +262,7 @@ export const taskByTOperationTour: TourStep[] = [
       element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчетного начала работ, ч',
+      title: 'Просрочка расчетного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -274,7 +290,7 @@ export const taskByTOperationTour: TourStep[] = [
       element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой датой готовности и расчётной датой изготовления текущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Дата требуемой готовности на операцию − Расчётная дата изготовления на операцию.'
     }
@@ -319,6 +335,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-PrevOperationCell"]' },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]'
     },
@@ -329,11 +353,29 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-CurrentOperationCell"]'
+    },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
     content: {
       title: 'Следующая операция',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" class="link">Информация</a> о следующей операции технологического процесса.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-NextOperationCell"]' },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
     }
   },
 
@@ -356,7 +398,7 @@ export const taskByTOperationTour: TourStep[] = [
 ];
 
 export const taskByTOperationColumnTourSelectors: Partial<
-  Record<tablesEnumConfig, string>
+  Record<tablesEnumConfig, string | string[]>
 > = {
   [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
   [tablesEnumConfig.productionTaskId]:
@@ -397,12 +439,18 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.prevOperation]:
+  [tablesEnumConfig.prevOperation]: [
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
-  [tablesEnumConfig.currentOperation]:
+    '[data-tour-id="ExecutiveTable-PrevOperationCell"]'
+  ],
+  [tablesEnumConfig.currentOperation]: [
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
-  [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
+    '[data-tour-id="ExecutiveTable-CurrentOperationCell"]'
+  ],
+  [tablesEnumConfig.nextOperation]: [
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
+    '[data-tour-id="ExecutiveTable-NextOperationCell"]'
+  ]
 };
 
 export const taskByTOperationFooterTourSelectors = [

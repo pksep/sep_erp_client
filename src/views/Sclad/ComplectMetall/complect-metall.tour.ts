@@ -138,7 +138,7 @@ export const complectMetallTour: TourStep[] = [
       element: '[data-tour-id="TableOperation-ThCalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
@@ -168,7 +168,7 @@ export const complectMetallTour: TourStep[] = [
       element: '[data-tour-id="TableOperation-ThProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
@@ -201,6 +201,16 @@ export const complectMetallTour: TourStep[] = [
     content: {
       title: 'Предыдущая операция',
       description: 'Предыдущая операция для текущей позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComplectMetalloworkingTable-PrevOperationCell"]'
+    },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
     }
   },
   {
@@ -238,7 +248,7 @@ export const complectMetallTour: TourStep[] = [
         '[data-tour-id="ComplectMetalloworkingTable-Column-NormaVremeniChMin-16"]'
     },
     content: {
-      title: 'Норма времени ч/мин',
+      title: 'Норма времени чч:мм',
       description:
         'стандартная формула расчета времени, где за время берем текущую операцию, а за кол-во "заказано на складе"'
     }
@@ -269,7 +279,7 @@ export const complectMetallTour: TourStep[] = [
         '[data-tour-id="ComplectMetalloworkingTable-Column-OtrabotanoChMin-19"]'
     },
     content: {
-      title: 'Отработано ч/мин',
+      title: 'Отработано чч:мм',
       description:
         'сумма времен, считающихся по стандартной формуле расчета времени, где за время берем текущую операцию, а за кол-во кол-во по отметке'
     }
@@ -282,6 +292,16 @@ export const complectMetallTour: TourStep[] = [
     content: {
       title: 'Следующая операция',
       description: 'Информация о следующей операции технологического процесса.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComplectMetalloworkingTable-NextOperationCell"]'
+    },
+    content: {
+      title: 'Ячейка операции',
+      description:
+        'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
     }
   },
   {

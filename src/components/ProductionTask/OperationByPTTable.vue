@@ -58,7 +58,7 @@
           data-tour-id="OperationByPTTable-Column-VremyaVypolneniya1ShtChMin-4"
           :data-testid="`${dataTestid}-HeadRow-ThTimePerItem`"
         >
-          Время выполнения 1 шт ч/мин
+          Время выполнения 1 шт чч:мм
         </YTableTh>
 
         <YTableTh
@@ -90,7 +90,7 @@
           data-tour-id="OperationByPTTable-ReadinessDelay"
           :data-testid="`${dataTestid}-HeadRow-ThReadinessDelay`"
         >
-          Просрочка готовности начала работ, ч
+          Просрочка готовности начала работ, чч:мм
         </YTableTh>
 
         <YTableTh
@@ -98,7 +98,7 @@
           data-tour-id="OperationByPTTable-CalculatedStartTimeDelay"
           :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay`"
         >
-          Просрочка расчётного начала работ, ч
+          Просрочка расчётного начала работ, чч:мм
         </YTableTh>
 
         <TableThSort
@@ -138,7 +138,7 @@
           data-tour-id="OperationByPTTable-ProductionDelay"
           :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
         >
-          Просрочка изготовления, ч
+          Просрочка изготовления, чч:мм
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -401,7 +401,7 @@
             </YBaseFilter>
           </ProductionTaskExecuterCell>
 
-          <!-- Время выполнения 1 шт ч/мин -->
+          <!-- Время выполнения 1 шт чч:мм -->
           <YTableTd
             class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-TimePerItem`"
@@ -473,7 +473,7 @@
             />
           </YTableTd>
 
-          <!-- Просрочка готовности начала работ, ч -->
+          <!-- Просрочка готовности начала работ, чч:мм -->
           <YTableTd
             v-number-colored.isPositive
             class="operation-by-pt-table__td center"
@@ -482,7 +482,7 @@
             {{ formatDelay(operation.workStartReadinessDelay) }}
           </YTableTd>
 
-          <!-- Просрочка расчётного начала работ, ч -->
+          <!-- Просрочка расчётного начала работ, чч:мм -->
           <YTableTd
             v-number-colored.isPositive
             class="operation-by-pt-table__td center"
@@ -546,7 +546,7 @@
             />
           </YTableTd>
 
-          <!-- Просрочка изготовления, ч -->
+          <!-- Просрочка изготовления, чч:мм -->
           <YTableTd
             v-number-colored.isPositive
             class="operation-by-pt-table__td center"

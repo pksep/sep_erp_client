@@ -97,6 +97,10 @@
           v-for="(executer, idx) in itemsPrepared"
           :key="executer.executer.id"
           class="workload-executer-table__row"
+          :aria-current="executer.isSelected ? 'true' : undefined"
+          :class="{
+            'workload-executer-table__row_selected': executer.isSelected
+          }"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}`"
         >
           <!-- № -->
@@ -111,10 +115,33 @@
           <YTableTd
             v-permission-disabled="executerPermission"
             class="workload-executer-table__td link"
+            :class="{
+              'workload-executer-table__td_executer':
+                type === StockOrderType.ass
+            }"
             :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
             @click="handleClickOnExecuter(executer.executer.id)"
           >
             {{ executer.executer.label }}
+
+            <button
+              v-if="type === StockOrderType.ass"
+              v-permission-disabled="PROJECTS_PERMISSIONS.create"
+              aria-label="Создать задачу для исполнителя"
+              class="workload-executer-table__executer-plus"
+              data-tour-id="WorkloadExecuterTable-CreateTask"
+              title="Создать задачу для исполнителя"
+              type="button"
+              :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
+              @click.stop="openTaskModal(executer.executer)"
+            >
+              <YIcon
+                aria-hidden="true"
+                name="plus-cycle"
+                :height="16"
+                :width="16"
+              />
+            </button>
           </YTableTd>
 
           <!-- Задолжность -->
@@ -152,39 +179,22 @@
             ]"
             :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
           >
-            <span class="workload-executer-table__day-values">
+            <WorkloadDayCell :chains="executer.daysMap[date]?.chains">
               <YTooltip
+                v-if="
+                  executer.daysMap[date]?.normHours ||
+                  executer.daysMap[date]?.deltaTime
+                "
                 class="workload-executer-table__timing"
                 position="top-center"
                 title=""
                 type="black"
-                :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
+                :hint="`Время / дельта, чч:мм. Открыть задания на ${getLocalDate(date)}`"
                 @click="handleClickOnExecuter(executer.executer.id, date)"
               >
-                <template
-                  v-if="
-                    executer.daysMap[date]?.deltaTime !== 0 ||
-                    executer.daysMap[date]?.normHours !== 0
-                  "
-                >
-                  {{
-                    executer.daysMap[date]?.normHours
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.normHours
-                        )
-                      : 0
-                  }}
-                  /
-                  {{
-                    executer.daysMap[date]?.deltaTime
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.deltaTime
-                        )
-                      : 0
-                  }}
-                </template>
-
-                <template v-else> - </template>
+                {{ formatWorkloadDuration(executer.daysMap[date]?.normHours) }}
+                /
+                {{ formatWorkloadDuration(executer.daysMap[date]?.deltaTime) }}
               </YTooltip>
 
               <span
@@ -200,6 +210,7 @@
                   :has-readiness-delay="
                     executer.daysMap[date]?.hasReadinessDelay
                   "
+                  :hours-minutes-format="hoursMinutesFormat"
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
                   :workday-minutes="executer.daysMap[date]?.workdayMinutes"
                   @click="
@@ -216,36 +227,59 @@
                   @open="workdayEditor?.open($event)"
                 />
               </span>
-            </span>
+            </WorkloadDayCell>
           </YTableTd>
         </YTableRow>
       </template>
     </YTable>
+
+    <ModalTask
+      v-if="hasOpenedTaskModal"
+      draft-kind="task"
+      :data-testid="`${dataTestid}-CreateTaskModal`"
+      :initial-assignee-ids="initialAssigneeIds"
+      :initial-location="initialTaskLocation"
+      :is-saving="isTaskSaving"
+      :open="isTaskModalOpen"
+      :project-member-id="initialAssigneeIds[0] ?? null"
+      :users="taskUsers"
+      @unmount-close="closeTaskModal"
+      @unmount-save="createTask"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import WorkloadDayCell from './WorkloadDayCell.vue';
 import {
   IWorkloadDay,
   IWorkloadExecuterTableEmit,
   IWorkloadExecuterTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { getDurationFromMinutes } from '@/utils/time';
 import { usePermissionsStore } from '@/stores/permissions';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
-import { computed, ref } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import { WORKLOAD_PAGE_DAYS } from './constants';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
 import WorkloadWorkdayButton from './WorkloadWorkdayButton.vue';
 import type { IWorkloadWorkdayEditorExpose } from './interface';
+import useWorkloadTaskCreation from './extension/use-workload-task-creation';
 import {
   getWorkloadWeekday,
   isWorkloadWeekend
 } from './extension/workload-date';
+
+const ModalTask = defineAsyncComponent(
+  () => import('@/views/TaskBoard/ModalTask.vue')
+);
 
 defineOptions({
   name: 'WorkloadExecuterTable'
@@ -257,9 +291,31 @@ const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
 const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadExecuterTableProps>(), {
+  hoursMinutesFormat: true,
   dataTestid: 'WorkloadExecuterTable',
   isLoading: false
 });
+
+/** Форматирует минуты загрузки и дельты согласно настройке страницы. */
+const formatWorkloadDuration = (minutes = 0): string => {
+  // Все ресурсы используют один формат, включая нулевую длительность.
+  return getDurationFromMinutes(minutes);
+};
+
+const {
+  hasOpenedTaskModal,
+  isTaskModalOpen,
+  isTaskSaving,
+  initialTaskLocation,
+  initialAssigneeIds,
+  taskUsers,
+  openTaskModal,
+  closeTaskModal,
+  createTask
+} = useWorkloadTaskCreation(
+  /** Обновляет загрузку и список работ после подтверждённого создания задачи. */
+  (): void => emit('task-created')
+);
 
 /** При повторном чтении сохраняем готовые строки вместо замены их скелетонами. */
 const isInitialLoading = computed<boolean>(
@@ -293,7 +349,11 @@ const itemsPrepared = computed(() => {
     }
     return {
       ...executer,
-      daysMap
+      daysMap,
+      // Сопоставляем ID сотрудника, чтобы выделение сохранялось при обновлении строк.
+      isSelected:
+        props.type === StockOrderType.ass &&
+        props.selectedExecuterId === executer.executer.id
     };
   });
 });
@@ -451,6 +511,39 @@ th.workload-executer-table__th {
   cursor: pointer;
 }
 
+/* Плюс остаётся в ячейке имени и не перекрывает переход к заданиям. */
+.workload-executer-table__td_executer {
+  position: relative;
+  padding-right: 30px;
+}
+
+.workload-executer-table__executer-plus {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-brand);
+  background: transparent;
+  cursor: pointer;
+}
+
+.workload-executer-table__executer-plus:hover:not(:disabled),
+.workload-executer-table__executer-plus:focus-visible {
+  background-color: var(--surface-overlay);
+}
+
+.workload-executer-table__executer-plus:focus-visible {
+  outline: 2px solid var(--text-brand);
+  outline-offset: 1px;
+}
+
 .workload-executer-table__td:first-child {
   background-color: var(--surface-overlay);
 }
@@ -479,16 +572,30 @@ th.workload-executer-table__th {
   color: var(--status-errorDark);
 }
 
-/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
-.workload-executer-table__day-values {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  max-width: 100%;
-  text-align: center;
-  white-space: nowrap;
+/* Строка задаёт общий контур, не меняя размеры и заливки ячеек. */
+.workload-executer-table__row_selected {
+  --workload-row-outline: #000;
+  outline: 2px solid var(--workload-row-outline);
+  outline-offset: -2px;
+}
+
+/* Продолжаем контур на фоне позиционированной ячейки, не создавая табличных боксов. */
+.workload-executer-table__row_selected
+  > .workload-executer-table__td.workload-executer-table__td_executer {
+  border-top-color: var(--workload-row-outline);
+  border-bottom-color: var(--workload-row-outline);
+  background-origin: border-box;
+  background-image: linear-gradient(
+    to bottom,
+    var(--workload-row-outline) 2px,
+    transparent 2px calc(100% - 2px),
+    var(--workload-row-outline) calc(100% - 2px)
+  );
+}
+
+:global([data-theme='dark'] .workload-executer-table__row_selected),
+:global(.theme-dark .workload-executer-table__row_selected) {
+  --workload-row-outline: #fff;
 }
 
 .workload-executer-table__day-details {

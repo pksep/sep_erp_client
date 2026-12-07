@@ -10,7 +10,8 @@ import {
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { StockOrderType } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
+import { completedProductionRecalculation } from '@/extensions/use-production-recalculation-notification';
 import { mergeWorkloadWorkdays } from './merge-workload-workdays';
 import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 
@@ -27,7 +28,9 @@ export const getWorkloadExecuters = (
     const current: IWorkloadExecuter = assigned[id] || {
       executer: {
         id,
-        label: item.responsibleInfo?.login || item.responsibleInfo?.name
+        label: item.responsibleInfo?.login || item.responsibleInfo?.name,
+        // Табель связывает строку ERP с исполнителем задачи Board.
+        tabel: item.responsibleInfo?.tabel
       },
       isDebt: false,
       days: []
@@ -84,12 +87,17 @@ const useWorkloadExecuterTable = (
     isLoading: true
   });
   let pendingRequests = 0;
+  let requestRevision = 0;
+  let lastRequest: { type: StockOrderType; entity?: IWorkloadResourceFilter };
 
   /** Перечитывает две недели через канонический API без запросов по ячейкам. */
   const fetchWorkload = async (
     type: StockOrderType,
     entity?: IWorkloadResourceFilter
   ): Promise<void> => {
+    const revision = ++requestRevision;
+    lastRequest = { type, entity };
+
     /** Запрашивает общий период и обновляет строки загрузки ресурса. */
     const func = async (): Promise<void> => {
       // Сегодня входит в период, поэтому последний день отстоит на 13 дней.
@@ -110,6 +118,9 @@ const useWorkloadExecuterTable = (
         },
         ...entity
       });
+
+      // При пересчёте очереди более ранний ответ не должен вернуть старые интервалы.
+      if (revision !== requestRevision) return;
 
       // Сохраняем операции до агрегации: заголовок ПЗ использует тот же список, что и общая загрузка.
       state.data = res;
@@ -132,6 +143,11 @@ const useWorkloadExecuterTable = (
       state.isLoading = pendingRequests > 0;
     }
   };
+
+  // Общий сигнал приходит и тогда, когда очередь изменена на другой странице ПЗ.
+  watch(completedProductionRecalculation, async (): Promise<void> => {
+    if (lastRequest) await fetchWorkload(lastRequest.type, lastRequest.entity);
+  });
 
   return {
     state,

@@ -389,7 +389,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationPathInfo-WorkStartReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -400,7 +400,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationPathInfo-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -444,7 +444,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationPathInfo-TimePerUnit"]'
     },
     content: {
-      title: 'Норма вр., на 1 шт, ч/мин',
+      title: 'Норма вр., на 1 шт, чч:мм',
       description: 'Норма времени операции для одной штуки.'
     }
   },
@@ -454,7 +454,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationPathInfo-TotalTime"]'
     },
     content: {
-      title: 'Норма вр., Итого ч/мин',
+      title: 'Норма вр., Итого чч:мм',
       description:
         'Норма времени для количества выбранного ПЗ или остатка заказа склада.'
     }
@@ -465,7 +465,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationPathInfo-RemainingTime"]'
     },
     content: {
-      title: 'Осталось в нормо ч/мин',
+      title: 'Осталось в нормо чч:мм',
       description: 'Норма времени на оставшееся по операции количество.'
     }
   },
@@ -631,7 +631,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationByPTTable-Column-VremyaVypolneniya1ShtChMin-4"]'
     },
     content: {
-      title: 'Время выполнения 1 шт ч/мин',
+      title: 'Время выполнения 1 шт чч:мм',
       description: 'Норма времени на изготовление одной штуки.'
     }
   },
@@ -685,7 +685,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationByPTTable-ReadinessDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -696,7 +696,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationByPTTable-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -729,7 +729,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="OperationByPTTable-ProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой датой готовности и расчётной датой изготовления текущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Дата требуемой готовности на операцию − Расчётная дата изготовления на операцию.'
     }
@@ -821,7 +821,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-ProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой датой готовности и расчётной датой изготовления сборки, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемая дата изготовления − Расчётная дата изготовления.'
     }
@@ -834,7 +834,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Требуемая дата изготовления',
       description:
-        'Дата и время, к которым сборка должна быть изготовлена для обеспечения потребности, закреплённой за ПЗ.<br><br>Определяется по самому раннему из связанных сроков: расчётному началу работ родительского ПЗ или указанной в заказе склада дате требуемой готовности склада.'
+        'Дата и время, к которым сборка должна быть изготовлена для обеспечения потребности, закреплённой за ПЗ.<br><br>Определяется по самому раннему из связанных сроков: расчётному началу работ родительского ПЗ или указанной в заказе склада дате требуемой готовности склада.<br><br>Если собственного срока ещё нет, показывается расчётное начало первой операции открытого родителя — даже без запуска сборки в производство и при полном наличии на складе.'
     }
   },
   {
@@ -974,7 +974,7 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-ProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой датой готовности и расчётной датой изготовления детали, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемая дата изготовления − Расчётная дата изготовления.'
     }
@@ -987,7 +987,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Требуемая дата изготовления',
       description:
-        'Дата и время, к которым деталь должна быть изготовлена для обеспечения потребности, закреплённой за ПЗ.<br><br>Определяется по самому раннему из связанных сроков: назначенному началу работ родительского ПЗ или указанной в заказе склада дате требуемой готовности склада.'
+        'Дата и время, к которым деталь должна быть изготовлена для обеспечения потребности, закреплённой за ПЗ.<br><br>Определяется по самому раннему из связанных сроков: назначенному началу работ родительского ПЗ или указанной в заказе склада дате требуемой готовности склада.<br><br>Если собственного срока ещё нет, показывается назначенное начало первой операции открытого родителя — даже без запуска детали в производство и при полном наличии на складе.'
     }
   },
   {

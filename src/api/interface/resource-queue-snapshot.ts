@@ -1,9 +1,16 @@
-import type { ResourceQueueScope } from '@pksep/zod-shared';
+import type { HolidayConfig, ResourceQueueScope } from '@pksep/zod-shared';
 
 export interface ResourceQueueRef {
   operationPositionId?: number;
   assignmentId: number | null;
   taskId?: number;
+}
+
+/** Только исходные даты строк; остальная таблица по-прежнему загружается постранично. */
+export interface ResourceQueueTableRow extends ResourceQueueRef {
+  startTime?: Date | string | null;
+  calculatedCreateTime?: Date | string | null;
+  calendar?: HolidayConfig;
 }
 
 export interface ResourceQueueTask {
@@ -12,7 +19,13 @@ export interface ResourceQueueTask {
   isManualStartTime: boolean;
 }
 
-export interface ResourceQueueItem extends ResourceQueueRef {
+export interface ResourceQueuePosition extends ResourceQueueRef {
+  /** Текущие просрочки строки очереди в рабочих минутах. */
+  productionDelay?: number | null;
+  workStartReadinessDelay?: number | null;
+}
+
+export interface ResourceQueueItem extends ResourceQueuePosition {
   productionTaskId?: number;
   label: string;
   availableStart: Date;
@@ -23,6 +36,7 @@ export interface ResourceQueueSnapshot extends ResourceQueueScope {
   pending: boolean;
   queueStart: Date | null;
   sourceAfter: ResourceQueueRef | null;
+  sourcePosition?: ResourceQueuePosition | null;
   items: ResourceQueueItem[];
   tasks?: ResourceQueueTask[];
   dailyWorkMinutes?: Record<string, number>;
@@ -65,6 +79,8 @@ export interface ResourceQueueDrag {
   source: ResourceQueueRef;
   target: ResourceQueueRef;
   placement: 'before' | 'after';
-  /** Видимый порядок для мгновенного отображения; не входит в серверную команду. */
+  /** При относительном начале соседняя работа задаёт место среди автоматических работ. */
+  relativeTarget?: boolean;
+  /** Видимые строки после переноса задают место вставки и сразу отображаются в таблице. */
   order?: ResourceQueueRef[];
 }

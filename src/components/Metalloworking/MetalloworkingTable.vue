@@ -1005,7 +1005,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           headerLabel: data =>
             renderMetalloworkingSortHeader(
               data,
-              'Просрочка изготовления, ч',
+              'Просрочка изготовления, чч:мм',
               `${props.dataTestid}-HeadRow-ProductionDelay`,
               'MetalloworkingTable-HeadRow-ProductionDelay',
               ProductionPlanSortField.productionDelay,
@@ -1047,7 +1047,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           headerLabel: data =>
             renderMetalloworkingHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              'Просрочка готовности начала работ, чч:мм',
               `${props.dataTestid}-HeadRow-WorkStartReadinessDelay`,
               'MetalloworkingTable-HeadRow-WorkStartReadinessDelay',
               false
@@ -1070,7 +1070,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           headerLabel: data =>
             renderMetalloworkingSortHeader(
               data,
-              'Просрочка расчётного начала работ, ч',
+              'Просрочка расчётного начала работ, чч:мм',
               `${props.dataTestid}-HeadRow-CalculatedStartTimeDelay`,
               'MetalloworkingTable-HeadRow-CalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay,
@@ -1132,7 +1132,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           headerLabel: data =>
             renderMetalloworkingHeader(
               data,
-              'Время на изготовление, ч/мин',
+              'Время на изготовление, чч:мм',
               `${props.dataTestid}-HeadRow-Time`,
               'MetalloworkingTable-HeadRow-Time',
               true

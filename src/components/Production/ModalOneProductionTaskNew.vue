@@ -2,14 +2,16 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
-    data-tour-id="ModalOneProductionTaskNew-Main"
     width="90vw"
     display-close-btn
+    :data-tour-id="
+      isProductionTaskModalOpen ? 'ModalOneProductionTaskNew-Main' : undefined
+    "
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     :open="isProductionTaskModalOpen"
     @unmount-close="handleTryClose"
     @unmount-end-animation="unmountEndAnimation"
-    @unmount-support="startThisTour"
   >
     <template #title>
       <span class="modal-one-product-task__title">
@@ -26,6 +28,7 @@
 
           <YCalendar
             class="modal-one-product-task__calendar"
+            data-tour-id="ModalOneProductionTaskNew-DueDate"
             :set-date="date"
             @change="handleChagneDate"
           />
@@ -35,7 +38,10 @@
           <div
             class="modal-one-product-task__block modal-one-product-task__block_customer"
           >
-            <div class="modal-one-product-task__block-title">
+            <div
+              class="modal-one-product-task__block-title"
+              data-tour-id="ModalOneProductionTaskNew-CustomerOrders"
+            >
               Заказы покупателя
             </div>
 
@@ -63,13 +69,17 @@
         </div>
 
         <ContrastBlock class="modal-one-product-task__block">
-          <div class="modal-one-product-task__block-title">
+          <div
+            class="modal-one-product-task__block-title"
+            data-tour-id="ModalOneProductionTaskNew-Positions"
+          >
             Информация по производственному заданию
           </div>
           <ProductionTaskFamilyPositionTable
             class="modal-one-product-task__table"
             allow-split
             :allow-operation-split="parallelAssignmentsEnabled"
+            :highlighted-parents="highlightedParents"
             :items="state.familyItems"
             :selected-excel-columns="selectedExcelColumns"
             @unmount-change-order="unmountChangeQueue"
@@ -86,6 +96,7 @@
         >
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_operations"
+            data-tour-id="ModalOneProductionTaskNew-Operations"
             title="Операции"
             open
             :type="AccordionTypeEnum.minor"
@@ -95,6 +106,7 @@
                 v-for="type in state.typeOperations"
                 :key="type.tOperationId"
                 class="modal-one-product-task__link"
+                data-tour-id="ModalOneProductionTaskNew-OperationCard"
                 :to="{
                   name: 'production-task-by-toperation',
                   query: {
@@ -112,6 +124,7 @@
 
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_workers"
+            data-tour-id="ModalOneProductionTaskNew-Executors"
             title="Исполнители"
             open
             :type="AccordionTypeEnum.minor"
@@ -174,6 +187,8 @@
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
+          button-type="outline"
+          data-tour-id="ModalOneProductionTaskNew-ExcelExport"
           selection-key="components/Production/ModalOneProductionTaskNew:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
@@ -279,12 +294,14 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
-import { modalOneProductionTaskNewTour } from './modal-one-production-task-new.tour';
+import { getModalOneProductionTaskNewTour } from './modal-one-production-task-new.tour';
 import useProductionTask from '@/api/production-task';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import { getProductionTaskUserPositions } from '@/components/Production/extensions/get-production-task-user-positions';
+import { useProductionTaskParentHighlight } from '@/components/Production/extensions/use-production-task-parent-highlight';
+import type { IProductionTaskHighlightEntity } from './interface/parent-highlight';
 import {
   IProductionTaskFamilyPositionRow,
   IProductionTaskPosition,
@@ -490,6 +507,19 @@ const isDecompositionOnlyScenario = computed(
 /** Разрешает загружать и показывать подробную информацию о ПЗ текущей роли. */
 const canViewProductionTask = computed((): boolean =>
   permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+);
+
+const resolvedParents = useProductionTaskParentHighlight(
+  () => (props.parentHighlightEntities ? null : props.parentHighlightSource),
+  () => props.id,
+  () => Boolean(props.open && canViewProductionTask.value)
+);
+
+/** Дерево потребности уже знает выбранного родителя, поэтому повторный поиск не нужен. */
+const highlightedParents = computed<readonly IProductionTaskHighlightEntity[]>(
+  () => {
+    return props.parentHighlightEntities || resolvedParents.value;
+  }
 );
 
 /** Определяет видимость ПЗ после проверки автоматической декомпозиции. */
@@ -1825,9 +1855,8 @@ onUnmounted(() => {
   reset();
 });
 
-const { startThisTour } = useTour(
-  'modal-one-production-task-new-tour',
-  modalOneProductionTaskNewTour
+const { startThisTour } = useTour('modal-one-production-task-new-tour', () =>
+  getModalOneProductionTaskNewTour(state.task?.working_type)
 );
 </script>
 

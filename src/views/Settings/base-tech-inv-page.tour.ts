@@ -10,7 +10,41 @@ export const baseTechInvPageTour: TourStep[] = [
     content: {
       title: 'База непроизводственной техники и инвентаря',
       description:
-        'Основные элементы страницы «База непроизводственной техники и инвентаря».'
+        'Настройка типов и подтипов непроизводственной техники и инвентаря.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BaseTechInvPage-TableType-Title"]' },
+    content: {
+      title: 'Тип',
+      description:
+        'Основная категория техники и инвентаря, например офисная техника или мебель. Выберите тип, чтобы увидеть его подтипы в правой таблице.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BaseTechInvPage-TableType-Search"]' },
+    content: {
+      title: 'Поиск по типу',
+      description: 'Поиск по наименованию типа техники или инвентаря.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="BaseTechInvPage-TableSubtype-Title"]'
+    },
+    content: {
+      title: 'Подтип',
+      description:
+        'Уточняющая группа внутри типа, например мониторы для офисной техники. Если тип не выбран, в таблице доступны подтипы всех типов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="BaseTechInvPage-TableSubtype-Search"]'
+    },
+    content: {
+      title: 'Поиск по подтипу',
+      description: 'Поиск по наименованию подтипа техники или инвентаря.'
     }
   },
   {
@@ -19,7 +53,8 @@ export const baseTechInvPageTour: TourStep[] = [
     },
     content: {
       title: 'Создать тип',
-      description: 'Выполняет действие «Создать тип».'
+      description:
+        'Открывает форму создания типа. Введите наименование и нажмите «Сохранить».'
     }
   },
   {
@@ -28,7 +63,8 @@ export const baseTechInvPageTour: TourStep[] = [
     },
     content: {
       title: 'Создать подтип',
-      description: 'Выполняет действие «Создать подтип».'
+      description:
+        'Добавляет подтип к выбранному типу техники или инвентаря. Сначала выберите тип в левой таблице, затем введите наименование подтипа в форме и нажмите «Сохранить».'
     }
   },
   {
@@ -38,7 +74,7 @@ export const baseTechInvPageTour: TourStep[] = [
     content: {
       title: 'Редактировать',
       description:
-        'Изменение параметров выбранной позиции. Требуется выбор позиции в таблице.'
+        'Открывает форму изменения наименования. Если выбран подтип, редактируется он. Чтобы переименовать тип, оставьте выбранным только тип.'
     }
   },
   {
@@ -46,7 +82,7 @@ export const baseTechInvPageTour: TourStep[] = [
     content: {
       title: 'Архив',
       description:
-        'Перемещение выбранной позиции в архив. Требуется выбор позиции в таблице.'
+        'Переносит выбранный тип или подтип в архив после подтверждения. Вместе с типом архивируются его подтипы.'
     }
   }
 ];

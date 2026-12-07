@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils';
 import { defineComponent, h, reactive } from 'vue';
+import { ClientError } from '@pksep/reqi';
 import {
   StockOrderType,
   type ResourceQueueSnapshot,
@@ -14,6 +15,7 @@ const api = vi.hoisted(() => ({
   fetchResourceQueue: vi.fn(),
   fetchMoveResourceQueue: vi.fn(),
   fetchResetResourceQueue: vi.fn(),
+  fetchFormExecutorQueue: vi.fn(),
   message: vi.fn()
 }));
 vi.mock('@/api/production-task', () => ({ default: (): object => api }));
@@ -77,6 +79,29 @@ describe('локальная производственная очередь', (
     expect(queue.canReset.value).toBe(false);
   });
 
+  it('формирует полную очередь одним запросом с показанной ревизией', async (): Promise<void> => {
+    api.fetchFormExecutorQueue.mockResolvedValue(snapshot());
+    await queue.formExecutorQueue();
+
+    expect(api.fetchFormExecutorQueue).toHaveBeenCalledTimes(1);
+    expect(api.fetchFormExecutorQueue).toHaveBeenCalledWith({
+      ...scope,
+      revision: 5
+    });
+    expect(api.fetchMoveResourceQueue).not.toHaveBeenCalled();
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('после конфликта обновляет показанные приоритеты без повторной расстановки', async (): Promise<void> => {
+    const conflict = new ClientError(409, 'Очередь изменилась');
+    api.fetchFormExecutorQueue.mockRejectedValueOnce(conflict);
+    await expect(queue.formExecutorQueue()).rejects.toBe(conflict);
+
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(api.fetchFormExecutorQueue).toHaveBeenCalledTimes(1);
+    expect(queue.busy.value).toBe(false);
+  });
+
   it('учитывает ручные изменения за пределами видимых строк и отключается после сброса', async (): Promise<void> => {
     api.fetchResourceQueue.mockResolvedValueOnce({
       ...snapshot(),
@@ -95,6 +120,13 @@ describe('локальная производственная очередь', (
   it('ожидает завершения пересчёта перед включением сброса', async (): Promise<void> => {
     vi.useFakeTimers();
     api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      hasResettableChanges: true
+    });
+    await queue.refreshResetAvailability();
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+
+    api.fetchResourceQueue.mockResolvedValueOnce({
       ...snapshot(true),
       hasResettableChanges: true
     });
@@ -105,9 +137,103 @@ describe('локальная производственная очередь', (
     const refresh = queue.refreshResetAvailability();
     await flushPromises();
     expect(queue.canReset.value).toBe(false);
+    expect(queue.canForm.value).toBe(false);
+    await queue.formExecutorQueue();
+    expect(api.fetchFormExecutorQueue).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1000);
     await refresh;
     expect(queue.canReset.value).toBe(true);
+    expect(queue.canForm.value).toBe(true);
+  });
+
+  it('даёт открыть строки станка с готовыми датами после обновления во время пересчёта', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchResourceQueue.mockImplementationOnce(async () => snapshot(true));
+    scope.entityType = StockOrderType.metall;
+    scope.resourceId = 8;
+    await flushPromises();
+    expect(queue.restoring.value).toBe(true);
+    const readRows = vi.fn();
+    const opened = queue.waitForInitialCalculation().then(readRows);
+    await flushPromises();
+    expect(readRows).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1000);
+    await opened;
+    expect(readRows).toHaveBeenCalledTimes(1);
+    expect(queue.restoring.value).toBe(false);
+    expect(queue.confirmedRevision.value).toBe(5);
+  });
+
+  it('сохраняет доступность кнопок при медленном или неудачном фоновом чтении', async (): Promise<void> => {
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      hasResettableChanges: true
+    });
+    await queue.refreshResetAvailability();
+    let fail!: (error: Error) => void;
+    api.fetchResourceQueue.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          fail = reject;
+        })
+    );
+
+    const refresh = queue.refreshResetAvailability();
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+    fail(new Error('Не удалось прочитать очередь'));
+    await expect(refresh).rejects.toThrow();
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+  });
+
+  it('включает кнопки по первому ответу нового исполнителя, даже если начато следующее чтение', async (): Promise<void> => {
+    let finishFirst!: (value: IResourceQueueSnapshot) => void;
+    let finishNext!: (value: IResourceQueueSnapshot) => void;
+    api.fetchResourceQueue
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishFirst = resolve;
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishNext = resolve;
+          })
+      );
+    scope.resourceId = 39;
+    await flushPromises();
+    expect(queue.canForm.value).toBe(false);
+    const next = queue.refreshResetAvailability();
+    finishFirst({ ...snapshot(), hasResettableChanges: true });
+    await flushPromises();
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+    finishNext({ ...snapshot(), revision: 6, hasResettableChanges: false });
+    await next;
+    expect(queue.confirmedRevision.value).toBe(6);
+    expect(queue.canReset.value).toBe(false);
+    expect(queue.canForm.value).toBe(true);
+  });
+
+  it('игнорирует устаревший ответ, пришедший после актуального для того же исполнителя', async (): Promise<void> => {
+    let finish!: (value: IResourceQueueSnapshot) => void;
+    api.fetchResourceQueue.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          finish = resolve;
+        })
+    );
+    const old = queue.refreshResetAvailability();
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      revision: 6,
+      hasResettableChanges: true
+    });
+    await queue.refreshResetAvailability();
+    finish(snapshot(true));
+    await old;
+    expect(queue.confirmedRevision.value).toBe(6);
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
   });
 
   it('не применяет запоздавшую доступность прежнего исполнителя', async (): Promise<void> => {
@@ -136,6 +262,105 @@ describe('локальная производственная очередь', (
       after: hidden
     });
     expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it.each([true, false])(
+    'ставит задачу доски первой при переносе наверх (сосед со своим расчётом: %s)',
+    async relativeTarget => {
+      const task = { taskId: 930, assignmentId: null };
+      const firstRow = relativeTarget
+        ? { operationPositionId: 12, assignmentId: null }
+        : target;
+      api.fetchResourceQueue.mockResolvedValue({
+        ...snapshot(),
+        sourceAfter: hidden
+      });
+
+      await queue.drag({
+        source: task,
+        target: firstRow,
+        placement: 'before',
+        relativeTarget,
+        order: [task, firstRow, hidden]
+      });
+
+      expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({
+        ...scope,
+        revision: 5,
+        source: task,
+        after: null
+      });
+    }
+  );
+
+  it('сохраняет предшественника при переносе в середину перед строкой со своим расчётом', async (): Promise<void> => {
+    const fixed = { operationPositionId: 12, assignmentId: null };
+    api.fetchResourceQueue.mockResolvedValue({
+      ...snapshot(),
+      sourceAfter: target
+    });
+
+    await queue.drag({
+      source,
+      target: fixed,
+      placement: 'before',
+      relativeTarget: true,
+      order: [hidden, source, fixed]
+    });
+
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({
+      ...scope,
+      revision: 5,
+      source,
+      after: hidden
+    });
+  });
+
+  it('ставит задачу на десятую видимую строку при переносе вниз к операции с ручной датой', async (): Promise<void> => {
+    const task = { taskId: 930, assignmentId: null };
+    const fixed = { operationPositionId: 12, assignmentId: null };
+    const automatic = Array.from({ length: 8 }, (_, i) => ({
+      operationPositionId: 100 + i,
+      assignmentId: null
+    }));
+    api.fetchResourceQueue.mockResolvedValue({
+      ...snapshot(),
+      items: automatic,
+      sourceAfter: automatic[3]
+    });
+
+    await queue.drag({
+      source: task,
+      target: fixed,
+      placement: 'after',
+      relativeTarget: true,
+      order: [...automatic, fixed, task]
+    });
+
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ source: task, after: automatic[7] })
+    );
+  });
+
+  it('при переносе вверх учитывает скрытого предшественника следующей доступной строки', async (): Promise<void> => {
+    const fixed = { operationPositionId: 12, assignmentId: null };
+    const otherAssignment = { ...target, assignmentId: 8 };
+    api.fetchResourceQueue.mockResolvedValue({
+      ...snapshot(),
+      sourceAfter: target
+    });
+
+    await queue.drag({
+      source,
+      target: fixed,
+      placement: 'before',
+      relativeTarget: true,
+      order: [otherAssignment, source, fixed, target]
+    });
+
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ source, after: hidden })
+    );
   });
 
   it('использует один контракт для точки вставки из модалки', async (): Promise<void> => {
@@ -218,6 +443,30 @@ describe('локальная производственная очередь', (
     await flushPromises();
     expect(queue.busy.value).toBe(false);
     expect(api.fetchMoveResourceQueue).toHaveBeenCalledOnce();
+  });
+
+  it('возврат к той же работе не изменяет очередь', async (): Promise<void> => {
+    await queue.drag({ source, target: { ...source }, placement: 'after' });
+    expect(api.fetchMoveResourceQueue).not.toHaveBeenCalled();
+    expect(queue.order.value).toBeNull();
+  });
+
+  it('сосед с относительным началом задаёт место без перевода самого соседа', async (): Promise<void> => {
+    api.fetchResourceQueue.mockResolvedValueOnce({ ...snapshot(), items: [] });
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      sourceAfter: hidden
+    });
+    await queue.drag({
+      source,
+      target,
+      placement: 'after',
+      relativeTarget: true
+    });
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ source, after: hidden })
+    );
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledTimes(1);
   });
 
   it('освобождает перенос после ответа сохранения и сообщает успех до завершения пересчёта', async (): Promise<void> => {

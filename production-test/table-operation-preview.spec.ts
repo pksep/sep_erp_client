@@ -24,7 +24,7 @@ const mountOptions = {
 };
 
 describe('Карточка операции: просрочки и раскрытие', (): void => {
-  it('показывает часы с двумя знаками и сохраняет знак и нулевые значения', (): void => {
+  it('показывает длительность в чч:мм и сохраняет знак и нулевые значения', (): void => {
     const wrapper = mount(TableTdOperationExtension, {
       ...mountOptions,
       props: {
@@ -41,9 +41,9 @@ describe('Карточка операции: просрочки и раскры�
     const values = wrapper.findAll('.table-td-operation__delay-value');
 
     expect(values.map(value => value.text())).toEqual([
-      '815.43',
-      '-222.50',
-      '0.00'
+      '815:26',
+      '-222:30',
+      '00:00'
     ]);
     expect(values[0].classes()).toContain(
       'table-td-operation__delay-value_ready'

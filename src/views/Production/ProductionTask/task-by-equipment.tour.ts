@@ -71,7 +71,7 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Сегодня',
       description:
-        'Верхнее значение «время / дельта» показывает расчётное время работ со сроком готовности сегодня и отклонение от требуемого срока в часах. Например, «6.50 / -1.00» означает 6 часов 30 минут работ и отставание на 1 час; положительная дельта означает запас времени.<br><br>Фон ячейки зелёный, если дельта неотрицательная и расчётное время больше нуля. Отрицательная дельта окрашивает фон в красный. Если оба значения равны нулю, подсветки нет.<br><br>Нажмите на верхнее значение, чтобы открыть в новой вкладке страницу ПЗ оборудования с фильтром «Дата требуемой готовности на операцию» на сегодня.<br><br>Нижнее значение показывает загрузку по началу работ / продолжительность рабочего дня. Например, «6 ч/8 ч» — 6 часов работ с началом сегодня при 8-часовом рабочем дне. Загрузка учитывается целиком, даже если превышает рабочий день. Значение красное, если начало хотя бы одной работы назначено раньше готовности предыдущей операции или комплектующих; иначе зелёное. Нажатие на нижнее значение открывает ту же страницу с фильтром «Начало работ по операции» на сегодня.<br><br>Значок часов с плюсом рядом открывает «Установка рабочих часов». Настройка действует только на этот день для выбранного оборудования; после сохранения очередь работ пересчитывается.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#production-workload-today" target="_blank" class="link">Подробнее о показателях</a>.'
+        'Красная иконка вверху ячейки означает, что в этот день нет цепочки последовательных работ. При наведении на неё появляется подсказка «Ёлочка отсутствует».<br><br>Значение «время / дельта» показывает расчётное время работ со сроком готовности сегодня и отклонение от требуемого срока в часах. Например, «06:30 / -01:00» означает 6 часов 30 минут работ и отставание на 1 час; положительная дельта означает запас времени.<br><br>Фон ячейки зелёный, если дельта неотрицательная и расчётное время больше нуля. Отрицательная дельта окрашивает фон в красный. Если оба значения равны нулю, подсветки нет.<br><br>Нажмите на верхнее значение, чтобы открыть в новой вкладке страницу ПЗ оборудования с фильтром «Дата требуемой готовности на операцию» на сегодня.<br><br>Нижнее значение показывает загрузку по началу работ / продолжительность рабочего дня. Например, «6 ч/8 ч» — 6 часов работ с началом сегодня при 8-часовом рабочем дне. Загрузка учитывается целиком, даже если превышает рабочий день. Значение красное, если начало хотя бы одной работы назначено раньше готовности предыдущей операции или комплектующих; иначе зелёное. Нажатие на нижнее значение открывает ту же страницу с фильтром «Начало работ по операции» на сегодня.<br><br>Значок часов с плюсом рядом открывает «Установка рабочих часов». Настройка действует только на этот день для выбранного оборудования; после сохранения очередь работ пересчитывается.<br><br><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#production-workload-today" target="_blank" class="link">Подробнее о показателях</a>.'
     }
   },
   {
@@ -91,7 +91,7 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Установка начала работ',
       description:
-        'Задаёт дату и время начала автоматической очереди выбранного оборудования. Сроки операций пересчитываются с учётом рабочего календаря.'
+        'Задаёт дату и время начала автоматической очереди выбранного оборудования. Сроки операций пересчитываются с учётом рабочего календаря. Красная линия отмечает сохранённое начало очереди. Перетащите точку слева от таблицы к нужной строке. Календарь примет дату и время начала этой работы.'
     }
   },
   {
@@ -131,6 +131,14 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-FormQueue"]' },
+    content: {
+      title: 'Сформировать ёлочку',
+      description:
+        'Расставляет работы станка от установленного начала. Операции с ЧПУ учитываются при любом исполнителе. Обычные детали сохраняют порядок между собой.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
       title: 'Конфигурация таблицы',
@@ -167,6 +175,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
         '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]',
         '[data-tour-id="TaskByEquipment-Filter-CalcType"]',
         '[data-tour-id="TaskByEquipment-ResetQueue"]',
+        '[data-tour-id="TaskByEquipment-FormQueue"]',
         '[data-tour-id="TaskByEquipment-Filter-Settings"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
@@ -182,7 +191,7 @@ export const taskByEquipmentTableServiceTourSelectors = {
 } as const;
 
 const taskByEquipmentBaseColumnTourSelectors: Partial<
-  Record<tablesEnumConfig, string>
+  Record<tablesEnumConfig, string | string[]>
 > = {
   [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
   [tablesEnumConfig.productionTaskId]:
@@ -226,12 +235,18 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-Remaining"]',
   [tablesEnumConfig.timeToProduction]:
     '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
-  [tablesEnumConfig.prevOperation]:
+  [tablesEnumConfig.prevOperation]: [
     '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
-  [tablesEnumConfig.currentOperation]:
+    '[data-tour-id="ExecutiveTable-PrevOperationCell"]'
+  ],
+  [tablesEnumConfig.currentOperation]: [
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
-  [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
+    '[data-tour-id="ExecutiveTable-CurrentOperationCell"]'
+  ],
+  [tablesEnumConfig.nextOperation]: [
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
+    '[data-tour-id="ExecutiveTable-NextOperationCell"]'
+  ]
 };
 
 export const taskByEquipmentColumnTourSelectors =
@@ -270,16 +285,16 @@ export const createTaskByEquipmentOrderedTourSelectors = (
 
     orderedColumns.forEach(column => {
       // Для скрытой или неподдержанной колонки шаг не добавляется.
-      const selector = getTaskByEquipmentColumnTourSelector(
+      const selectors = getTaskByEquipmentColumnTourSelectors(
         column,
         config.tourIdPrefix
       );
 
       // Отсутствующий селектор означает, что колонка не описана в туре.
-      if (!selector) return;
+      if (!selectors.length) return;
 
       // Колонки идут в пользовательском порядке таблицы.
-      orderedSelectors.push(selector);
+      orderedSelectors.push(...selectors);
     });
 
     // Печать и экспорт завершают блок текущей таблицы в экранном порядке.
@@ -307,7 +322,8 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
       content: {
         title: 'Смена приоритета',
-        description: 'Изменение порядка операций в очереди оборудования.'
+        description:
+          'Перетащите работу на новое место в очереди того же исполнителя или станка. После перестановки начало этой работы будет рассчитываться автоматически. При отмене режим сохраняется.'
       }
     },
     {
@@ -457,7 +473,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         element: '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]'
       },
       content: {
-        title: 'Просрочка готовности начала работ, ч',
+        title: 'Просрочка готовности начала работ, чч:мм',
         description:
           '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
       }
@@ -467,7 +483,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
       },
       content: {
-        title: 'Просрочка расчетного начала работ, ч',
+        title: 'Просрочка расчетного начала работ, чч:мм',
         description:
           '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.<br><br>Формула: Расчётное начало работ − Начало работ.'
       }
@@ -495,7 +511,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
       },
       content: {
-        title: 'Просрочка изготовления, ч',
+        title: 'Просрочка изготовления, чч:мм',
         description:
           '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой датой готовности и расчётной датой изготовления текущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Дата требуемой готовности на операцию − Расчётная дата изготовления на операцию.'
       }
@@ -534,6 +550,16 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
     },
     {
       attachTo: {
+        element: '[data-tour-id="ExecutiveTable-PrevOperationCell"]'
+      },
+      content: {
+        title: 'Ячейка операции',
+        description:
+          'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+      }
+    },
+    {
+      attachTo: {
         element: '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]'
       },
       content: {
@@ -543,11 +569,31 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       }
     },
     {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-CurrentOperationCell"]'
+      },
+      content: {
+        title: 'Ячейка операции',
+        description:
+          'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
+      }
+    },
+    {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
       content: {
         title: 'Следующая операция',
         description:
           '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%BB%D0%B5%D0%B3%D0%B5%D0%BD%D0%B4%D0%B0-%D1%8F%D1%87%D0%B5%D0%B8%D0%BA%D0%B8-%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8" target="_blank" class="link">Информация</a> о следующей операции технологического процесса.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-NextOperationCell"]'
+      },
+      content: {
+        title: 'Ячейка операции',
+        description:
+          'Слева вверху — время операции в формате «чч:мм», справа — сделано / требуется. Название открывает подробности операции, дата под ним — расчётная дата изготовления.<br><br>Внизу просрочки: «Гот.» — готовности начала работ, «Расч.» — расчётного начала работ, «Изг.» — изготовления. Значения указаны в рабочих часах: зелёный цвет означает запас времени или соблюдение срока, красный — опоздание.<br><br>Значок материала с плюсом или крестиком показывает обеспеченность материалом. Значки часов предупреждают о нарушении сроков или отсутствии основного времени.<br><br>Рамка ячейки: жёлтая — работа не начата, голубая — выполнена частично, зелёная — завершена. Наведите указатель, чтобы раскрыть карточку.'
       }
     }
   ];
@@ -603,20 +649,22 @@ function createPrefixedTourSelector(
  * Возвращает селектор колонки для конкретной таблицы.
  * @param column - Колонка таблицы.
  * @param tourIdPrefix - Префикс data-tour-id нужной таблицы.
- * @returns Селектор колонки или undefined.
+ * @returns Селекторы заголовка и ячейки операции для видимой колонки.
  */
-function getTaskByEquipmentColumnTourSelector(
+function getTaskByEquipmentColumnTourSelectors(
   column: tablesEnumConfig,
   tourIdPrefix: string
-): string | undefined {
+): string[] {
   // Базовая карта хранит селекторы без привязки к конкретному экземпляру.
-  const selector = taskByEquipmentBaseColumnTourSelectors[column];
+  const selectors = taskByEquipmentBaseColumnTourSelectors[column];
 
   // Неописанные колонки пропускаются при сборке порядка тура.
-  if (!selector) return undefined;
+  if (!selectors) return [];
 
   // Конкретный экземпляр таблицы определяется через tourIdPrefix.
-  return createPrefixedTourSelector(selector, tourIdPrefix);
+  return [selectors]
+    .flat()
+    .map(selector => createPrefixedTourSelector(selector, tourIdPrefix));
 }
 
 /**
@@ -629,14 +677,16 @@ function createTaskByEquipmentColumnTourSelectors(): Partial<
   // Результат нужен createOrderedTour, чтобы исключить все колонки из базовой части.
   const result: Partial<Record<tablesEnumConfig, string[]>> = {};
 
-  Object.entries(taskByEquipmentBaseColumnTourSelectors).forEach(
-    ([column, selector]) => {
-      // Для каждой базовой колонки создаем selector в каждой таблице страницы.
-      result[column as tablesEnumConfig] = taskByEquipmentTableTourConfigs.map(
-        config => createPrefixedTourSelector(selector, config.tourIdPrefix)
+  Object.entries(taskByEquipmentBaseColumnTourSelectors).forEach(([column]) => {
+    // Для каждой базовой колонки создаем selector в каждой таблице страницы.
+    result[column as tablesEnumConfig] =
+      taskByEquipmentTableTourConfigs.flatMap(config =>
+        getTaskByEquipmentColumnTourSelectors(
+          column as tablesEnumConfig,
+          config.tourIdPrefix
+        )
       );
-    }
-  );
+  });
 
   return result;
 }

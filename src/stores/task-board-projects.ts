@@ -97,6 +97,7 @@ function mapProject(project: any): IBoardProjectItem {
     attributesOwnerOnly: project.attributesOwnerOnly !== false,
     taskPermissions: project.taskPermissions ?? null,
     showInProduction: project.showInProduction === true,
+    productionInProgressColumnIds: project.productionInProgressColumnIds ?? [],
     tags: (project.tags || []).map(mapProjectTag),
     taskAttributeDefinitions: Array.isArray(project.taskAttributeDefinitions)
       ? project.taskAttributeDefinitions.map(
@@ -243,6 +244,7 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
           title: form.name,
           taskPermissions: form.taskPermissions ?? null,
           showInProduction: form.showInProduction ?? false,
+          productionInProgressColumnIds: form.productionInProgressColumnIds,
           description: form.description,
           membersIds: form.membersIds.map(Number),
           taskAttributeDefinitions: form.taskAttributeDefinitions

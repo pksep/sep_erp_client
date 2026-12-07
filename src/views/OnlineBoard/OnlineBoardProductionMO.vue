@@ -209,12 +209,12 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 7
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
+    label: 'Просрочка готовности начала работ, чч:мм',
     field: tablesEnumConfig.workStartReadinessDelay,
     position: 8
   },
   {
-    label: 'Просрочка расчётного начала работ, ч',
+    label: 'Просрочка расчётного начала работ, чч:мм',
     field: tablesEnumConfig.calculatedStartTimeDelay,
     position: 8
   },
@@ -229,7 +229,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 9
   },
   {
-    label: 'Просрочка изготовления, ч',
+    label: 'Просрочка изготовления, чч:мм',
     field: tablesEnumConfig.productionDelay,
     position: 10
   },
@@ -669,12 +669,7 @@ const printPage = async (
       type: 'html',
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло по для МО по ПЗ Сборки',
-      ignoreElements: [
-        'checbox_th',
-        'search_th',
-        'btn-container',
-        'result-row'
-      ],
+      ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
       style: `
         @media print {
           * {

@@ -4,6 +4,15 @@
 
     <PushNotification :is-not-app="state.renderApplication" />
     <div v-if="state.renderApplication" id="nav">
+      <img
+        alt=""
+        aria-hidden="true"
+        class="main-layout__decoration"
+        draggable="false"
+        height="90"
+        src="@/assets/img/page-winter.svg"
+        width="397"
+      />
       <HeadersNav @exit="unAuth" />
       <MenuItem :active-menu="activeMenu" />
       <div
@@ -43,9 +52,10 @@
           </div>
         </div>
 
+        <div v-show="hasPageBreadcrumbs" ref="pageBreadcrumbsTarget" />
         <!-- YUI запоминает текст при монтировании: имя проекта входит в ключ. -->
         <YBreadCrumbs
-          v-if="breadcrumbs"
+          v-if="breadcrumbs && !hasPageBreadcrumbs"
           :key="`${route.path}:${projectBreadcrumbTitle}`"
           :items="breadcrumbs"
           @click="routesSelect"
@@ -74,7 +84,8 @@ import {
   isUnstableConnectionWarningVisible
 } from '@/telemetry/unstable-connection-warning';
 
-import { computed, reactive } from 'vue';
+import { computed, provide, reactive, ref } from 'vue';
+import { PAGE_BREADCRUMBS_KEY } from './interfaces/page-breadcrumbs';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import usePageLoader from '@/extensions/loader/use-page-loader';
 import { useCentralSessionHeartbeat } from '@/extensions/use-central-session-heartbeat';
@@ -91,6 +102,14 @@ const route = useRoute();
 const router = useRouter();
 const globalStore = useGlobalStore();
 const projectsStore = useTaskBoardProjectsStore();
+const pageBreadcrumbsTarget = ref<HTMLElement | null>(null);
+const hasPageBreadcrumbs = ref(false);
+
+// Страница может перенести свой путь наверх вместе с обработчиками переходов и DnD.
+provide(PAGE_BREADCRUMBS_KEY, {
+  target: pageBreadcrumbsTarget,
+  isOverridden: hasPageBreadcrumbs
+});
 
 // Родительский маршрут охватывает все подразделы, включая общие онлайн-табло.
 const isRecalculationNotificationEnabled = computed(
@@ -204,6 +223,17 @@ const unAuth = () => authStore.logout();
 </script>
 
 <style scoped>
+/* Целое изображение вынесено за экран, вне обрезающих контейнеров страниц. */
+.main-layout__decoration {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  width: min(397px, 45vw);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
 .main-layout__content {
   position: relative;
   margin-left: 230px;

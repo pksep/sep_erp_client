@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   enableAutoUnmount,
+  mount,
   shallowMount,
   flushPromises
 } from '@vue/test-utils';
@@ -23,9 +24,108 @@ import type {
 import type { IExecutiveDisplayRow } from '@/components/ProductionTask/interface/executive-display-rows';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useUsersStore } from '@/stores/users';
 import { ProductTypeEnum } from '@/utils/enums';
 
 enableAutoUnmount(afterEach);
+
+afterEach((): void => {
+  vi.restoreAllMocks();
+});
+
+it('сохраняет разрешённую цель оборудования, когда итоговый индекс указывает на чужого исполнителя', async (): Promise<void> => {
+  vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
+  usePermissionsStore().$patch({
+    _available: true,
+    _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+  });
+  const items = [11, 12, 13, 14, 15].map(id => ({
+    ...equipmentPosition(id),
+    responsibleUser:
+      id === 12 || id === 14 ? { id: 99, login: 'Другой' } : undefined
+  }));
+  const wrapper = shallowMount(ExecutiveEquipment, {
+    props: {
+      items,
+      selectedColumns: new Set(),
+      sortArr: [],
+      resourceQueueEnabled: true,
+      manageManualStartTime: true
+    },
+    global: {
+      renderStubDefaultSlot: true,
+      stubs,
+      plugins: [
+        createRouter({
+          history: createMemoryHistory(),
+          routes: [{ path: '/', component: { render: (): null => null } }]
+        })
+      ],
+      directives: { 'permission-disabled': {}, 'number-colored': {} }
+    }
+  });
+  const draggable = wrapper.findComponent(Draggable);
+  const body = draggable.element;
+  const rows = Array.from(body.children);
+  const viewport = wrapper.get('.executive-table').element;
+  let frame!: FrameRequestCallback;
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
+    frame = callback;
+    return 17;
+  });
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((): void => {});
+  vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(100, 100, 600, 500)
+  );
+  vi.spyOn(
+    wrapper.get('.executive-table__row_result').element,
+    'getBoundingClientRect'
+  ).mockReturnValue(new DOMRect(100, 580, 600, 20));
+  for (const row of rows) {
+    vi.spyOn(row, 'getBoundingClientRect').mockImplementation(
+      (): DOMRect =>
+        new DOMRect(
+          100,
+          160 + Array.from(body.children).indexOf(row) * 48,
+          600,
+          48
+        )
+    );
+  }
+  draggable.vm.$emit('start', {
+    item: rows[2],
+    oldIndex: 2,
+    originalEvent: new MouseEvent('mousemove', { clientX: 180, clientY: 272 })
+  });
+  document.dispatchEvent(
+    new MouseEvent('mousemove', {
+      clientX: 180,
+      clientY: 230,
+      buttons: 1,
+      bubbles: true
+    })
+  );
+  frame(16);
+  expect(Array.from(body.children).indexOf(rows[2])).toBe(1);
+
+  // Настоящий drop Sortable обновляет модель этим же порядком, затем сообщает moved.
+  const moved = [items[0], items[2], items[1], items[3], items[4]];
+  draggable.vm.$emit('unchoose');
+  draggable.vm.$emit('update:modelValue', moved);
+  await flushPromises();
+  draggable.vm.$emit('change', {
+    moved: { oldIndex: 2, newIndex: 1, element: items[2] }
+  });
+  expect(wrapper.emitted('resource-queue-move')).toEqual([
+    [
+      expect.objectContaining({
+        source: { operationPositionId: 13, assignmentId: null },
+        target: { operationPositionId: 11, assignmentId: null },
+        placement: 'after'
+      })
+    ]
+  ]);
+});
 
 /** Создаёт допустимую строку автоматической сборочной очереди с различимым временем. */
 const position = (id: number): IExecutiveContentItem => ({
@@ -84,21 +184,50 @@ const stubs = {
     }
   }),
   YTableRow: { template: '<tr><slot/></tr>' },
-  YTableTd: { template: '<td><slot/></td>' }
+  YTableTd: { template: '<td><slot/></td>' },
+  ActionPopover: true,
+  ModalInformation: true,
+  ModalCbed: true,
+  ModalDetal: true,
+  ModalProduct: true,
+  ModalMark: true,
+  ModalUserInfo: true,
+  ModalOperationPathMetaloworking: true,
+  ModalOperationPath: true,
+  ModalShipmentsToIzed: true,
+  ModalOperationByPt: true,
+  ModalProductionTaskByParents: true
 };
 
-describe.each(['user', 'equipment'])(
+describe.each(['user', 'user-detail', 'equipment'])(
   'отображение переноса до ответа: %s',
   kind => {
     it('сразу сохраняет результат drop, блокирует повтор и возвращает подтверждённый порядок при ошибке', async (): Promise<void> => {
+      vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
       usePermissionsStore().$patch({
         _available: true,
-        _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+        _permissionKeys: [
+          'production.tasks:view',
+          'production.tasks:update',
+          'general.projects:update'
+        ]
       });
-      const positions = [11, 12, 13].map(position);
+      const positions = [11, 12, 13].map(id => ({
+        ...position(id),
+        ...(kind === 'user-detail'
+          ? {
+              type: IzdType.detal,
+              typeLabel: ProductTypeEnum.detal,
+              productionOperationType: ProductionOperationType.metalworking,
+              operationPositionId: id === 12 ? 11 : id,
+              assignmentId: id === 12 ? 82 : null
+            }
+          : {})
+      }));
       const equipment = [11, 12, 13].map(equipmentPosition);
       const options = {
         global: {
+          renderStubDefaultSlot: true,
           stubs,
           plugins: [
             createRouter({
@@ -110,8 +239,8 @@ describe.each(['user', 'equipment'])(
         }
       };
       const wrapper =
-        kind === 'user'
-          ? shallowMount(ExecutiveContent, {
+        kind !== 'equipment'
+          ? (kind === 'user-detail' ? mount : shallowMount)(ExecutiveContent, {
               ...options,
               props: {
                 positions,
@@ -121,7 +250,12 @@ describe.each(['user', 'equipment'])(
                 sortByStartTime: true,
                 queueOrder: null,
                 additionalRows: [
-                  { id: 99, startTimeValue: '2026-11-25T08:30:00' }
+                  {
+                    id: 99,
+                    startTimeValue: '2026-11-25T08:30:00',
+                    isAutomaticStartTime: true,
+                    canEditStartDate: true
+                  }
                 ]
               }
             })
@@ -140,12 +274,12 @@ describe.each(['user', 'equipment'])(
       const initial = [...draggable.props('modelValue')];
       const moved = [...initial.slice(1), initial[0]];
       const order: ResourceQueueRef[] =
-        kind === 'user'
+        kind !== 'equipment'
           ? (moved as IExecutiveDisplayRow[]).map(row =>
               row.kind === 'production'
                 ? {
                     operationPositionId: row.position.operationPositionId,
-                    assignmentId: null
+                    assignmentId: row.position.assignmentId ?? null
                   }
                 : { taskId: row.row.id, assignmentId: null }
             )
@@ -157,9 +291,45 @@ describe.each(['user', 'equipment'])(
         draggable
           .findAll('tr')
           .map(row =>
-            row.attributes(kind === 'user' ? 'data-row-key' : 'data-testid')
+            row.attributes(
+              kind !== 'equipment' ? 'data-row-key' : 'data-testid'
+            )
           );
       const originalKeys = keys();
+
+      if (kind === 'equipment') {
+        const source = {
+          ...equipment[0],
+          responsibleUser: { id: 12, login: 'Тест' },
+          workStartCalcType: WorkStartCalcType.nextOperationWorkStart
+        };
+        const target = {
+          ...equipment[1],
+          responsibleUser: source.responsibleUser
+        };
+        const canMove = (row: typeof target): boolean =>
+          draggable.props('move')({
+            draggedContext: { element: source },
+            relatedContext: { element: row }
+          });
+        expect(canMove(target)).toBe(true);
+        expect(
+          canMove({ ...target, responsibleUser: { id: 13, login: 'Другой' } })
+        ).toBe(false);
+      }
+
+      if (kind !== 'equipment') {
+        // Деталь, её доля и задача Board доступны как источник и цель одной очереди.
+        const task = initial.find(row => row.kind === 'additional');
+        for (const row of initial) {
+          expect(
+            draggable.props('move')({
+              draggedContext: { element: row },
+              relatedContext: { element: task }
+            })
+          ).toBe(true);
+        }
+      }
 
       // Эмиттер Draggable сначала обновляет модель, затем отправляет change на следующем тике.
       draggable.vm.$emit('update:modelValue', moved);
@@ -207,6 +377,49 @@ describe.each(['user', 'equipment'])(
       expect(keys()).toEqual(originalKeys);
       expect(positions.map(row => row.id)).toEqual([11, 12, 13]);
       expect(equipment.map(row => row.id)).toEqual([11, 12, 13]);
+
+      if (kind === 'user-detail') {
+        // Календарь детали открывает ту же ёлочку; относительные типы остаются вне неё.
+        await wrapper.setProps({ manageManualStartTime: true });
+        await wrapper
+          .get('.executive-table__start-time-button')
+          .trigger('click');
+        expect(wrapper.emitted('unmount-edit-start-time')?.at(-1)?.[5]).toBe(
+          true
+        );
+
+        await wrapper.setProps({
+          positions: positions.map(row => ({
+            ...row,
+            workStartCalcType: WorkStartCalcType.nextOperationWorkStart
+          }))
+        });
+        await wrapper
+          .get('.executive-table__start-time-button')
+          .trigger('click');
+        expect(wrapper.emitted('unmount-edit-start-time')?.at(-1)?.[5]).toBe(
+          false
+        );
+        const relative = draggable.props('modelValue')[0];
+        expect(
+          draggable.props('move')({
+            draggedContext: { element: relative },
+            relatedContext: { element: draggable.props('modelValue')[1] }
+          })
+        ).toBe(true);
+        const moves = wrapper.emitted('resource-queue-move')?.length;
+        draggable.vm.$emit('change', {
+          moved: { oldIndex: 0, newIndex: 0, element: relative }
+        });
+        await flushPromises();
+        expect(wrapper.emitted('resource-queue-move')?.length).toBe(moves);
+        expect(
+          draggable.props('move')({
+            draggedContext: { element: relative },
+            relatedContext: { element: relative }
+          })
+        ).toBe(false);
+      }
     });
   }
 );
@@ -219,7 +432,7 @@ describe('доступность захвата задачи доски в оч�
     });
     const wrapper = shallowMount(ExecutorBoardTaskRows, {
       props: {
-        columns: [tablesEnumConfig.name],
+        columns: [tablesEnumConfig.name, tablesEnumConfig.startTime],
         rows: [
           {
             id: 99,
@@ -260,5 +473,23 @@ describe('доступность захвата задачи доски в оч�
     expect(handle.classes()).toContain('drag-handle_active');
     expect(handle.attributes('aria-disabled')).toBeUndefined();
     expect(wrapper.emitted()).toEqual({});
+
+    const row = wrapper.props('rows')[0];
+    await wrapper.setProps({ rows: [{ ...row, isManualStartTime: true }] });
+    expect(wrapper.findAll('td.operation-path-work-start--other')).toHaveLength(
+      1
+    );
+    expect(
+      wrapper
+        .get('td.operation-path-work-start--other')
+        .attributes('data-excel-column')
+    ).toBe(tablesEnumConfig.startTime);
+    expect(handle.classes()).not.toContain('drag-handle_active');
+
+    await wrapper.setProps({ rows: [{ ...row, isManualStartTime: false }] });
+    expect(wrapper.find('td.operation-path-work-start--other').exists()).toBe(
+      false
+    );
+    expect(handle.classes()).toContain('drag-handle_active');
   });
 });

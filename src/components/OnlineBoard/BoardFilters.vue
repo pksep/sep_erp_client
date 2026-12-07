@@ -75,6 +75,7 @@
           id="board-filter-production"
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
+          data-tour-id="ProductionFilter"
           :selected-ids="state.filterObject.childrenByProductionTaskIds"
           @unmount-select="selectProductionTask"
         />

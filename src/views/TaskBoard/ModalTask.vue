@@ -2,7 +2,10 @@
   <TaskDetailLayout
     class="task-modal short-information__modal"
     data-tour-id="ModalTask-Main"
-    :class="{ 'task-modal--read-only': props.readOnly }"
+    :class="{
+      'task-modal--read-only': props.readOnly,
+      'task-modal--dragging-subtask': draggedSubtask !== null
+    }"
     :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
     :expanded="state.isExpanded"
@@ -621,11 +624,21 @@
       </div>
 
       <!-- Список подзадач -->
-      <div v-if="subtasks.length" class="task-modal__subtasks-list">
+      <div
+        v-if="subtasks.length"
+        ref="subtaskList"
+        class="task-modal__subtasks-list"
+      >
         <div
           v-for="group in groupedSubtasks"
           :key="group.key"
           class="task-modal__subtasks-group"
+          :class="{
+            'task-modal__subtasks-group--dragging': draggedSubtask,
+            'task-modal__subtasks-group--target':
+              dropColumnId !== null && dropColumnId === group.columnId
+          }"
+          :data-subtask-column="group.columnId"
           :data-testid="`${props.dataTestid}-Subtasks-${group.key}`"
         >
           <div class="task-modal__subtasks-group-header">
@@ -642,7 +655,19 @@
               v-for="sub in group.tasks"
               :key="sub.id"
               class="task-modal__subtask-row"
+              :class="{
+                'task-modal__subtask-row--picked': draggedSubtask?.id === sub.id
+              }"
+              @pointerdown="startSubtaskDrag($event, sub)"
             >
+              <span
+                v-if="canDragSubtask(sub)"
+                class="task-modal__subtask-handle"
+                title="Перетащить подзадачу в другую колонку"
+                :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Drag`"
+              >
+                <YIcon name="move" :height="16" :width="16" />
+              </span>
               <!-- Клик по номеру/названию → открыть подзадачу -->
               <div
                 class="task-modal__subtask-info"
@@ -662,6 +687,7 @@
                   props.readOnly || isArchived || sub.isArchived || undefined
                 "
                 @click.stop
+                @pointerdown.stop
               >
                 <!-- Приоритет -->
                 <div
@@ -907,6 +933,8 @@ import {
   saveTaskDraft
 } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+import { useTaskPointerDrag } from './composables/useTaskPointerDrag';
 import { getTaskFieldPermissions } from './utils/task-field-permissions';
 import {
   canCreateProjectTask,
@@ -1986,9 +2014,18 @@ const getSubtaskColumnTitle = (columnId: number | null): string =>
   props.columns.find(column => column.id === columnId)?.title || 'Колонка';
 
 /** Группирует подзадачи по колонкам и сохраняет порядок статусов на доске. */
+const subtaskList = ref<HTMLElement | null>(null);
+const draggedSubtask = ref<ITask | null>(null);
+const dropColumnId = ref<number | null>(null);
+const savingSubtaskMove = ref(false);
+const permissionsStore = usePermissionsStore();
+
 const groupedSubtasks = computed<ISubtaskGroup[]>(() => {
   // Собираем задачи каждой колонки, не меняя их исходный порядок в общем списке.
   const tasksByColumn = new Map<number | null, ITask[]>();
+  if (draggedSubtask.value) {
+    for (const column of props.columns) tasksByColumn.set(column.id, []);
+  }
   subtasks.value.forEach(subtask => {
     // Переиспользуем существующий массив группы или создаём его для нового статуса.
     const columnTasks = tasksByColumn.get(subtask.columnId) || [];
@@ -2006,6 +2043,7 @@ const groupedSubtasks = computed<ISubtaskGroup[]>(() => {
   // Преобразуем накопленные группы в структуру для шаблона.
   return Array.from(tasksByColumn.entries())
     .map(([columnId, tasks]) => ({
+      columnId,
       key: columnId === null ? 'column-unassigned' : `column-${columnId}`,
       title: getSubtaskColumnTitle(columnId),
       order:
@@ -2016,9 +2054,101 @@ const groupedSubtasks = computed<ISubtaskGroup[]>(() => {
     }))
     .sort(
       (left, right) =>
-        left.order - right.order || left.title.localeCompare(right.title, 'ru')
+        left.order - right.order ||
+        (left.columnId ?? Infinity) - (right.columnId ?? Infinity)
     );
 });
+
+/** Обе стороны переноса проверяются по ролям самой подзадачи. */
+function canDropSubtask(task: ITask, columnId: number): boolean {
+  if (task.columnId === null || task.columnId === columnId) return false;
+  const roles = getProjectTaskRoles(task, projectsStore.currentBoardUserId);
+
+  return (
+    canMoveProjectTask(
+      taskPermissions.value,
+      roles,
+      'moveFromColumnIds',
+      task.columnId
+    ) &&
+    canMoveProjectTask(
+      taskPermissions.value,
+      roles,
+      'moveToColumnIds',
+      columnId
+    )
+  );
+}
+
+/** Показывает захват только при наличии разрешённой целевой колонки. */
+function canDragSubtask(task: ITask): boolean {
+  return (
+    !props.readOnly &&
+    !isArchived.value &&
+    !task.isArchived &&
+    permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update) &&
+    props.columns.some(column => canDropSubtask(task, column.id))
+  );
+}
+
+/** Использует обычный перенос доски с откатом строки при отказе сервера. */
+async function saveSubtaskMove(
+  taskId: number,
+  columnId: number
+): Promise<void> {
+  const task = subtasks.value.find(subtask => subtask.id === taskId);
+  if (
+    savingSubtaskMove.value ||
+    !task ||
+    !canDragSubtask(task) ||
+    !canDropSubtask(task, columnId)
+  )
+    return;
+
+  savingSubtaskMove.value = true;
+  try {
+    const result = await autosaveStore.moveTaskOptimistic(task.id, columnId, 0);
+    if (!result.ok) showError(result.message);
+  } finally {
+    savingSubtaskMove.value = false;
+  }
+}
+
+const subtaskDrag = useTaskPointerDrag({
+  onMove: (x, y) => {
+    const group = document
+      .elementFromPoint(x, y)
+      ?.closest<HTMLElement>('[data-subtask-column]');
+    const id = Number(group?.dataset.subtaskColumn);
+    dropColumnId.value =
+      group &&
+      subtaskList.value?.contains(group) &&
+      draggedSubtask.value &&
+      canDropSubtask(draggedSubtask.value, id)
+        ? id
+        : null;
+  },
+  onDrop: () => {
+    if (draggedSubtask.value && dropColumnId.value !== null)
+      void saveSubtaskMove(draggedSubtask.value.id, dropColumnId.value);
+  },
+  onEnd: () => {
+    draggedSubtask.value = null;
+    dropColumnId.value = null;
+  }
+});
+
+/** Порог движения и отмена клавишей Escape совпадают с поведением доски. */
+function startSubtaskDrag(event: PointerEvent, task: ITask): void {
+  if (!savingSubtaskMove.value && canDragSubtask(task))
+    subtaskDrag.start(event, () => {
+      draggedSubtask.value = task;
+    });
+}
+
+watch([() => props.open, () => props.task?.id, () => props.boardId], () =>
+  subtaskDrag.cancel()
+);
 
 // Ближайший родитель текущей задачи
 const parentTask = computed(() => {
@@ -3521,12 +3651,54 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
+  padding-inline-start: 32px;
   border-radius: 6px;
   transition: background 0.12s;
 }
 
 .task-modal__subtask-row:hover {
   background: var(--table-surface-hover, #f2f7ff);
+}
+
+.task-modal__subtask-handle {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-secondary);
+  visibility: hidden;
+}
+
+.task-modal__subtask-row:hover > .task-modal__subtask-handle {
+  visibility: visible;
+}
+
+.task-modal__subtask-row:has(> .task-modal__subtask-handle),
+.task-modal__subtask-row:has(> .task-modal__subtask-handle)
+  > .task-modal__subtask-info {
+  cursor: grab;
+}
+
+.task-modal__subtask-row--picked {
+  opacity: 0.5;
+}
+
+.task-modal > .task-modal__subtask-row[aria-hidden='true'] {
+  --kanban-drag-preview-opacity: 0.96;
+  background: var(--surface-overlay, #f8f9fd);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+
+.task-modal__subtasks-group--dragging {
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+.task-modal__subtasks-group--target {
+  background: var(--table-surface-hover, #f2f7ff);
+  outline: 1px solid var(--primary, #5794ff);
 }
 
 .task-modal__subtask-info {
@@ -3555,6 +3727,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 .task-modal__subtask-controls {
+  cursor: auto;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -3739,6 +3912,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 
 <!-- Unscoped: разрешаем overflow для дропдаунов подзадач внутри модала -->
 <style>
+.task-modal--dragging-subtask,
+.task-modal--dragging-subtask *,
+.task-modal--dragging-subtask::backdrop {
+  cursor: grabbing !important;
+}
+
 .theme-dark .task-modal__subtask-number {
   color: var(--text-primary, #fff);
 }

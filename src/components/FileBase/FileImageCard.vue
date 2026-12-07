@@ -3,6 +3,7 @@
     ref="cardElement"
     class="file-image-card"
     :class="{ 'file-image-card_dragging': isDragging }"
+    :data-file-drag-id="canDrag ? props.file.id : undefined"
     :data-testid="props.dataTestid"
     :draggable="canDrag"
     @dragend="isDragging = false"
@@ -24,13 +25,14 @@
           :page="1"
           :src="getFileReadUrl(props.file.path)"
         />
-        <BaseImage
+        <FileImagePreview
           v-else
           class="file-image-card__image"
           draggable="false"
           :alt="props.file.name"
           :data-testid="`${props.dataTestid}-Image`"
-          :src="props.file.path"
+          :src="props.file.thumbnail_path || props.file.path"
+          :version="String(props.file.updatedAt ?? '')"
         />
       </button>
 
@@ -48,21 +50,26 @@
       <YCheckbox
         v-model="selected"
         class="file-image-card__checkbox"
-        size="small"
+        size="big"
         :aria-label="`Выбрать ${props.file.name}`"
         :data-testid="`${props.dataTestid}-Checkbox`"
       />
 
       <button
-        v-if="props.file.has_ties"
-        aria-label="Принадлежность файла"
-        class="file-image-card__assign"
-        title="Принадлежность"
+        aria-label="Поделиться файлом"
+        class="file-image-card__share"
+        title="Поделиться"
         type="button"
-        :data-testid="`${props.dataTestid}-Accessories`"
-        @click.stop="handleAction('accessories')"
+        :data-testid="`${props.dataTestid}-QuickShare`"
+        :disabled="!props.file.id"
+        @click.stop="shareFile"
       >
-        <YIcon :height="16" :name="IconNameEnum.link" :width="16" />
+        <YIcon
+          color="var(--text-secondary)"
+          :height="19"
+          :name="IconNameEnum.externalLink"
+          :width="19"
+        />
       </button>
     </div>
 
@@ -73,6 +80,7 @@
         tabindex="0"
         :data-testid="`${props.dataTestid}-Name`"
         :title="isNameTruncated ? props.file.name : undefined"
+        @focus="updateNameOverflow"
         @mouseenter="updateNameOverflow"
       >
         {{ props.file.name }}
@@ -122,6 +130,7 @@
           </template>
 
           <div
+            v-if="isMenuOpen"
             ref="menuElement"
             aria-label="Действия с файлом"
             class="file-image-card__menu"
@@ -154,6 +163,15 @@
             <button
               role="menuitem"
               type="button"
+              :data-testid="`${props.dataTestid}-Accessories`"
+              @click="handleAction('accessories')"
+            >
+              <YIcon :height="16" :name="IconNameEnum.link" :width="16" />
+              Принадлежность
+            </button>
+            <button
+              role="menuitem"
+              type="button"
               :data-testid="`${props.dataTestid}-Select`"
               @click="toggleSelected"
             >
@@ -168,7 +186,7 @@
               role="menuitem"
               type="button"
               :data-testid="`${props.dataTestid}-Share`"
-              :disabled="!props.file.path"
+              :disabled="!props.file.id"
               @click="shareFile"
             >
               <YIcon
@@ -237,12 +255,14 @@ import {
   useTemplateRef,
   watch
 } from 'vue';
-import { IconNameEnum, VueToolsCore } from '@pksep/yui';
-import BaseImage from '@/UI/Files/BaseImage.vue';
+import { IconNameEnum } from '@pksep/yui';
+import FileImagePreview from './FileImagePreview.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { getFileReadUrl } from '@/utils/file-source';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
+import { observeElementVisibility } from '@/utils/observers/shared-element-observers';
 import useFile from '@/extensions/file/use-file';
+import { useAuthStore } from '@/stores/auth';
 import { FILE_CARD_DRAG_TYPE } from './extenstions/file-drag';
 import { useFileCardMenu } from './extenstions/use-file-card-menu';
 import type {
@@ -267,10 +287,21 @@ const nameElementRef = useTemplateRef('nameElement');
 const menuElementRef = useTemplateRef('menuElement');
 const menuButtonRef = useTemplateRef('menuButton');
 const cardElementRef = useTemplateRef('cardElement');
-const { getFileSize } = useFile();
+const { getFileSize, getCachedFileSize } = useFile();
+const authStore = useAuthStore();
+/** Не смешивает метаданные разных версий документа и пользовательских сессий. */
+const sizeVersion = computed((): string =>
+  JSON.stringify([
+    authStore.getAuth?.id,
+    authStore._sessionRevision,
+    String(props.file.updatedAt ?? '')
+  ])
+);
 const isVisible = ref(false);
-const loadedSize = ref<number | null>(null);
-let fileVisibilityObserver: IntersectionObserver | undefined;
+const loadedSize = ref<number | null>(
+  getCachedFileSize(props.file.path, sizeVersion.value)
+);
+let stopFileVisibility: (() => void) | undefined;
 let fileSizeRequest = 0;
 
 /** Передаёт папке ID существующего файла, не запуская загрузку с компьютера. */
@@ -301,10 +332,14 @@ const startDrag = (event: DragEvent): void => {
   isDragging.value = true;
 };
 
-/** Использует штатное ленивое превью первой страницы для PDF-документов. */
+/** Использует PDF-превью, пока серверная миниатюра первой страницы не готова. */
 const isPdfPreview = computed((): boolean => {
   // Как и BaseImage, учитываем локальное отключение файлового сервиса.
-  return IS_FILE_SERVICE_ENABLED && /\.pdf$/i.test(props.file.name);
+  return (
+    IS_FILE_SERVICE_ENABLED &&
+    !props.file.thumbnail_path &&
+    /\.pdf$/i.test(props.file.name)
+  );
 });
 
 /** Получает дату загрузки, не подменяя отсутствующие метаданные текущей датой. */
@@ -412,59 +447,120 @@ const toggleSelected = (): void => {
   closeMenuAndFocus();
 };
 
-/** Копирует ссылку чтения файла через штатную утилиту с уведомлением. */
+/** Копирует ссылку на карточку файла поверх базы файлов ERP. */
 const shareFile = async (): Promise<void> => {
-  // Пустой путь не должен превращаться в ссылку на корень файлового хранилища.
-  if (!props.file.path) return;
+  // Сохранённый ID позволяет открыть карточку даже без доступного превью.
+  if (!props.file.id) return;
 
   closeMenu();
-  await copyToClipboard(
-    getFileReadUrl(props.file.path),
-    'Ссылка на файл',
-    'скопирована'
+  const url = new URL(
+    `${import.meta.env.BASE_URL}filebase`,
+    window.location.origin
   );
+  url.searchParams.set('fileId', String(props.file.id));
+
+  await copyToClipboard(url.href, 'Ссылка на файл', 'скопирована', {
+    successType: 's'
+  });
 };
 
-VueToolsCore.useResizeObserver(nameElementRef, updateNameOverflow);
+/** Следит за видимостью только когда размер файла действительно нужно запросить. */
+const observeFileVisibility = (): void => {
+  stopFileVisibility?.();
+  stopFileVisibility = undefined;
 
-watch(() => props.file.name, updateNameOverflow, { flush: 'post' });
+  const path = props.file.path;
+  const element = cardElementRef.value;
+  loadedSize.value = getCachedFileSize(path, sizeVersion.value);
+
+  if (
+    !element ||
+    !IS_FILE_SERVICE_ENABLED ||
+    isVisible.value ||
+    providedSize.value !== null ||
+    loadedSize.value !== null ||
+    !path ||
+    /^(blob:|data:)/i.test(path)
+  )
+    return;
+
+  stopFileVisibility = observeElementVisibility(element, () => {
+    stopFileVisibility = undefined;
+    isVisible.value = true;
+  });
+};
+
+/** При переиспользовании слота измеряем текст только под курсором или с фокусом. */
+watch(
+  () => props.file.name,
+  (): void => {
+    const element = nameElementRef.value;
+
+    if (
+      element &&
+      (element.matches(':hover') || element === document.activeElement)
+    )
+      updateNameOverflow();
+    else isNameTruncated.value = false;
+  },
+  { flush: 'post' }
+);
+
+/** Переиспользованный слот очищает состояние прежнего документа до его отрисовки. */
+watch(
+  [() => props.file.id, () => props.file.path],
+  ([id], [previousId]): void => {
+    // Удалённый документ не передаёт фокус другому файлу, получившему тот же DOM-слот.
+    const active = document.activeElement;
+
+    if (
+      id !== previousId &&
+      active instanceof HTMLElement &&
+      cardElementRef.value?.contains(active)
+    )
+      active.blur();
+
+    closeMenu();
+    isDragging.value = false;
+    isNameTruncated.value = false;
+    isVisible.value = false;
+    fileSizeRequest++;
+    stopFileVisibility?.();
+    stopFileVisibility = undefined;
+    loadedSize.value = getCachedFileSize(props.file.path, sizeVersion.value);
+  }
+);
 
 watch(
-  [() => props.file.path, providedSize, isVisible],
-  async ([path, size, visible]): Promise<void> => {
+  [() => props.file.id, () => props.file.path, providedSize, sizeVersion],
+  observeFileVisibility,
+  {
+    flush: 'post'
+  }
+);
+
+watch(
+  [() => props.file.path, providedSize, sizeVersion, isVisible],
+  async ([path, size, version, visible]): Promise<void> => {
     const request = ++fileSizeRequest;
-    loadedSize.value = null;
+    loadedSize.value = getCachedFileSize(path, version);
 
     // За пределами видимой области не проверяем размеры всей страницы файлов.
-    if (!visible || size !== null || !path) return;
+    if (loadedSize.value !== null || !visible || size !== null || !path) return;
 
-    const bytes = await getFileSize(path);
+    const bytes = await getFileSize(path, version);
 
     // Ответ прежнего файла не должен появиться в переиспользованной карточке.
     if (request === fileSizeRequest) loadedSize.value = bytes;
   }
 );
 
-onMounted(async (): Promise<void> => {
-  fileVisibilityObserver = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      isVisible.value = true;
-      fileVisibilityObserver?.disconnect();
-    }
-  });
-
-  if (cardElementRef.value)
-    fileVisibilityObserver.observe(cardElementRef.value);
-
-  // Загруженный шрифт может изменить переносы уже отрисованного названия.
-  await document.fonts?.ready;
-  updateNameOverflow();
-});
+onMounted(observeFileVisibility);
 
 onUnmounted((): void => {
   // Запоздалый запрос может пополнить кеш, но уже не обновляет удалённую карточку.
   fileSizeRequest++;
-  fileVisibilityObserver?.disconnect();
+  stopFileVisibility?.();
 });
 </script>
 
@@ -504,7 +600,7 @@ onUnmounted((): void => {
 }
 
 .file-image-card__open,
-.file-image-card__assign,
+.file-image-card__share,
 .file-image-card__menu-button {
   display: flex;
   align-items: center;
@@ -552,24 +648,17 @@ onUnmounted((): void => {
 }
 
 .file-image-card__badge_cover {
-  background: color-mix(
-    in srgb,
-    var(--status-success) 20%,
-    var(--surface-overlay)
-  );
-  color: var(--status-success);
+  background: var(--tag-green-bg);
+  color: var(--tag-green-text);
 }
 
 .file-image-card__badge_archive {
-  background: color-mix(
-    in srgb,
-    var(--status-error) 20%,
-    var(--surface-overlay)
-  );
-  color: var(--status-error);
+  background: var(--tag-red-bg);
+  color: var(--tag-redLight-text);
 }
 
 .file-image-card .file-image-card__checkbox {
+  box-sizing: border-box;
   position: absolute;
   top: 4px;
   left: 4px;
@@ -577,13 +666,13 @@ onUnmounted((): void => {
   border-radius: 4px;
 }
 
-.file-image-card__assign {
+.file-image-card__share {
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--border-hover);
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--text-secondary);
   border-radius: 4px;
   background: var(--surface-overlay);
   color: var(--text-secondary);

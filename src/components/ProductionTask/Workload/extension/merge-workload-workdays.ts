@@ -16,6 +16,7 @@ export const mergeWorkloadWorkdays = (
       datesToCheck: [],
       ...daysMap.get(workday.workDate),
       workDate: workday.workDate,
+      chains: workday.chains,
       hasReadinessDelay:
         Boolean(workday.hasReadinessDelay) ||
         Boolean(daysMap.get(workday.workDate)?.hasReadinessDelay),

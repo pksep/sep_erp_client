@@ -271,12 +271,12 @@ const createDefaultExportColumns = (
       position: 6
     },
     {
-      label: 'Просрочка готовности начала работ, ч',
+      label: 'Просрочка готовности начала работ, чч:мм',
       field: tablesEnumConfig.workStartReadinessDelay,
       position: 7
     },
     {
-      label: 'Просрочка расчётного начала работ, ч',
+      label: 'Просрочка расчётного начала работ, чч:мм',
       field: tablesEnumConfig.calculatedStartTimeDelay,
       position: 7
     },
@@ -306,7 +306,7 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Просрочка изготовления, ч',
+      label: 'Просрочка изготовления, чч:мм',
       field: tablesEnumConfig.productionDelay,
       position: 13
     },
@@ -965,12 +965,7 @@ const printPage = async (
       type: 'html',
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло',
-      ignoreElements: [
-        'checbox_th',
-        'search_th',
-        'btn-container',
-        'result-row'
-      ],
+      ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
       font_size: '10pt',
       maxWidth: 100,
       style: `

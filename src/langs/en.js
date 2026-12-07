@@ -533,6 +533,7 @@ export default {
       headers: {
         number: '№ Order',
         dateOrder: 'Order date',
+        lastOrderChange: 'Last order change',
         datePlane: 'Scheduled shipment date',
         warehouseReadinessDate: 'Scheduled warehouse readiness date',
         countProduct: 'Number of items per order',

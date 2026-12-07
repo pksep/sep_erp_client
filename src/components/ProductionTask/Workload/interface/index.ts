@@ -3,10 +3,14 @@ import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
 import type { IRangeForDatePicker } from '@pksep/yui';
-import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
+import type {
+  IWorkloadCalendarResponse,
+  IWorkloadChain
+} from '@/api/interface/workload-calendar-response.interface';
 import type { IWorkloadProject } from './board-task-workload';
 import {
   EnumSubdivision,
+  ModelTypeOperation,
   StockOrderType,
   WorkloadByEntityDtoZodType
 } from '@pksep/zod-shared';
@@ -31,8 +35,13 @@ export interface IWorkloadBodyState {
   range: IRangeForDatePicker;
 }
 
-export interface IWorkloadTableState {
+/** Страница производственной загрузки с признаком неполноты данных доски. */
+export interface IWorkloadPage {
   items: IWorkloadItem[];
+  isBoardUnavailable: boolean;
+}
+
+export interface IWorkloadTableState extends IWorkloadPage {
   dates: string[];
   pendingDates: string[];
   isFetchError: boolean;
@@ -47,13 +56,15 @@ export interface IUseWorkloadTableReturn {
     type: StockOrderType,
     subdivision?: EnumSubdivision | null,
     typeOperationId?: number | null,
-    range?: IRangeForDatePicker
+    range?: IRangeForDatePicker,
+    visibleDays?: number
   ) => Promise<void>;
   fetchNextDays: () => Promise<void>;
 }
 
 export interface IWorkloadDay {
   workDate: string;
+  chains?: IWorkloadChain[];
   hasReadinessDelay?: boolean;
   startWorkloadMinutes?: number;
   workdayMinutes?: number;
@@ -66,7 +77,7 @@ export interface IWorkloadDay {
 }
 
 export interface IWorkloadExecuter {
-  executer: IExecutiveTableItemAbstact;
+  executer: IWorkloadResource;
   isDebt: boolean;
   days: IWorkloadDay[];
 }
@@ -92,6 +103,7 @@ export interface IWorkloadItem {
 
 export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   items: IWorkloadItem[];
+  typeOperations?: ModelTypeOperation[];
   dates?: string[];
   pendingDates?: string[];
   type: StockOrderType;
@@ -111,8 +123,12 @@ export interface IWorkloadTableEmit {
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
   executers: IWorkloadExecuter[];
+  /** Исполнитель открытой страницы ПЗ; отсутствие значения сохраняет обычный вид таблицы. */
+  selectedExecuterId?: number | null;
   isLoading?: boolean;
   showStartWorkload?: boolean;
+  /** Формат длительности чч:мм вместо десятичных часов. */
+  hoursMinutesFormat?: boolean;
   type: StockOrderType;
 }
 
@@ -120,6 +136,7 @@ export interface IWorkloadHoursBadgeProps {
   minutes?: number;
   workdayMinutes?: number;
   hasReadinessDelay?: boolean;
+  hoursMinutesFormat?: boolean;
 }
 
 export interface IWorkloadWorkdayButtonProps {
@@ -150,6 +167,7 @@ export interface IWorkloadWorkdayEditorEmit {
 
 export interface IWorkloadExecuterTableEmit {
   (e: 'workday-updated'): void;
+  (e: 'task-created'): void;
 }
 
 export type IWorkloadResourceFilter = Pick<

@@ -1,12 +1,5 @@
 import type { ITableSortItem } from '@/UI/interfaces/interfaces';
-import type {
-  ProductionPlanSortField,
-  tablesEnumConfig
-} from '@pksep/zod-shared';
-
-export type TaskDelaySortField =
-  | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.calculatedStartTimeDelay;
+import type { tablesEnumConfig } from '@pksep/zod-shared';
 
 export type ExecutiveHeaderItem =
   | {

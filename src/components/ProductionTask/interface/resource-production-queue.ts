@@ -21,6 +21,13 @@ export interface IEquipmentQueueMoveEvent {
 export interface IResourceProductionQueue {
   /** Показанный порядок сохраняется до получения пересчитанных строк. */
   order: Ref<ResourceQueueRef[] | null>;
+  /** Полный подтверждённый порядок ресурса, включая задачи доски. */
+  confirmedOrder: Ref<ResourceQueueRef[] | null>;
+  /** Версия очереди, для которой сервер уже завершил расчёт дат. */
+  confirmedRevision: Ref<number | null>;
+  /** Страница проверяет, готовы ли даты впервые открытой очереди. */
+  restoring: Ref<boolean>;
+  waitForInitialCalculation: () => Promise<void>;
   tasks: Ref<ResourceQueueTask[]>;
   workdays: Ref<Record<string, number>>;
   makeAutomatic: (source: ResourceQueueRef) => Promise<void>;
@@ -32,6 +39,7 @@ export interface IResourceProductionQueue {
   snapshot: Ref<ResourceQueueSnapshot | null>;
   busy: Ref<boolean>;
   canReset: Ref<boolean>;
+  canForm: Ref<boolean>;
   refreshResetAvailability: () => Promise<void>;
   load: (source?: ResourceQueueRef) => Promise<void>;
   move: (
@@ -40,4 +48,5 @@ export interface IResourceProductionQueue {
   ) => Promise<void>;
   drag: (change: ResourceQueueDrag) => Promise<void>;
   reset: (source?: ResourceQueueRef) => Promise<void>;
+  formExecutorQueue: () => Promise<void>;
 }

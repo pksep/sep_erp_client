@@ -28,8 +28,8 @@
     "@pksep/crm-contracts": "file:vendor/crm-contracts-76a1f2a92ddff89a.tgz",
     "@pksep/erp-widgets": "workspace:*",
     "@pksep/reqi": "^0.0.26",
-    "@pksep/yui": "0.1.372",
-    "@pksep/zod-shared": "0.0.600",
+    "@pksep/yui": "0.1.375",
+    "@pksep/zod-shared": "0.0.603",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",
@@ -126,7 +126,7 @@
     "@pksep/yui@0.1.365": "patches/@pksep%2Fyui@0.1.365.patch",
     "@pksep/yui@0.1.367": "patches/@pksep%2Fyui@0.1.367.patch",
     "@pksep/yui@0.1.369": "patches/@pksep%2Fyui@0.1.369.patch",
-    "@pksep/zod-shared@0.0.600": "patches/document-folders/@pksep%2Fzod-shared@0.0.600.patch"
+    "@pksep/yui@0.1.374": "patches/@pksep%2Fyui@0.1.374.patch"
   },
   "workspaces": [
     "packages/*"

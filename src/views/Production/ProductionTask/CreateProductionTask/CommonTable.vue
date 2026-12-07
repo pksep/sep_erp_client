@@ -74,7 +74,7 @@
       <!-- Общий дефицит по ПЗ -->
       <col v-if="typeWorking === StockOrderType.metall" style="width: 80px" />
 
-      <!-- Время изгтовления 1 шт ч/мин -->
+      <!-- Время изгтовления 1 шт чч:мм -->
       <col style="width: 80px" />
 
       <!-- Потребность по ЗО -->
@@ -436,10 +436,10 @@
         >
           <YTooltip
             class="common-table__tooltip"
-            hint="Время изготовления 1 шт ч/мин"
+            hint="Время изготовления 1 шт чч:мм"
             position="top-center"
           >
-            Время изготовления &ensp;1 шт ч/мин
+            Время изготовления &ensp;1 шт чч:мм
           </YTooltip>
         </YTableTh>
 
@@ -474,10 +474,10 @@
         >
           <YTooltip
             class="common-table__tooltip"
-            hint="Время изготовления СВОЕ ч/мин"
+            hint="Время изготовления СВОЕ чч:мм"
             position="top-right"
           >
-            Время изготовления СВОЕ ч/мин
+            Время изготовления СВОЕ чч:мм
           </YTooltip>
         </YTableTh>
       </YHeadTableRow>
@@ -777,7 +777,7 @@
                 {{ item.globalProductionTaskDeficit || 0 }}
               </YTableTd>
 
-              <!-- Время изготовления 1 шт ч/мин -->
+              <!-- Время изготовления 1 шт чч:мм -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-ProductionTime"

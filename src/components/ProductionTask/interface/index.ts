@@ -28,7 +28,7 @@ import {
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
-  ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -64,10 +64,13 @@ export interface IExecutiveMark {
   id: number;
   dateExecution: string;
   timeExecution: string;
+  /** Исходная длительность для отображения без повторного округления. */
+  executionMinutes?: number;
   countComplited: number;
 }
 
 export interface IExecutiveTableItem {
+  isCnc?: boolean;
   id: number;
   type: IzdType;
   entityId: number;
@@ -98,6 +101,8 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  /** Исходные минуты API для смены формата без разбора округлённых строк. */
+  durationMinutes?: Partial<Record<tablesEnumConfig, number | null>>;
   workStartReadinessDelay?: string;
   /** Начальная прибавка из исходных рабочих минут, до форматирования столбца. */
   initialAdditionalHours?: number;
@@ -111,6 +116,7 @@ export interface IExecutiveTableItem {
   operationPosId?: number;
   startTime: string;
   startTimeValue?: Date | string | null;
+  calculatedStartTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
   isManualQueuePosition?: boolean;
   assignmentId?: number | null;
@@ -136,6 +142,7 @@ export interface IExecutiveTableItemAbstact {
 }
 
 export interface IExecutiveTableItemNew extends ITableItemState {
+  isCnc?: boolean;
   responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   responsibleUser?: Pick<ModelUser, 'id' | 'login'> | null;
   assignmentId?: number | null;
@@ -158,6 +165,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   timeToPrepareDeficit: string;
   startTime: string;
   startTimeValue?: Date | string | null;
+  calculatedStartTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
   workStartCalcType?: string;
   quantityByPt: number;
@@ -201,6 +209,8 @@ export interface IExecutiveTableProps
     ITableSelectProps,
     ITableSortProps<tablesEnumConfig> {
   items: IExecutiveTableItem[];
+  queueStart?: Date | null;
+  hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   isShowExtensionTime?: boolean;
   isTourEnabled?: boolean;
@@ -210,6 +220,8 @@ export interface IExecutiveTableProps
   queueBusy?: boolean;
   queueOrder?: ResourceQueueRef[] | null;
   resourceQueueEnabled?: boolean;
+  /** Отображать длительности в чч:мм только у включивших этот формат страниц. */
+  hoursMinutesFormat?: boolean;
 }
 
 export interface IExecutiveTableNewProps
@@ -240,7 +252,7 @@ export interface IExecuterEmit {
 export interface IExecutiveTableEmit
   extends IExecuterEmit,
     ITableEmit,
-    ITableSortEmit<ProductionPlanSortField> {
+    ITableSortEmit<ProductionTaskResourceSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-updated'): void;
   (
@@ -256,6 +268,7 @@ export interface IExecutiveTableEmit
 export interface IExecutiveContentItem
   extends IAttentionState,
     IDiscontinuedState {
+  isCnc?: boolean;
   responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   id: number;
   numberTask: string;
@@ -283,6 +296,7 @@ export interface IExecutiveContentItem
   operationPosId: number;
   startTime: string;
   startTimeValue?: Date | string | null;
+  calculatedStartTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
   isManualQueuePosition?: boolean;
   assignmentId?: number | null;
@@ -329,6 +343,7 @@ export interface IExecutiveContentProps<
   /** Дополнительные строки в общем порядке; их ячейки рендерит слот additional-row. */
   additionalRows?: IExecutiveAdditionalRow[];
   sortByStartTime?: boolean;
+  queueStart?: Date | null;
   hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
@@ -354,7 +369,8 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
 
 export interface IExecutiveContentEmit
   extends ITableEmit,
-    ITableSortEmit<ProductionPlanSortField> {
+    ITableSortEmit<ProductionTaskResourceSortField> {
+  (e: 'queue-start-change', start: Date): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-split-operation',
@@ -423,6 +439,7 @@ export interface ITablePTByEntityTask {
 
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
+  highlightParentRows?: boolean;
   summaryByParent?: IOrdersSummaryByParent | null;
 }
 
@@ -432,7 +449,8 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 
 export interface IExecutiveEquipmentEmit
   extends ITableEmit,
-    ITableSortEmit<ProductionPlanSortField> {
+    ITableSortEmit<ProductionTaskResourceSortField> {
+  (e: 'queue-start-change', start: Date): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-change-responsible',

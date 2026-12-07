@@ -9,6 +9,7 @@ import type {
   IPresignedDocumentPutResponse
 } from '@/api/interface/documents-presign.interface';
 import type { IBanDocumentRequest } from '@/api/interface/document-archive.interface';
+import type { IDocumentThumbnailPathsResponse } from './interface/document-thumbnails';
 import {
   AttachDocumentToEntityDtoType,
   IPaginationReturnData,
@@ -17,6 +18,29 @@ import {
   QueryPaginationDtoType,
   UpdateDocumentDtoType
 } from '@pksep/zod-shared';
+
+/** Читает готовые миниатюры известных файлов без загрузки самих изображений. */
+export const fetchDocumentThumbnailPaths = async (
+  paths: string[]
+): Promise<Record<string, string>> => {
+  const response = await serverApi.post<IDocumentThumbnailPathsResponse>(
+    '/documents/thumbnails/paths',
+    { paths },
+    { parsed: true }
+  );
+
+  // При несовместимом ответе общий загрузчик вернёт исходные изображения.
+  if (
+    !response ||
+    typeof response !== 'object' ||
+    !('thumbnails' in response) ||
+    !response.thumbnails ||
+    typeof response.thumbnails !== 'object'
+  )
+    throw new Error('Некорректный ответ миниатюр');
+
+  return response.thumbnails;
+};
 
 /** Получает прямой URL загрузки документа через существующий маршрут. */
 export const presignDocumentPut = async (
@@ -192,9 +216,9 @@ const useDocuments = () => {
     name: string,
     accessUserIds: number[] = [],
     parentId?: number
-  ): Promise<void> => {
+  ): Promise<IFileFolder> => {
     // Сохраняем через обычный API-клиент с текущей сессией и обработкой ошибок.
-    await serverApi.post(
+    const response = await serverApi.post<Partial<IFileFolder>>(
       '/documents/folders',
       {
         name,
@@ -203,6 +227,29 @@ const useDocuments = () => {
       },
       { parsed: true }
     );
+
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      !Number.isSafeInteger(response.id) ||
+      response.id <= 0 ||
+      typeof response.name !== 'string' ||
+      !response.name.trim() ||
+      response.parent_id !== (parentId ?? null)
+    )
+      throw new Error('Некорректный результат создания папки');
+
+    // Созданная текущим пользователем папка пуста; список доступа уже сохранён этим POST.
+    return {
+      id: response.id,
+      name: response.name,
+      ban: response.ban ?? false,
+      parent_id: response.parent_id,
+      owner_id: response.owner_id ?? null,
+      files_count: 0,
+      access_user_ids: parentId === undefined ? [...accessUserIds] : [],
+      can_edit: true
+    };
   };
 
   /**

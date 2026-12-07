@@ -1,9 +1,9 @@
 <template>
   <BaseModal
     v-model="stateSelect.selected"
-    data-tour-id="ModalBaseDetal-Main"
     title="База деталей"
     :data-testid="props.dataTestid"
+    :data-tour-id="state.openModal ? 'ModalBaseDetal-Main' : undefined"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
@@ -12,20 +12,32 @@
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
     @unmount="closeMainModal"
-    @unmount-support="startThisTour"
   >
+    <template #title="{ title }">
+      <BaseTitle
+        class="base-detal__title"
+        :data-testid="`${props.dataTestid}-Title`"
+        @unmount-support="startThisTour"
+      >
+        {{ title }}
+      </BaseTitle>
+    </template>
+
     <TableProduct
+      data-tour-id="ModalBaseDetal-Products"
       :status="stateSelect.status.product"
       @unmount-db-set="handleModalProduct"
       @unmount-set="setProduct"
     />
     <TableCbed
+      data-tour-id="ModalBaseDetal-Assemblies"
       :list-cbed="stateSelect.oneProductListCbed"
       :status="stateSelect.status.cbed"
       @unmount-db-set="handleModalCbed"
       @unmount-set="setCbed"
     />
     <TableDetal
+      data-tour-id="ModalBaseDetal-Parts"
       :ids-to-ignore="state.idsToIgnore"
       :list-detal="stateSelect.oneProductListDetal"
       :status="stateSelect.status.detal"
@@ -60,6 +72,7 @@ import { modalBaseDetalTour } from './modal-base-detal.tour';
  */
 import { onMounted, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -135,5 +148,14 @@ const { startThisTour } = useTour('modal-base-detal-tour', modalBaseDetalTour);
   --th-horizontal-padding: 8px;
   --td-vertical-padding: 11.5px;
   --td-horizontal-padding: 8px;
+}
+
+.base-detal__title {
+  --base-title-font-size: 20px;
+  margin-bottom: 5px;
+
+  & :deep(.base-title__title) {
+    line-height: normal;
+  }
 }
 </style>

@@ -75,6 +75,7 @@ function event(id: number, taskId = 42): ITaskActivityEvent {
     entityId: String(taskId),
     entityType: 'task',
     actionType: 'updated',
+    notificationKind: 'assigned',
     actorUserId: 7,
     actor: { id: 7, login: 'Иванов Иван Иванович', initial: null, image: null },
     changes: [
@@ -105,7 +106,8 @@ beforeEach((): void => {
       data: {
         items: structuredClone(page),
         nextCursor: items.length > 20 ? page[page.length - 1].id : null,
-        accessibleProjectIds: [1]
+        accessibleProjectIds: [1],
+        notificationSince: { assigned: '2025-01-01T00:00:00Z' }
       }
     };
   });
@@ -132,7 +134,7 @@ describe('task activity push notifications', () => {
     await activity.refreshNotifications();
     expect(activity.pushNotifications.map(item => item.id)).toEqual([11]);
     expect(harness.fetch).toHaveBeenLastCalledWith({
-      scope: 'mine',
+      scope: 'notifications',
       afterId: 10
     });
     expect(activity.scope).toBe('all');
@@ -141,6 +143,26 @@ describe('task activity push notifications', () => {
     activity.invalidateNotification(11);
     await activity.refreshNotifications();
     expect(activity.pushNotifications.map(item => item.id)).toEqual([11]);
+  });
+
+  it('скрывает показанную карточку после отключения подписки и пропускает события без разрешения', async (): Promise<void> => {
+    const activity = useTaskActivityStore();
+    await activity.refreshNotifications();
+    records.push(event(11));
+    await activity.refreshNotifications();
+    expect(activity.pushNotifications.map(item => item.id)).toEqual([11]);
+    harness.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      data: {
+        items: [event(12)],
+        nextCursor: null,
+        accessibleProjectIds: [1],
+        notificationSince: {}
+      }
+    });
+    await activity.refreshNotifications();
+    expect(activity.pushNotifications).toEqual([]);
   });
 
   it('handles pagination and a late commit with a smaller id without replaying old events', async (): Promise<void> => {
@@ -194,7 +216,12 @@ describe('task activity push notifications', () => {
     finish({
       ok: true,
       status: 200,
-      data: { items: [event(11)], nextCursor: null, accessibleProjectIds: [1] }
+      data: {
+        items: [event(11)],
+        nextCursor: null,
+        accessibleProjectIds: [1],
+        notificationSince: { assigned: '2025-01-01T00:00:00Z' }
+      }
     });
     await request;
     expect(activity.hasMoreNotifications).toBe(true);

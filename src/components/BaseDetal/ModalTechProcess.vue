@@ -1,22 +1,23 @@
 <template>
   <ModalRight
     class="modal-tech-process"
-    data-tour-id="ModalTechProcess-Main"
     width="954px"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalTechProcess-Main' : undefined"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="initializeModal"
-    @unmount-support="startThisTour"
   >
-    <h3
+    <BaseTitle
       class="modal-tech-process__title"
+      data-tour-id="ModalTechProcess-Heading"
       :data-testid="`${props.dataTestid}-Heading`"
+      @unmount-support="startThisTour"
     >
       Технологический процесс
-    </h3>
+    </BaseTitle>
     <section
       class="modal-tech-process__table"
       :data-testid="`${props.dataTestid}-Table-Section`"
@@ -363,6 +364,7 @@
       <div
         v-if="!state.isCanUpdatedTechProcess"
         class="modal-tech-process__attention"
+        data-tour-id="ModalTechProcess-UpdateRestriction"
       >
         Вы не можете менять технологический процесс, если
         {{ nameEntity }} находится в ПЗ
@@ -380,6 +382,7 @@
       >
         <h4
           class="modal-tech-process__heading"
+          data-tour-id="ModalTechProcess-Media"
           :data-testid="`${props.dataTestid}-Media-Title`"
         >
           Медиа файлы
@@ -465,6 +468,8 @@
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
+            button-type="outline"
+            data-tour-id="ModalTechProcess-Button-ExcelExport"
             selection-key="components/BaseDetal/ModalTechProcess:excel"
             right-modal
             :column-definitions="TechProcessExcelExportColumnDefinitions"
@@ -538,6 +543,7 @@
 </template>
 <script setup lang="ts">
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalTechProcessTour } from './modal-tech-process.tour';
 /**
@@ -1081,9 +1087,14 @@ th.modal-tech-process__th_time {
 }
 
 .modal-tech-process__title {
-  font-size: 20px;
-  font-weight: bold;
-  margin: 0;
+  --base-title-font-size: 20px;
+
+  align-self: flex-start;
+
+  & :deep(.base-title__title) {
+    font-weight: bold;
+    line-height: inherit;
+  }
 }
 
 .modal-tech-process__documents {
@@ -1117,6 +1128,10 @@ th.modal-tech-process__th_time {
 
 .modal-tech-process__documents-media {
   width: 480px;
+
+  & .modal-tech-process__heading {
+    width: fit-content;
+  }
 }
 
 .modal-tech-process__table {

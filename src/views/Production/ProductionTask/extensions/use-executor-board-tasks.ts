@@ -105,6 +105,7 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
             projectPrefix,
             displayContext,
             columnStatus,
+            isProductionInProgress,
             taskPermissions,
             canReadTask
           }) =>
@@ -114,6 +115,7 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
               projectPrefix,
               displayContext,
               columnStatus,
+              isProductionInProgress,
               taskPermissions,
               canReadTask
             })

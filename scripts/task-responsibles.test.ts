@@ -79,8 +79,8 @@ describe('task responsibilities', () => {
               timeNormMinutes: 60
             }
           : actor === '2'
-            ? { assigneeIds: ['5'] }
-            : {}
+            ? { assigneeIds: ['5'], timeNormMinutes: 60 }
+            : { timeNormMinutes: 60 }
       );
     }
   );

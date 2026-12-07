@@ -34,6 +34,7 @@ export interface IRevisionHistoryRow extends Omit<ModelRevision, 'entity'> {
   entity?: ModelRevision['entity'] & {
     attention?: boolean;
     description?: string;
+    photo?: string | null;
   };
   discontinued?: boolean;
 }

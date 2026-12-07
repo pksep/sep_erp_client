@@ -1,12 +1,13 @@
 import { reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { normalizeColumnStatus } from '../utils/column-status';
-import type { TColumnStatus } from '../interface/column-status';
-import type { TPersonalTaskScope } from '../interface/personal-task';
 import type {
   IProjectsSectionPreferences,
   TProjectsCollapsibleSection
 } from '../interface/projects-section';
+import type {
+  TPersonalTaskFilters,
+  TPersonalTaskScope
+} from '../interface/personal-task';
 
 const sections: TProjectsCollapsibleSection[] = [
   'AllProjects',
@@ -14,7 +15,7 @@ const sections: TProjectsCollapsibleSection[] = [
   'assigned'
 ];
 
-/** Запоминает раскрытие и фильтры блоков отдельно от данных и прав каждого аккаунта. */
+/** Запоминает раскрытие блоков и фильтры для текущего аккаунта. */
 export function useProjectsSectionPreferences(): IProjectsSectionPreferences {
   const auth = useAuthStore();
   const opened = reactive<Record<TProjectsCollapsibleSection, boolean>>({
@@ -22,31 +23,6 @@ export function useProjectsSectionPreferences(): IProjectsSectionPreferences {
     created: true,
     assigned: true
   });
-  const selectedStatuses = reactive<
-    Record<TPersonalTaskScope, TColumnStatus[]>
-  >({
-    created: [],
-    assigned: []
-  });
-
-  /** Отбрасывает повреждённые значения и приводит старый статус проверки к общему. */
-  function normalizeStatuses(values: unknown): TColumnStatus[] {
-    if (!Array.isArray(values)) return [];
-
-    return [
-      ...new Set(
-        values
-          .map(normalizeColumnStatus)
-          .filter((status): status is TColumnStatus => status !== null)
-      )
-    ];
-  }
-
-  /** Разделы и аккаунты не перезаписывают выбор статусов друг друга. */
-  function statusesStorageKey(section: TPersonalTaskScope): string {
-    return `task-board-projects-statuses:${auth.getAuth?.id}:${section}`;
-  }
-
   /** Отдельный ключ не позволяет независимым блокам перезаписать соседний выбор. */
   function storageKey(section: TProjectsCollapsibleSection): string {
     return `task-board-projects-section:${auth.getAuth?.id}:${section}`;
@@ -64,19 +40,6 @@ export function useProjectsSectionPreferences(): IProjectsSectionPreferences {
             localStorage.getItem(storageKey(section)) !== 'closed';
         } catch {
           // Недоступное хранилище не блокирует стандартный аккордеон.
-        }
-      }
-      for (const section of ['created', 'assigned'] as const) {
-        selectedStatuses[section] = [];
-        if (!auth.getAuth?.id) continue;
-
-        try {
-          const stored: unknown = JSON.parse(
-            localStorage.getItem(statusesStorageKey(section)) ?? '[]'
-          );
-          selectedStatuses[section] = normalizeStatuses(stored);
-        } catch {
-          // Неисправное хранилище сохраняет прежний отбор по всем статусам.
         }
       }
     },
@@ -105,28 +68,62 @@ export function useProjectsSectionPreferences(): IProjectsSectionPreferences {
     }
   }
 
-  /** Возвращает восстановленный выбор до первого запроса списка задач. */
-  function statuses(section: TPersonalTaskScope): TColumnStatus[] {
-    return selectedStatuses[section];
+  /** Самостоятельный фильтр для каждого блока и аккаунта. */
+  function filterStorageKey(scope: TPersonalTaskScope): string {
+    return `task-board-personal-filters:${auth.getAuth?.id}:${scope}`;
   }
 
-  /** Применяет выбор сразу и запоминает его на этом устройстве для текущего аккаунта. */
-  function rememberStatuses(
-    section: TPersonalTaskScope,
-    values: unknown
-  ): void {
-    selectedStatuses[section] = normalizeStatuses(values);
-    if (!auth.getAuth?.id) return;
+  /** Отбрасывает повреждённые, повторяющиеся и недопустимые идентификаторы. */
+  function readIds(value: unknown): number[] {
+    if (!Array.isArray(value)) return [];
+
+    return [
+      ...new Set(
+        value.filter(
+          (id): id is number =>
+            typeof id === 'number' &&
+            Number.isInteger(id) &&
+            id > 0 &&
+            id <= 2147483647
+        )
+      )
+    ];
+  }
+
+  /** Читает набор до первого запроса списка, не перенося настройки между аккаунтами. */
+  function readFilters(scope: TPersonalTaskScope): TPersonalTaskFilters {
+    const empty = { projectIds: [], columnIds: [], assigneeIds: [] };
+    if (!auth.getAuth?.id) return empty;
 
     try {
-      localStorage.setItem(
-        statusesStorageKey(section),
-        JSON.stringify(selectedStatuses[section])
+      const saved: unknown = JSON.parse(
+        localStorage.getItem(filterStorageKey(scope)) ?? 'null'
       );
+      if (!saved || typeof saved !== 'object') return empty;
+
+      return {
+        projectIds: readIds('projectIds' in saved ? saved.projectIds : null),
+        columnIds: readIds('columnIds' in saved ? saved.columnIds : null),
+        assigneeIds: readIds('assigneeIds' in saved ? saved.assigneeIds : null)
+      };
     } catch {
-      // Закрытый доступ к localStorage не мешает отбирать задачи в текущем окне.
+      return empty;
     }
   }
 
-  return { isOpen, remember, statuses, rememberStatuses };
+  /** Сохраняет итоговый набор вместе со сбросом зависимых фильтров. */
+  function rememberFilters(
+    scope: TPersonalTaskScope,
+    filters: TPersonalTaskFilters
+  ): void {
+    if (!auth.getAuth?.id) return;
+
+    try {
+      localStorage.setItem(filterStorageKey(scope), JSON.stringify(filters));
+    } catch {
+      // Фильтры работают и без доступного хранилища.
+    }
+  }
+
+  return { isOpen, remember, readFilters, rememberFilters };
 }

@@ -32,6 +32,7 @@ export interface IBoardProjectItem {
   attributesOwnerOnly?: boolean;
   taskPermissions?: IProjectTaskPermissions | null;
   showInProduction?: boolean;
+  productionInProgressColumnIds?: number[];
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }
 
@@ -43,5 +44,6 @@ export interface IBoardProjectForm {
   tags: IBoardTagItem[];
   taskPermissions?: IProjectTaskPermissions | null;
   showInProduction?: boolean;
+  productionInProgressColumnIds?: number[];
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }

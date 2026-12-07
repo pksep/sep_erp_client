@@ -97,6 +97,13 @@
       </template>
 
       <template #search>
+        <QueueStartBoundary
+          v-if="props.queueStart"
+          :disabled="props.queueBusy"
+          :starts="queueRowStarts"
+          :viewport="tableRef?.scrollWrapperRef?.slotRef"
+          @change="emit('queue-start-change', $event)"
+        />
         <YSearch
           v-model="state.searchValue"
           class="executive-table__search"
@@ -112,6 +119,7 @@
       <template #body-group>
         <Draggable
           v-model="displayRows"
+          v-queue-start-boundary="queueStartSlot"
           v-bind="productionQueueDragOptions"
           class="table-yui-kit__body executive-table__body"
           handle=".drag-handle_active"
@@ -120,7 +128,7 @@
           :disabled="props.queueBusy"
           :group="productionQueueDragGroup"
           :item-key="getPositionKey"
-          :move="canMoveDisplayRow"
+          :move="event => canUseSortableMove() && canMoveDisplayRow(event)"
           @change="handleChangeOrder"
           @end="stopQueueDrag"
           @start="startQueueDrag"
@@ -129,10 +137,9 @@
           <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
               class="executive-table__row production-queue-drag-compact-row"
-              is-observed
+              :data-queue-row-key="displayRow.key"
               :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
-              :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
               <template #default>
                 <slot
@@ -174,6 +181,7 @@
                       :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                     >
                       <YIcon
+                        v-if="!position.isCnc"
                         name="move"
                         :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
                       />
@@ -237,36 +245,6 @@
                   </template>
                 </template>
               </template>
-
-              <template #skeleton>
-                <!-- Drag -->
-                <YTableTd class="executive-table__td no-print">
-                  <YSkeleton class="executive-table__skeleton" />
-                </YTableTd>
-
-                <!-- popover -->
-                <YTableTd class="executive-table__td no-print">
-                  <YSkeleton class="executive-table__skeleton" />
-                </YTableTd>
-
-                <YTableTd
-                  v-for="column in sortedColumnItems"
-                  :key="column.key"
-                  class="executive-table__td no-print"
-                >
-                  <YSkeleton
-                    class="executive-table__skeleton"
-                    :class="{
-                      'executive-table__skeleton_image':
-                        column.key === tablesEnumConfig.image,
-                      'executive-table__skeleton_operation':
-                        column.key === tablesEnumConfig.nextOperation ||
-                        column.key === tablesEnumConfig.currentOperation ||
-                        column.key === tablesEnumConfig.prevOperation
-                    }"
-                  />
-                </YTableTd>
-              </template>
             </YTableRow>
           </template>
         </Draggable>
@@ -282,7 +260,8 @@
             v-if="
               positions.length || hasAdditionalRows || additionalRows.length
             "
-            class="executive-table__row executive-table__row_result no-print"
+            class="executive-table__row executive-table__row_result"
+            data-print-summary
           >
             <YTableTd
               v-for="cell in resultRowCells"
@@ -395,7 +374,6 @@ import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type {
-  TaskDelaySortField,
   ExecutiveHeaderItem,
   ExecutiveResultRowCell
 } from './interface/executive-content-render';
@@ -442,6 +420,7 @@ import TableImage from '@/UI/TableImage.vue';
 import {
   IzdType,
   ProductionPlanSortField,
+  ProductionTaskResourceSortField,
   ProductionOperationType,
   StockOrderType,
   tablesEnumConfig,
@@ -449,6 +428,10 @@ import {
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { useProductionQueueDrag } from './composables/use-production-queue-drag';
+import {
+  getQueueStartSlot,
+  vQueueStartBoundary
+} from './utils/queue-start-boundary';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
@@ -463,6 +446,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import QueueStartBoundary from './QueueStartBoundary.vue';
 import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
@@ -499,6 +483,8 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { useExecutiveSorting } from './composables/use-executive-sorting';
+import type { ExecutiveSortField } from './interface/executive-sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   Badges,
@@ -584,11 +570,15 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
 /** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
+  canMoveQueueDrag() &&
   !props.queueBusy &&
   (props.resourceQueueEnabled
     ? canMoveQueueRow(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
+          (event.draggedContext.element.kind !== 'production' ||
+            event.draggedContext.element.key !==
+              event.relatedContext.element.key) &&
           canMoveQueueRow(event.relatedContext.element)
       )
     : event.draggedContext.element.kind === 'production' &&
@@ -615,11 +605,10 @@ const queueRowRef = (row: IExecutiveDisplayRow): ResourceQueueRef =>
       }
     : { taskId: row.row.id, assignmentId: null };
 
-/** Только automatic-сборка текущего исполнителя участвует в локальной цепочке. */
+/** Работу с любым способом расчёта можно перенести в очередь её исполнителя. */
 const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
-  position.type !== IzdType.detal &&
-  position.workStartCalcType === WorkStartCalcType.automatic &&
-  !position.isManualStartTime &&
+  !position.isCnc &&
+  Boolean(position.operationPositionId) &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
 /**
@@ -642,6 +631,10 @@ const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
 const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   // Не отправляем событие для строки без существующей позиции операции.
   if (!canManageManualStartTime(position)) return;
+  if (position.isCnc) {
+    showMessage('', 'Начало этой операции задаётся в ПЗ по оборудованию.', 'i');
+    return;
+  }
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
   const positionIndex = state.positions.findIndex(
@@ -664,7 +657,7 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
     Boolean(position.isManualStartTime),
     position.assignmentId ?? null,
     position.initialAdditionalHours,
-    position.type !== IzdType.detal &&
+    (props.resourceQueueEnabled || position.type !== IzdType.detal) &&
       position.workStartCalcType === WorkStartCalcType.automatic
   );
 };
@@ -679,6 +672,9 @@ const renderStartTimeControl = (
 ): VNodeChild => {
   // Индикатор учитывает ручную дату независимо от доступности редактирования.
   const indicator = h(WorkStartCalcTypeIcon, {
+    startTime: position.startTimeValue,
+    calculatedStartTime: position.calculatedStartTimeValue,
+    equipmentStart: position.isCnc,
     workStartCalcType: position.workStartCalcType,
     isManualStartTime: position.isManualStartTime,
     isManualQueuePosition: position.isManualQueuePosition,
@@ -824,6 +820,8 @@ const getExecuterSplitBindings = (
   };
 };
 
+const { sortThColumns, startManualSort } = useExecutiveSorting();
+
 const state = reactive({
   positions: JSON.parse(JSON.stringify(props.positions)),
   oldPositions: JSON.parse(JSON.stringify(props.positions)),
@@ -846,21 +844,7 @@ const state = reactive({
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
   searchValue: props.searchValue,
-  sortThColumns: {
-    [ProductionPlanSortField.productionDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.calculatedStartTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
-      number: 0
-    }
-  } satisfies Record<
-    TaskDelaySortField,
-    ITableSortThItemWithNumber<TaskDelaySortField>
-  >
+  sortThColumns
 });
 
 let previousDisplayRows: IExecutiveDisplayRow[] = [];
@@ -875,7 +859,8 @@ const displayRows = computed<IExecutiveDisplayRow[]>({
         state.positions,
         props.additionalRows,
         props.sortByStartTime,
-        props.hasMorePositions
+        props.hasMorePositions,
+        props.queueOrder
       ),
       props.queueOrder,
       queueRowRef
@@ -893,6 +878,29 @@ const displayRows = computed<IExecutiveDisplayRow[]>({
       row.kind === 'production' ? [row.position] : []
     );
   }
+});
+
+/** Даты строк в том же порядке, в котором их видит пользователь. */
+const queueRowStarts = computed(() =>
+  displayRows.value.map(row =>
+    row.kind === 'production'
+      ? row.position.startTimeValue
+      : row.row.startTimeValue
+  )
+);
+
+/** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
+const queueStartSlot = computed<number | null>(() => {
+  if (!props.queueStart) return null;
+
+  const sort = state.sortThColumns[ProductionTaskResourceSortField.startTime];
+
+  return getQueueStartSlot(
+    props.queueStart,
+    queueRowStarts.value,
+    sort.number === 1 && sort.sortDesc === true,
+    props.hasMorePositions
+  );
 });
 
 watch([() => props.queueOrder, () => props.additionalRows], (): void => {
@@ -1047,7 +1055,7 @@ const renderSortableExecutiveContentHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTestId: string,
-  sortType: TaskDelaySortField,
+  sortType: ExecutiveSortField,
   withTooltip = true
 ): VNodeChild => {
   return h(
@@ -1121,12 +1129,37 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 const {
   productionQueueDragOptions,
   isPaginationSuspended,
+  canMoveQueueDrag,
+  canUseSortableMove,
+  nearestDrop,
   startQueueDrag,
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
-  () => props.resourceQueueEnabled
+  () => props.resourceQueueEnabled,
+  true,
+  true,
+  true,
+  canDropDisplayRow
 );
+const dropDisplayRowsByKey = computed(
+  () => new Map(displayRows.value.map(row => [row.key, row]))
+);
+
+/** Ближайшая вставка использует те же проверки строк и прав, что и обычный перенос. */
+function canDropDisplayRow(sourceKey: string, targetKey: string): boolean {
+  const source = dropDisplayRowsByKey.value.get(sourceKey);
+  const target = dropDisplayRowsByKey.value.get(targetKey);
+
+  return Boolean(
+    source &&
+      target &&
+      canMoveDisplayRow({
+        draggedContext: { element: source },
+        relatedContext: { element: target }
+      })
+  );
+}
 
 /**
  * Рендерит ячейку с наименованием через функциональные слоты Vue.
@@ -1189,7 +1222,7 @@ function renderDelayCell(
     | 'calculatedStartTimeDelay'
     | 'productionDelay'
 ) {
-  // Маппер заранее форматирует минуты в строку ч/мин или прочерк.
+  // Маппер заранее форматирует минуты в строку чч:мм или прочерк.
   const value = position[field] ?? '-';
 
   // Цветовая индикация совпадает с существующими колонками просрочки.
@@ -1644,10 +1677,11 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
         visibleItems.push({
           key: item,
           headerLabel: data =>
-            renderExecutiveContentHeader(
+            renderSortableExecutiveContentHeader(
               data,
               'Требуемое время готовности',
               'ExecutiveTable-Th-EntityCalculatedCreateTime',
+              ProductionTaskResourceSortField.entityCalculatedCreateTime,
               false
             ),
           width: 95,
@@ -1675,10 +1709,11 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
         visibleItems.push({
           key: item,
           headerLabel: data =>
-            renderExecutiveContentHeader(
+            renderSortableExecutiveContentHeader(
               data,
               'Начало работ по операции',
               'ExecutiveTable-Th-StartTime',
+              ProductionTaskResourceSortField.startTime,
               false
             ),
           width: 100,
@@ -1696,6 +1731,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 class: [
                   'executive-table__td center',
                   alert.className,
+                  {
+                    'operation-path-work-start--employee': data.position.isCnc
+                  },
                   getOperationPathWorkStartBorderClass(
                     data.position.workStartCalcType,
                     data.position.isManualStartTime,
@@ -1808,7 +1846,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           headerLabel: data =>
             renderExecutiveContentHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              'Просрочка готовности начала работ, чч:мм',
               'ExecutiveTable-Th-WorkStartReadinessDelay',
               false
             ),
@@ -1825,7 +1863,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           headerLabel: data =>
             renderSortableExecutiveContentHeader(
               data,
-              'Просрочка расчетного начала работ, ч',
+              'Просрочка расчетного начала работ, чч:мм',
               'ExecutiveTable-Th-CalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay
             ),
@@ -1842,7 +1880,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           headerLabel: data =>
             renderSortableExecutiveContentHeader(
               data,
-              'Просрочка изготовления, ч',
+              'Просрочка изготовления, чч:мм',
               'ExecutiveTable-Th-ProductionDelay',
               ProductionPlanSortField.productionDelay,
               false
@@ -1932,7 +1970,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           headerLabel: data =>
             renderExecutiveContentHeader(
               data,
-              'Время на изготовление ч/мин',
+              'Время на изготовление чч:мм',
               'ExecutiveTable-Th-TimeToPrepare'
             ),
           width: 80,
@@ -2164,6 +2202,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               TableTdOperationExtension,
               {
                 id: data.position?.prevOperation?.id,
+                'data-tour-id': data.position?.prevOperation?.id
+                  ? 'ExecutiveTable-PrevOperationCell'
+                  : undefined,
                 operationDelays: data.position.prevOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.prevOperation?.total,
@@ -2206,6 +2247,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               TableTdOperationExtension,
               {
                 id: data.position?.currentOperation?.id,
+                'data-tour-id': data.position?.currentOperation?.id
+                  ? 'ExecutiveTable-CurrentOperationCell'
+                  : undefined,
                 operationDelays:
                   data.position.currentOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
@@ -2250,6 +2294,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               TableTdOperationExtension,
               {
                 id: data.position?.nextOperation?.id,
+                'data-tour-id': data.position?.nextOperation?.id
+                  ? 'ExecutiveTable-NextOperationCell'
+                  : undefined,
                 operationDelays: data.position.nextOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.nextOperation?.total,
@@ -2298,7 +2345,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           headerLabel: data =>
             renderExecutiveContentHeader(
               data,
-              'Время ч/мин',
+              'Время чч:мм',
               'ExecutiveTable-Th-TimeExecuteMark',
               false
             ),
@@ -2473,7 +2520,7 @@ const sortedColumnItemsBody = computed(() => {
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<TaskDelaySortField>[] => {
+  (): ITableSortThItemWithNumber<ExecutiveSortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -2524,21 +2571,24 @@ const normalizeSortNumbers = (): void => {
  * Возвращает активные сортировки для внешнего события без внутреннего number.
  * @returns Отсортированные данные сортировки для emit.
  */
-const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
-  // Внешний контракт не должен получать внутренний number.
-  return getActiveSortColumns()
-    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
-    .map(item => ({
-      sortField: item.sortField,
-      sortDesc: item.sortDesc
-    }));
-};
+const getSortItemsForEmit =
+  (): ITableSortThItem<ProductionTaskResourceSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
 
 /**
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeThSort = (sortType: TaskDelaySortField): void => {
+const handleChangeThSort = (sortType: ExecutiveSortField): void => {
+  startManualSort(sortType);
+
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
@@ -2691,11 +2741,15 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 
 /** Передаёт перенос одной строки в локальную очередь выбранного исполнителя. */
 const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
-  if (props.queueBusy) {
+  if (props.queueBusy || val.moved.oldIndex === val.moved.newIndex) {
     pendingDisplayRows.value = null;
     return;
   }
-  const targetRow = previousDisplayRows[val.moved.newIndex];
+  const drop = nearestDrop.value;
+  const targetRow =
+    drop?.sourceKey === val.moved.element.key
+      ? previousDisplayRows.find(row => row.key === drop.targetKey)
+      : previousDisplayRows[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
     if (
@@ -2709,7 +2763,16 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
     emit('resource-queue-move', {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      relativeTarget:
+        targetRow.kind === 'production' &&
+        (targetRow.position.workStartCalcType !== WorkStartCalcType.automatic ||
+          targetRow.position.isManualStartTime),
+      placement:
+        drop?.sourceKey === val.moved.element.key
+          ? drop.placement
+          : val.moved.oldIndex < val.moved.newIndex
+            ? 'after'
+            : 'before',
       order: displayRows.value.map(queueRowRef)
     });
     return;
@@ -2724,23 +2787,6 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
 
   const target = targetRow.position;
   const source = val.moved.element.position;
-
-  if (props.resourceQueueEnabled) {
-    if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
-    emit('resource-queue-move', {
-      source: {
-        operationPositionId: source.operationPositionId,
-        assignmentId: source.assignmentId ?? null
-      },
-      target: {
-        operationPositionId: target.operationPositionId,
-        assignmentId: target.assignmentId ?? null
-      },
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
-    });
-
-    return;
-  }
 
   if (source.productionTaskId !== target.productionTaskId) {
     emit('reorder-production-tasks', {
@@ -2942,11 +2988,6 @@ defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
   gap: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  max-height: calc(100vh - 310px);
-}
-
-.executive-table {
-  max-height: calc(100vh - 340px);
 }
 
 /* Inline-style заставляет VueDraggable повторно применить group во время переноса. */
@@ -3170,24 +3211,6 @@ td.executive-table__td_name :deep(.table-name-cell) {
 
 .executive-table__td_operation {
   position: relative;
-}
-
-.executive-table__skeleton {
-  min-height: 1lh;
-}
-
-.executive-table__skeleton_image {
-  width: 100px;
-  height: 100px;
-  margin: 0 auto;
-}
-
-.executive-table__skeleton_operation {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
 }
 
 .executive-table__executer-button {

@@ -110,11 +110,17 @@
 
         <div
           class="users-page__column users-page__column_user"
+          :data-tour-id="
+            state.selectStatus === 'create'
+              ? 'UsersPage-CreateCard'
+              : 'UsersPage-ExistingCard'
+          "
           :style="{ '--role-filter-height': `${roleFilterHeight}px` }"
         >
           <Transition name="profile">
             <UsersBlock
               v-if="state.selectUser || state.selectStatus === 'create'"
+              data-tour-id="UsersPage-UserBlock"
               :is-fetch-error="state.isUserDataFetchError"
               :is-loading="state.loader"
               :save-permission="employeeSavePermission"

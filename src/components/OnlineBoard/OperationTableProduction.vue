@@ -51,7 +51,7 @@
             }"
             :colspan="timeColumnItems.length"
           >
-            Время выполнения ч/мин.
+            Время выполнения, чч:мм
           </YTableTh>
         </template>
       </YHeadTableRow>
@@ -189,6 +189,7 @@
           id="result-row"
           class="td-row operation-table__row operation-table__row_result result-row"
           data-testid="OperationTable-tbodyRow"
+          data-print-summary
         >
           <YTableTd
             v-for="cell in resultRowCells"
@@ -295,7 +296,8 @@ import {
   ModelMarks,
   ProductionPlanSortField,
   tablesEnumConfig,
-  onlineBoardProductionTableConfig
+  onlineBoardProductionTableConfig,
+  worksHors
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
@@ -304,7 +306,7 @@ import {
 } from './interfaces/interface';
 import { showMessage } from '@/utils';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { getTimeFromMinute } from '@/utils/time';
+import { getTimeHoursAndMinutes } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -338,7 +340,6 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import type { IOnlineBoardProductionItem } from './interfaces/interface';
@@ -808,6 +809,7 @@ const renderTextCell = (
  * @param value - Значение для отображения и проверки знака.
  * @param rowspan - Количество объединенных строк.
  * @param isPositiveColored - Нужно ли подсвечивать неотрицательные значения зеленым.
+ * @param colorValue - Исходное число для проверки знака независимо от формата текста.
  * @returns VNode ячейки таблицы с директивой.
  */
 const renderTextCellWithNumberDirective = (
@@ -815,13 +817,14 @@ const renderTextCellWithNumberDirective = (
   dataTestId: string,
   value: string | number,
   rowspan?: number,
-  isPositiveColored = false
+  isPositiveColored = false,
+  colorValue: string | number = value
 ): VNodeChild =>
-  // Передаем в директиву отображаемое значение, чтобы цвет совпадал с текстом ячейки.
+  // Для цвета используем минуты: текст чч:мм не является числом.
   withDirectives(renderTextCell(className, dataTestId, value, rowspan), [
     [
       vNumberColored,
-      value,
+      colorValue,
       undefined,
       {
         isPositive: isPositiveColored
@@ -862,7 +865,8 @@ const renderImageCell = (data: OperationProductionRenderData): VNodeChild =>
         h(TableImage, {
           class: 'operation-table__image',
           avaAlt: data.productionItem.entity?.name,
-          avaPath: data.productionItem.entity?.ava_path
+          avaPath: data.productionItem.entity?.ava_path,
+          thumbnailPath: data.productionItem.entity?.ava_thumbnail_path
         })
     }
   );
@@ -1111,9 +1115,10 @@ const renderWorkStartReadinessDelayCell = (
   return renderTextCellWithNumberDirective(
     'center',
     'OperationTableProduction-tdWorkStartReadinessDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(workStartReadinessDelay) : '-',
+    isNumberDelay ? getTimeHoursAndMinutes(workStartReadinessDelay) : '-',
     data.rowspan,
-    isNumberDelay
+    isNumberDelay,
+    workStartReadinessDelay ?? '-'
   );
 };
 
@@ -1127,9 +1132,10 @@ const renderCalculatedStartTimeDelayCell = (
   return renderTextCellWithNumberDirective(
     'center',
     'OperationTableProduction-tdCalculatedStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(calculatedStartTimeDelay) : '-',
+    isNumberDelay ? getTimeHoursAndMinutes(calculatedStartTimeDelay) : '-',
     data.rowspan,
-    isNumberDelay
+    isNumberDelay,
+    calculatedStartTimeDelay ?? '-'
   );
 };
 
@@ -1150,12 +1156,23 @@ const renderOperationListCell = (
         {
           operationDelays: data.productionItem.operations?.[operInx],
           id: data.productionItem.operations?.[operInx]?.id,
+          'data-tour-id': data.productionItem.operations?.[operInx]?.id
+            ? 'OperationTableProduction-OperationCell'
+            : undefined,
           key: `oper_${data.productionItem.id}_${operInx}`,
           class: 'operation-table-production__td operation-table__td_operation',
           count: data.productionItem.actualCountByProduction,
           dateExecute:
             data.productionItem.operations?.[operInx]?.calculateNeedsTime,
-          executionTime: data.productionItem.operations?.[operInx]?.minutesToDo,
+          // В табло по ПЗ учитываем только количество и выполнение своего задания.
+          executionTime: worksHors(
+            data.productionItem.operations?.[operInx],
+            Math.max(
+              0,
+              (data.productionItem.actualCountByProduction || 0) -
+                (data.productionItem.operations?.[operInx]?.countCreated || 0)
+            )
+          ),
           finishedCount:
             data.productionItem.operations?.[operInx]?.countCreated,
           isCorrectDate:
@@ -1543,7 +1560,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              'Просрочка готовности начала работ, чч:мм',
               'OperationTableProduction-thWorkStartReadinessDelay',
               'OperationTableProduction-thWorkStartReadinessDelay',
               false
@@ -1561,7 +1578,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionSortHeader(
               data,
-              'Просрочка расчётного начала работ, ч',
+              'Просрочка расчётного начала работ, чч:мм',
               'OperationTableProduction-thCalculatedStartTimeDelay',
               'OperationTableProduction-thCalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay,
@@ -1581,7 +1598,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionSortHeader(
               data,
-              'Просрочка изготовления, ч',
+              'Просрочка изготовления, чч:мм',
               'OperationTableProduction-thProductionDelay',
               'OperationTableProduction-thProductionDelay',
               ProductionPlanSortField.productionDelay,
@@ -1594,9 +1611,10 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             return renderTextCellWithNumberDirective(
               'center',
               'OperationTableProduction-tdProductionDelay',
-              getTimeHoursFromMinutes(data.productionItem.productionDelay),
+              getTimeHoursAndMinutes(data.productionItem.productionDelay),
               data.rowspan,
-              true
+              true,
+              data.productionItem.productionDelay ?? 0
             );
           }
         });
@@ -1661,7 +1679,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_per-item',
               'OperationTableProduction-tdItemTime',
-              getTimeFromMinute(data.productionItem.productionTime)
+              getTimeHoursAndMinutes(data.productionItem.productionTime)
             )
         });
         break;
@@ -1688,7 +1706,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_total',
               'OperationTableProduction-tdAllTime',
-              getTimeFromMinute(data.productionItem.productionTimeCurrent)
+              getTimeHoursAndMinutes(data.productionItem.productionTimeCurrent)
             )
         });
         break;
@@ -1714,7 +1732,9 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_left',
               'OperationTableProduction-tdLeftTime',
-              getTimeFromMinute(data.productionItem.productionTimeRemaining)
+              getTimeHoursAndMinutes(
+                data.productionItem.productionTimeRemaining
+              )
             )
         });
         break;
@@ -1946,13 +1966,13 @@ const getResultColumnValue = (
 ): string | undefined => {
   switch (columnKey) {
     case tablesEnumConfig.totalTimePerItem:
-      return getTimeFromMinute(props.totalTimePerItem || 0);
+      return getTimeHoursAndMinutes(props.totalTimePerItem || 0);
 
     case tablesEnumConfig.totalTime:
-      return getTimeFromMinute(props.totalTime || 0);
+      return getTimeHoursAndMinutes(props.totalTime || 0);
 
     case tablesEnumConfig.totalRemainingTime:
-      return getTimeFromMinute(props.totalRemainingTime || 0);
+      return getTimeHoursAndMinutes(props.totalRemainingTime || 0);
 
     default:
       return undefined;

@@ -253,7 +253,7 @@ describe('Горизонтальная пагинация таблицы заг�
           `[data-testid="WorkloadTable-TableRowExecuter-1-Date-${initialDates[0]}"]`
         )
         .text()
-    ).toContain('1.00');
+    ).toContain('01:00 / 00:00');
     expect(
       wrapper.find('[data-testid="WorkloadTable-PaginationSentinel"]').exists()
     ).toBe(false);
@@ -332,7 +332,7 @@ describe('Горизонтальная пагинация таблицы заг�
           `[data-testid="WorkloadTable-TableRowExecuter-1-Date-${initialDates[0]}"]`
         )
         .text()
-    ).toContain('1.00');
+    ).toContain('01:00 / 00:00');
     notifyIntersection(sentinel, true);
     expect(wrapper.emitted('unmount-paginate')).toBeUndefined();
     await wrapper
