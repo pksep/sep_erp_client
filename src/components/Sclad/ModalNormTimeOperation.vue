@@ -38,7 +38,7 @@
                   data-testid="ModalNormTimeOperation-Thead-NormTime"
                   data-tour-id="ModalNormTimeOperation-Column-NormaVremeniCh-2"
                 >
-                  Норма времени, ч
+                  Норма времени, чч:мм
                 </th>
               </tr>
             </thead>
@@ -87,6 +87,7 @@ import { useProductStore } from '@/stores/product';
 import useTechProcess from '@/api/tech-process';
 import { IModalNormTimeOperationProps } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType, OperationTime } from '@pksep/zod-shared';
+import { getDurationFromMinutes } from '@/utils/time';
 
 const { fetchGetTechProcess } = useTechProcess();
 const productStore = useProductStore();
@@ -103,9 +104,14 @@ const state = reactive({
   operations: []
 });
 
-const oneIzdTime = operation => {
+/** Показывает рассчитанную норму операции в общем формате длительности. */
+const oneIzdTime = (
+  operation: ConstructorParameters<typeof OperationTime>[0]
+): string => {
+  // Формулу нормы и единицу исходных данных задаёт OperationTime.
   const ot = new OperationTime(operation);
-  return ot?.count || 0;
+
+  return getDurationFromMinutes(ot?.count || 0);
 };
 
 onMounted(async () => {

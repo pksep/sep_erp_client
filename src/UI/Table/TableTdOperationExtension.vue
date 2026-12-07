@@ -148,7 +148,7 @@
               :key="delay.field"
               class="table-td-operation__delay"
               :data-testid="`${dataTestid}-Delay-${delay.field}`"
-              :title="`${delay.label}: ${typeof delay.value === 'number' && Number.isFinite(delay.value) ? getTimeHoursAndMinutes(delay.value) : '—'}`"
+              :title="`${delay.label}: ${formatOperationDelay(delay.value)}`"
             >
               <span class="table-td-operation__delay-short">{{
                 delay.shortLabel
@@ -165,12 +165,7 @@
                     typeof delay.value === 'number' && delay.value >= 0
                 }"
               >
-                {{
-                  typeof delay.value === 'number' &&
-                  Number.isFinite(delay.value)
-                    ? getTimeHoursAndMinutes(delay.value)
-                    : '—'
-                }}
+                {{ formatOperationDelay(delay.value) }}
               </span>
             </div>
           </div>
@@ -199,6 +194,7 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<ITableTdOperationExtensionProps>(), {
+  hoursMinutesFormat: true,
   dataTestid: 'TableTdOperation',
   isShowMaterialInfo: false,
   dateExecute: undefined,
@@ -214,6 +210,14 @@ const cellHeight = ref<string>();
 const isExpanded = ref(false);
 const previewStyle = ref<CSSProperties>({});
 const previewTarget = ref<string | HTMLElement>('body');
+
+/** Показывает просрочку в чч:мм, сохраняя отсутствие значения. */
+const formatOperationDelay = (minutes?: number | null): string => {
+  // Отсутствие даты нельзя подменять нулевой просрочкой.
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes)) return '—';
+
+  return getTimeHoursAndMinutes(minutes);
+};
 
 /** Использует просрочки операции из API без повторного расчёта дат на клиенте. */
 const delayItems = computed<ITableOperationDelayItem[]>(() => [
@@ -344,7 +348,7 @@ const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`
 );
 
-const tooltipPlannedTime = computed(() => 'Оставшееся время в чч:мм');
+const tooltipPlannedTime = computed<string>(() => 'Оставшееся время в чч:мм');
 
 const tooltipStorage = computed(() => {
   if (props.isHasMaterial) return 'Материал есть на складе';

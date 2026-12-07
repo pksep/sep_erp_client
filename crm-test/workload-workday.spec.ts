@@ -782,10 +782,10 @@ describe('Дневная норма загрузки', () => {
         ).toBe(false);
       } else {
         expect(cells[1].findComponent(WorkloadHoursBadge).text()).toBe(
-          '0 ч/8 ч'
+          '00:00/08:00'
         );
         expect(cells[2].findComponent(WorkloadHoursBadge).text()).toBe(
-          '0 ч/0 ч'
+          '00:00/00:00'
         );
       }
     }
@@ -935,7 +935,7 @@ describe('Дневная норма загрузки', () => {
       const largeTiming = largeWrapper.get('.workload-table__timing');
       expect(largeTiming.classes()).not.toContain('tooltip-yui-kit');
       expect(largeTiming.attributes('title')).toBe(
-        'Время / дельта, ч. Открыть задания на 03.11.2026'
+        `Время / дельта, чч:мм. Открыть задания на 03.11.2026`
       );
       const miniTiming = miniWrapper.get('.workload-executer-table__timing');
       expect(miniTiming.classes()).toContain('tooltip-yui-kit');
@@ -968,10 +968,10 @@ describe('Дневная норма загрузки', () => {
   );
 
   it.each([
-    [120, undefined, '2 ч/8 ч'],
-    [342, 460, '5:42 ч/7:40 ч'],
-    [0, 0, '0 ч/0 ч'],
-    [5306, 960, '88:26 ч/16 ч']
+    [120, undefined, '02:00/08:00'],
+    [342, 460, '05:42/07:40'],
+    [0, 0, '00:00/00:00'],
+    [5306, 960, '88:26/16:00']
   ])(
     'показывает загрузку %i и норму %s без потери минут',
     (minutes, workdayMinutes, label): void => {
@@ -1038,7 +1038,7 @@ describe('Дневная норма загрузки', () => {
       ).toHaveLength(2);
       expect(
         wrapper.findAllComponents(WorkloadHoursBadge).map(badge => badge.text())
-      ).toEqual(['2 ч/8 ч', '2 ч/0 ч', '2 ч/8 ч', '2 ч/8 ч']);
+      ).toEqual(['02:00/08:00', '02:00/00:00', '02:00/08:00', '02:00/08:00']);
     }
 
     // После сохранения обе таблицы получают новую норму через прежние props.
@@ -1051,7 +1051,7 @@ describe('Дневная норма загрузки', () => {
 
     for (const wrapper of [large, mini]) {
       expect(wrapper.findComponent(WorkloadHoursBadge).text()).toBe(
-        '2 ч/7:40 ч'
+        '02:00/07:40'
       );
     }
   });

@@ -44,11 +44,11 @@
         >
           <YTooltip
             class="table-pt-by-entity__tooltip"
-            hint="Просрочка расчётного начала работ, ч"
+            hint="Просрочка расчётного начала работ, чч:мм"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay-Tooltip`"
           >
-            Просрочка расчётного начала работ, ч
+            Просрочка расчётного начала работ, чч:мм
           </YTooltip>
         </YTableTh>
 

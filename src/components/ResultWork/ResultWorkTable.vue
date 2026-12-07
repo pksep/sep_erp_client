@@ -261,7 +261,7 @@
             {{ mark.kol }}
           </YTableTd>
 
-          <!-- Подг.вр., н-ч/мин -->
+          <!-- Подг.вр., чч:мм -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
             {{
               getTimeFromMinute(
@@ -271,7 +271,7 @@
             }}
           </YTableTd>
 
-          <!-- Всп.вр., н-ч/мин -->
+          <!-- Всп.вр., чч:мм -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
             {{
               getTimeFromMinute(
@@ -281,7 +281,7 @@
             }}
           </YTableTd>
 
-          <!-- Маш.вр., н-ч/мин -->
+          <!-- Маш.вр., чч:мм -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
             {{
               getTimeFromMinute(
@@ -291,7 +291,7 @@
             }}
           </YTableTd>
 
-          <!-- Подг.вр., н-ч/мин -->
+          <!-- Подг.вр., чч:мм -->
           <YTableTd
             class="center"
             data-testid="ResultWork-TbodyRow-preparationTime"
@@ -304,7 +304,7 @@
             }}
           </YTableTd>
 
-          <!-- Всп.вр., н-ч/мин -->
+          <!-- Всп.вр., чч:мм -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
             {{
               getTimeFromMinute(
@@ -314,7 +314,7 @@
             }}
           </YTableTd>
 
-          <!-- Маш.вр., н-ч/мин -->
+          <!-- Маш.вр., чч:мм -->
           <YTableTd
             class="center"
             data-testid="ResultWork-TbodyRow-machineTime"

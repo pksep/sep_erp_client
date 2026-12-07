@@ -116,7 +116,7 @@
             'selected-th': props.selectedExcelColumns?.has('positions.unitTime')
           }"
         >
-          Время изготовления 1 шт ч/мин
+          Время изготовления 1 шт чч:мм
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
@@ -173,10 +173,10 @@
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
-            hint="Время изготовления СВОЕго ч/мин"
+            hint="Время изготовления СВОЕго чч:мм"
             position="top-right"
           >
-            Время изготовления СВОЕго ч/мин
+            Время изготовления СВОЕго чч:мм
           </YTooltip>
         </YTableTh>
       </YHeadTableRow>

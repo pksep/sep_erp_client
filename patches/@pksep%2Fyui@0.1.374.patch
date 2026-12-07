@@ -1,7 +1,274 @@
+diff --git a/dist/components/Calendar/interfaces/interfaces.d.ts b/dist/components/Calendar/interfaces/interfaces.d.ts
+index 5e90585..b03f83f 100644
+--- a/dist/components/Calendar/interfaces/interfaces.d.ts
++++ b/dist/components/Calendar/interfaces/interfaces.d.ts
+@@ -24,6 +24,7 @@ export interface IDatePickerProps extends IDatePickerBaseProps {
+     startDate?: Date | null;
+     endDate?: Date | null;
+     isSelectTime?: boolean;
++    showTodayButton?: boolean;
+ }
+ export type DateTimePickerUnit = 'hours' | 'minutes';
+ export interface IDateTimePickerAddition {
+diff --git a/dist/components/InputNumber/InputNumber.vue.d.ts b/dist/components/InputNumber/InputNumber.vue.d.ts
+index a5352e5..17bdedf 100644
+--- a/dist/components/InputNumber/InputNumber.vue.d.ts
++++ b/dist/components/InputNumber/InputNumber.vue.d.ts
+@@ -9,6 +9,7 @@ declare const _default: import('vue').DefineComponent<import('vue').ExtractPropT
+     dataTestid: string;
+     isInteger: boolean;
+     zeroPad: boolean;
++    hoursMinutesFormat: boolean;
+     modelModifiers: () => {};
+ }>>, {}, {}, {}, {}, import('vue').ComponentOptionsMixin, import('vue').ComponentOptionsMixin, {
+     "update:modelValue": (value: string | number) => void;
+@@ -21,6 +22,7 @@ declare const _default: import('vue').DefineComponent<import('vue').ExtractPropT
+     dataTestid: string;
+     isInteger: boolean;
+     zeroPad: boolean;
++    hoursMinutesFormat: boolean;
+     modelModifiers: () => {};
+ }>>> & Readonly<{
+     "onUpdate:modelValue"?: ((value: string | number) => any) | undefined;
+@@ -33,6 +35,7 @@ declare const _default: import('vue').DefineComponent<import('vue').ExtractPropT
+     isInteger: boolean;
+     min: number;
+     zeroPad: boolean;
++    hoursMinutesFormat: boolean;
+     modelModifiers: object;
+ }, {}, {}, {}, string, import('vue').ComponentProvideOptions, true, {}, any>;
+ export default _default;
+diff --git a/dist/components/InputNumber/interface/interface.d.ts b/dist/components/InputNumber/interface/interface.d.ts
+index d2ff4bb..a6152c7 100644
+--- a/dist/components/InputNumber/interface/interface.d.ts
++++ b/dist/components/InputNumber/interface/interface.d.ts
+@@ -10,6 +10,8 @@ export interface IInputNumberProps extends IDataTestIdProp {
+     max?: number;
+     size?: SizesEnum.small | SizesEnum.medium;
+     zeroPad?: boolean;
++    /** Показывает и принимает чч:мм, сохраняя числовую модель в дробных часах. */
++    hoursMinutesFormat?: boolean;
+     modelModifiers?: object;
+ }
+ export interface IState {
 diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
+index fa62465..37465bd 100644
 --- a/dist/sep-yui.mjs
 +++ b/dist/sep-yui.mjs
-@@ -57555,6 +57555,7 @@
+@@ -15568,7 +15568,7 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
+       _: 1
+     }, 8, ["is-opened", "class", "disabled", "data-testid"]));
+   }
+-}), Vz = /* @__PURE__ */ sI(clg, [["__scopeId", "data-v-446a42d7"]]), mlg = ["data-testid"], rlg = ["data-testid"], Zlg = ["data-testid"], ulg = ["required", "data-testid"], blg = ["data-testid"], hlg = ["data-testid", "disabled"], Glg = ["data-testid", "disabled"], Wlg = /* @__PURE__ */ Vg({
++}), Vz = /* @__PURE__ */ sI(clg, [["__scopeId", "data-v-446a42d7"]]), mlg = ["data-testid"], rlg = ["data-testid"], Zlg = ["data-testid"], ulg = ["placeholder", "required", "data-testid"], blg = ["data-testid"], hlg = ["data-testid", "disabled"], Glg = ["data-testid", "disabled"], Wlg = /* @__PURE__ */ Vg({
+   __name: "InputNumber",
+   props: {
+     inputMessage: {},
+@@ -15579,6 +15579,7 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
+     max: { default: 1 / 0 },
+     size: { default: vI.medium },
+     zeroPad: { type: Boolean, default: !1 },
++    hoursMinutesFormat: { type: Boolean, default: !1 },
+     modelModifiers: { default: () => ({}) },
+     dataTestid: { default: "InputNumber" }
+   },
+@@ -15586,62 +15587,122 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
+   setup(e, { emit: g }) {
+     const I = g, C = e, t = Tg({
+       isPressed: !1,
+-      inputElement: C.modelValue || (C.min > 0 ? C.min : 0),
+-      prevValue: ""
++      inputElement: C.hoursMinutesFormat ? A(C.modelValue) : C.modelValue || (C.min > 0 ? C.min : 0),
++      prevValue: C.hoursMinutesFormat ? A(C.modelValue) : ""
+     }), i = /^-?\d{0,10}(\.\d{0,7})?$/, n = K(null);
+-    function A(W, w = 2) {
+-      return C.zeroPad && !isNaN(+W) ? String(W).padStart(w, "0") : String(W);
++    function A(V) {
++      const Y = Math.round(Math.abs(V) * 60);
++      return `${V < 0 && Y > 0 ? "-" : ""}${String(Math.floor(Y / 60)).padStart(2, "0")}:${String(Y % 60).padStart(2, "0")}`;
++    }
++    function l(V) {
++      const Y = /^(-?)(\d*)(?::(\d{0,2}))?$/.exec(V);
++      return Y ? (Y[1] ? -1 : 1) * (Number(Y[2]) + Number(Y[3] || 0) / 60) : NaN;
++    }
++    const s = gg(
++      () => C.hoursMinutesFormat ? l(String(t.inputElement)) : Number(t.inputElement)
++    ), o = (V, Y = !0) => {
++      const H = Math.min(
++        C.max,
++        Math.max(C.min, Number.isFinite(V) ? V : 0)
++      );
++      t.inputElement = A(H), t.prevValue = t.inputElement, Y && I("update:modelValue", H);
++    };
++    function a(V, Y = 2) {
++      return C.zeroPad && !isNaN(+V) ? String(V).padStart(Y, "0") : String(V);
+     }
+     hg(
+       () => C.isInteger,
+       () => {
+-        C.isInteger && (t.inputElement = s(t.inputElement.toString()), o(t.inputElement));
++        C.isInteger && (t.inputElement = m(t.inputElement.toString()), Z(t.inputElement));
+       }
+     ), hg([() => C.min, () => C.max], () => {
+-      d(), a();
++      if (C.hoursMinutesFormat) {
++        o(s.value);
++        return;
++      }
++      h(), u();
+     }), hg(
+       () => C.modelValue,
+-      (W, w) => {
+-        t.inputElement = C.zeroPad && (!t.isPressed || Number(w) === 0) ? A(W) : W;
++      (V, Y) => {
++        if (C.hoursMinutesFormat) {
++          (!t.isPressed || s.value !== Number(V)) && (t.inputElement = A(Number(V)));
++          return;
++        }
++        t.inputElement = C.zeroPad && (!t.isPressed || Number(Y) === 0) ? a(V) : V;
+       }
+     );
+-    const l = (W) => {
+-      let w = W.target.value;
+-      C.zeroPad && w === "00" || (w = s(w)), o(w), !isNaN(+t.inputElement) && Number(t.inputElement) <= C.max && Number(t.inputElement) >= C.min && I("update:modelValue", t.inputElement);
+-    }, s = (W) => {
+-      let w = W.replace(",", ".");
+-      return C.isInteger && w.includes(".") && (w = w.replace(".", "")), w === "." ? w = "0" + w : w === "-." && (w = "-0." + w.slice(2)), /[^\d.]/.test(w) && (w = w.replace(
++    const d = (V) => {
++      let Y = V.target.value;
++      if (C.hoursMinutesFormat) {
++        const H = V.target, X = l(Y);
++        if (!Number.isFinite(X)) {
++          t.inputElement = t.prevValue, V.target.value = String(t.inputElement);
++          return;
++        }
++        if (X < C.min || X > C.max || /:\d{2}$/.test(Y)) {
++          const M = H.selectionStart ?? Y.length, S = H.selectionEnd ?? M;
++          o(X);
++          const v = String(t.inputElement), x = Y.includes(":") ? v.indexOf(":") - Y.indexOf(":") : 0;
++          H.value = v, H.setSelectionRange(
++            Math.max(0, M + x),
++            Math.max(0, S + x)
++          );
++        } else
++          t.inputElement = Y, t.prevValue = Y, I("update:modelValue", X);
++        return;
++      }
++      C.zeroPad && Y === "00" || (Y = m(Y)), Z(Y), !isNaN(+t.inputElement) && Number(t.inputElement) <= C.max && Number(t.inputElement) >= C.min && I("update:modelValue", t.inputElement);
++    }, m = (V) => {
++      let Y = V.replace(",", ".");
++      return C.isInteger && Y.includes(".") && (Y = Y.replace(".", "")), Y === "." ? Y = "0" + Y : Y === "-." && (Y = "-0." + Y.slice(2)), /[^\d.]/.test(Y) && (Y = Y.replace(
+         C.min >= 0 ? /[^0-9.]/g : /[^0-9.-]/g,
+         ""
+-      )), w.includes("-") && (w = (w.startsWith("-") ? "-" : "") + w.replace(/-/g, "")), w.startsWith("0") && w.length > 1 && !w.startsWith("0.") && (w = w.replace(/^0+/, "")), w.startsWith("-0") && w.length > 2 && !w.startsWith("-0.") && (w = "-" + w.slice(2).replace(/^0+/, "")), (w.match(/\./g) || []).length > 1 && (w = w.slice(0, w.lastIndexOf(".")) + w.slice(w.lastIndexOf(".") + 1)), w;
+-    }, o = (W) => {
+-      Number(W) > C.max ? t.inputElement = C.max : t.inputElement = W, t.inputElement !== "" && !i.test(`${t.inputElement}`) && (t.inputElement = t.prevValue);
+-    }, a = () => {
+-      Number(t.inputElement) < C.min && (t.inputElement = C.min, I("update:modelValue", +t.inputElement));
+-    }, d = () => {
+-      Number(t.inputElement) > C.max && (t.inputElement = C.max, I("update:modelValue", +t.inputElement));
+-    }, m = (W) => {
+-      t.prevValue = t.inputElement, W.key === "ArrowUp" && h(), W.key === "ArrowDown" && G();
+-    }, Z = (W) => {
+-      t.isPressed = !0, I("focused", W);
++      )), Y.includes("-") && (Y = (Y.startsWith("-") ? "-" : "") + Y.replace(/-/g, "")), Y.startsWith("0") && Y.length > 1 && !Y.startsWith("0.") && (Y = Y.replace(/^0+/, "")), Y.startsWith("-0") && Y.length > 2 && !Y.startsWith("-0.") && (Y = "-" + Y.slice(2).replace(/^0+/, "")), (Y.match(/\./g) || []).length > 1 && (Y = Y.slice(0, Y.lastIndexOf(".")) + Y.slice(Y.lastIndexOf(".") + 1)), Y;
++    }, Z = (V) => {
++      Number(V) > C.max ? t.inputElement = C.max : t.inputElement = V, t.inputElement !== "" && !i.test(`${t.inputElement}`) && (t.inputElement = t.prevValue);
+     }, u = () => {
+-      (t.inputElement === "" || t.inputElement === null || isNaN(+t.inputElement)) && (t.inputElement = C.min > 0 ? C.min : 0), isNaN(+t.inputElement) && (t.inputElement = Math.max(C.min, 0)), Number(t.inputElement) > C.max ? t.inputElement = C.max : Number(t.inputElement) < C.min && (t.inputElement = C.min), t.inputElement = `${t.inputElement}`.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, ""), t.inputElement = A(t.inputElement), I("update:modelValue", t.inputElement), t.isPressed = !1;
++      Number(t.inputElement) < C.min && (t.inputElement = C.min, I("update:modelValue", +t.inputElement));
+     }, h = () => {
+-      var W;
+-      +t.inputElement + 1 < C.max ? t.inputElement = +t.inputElement + 1 : C.max !== 1 / 0 ? t.inputElement = C.max : t.inputElement = 0, i.test(`${t.inputElement}`) ? (t.inputElement = A(t.inputElement), I("update:modelValue", t.inputElement)) : t.inputElement = t.prevValue, (W = n.value) == null || W.focus();
+-    }, G = () => {
+-      var W;
+-      +t.inputElement - 1 > C.min ? t.inputElement = +t.inputElement - 1 : C.min !== -1 / 0 ? t.inputElement = C.min : t.inputElement = 0, t.inputElement = A(t.inputElement), I("update:modelValue", +t.inputElement), (W = n.value) == null || W.focus();
++      Number(t.inputElement) > C.max && (t.inputElement = C.max, I("update:modelValue", +t.inputElement));
++    }, G = (V) => {
++      t.prevValue = t.inputElement, C.hoursMinutesFormat && V.key === "Enter" && o(s.value), C.hoursMinutesFormat && ["ArrowUp", "ArrowDown"].includes(V.key) && V.preventDefault(), V.key === "ArrowUp" && B(), V.key === "ArrowDown" && y();
++    }, W = (V) => {
++      t.isPressed = !0, I("focused", V);
++    }, p = () => {
++      if (C.hoursMinutesFormat) {
++        o(s.value), t.isPressed = !1;
++        return;
++      }
++      (t.inputElement === "" || t.inputElement === null || isNaN(+t.inputElement)) && (t.inputElement = C.min > 0 ? C.min : 0), isNaN(+t.inputElement) && (t.inputElement = Math.max(C.min, 0)), Number(t.inputElement) > C.max ? t.inputElement = C.max : Number(t.inputElement) < C.min && (t.inputElement = C.min), t.inputElement = `${t.inputElement}`.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, ""), t.inputElement = a(t.inputElement), I("update:modelValue", t.inputElement), t.isPressed = !1;
++    }, B = () => {
++      var V, Y;
++      if (C.hoursMinutesFormat) {
++        o((Math.round(s.value * 60) + 1) / 60), (V = n.value) == null || V.focus();
++        return;
++      }
++      +t.inputElement + 1 < C.max ? t.inputElement = +t.inputElement + 1 : C.max !== 1 / 0 ? t.inputElement = C.max : t.inputElement = 0, i.test(`${t.inputElement}`) ? (t.inputElement = a(t.inputElement), I("update:modelValue", t.inputElement)) : t.inputElement = t.prevValue, (Y = n.value) == null || Y.focus();
++    }, y = () => {
++      var V, Y;
++      if (C.hoursMinutesFormat) {
++        o((Math.round(s.value * 60) - 1) / 60), (V = n.value) == null || V.focus();
++        return;
++      }
++      +t.inputElement - 1 > C.min ? t.inputElement = +t.inputElement - 1 : C.min !== -1 / 0 ? t.inputElement = C.min : t.inputElement = 0, t.inputElement = a(t.inputElement), I("update:modelValue", +t.inputElement), (Y = n.value) == null || Y.focus();
+     };
+     return kI(() => {
+-      d(), a();
+-    }), (W, w) => (F(), E("fieldset", {
++      if (C.hoursMinutesFormat) {
++        const V = Number(C.modelValue);
++        o(V, V < C.min || V > C.max);
++        return;
++      }
++      h(), u();
++    }), (V, Y) => (F(), E("fieldset", {
+       class: kg(["input-yui-kit input-yui-kit_number initial", {
+         pressed: t.isPressed,
+         [C.size]: !0
+       }]),
+       "data-testid": C.dataTestid,
+-      onFocusout: u
++      onFocusout: p
+     }, [
+       C.inputMessage ? (F(), E("legend", {
+         key: 0,
+@@ -15658,11 +15719,12 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
+       Pe($("input", {
+         ref_key: "inputNumberRef",
+         ref: n,
+-        "onUpdate:modelValue": w[0] || (w[0] = (B) => t.inputElement = B),
+-        onFocus: Z,
+-        onInput: l,
+-        onKeydown: m,
++        "onUpdate:modelValue": Y[0] || (Y[0] = (H) => t.inputElement = H),
++        onFocus: W,
++        onInput: d,
++        onKeydown: G,
+         class: "input-yui-kit__input",
++        placeholder: C.hoursMinutesFormat ? "чч:мм" : void 0,
+         required: C.required,
+         "data-testid": `${C.dataTestid}-Input`,
+         type: "text"
+@@ -15676,8 +15738,8 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
+         $("button", {
+           class: "input-yui-kit__button-up",
+           "data-testid": `${C.dataTestid}-UpButton`,
+-          onMousedown: II(h, ["prevent"]),
+-          disabled: +t.inputElement >= C.max
++          onMousedown: II(B, ["prevent"]),
++          disabled: s.value >= C.max
+         }, [
+           dg(Lg, {
+             name: Q(bg).chevronDown,
+@@ -15687,8 +15749,8 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
+         $("button", {
+           class: "input-yui-kit__button-down",
+           "data-testid": `${C.dataTestid}-DownButton`,
+-          onMousedown: II(G, ["prevent"]),
+-          disabled: +t.inputElement <= C.min
++          onMousedown: II(y, ["prevent"]),
++          disabled: s.value <= C.min
+         }, [
+           dg(Lg, {
+             name: Q(bg).chevronDown,
+@@ -57555,6 +57617,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
      startDate: {},
      endDate: {},
      isSelectTime: { type: Boolean },
@@ -9,7 +276,12 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
      isRange: { type: Boolean },
      isSmall: { type: Boolean },
      disabled: { type: Boolean },
-@@ -57587,6 +57588,7 @@
+@@ -57583,10 +57646,11 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+         period: "Выбор даты и времени",
+         date: "Установка даты",
+         time: "Установка времени",
+-        addTime: "Смещение времени в часах",
++        addTime: "Смещение времени в формате чч:мм",
          clear: "Очистить дату и время",
          clock: "Показать циферблат",
          keyboard: "Ввести время с клавиатуры",
@@ -17,7 +289,12 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
          cancel: "Отменить",
          reset: "Сбросить",
          save: "Сохранить"
-@@ -57598,6 +57600,7 @@
+@@ -57594,10 +57658,11 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+         period: "Select date and time",
+         date: "Set date",
+         time: "Set time",
+-        addTime: "Time offset in hours",
++        addTime: "Time offset in hh:mm format",
          clear: "Clear date and time",
          clock: "Show clock",
          keyboard: "Enter time with keyboard",
@@ -25,10 +302,54 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
          cancel: "Cancel",
          reset: "Reset",
          save: "Save"
-@@ -57637,6 +57640,22 @@
+@@ -57606,45 +57671,61 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+       if (!n.value) return null;
+       const P = Math.round(m.value * 60);
+       return new Date(n.value.getTime() + P * 6e4);
+-    }), w = (P) => new Date(P.getFullYear(), P.getMonth(), P.getDate()).getTime(), B = gg(
+-      () => !!W.value && (!!I.startDate && w(W.value) < w(I.startDate) || !!I.endDate && w(W.value) > w(I.endDate))
+-    ), Y = (P) => {
++    }), p = (P) => new Date(P.getFullYear(), P.getMonth(), P.getDate()).getTime(), B = gg(
++      () => !!W.value && (!!I.startDate && p(W.value) < p(I.startDate) || !!I.endDate && p(W.value) > p(I.endDate))
++    ), y = (P) => {
+       const Cg = new Date(P);
+-      n.value && w(n.value) !== w(Cg) && Cg.setHours(8, 0, 0, 0), n.value = Cg;
++      n.value && p(n.value) !== p(Cg) && Cg.setHours(8, 0, 0, 0), n.value = Cg;
+     }, V = (P) => {
+       const Cg = Number(String(P).replace(",", "."));
+       I.disabled || !Number.isFinite(Cg) || Cg < -8760 || Cg > 8760 || (m.value = Cg);
+-    }, y = () => {
++    }, Y = () => {
+       n.value = null, m.value = 0;
+     }, H = async (P) => {
+-      var Cg, x, j;
++      var Cg, L, j;
+       if (!I.disabled) {
+         if (a.value = P, !i.value) {
+           n.value = Z.value ? new Date(Z.value) : null;
+           const lg = I.initialAdditionalHours;
+           typeof lg == "number" && Number.isFinite(lg) && lg >= -8760 && lg <= 8760 && (m.value = lg), i.value = !0;
+         }
+-        await ZI(), P === "time" ? (x = (Cg = A.value) == null ? void 0 : Cg.querySelector(".time-picker__input_hour input")) == null || x.focus() : (j = A.value) == null || j.focus({ preventScroll: !0 });
++        await ZI(), P === "time" ? (L = (Cg = A.value) == null ? void 0 : Cg.querySelector(".time-picker__input_hour input")) == null || L.focus() : (j = A.value) == null || j.focus({ preventScroll: !0 });
+       }
+-    }, R = (P = !1) => {
++    }, X = (P = !1) => {
+       var Cg;
+-      i.value = !1, y(), P && ((Cg = (a.value === "date" ? l : s).value) == null || Cg.focus());
++      i.value = !1, Y(), P && ((Cg = (a.value === "date" ? l : s).value) == null || Cg.focus());
+     }, M = (P) => {
+       t.value = P ? new Date(P) : null, C("change", P ? new Date(P) : null);
+     }, S = () => {
+-      I.disabled || B.value || (M(W.value), R(!0));
+-    }, z = (P) => {
++      I.disabled || B.value || (M(W.value), X(!0));
++    }, v = (P) => {
        !(P.target instanceof HTMLInputElement) || P.isComposing || P.repeat || (P.preventDefault(), P.stopPropagation(), S());
-     }, L = () => {
-       I.disabled || (M(null), R(!0));
+-    }, L = () => {
+-      I.disabled || (M(null), R(!0));
++    }, x = () => {
++      I.disabled || (M(null), X(!0));
 +    };
 +    const calendarViewKey = K(0);
 +    const { now, resume, pause } = fH({ controls: true, interval: 1000 });
@@ -42,13 +363,79 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
 +    }, { immediate: true });
 +    const canSelectToday = gg(() => !!I.showTodayButton && !!n.value && w(n.value) !== w(now.value));
 +    const selectToday = () => {
-+      Y(new Date());
++      y(new Date());
 +      calendarViewKey.value++;
 +      A.value?.focus({ preventScroll: true });
      };
      return hg(
        () => t.value,
-@@ -57742,6 +57761,20 @@
+-      () => R()
++      () => X()
+     ), hg(
+       () => I.disabled,
+       (P) => {
+-        P && R();
++        P && X();
+       }
+     ), (P, Cg) => (F(), E("div", {
+       class: kg(["date-time-picker-yui-kit__wrapper", { "date-time-picker-yui-kit__wrapper_titled": I.title }]),
+@@ -57662,7 +57743,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+       dg(jH, {
+         open: i.value && !I.disabled,
+         "fit-viewport": "",
+-        onUnmountClose: R
++        onUnmountClose: X
+       }, {
+         trigger: Dg(() => [
+           $("div", {
+@@ -57682,7 +57763,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+               "aria-haspopup": "dialog",
+               "aria-expanded": i.value,
+               "data-testid": `${I.dataTestid}-Choose-HeaderBtn-Trigger`,
+-              onClick: Cg[1] || (Cg[1] = (x) => H("date"))
++              onClick: Cg[1] || (Cg[1] = (L) => H("date"))
+             }, [
+               dg(Lg, {
+                 name: Q(bg).calendar
+@@ -57698,7 +57779,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+               "aria-haspopup": "dialog",
+               "aria-expanded": i.value,
+               "data-testid": `${I.dataTestid}-Choose-Time-Trigger`,
+-              onClick: Cg[2] || (Cg[2] = (x) => H("time"))
++              onClick: Cg[2] || (Cg[2] = (L) => H("time"))
+             }, [
+               dg(Lg, {
+                 name: Q(bg).time
+@@ -57711,7 +57792,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+               disabled: I.disabled,
+               "aria-label": G.value.clear,
+               "data-testid": `${I.dataTestid}-Choose-Button-Clear`,
+-              onClick: II(L, ["stop"])
++              onClick: II(x, ["stop"])
+             }, [
+               dg(Lg, {
+                 name: Q(bg).crossSmall,
+@@ -57722,7 +57803,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+           ], 10, d_g)
+         ]),
+         default: Dg(() => {
+-          var x, j;
++          var L, j;
+           return [
+             $("div", {
+               ref_key: "panel",
+@@ -57732,7 +57813,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+               "aria-label": I.title || G.value.period,
+               tabindex: "-1",
+               "data-testid": `${I.dataTestid}-Panel`,
+-              onKeydown: Cg[6] || (Cg[6] = fA(II((lg) => R(!0), ["stop", "prevent"]), ["esc"]))
++              onKeydown: Cg[6] || (Cg[6] = fA(II((lg) => X(!0), ["stop", "prevent"]), ["esc"]))
+             }, [
+               I.title ? (F(), E("div", u_g, $g(I.title), 1)) : Bg("", !0),
+               $("div", b_g, [
+@@ -57740,14 +57821,28 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+                   role: "group",
+                   "aria-label": G.value.date
                  }, [
 -                  $("div", G_g, $g(G.value.date), 1),
 +                  $("div", G_g, [
@@ -70,7 +457,58 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
                      date: n.value,
                      "start-date": I.startDate,
                      "end-date": I.endDate,
-@@ -57863,6 +57896,7 @@
+                     locale: I.locale,
+                     "data-testid": `${I.dataTestid}-Component`,
+-                    onChange: Y
++                    onChange: y
+                   }, null, 8, ["date", "start-date", "end-date", "locale", "data-testid"])
+                 ], 8, h_g),
+                 $("div", {
+@@ -57757,7 +57852,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+                   $("div", w_g, $g(G.value.time), 1),
+                   $("div", {
+                     class: "date-time-picker-yui-kit__time-editor",
+-                    onKeydown: fA(z, ["enter"])
++                    onKeydown: fA(v, ["enter"])
+                   }, [
+                     dg(Ly, {
+                       ref_key: "timePicker",
+@@ -57774,6 +57869,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+                         id: `${Q(d)}-additional-time`,
+                         class: "date-time-picker-yui-kit__addition-input",
+                         "input-message": "",
++                        "hours-minutes-format": "",
+                         disabled: I.disabled,
+                         max: 8760,
+                         min: -8760,
+@@ -57790,7 +57886,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+                   class: "date-time-picker-yui-kit__clock-switch",
+                   type: Q(yI).ghost,
+                   size: Q(vI).little,
+-                  "aria-label": (x = o.value) != null && x.isClockOpen ? G.value.keyboard : G.value.clock,
++                  "aria-label": (L = o.value) != null && L.isClockOpen ? G.value.keyboard : G.value.clock,
+                   "aria-pressed": ((j = o.value) == null ? void 0 : j.isClockOpen) ?? !1,
+                   "data-testid": `${I.dataTestid}-Clock-Switch`,
+                   onClick: Cg[4] || (Cg[4] = II((lg) => {
+@@ -57812,7 +57908,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+                   type: Q(yI).ghost,
+                   size: Q(vI).little,
+                   "data-testid": `${I.dataTestid}-Cancel`,
+-                  onClick: Cg[5] || (Cg[5] = (lg) => R(!0))
++                  onClick: Cg[5] || (Cg[5] = (lg) => X(!0))
+                 }, {
+                   default: Dg(() => [
+                     AC($g(G.value.cancel), 1)
+@@ -57823,7 +57919,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+                   type: Q(yI).secondary,
+                   size: Q(vI).little,
+                   "data-testid": `${I.dataTestid}-Reset`,
+-                  onClick: y
++                  onClick: Y
+                 }, {
+                   default: Dg(() => [
+                     AC($g(G.value.reset), 1)
+@@ -57863,6 +57959,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
      startDate: {},
      endDate: {},
      isSelectTime: { type: Boolean },
@@ -78,7 +516,7 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
      isRange: { type: Boolean },
      isSmall: { type: Boolean },
      disabled: { type: Boolean },
-@@ -57929,10 +57963,11 @@
+@@ -57929,10 +58026,11 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
        locale: I.locale,
        "is-small": I.isSmall,
        "initial-additional-hours": I.initialAdditionalHours,
@@ -91,14 +529,3 @@ diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
        key: 2,
        modelValue: C.date,
        "onUpdate:modelValue": s[5] || (s[5] = (o) => C.date = o),
-diff --git a/dist/components/Calendar/interfaces/interfaces.d.ts b/dist/components/Calendar/interfaces/interfaces.d.ts
---- a/dist/components/Calendar/interfaces/interfaces.d.ts
-+++ b/dist/components/Calendar/interfaces/interfaces.d.ts
-@@ -24,6 +24,7 @@
-     startDate?: Date | null;
-     endDate?: Date | null;
-     isSelectTime?: boolean;
-+    showTodayButton?: boolean;
- }
- export type DateTimePickerUnit = 'hours' | 'minutes';
- export interface IDateTimePickerAddition {

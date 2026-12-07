@@ -130,7 +130,7 @@
           :class="{ 'selected-th': props.selectedColumns?.has('storageTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
         >
-          Время, ч/мин ЗС
+          Время, чч:мм ЗС
         </YTableTh>
 
         <YTableTh
@@ -140,7 +140,7 @@
           :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
-          Время, ч/мин ПЗ
+          Время, чч:мм ПЗ
         </YTableTh>
 
         <YTableTh
@@ -192,7 +192,7 @@
           }"
           :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
         >
-          Время, ч/мин ЗС
+          Время, чч:мм ЗС
         </YTableTh>
 
         <YTableTh
@@ -202,7 +202,7 @@
           :class="{ 'selected-th': props.selectedColumns?.has('currentTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
-          Время, ч/мин ПЗ
+          Время, чч:мм ПЗ
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -285,7 +285,7 @@
             {{ item.employee.countEntity }}
           </YTableTd>
 
-          <!-- Время ч/мин ЗС -->
+          <!-- Время чч:мм ЗС -->
           <YTableTd
             class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-StorageTime`"
@@ -296,7 +296,7 @@
             {{ item.employee.storageTime }}
           </YTableTd>
 
-          <!-- Время ч/мин ПЗ -->
+          <!-- Время чч:мм ПЗ -->
           <YTableTd
             class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-Time`"
@@ -333,7 +333,7 @@
               {{ operation.countStorageEntity }} / {{ operation.countEntity }}
             </YTableTd>
 
-            <!-- Время ч/мин ЗС на данный момент -->
+            <!-- Время чч:мм ЗС на данный момент -->
             <YTableTd
               class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-StorageTime`"
@@ -341,7 +341,7 @@
               {{ operation.storageTime }}
             </YTableTd>
 
-            <!-- Время ч/мин ПЗ на данный момент -->
+            <!-- Время чч:мм ПЗ на данный момент -->
             <YTableTd
               class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-Time`"
@@ -374,7 +374,7 @@
             :data-testid="`${dataTestid}-Row${item.id}-NonOperation-CountEntity`"
           />
 
-          <!-- Время ч/мин ЗС на данный момент -->
+          <!-- Время чч:мм ЗС на данный момент -->
           <YTableTd
             class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-NonOperation-StorageTime`"

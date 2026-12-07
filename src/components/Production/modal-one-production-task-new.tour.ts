@@ -225,7 +225,7 @@ export const modalOneProductionTaskNewTour: TourStep[] = [
         '[data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniya1ShtChMin-13"]'
     },
     content: {
-      title: 'Время изготовления 1 шт ч/мин',
+      title: 'Время изготовления 1 шт чч:мм',
       description:
         'Суммарное время всех операций технологического процесса для изготовления одной единицы.'
     }
@@ -269,7 +269,7 @@ export const modalOneProductionTaskNewTour: TourStep[] = [
         '[data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniyaSvoegoChMin-17"]'
     },
     content: {
-      title: 'Время изготовления СВОЕго ч/мин',
+      title: 'Время изготовления СВОЕго чч:мм',
       description:
         'Суммарное время всех операций технологического процесса для количества, назначенного открытому ПЗ.'
     }
@@ -348,7 +348,7 @@ export const modalOneProductionTaskNewTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thTime"]' },
     content: {
-      title: 'Необходимое время на ПЗ ч/мин',
+      title: 'Необходимое время на ПЗ чч:мм',
       description:
         'Плановое время работы исполнителя по указанной операции в часах и минутах. Для разделённой операции учитывается количество, назначенное этому сотруднику.'
     }

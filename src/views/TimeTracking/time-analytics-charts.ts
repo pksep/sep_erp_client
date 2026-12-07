@@ -100,7 +100,7 @@ export function timeAnalyticsChart(
       grid: { left: 12, right: 20, top: 55, bottom: 45, containLabel: true },
       xAxis: {
         type: 'value',
-        name: 'Часы',
+        name: 'Время, чч:мм',
         nameLocation: 'middle',
         nameGap: 28,
         nameTextStyle: textStyle,
@@ -134,7 +134,7 @@ export function timeAnalyticsChart(
     },
     yAxis: {
       type: 'value',
-      name: id === 'activity' ? 'Количество' : 'Часы',
+      name: id === 'activity' ? 'Количество' : 'Время, чч:мм',
       minInterval: id === 'activity' ? 1 : undefined,
       nameTextStyle: { ...textStyle, align: 'left' },
       axisLabel:

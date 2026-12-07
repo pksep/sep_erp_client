@@ -35,6 +35,7 @@ import {
   ProductionOperationType,
   ProductionTaskResourceSortField,
   StockOrderType,
+  tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
 import { defaultExecutiveSort } from '@/components/ProductionTask/composables/use-executive-sorting';
@@ -384,7 +385,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       id: mark.id,
       countComplited: mark.kol,
       dateExecution: getLocalDate(mark.date_build, '-'),
-      timeExecution: getTimeFromHour(mark.execution_time)
+      timeExecution: getTimeFromHour(mark.execution_time),
+      executionMinutes: mark.execution_time * 60
     };
   };
 
@@ -518,6 +520,17 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         : null,
       marks: item.mainOperation?.marks?.map(getMark) || [],
       timeToPrepare: getTimeFromMinute(item.timeToPrepare),
+      // Храним минуты отдельно: форматирование не меняет расчёты и старые строки.
+      durationMinutes: {
+        [tablesEnumConfig.timeToProduction]: item.timeToPrepare,
+        [tablesEnumConfig.calculateAssembleTime]: item.timeToPrepare || null,
+        [tablesEnumConfig.workStartReadinessDelay]:
+          item.workStartReadinessDelay,
+        [tablesEnumConfig.calculatedStartTimeDelay]:
+          item.calculatedStartTimeDelay,
+        [tablesEnumConfig.productionDelay]: item.productionDelay,
+        [tablesEnumConfig.deltaTime]: item.deltaTime || 0
+      },
       productionTaskId: item.productionTaskId,
       productionOperationType: operationTypeAssign[item.operationPosType],
       requiredTime: item.planReadyTime?.toString() || '',

@@ -164,7 +164,8 @@ export const getHtmlPrintColumns = (root: HTMLElement): HtmlPrintColumns => {
 /** Физически исключает столбцы только из копии, сохраняя группы и итоговые строки. */
 export const filterHtmlTableColumns = (
   root: HTMLElement,
-  selected: ReadonlySet<string>
+  selected: ReadonlySet<string>,
+  summariesOnly = false
 ): void => {
   getTables(root).forEach((table, tableIndex) => {
     const sections = [table.tHead, ...Array.from(table.tBodies), table.tFoot];
@@ -173,7 +174,9 @@ export const filterHtmlTableColumns = (
       if (!section) return;
 
       const rows = Array.from(section.rows).filter(
-        row => !row.matches('.table__search-tr')
+        row =>
+          !row.matches('.table__search-tr') &&
+          (!summariesOnly || row.hasAttribute('data-print-summary'))
       );
       const grid = getGrid(rows);
 
@@ -207,6 +210,9 @@ export const filterHtmlTableColumns = (
       }
     });
 
+    // Логическая фильтрация тела сама обрабатывает вложенные отметки и заголовки.
+    if (summariesOnly) return;
+
     let column = 0;
 
     Array.from(table.children)
@@ -228,6 +234,8 @@ export const filterHtmlTableColumns = (
         });
       });
   });
+
+  if (summariesOnly) return;
 
   root.querySelectorAll<HTMLElement>('[data-print-field]').forEach(element => {
     if (!selected.has(`print-field-${element.dataset.printField}`))

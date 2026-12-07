@@ -271,7 +271,8 @@
 
         <YTableRow
           v-if="items.length"
-          class="executive-table__row executive-table__row_result no-print"
+          class="executive-table__row executive-table__row_result"
+          data-print-summary
         >
           <YTableTd
             v-for="cell in resultRowCells"
@@ -1171,7 +1172,7 @@ const renderDelayCell = (
     | 'calculatedStartTimeDelay'
     | 'productionDelay'
 ): VNodeChild => {
-  // Маппер заранее форматирует минуты в строку ч/мин или прочерк.
+  // Маппер заранее форматирует минуты в строку чч:мм или прочерк.
   const value = position[field] ?? '-';
 
   // Цветовая индикация совпадает с существующими колонками просрочки.
@@ -2304,7 +2305,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderExecutiveHeader(
               data,
-              'Расчётное время выполнения ч/мин',
+              'Расчётное время выполнения чч:мм',
               'ExecutiveTable-Th-CalculateAssembleTime'
             ),
           width: 100,
@@ -2324,7 +2325,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderExecutiveHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              'Просрочка готовности начала работ, чч:мм',
               'ExecutiveTable-Th-WorkStartReadinessDelay',
               false
             ),
@@ -2341,7 +2342,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderSortableExecutiveHeader(
               data,
-              'Просрочка расчетного начала работ, ч',
+              'Просрочка расчетного начала работ, чч:мм',
               'ExecutiveTable-Th-CalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay
             ),
@@ -2358,7 +2359,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderSortableExecutiveHeader(
               data,
-              'Просрочка изготовления, ч',
+              'Просрочка изготовления, чч:мм',
               'ExecutiveTable-Th-ProductionDelay',
               ProductionPlanSortField.productionDelay,
               false
@@ -2444,7 +2445,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderExecutiveHeader(
               data,
-              'Время на изготовление ч/мин',
+              'Время на изготовление чч:мм',
               'ExecutiveTable-Th-TimeToPrepare'
             ),
           width: 80,
@@ -2510,7 +2511,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderExecutiveHeader(
               data,
-              'Время ч/мин',
+              'Время чч:мм',
               'ExecutiveTable-Th-TimeExecuteMark',
               false
             ),

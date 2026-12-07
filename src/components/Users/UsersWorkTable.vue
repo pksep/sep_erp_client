@@ -61,7 +61,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-NormHours` : undefined
           "
-          >Норма ч.</YTableTh
+          >Норма, чч:мм</YTableTh
         >
 
         <YTableTh
@@ -77,7 +77,7 @@
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-TotalHours` : undefined
           "
-          >Итого, ч.</YTableTh
+          >Итого, чч:мм</YTableTh
         >
       </YHeadTableRow>
     </template>
@@ -124,7 +124,7 @@
           </YTableTd>
 
           <YTableTd class="users-work-table__td">{{
-            getNormalHourse(result)
+            getDurationFromMinutes(getNormalHourse(result))
           }}</YTableTd>
 
           <YTableTd class="users-work-table__td">
@@ -132,7 +132,11 @@
           </YTableTd>
 
           <YTableTd class="users-work-table__td">
-            {{ getNormalHourse(result) + result.quantity_shipped }}
+            {{
+              getDurationFromMinutes(
+                getNormalHourse(result) + result.quantity_shipped
+              )
+            }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -162,6 +166,7 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getDurationFromMinutes } from '@/utils/time';
 
 defineOptions({
   name: 'UsersWorkTable'

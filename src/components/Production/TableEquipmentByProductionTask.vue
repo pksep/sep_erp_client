@@ -100,7 +100,7 @@
           :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
-          Время, ч/мин
+          Время, чч:мм
         </YTableTh>
 
         <YTableTh
@@ -134,7 +134,7 @@
           :class="{ 'selected-th': props.selectedColumns?.has('currentTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
-          Время, ч/мин
+          Время, чч:мм
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -204,7 +204,7 @@
             {{ item.employee.countEntity }}
           </YTableTd>
 
-          <!-- Время ч/мин -->
+          <!-- Время чч:мм -->
           <YTableTd
             class="table-equipment-by-production-task__td"
             :data-testid="`${dataTestid}-Row${item.id}-Time`"
@@ -239,7 +239,7 @@
               {{ operation.countEntity }}
             </YTableTd>
 
-            <!-- Время ч/мин на данный момент -->
+            <!-- Время чч:мм на данный момент -->
             <YTableTd
               class="table-equipment-by-production-task__td"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-Time`"

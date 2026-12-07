@@ -82,7 +82,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
       />
 
-      <!-- Просрочка расчётного начала работ, ч -->
+      <!-- Просрочка расчётного начала работ, чч:мм -->
       <col
         style="width: 100px"
         :class="{
@@ -109,7 +109,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnCalculateNeedsTime`"
       />
 
-      <!-- Просрочка изготовления, ч -->
+      <!-- Просрочка изготовления, чч:мм -->
       <col
         style="width: 100px"
         :class="{
@@ -358,7 +358,7 @@
             handleChangeSort(ProductionPlanSortField.calculatedStartTimeDelay)
           "
         >
-          Просрочка расчётного начала работ, ч
+          Просрочка расчётного начала работ, чч:мм
         </TableThSort>
 
         <TableThSort
@@ -419,7 +419,7 @@
             handleChangeSort(ProductionPlanSortField.productionDelay)
           "
         >
-          Просрочка изготовления, ч
+          Просрочка изготовления, чч:мм
         </TableThSort>
 
         <YTableTh
@@ -511,7 +511,7 @@
           :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
         >
           Норма времени <br />
-          ч/мин
+          чч:мм
         </YTableTh>
 
         <YTableTh
@@ -550,7 +550,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
         >
-          Отработано ч/мин
+          Отработано чч:мм
         </YTableTh>
 
         <YTableTh
@@ -839,7 +839,7 @@
             />
           </YTableTd>
 
-          <!-- Просрочка изготовления, ч -->
+          <!-- Просрочка изготовления, чч:мм -->
           <YTableTd
             v-number-colored.isPositive
             class="complect-metalloworking-table__td center"

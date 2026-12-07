@@ -321,29 +321,26 @@
                     executer.daysMap[date]?.deltaTime
                   "
                   class="workload-table__timing"
-                  :title="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
+                  :title="`Время / дельта, чч:мм. Открыть задания на ${getLocalDate(date)}`"
                   @click="handleClickOnExecuter(executer.executer.id, date)"
                 >
                   {{
-                    executer.daysMap[date]?.normHours
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.normHours
-                        )
-                      : 0
+                    getDurationFromMinutes(
+                      executer.daysMap[date]?.normHours || 0
+                    )
                   }}
                   /
                   <span class="workload-table__delta">
                     {{
-                      executer.daysMap[date]?.deltaTime
-                        ? getTimeHoursFromMinutes(
-                            executer.daysMap[date]?.deltaTime
-                          )
-                        : 0
+                      getDurationFromMinutes(
+                        executer.daysMap[date]?.deltaTime || 0
+                      )
                     }}
                   </span>
                 </span>
                 <span class="workload-table__day-details">
                   <WorkloadHoursBadge
+                    hours-minutes-format
                     :has-readiness-delay="
                       executer.daysMap[date]?.hasReadinessDelay
                     "
@@ -392,7 +389,7 @@ import {
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { getDurationFromMinutes } from '@/utils/time';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   EMPLOYEES_VIEW_PERMISSION,
@@ -720,8 +717,8 @@ th.workload-table__th {
 .workload-table__th_debt,
 .workload-table__th_date,
 .workload-table__th_pagination {
-  width: 100px;
-  min-width: 100px;
+  width: 125px;
+  min-width: 125px;
 }
 
 .workload-table__pagination-sentinel {

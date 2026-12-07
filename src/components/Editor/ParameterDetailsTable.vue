@@ -50,7 +50,7 @@
         </thead>
         <tbody :data-testid="`${props.dataTestid}-Tbody`">
           <YTableRow
-            v-for="(har, inx) in Object.values(state.characteristic)"
+            v-for="(har, inx) in parameterItems"
             :key="inx"
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Tbody-TableRow${inx}`"
@@ -67,14 +67,18 @@
               width="20%"
               :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
             >
-              {{ har.ez }}
+              {{ isHourUnit(har.ez) ? 'чч:мм' : har.ez }}
             </YTableTd>
             <YTableTd
               class="table-yui-kit__td"
               width="25%"
               :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
             >
-              {{ har.znach }}
+              {{
+                isHourUnit(har.ez)
+                  ? getTimeFromHour(Number(har.znach))
+                  : har.znach
+              }}
             </YTableTd>
           </YTableRow>
         </tbody>
@@ -84,10 +88,11 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watchEffect } from 'vue';
+import { computed, reactive, watchEffect } from 'vue';
 import { UnitsEnum } from '@pksep/zod-shared';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { defaultParametrsDetal } from '@/extensions/items/default-values';
+import { getTimeFromHour, isHourUnit } from '@/utils/time';
 
 const props = withDefaults(defineProps<ICharacteristicTableProps>(), {
   dataTestid: 'ParametersTable'
@@ -97,6 +102,13 @@ const state = reactive({
   characteristic: props.modelValue || defaultParametrsDetal,
   units: Object.values(UnitsEnum)
 });
+
+/** Сохраняет порядок параметров и тип полей существующей таблицы норм времени. */
+const parameterItems = computed(() =>
+  Object.values<
+    (typeof defaultParametrsDetal)[keyof typeof defaultParametrsDetal]
+  >(state.characteristic || defaultParametrsDetal)
+);
 
 watchEffect(() => {
   if (state.characteristic) {

@@ -126,7 +126,7 @@ export const complectIzdTour: TourStep[] = [
       element: '[data-tour-id="TableComplect-Column-StartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка готовности начала работ, ч',
+      title: 'Просрочка готовности начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между началом первой операции и самой поздней расчётной датой готовности дефицитных комплектующих первого уровня по этому ПЗ, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
@@ -136,7 +136,7 @@ export const complectIzdTour: TourStep[] = [
       element: '[data-tour-id="TableComplect-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между расчётным началом и началом работ по первой операции, в рабочих часах.<br /><br />Формула: Расчётное начало работ − Начало работ.'
     }
@@ -164,7 +164,7 @@ export const complectIzdTour: TourStep[] = [
       element: '[data-tour-id="TableComplect-Column-ProductionDelay"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между требуемым временем готовности и расчётной датой изготовления по первой операции, в рабочих часах. Плюс — запас времени, минус — опоздание.<br /><br />Требуемое время готовности − Расчётная дата изготовления.'
     }

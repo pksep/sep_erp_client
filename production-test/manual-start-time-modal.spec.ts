@@ -60,35 +60,35 @@ describe('Встраивание в автоматическую очередь'
       after: null,
       inQueue: true,
       expected: [
-        ['-2.00', '0.00'],
-        ['1.00', '-'],
-        ['0.00', '0.50']
+        ['-02:00', '00:00'],
+        ['01:00', '-'],
+        ['00:00', '00:30']
       ]
     },
     {
       after: 21,
       inQueue: true,
       expected: [
-        ['1.00', '-'],
-        ['-2.00', '0.00'],
-        ['0.00', '0.50']
+        ['01:00', '-'],
+        ['-02:00', '00:00'],
+        ['00:00', '00:30']
       ]
     },
     {
       after: 22,
       inQueue: true,
       expected: [
-        ['1.00', '-'],
-        ['0.00', '0.50'],
-        ['-2.00', '0.00']
+        ['01:00', '-'],
+        ['00:00', '00:30'],
+        ['-02:00', '00:00']
       ]
     },
     {
       after: 21,
       inQueue: false,
       expected: [
-        ['1.00', '-'],
-        ['0.00', '0.50'],
+        ['01:00', '-'],
+        ['00:00', '00:30'],
         ['-', '-']
       ]
     }
@@ -138,12 +138,15 @@ describe('Встраивание в автоматическую очередь'
           '/'
         );
         for (const value of option.findAll('.manual-start-time-modal__delay')) {
-          const hours = Number(value.text());
+          // Цвет зависит от знака длительности; прочерк и ноль не подсвечиваются.
+          const isOverdue = /^-\d/.test(value.text());
+          const isAhead = !isOverdue && /[1-9]/.test(value.text());
+
           expect(value.classes('manual-start-time-modal__delay_overdue')).toBe(
-            hours < 0
+            isOverdue
           );
           expect(value.classes('manual-start-time-modal__delay_ahead')).toBe(
-            hours > 0
+            isAhead
           );
         }
       }
@@ -428,9 +431,15 @@ describe('Прямой выбор ручного начала работ', () =>
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
   });
 
-  it.each([0, 1.5, -1.5, 61 / 60, -61 / 60])(
+  it.each([
+    [0, '00:00'],
+    [1.5, '01:30'],
+    [-1.5, '-01:30'],
+    [61 / 60, '01:01'],
+    [-61 / 60, '-01:01']
+  ] as const)(
     'сразу показывает переданное смещение %s часов и сохраняет её рабочими минутами',
-    async (initialAdditionalHours): Promise<void> => {
+    async (initialAdditionalHours, formatted): Promise<void> => {
       const date = new Date(2026, 10, 16, 15);
       const wrapper = mount(ManualStartTimeModal, {
         props: {
@@ -445,7 +454,7 @@ describe('Прямой выбор ручного начала работ', () =>
         '[data-testid="ManualStartTimeModal-Additional-time"] input'
       );
 
-      expect(Number(input.element.value)).toBe(initialAdditionalHours);
+      expect(input.element.value).toBe(formatted);
       expect(wrapper.emitted('unmount-submit')).toBeUndefined();
       await wrapper
         .get('.manual-start-time-modal__actions button:last-child')
@@ -474,7 +483,7 @@ describe('Прямой выбор ручного начала работ', () =>
         wrapper.get<HTMLInputElement>(
           '[data-testid="ManualStartTimeModal-Additional-time"] input'
         ).element.value
-      ).toBe('0');
+      ).toBe('00:00');
       // Даём календарному web component закончить подключение перед размонтированием.
       await flushPromises();
     }
@@ -490,14 +499,14 @@ describe('Прямой выбор ручного начала работ', () =>
     await flushPromises();
     await wrapper
       .get('[data-testid="ManualStartTimeModal-Additional-time"] input')
-      .setValue('2,25');
+      .setValue('02:15');
     await wrapper.setProps({ submitting: true });
     await wrapper.setProps({ submitting: false });
     expect(
       wrapper.get<HTMLInputElement>(
         '[data-testid="ManualStartTimeModal-Additional-time"] input'
       ).element.value
-    ).toBe('2.25');
+    ).toBe('02:15');
 
     await wrapper.setProps({ open: false, initialAdditionalHours: 0.5 });
     await wrapper.setProps({ open: true });
@@ -506,7 +515,7 @@ describe('Прямой выбор ручного начала работ', () =>
       wrapper.get<HTMLInputElement>(
         '[data-testid="ManualStartTimeModal-Additional-time"] input'
       ).element.value
-    ).toBe('0.5');
+    ).toBe('00:30');
     await wrapper.setProps({ open: false, initialAdditionalHours: undefined });
     await wrapper.setProps({ open: true });
     await flushPromises();
@@ -514,7 +523,7 @@ describe('Прямой выбор ручного начала работ', () =>
       wrapper.get<HTMLInputElement>(
         '[data-testid="ManualStartTimeModal-Additional-time"] input'
       ).element.value
-    ).toBe('0');
+    ).toBe('00:00');
   });
 
   it('сразу показывает одно поле смещения без кнопки раскрытия', async (): Promise<void> => {
@@ -530,31 +539,31 @@ describe('Прямой выбор ручного начала работ', () =>
       '[data-testid="ManualStartTimeModal-Additional-time"] input'
     );
 
-    expect(input.element.value).toBe('0');
+    expect(input.element.value).toBe('00:00');
     expect(input.element.labels?.[0].textContent).toContain(
-      'Смещение времени в часах'
+      'Смещение времени в формате чч:мм'
     );
-    await input.setValue('-1,50');
-    expect(Number(input.element.value)).toBe(-1.5);
+    await input.setValue('-1:30');
+    expect(input.element.value).toBe('-01:30');
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
   });
 
   it.each([
-    ['1,50', 90],
-    ['1.50', 90],
-    ['-1,50', -90],
-    ['-1.50', -90],
-    ['-0,01', -1],
-    ['-8760', -525600],
-    ['3,75', 225],
-    ['0,25', 15],
-    ['0,01', 1],
-    ['0,999', 60],
-    ['8760', 525600],
+    ['1:30', 90],
+    ['01:30', 90],
+    ['-1:30', -90],
+    ['-01:30', -90],
+    ['-00:01', -1],
+    ['-8760:00', -525600],
+    ['03:45', 225],
+    ['00:15', 15],
+    ['00:01', 1],
+    ['00:60', 60],
+    ['8760:00', 525600],
     ['', 0],
     ['0', 0]
   ] as const)(
-    'переводит %s дробных часов в %i целых рабочих минут только при сохранении',
+    'переводит смещение %s в %i рабочих минут только при сохранении',
     async (value, minutes): Promise<void> => {
       const date = new Date(2026, 10, 16, 15);
       const wrapper = mountEditor(date, false, true);
@@ -578,7 +587,7 @@ describe('Прямой выбор ручного начала работ', () =>
     }
   );
 
-  it('сохраняет дробные часы по Enter из дополнительного поля', async (): Promise<void> => {
+  it('сохраняет смещение чч:мм по Enter из дополнительного поля', async (): Promise<void> => {
     const date = new Date(2026, 10, 16, 15);
     const wrapper = mountEditor(date, false, true);
 
@@ -586,7 +595,7 @@ describe('Прямой выбор ручного начала работ', () =>
       '[data-testid="ManualStartTimeModal-Additional-time"] input'
     );
 
-    await input.setValue('3,75');
+    await input.setValue('03:45');
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
     await input.trigger('keydown', { key: 'Enter' });
 
@@ -620,7 +629,7 @@ describe('Прямой выбор ручного начала работ', () =>
       '[data-testid="ManualStartTimeModal-Additional-time"] input'
     );
 
-    await input.setValue('1,50');
+    await input.setValue('1:30');
     await input.trigger('keydown', { key: 'Enter' });
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
 
@@ -635,7 +644,7 @@ describe('Прямой выбор ручного начала работ', () =>
       wrapper.get<HTMLInputElement>(
         '[data-testid="ManualStartTimeModal-Additional-time"] input'
       ).element.value
-    ).toBe('0');
+    ).toBe('00:00');
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
   });
 
@@ -659,7 +668,7 @@ describe('Прямой выбор ручного начала работ', () =>
 
     await wrapper
       .get('[data-testid="ManualStartTimeModal-Additional-time"] input')
-      .setValue('3,75');
+      .setValue('03:45');
     await wrapper
       .get('.manual-start-time-modal__actions button:last-child')
       .trigger('click');
@@ -676,7 +685,7 @@ describe('Прямой выбор ручного начала работ', () =>
       wrapper.get<HTMLInputElement>(
         '[data-testid="ManualStartTimeModal-Additional-time"] input'
       ).element.value
-    ).toBe('0');
+    ).toBe('00:00');
     await wrapper
       .get('.manual-start-time-modal__actions button:last-child')
       .trigger('click');
@@ -688,7 +697,7 @@ describe('Прямой выбор ручного начала работ', () =>
 
     await wrapper
       .get('[data-testid="ManualStartTimeModal-Additional-time"] input')
-      .setValue('1,50');
+      .setValue('1:30');
     wrapper.get('col-cal').element.dispatchEvent(
       new CustomEvent('change-date', {
         detail: { date: new Date(2026, 10, 17) }
@@ -709,7 +718,7 @@ describe('Прямой выбор ручного начала работ', () =>
 
     await wrapper
       .get('[data-testid="ManualStartTimeModal-Additional-time"] input')
-      .setValue('1,50');
+      .setValue('1:30');
     await wrapper.get('.manual-start-time-modal__reset').trigger('click');
     expect(wrapper.emitted('unmount-submit')).toEqual([[null]]);
 
@@ -738,7 +747,7 @@ describe('Прямой выбор ручного начала работ', () =>
       '[data-testid="ManualStartTimeModal-Additional-time"] input'
     );
 
-    await input.setValue('1,50');
+    await input.setValue('1:30');
     await wrapper.setProps({ submitting: true });
     expect(
       wrapper
@@ -748,7 +757,7 @@ describe('Прямой выбор ручного начала работ', () =>
     await input.trigger('keydown', { key: 'Enter' });
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
     await wrapper.setProps({ submitting: false });
-    expect(Number(input.element.value)).toBe(1.5);
+    expect(input.element.value).toBe('01:30');
     await wrapper
       .get('.manual-start-time-modal__actions button:last-child')
       .trigger('click');
@@ -756,10 +765,10 @@ describe('Прямой выбор ручного начала работ', () =>
   });
 
   it.each([
-    ['1,50', new Date(2026, 10, 17, 1, 15)],
-    ['-25,50', new Date(2026, 10, 15, 22, 15)]
+    ['1:30', new Date(2026, 10, 17, 1, 15)],
+    ['-25:30', new Date(2026, 10, 15, 22, 15)]
   ] as const)(
-    'для Board применяет %s часов с переходом суток',
+    'для Board применяет смещение %s с переходом суток',
     async (hours, expected): Promise<void> => {
       const date = new Date(2026, 10, 16, 23, 45);
       const wrapper = mountEditor(date);

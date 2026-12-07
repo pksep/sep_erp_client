@@ -242,7 +242,8 @@
 
       <YTableRow
         v-if="items.length"
-        class="executive-table__row executive-table__row_result no-print"
+        class="executive-table__row executive-table__row_result"
+        data-print-summary
       >
         <YTableTd
           v-for="cell in resultRowCells"
@@ -412,7 +413,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
-import { getTimeFromMinute } from '@/utils/time';
+import { getDurationFromMinutes, getTimeFromMinute } from '@/utils/time';
 import {
   IzdType,
   ProductionOperationType,
@@ -537,6 +538,7 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IExecutiveTableProps>(), {
+  hoursMinutesFormat: true,
   isShowExtensionTime: false,
   isTourEnabled: true,
   searchValue: '',
@@ -1684,6 +1686,20 @@ const renderCalculatedTimeCell = (
   );
 };
 
+/** Возвращает длительность из исходных минут либо прежний текст ячейки. */
+const getDurationCellValue = (
+  item: IExecutiveTableItem,
+  key: tablesEnumConfig,
+  fallback: string
+): string => {
+  // Формат включается страницей; прежние потребители используют готовые строки.
+  if (!props.hoursMinutesFormat || !item.durationMinutes) return fallback;
+
+  const minutes = item.durationMinutes[key];
+
+  return minutes == null ? '-' : getDurationFromMinutes(minutes);
+};
+
 /**
  * Рендерит ячейку просрочки с цветовой индикацией числа.
  * @param data - Данные строки таблицы.
@@ -1699,7 +1715,7 @@ const renderDelayCell = (
     | tablesEnumConfig.productionDelay,
   testIdSuffix: string
 ): VNodeChild => {
-  // Маппер заранее форматирует минуты в строку ч/мин или прочерк.
+  // Числовая строка сохраняется для директивы цвета независимо от формата текста.
   const value = data.item[key] ?? '-';
 
   // Цвет совпадает с остальными таблицами просрочек: положительное значение подсвечивается как проблема.
@@ -1707,7 +1723,7 @@ const renderDelayCell = (
     renderSimpleCell(
       'executive-table__td center',
       `${props.dataTestid}-Row${data.item.id}-${testIdSuffix}`,
-      value
+      getDurationCellValue(data.item, key, value)
     ),
     [[vNumberColored, value, undefined, { isPositive: true }]]
   );
@@ -1741,6 +1757,7 @@ const renderOperationCell = (
     TableTdOperationExtension,
     {
       operationDelays: operation?.operationDelays,
+      hoursMinutesFormat: props.hoursMinutesFormat,
       id: operation?.id,
       'data-tour-id': operation?.id
         ? getTourId(`ExecutiveTable-${testId}Cell`)
@@ -2181,7 +2198,9 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderEquipmentHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              props.hoursMinutesFormat
+                ? 'Просрочка готовности начала работ, чч:мм'
+                : 'Просрочка готовности начала работ, чч:мм',
               'ExecutiveTable-Th-WorkStartReadinessDelay',
               false
             ),
@@ -2202,7 +2221,9 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderSortableEquipmentHeader(
               data,
-              'Просрочка расчетного начала работ, ч',
+              props.hoursMinutesFormat
+                ? 'Просрочка расчетного начала работ, чч:мм'
+                : 'Просрочка расчетного начала работ, чч:мм',
               'ExecutiveTable-Th-CalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay
             ),
@@ -2223,7 +2244,9 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderSortableEquipmentHeader(
               data,
-              'Просрочка изготовления, ч',
+              props.hoursMinutesFormat
+                ? 'Просрочка изготовления, чч:мм'
+                : 'Просрочка изготовления, чч:мм',
               'ExecutiveTable-Th-ProductionDelay',
               ProductionPlanSortField.productionDelay,
               false
@@ -2255,7 +2278,11 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderSimpleCell(
               'executive-table__td center',
               `${props.dataTestid}-Row${data.item.id}-DeltaTime`,
-              data.item.deltaTime
+              getDurationCellValue(
+                data.item,
+                tablesEnumConfig.deltaTime,
+                data.item.deltaTime
+              )
             )
         });
         break;
@@ -2266,7 +2293,9 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderEquipmentHeader(
               data,
-              'Расчетное время выполнения ч/мин',
+              props.hoursMinutesFormat
+                ? 'Расчетное время выполнения, чч:мм'
+                : 'Расчетное время выполнения чч:мм',
               'ExecutiveTable-Th-CalculateAssembleTime'
             ),
           width: 90,
@@ -2275,7 +2304,11 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderSimpleCell(
               'executive-table__td center',
               `${props.dataTestid}-Row${data.item.id}-CalculateAssembleTime`,
-              data.item.dateShipment
+              getDurationCellValue(
+                data.item,
+                tablesEnumConfig.calculateAssembleTime,
+                data.item.dateShipment
+              )
             )
         });
         break;
@@ -2328,7 +2361,9 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderEquipmentHeader(
               data,
-              'Время на изготовление ч/мин',
+              props.hoursMinutesFormat
+                ? 'Время на изготовление, чч:мм'
+                : 'Время на изготовление чч:мм',
               'ExecutiveTable-Th-TimeToPrepare'
             ),
           width: 80,
@@ -2337,7 +2372,11 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
             renderSimpleCell(
               'executive-table__td center',
               `${props.dataTestid}-Row${data.item.id}-TimeToPrepare`,
-              data.item.timeToPrepare
+              getDurationCellValue(
+                data.item,
+                tablesEnumConfig.timeToProduction,
+                data.item.timeToPrepare
+              )
             )
         });
         break;
@@ -2415,7 +2454,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           headerLabel: data =>
             renderEquipmentHeader(
               data,
-              'Время ч/мин',
+              props.hoursMinutesFormat ? 'Время, чч:мм' : 'Время чч:мм',
               'ExecutiveTable-Th-TimeExecuteMark',
               false
             ),
@@ -2617,7 +2656,12 @@ const getMarkCellValue = (
   if (key === tablesEnumConfig.totalTimePerItem) return mark.dateExecution;
 
   // Время выполнения берется из отметки.
-  if (key === tablesEnumConfig.totalTime) return mark.timeExecution;
+  if (key === tablesEnumConfig.totalTime) {
+    // Используем исходные минуты отметки, сохраняя прежний формат по умолчанию.
+    return props.hoursMinutesFormat && mark.executionMinutes != null
+      ? getDurationFromMinutes(mark.executionMinutes)
+      : mark.timeExecution;
+  }
 
   return mark.countComplited;
 };
@@ -2745,9 +2789,13 @@ const getResultColumnValue = (
     return props.totalInfo?.remaining || 0;
   }
 
-  // Время выводится в прежнем формате ч/мин.
+  // Итог форматируется после суммирования исходных минут сервером.
   if (key === tablesEnumConfig.timeToProduction) {
-    return getTimeFromMinute(props.totalInfo?.timeToPrepare || 0);
+    const minutes = props.totalInfo?.timeToPrepare || 0;
+
+    return props.hoursMinutesFormat
+      ? getDurationFromMinutes(minutes)
+      : getTimeFromMinute(minutes);
   }
 
   return undefined;

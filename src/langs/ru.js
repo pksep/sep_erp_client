@@ -300,7 +300,7 @@ export default {
     assembly: 'Сборка'
   },
   metalloworkingTable: {
-    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, чч:мм',
     export: {
       title: 'Металлообработка'
     },
@@ -308,7 +308,7 @@ export default {
     name: 'Наименование',
     designation: 'Обозначение',
     image: 'Изображение',
-    timeToProduction: 'Время на изготовление, ч',
+    timeToProduction: 'Время на изготовление, чч:мм',
     material: 'Материал',
     workpieceParameters: 'Параметры заготовки',
     dateShipment: 'Дата плановой отгрузки',
@@ -376,8 +376,8 @@ export default {
     calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
     complectataionReadiness: 'Готовность к комплектации',
-    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
-    productionDelay: 'Просрочка изготовления, ч',
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, чч:мм',
+    productionDelay: 'Просрочка изготовления, чч:мм',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
     orderDemand: 'Потребность по заказам склада и покупателя',
@@ -391,7 +391,7 @@ export default {
     quantityToComplectLong: 'Готово к комплектации',
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
-    timeComplete: 'Время на сборку, ч/мин',
+    timeComplete: 'Время на сборку, чч:мм',
     readinessToComplectation: 'Готово к комплектации',
     warehouseReadyDate: 'Дата требуемой готовности склада'
   },
@@ -520,7 +520,7 @@ export default {
     calculateNeedsTime: 'Расчётная дата изготовления',
     nextOperation: 'Следущая операция',
     childrenCalculateNeedsTime: 'Готовность к комплектации',
-    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч'
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, чч:мм'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',
@@ -635,21 +635,21 @@ export default {
       date: 'Дата',
       operation: 'Операция',
       essence: 'Сущность',
-      timeInMark: 'Время в отметке н-ч/мин',
+      timeInMark: 'Время в отметке чч:мм',
       oneItem: 'За 1 шт.',
       party: 'За партию',
-      allTime: 'Всего н-ч/мин',
+      allTime: 'Всего чч:мм',
       image: 'Изображение',
       type: 'Тип',
       name: 'Наименование',
       designation: 'Обозначение',
       quantity: 'Кол-во',
-      preTime: 'Подг. вр., н-ч/мин',
-      preTimeFull: 'Подготовительное время н-ч/мин',
-      auxTime: 'Всп.\u00A0 вр., н-ч/мин',
-      auxTimeFull: 'Вспомогательное время н-ч/мин',
-      machTime: 'Маш. вр., н-ч/мин',
-      machTimeFull: 'Машинное время н-ч/мин'
+      preTime: 'Подг. вр., чч:мм',
+      preTimeFull: 'Подготовительное время чч:мм',
+      auxTime: 'Всп.\u00A0 вр., чч:мм',
+      auxTimeFull: 'Вспомогательное время чч:мм',
+      machTime: 'Маш. вр., чч:мм',
+      machTimeFull: 'Машинное время чч:мм'
     }
   },
   orderFilter: {
@@ -940,7 +940,7 @@ export default {
           minBalance: 'Мин. остаток',
           recommendedBalance: 'Рек. остаток',
           CNC: 'ЧПУ',
-          standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
+          standartTimePerUnit: 'Норма времени на одну единицу чч:мм.',
           count: 'СВОЕ',
           orderFromProduction: 'Заказано на складе',
           deficitTakingIntoAccount: 'Дефицит с учетом произв.',
@@ -995,7 +995,7 @@ export default {
           status: 'Статус',
           minBalance: 'Мин. остаток',
           recommendedBalance: 'Рек. остаток',
-          standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
+          standartTimePerUnit: 'Норма времени на одну единицу чч:мм.',
           count: 'СВОЕ',
           orderFromProduction: 'Заказано на складе',
           realBalance: 'Реальный остаток...'

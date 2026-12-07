@@ -26,8 +26,8 @@ export const modalNormTimeOperationTour: TourStep[] = [
       element: '[data-tour-id="ModalNormTimeOperation-Column-NormaVremeniCh-2"]'
     },
     content: {
-      title: 'Норма времени, ч',
-      description: 'Норма времени, ч для текущей записи.'
+      title: 'Норма времени, чч:мм',
+      description: 'Норма времени, чч:мм для текущей записи.'
     }
   }
 ];

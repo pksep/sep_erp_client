@@ -175,7 +175,7 @@ export const productionTaskTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thTime"]' },
     content: {
-      title: 'Необходимое время на ПЗ ч/мин',
+      title: 'Необходимое время на ПЗ чч:мм',
       description:
         'Расчетное время, необходимое исполнителю для выполнения работ.'
     },
