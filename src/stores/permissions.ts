@@ -13,12 +13,12 @@ export const usePermissionsStore = defineStore('permissions', {
     _permissionKeys: [] as string[],
     _roleId: null as number | null,
     _permissionsVersion: null as number | null,
-    _loaded: false,
+    _pending: null as Promise<void> | null,
     _available: false,
     _loadRequestId: 0
   }),
   getters: {
-    isLoaded: state => state._loaded,
+    isLoaded: state => state._available && !state._pending,
     can:
       state =>
       (resource: string, action: TPermissionAction): boolean => {
@@ -66,9 +66,24 @@ export const usePermissionsStore = defineStore('permissions', {
   actions: {
     /** Загружает разрешения один раз для текущей сессии. */
     async loadPermissions(force = false): Promise<void> {
-      if (this._loaded && !force) return;
-      const requestId = ++this._loadRequestId;
+      if (this._pending) {
+        const requestId = this._loadRequestId;
+        await this._pending;
+        // После изменения роли нужен снимок, запрошенный уже после сохранения.
+        // Очистка сессии или более новый запрос отменяют прежнее обновление.
+        if (!force || requestId !== this._loadRequestId) return this._pending;
+      }
 
+      if (this._available && !force) return;
+
+      const requestId = ++this._loadRequestId;
+      this._pending = this.fetchPermissions(requestId);
+
+      return this._pending;
+    },
+
+    /** Применяет ответ только к той сессии, в которой начался запрос. */
+    async fetchPermissions(requestId: number): Promise<void> {
       try {
         const response: IUserPermissionsResponse = await getMyPermissions();
         // Ответ предыдущего входа не может вернуть его права после очистки.
@@ -88,7 +103,7 @@ export const usePermissionsStore = defineStore('permissions', {
         this._permissionsVersion = null;
         this._available = false;
       } finally {
-        if (requestId === this._loadRequestId) this._loaded = true;
+        if (requestId === this._loadRequestId) this._pending = null;
       }
     },
     /** Очищает матрицу и отменяет применение незавершённой загрузки. */
@@ -97,7 +112,7 @@ export const usePermissionsStore = defineStore('permissions', {
       this._permissionKeys = [];
       this._roleId = null;
       this._permissionsVersion = null;
-      this._loaded = false;
+      this._pending = null;
       this._available = false;
     }
   }

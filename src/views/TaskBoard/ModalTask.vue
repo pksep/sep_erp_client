@@ -167,15 +167,19 @@
             v-model:board-id="locationState.boardId"
             v-model:column-id="locationState.columnId"
             v-model:project-id="locationState.projectId"
-            :board-disabled="shouldLockProjectAndBoard"
+            :board-disabled="isSubtaskLocation"
             :board-options="locationState.boards"
             :column-options="locationState.columns"
             :data-testid="`${props.dataTestid}-LocationPicker`"
             :disabled="!canChangeLocation && !props.readOnly"
-            :is-boards-loading="locationState.isBoardsLoading"
+            :is-boards-loading="
+              locationState.isProjectsLoading || locationState.isBoardsLoading
+            "
             :is-columns-loading="locationState.isColumnsLoading"
             :is-projects-loading="locationState.isProjectsLoading"
-            :project-disabled="shouldLockProjectAndBoard"
+            :project-disabled="
+              isSubtaskLocation || isCreatingTaskAtFixedLocation
+            "
             :project-options="locationState.projects"
             @select-board="handleLocationBoardChange"
             @select-project="handleLocationProjectChange"
@@ -1188,12 +1192,10 @@ const isCreatingSubtaskAtFixedLocation = computed(
   () => props.draftKind === 'subtask' && !hasPersistedTask.value
 );
 
-/** Блокирует изменение проекта и доски там, где доступен только выбор колонки. */
-const shouldLockProjectAndBoard = computed(
-  () =>
-    canChangeSubtaskColumn.value ||
-    isCreatingTaskAtFixedLocation.value ||
-    isCreatingSubtaskAtFixedLocation.value
+/** Подзадача остаётся в проекте и на доске родителя. */
+const isSubtaskLocation = computed(
+  (): boolean =>
+    canChangeSubtaskColumn.value || isCreatingSubtaskAtFixedLocation.value
 );
 const canChangeLocation = computed(
   () =>
@@ -2973,12 +2975,18 @@ const handleSave = (): void => {
   if (props.isSaving || !state.form.title.trim()) return;
   if (!validateRequiredTaskDates()) return;
 
+  const { location, isIncompleteChange } = resolveLocation(
+    !isCreatingTaskAtFixedLocation.value
+  );
+  if (isCreatingTaskAtFixedLocation.value && isIncompleteChange) {
+    showWarning('Выберите доску и колонку для новой задачи');
+    return;
+  }
+
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
     draftSaveTimer = null;
   }
-
-  const { location, isIncompleteChange } = resolveLocation(true);
 
   emit('unmount-save', {
     linkedEntity: normalizeTaskEntity(state.form.linkedEntity),

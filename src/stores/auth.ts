@@ -75,7 +75,7 @@ export const useAuthStore = defineStore('auth', {
         const tableStore = useTablesStore();
 
         await Promise.all([
-          permissionsStore.loadPermissions(true),
+          permissionsStore.loadPermissions(),
           tableStore.getConfigTables()
         ]);
 

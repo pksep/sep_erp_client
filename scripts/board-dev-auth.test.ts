@@ -11,6 +11,9 @@ mock.module('../src/utils/path', () => ({ default: 'http://localhost:5000/' }));
 mock.module('../src/stores/auth', () => ({
   useAuthStore: () => ({ _sessionRevision: 1 })
 }));
+mock.module('../src/stores/permissions', () => ({
+  usePermissionsStore: (): { isLoaded: boolean } => ({ isLoaded: true })
+}));
 mock.module('../src/utils/permissions/permission-request-guard', () => ({
   guardPermissionRequest: (): null => null
 }));

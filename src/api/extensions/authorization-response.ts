@@ -19,7 +19,9 @@ const appResourceCode = PermissionResourceCodeSchema.or(
 
 const effectivePermissions = EffectiveRolePermissionsSchema.extend({
   permissions: EffectivePermissionSchema.extend({
-    resource_code: appResourceCode
+    // Новый раздел ERP не отменяет права на известные клиенту разделы.
+    // Доступ проверяется по точному совпадению кода ресурса и действия.
+    resource_code: z.string().regex(/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/)
   }).array()
 });
 
