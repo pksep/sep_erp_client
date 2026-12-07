@@ -233,8 +233,8 @@
       </template>
     </YTable>
 
+    <!-- Полное размонтирование освобождает блокировку прокрутки YUI. -->
     <ModalTask
-      v-if="hasOpenedTaskModal"
       draft-kind="task"
       :data-testid="`${dataTestid}-CreateTaskModal`"
       :initial-assignee-ids="initialAssigneeIds"
@@ -303,7 +303,6 @@ const formatWorkloadDuration = (minutes = 0): string => {
 };
 
 const {
-  hasOpenedTaskModal,
   isTaskModalOpen,
   isTaskSaving,
   initialTaskLocation,
