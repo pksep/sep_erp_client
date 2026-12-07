@@ -21,6 +21,7 @@
           <p
             class="modal-start-production__info"
             data-testid="ModalStartProduction-OrderDateTitle"
+            data-tour-id="ModalStartProduction-OrderDate"
           >
             Дата заказа:
             <span data-testid="ModalStartProduction-OrderDateValue">

@@ -4,10 +4,15 @@
     data-tour-id="ModalAttachFileComponent-Main"
     :open="state.openModal"
     @close="handleClose"
-    @unmount-support="startThisTour"
   >
     <div class="modal-files-content">
-      <h3 class="modal-files-title">Библиотека документов</h3>
+      <BaseTitle
+        class="modal-files-title"
+        data-testid="ModalAttachFileComponent-Title"
+        @unmount-support="startThisTour"
+      >
+        Библиотека документов
+      </BaseTitle>
       <AttachFileComponent v-model="entity" :editable="props.editable" />
     </div>
   </YModal>
@@ -19,6 +24,7 @@ import { modalAttachFileComponentTour } from './modal-attach-file-component.tour
 import { onMounted, reactive, watch } from 'vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import { IAttachFileComponentModal } from '@/components/Contact/interfaces/interface';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 
 const props = withDefaults(defineProps<IAttachFileComponentModal>(), {
   editable: false
@@ -67,6 +73,7 @@ const { startThisTour } = useTour(
   }
 
   & .modal-files-title {
+    --base-title-font-size: 20px;
     font-size: 20px;
     font-weight: bold;
     margin: 0;

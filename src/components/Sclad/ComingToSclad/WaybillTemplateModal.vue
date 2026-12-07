@@ -22,7 +22,10 @@
         <slot />
 
         <div class="waybill-template-modal__row">
-          <ContrastBlock class="waybill-template-modal__content-wrapper">
+          <ContrastBlock
+            class="waybill-template-modal__content-wrapper"
+            data-tour-id="WaybillTemplateModal-Documents"
+          >
             <div class="waybill-template-modal__block">
               <div class="waybill-template-modal__block-title">Медиа файлы</div>
 

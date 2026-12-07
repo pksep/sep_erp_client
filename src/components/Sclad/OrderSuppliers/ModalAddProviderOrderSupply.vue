@@ -62,6 +62,7 @@
           <YInputNumber
             v-model="stateForm.sum"
             class="modal-add-provider-order-supply__input-number"
+            data-tour-id="ModalAddProviderOrderSupply-Sum"
             :data-testid="`${props.dataTestid}-Header-Row-LabelSum-Input`"
           />
         </div>
@@ -80,6 +81,7 @@
           <YInputNumber
             v-model="stateForm.nds"
             class="modal-add-provider-order-supply__input-number"
+            data-tour-id="ModalAddProviderOrderSupply-Nds"
             :data-testid="`${props.dataTestid}-Header-Row-LabelNds-Input`"
           />
         </div>
@@ -102,6 +104,7 @@
 
           <YCalendar
             class="modal-add-provider-order-supply__calendar"
+            data-tour-id="ModalAddProviderOrderSupply-PlannedDate"
             :data-testid="`${props.dataTestid}-Header-Row2-LabelDate-Calendar`"
             :set-date="date"
             @change="handleCalendar"

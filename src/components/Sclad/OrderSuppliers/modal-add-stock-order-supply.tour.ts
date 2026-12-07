@@ -1,201 +1,244 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Добавление складского заказа
+ * @title Создание заказа на сборку
  * @type Modal
  */
 export const modalAddStockOrderSupplyTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalAddStockOrderSupply-Main"]' },
+    attachTo: {
+      element: '[data-tour-id="ModalAddStockOrderSupply-Main"]'
+    },
     content: {
-      title: 'Добавление складского заказа',
+      title: 'Создание заказа на сборку',
       description:
-        'Основные элементы модального окна «Добавление складского заказа».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalAddStockOrderSupply-Button-Vybrat-1"]'
-    },
-    content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
+        'Выберите позиции для заказа склада, проверьте рекомендуемое количество и задайте своё. Для деталей эта же форма создаёт заказ на металлообработку.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalAddStockOrderSupply-Field-VveditePrimechanie-1"]'
-    },
-    content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockChoosedOrderSupplyTable-Column-Oboznachenie-1"]'
-    },
-    content: {
-      title: 'Обозначение',
-      description: '"Обозначение сущности."'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockChoosedOrderSupplyTable-Column-Naimenovanie-2"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockChoosedOrderSupplyTable-Column-KolVoPoZakazamPokupatelya-3"]'
-    },
-    content: {
-      title: 'Кол-во по заказам покупателя',
-      description: 'Кол-во по заказам покупателя для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockChoosedOrderSupplyTable-Column-RekomendaciyaKZakazu-4"]'
-    },
-    content: {
-      title: 'Рекомендация к заказу',
-      description: 'Рекомендация к заказу для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockChoosedOrderSupplyTable-Column-SvoeKolVo-5"]'
-    },
-    content: {
-      title: 'Свое кол-во',
-      description: 'Свое кол-во для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockChoosedOrderSupplyTable-Column-Stolbec6-6"]'
-    },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-Stolbec1-1"]'
-    },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-Stolbec2-2"]'
-    },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-Element-3"]'
-    },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-Izobrazhenie-4"]'
-    },
-    content: {
-      title: 'Изображение',
-      description: 'превью детали'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-Oboznachenie-5"]'
-    },
-    content: {
-      title: 'Обозначение',
-      description: '"Обозначение сущности."'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-Naimenovanie-6"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-NaSklade-7"]'
-    },
-    content: {
-      title: 'На складе',
-      description: '"собрано" - "передано на склад"'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockOrderSupplyTable-Column-ZakazanoUPokupatelya-8"]'
-    },
-    content: {
-      title: 'Заказано у покупателя',
-      description: 'Заказано у покупателя для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="StockOrderSupplyTable-Column-MinOstatok-9"]'
-    },
-    content: {
-      title: 'Мин. остаток',
-      description: 'Мин. остаток для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockOrderSupplyTable-Column-ZakazanoNaSklade-10"]'
-    },
-    content: {
-      title: 'Заказано на складе',
-      description:
-        'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="StockOrderSupplyTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
     },
     content: {
       title: 'Поиск по обозначению и наименованию',
+      description: 'Поиск по обозначению и наименованию сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-Stolbec1-1"]'
+    },
+    content: {
+      title: 'Выбор позиций',
       description:
-        'Фильтрация данных по значению «Поиск по обозначению и наименованию».'
+        'Отметьте позиции для включения в заказ. Флажок в заголовке выбирает все доступные строки.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-Stolbec2-2"]'
+    },
+    content: {
+      title: 'Меню действий',
+      description:
+        'В меню по троеточию доступны: «Список заказов». Позволяет посмотреть заказы по позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-Element-3"]'
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер позиции в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-Izobrazhenie-4"]'
+    },
+    content: {
+      title: 'Изображение',
+      description: 'Изображение сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-Oboznachenie-5"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-Naimenovanie-6"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Название позиции. Нажмите его, чтобы открыть карточку.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-NaSklade-7"]'
+    },
+    content: {
+      title: 'На складе',
+      description: 'Текущий складской остаток позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-ZakazanoUPokupatelya-8"]'
+    },
+    content: {
+      title: 'Заказано у покупателя',
+      description: 'Количество позиции по заказам покупателей.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-MinOstatok-9"]'
+    },
+    content: {
+      title: 'Мин. остаток',
+      description:
+        'Минимальное количество, которое требуется поддерживать на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockOrderSupplyTable-Column-ZakazanoNaSklade-10"]'
+    },
+    content: {
+      title: 'Заказано на складе',
+      description: 'Количество позиции, уже заказанное складом у производства.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="ModalAddStockOrderSupply-Button-Vybrat-1"]'
+    },
+    content: {
+      title: 'Выбрать',
+      description: 'Переносит отмеченные строки в таблицу «Выбранные позиции».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockChoosedOrderSupplyTable-Column-Oboznachenie-1"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение позиции, включённой в заказ.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockChoosedOrderSupplyTable-Column-Naimenovanie-2"]'
+    },
+    content: {
+      title: 'Наименование',
+      description:
+        'Название выбранной позиции. Нажмите его, чтобы открыть карточку.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockChoosedOrderSupplyTable-Column-KolVoPoZakazamPokupatelya-3"]'
+    },
+    content: {
+      title: 'Кол-во по заказам покупателя',
+      description: 'Количество выбранной позиции по заказам покупателей.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockChoosedOrderSupplyTable-Column-RekomendaciyaKZakazu-4"]'
+    },
+    content: {
+      title: 'Рекомендация к заказу',
+      description:
+        'Рекомендуемое количество: тройной минимальный остаток плюс количество по заказам покупателей.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockChoosedOrderSupplyTable-Column-SvoeKolVo-5"]'
+    },
+    content: {
+      title: 'Свое кол-во',
+      description: 'Укажите количество позиции для создаваемого заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="StockChoosedOrderSupplyTable-Column-Stolbec6-6"]'
+    },
+    content: {
+      title: 'Удаление позиции',
+      description: 'Убирает строку из списка выбранных позиций.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="ModalAddStockOrderSupply-Field-VveditePrimechanie-1"]'
+    },
+    content: {
+      title: 'Описание/Примечание',
+      description: 'Добавьте пояснения к создаваемому заказу склада.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="TemplateModalOrderSuppliers-Button-Otmenit-1"]'
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Закрывает форму без создания заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="TemplateModalOrderSuppliers-Button-VProizvodstvo-2"]'
+    },
+    content: {
+      title: 'В производство',
+      description:
+        'Создаёт заказ склада на выбранные позиции с указанными количествами.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddStockOrderSupply-Main"] [data-tour-id="TemplateModalOrderSuppliers-Button-Pechat-3"]'
+    },
+    content: {
+      title: 'Печать',
+      description: 'Печать в этой форме пока недоступна.'
     }
   }
 ];
