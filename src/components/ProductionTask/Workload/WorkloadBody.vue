@@ -80,8 +80,8 @@
       @workday-updated="refreshWorkload"
     />
 
+    <!-- Полное размонтирование освобождает блокировку прокрутки YUI. -->
     <ModalTask
-      v-if="hasOpenedTaskModal"
       draft-kind="task"
       :data-testid="`${dataTestid}-CreateTaskModal`"
       :initial-assignee-ids="initialAssigneeIds"
@@ -226,7 +226,6 @@ const refreshWorkload = async (): Promise<void> => {
 };
 
 const {
-  hasOpenedTaskModal,
   isTaskModalOpen,
   isTaskSaving,
   initialTaskLocation,

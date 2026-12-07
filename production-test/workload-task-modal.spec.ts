@@ -3,7 +3,6 @@ import {
   enableAutoUnmount,
   flushPromises,
   mount,
-  shallowMount,
   type VueWrapper
 } from '@vue/test-utils';
 import { nextTick } from 'vue';
@@ -48,11 +47,15 @@ vi.mock('@/views/TaskBoard/composables/useBoardNotifications', () => ({
   })
 }));
 
-// Проверяем подключение существующего окна, не запуская редактор и его загрузки.
-vi.mock('@/views/TaskBoard/ModalTask.vue', () => ({
+// Сохраняем настоящее окно YUI: только редактор и загрузки формы заменены.
+vi.mock('@/views/TaskBoard/ModalTask.vue', async () => ({
   __esModule: true,
   default: {
     name: 'ModalTask',
+    components: {
+      TaskDetailLayout: (await import('@/views/TaskBoard/TaskDetailLayout.vue'))
+        .default
+    },
     props: [
       'open',
       'isSaving',
@@ -61,7 +64,7 @@ vi.mock('@/views/TaskBoard/ModalTask.vue', () => ({
       'initialAssigneeIds'
     ],
     emits: ['unmount-close', 'unmount-save'],
-    template: '<div />'
+    template: `<TaskDetailLayout :open="open" @unmount-close="$emit('unmount-close')" />`
   }
 }));
 
@@ -136,6 +139,8 @@ beforeEach((): void => {
 
 afterEach((): void => {
   vi.restoreAllMocks();
+  document.body.style.overflow = '';
+  document.body.style.paddingRight = '';
 });
 
 describe.each(['overview', 'executer'] as const)(
@@ -144,13 +149,25 @@ describe.each(['overview', 'executer'] as const)(
     /** Монтирует прежнюю общую таблицу или реальные строки компактной таблицы. */
     const mountWorkload = (): VueWrapper => {
       if (mode === 'overview') {
-        return shallowMount(WorkloadBody, {
-          global: { stubs: { ModalTask: false } }
+        return mount(WorkloadBody, {
+          attachTo: document.body,
+          global: {
+            stubs: {
+              ModalTask: false,
+              WorkloadTable: true,
+              FilterSubdivision: true,
+              FilterTypeOperation: true,
+              YCalendar: true,
+              YSwitch: true,
+              transition: false
+            }
+          }
         });
       }
 
       // Подменяем только тяжёлую форму: плюс и его обработчик остаются настоящими.
       return mount(WorkloadExecuterTable, {
+        attachTo: document.body,
         props: {
           type: StockOrderType.ass,
           executers: [{ executer, isDebt: false, days: [] }]
@@ -165,6 +182,7 @@ describe.each(['overview', 'executer'] as const)(
           directives: { 'permission-disabled': (): void => {} },
           stubs: {
             ModalTask: false,
+            transition: false,
             WorkloadWorkdayEditor: true,
             YTable: {
               template:
@@ -195,6 +213,7 @@ describe.each(['overview', 'executer'] as const)(
           )
           .trigger('click');
       }
+      await vi.dynamicImportSettled();
       await flushPromises();
     };
 
@@ -216,8 +235,12 @@ describe.each(['overview', 'executer'] as const)(
       modal.vm.$emit('unmount-close');
       await nextTick();
 
-      await openModal(wrapper, { id: 42, label: 'Петров', tabel: '0008' });
-      expect(modal.props('initialAssigneeIds')).toEqual(['6']);
+      const reopenedModal = await openModal(wrapper, {
+        id: 42,
+        label: 'Петров',
+        tabel: '0008'
+      });
+      expect(reopenedModal.props('initialAssigneeIds')).toEqual(['6']);
       expect(mocks.showWarning).not.toHaveBeenCalled();
     });
 
@@ -249,10 +272,10 @@ describe.each(['overview', 'executer'] as const)(
       const fetchCount = mocks.fetchWorkload.mock.calls.length;
       modal.vm.$emit('unmount-close');
       await nextTick();
-      expect(modal.props('open')).toBe(false);
+      expect(wrapper.findComponent({ name: 'ModalTask' }).exists()).toBe(false);
 
-      await openModal(wrapper);
-      expect(modal.props('open')).toBe(true);
+      const reopenedModal = await openModal(wrapper);
+      expect(reopenedModal.props('open')).toBe(true);
       expect(mocks.fetchWorkload).toHaveBeenCalledTimes(fetchCount);
       if (table) expect(table.props('searchValue')).toBe('Иванов');
     });
@@ -312,7 +335,7 @@ describe.each(['overview', 'executer'] as const)(
         customAttributeValues,
         tags
       });
-      expect(modal.props('open')).toBe(false);
+      expect(wrapper.findComponent({ name: 'ModalTask' }).exists()).toBe(false);
       expect(mocks.deleteDraft).toHaveBeenCalledWith({
         projectId: 0,
         columnId: null,
@@ -321,6 +344,37 @@ describe.each(['overview', 'executer'] as const)(
       expect(mocks.showSuccess).toHaveBeenCalledWith('Задача создана');
       if (mode === 'executer')
         expect(wrapper.emitted('task-created')).toHaveLength(1);
+    });
+
+    it('освобождает прокрутку перед обновлением данных после создания и после повторного закрытия', async (): Promise<void> => {
+      vi.spyOn(useTaskBoardStore(), 'createTask').mockResolvedValue({
+        ok: true,
+        message: ''
+      });
+      const wrapper = mountWorkload();
+      const modal = await openModal(wrapper);
+      expect(document.body.style.overflow).toBe('hidden');
+      expect(wrapper.find('dialog[open]').exists()).toBe(true);
+
+      // Уведомление и обновление начинаются только после удаления окна и его блокировки.
+      mocks.showSuccess.mockImplementationOnce((): void => {
+        expect(document.body.style.overflow).toBe('');
+        expect(wrapper.find('dialog').exists()).toBe(false);
+      });
+      modal.vm.$emit('unmount-save', payload);
+      await flushPromises();
+      expect(mocks.showSuccess).toHaveBeenCalledWith('Задача создана');
+      expect(document.body.style.overflow).toBe('');
+      expect(document.body.style.paddingRight).toBe('');
+      expect(wrapper.find('dialog').exists()).toBe(false);
+
+      // Повторное открытие вновь блокирует фон, отмена освобождает его.
+      const reopenedModal = await openModal(wrapper);
+      expect(document.body.style.overflow).toBe('hidden');
+      reopenedModal.vm.$emit('unmount-close');
+      await flushPromises();
+      expect(document.body.style.overflow).toBe('');
+      expect(wrapper.find('dialog').exists()).toBe(false);
     });
 
     it('проверяет расположение, блокирует повторное сохранение и сохраняет форму после ошибки', async (): Promise<void> => {
@@ -379,7 +433,7 @@ describe.each(['overview', 'executer'] as const)(
       modal.vm.$emit('unmount-save', payload);
       await flushPromises();
 
-      expect(modal.props('open')).toBe(false);
+      expect(wrapper.findComponent({ name: 'ModalTask' }).exists()).toBe(false);
       expect(useTaskBoardStore().loadUsers).toHaveBeenCalledTimes(loadCount);
       expect(createTask).not.toHaveBeenCalled();
     });
@@ -406,8 +460,8 @@ describe.each(['overview', 'executer'] as const)(
         boardId: 20,
         columnId: 30
       });
-      await openModal(wrapper);
-      expect(modal.props('initialLocation')).toEqual({
+      const reopenedModal = await openModal(wrapper);
+      expect(reopenedModal.props('initialLocation')).toEqual({
         projectId: 10,
         boardId: 20,
         columnId: 30
@@ -428,8 +482,8 @@ describe.each(['overview', 'executer'] as const)(
         location: { projectId: 11, boardId: 22, columnId: 33 }
       });
       await flushPromises();
-      await openModal(reloadedPage);
-      expect(restoredModal.props('initialLocation')).toEqual({
+      const reopenedRestoredModal = await openModal(reloadedPage);
+      expect(reopenedRestoredModal.props('initialLocation')).toEqual({
         projectId: 11,
         boardId: 22,
         columnId: 33
@@ -467,23 +521,27 @@ describe.each(['overview', 'executer'] as const)(
       await flushPromises();
       modal.vm.$emit('unmount-close');
       await nextTick();
-      await openModal(wrapper);
-      expect(modal.props('initialLocation')).toEqual({
+      const reopenedModal = await openModal(wrapper);
+      expect(reopenedModal.props('initialLocation')).toEqual({
         projectId: 1,
         boardId: 2,
         columnId: 3
       });
 
-      modal.vm.$emit('unmount-close');
+      reopenedModal.vm.$emit('unmount-close');
       await nextTick();
-      await openModal(wrapper, { id: 42, label: 'Петров', tabel: '0008' });
-      expect(modal.props('initialLocation')).toBeNull();
+      const otherModal = await openModal(wrapper, {
+        id: 42,
+        label: 'Петров',
+        tabel: '0008'
+      });
+      expect(otherModal.props('initialLocation')).toBeNull();
       createTask.mockResolvedValue({ ok: true, message: '' });
-      modal.vm.$emit('unmount-save', { ...payload, assigneeIds: ['6'] });
+      otherModal.vm.$emit('unmount-save', { ...payload, assigneeIds: ['6'] });
       await flushPromises();
 
-      await openModal(wrapper);
-      expect(modal.props('initialLocation')).toEqual({
+      const restoredModal = await openModal(wrapper);
+      expect(restoredModal.props('initialLocation')).toEqual({
         projectId: 1,
         boardId: 2,
         columnId: 3
@@ -514,8 +572,8 @@ describe.each(['overview', 'executer'] as const)(
       await flushPromises();
 
       mocks.auth.getAuth.id = 18;
-      await openModal(wrapper);
-      expect(modal.props('initialLocation')).toEqual({
+      const reopenedModal = await openModal(wrapper);
+      expect(reopenedModal.props('initialLocation')).toEqual({
         projectId: 10,
         boardId: 20,
         columnId: 30
@@ -540,7 +598,7 @@ describe.each(['overview', 'executer'] as const)(
       modal.vm.$emit('unmount-save', payload);
       await flushPromises();
       expect(createTask).toHaveBeenCalledOnce();
-      expect(modal.props('open')).toBe(false);
+      expect(wrapper.findComponent({ name: 'ModalTask' }).exists()).toBe(false);
       expect(mocks.showSuccess).toHaveBeenCalledWith('Задача создана');
     });
     if (mode === 'executer') {
