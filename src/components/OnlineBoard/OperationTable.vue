@@ -57,7 +57,7 @@
             }"
             :colspan="timeColumnItems.length"
           >
-            Время выполнения, ч/мин
+            Время выполнения, чч:мм
           </YTableTh>
         </template>
       </YHeadTableRow>
@@ -276,7 +276,8 @@ import {
   ModelMarks,
   tablesEnumConfig,
   onlineBoardTableConfig,
-  ProductionPlanSortField
+  ProductionPlanSortField,
+  worksHors
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
@@ -285,7 +286,7 @@ import {
 } from '@/components/OnlineBoard/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils';
-import { getTimeFromMinute } from '@/utils/time';
+import { getTimeHoursAndMinutes } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
@@ -317,7 +318,6 @@ import {
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -753,19 +753,21 @@ const renderTextCell = (
  * @param dataTestId - Идентификатор для тестов.
  * @param value - Значение для отображения и проверки знака.
  * @param isPositiveColored - Нужно ли подсвечивать неотрицательные значения зеленым.
+ * @param colorValue - Исходное число для проверки знака независимо от формата текста.
  * @returns VNode ячейки таблицы с директивой.
  */
 const renderTextCellWithNumberDirective = (
   className: string | string[],
   dataTestId: string,
   value: string | number,
-  isPositiveColored = false
+  isPositiveColored = false,
+  colorValue: string | number = value
 ): VNodeChild =>
-  // Передаем в директиву отображаемое значение, чтобы цвет совпадал с текстом ячейки.
+  // Для цвета используем минуты: текст чч:мм не является числом.
   withDirectives(renderTextCell(className, dataTestId, value), [
     [
       vNumberColored,
-      value,
+      colorValue,
       undefined,
       {
         isPositive: isPositiveColored
@@ -1017,8 +1019,9 @@ const renderWorkStartReadinessDelayCell = (
   return renderTextCellWithNumberDirective(
     'center',
     'OperationTable-tdWorkStartReadinessDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(workStartReadinessDelay) : '-',
-    isNumberDelay
+    isNumberDelay ? getTimeHoursAndMinutes(workStartReadinessDelay) : '-',
+    isNumberDelay,
+    workStartReadinessDelay ?? '-'
   );
 };
 
@@ -1032,8 +1035,9 @@ const renderCalculatedStartTimeDelayCell = (
   return renderTextCellWithNumberDirective(
     'center',
     'OperationTable-tdCalculatedStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(calculatedStartTimeDelay) : '-',
-    isNumberDelay
+    isNumberDelay ? getTimeHoursAndMinutes(calculatedStartTimeDelay) : '-',
+    isNumberDelay,
+    calculatedStartTimeDelay ?? '-'
   );
 };
 
@@ -1059,7 +1063,14 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
           class: 'operation-table__td operation-table__td_operation',
           count: operation.actualCount,
           dateExecute: operation.calculateNeedsTime,
-          executionTime: operation.minutesToDo,
+          // Норма относится ко всему незавершённому количеству операции.
+          executionTime: worksHors(
+            operation,
+            Math.max(
+              0,
+              (operation.actualCount || 0) - (operation.markCreated || 0)
+            )
+          ),
           finishedCount: operation.markCreated,
           isCorrectDate: operation.isCorrectDate,
           isHasMaterial: data.item.isHasMaterial,
@@ -1310,7 +1321,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationSortHeader(
               data,
-              'Просрочка изготовления, ч',
+              'Просрочка изготовления, чч:мм',
               'OperationTable-thProductionDelay',
               'OperationTable-thProductionDelay',
               ProductionPlanSortField.productionDelay,
@@ -1321,8 +1332,9 @@ const visibleItems = computed<OperationColumn[]>(() => {
             renderTextCellWithNumberDirective(
               'center',
               'OperationTable-tdProductionDelay-2',
-              getTimeHoursFromMinutes(data.item.productionDelay),
-              true
+              getTimeHoursAndMinutes(data.item.productionDelay),
+              true,
+              data.item.productionDelay ?? 0
             )
         });
         break;
@@ -1333,7 +1345,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationHeader(
               data,
-              'Просрочка готовности начала работ, ч',
+              'Просрочка готовности начала работ, чч:мм',
               'OperationTable-thWorkStartReadinessDelay',
               'OperationTable-thWorkStartReadinessDelay',
               false
@@ -1349,7 +1361,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationSortHeader(
               data,
-              'Просрочка расчётного начала работ, ч',
+              'Просрочка расчётного начала работ, чч:мм',
               'OperationTable-thCalculatedStartTimeDelay',
               'OperationTable-thCalculatedStartTimeDelay',
               ProductionPlanSortField.calculatedStartTimeDelay,
@@ -1434,7 +1446,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_per-item',
               'OperationTable-tdItemTime',
-              getTimeFromMinute(getExecutionTime(data.item))
+              getTimeHoursAndMinutes(getExecutionTime(data.item))
             )
         });
         break;
@@ -1458,7 +1470,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_total',
               'OperationTable-tdAllTime',
-              getTimeFromMinute(getExecutionTime(data.item, true))
+              getTimeHoursAndMinutes(getExecutionTime(data.item, true))
             )
         });
         break;
@@ -1481,7 +1493,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
             renderTextCell(
               'center operation-table__cell_left',
               'OperationTable-tdLeftTime',
-              getTimeFromMinute(getLeftTime(data.item))
+              getTimeHoursAndMinutes(getLeftTime(data.item))
             )
         });
         break;
@@ -1676,13 +1688,13 @@ const getResultColumnValue = (
 ): string | undefined => {
   switch (columnKey) {
     case tablesEnumConfig.totalTimePerItem:
-      return getTimeFromMinute(props.totalTimePerItem);
+      return getTimeHoursAndMinutes(props.totalTimePerItem);
 
     case tablesEnumConfig.totalTime:
-      return getTimeFromMinute(props.totalTime);
+      return getTimeHoursAndMinutes(props.totalTime);
 
     case tablesEnumConfig.totalRemainingTime:
-      return getTimeFromMinute(props.totalRemainingTime);
+      return getTimeHoursAndMinutes(props.totalRemainingTime);
 
     default:
       return undefined;
@@ -1989,21 +2001,18 @@ const getLeftTime = (
       markCreated: number;
     })[];
   }
-) => {
+): number => {
   const operations = item.operations;
 
   return operations.reduce((aggr, operation) => {
     // Учитываем только количество, которое еще не закрыто отметками.
-    const count = operation.actualCount - operation.markCreated;
-    if (count) {
-      return (
-        aggr +
-        operation.preTime +
-        count * (operation.helperTime + operation.mainTime)
-      );
-    }
+    const count = Math.max(
+      0,
+      (operation.actualCount || 0) - (operation.markCreated || 0)
+    );
 
-    return aggr;
+    // Используем формулу производственного пути, включая ноль после завершения.
+    return aggr + worksHors(operation, count);
   }, 0);
 };
 

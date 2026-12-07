@@ -1,3 +1,14 @@
+/** Форматирует длительность в чч:мм, сохраняя знак и часы сверх суток. */
+export const getTimeHoursAndMinutes = (minute: number): string => {
+  // Округляем только отображение; суммы по-прежнему считаются в исходных минутах.
+  const minutes = Number.isFinite(minute) ? Math.round(Math.abs(minute)) : 0;
+  const sign = minute < 0 && minutes > 0 ? '-' : '';
+  const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
+  const remainder = String(minutes % 60).padStart(2, '0');
+
+  return `${sign}${hours}:${remainder}`;
+};
+
 /** Форматирует минуты и, для отчётов о работе, малые доли часа. */
 export const getTimeFromMinute = (
   minute: number,
