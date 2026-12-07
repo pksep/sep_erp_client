@@ -76,7 +76,7 @@
           :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
-          Затраченное время ч/мин
+          Затраченное время чч:мм
         </YTableTh>
       </YHeadTableRow>
     </template>

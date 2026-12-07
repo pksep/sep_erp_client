@@ -189,20 +189,12 @@
                 position="top-center"
                 title=""
                 type="black"
-                :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
+                :hint="`Время / дельта, чч:мм. Открыть задания на ${getLocalDate(date)}`"
                 @click="handleClickOnExecuter(executer.executer.id, date)"
               >
-                {{
-                  executer.daysMap[date]?.normHours
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
-                    : 0
-                }}
+                {{ formatWorkloadDuration(executer.daysMap[date]?.normHours) }}
                 /
-                {{
-                  executer.daysMap[date]?.deltaTime
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                    : 0
-                }}
+                {{ formatWorkloadDuration(executer.daysMap[date]?.deltaTime) }}
               </YTooltip>
 
               <span
@@ -218,6 +210,7 @@
                   :has-readiness-delay="
                     executer.daysMap[date]?.hasReadinessDelay
                   "
+                  :hours-minutes-format="hoursMinutesFormat"
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
                   :workday-minutes="executer.daysMap[date]?.workdayMinutes"
                   @click="
@@ -240,8 +233,8 @@
       </template>
     </YTable>
 
+    <!-- Полное размонтирование освобождает блокировку прокрутки YUI. -->
     <ModalTask
-      v-if="hasOpenedTaskModal"
       draft-kind="task"
       :data-testid="`${dataTestid}-CreateTaskModal`"
       :initial-assignee-ids="initialAssigneeIds"
@@ -264,7 +257,7 @@ import {
   IWorkloadExecuterTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { getDurationFromMinutes } from '@/utils/time';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   EMPLOYEES_VIEW_PERMISSION,
@@ -298,12 +291,18 @@ const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
 const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadExecuterTableProps>(), {
+  hoursMinutesFormat: true,
   dataTestid: 'WorkloadExecuterTable',
   isLoading: false
 });
 
+/** Форматирует минуты загрузки и дельты согласно настройке страницы. */
+const formatWorkloadDuration = (minutes = 0): string => {
+  // Все ресурсы используют один формат, включая нулевую длительность.
+  return getDurationFromMinutes(minutes);
+};
+
 const {
-  hasOpenedTaskModal,
   isTaskModalOpen,
   isTaskSaving,
   initialTaskLocation,

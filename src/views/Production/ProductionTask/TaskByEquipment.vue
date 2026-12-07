@@ -68,6 +68,7 @@
             <WorkloadExecuterTable
               class="task-by-equipment__workload-table"
               data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              hours-minutes-format
               show-start-workload
               :executers="stateWorkload.items"
               :is-loading="stateWorkload.isLoading"
@@ -208,6 +209,7 @@
                       data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
                       allow-operation-split
+                      hours-minutes-format
                       manage-manual-start-time
                       resource-queue-enabled
                       :has-more-positions="
@@ -755,12 +757,12 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 13
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
+    label: 'Просрочка готовности начала работ, чч:мм',
     field: tablesEnumConfig.workStartReadinessDelay,
     position: 14
   },
   {
-    label: 'Просрочка расчетного начала работ, ч',
+    label: 'Просрочка расчетного начала работ, чч:мм',
     field: tablesEnumConfig.calculatedStartTimeDelay,
     position: 16
   },
@@ -785,12 +787,12 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 20
   },
   {
-    label: 'Расчетное время выполнения ч/мин',
+    label: 'Расчетное время выполнения чч:мм',
     field: tablesEnumConfig.calculateAssembleTime,
     position: 21
   },
   {
-    label: 'Просрочка изготовления, ч',
+    label: 'Просрочка изготовления, чч:мм',
     field: tablesEnumConfig.productionDelay,
     position: 22
   },
@@ -805,7 +807,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 24
   },
   {
-    label: 'Время на изготовление ч/мин',
+    label: 'Время на изготовление чч:мм',
     field: tablesEnumConfig.timeToProduction,
     position: 25
   },

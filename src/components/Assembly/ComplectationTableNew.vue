@@ -78,11 +78,11 @@
         >
           <YTooltip
             class="complectation-table__tooltip"
-            hint="Просрочка изготовления, ч"
+            hint="Просрочка изготовления, чч:мм"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThProductionDelay-Tooltip`"
           >
-            Просрочка изготовления, ч
+            Просрочка изготовления, чч:мм
           </YTooltip>
         </YTableTh>
 

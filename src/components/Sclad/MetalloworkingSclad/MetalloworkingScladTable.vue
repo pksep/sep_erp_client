@@ -57,7 +57,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnName`"
       />
 
-      <!-- Просрочка расчётного начала работ, ч -->
+      <!-- Просрочка расчётного начала работ, чч:мм -->
       <col
         style="width: 100px"
         :class="{
@@ -100,7 +100,7 @@
         :data-testid="`${props.dataTestid}-Table-calculatedNeedTime`"
       />
 
-      <!-- Просрочка изготовления, ч  -->
+      <!-- Просрочка изготовления, чч:мм  -->
       <col
         style="width: 100px"
         :class="{
@@ -244,7 +244,7 @@
           :class="{
             'no-print': !props.selectedColumns.has('workStartReadinessDelay')
           }"
-          >Просрочка готовности начала работ, ч</YTableTh
+          >Просрочка готовности начала работ, чч:мм</YTableTh
         >
 
         <TableThSort
@@ -266,7 +266,7 @@
             handleChangeSortTh(ProductionPlanSortField.calculatedStartTimeDelay)
           "
         >
-          Просрочка расчётного начала работ, ч
+          Просрочка расчётного начала работ, чч:мм
         </TableThSort>
 
         <TableThSort
@@ -350,7 +350,7 @@
             handleChangeSortTh(ProductionPlanSortField.productionDelay)
           "
         >
-          Просрочка изготовления, ч
+          Просрочка изготовления, чч:мм
         </TableThSort>
 
         <TableThSort
@@ -672,7 +672,7 @@
             {{ getLocalDateAndTime(item.calculatedNeedTime, true) }}
           </YTableTd>
 
-          <!-- Просрочка изготовления, ч  -->
+          <!-- Просрочка изготовления, чч:мм  -->
           <YTableTd
             v-number-colored.isPositive
             class="metalloworking-sclad-table__td center"

@@ -5,7 +5,6 @@ import type { IWorkloadResource, IWorkloadTaskLocation } from './index';
 
 /** Общий сценарий создания задачи из строки загрузки исполнителя. */
 export interface IWorkloadTaskCreation {
-  hasOpenedTaskModal: Ref<boolean>;
   isTaskModalOpen: Ref<boolean>;
   isTaskSaving: Ref<boolean>;
   initialTaskLocation: Ref<IWorkloadTaskLocation | null>;

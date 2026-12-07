@@ -29,10 +29,10 @@
         <!-- Начало работ по операции -->
         <col style="width: 90px" />
 
-        <!-- Просрочка готовности начала работ, ч -->
+        <!-- Просрочка готовности начала работ, чч:мм -->
         <col style="width: 90px" />
 
-        <!-- Просрочка расчётного начала работ, ч -->
+        <!-- Просрочка расчётного начала работ, чч:мм -->
         <col style="width: 90px" />
 
         <!-- Расчётная дата начала работ -->
@@ -44,13 +44,13 @@
         <!-- Расчётная дата изготовления на операцию -->
         <col style="width: 90px" />
 
-        <!-- Норма вр., на 1 шт, ч/мин -->
+        <!-- Норма вр., на 1 шт, чч:мм -->
         <col style="width: 80px" />
 
-        <!-- Норма вр., Итого ч/мин -->
+        <!-- Норма вр., Итого чч:мм -->
         <col style="width: 80px" />
 
-        <!-- Осталось в номро ч/мин -->
+        <!-- Осталось в номро чч:мм -->
         <col style="width: 80px" />
 
         <!-- Готовность в % -->
@@ -134,10 +134,10 @@
             <YTooltip
               class="operation-path-info__tooltip"
               data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay-Tooltip"
-              hint="Просрочка готовности начала работ, ч"
+              hint="Просрочка готовности начала работ, чч:мм"
               position="top-right"
             >
-              Просрочка готовности начала работ, ч
+              Просрочка готовности начала работ, чч:мм
             </YTooltip>
           </YTableTh>
 
@@ -148,10 +148,10 @@
             <YTooltip
               class="operation-path-info__tooltip"
               data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay-Tooltip"
-              hint="Просрочка расчётного начала работ, ч"
+              hint="Просрочка расчётного начала работ, чч:мм"
               position="top-right"
             >
-              Просрочка расчётного начала работ, ч
+              Просрочка расчётного начала работ, чч:мм
             </YTooltip>
           </YTableTh>
 
@@ -201,21 +201,21 @@
             data-testid="OperationPathInfo-Thead-TimeForm1"
             data-tour-id="OperationPathInfo-TimePerUnit"
           >
-            Норма вр., на 1 шт, ч/мин
+            Норма вр., на 1 шт, чч:мм
           </YTableTh>
 
           <YTableTh
             data-testid="OperationPathInfo-Thead-TimeNorm"
             data-tour-id="OperationPathInfo-TotalTime"
           >
-            Норма вр., Итого ч/мин
+            Норма вр., Итого чч:мм
           </YTableTh>
 
           <YTableTh
             data-testid="OperationPathInfo-Thead-Complete"
             data-tour-id="OperationPathInfo-RemainingTime"
           >
-            Осталось в нормо ч/мин
+            Осталось в нормо чч:мм
           </YTableTh>
 
           <YTableTh
@@ -403,7 +403,7 @@
                   />
                 </YTableTd>
 
-                <!-- Просрочка готовности начала работ, ч -->
+                <!-- Просрочка готовности начала работ, чч:мм -->
                 <YTableTd
                   v-number-colored.isPositive
                   class="center"
@@ -418,7 +418,7 @@
                   }}
                 </YTableTd>
 
-                <!-- Просрочка расчётного начала работ, ч -->
+                <!-- Просрочка расчётного начала работ, чч:мм -->
                 <YTableTd
                   v-number-colored.isPositive
                   class="center"
@@ -498,7 +498,7 @@
                   }}
                 </YTableTd>
 
-                <!-- Выполнено в нормо ч/мин -->
+                <!-- Выполнено в нормо чч:мм -->
                 <YTableTd
                   class="center"
                   data-testid="OperationPathInfo-Tbody-Marks"

@@ -1,3 +1,4 @@
+import { getTimeFromHour } from '@/utils/time';
 import { ITableTaskByEquipmentItem } from '@/components/Production/interface';
 
 import { getLocalDate } from '@/utils/date/date-to-locale';
@@ -145,9 +146,8 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
   };
 
   const getTime = (hour: number): string => {
-    const minuts = Number((hour * 60).toFixed(2));
-    hour = Number(hour.toFixed(2));
-    return `${hour} / ${minuts}`;
+    // Форматируем исходные часы после всех расчётов.
+    return getTimeFromHour(hour);
   };
 
   const reset = (): void => {

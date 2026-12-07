@@ -2,6 +2,7 @@ import {
   type ModelOperation,
   timeComplitedForOperations
 } from '@pksep/zod-shared';
+import { getDurationFromMinutes } from '@/utils/time';
 
 export const useNormTime = ({
   minutsTime,
@@ -10,13 +11,8 @@ export const useNormTime = ({
   minutsTime: number;
   ordered: number;
 }): string => {
-  const labelHoursTime =
-    minutsTime > 0
-      ? Number(Number(((minutsTime * ordered) / 60).toFixed(2)))
-      : 0;
-  const labelMinutsTime = minutsTime * ordered;
-
-  return `${labelHoursTime} / ${labelMinutsTime}`;
+  // Форматируем только результат расчёта, сохраняя исходные нормы и количество.
+  return getDurationFromMinutes(minutsTime * ordered);
 };
 
 export const getTimeToPoduction = (

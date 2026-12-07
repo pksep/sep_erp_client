@@ -3,16 +3,13 @@ import type {
   ITimeAnalyticsProps,
   ITimeAnalyticsTaskNorm
 } from './interface/time-analytics';
+import { getTimeFromHour } from '@/utils/time';
 
-/** Показывает часы единообразно, сохраняя видимым даже время меньше минуты. */
+/** Показывает длительность аналитики в общем формате чч:мм. */
 export function formatTimeAnalyticsHours(hours: number): string {
-  const precision =
-    hours !== 0 && Math.abs(hours) < 0.01
-      ? { maximumSignificantDigits: 2 }
-      : { maximumFractionDigits: 2 };
-
   // Округляется только подпись, значения графиков сохраняют точную длительность.
-  return `${hours.toLocaleString('ru-RU', precision)} ч`;
+
+  return getTimeFromHour(hours);
 }
 
 /** Считает показатели только по отфильтрованным фактическим записям отчёта. */

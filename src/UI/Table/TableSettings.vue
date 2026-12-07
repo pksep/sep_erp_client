@@ -160,7 +160,7 @@
                         :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(position.label)}`"
                         @click="handleSelect(position.field)"
                       >
-                        {{ position.label }}
+                        {{ formatDurationLabel(position.label) }}
                       </div>
                     </template>
                   </div>
@@ -204,6 +204,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
+import { formatDurationLabel } from '@/utils/time';
 import {
   useTemplateRef,
   nextTick,

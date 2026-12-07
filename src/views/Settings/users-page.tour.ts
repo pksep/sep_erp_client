@@ -418,7 +418,7 @@ export const usersPageTour: TourStep[] = [
       element: '[data-tour-id="UsersPage-UserBlock-WorkTable-TotalHours"]'
     },
     content: {
-      title: 'Итого, ч.',
+      title: 'Итого, чч:мм',
       description: 'Итоговое значение по строке отметки.'
     }
   },

@@ -7,7 +7,8 @@ import { filterPrintColumns } from './filter-print-columns';
 import { printElementInPage } from './print-element-in-page';
 import {
   filterHtmlTableColumns,
-  getHtmlPrintColumns
+  getHtmlPrintColumns,
+  getHtmlPrintColumnSelection
 } from './html-table-columns';
 import { waitForPrintImages } from './create-json-print-table';
 import { showMessage } from '@/utils/helpers/show-message';
@@ -46,7 +47,15 @@ const createFilteredHtmlClone = (
       )
     ) {
       filterHtmlTableColumns(clone, columnSelection);
-    } else filterPrintColumns(clone, columnSelection);
+    } else {
+      // Итоги объединяют несколько столбцов: вычисляем их colspan по исходной шапке.
+      filterHtmlTableColumns(
+        clone,
+        getHtmlPrintColumnSelection(clone, columnSelection),
+        true
+      );
+      filterPrintColumns(clone, columnSelection);
+    }
   }
 
   clone

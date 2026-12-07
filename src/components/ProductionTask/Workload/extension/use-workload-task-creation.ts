@@ -22,7 +22,6 @@ export default function useWorkloadTaskCreation(
   const authStore = useAuthStore();
   const permissionsStore = usePermissionsStore();
   const { showError, showSuccess, showWarning } = useBoardNotifications();
-  const hasOpenedTaskModal = ref(false);
   const isTaskModalOpen = ref(false);
   const isTaskModalOpening = ref(false);
   const isTaskSaving = ref(false);
@@ -70,7 +69,6 @@ export default function useWorkloadTaskCreation(
       // Читаем при каждом открытии, в том числе после обновления страницы.
       initialTaskLocation.value = readWorkloadTaskLocation(executer.id);
       // Окно само загружает проекты, доски и колонки выбранного расположения.
-      hasOpenedTaskModal.value = true;
       isTaskModalOpen.value = true;
     } finally {
       isTaskModalOpening.value = false;
@@ -132,7 +130,7 @@ export default function useWorkloadTaskCreation(
         columnId
       });
       isTaskModalOpen.value = false;
-      // Закрытая форма больше не записывает черновик после его удаления.
+      // Ждём размонтирования формы и её последней записи черновика перед удалением.
       await nextTick();
       await deleteTaskDraft({
         projectId: 0,
@@ -152,7 +150,6 @@ export default function useWorkloadTaskCreation(
   const taskUsers = computed(() => taskBoardStore.usersOptions);
 
   return {
-    hasOpenedTaskModal,
     isTaskModalOpen,
     isTaskSaving,
     initialTaskLocation,

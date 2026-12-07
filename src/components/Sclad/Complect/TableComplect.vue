@@ -35,10 +35,10 @@
       <!-- Начало работ -->
       <col style="width: 90px" />
 
-      <!-- Просрочка готовности начала работ, ч -->
+      <!-- Просрочка готовности начала работ, чч:мм -->
       <col style="width: 100px" />
 
-      <!-- Просрочка расчётного начала работ, ч -->
+      <!-- Просрочка расчётного начала работ, чч:мм -->
       <col style="width: 100px" />
 
       <!-- Требуемое время готовности -->
@@ -47,7 +47,7 @@
       <!-- Расчётная дата изготовления -->
       <col style="width: 110px" />
 
-      <!-- Просрочка изготовления, ч -->
+      <!-- Просрочка изготовления, чч:мм -->
       <col style="width: 100px" />
 
       <!-- Дата плановой отгрузки -->
@@ -195,7 +195,7 @@
             handleChangeSort(ProductionPlanSortField.startTimeDelay)
           "
         >
-          Просрочка готовности начала работ, ч
+          Просрочка готовности начала работ, чч:мм
         </TableThSort>
 
         <TableThSort
@@ -212,7 +212,7 @@
             handleChangeSort(ProductionPlanSortField.calculatedStartTimeDelay)
           "
         >
-          Просрочка расчётного начала работ, ч
+          Просрочка расчётного начала работ, чч:мм
         </TableThSort>
 
         <TableThSort
@@ -262,7 +262,7 @@
             handleChangeSort(ProductionPlanSortField.productionDelay)
           "
         >
-          Просрочка изготовления, ч
+          Просрочка изготовления, чч:мм
         </TableThSort>
 
         <YTableTh
@@ -599,7 +599,7 @@
                 />
               </YTableTd>
 
-              <!-- Просрочка готовности начала работ, ч -->
+              <!-- Просрочка готовности начала работ, чч:мм -->
               <YTableTd
                 v-number-colored.isPositive
                 class="table-complect__td center"
@@ -613,7 +613,7 @@
                 }}
               </YTableTd>
 
-              <!-- Просрочка расчётного начала работ, ч -->
+              <!-- Просрочка расчётного начала работ, чч:мм -->
               <YTableTd
                 v-number-colored.isPositive
                 class="table-complect__td center"
@@ -677,7 +677,7 @@
                 />
               </YTableTd>
 
-              <!-- Просрочка изготовления, ч -->
+              <!-- Просрочка изготовления, чч:мм -->
               <YTableTd
                 v-number-colored.isPositive
                 class="table-complect__td center"

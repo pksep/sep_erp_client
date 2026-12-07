@@ -247,12 +247,16 @@
                   class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
-                  {{ har.ez }}
+                  {{ isHourUnit(har.ez) ? 'чч:мм' : har.ez }}
                 </span>
                 <span
                   class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
-                  >{{ har?.znach }}
+                  >{{
+                    isHourUnit(har?.ez)
+                      ? getTimeFromHour(Number(har?.znach))
+                      : har?.znach
+                  }}
                 </span>
               </div>
               <div
@@ -270,14 +274,16 @@
                   class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
-                  ч
+                  чч:мм
                 </span>
                 <span
                   class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                   >{{
-                    calculateProducitonTime(
-                      state.selectedProduct.production_time_metalloworking
+                    getDurationFromMinutes(
+                      calculateProducitonTime(
+                        state.selectedProduct.production_time_metalloworking
+                      )
                     )
                   }}
                 </span>
@@ -297,15 +303,17 @@
                   class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
-                  ч
+                  чч:мм
                 </span>
                 <span
                   class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >
                   {{
-                    calculateProducitonTime(
-                      state.selectedProduct.production_time_assemble
+                    getDurationFromMinutes(
+                      calculateProducitonTime(
+                        state.selectedProduct.production_time_assemble
+                      )
                     )
                   }}
                 </span>
@@ -325,20 +333,20 @@
                   class="short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
                 >
-                  ч
+                  чч:мм
                 </span>
                 <span
                   class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                   :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                   >{{
-                    Number(
+                    getDurationFromMinutes(
                       calculateProducitonTime(
                         state.selectedProduct.production_time_metalloworking
                       ) +
                         calculateProducitonTime(
                           state.selectedProduct.production_time_assemble
                         )
-                    ).toFixed(2)
+                    )
                   }}
                 </span>
               </div>
@@ -482,6 +490,11 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import {
+  getDurationFromMinutes,
+  getTimeFromHour,
+  isHourUnit
+} from '@/utils/time';
 import { useTour } from '@/extensions/use-tour';
 import { modalProductTour } from './modal-product.tour';
 /**
@@ -592,12 +605,15 @@ const openInNewTabHandle = () => {
   openInNewTab(route.fullPath);
 };
 
+/** Возвращает исходные минуты трудоёмкости для форматирования после суммирования. */
 const calculateProducitonTime = (operationTime: ProductionTimeType): number => {
   if (!operationTime) return 0;
 
   const productionTime = new OperationTime(operationTime);
 
-  return Number((productionTime.count / 60).toFixed(2));
+  // Не округляем отдельные виды работ до расчёта общей длительности.
+
+  return productionTime.count;
 };
 
 const createTechProcess = () => {

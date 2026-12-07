@@ -213,7 +213,7 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка расчётного начала работ, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между расчётным началом работ и началом первой операции, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
@@ -243,7 +243,7 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-ExpirationMake"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
+      title: 'Просрочка изготовления, чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer" class="link">Разница</a> между требуемым временем готовности изделия по ПЗ и расчётной датой изготовления, в рабочих часах. Плюс — запас времени, минус — опоздание.<br><br>Формула: Требуемое время готовности − Расчётная дата изготовления.'
     }
@@ -281,7 +281,7 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-TimeMetalloworking"]'
     },
     content: {
-      title: 'Время на МО ч/мин',
+      title: 'Время на МО чч:мм',
       description:
         'Суммарное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-vremya-mo" target="_blank" rel="noopener noreferrer" class="link">время на металлообработку</a> изделия и его комплектующих.'
     }
@@ -291,7 +291,7 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-TimeAssemble"]'
     },
     content: {
-      title: 'Время на сборку ч/мин',
+      title: 'Время на сборку чч:мм',
       description:
         'Суммарное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-vremya-sborki" target="_blank" rel="noopener noreferrer" class="link">время на сборку</a> изделия и входящих сборочных единиц.'
     }
@@ -301,7 +301,7 @@ export const issueToPullTour: TourStep[] = [
       element: '[data-tour-id="IssueShipment-Table-TimeAtAll"]'
     },
     content: {
-      title: 'Общая трудоемкость ч/мин',
+      title: 'Общая трудоемкость чч:мм',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zo-obsschaya-trudoemkost" target="_blank" rel="noopener noreferrer" class="link">Сумма</a> времени на металлообработку и сборку изделия.<br><br>Формула: Время на МО + Время на сборку.'
     }

@@ -303,7 +303,7 @@ export const profileTour: TourStep[] = [
       element: '[data-tour-id="ProfilePage-UserBlock-WorkTable-TotalHours"]'
     },
     content: {
-      title: 'Итого, ч.',
+      title: 'Итого, чч:мм',
       description:
         'Общее время отметки. Стандартная формула времени для прикрепленной операции, Кол-во = кол-во сделанных по текущей операции отметок.'
     }

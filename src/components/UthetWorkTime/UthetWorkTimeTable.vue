@@ -54,7 +54,7 @@
         </YTableTd>
 
         <YTableTd class="uthet-work-time-table__td uthet-work-time-table__cell">
-          {{ idx + 198 }}
+          {{ getTimeFromHour(idx + 198) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -64,6 +64,7 @@
 <script setup lang="ts">
 import { MonthEnum } from '@/utils/enums';
 import { reactive } from 'vue';
+import { getTimeFromHour } from '@/utils/time';
 
 defineOptions({
   name: 'UthetWorkTimeTable'

@@ -254,7 +254,7 @@ export const createProductionTaskTour: TourStep[] = [
         '[data-tour-id="CommonTable-Column-VremyaIzgotovleniya1ShtChMin-19"]'
     },
     content: {
-      title: 'Время изготовления 1 шт ч/мин',
+      title: 'Время изготовления 1 шт чч:мм',
       description:
         'Суммарное время изготовления одной единицы по всем операциям технологического процесса.'
     }
@@ -291,7 +291,7 @@ export const createProductionTaskTour: TourStep[] = [
         '[data-tour-id="CommonTable-Column-VremyaIzgotovleniyaSvoeChMin-23"]'
     },
     content: {
-      title: 'Время изготовления СВОЕ ч/мин',
+      title: 'Время изготовления СВОЕ чч:мм',
       description:
         'Расчётное время изготовления введённого количества по операциям технологического процесса.'
     }

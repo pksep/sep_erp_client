@@ -69,11 +69,8 @@ const init = (): void => {
  * TODO когда будут скелетоны, можно добавить loader
  */
 const loadFile = async (): Promise<void> => {
-  const source = getImageSource(props.src);
-
-  if (!source) return;
-
-  state.src = source;
+  // Документ без изображения сбрасывает превью прежнего файла в переиспользованной карточке.
+  state.src = getImageSource(props.src) ?? '';
 };
 
 const handleError = (): void => {
