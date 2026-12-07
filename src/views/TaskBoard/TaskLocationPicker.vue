@@ -32,10 +32,10 @@
       v-model="boardId"
       class="task-location-picker__segment"
       data-tour-id="TaskLocationPicker-Filter-Filtr2-2"
-      :default-option="boardPlaceholder"
       title=""
       is-search
       :data-testid="`${props.dataTestid}-Board`"
+      :default-option="boardPlaceholder"
       :disabled="
         props.disabled ||
         props.boardDisabled ||

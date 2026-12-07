@@ -71,7 +71,10 @@ export const usePermissionsStore = defineStore('permissions', {
         await this._pending;
         // После изменения роли нужен снимок, запрошенный уже после сохранения.
         // Очистка сессии или более новый запрос отменяют прежнее обновление.
-        if (!force || requestId !== this._loadRequestId) return this._pending;
+        if (!force || requestId !== this._loadRequestId) {
+          if (this._pending) await this._pending;
+          return;
+        }
       }
 
       if (this._available && !force) return;

@@ -285,12 +285,16 @@ await check(
     usePermissionsStore().clearPermissions();
     const pending = deferred<IUserPermissionsResponse>();
     erpResponses['/authorization/me'] = pending.promise;
+    let writes = 0;
+    fetchResponse = async (): Promise<Response> => {
+      writes++;
+      return Response.json({});
+    };
     const action = boardApi.put('/tasks/1', { title: 'old account' });
     await login(2);
-    fetchResponse = (): never =>
-      assert.fail('old account action reached the server');
     pending.resolve(permissionsFor(1));
     assert.equal((await action).status, 0);
+    assert.equal(writes, 0);
     assert.equal(forbiddenMessages, 0);
   }
 );
