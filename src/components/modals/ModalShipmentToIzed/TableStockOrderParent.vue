@@ -6,7 +6,7 @@
     @error-handler="emit('error-handler')"
   >
     <template #colspan>
-      <col style="width: 160px" />
+      <col style="width: 45px" />
       <col style="width: 140px" />
       <col style="width: 180px" />
       <col style="width: 95px" />
@@ -186,195 +186,133 @@
       </template>
 
       <template v-else>
-        <TableParentRow
+        <YTableRow
           v-for="(item, idx) in sortedItems"
           :key="item.id"
-          loader-attribure-id="loadedId"
-          :compare-items="compareItems"
-          :item="item"
-          :loading-children-ids="props.loadingChildrenIds"
-          :prefix="idx + 1"
+          class="table-stock-order-parent__row"
         >
-          <template
-            #default="{
-              item,
-              handleToggle,
-              lvl,
-              prefix,
-              isOpen,
-              countOpenRowspanByChildren
-            }"
+          <!-- Плоская нумерация заказов непосредственных родителей. -->
+          <YTableTd
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-Number`"
           >
-            <!-- № -->
-            <YTableTd
-              class="table-stock-order-parent__td"
-              :data-testid="`${props.dataTestid}-Row${item.id}-Number`"
-              @click="handleClickOpen(handleToggle, item)"
-            >
-              <div
-                class="table-stock-order-parent__number"
-                :style="`padding-left:${(lvl - 1) * 8}px`"
-              >
-                <YIcon
-                  class="table-stock-order-parent__icon"
-                  name="chevron-down"
-                  :class="{
-                    'table-stock-order-parent__icon_active': isOpen,
-                    'table-stock-order-parent__icon_hidden':
-                      !item.neo4jChildrens.length
-                  }"
-                />
-                {{ prefix }}
-              </div>
-            </YTableTd>
+            {{ idx + 1 }}
+          </YTableTd>
 
-            <!-- Обозначение -->
-            <YTableTd
-              class="table-stock-order-parent__td"
-              :data-testid="`${props.dataTestid}-Row${item.id}-Designation`"
-              @click="handleClickOnRow(item)"
-            >
-              {{ item.designation }}
-            </YTableTd>
+          <!-- Обозначение -->
+          <YTableTd
+            class="table-stock-order-parent__td"
+            :data-testid="`${props.dataTestid}-Row${item.id}-Designation`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ item.designation }}
+          </YTableTd>
 
-            <!-- Наименование -->
-            <YTableTd
-              v-permission-disabled="getCatalogEntityViewPermission(item.type)"
-              class="table-stock-order-parent__td"
-              :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
-              @click="handleClickOnName(item)"
+          <!-- Наименование -->
+          <YTableTd
+            v-permission-disabled="getCatalogEntityViewPermission(item.type)"
+            class="table-stock-order-parent__td"
+            :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
+            @click="handleClickOnName(item)"
+          >
+            <TableNameCell
+              class="table-stock-order-parent__name"
+              :attention="item.attention"
+              :description="item.description"
+              :discontinued="item.discontinued"
             >
-              <TableNameCell
-                class="table-stock-order-parent__name"
-                :attention="item.attention"
-                :description="item.description"
-                :discontinued="item.discontinued"
-              >
-                <template #default>
-                  {{ item.name }}
-                </template>
+              <template #default>
+                {{ item.name }}
+              </template>
+            </TableNameCell>
+          </YTableTd>
 
-                <template v-if="item.isRelative" #icons>
-                  <ParentIcon @click.stop />
-                </template>
-              </TableNameCell>
-            </YTableTd>
+          <!-- Фото -->
+          <YTableTd
+            class="table-stock-order-parent__td"
+            :data-testid="`${props.dataTestid}-Row${item.id}-Image`"
+            @click="handleClickOnRow(item)"
+          >
+            <TableImage
+              class="table-stock-order-parent__image"
+              :ava-alt="item.name"
+              :ava-path="item.image"
+            />
+          </YTableTd>
 
-            <!-- Фото -->
-            <YTableTd
-              class="table-stock-order-parent__td"
-              :data-testid="`${props.dataTestid}-Row${item.id}-Image`"
-              @click="handleClickOnRow(item)"
-            >
-              <TableImage
-                class="table-stock-order-parent__image"
-                :ava-alt="item.name"
-                :ava-path="item.image"
-              />
-            </YTableTd>
+          <!-- № Заказа покупателя (ЗП) -->
+          <YTableTd
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-NumberStorageOrder`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ item.numberStorageOrder }}
+          </YTableTd>
 
-            <!-- № Заказа покупателя (ЗП) -->
-            <YTableTd
-              class="table-stock-order-parent__td center"
-              :data-testid="`${props.dataTestid}-Row${item.id}-NumberStorageOrder`"
-              @click="handleClickOnRow(item)"
-            >
-              {{ item.numberStorageOrder }}
-            </YTableTd>
+          <!-- Дата заказа -->
+          <YTableTd
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-DateOrder`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ getLocalDateAndTime(item.dateOrderd, true) }}
+          </YTableTd>
 
-            <!-- Дата заказа -->
-            <YTableTd
-              class="table-stock-order-parent__td center"
-              :data-testid="`${props.dataTestid}-Row${item.id}-DateOrder`"
-              @click="handleClickOnRow(item)"
-            >
-              {{ getLocalDateAndTime(item.dateOrderd, true) }}
-            </YTableTd>
+          <!-- Дата требуемой готовности склада -->
+          <YTableTd
+            class="table-stock-order-parent__td center link"
+            :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"
+            @click="handleClickWarehouseReadinessDate(item)"
+          >
+            {{ getLocalDateAndTime(item.warehouseReadinessDate, true) }}
+          </YTableTd>
 
-            <!-- Дата требуемой готовности склада -->
-            <YTableTd
-              class="table-stock-order-parent__td center link"
-              :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"
-              @click="handleClickWarehouseReadinessDate(item)"
-            >
-              {{ getLocalDateAndTime(item.warehouseReadinessDate, true) }}
-            </YTableTd>
+          <!-- Требуемое вермя готовности -->
+          <YTableTd
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ getLocalDate(item.calculatedCreateTime, '-') }}
+          </YTableTd>
 
-            <!-- Требуемое вермя готовности -->
-            <YTableTd
-              class="table-stock-order-parent__td center"
-              :data-testid="`${props.dataTestid}-Row${item.id}-CalculatedCreateTime`"
-              @click="handleClickOnRow(item)"
-            >
-              {{ getLocalDate(item.calculatedCreateTime) }}
-            </YTableTd>
+          <!--  кол-во на заказ -->
+          <YTableTd
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ item.countOnOrder }}
+          </YTableTd>
 
-            <!--  кол-во на заказ -->
-            <YTableTd
-              class="table-stock-order-parent__td center"
-              :data-testid="`${props.dataTestid}-Row${item.id}-CountOnOrder`"
-              @click="handleClickOnRow(item)"
-            >
-              {{ item.countOnOrder }}
-            </YTableTd>
+          <!-- Потребность на заказ -->
+          <YTableTd
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ item.demand }}
+          </YTableTd>
 
-            <!-- Потребность на заказ -->
-            <YTableTd
-              v-if="lvl === 1"
-              class="table-stock-order-parent__td center"
-              :data-testid="`${props.dataTestid}-Row${item.id}-Demand`"
-              :rowspan="countOpenRowspanByChildren"
-              @click="handleClickOnRow(item)"
-            >
-              {{ item.relativeOrderMetrics?.demand ?? '-' }}
-            </YTableTd>
+          <!-- Оприходовано по заказу -->
+          <YTableTd
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-ComingOrder`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ item.comingOrder }}
+          </YTableTd>
 
-            <!-- Оприходовано по заказу -->
-            <YTableTd
-              v-if="lvl === 1"
-              class="table-stock-order-parent__td center"
-              :data-testid="`${props.dataTestid}-Row${item.id}-ComingOrder`"
-              :rowspan="countOpenRowspanByChildren"
-              @click="handleClickOnRow(item)"
-            >
-              {{ item.relativeOrderMetrics?.comingOrder ?? '-' }}
-            </YTableTd>
-
-            <!-- Дефицит на заказ -->
-            <YTableTd
-              v-if="lvl === 1"
-              v-number-colored
-              class="table-stock-order-parent__td center"
-              :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
-              :rowspan="countOpenRowspanByChildren"
-              @click="handleClickOnRow(item)"
-            >
-              {{ item.relativeOrderMetrics?.deficitOnOrder ?? '-' }}
-            </YTableTd>
-          </template>
-
-          <template #children-loading>
-            <YTableRow
-              v-for="rowIdx in props.childrenLoadingRowsCount"
-              :key="rowIdx"
-              class="table-stock-order-parent__row"
-            >
-              <YTableTd
-                v-for="cellIdx in CHILDREN_LOADING_COLUMNS_COUNT"
-                :key="cellIdx"
-                class="table-stock-order-parent__td"
-              >
-                <YSkeleton
-                  class="table-stock-order-parent__skeleton"
-                  :class="{
-                    'table-stock-order-parent__skeleton_image':
-                      cellIdx === IMAGE_SKELETON_COLUMN_INDEX
-                  }"
-                />
-              </YTableTd>
-            </YTableRow>
-          </template>
-        </TableParentRow>
+          <!-- Дефицит на заказ -->
+          <YTableTd
+            v-number-colored
+            class="table-stock-order-parent__td center"
+            :data-testid="`${props.dataTestid}-Row${item.id}-DeficitOnOrder`"
+            @click="handleClickOnRow(item)"
+          >
+            {{ item.deficitOnOrder }}
+          </YTableTd>
+        </YTableRow>
       </template>
 
       <Teleport to="body">
@@ -428,8 +366,6 @@ import {
   ITableStockOrderParentItem,
   ITableStockOrderParentProps
 } from '@/components/modals/ModalShipmentToIzed/interface';
-import ParentIcon from '@/UI/Icons/ParentIcon.vue';
-import TableParentRow from '@/UI/Table/Row/TableParentRow.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -470,9 +406,7 @@ const props = withDefaults(defineProps<ITableStockOrderParentProps>(), {
   dataTestid: 'TableStockOrderParent',
   isLoading: false,
   isFetchError: false,
-  loadingChildrenIds: () => [],
-  loadingRowsCount: 1,
-  childrenLoadingRowsCount: 1
+  loadingRowsCount: 1
 });
 
 const emit = defineEmits<ITableStockOrderParentEmit>();
@@ -481,12 +415,8 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
 
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
-const RELATIVE_ORDER_METRICS_COLUMNS_COUNT = 3;
-const CHILDREN_LOADING_COLUMNS_COUNT =
-  SKELETON_COLUMNS_COUNT - RELATIVE_ORDER_METRICS_COLUMNS_COUNT;
 
 const state = reactive<{
-  loadedItem: Array<string | number>;
   isShowWorkerModal: boolean;
   isShowWorkersModal: boolean;
   isShowDetalModal: boolean;
@@ -502,7 +432,6 @@ const state = reactive<{
   workersType: IzdType | null;
   sortDescWarehouseReadinessDate: boolean | undefined;
 }>({
-  loadedItem: [],
   isShowWorkerModal: false,
   isShowWorkersModal: false,
   isShowDetalModal: false,
@@ -571,18 +500,7 @@ const compareByWarehouseReadinessDate = (
 };
 
 /**
- * Возвращает компаратор для дочерних строк только при активной сортировке.
- */
-const compareItems = computed(() => {
-  // Не передаем компаратор в рекурсивные строки, если сортировка сброшена.
-  if (state.sortDescWarehouseReadinessDate === undefined) return undefined;
-
-  // Передаем единый компаратор, чтобы каждый уровень сортировался отдельно.
-  return compareByWarehouseReadinessDate;
-});
-
-/**
- * Возвращает строки первого уровня с учетом выбранной сортировки.
+ * Возвращает плоский список заказов с учетом выбранной сортировки.
  */
 const sortedItems = computed((): ITableStockOrderParentItem[] => {
   // Возвращаем исходный порядок строк, когда сортировка не активна.
@@ -708,31 +626,11 @@ const handleClickOnName = (item: ITableStockOrderParentItem): void => {
       break;
   }
 };
-
-/**
- * Переключает раскрытие строки и загружает дочерние элементы при первом открытии.
- */
-const handleClickOpen = (
-  callback: () => void,
-  item: ITableStockOrderParentItem
-): void => {
-  // Переключаем локальное состояние раскрытия строки.
-  callback();
-
-  // Загружаем дочерние строки только один раз для каждой раскрываемой строки.
-  if (item.neo4jChildrens.length && !state.loadedItem.includes(item.loadedId)) {
-    // Сообщаем родителю, что нужно загрузить дочерние строки.
-    emit('load-childrens', item);
-
-    // Запоминаем, что дочерние строки для текущего элемента уже запрошены.
-    state.loadedItem.push(item.loadedId);
-  }
-};
 </script>
 
 <style scoped>
 .table-stock-order-parent__th_number {
-  width: 160px;
+  width: 45px;
 }
 
 .table-stock-order-parent__th_group {
@@ -785,26 +683,6 @@ const handleClickOpen = (
   -webkit-box-orient: vertical;
   overflow-wrap: anywhere;
   overflow: hidden;
-}
-
-.table-stock-order-parent__number {
-  display: flex;
-
-  gap: 5px;
-  align-items: center;
-}
-
-.table-stock-order-parent__icon {
-  transition: transform 0.3s ease;
-  transform: rotate(-90deg);
-}
-
-.table-stock-order-parent__icon_active {
-  transform: rotate(0deg);
-}
-
-.table-stock-order-parent__icon_hidden {
-  opacity: 0;
 }
 
 .table-stock-order-parent__skeleton {

@@ -1125,9 +1125,7 @@
                 :is-fetch-error="state.isStockOrderParentItemsFetchError"
                 :is-loading="state.isStockOrderParentItemsLoading"
                 :items="newState.stockOrderParentItems"
-                :loading-children-ids="state.loadingStockOrderChildrenIds"
                 @error-handler="handleParentStockOrdersToggle(true)"
-                @load-childrens="handleLoadStockOrderChildren"
                 @unmount-change-stock-order-item="
                   unnmountChangeStockOrderItemParent
                 "
@@ -2348,7 +2346,6 @@ import TableStockOrderParent from '@/components/modals/ModalShipmentToIzed/Table
 import TableShipmentOrderParent from '@/components/modals/ModalShipmentToIzed/TableShipmentOrderParent.vue';
 import TableDemandOrder from '@/components/modals/ModalShipmentToIzed/TableDemandOrder.vue';
 import {
-  IStockOrderParentMetrics,
   ITableDemandOrderItem,
   ITableShipmentOrderParentItem,
   ITableStockOrderParentItem
@@ -2498,7 +2495,6 @@ const state = reactive({
   loadingShipmentChildrenIds: [] as Array<string | number>,
   isStockOrderParentItemsLoading: false,
   isStockOrderParentItemsFetchError: false,
-  loadingStockOrderChildrenIds: [] as Array<string | number>,
 
   izdels: null,
   isShowBelongin: false,
@@ -3761,79 +3757,42 @@ const getShipmentParentItem = (
   };
 };
 
-/** Возвращает три показателя складского заказа для относительной ветки. */
-const getStockOrderParentMetrics = (item: any): IStockOrderParentMetrics => {
-  // Приводим каждое значение к числу, чтобы сохранить нули и избежать NaN.
-  return {
-    demand: Number(item.needForOrder || 0),
-    comingOrder: Number(item.count_create || 0),
-    deficitOnOrder: Number(item.deficitForOrder || 0)
-  };
-};
-
-/** Суммирует показатели всех заказов, найденных в относительной ветке. */
-const sumStockOrderParentMetrics = (items: any[]): IStockOrderParentMetrics => {
-  // Складываем только три колонки, которые объединяются на первом уровне.
-  return items.reduce<IStockOrderParentMetrics>(
-    (total, item) => {
-      const metrics = getStockOrderParentMetrics(item);
-
-      // Добавляем показатели очередной строки к общему значению ветки.
-      return {
-        demand: total.demand + metrics.demand,
-        comingOrder: total.comingOrder + metrics.comingOrder,
-        deficitOnOrder: total.deficitOnOrder + metrics.deficitOnOrder
-      };
-    },
-    { demand: 0, comingOrder: 0, deficitOnOrder: 0 }
-  );
-};
-
-/** Находит все узлы дерева, непосредственно связанные с текущей сущностью. */
+/** Находит непосредственных родителей во всех ветках дерева заказов. */
 const getRelativeStockOrderNodes = (
   node: Neo4jRelativesStairs
 ): Neo4jRelativesStairs[] => {
-  // Узел с isRelative завершает нужную часть своей ветки.
-  if (node.isRelative) return [node];
+  // Родитель может входить в состав другого непосредственного родителя.
+  const descendants = node.childrens.flatMap(getRelativeStockOrderNodes);
 
-  // Продолжаем поиск по всем дочерним направлениям дерева.
-  return node.childrens.flatMap(getRelativeStockOrderNodes);
+  return node.isRelative ? [node, ...descendants] : descendants;
 };
 
-/** Проверяет, что узел дерева является текущей открытой сущностью, а не ее родителем. */
-const isCurrentEntityStockOrderNode = (node: Neo4jRelativesStairs): boolean => {
-  return asignType[node.itemType] === props.type && node.itemId === props.id;
-};
-
-/**
- * Возвращает только реальные родительские узлы для таблицы ЗСР.
- */
-const getTopLevelStockOrderParentNodes = (): Neo4jRelativesStairs[] => {
-  return newState.neo4jItems.stockOrders.flatMap(node =>
-    isCurrentEntityStockOrderNode(node) ? node.childrens : [node]
+/** Возвращает непосредственных родителей без повторов между ветками. */
+const getFirstLevelStockOrderParentNodes = (): Neo4jRelativesStairs[] => {
+  // Один родитель может встречаться под несколькими вышестоящими изделиями.
+  const nodes = newState.neo4jItems.stockOrders.flatMap(
+    getRelativeStockOrderNodes
   );
+  const uniqueNodes = new Map(
+    nodes.map(node => [`${node.itemType}:${node.itemId}`, node])
+  );
+
+  return [...uniqueNodes.values()];
 };
 
 /**
- * Преобразует складской заказ родителя в строку древовидной таблицы.
+ * Преобразует складской заказ непосредственного родителя в строку таблицы.
  */
-const getStockOrderParentItem = (
-  item: any,
-  isRelative: boolean,
-  neo4jChildrens?: Neo4jRelativesStairs[],
-  parentLoadedId?: string | number,
-  relativeOrderMetrics?: IStockOrderParentMetrics | null
-): ITableStockOrderParentItem => {
-  // Сохраняем данные заказа и заранее рассчитанные показатели ветки.
+const getStockOrderParentItem = (item: any): ITableStockOrderParentItem => {
+  // Сохраняем показатели каждого заказа без суммирования разных веток.
   return {
     id: item.id,
-    loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}-${item.stock_order_id}`,
     calculatedCreateTime: item.calculatedCreateTime,
-    comingOrder: item.count_create,
+    comingOrder: Number(item.count_create || 0),
     countOnOrder: item.countForOrder,
     dateOrderd: item.stockOrderDate,
-    deficitOnOrder: item.deficitForOrder,
-    demand: item.needForOrder,
+    deficitOnOrder: Number(item.deficitForOrder || 0),
+    demand: Number(item.needForOrder || 0),
     designation: item.designation,
     image: item.avatar,
     name: item.name,
@@ -3843,14 +3802,8 @@ const getStockOrderParentItem = (
     attention: item.attention,
     description: item.description,
     discontinued: item.discontinued,
-    childrens: [],
-    neo4jChildrens: neo4jChildrens || [],
     stockOrderId: item.stock_order_id,
-    entityId: item.entityId,
-    isRelative,
-    relativeOrderMetrics:
-      relativeOrderMetrics ??
-      (isRelative ? getStockOrderParentMetrics(item) : null)
+    entityId: item.entityId
   };
 };
 
@@ -3894,26 +3847,6 @@ const removeLoadingShipmentChildrenId = (id: string | number): void => {
   state.loadingShipmentChildrenIds = state.loadingShipmentChildrenIds.filter(
     loadingId => loadingId !== id
   );
-};
-
-/**
- * Добавляет идентификатор строки в список загружаемых дочерних заказов склада.
- */
-const addLoadingStockOrderChildrenId = (id: number | string): void => {
-  // Не добавляем один и тот же идентификатор повторно.
-  if (state.loadingStockOrderChildrenIds.includes(id)) return;
-
-  // Фиксируем, что дочерние складские строки для текущего id находятся в загрузке.
-  state.loadingStockOrderChildrenIds.push(id);
-};
-
-/**
- * Удаляет идентификатор строки из списка загружаемых дочерних заказов склада.
- */
-const removeLoadingStockOrderChildrenId = (id: number | string): void => {
-  // Оставляем в списке только идентификаторы других загружаемых складских строк.
-  state.loadingStockOrderChildrenIds =
-    state.loadingStockOrderChildrenIds.filter(loadingId => loadingId !== id);
 };
 
 /**
@@ -4069,47 +4002,21 @@ const loadParentOrderItems = async (
     }
 
     if (table === 'stockOrders' && props.type !== IzdType.product)
-      for (const stockOrderElement of getTopLevelStockOrderParentNodes()) {
-        const storageFunc = async () => {
-          // Находим непосредственных родителей текущей сущности в этой ветке.
-          const relativeNodes = getRelativeStockOrderNodes(stockOrderElement);
-          const relativeDescendants = relativeNodes.filter(
-            node =>
-              node.itemId !== stockOrderElement.itemId ||
-              node.itemType !== stockOrderElement.itemType
+      for (const stockOrderElement of getFirstLevelStockOrderParentNodes()) {
+        const storageFunc = async (): Promise<void> => {
+          // Запрашиваем заказы только непосредственного родителя.
+          const result = await fetchGetStockOrderItems(
+            asignType[stockOrderElement.itemType],
+            stockOrderElement.itemId
           );
 
-          // Загружаем первый уровень и показатели относительной ветки параллельно.
-          const [result, ...relativeOrdersByNode] = await Promise.all([
-            fetchGetStockOrderItems(
-              asignType[stockOrderElement.itemType],
-              stockOrderElement.itemId
-            ),
-            ...relativeDescendants.map(node =>
-              fetchGetStockOrderItems(asignType[node.itemType], node.itemId)
-            )
-          ]);
-          const relativeOrders = relativeOrdersByNode.flat();
-          const relativeOrderMetrics = relativeOrders.length
-            ? sumStockOrderParentMetrics(relativeOrders)
-            : null;
-
-          // Преобразуем каждый заказ склада в строку таблицы.
-          for (const order of result) {
-            const transformOrder = getStockOrderParentItem(
-              order,
-              stockOrderElement.isRelative,
-              stockOrderElement.childrens,
-              undefined,
-              relativeOrderMetrics
-            );
-
-            // Добавляем строку заказа склада в таблицу.
-            newState.stockOrderParentItems.push(transformOrder);
-          }
+          // Каждый заказ родителя отображается отдельной плоской строкой.
+          newState.stockOrderParentItems.push(
+            ...result.map(getStockOrderParentItem)
+          );
         };
 
-        // Добавляем задачу загрузки заказов склада.
+        // Сохраняем ограничение числа одновременно загружаемых родителей.
         promises.push(storageFunc);
       }
 
@@ -4185,60 +4092,6 @@ const handleLoadShipmentsChildren = async (
   } finally {
     // Скрываем skeleton дочерних строк после завершения загрузки.
     removeLoadingShipmentChildrenId(item.loadedId);
-  }
-};
-
-/**
- * Загружает дочерние заказы склада для раскрытой строки таблицы.
- */
-const handleLoadStockOrderChildren = async (
-  item: ITableStockOrderParentItem
-): Promise<void> => {
-  if (!permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY))
-    return;
-
-  // Показываем skeleton дочерних строк склада для раскрытого элемента.
-  addLoadingStockOrderChildrenId(item.loadedId);
-
-  try {
-    // Ограничиваем количество параллельных запросов дочерних заказов склада.
-    const pool = new PromisePoolService(3);
-
-    // Создаем список задач загрузки дочерних заказов склада.
-    const promises = [];
-
-    // Формируем задачу загрузки для каждого дочернего neo4j-элемента.
-    for (const element of item.neo4jChildrens) {
-      const storageFunc = async () => {
-        // Загружаем дочерние заказы склада для текущего элемента.
-        const result = await fetchGetStockOrderItems(
-          asignType[element.itemType],
-          element.itemId
-        );
-
-        // Преобразуем каждый дочерний заказ склада в строку таблицы.
-        for (const order of result) {
-          const transformOrder = getStockOrderParentItem(
-            order,
-            element.isRelative,
-            element.childrens,
-            item.loadedId
-          );
-
-          // Добавляем дочернюю строку в раскрытый элемент.
-          item.childrens.push(transformOrder);
-        }
-      };
-
-      // Добавляем задачу загрузки дочерних строк склада.
-      promises.push(storageFunc);
-    }
-
-    // Запускаем загрузку дочерних строк с ограничением параллельности.
-    await pool.runTasks(promises);
-  } finally {
-    // Скрываем skeleton дочерних складских строк после завершения загрузки.
-    removeLoadingStockOrderChildrenId(item.loadedId);
   }
 };
 
@@ -4980,9 +4833,6 @@ const reset = (): void => {
 
   // Сбрасываем ошибку таблицы потребности.
   state.isDemandItemsFetchError = false;
-
-  // Очищаем список строк, для которых грузятся дочерние заказы склада.
-  state.loadingStockOrderChildrenIds = [];
 
   // Очищаем родительские заказы покупателя.
   newState.shipmentItems = [];
