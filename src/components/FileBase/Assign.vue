@@ -47,6 +47,7 @@
       @unmount="responsProduct"
     />
     <ModalBaseEquipment
+      class="assign__catalog-modal"
       data-testid="Assign-ModalBaseEquipment"
       :get-one="true"
       :open="state.show['addingFileToEquipment']"
@@ -54,6 +55,7 @@
       @unmount-response="responsEquipment"
     />
     <ModalBaseTools
+      class="assign__catalog-modal"
       data-testid="Assign-ModalBaseTools"
       get-one
       :open="state.show['addingFileToTools']"
@@ -76,6 +78,7 @@
       @unmount="closeModalInformation('addingFileToCompany')"
     />
     <ModalBaseInventary
+      class="assign__catalog-modal"
       data-testid="Assign-ModalBaseInventary"
       :get-one="true"
       :open="state.show['addingFileToInventary']"
@@ -557,13 +560,22 @@ h3 {
 
 .assign {
   padding: 20px;
-  background-color: var(--table-surface-header);
+  background-color: var(--surface-main-modal);
+}
+
+/* Нижние панели окон выбора используют общий токен в сценарии присвоения. */
+.assign :deep(.base-modal__section-button-return) {
+  background-color: var(--surface-input-primary);
 }
 
 .assign__content {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.assign__catalog-modal {
+  width: min(1540px, 100vw);
 }
 
 .assign__section {

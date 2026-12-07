@@ -1471,7 +1471,8 @@ watch(
 </script>
 
 <style scoped>
-:global(body:has(.base-file-page) .modal-yui-kit) {
+/* Окна присвоения сохраняют штатный токен фона модалок. */
+:global(body:has(.base-file-page) .modal-yui-kit:not(.assign, .assign *)) {
   --surface-main-modal: var(--surface-overlay);
   background-color: var(--surface-overlay);
 }
