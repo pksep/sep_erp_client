@@ -132,6 +132,7 @@
                     :class="[
                       'menu__list-icon',
                       {
+                        'menu__list-icon--time': item.name === 'time-tracking',
                         'menu__list-icon--knowledge-base':
                           item.name === 'knowledge-base'
                       }
@@ -312,6 +313,11 @@ ul.menu__list {
 
 .menu__list-icon--knowledge-base {
   margin-inline: 2px;
+}
+
+/* При увеличении часов с 13 до 24 px сохраняем толщину линии соседних иконок. */
+.menu__list-icon--time :deep(path) {
+  vector-effect: non-scaling-stroke;
 }
 
 /* При размере 20px и viewBox 24 линия 1.2 совпадает с линией 1px соседних иконок. */

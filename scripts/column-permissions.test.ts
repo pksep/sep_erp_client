@@ -91,7 +91,8 @@ describe('project task permission controls', () => {
     expect(getProjectTaskRoles(task, null)).toEqual([]);
     expect(getTaskFieldPermissions(task, '3', policy)).toMatchObject({
       canEditFields: false,
-      canEditAssignees: false,
+      canEditTaskManagers: true,
+      canEditAssignees: true,
       canEditAttributes: true
     });
     expect(getTaskFieldPermissions(task, '4', policy).canEditAttributes).toBe(

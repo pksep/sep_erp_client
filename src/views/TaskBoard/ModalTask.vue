@@ -341,8 +341,8 @@
           </TaskAttributeRow>
 
           <TaskAttributeRow
-            class="task-modal__attr-row"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            class="task-modal__attr-row task-modal__participant-row"
+            :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
               <YIcon
@@ -368,8 +368,8 @@
           </TaskAttributeRow>
 
           <TaskAttributeRow
-            class="task-modal__attr-row"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            class="task-modal__attr-row task-modal__participant-row"
+            :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
               <YIcon
@@ -392,7 +392,7 @@
           </TaskAttributeRow>
 
           <TaskAttributeRow
-            class="task-modal__attr-row"
+            class="task-modal__attr-row task-modal__participant-row"
             :inert="!fieldPermissions.canEditAssignees || undefined"
           >
             <template #label
@@ -2289,7 +2289,7 @@ const mergeRemoteTaskIntoForm = async (
       state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
     }
     if (
-      !nextPermissions.canEditFields ||
+      !nextPermissions.canEditTaskManagers ||
       areTaskSyncArraysEqual(
         state.form.controllerIds ?? [],
         previousSnapshot.controllerIds ?? []
@@ -2303,7 +2303,7 @@ const mergeRemoteTaskIntoForm = async (
       state.form.title = nextSnapshot.title;
     }
     if (
-      !nextPermissions.canEditFields ||
+      !nextPermissions.canEditTaskManagers ||
       areTaskSyncArraysEqual(
         state.form.responsibleIds,
         previousSnapshot.responsibleIds
@@ -2431,27 +2431,25 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   const baseline = lastSyncedTaskSnapshot;
   if (!baseline || baseline.id !== props.task?.id) return {};
   const patch: ITaskFormPatch = {};
+  const access = fieldPermissions.value;
+  const editable: Record<keyof typeof state.form, boolean> = {
+    title: access.canEditFields,
+    description: access.canEditDescription,
+    controllerIds: access.canEditTaskManagers,
+    responsibleIds: access.canEditTaskManagers,
+    assigneeIds: access.canEditAssignees,
+    startDate: access.canEditStartDate,
+    dueDate: access.canEditDueDate,
+    linkedEntity: access.canEditAttributes,
+    priority: access.canEditAttributes,
+    approvalStatus: access.canEditAttributes,
+    timeNormMinutes: access.canEditAttributes,
+    tags: access.canEditAttributes,
+    customAttributeValues: access.canEditAttributes
+  };
+
   for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
-    const access = fieldPermissions.value;
-    const allowed =
-      field === 'startDate'
-        ? access.canEditStartDate
-        : field === 'description'
-          ? access.canEditDescription
-          : field === 'assigneeIds'
-            ? access.canEditAssignees
-            : [
-                  'linkedEntity',
-                  'dueDate',
-                  'priority',
-                  'approvalStatus',
-                  'timeNormMinutes',
-                  'tags',
-                  'customAttributeValues'
-                ].includes(field)
-              ? access.canEditAttributes
-              : access.canEditFields;
-    if (!allowed) continue;
+    if (!editable[field]) continue;
     if (
       serializeTaskField(field, state.form[field]) !==
       serializeTaskField(field, baseline[field])
@@ -3228,6 +3226,11 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   border: none;
   border-top: 1px solid var(--border-table);
   margin: 0;
+}
+
+.task-modal__participant-row {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-table);
 }
 
 .task-modal__executor-heading {

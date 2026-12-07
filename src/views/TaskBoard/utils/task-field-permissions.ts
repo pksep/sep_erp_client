@@ -16,6 +16,7 @@ export function getTaskFieldPermissions(
   if (readOnly) {
     return {
       canEditFields: false,
+      canEditTaskManagers: false,
       canEditAssignees: false,
       canEditAttributes: false,
       canEditDescription: false,
@@ -27,6 +28,7 @@ export function getTaskFieldPermissions(
   if (!task?.id) {
     return {
       canEditFields: true,
+      canEditTaskManagers: true,
       canEditAssignees: true,
       canEditAttributes: true,
       canEditDescription: true,
@@ -41,10 +43,12 @@ export function getTaskFieldPermissions(
   const attributes = roles.some(
     role => taskPermissions?.[role]?.canEditAttributes !== false
   );
+  const canEditTaskManagers = controller || attributes;
 
   return {
     canEditFields: controller,
-    canEditAssignees: controller || roles.includes('responsible'),
+    canEditTaskManagers,
+    canEditAssignees: canEditTaskManagers || roles.includes('responsible'),
     canEditAttributes: attributes,
     canEditDescription: true,
     canEditDueDate: attributes,
