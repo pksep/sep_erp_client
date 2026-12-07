@@ -572,7 +572,13 @@ const restoreStoredFilters = (projectId: string): void => {
   prioritiesModel.value = storedFilters.priorities;
   tagIdsModel.value = storedFilters.tagIds;
   showSubtasksModel.value = storedFilters.showSubtasks;
-  archiveModel.value = storedFilters.archive;
+  // Прямая ссылка в архив открывает архивные задачи даже при сохранённом фильтре «Активные».
+  archiveModel.value = props.archivedBoards
+    ? 'archived'
+    : storedFilters.archive;
+  if (props.archivedBoards && !state.activeFilters.includes('archive')) {
+    state.activeFilters.unshift('archive');
+  }
 };
 
 /** Сохраняет выбранные фильтры текущего проекта только в браузере. */

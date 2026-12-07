@@ -17,6 +17,9 @@ export interface ITaskBoardBoard {
 }
 
 export interface ITaskBoardColumn {
+  /** Исходная доска при просмотре общего архива проекта. */
+  boardTitle?: string;
+  boardArchived?: boolean;
   movePermission?: TColumnMovePermission;
   id: number;
   title: string;
