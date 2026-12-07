@@ -5,6 +5,8 @@ export interface IExecutiveSortPosition {
   operationPositionId: number;
   assignmentId?: number | null;
   startTimeValue?: Date | string | null;
+  /** Расчётное окончание операции, используемое в строке таблицы. */
+  requiredTime?: Date | string | null;
 }
 
 /** Внешняя строка остаётся отдельной сущностью без производственных полей. */

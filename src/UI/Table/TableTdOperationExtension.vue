@@ -40,11 +40,7 @@
               :position="positionTooltip"
             >
               <div class="table-td-operation__time">
-                {{
-                  hoursMinutesFormat
-                    ? getDurationFromMinutes(executionTime || 0)
-                    : getTimeFromMinute(executionTime || 0)
-                }}
+                {{ getTimeHoursAndMinutes(Math.max(0, executionTime || 0)) }}
               </div>
             </YTooltip>
           </div>
@@ -188,9 +184,8 @@ import {
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { getTimeHoursAndMinutes } from '@/utils/time';
 import { getOperationEndAlert } from '@/utils/date/get-operation-date-alert';
-import { getDurationFromMinutes, getTimeFromMinute } from '@/utils/time';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import type { CSSProperties } from 'vue';
 
@@ -216,37 +211,31 @@ const isExpanded = ref(false);
 const previewStyle = ref<CSSProperties>({});
 const previewTarget = ref<string | HTMLElement>('body');
 
-/** Показывает просрочку в выбранном формате, сохраняя отсутствие значения. */
+/** Показывает просрочку в чч:мм, сохраняя отсутствие значения. */
 const formatOperationDelay = (minutes?: number | null): string => {
   // Отсутствие даты нельзя подменять нулевой просрочкой.
   if (typeof minutes !== 'number' || !Number.isFinite(minutes)) return '—';
 
-  return props.hoursMinutesFormat
-    ? getDurationFromMinutes(minutes)
-    : getTimeHoursFromMinutes(minutes);
+  return getTimeHoursAndMinutes(minutes);
 };
 
 /** Использует просрочки операции из API без повторного расчёта дат на клиенте. */
 const delayItems = computed<ITableOperationDelayItem[]>(() => [
   {
     field: 'workStartReadinessDelay',
-    label: props.hoursMinutesFormat
-      ? 'Готовности начала работ, чч:мм'
-      : 'Готовности начала работ,ч',
+    label: 'Готовности начала работ, чч:мм',
     shortLabel: 'Гот.',
     value: props.operationDelays?.workStartReadinessDelay
   },
   {
     field: 'calculatedStartTimeDelay',
-    label: props.hoursMinutesFormat
-      ? 'Расчётного начала работ, чч:мм'
-      : 'Расчётного начала работ,ч',
+    label: 'Расчётного начала работ, чч:мм',
     shortLabel: 'Расч.',
     value: props.operationDelays?.calculatedStartTimeDelay
   },
   {
     field: 'productionDelay',
-    label: props.hoursMinutesFormat ? 'Изготовления, чч:мм' : 'Изготовления,ч',
+    label: 'Изготовления, чч:мм',
     shortLabel: 'Изг.',
     value: props.operationDelays?.productionDelay
   }
@@ -359,9 +348,7 @@ const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`
 );
 
-const tooltipPlannedTime = computed<string>(
-  () => `Оставшееся время в ${props.hoursMinutesFormat ? 'чч:мм' : 'чч:мм'}`
-);
+const tooltipPlannedTime = computed<string>(() => 'Оставшееся время в чч:мм');
 
 const tooltipStorage = computed(() => {
   if (props.isHasMaterial) return 'Материал есть на складе';

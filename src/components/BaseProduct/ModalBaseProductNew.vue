@@ -1,9 +1,9 @@
 <template>
   <BaseModal
     v-model="state.selected"
-    data-tour-id="ModalBaseProductNew-Main"
     title="База продукции"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalBaseProductNew-Main' : undefined"
     :enable-data-check="false"
     :is-custom-table-update="state.isCustomTableUpdate"
     :is-disabled="state.isDisabled"
@@ -13,9 +13,19 @@
     @response="response"
     @response-add="responseAdd"
     @unmount="closeModal"
-    @unmount-support="startThisTour"
   >
+    <template #title="{ title }">
+      <BaseTitle
+        class="base-product__title"
+        :data-testid="`${props.dataTestid}-Title`"
+        @unmount-support="startThisTour"
+      >
+        {{ title }}
+      </BaseTitle>
+    </template>
+
     <TableProduct
+      data-tour-id="ModalBaseProductNew-Products"
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :status="state.status.product"
@@ -23,6 +33,7 @@
       @unmount-set="setProduct"
     />
     <TableCbed
+      data-tour-id="ModalBaseProductNew-Assemblies"
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :is-parent-filter-active="state.status.product === 'active'"
@@ -34,6 +45,7 @@
     <!-- При выборе детали сборка становится passive, но остаётся её родителем. -->
     <TableDetal
       v-if="props.isShowDetal"
+      data-tour-id="ModalBaseProductNew-Parts"
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :is-parent-filter-active="
@@ -48,7 +60,7 @@
       <ParentFilterTable
         v-if="state.list?.length"
         class="base-product__filter-table"
-        data-tour-id="ModalBaseProductNew-Filter-Filtr1-1"
+        data-tour-id="ModalBaseProductNew-Selected"
         :items="state.list"
         :multiple="props.selectIsMany"
         @unmount-remove="deleteList"
@@ -100,6 +112,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import BaseModal from '@/layouts/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import type {
   IModalBaseProductNewProps,
   ITableProductNewProps
@@ -413,6 +426,15 @@ const { startThisTour } = useTour(
 <style scoped>
 .base-modal {
   max-width: min-content;
+}
+
+.base-product__title {
+  --base-title-font-size: 20px;
+  margin-bottom: 5px;
+
+  & :deep(.base-title__title) {
+    line-height: normal;
+  }
 }
 
 table.simple-table-yui-kit.base-product__filter-table {

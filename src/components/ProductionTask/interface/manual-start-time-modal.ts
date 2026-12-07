@@ -1,4 +1,5 @@
 import type {
+  ResourceQueuePosition,
   ResourceQueueRef,
   ResourceQueueSnapshot
 } from '@/api/interface/resource-queue-snapshot';
@@ -14,7 +15,8 @@ export type ManualStartTimeMode = 'automatic' | 'manual';
 export interface IManualStartTimeReference {
   key: string;
   label: string;
-  availableStart: Date;
+  availableStart: Date | null;
+  occupant?: ResourceQueuePosition;
 }
 
 export interface IManualStartTimeDraft {

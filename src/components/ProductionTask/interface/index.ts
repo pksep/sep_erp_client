@@ -70,6 +70,7 @@ export interface IExecutiveMark {
 }
 
 export interface IExecutiveTableItem {
+  isCnc?: boolean;
   id: number;
   type: IzdType;
   entityId: number;
@@ -141,6 +142,7 @@ export interface IExecutiveTableItemAbstact {
 }
 
 export interface IExecutiveTableItemNew extends ITableItemState {
+  isCnc?: boolean;
   responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   responsibleUser?: Pick<ModelUser, 'id' | 'login'> | null;
   assignmentId?: number | null;
@@ -266,6 +268,7 @@ export interface IExecutiveTableEmit
 export interface IExecutiveContentItem
   extends IAttentionState,
     IDiscontinuedState {
+  isCnc?: boolean;
   responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   id: number;
   numberTask: string;

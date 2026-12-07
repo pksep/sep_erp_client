@@ -263,6 +263,7 @@ const getProductionTaskProps = (
     startTimeValue: position.startTime,
     calculatedStartTimeValue: position.calculatedStartTime,
     isManualStartTime: position.isManualStartTime,
+    isCnc: 'isCnc' in position && position.isCnc === true,
     isManualQueuePosition: position.isManualQueuePosition,
     assignmentId: position.assignmentId ?? null,
     workStartCalcType: position.workStartCalcType,
@@ -388,7 +389,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                     operationPositionId: row.operationPositionId,
                     assignmentId: row.assignmentId,
                     startTimeValue: row.startTime,
-                    calculatedCreateTime: row.calculatedCreateTime
+                    calculatedCreateTime: row.calculatedCreateTime,
+                    calendar: row.calendar ?? state.data.queueCalendar,
+                    requiredTime: row.calculatedCreateTime
                   }
                 ]
           );
@@ -415,13 +418,16 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                 taskId: row.row.id,
                 assignmentId: null,
                 startTime: row.row.startTimeValue,
-                calculatedCreateTime: row.row.endTimeValue
+                calculatedCreateTime: row.row.endTimeValue,
+                calendar:
+                  options.getQueueCalendar?.() ?? state.data.queueCalendar
               }
             : {
                 operationPositionId: row.position.operationPositionId,
                 assignmentId: row.position.assignmentId ?? null,
                 startTime: row.position.startTimeValue,
-                calculatedCreateTime: row.position.calculatedCreateTime
+                calculatedCreateTime: row.position.calculatedCreateTime,
+                calendar: row.position.calendar
               }
         )
       );
@@ -545,7 +551,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
         count: 0,
         queueViolation: data.queueViolation,
         queueViolations: data.queueViolations,
-        queueRows: data.queueRows
+        queueRows: data.queueRows,
+        queueCalendar: data.queueCalendar
       };
     }
 
@@ -573,7 +580,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
           : state.data.queueViolation ?? null,
       queueViolations:
         page === 0 ? data.queueViolations : state.data.queueViolations,
-      queueRows: page === 0 ? data.queueRows : state.data.queueRows
+      queueRows: page === 0 ? data.queueRows : state.data.queueRows,
+      queueCalendar: page === 0 ? data.queueCalendar : state.data.queueCalendar
     };
     state.itemsCount = data.count || 0;
     state.page = page;
@@ -620,6 +628,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     state.data.queueViolation = null;
     state.data.queueViolations = undefined;
     state.data.queueRows = undefined;
+    state.data.queueCalendar = undefined;
     isRefreshing = true;
 
     try {

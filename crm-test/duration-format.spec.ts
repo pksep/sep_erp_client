@@ -7,6 +7,7 @@ import {
   getTimeFromHour,
   getTimeFromMinute,
   getTimeHoursFromMinutes,
+  getTimeHoursAndMinutes,
   isHourUnit
 } from '@/utils/time';
 import { getTimeMinutes } from '@/utils/date/default-date';
@@ -29,6 +30,7 @@ describe('Единый формат длительности', (): void => {
       for (const format of [
         getDurationFromMinutes,
         getTimeFromMinute,
+        getTimeHoursAndMinutes,
         getTimeMinutes,
         getTimeHoursFromMinutes
       ]) {

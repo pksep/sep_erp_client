@@ -1,9 +1,9 @@
 <template>
   <BaseModal
     v-model="stateSelect.selected"
-    data-tour-id="ModalBaseCbed-Main"
     title="База сборочных единиц"
     :data-testid="props.dataTestid"
+    :data-tour-id="state.openModal ? 'ModalBaseCbed-Main' : undefined"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listCbed"
@@ -13,9 +13,19 @@
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
     @unmount="closeMainModal"
-    @unmount-support="startThisTour"
   >
+    <template #title="{ title }">
+      <BaseTitle
+        class="base-cbed__title"
+        :data-testid="`${props.dataTestid}-Title`"
+        @unmount-support="startThisTour"
+      >
+        {{ title }}
+      </BaseTitle>
+    </template>
+
     <TableProduct
+      data-tour-id="ModalBaseCbed-Products"
       light
       :data-testid="`${props.dataTestid}-TableProduct`"
       :status="stateSelect.status.product"
@@ -23,6 +33,7 @@
       @unmount-set="setProduct"
     />
     <TableCbed
+      data-tour-id="ModalBaseCbed-Assemblies"
       light
       :data-testid="`${props.dataTestid}-TableCbed`"
       :ids-to-ignore="state.idsToIgnore"
@@ -56,6 +67,7 @@ import { modalBaseCbedTour } from './modal-base-cbed.tour';
  */
 // import { ModuleInclude } from '@pksep/zod-shared';
 import BaseModal from '@/layouts/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
@@ -140,6 +152,15 @@ const { startThisTour } = useTour('modal-base-cbed-tour', modalBaseCbedTour);
   width: 64%;
   max-width: min-content;
   --offset-height: -45px;
+}
+
+.base-cbed__title {
+  --base-title-font-size: 20px;
+  margin-bottom: 5px;
+
+  & :deep(.base-title__title) {
+    line-height: normal;
+  }
 }
 
 :deep(.table-yui-kit__border) {

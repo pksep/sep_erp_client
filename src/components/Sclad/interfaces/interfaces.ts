@@ -100,6 +100,8 @@ export interface IDeliverieToIzed {
 
 export interface IStockOrderItemWithRequiredReadinessTime
   extends ModelStockOrderItem {
+  // В ответе сервера заказ содержит стандартное время последнего сохранения.
+  stock_order?: ModelStockOrder & { updatedAt?: string | null };
   requiredReadinessTime?: string | null;
 }
 

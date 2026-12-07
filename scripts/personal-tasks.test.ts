@@ -4,12 +4,11 @@ import { runInNewContext } from 'node:vm';
 import { compileTemplate, parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import { computed, effectScope, reactive, ref, watch } from 'vue';
-import type { TColumnStatus } from '../src/views/TaskBoard/interface/column-status';
 import { normalizeColumnStatus } from '../src/views/TaskBoard/utils/column-status';
 import type {
   IPersonalTaskList,
   IPersonalTaskPage,
-  IPersonalTaskSort,
+  IPersonalTaskQuery,
   TPersonalTaskScope
 } from '../src/views/TaskBoard/interface/personal-task';
 import type {
@@ -28,14 +27,15 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     .replace(/^import[\s\S]*?;\n/gm, '')
     .replace('export function', 'function');
   const code = ts.transpileModule(
-    `${source}\nusePersonalTaskList(kind, status, sort);`,
+    `${source}\nusePersonalTaskList(kind, query);`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
   ).outputText;
   const auth = reactive({ _sessionRevision: 1 });
-  const status = ref<TColumnStatus[]>([]);
-  const sort = ref<IPersonalTaskSort | null>(null);
+  const board = reactive({ taskSnapshotRevision: 0, columnCatalogRevision: 0 });
+  const route = reactive<IPersonalTasksHarness['route']>({ query: {} });
+  const query = ref<IPersonalTaskQuery>({});
   const requests: IPersonalTasksHarness['requests'] = [];
   const pending: ((result: {
     ok: boolean;
@@ -47,26 +47,25 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
   const list: IPersonalTaskList = scope.run(() =>
     runInNewContext(code, {
       kind,
-      status,
-      sort,
+      query,
       ref,
       normalizeColumnStatus,
       reactive,
       watch,
       useAuthStore: () => auth,
+      useTaskBoardStore: () => board,
+      useRoute: () => route,
       useBoardApi: () => ({
         fetchPersonalTasks: (
           selected: string,
           offset: number,
           _limit: number,
-          columnStatuses: TColumnStatus[],
-          order: IPersonalTaskSort | null
+          options: IPersonalTaskQuery
         ): Promise<{ ok: boolean; data: IPersonalTaskPage }> => {
           requests.push({
             scope: selected,
             offset,
-            ...(columnStatuses.length ? { columnStatuses } : {}),
-            ...(order ? { sort: order } : {})
+            ...options
           });
 
           return new Promise(resolve => pending.push(resolve));
@@ -90,8 +89,9 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
   return {
     list,
     auth,
-    status,
-    sort,
+    board,
+    route,
+    query,
     requests,
     errors,
     scope,
@@ -109,13 +109,57 @@ async function flush(): Promise<void> {
 }
 
 describe('personal task lists', () => {
-  it('resets pagination on a status change and rejects the previous filter response', async (): Promise<void> => {
+  for (const kind of ['created', 'assigned'] as const) {
+    it(`keeps the ${kind} list on modal navigation and refreshes once after edits`, async (): Promise<void> => {
+      const test = harness(kind);
+      test.resolve({
+        items: [{ task: { id: 1 }, projectId: 3, projectPrefix: 'P' }],
+        offset: 1,
+        hasMore: true
+      });
+      await flush();
+      const row = test.list.state.items[0];
+
+      test.route.query.task = '1';
+      await flush();
+      delete test.route.query.task;
+      await flush();
+      expect(test.requests).toHaveLength(1);
+      expect(test.list.state.items[0]).toBe(row);
+      expect(test.list.state.offset).toBe(1);
+
+      test.route.query.task = '1';
+      test.board.taskSnapshotRevision += 1;
+      await flush();
+      test.route.query.task = '2';
+      test.board.columnCatalogRevision += 1;
+      await flush();
+      expect(test.requests).toHaveLength(1);
+      expect(test.list.state.items[0]).toBe(row);
+
+      delete test.route.query.task;
+      await flush();
+      expect(test.requests).toHaveLength(2);
+      expect(test.requests[1]).toEqual({ scope: kind, offset: 0 });
+      test.resolve({ items: [], offset: 0, hasMore: false });
+      await flush();
+      expect(test.list.state.items).toEqual([]);
+      test.scope.stop();
+    });
+  }
+
+  it('resets pagination on a filter change and rejects the previous response', async (): Promise<void> => {
     const test = harness();
-    test.status.value = ['completed', 'in_progress'];
+    const filters = {
+      columnIds: [1, 2],
+      projectIds: [3, 4],
+      assigneeIds: [5, 6]
+    };
+    test.query.value = filters;
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 0,
-      columnStatuses: ['completed', 'in_progress']
+      ...filters
     });
     test.resolve({
       items: [{ task: { id: 1 }, projectId: 1, projectPrefix: 'OLD' }],
@@ -149,17 +193,17 @@ describe('personal task lists', () => {
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 1,
-      columnStatuses: ['completed', 'in_progress']
+      ...filters
     });
     test.resolve({ items: [], offset: 1, hasMore: false });
     await pending;
-    test.status.value = [];
+    test.query.value = {};
     expect(test.list.state.total).toBeNull();
     expect(test.requests.at(-1)).toEqual({ scope: 'created', offset: 0 });
     test.resolve({ items: [], offset: 0, hasMore: false });
     await flush();
     expect(test.list.state.total).toBeNull();
-    test.sort.value = { field: 'startDate', descending: true };
+    test.query.value = { sort: { field: 'startDate', descending: true } };
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 0,
@@ -284,7 +328,9 @@ describe('personal task lists', () => {
     expect(component).toContain('<YHeadTableRow>');
     expect(component).toContain('<YTableRow');
     expect(component).toContain('ColumnFilter');
-    expect(component.indexOf('ColumnFilter')).toBeLessThan(
+    expect(component).toContain('ProjectFilter');
+    expect(component).toContain('AssigneeFilter');
+    expect(component.indexOf('v-for="filter in filterGroups"')).toBeLessThan(
       component.indexOf('<YTable')
     );
     expect(component).toContain('<YSkeleton');
@@ -408,8 +454,11 @@ describe('personal task lists', () => {
       }).outputText,
       {
         computed,
-        selectedStatuses: ref([]),
-        selectedColumnIds: ref([]),
+        selectedFilters: ref({
+          columnIds: [],
+          projectIds: [],
+          assigneeIds: []
+        }),
         activeSort: ref({ field: 'dueDate', descending: false }),
         state,
         board,

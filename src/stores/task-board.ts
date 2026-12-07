@@ -410,6 +410,7 @@ export const useTaskBoardStore = defineStore('task_board', {
     boardsLoading: false,
     taskSnapshotRevision: 0,
     taskMembershipRevision: 0,
+    columnCatalogRevision: 0,
     taskFilters: createEmptyTaskQueryFilters(),
     columnPageStates: {} as Record<number, IColumnTaskPageState>
   }),
@@ -1384,13 +1385,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        if (column) {
-          if (payload.title !== undefined) column.title = payload.title;
-          if (payload.color !== undefined) column.color = payload.color;
-          if (payload.status !== undefined) column.status = payload.status;
-          if (payload.movePermission !== undefined)
-            column.movePermission = payload.movePermission;
-        }
+        this.applyColumnUpdated({ id: columnId, ...payload });
 
         return { ok: true, message: '' };
       } catch {
@@ -1415,10 +1410,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           return { ok: false, message: 'Не удалось удалить колонку' };
         }
 
-        this.columns = this.columns.filter(column => column.id !== columnId);
-        this.tasks = this.tasks.filter(task => task.columnId !== columnId);
-        delete this.columnPageStates[columnId];
-        this.syncSelectedBoardTasksCount();
+        this.applyColumnDeleted({ id: columnId });
         return { ok: true, message: '' };
       } catch {
         return { ok: false, message: 'Не удалось удалить колонку' };
@@ -2043,19 +2035,28 @@ export const useTaskBoardStore = defineStore('task_board', {
     applyColumnCreated(column: any) {
       if (!this.columns.find(item => item.id === column.id)) {
         this.columns.push(mapColumn(column, this.columns.length));
+        this.columnCatalogRevision += 1;
         this.ensureColumnPageState(column.id);
         this.persistColumnOrder(column.boardId);
       }
     },
 
-    applyColumnUpdated(column: any) {
+    applyColumnUpdated(column: IColumnUpdatePayload & { id: number }): void {
       const existing = this.columns.find(item => item.id === column.id);
       if (existing) {
-        existing.title = column.title;
-        existing.color = column.color || '';
-        if (column.status !== undefined) {
-          existing.status = normalizeColumnStatus(column.status);
+        const title = column.title ?? existing.title;
+        const status =
+          column.status === undefined
+            ? existing.status
+            : normalizeColumnStatus(column.status);
+
+        // Повтор собственного события из сокета не меняет каталог второй раз.
+        if (title !== existing.title || status !== existing.status) {
+          existing.title = title;
+          existing.status = status;
+          this.columnCatalogRevision += 1;
         }
+        if (column.color !== undefined) existing.color = column.color || '';
         if (column.movePermission !== undefined) {
           existing.movePermission = normalizeColumnMovePermission(
             column.movePermission
@@ -2065,6 +2066,8 @@ export const useTaskBoardStore = defineStore('task_board', {
     },
 
     applyColumnDeleted(data: { id: number }) {
+      if (this.columns.some(column => column.id === data.id))
+        this.columnCatalogRevision += 1;
       this.columns = this.columns.filter(column => column.id !== data.id);
       this.tasks = this.tasks.filter(task => task.columnId !== data.id);
       delete this.columnPageStates[data.id];

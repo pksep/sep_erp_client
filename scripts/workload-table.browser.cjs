@@ -519,17 +519,37 @@ async function main() {
             await tableCells.getByText('-', { exact: true }).count(),
             0
           );
-          const chain = tableCells.locator('.workload-day-chain');
-          assert.deepEqual(
-            (await chain.allTextContents()).map(text => text.trim()),
-            ['10:00-12:00', '08:00-10:00', '13:00-15:00']
+          const iconsByDay = await tableCells.evaluateAll(cells =>
+            cells.map(cell =>
+              Array.from(
+                cell.querySelectorAll('.workload-day-cell__missing-chain svg'),
+                icon => {
+                  const { width, height } = icon.getBoundingClientRect();
+
+                  return { width, height, color: getComputedStyle(icon).color };
+                }
+              )
+            )
           );
-          assert.equal(
-            await chain
-              .first()
-              .evaluate(element => getComputedStyle(element).fontSize),
-            '12px'
-          );
+          for (const [index, icons] of iconsByDay.entries()) {
+            assert.deepEqual(
+              icons,
+              index < 2
+                ? []
+                : [{ width: 16, height: 16, color: semanticColors.overdue }]
+            );
+          }
+          const missingChain = tableCells
+            .nth(2)
+            .getByRole('img', { name: 'Ёлочка отсутствует' });
+          const chainHint = page.getByText('Ёлочка отсутствует', {
+            exact: true
+          });
+          await chainHint.waitFor({ state: 'hidden' });
+          await missingChain.hover();
+          await chainHint.waitFor({ state: 'visible' });
+          await page.mouse.move(0, 0);
+          await chainHint.waitFor({ state: 'hidden' });
 
           // Проверяем обычную высоту и строку с большим списком операций, как на Производстве.
           for (const height of ['', '280px']) {
@@ -544,19 +564,18 @@ async function main() {
                     .getBoundingClientRect();
                   const top =
                     timing?.getBoundingClientRect().top ?? details.top;
-                  const chains = Array.from(
-                    cell.querySelectorAll('.workload-day-chain'),
-                    chain => chain.getBoundingClientRect()
-                  );
+                  const marker = cell
+                    .querySelector('.workload-day-cell__missing-chain')
+                    ?.getBoundingClientRect();
                   return {
                     offset:
                       (top + details.bottom - bounds.top - bounds.bottom) / 2,
-                    topInset: chains.length
-                      ? chains[0].top -
+                    topInset: marker
+                      ? marker.top -
                         bounds.top -
                         parseFloat(getComputedStyle(cell).paddingTop)
-                      : 0,
-                    gap: chains.length ? top - chains.at(-1).bottom : null
+                      : null,
+                    gap: marker ? top - marker.bottom : null
                   };
                 });
               },
@@ -568,7 +587,7 @@ async function main() {
                 `Day values are off-center by ${offset}px`
               );
               assert.ok(
-                Math.abs(topInset) <= 1,
+                topInset === null || Math.abs(topInset) <= 1,
                 `Chain is displaced from the top by ${topInset}px`
               );
               assert.ok(

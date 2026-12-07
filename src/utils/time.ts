@@ -12,6 +12,12 @@ export const getDurationFromMinutes = (minutes: number): string => {
   return `${sign}${hours}:${remainder}`;
 };
 
+/** Сохраняет контракт форматтера табло, используя общий формат длительности. */
+export const getTimeHoursAndMinutes = (minute: number): string => {
+  // В табло некорректное числовое значение, как и прежде, отображается нулём.
+  return getDurationFromMinutes(Number.isFinite(minute) ? minute : 0);
+};
+
 /** Форматирует минуты в чч:мм; второй аргумент сохранён для совместимости вызовов. */
 export const getTimeFromMinute = (
   minute: number,

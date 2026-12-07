@@ -128,7 +128,7 @@
           :disabled="props.queueBusy"
           :group="productionQueueDragGroup"
           :item-key="getPositionKey"
-          :move="canMoveDisplayRow"
+          :move="event => canUseSortableMove() && canMoveDisplayRow(event)"
           @change="handleChangeOrder"
           @end="stopQueueDrag"
           @start="startQueueDrag"
@@ -137,6 +137,7 @@
           <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
               class="executive-table__row production-queue-drag-compact-row"
+              :data-queue-row-key="displayRow.key"
               :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
             >
@@ -180,6 +181,7 @@
                       :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                     >
                       <YIcon
+                        v-if="!position.isCnc"
                         name="move"
                         :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
                       />
@@ -568,6 +570,7 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
 /** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
+  canMoveQueueDrag() &&
   !props.queueBusy &&
   (props.resourceQueueEnabled
     ? canMoveQueueRow(event.draggedContext.element) &&
@@ -604,6 +607,7 @@ const queueRowRef = (row: IExecutiveDisplayRow): ResourceQueueRef =>
 
 /** Работу с любым способом расчёта можно перенести в очередь её исполнителя. */
 const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
+  !position.isCnc &&
   Boolean(position.operationPositionId) &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
@@ -627,6 +631,10 @@ const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
 const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   // Не отправляем событие для строки без существующей позиции операции.
   if (!canManageManualStartTime(position)) return;
+  if (position.isCnc) {
+    showMessage('', 'Начало этой операции задаётся в ПЗ по оборудованию.', 'i');
+    return;
+  }
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
   const positionIndex = state.positions.findIndex(
@@ -666,6 +674,7 @@ const renderStartTimeControl = (
   const indicator = h(WorkStartCalcTypeIcon, {
     startTime: position.startTimeValue,
     calculatedStartTime: position.calculatedStartTimeValue,
+    equipmentStart: position.isCnc,
     workStartCalcType: position.workStartCalcType,
     isManualStartTime: position.isManualStartTime,
     isManualQueuePosition: position.isManualQueuePosition,
@@ -1120,12 +1129,37 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 const {
   productionQueueDragOptions,
   isPaginationSuspended,
+  canMoveQueueDrag,
+  canUseSortableMove,
+  nearestDrop,
   startQueueDrag,
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
-  () => props.resourceQueueEnabled
+  () => props.resourceQueueEnabled,
+  true,
+  true,
+  true,
+  canDropDisplayRow
 );
+const dropDisplayRowsByKey = computed(
+  () => new Map(displayRows.value.map(row => [row.key, row]))
+);
+
+/** Ближайшая вставка использует те же проверки строк и прав, что и обычный перенос. */
+function canDropDisplayRow(sourceKey: string, targetKey: string): boolean {
+  const source = dropDisplayRowsByKey.value.get(sourceKey);
+  const target = dropDisplayRowsByKey.value.get(targetKey);
+
+  return Boolean(
+    source &&
+      target &&
+      canMoveDisplayRow({
+        draggedContext: { element: source },
+        relatedContext: { element: target }
+      })
+  );
+}
 
 /**
  * Рендерит ячейку с наименованием через функциональные слоты Vue.
@@ -1697,6 +1731,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 class: [
                   'executive-table__td center',
                   alert.className,
+                  {
+                    'operation-path-work-start--employee': data.position.isCnc
+                  },
                   getOperationPathWorkStartBorderClass(
                     data.position.workStartCalcType,
                     data.position.isManualStartTime,
@@ -2708,7 +2745,11 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
     pendingDisplayRows.value = null;
     return;
   }
-  const targetRow = previousDisplayRows[val.moved.newIndex];
+  const drop = nearestDrop.value;
+  const targetRow =
+    drop?.sourceKey === val.moved.element.key
+      ? previousDisplayRows.find(row => row.key === drop.targetKey)
+      : previousDisplayRows[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
     if (
@@ -2726,7 +2767,12 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
         targetRow.kind === 'production' &&
         (targetRow.position.workStartCalcType !== WorkStartCalcType.automatic ||
           targetRow.position.isManualStartTime),
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      placement:
+        drop?.sourceKey === val.moved.element.key
+          ? drop.placement
+          : val.moved.oldIndex < val.moved.newIndex
+            ? 'after'
+            : 'before',
       order: displayRows.value.map(queueRowRef)
     });
     return;

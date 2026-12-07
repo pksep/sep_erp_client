@@ -3,6 +3,7 @@ import { IDataTestidProp } from '@/utils/types/types';
 
 export interface BadAccordionProps extends IDataTestidProp {
   open?: boolean;
+  keepMounted?: boolean;
   title?: string;
   type?: AccordionTypeEnum;
 }

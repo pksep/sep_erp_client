@@ -167,7 +167,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой и расчётной датами завершения последней операции детали по ПЗ металлообработки, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Разница</a> между требуемой и расчётной датами завершения последней операции детали по ПЗ металлообработки, в рабочих часах и минутах (чч:мм). Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -188,7 +188,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции детали по ПЗ металлообработки и готовностью материалов, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции детали по ПЗ металлообработки и готовностью материалов, в рабочих часах и минутах (чч:мм). Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -199,7 +199,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом первой операции детали по ПЗ металлообработки, в рабочих часах.<br><br>Формула: Расчётное начало работ − Начало работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Разница</a> между расчётным началом работ и началом первой операции детали по ПЗ металлообработки, в рабочих часах и минутах (чч:мм).<br><br>Формула: Расчётное начало работ − Начало работ.'
     }
   },
   {

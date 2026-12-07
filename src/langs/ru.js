@@ -824,6 +824,7 @@ export default {
       headers: {
         number: '№ Заказа',
         dateOrder: 'Дата заказа',
+        lastOrderChange: 'Последнее изменение заказа',
         requiredTime: 'Требуемое время готовности',
         datePlane: 'Дата плановой отгрузки',
         warehouseReadinessDate: 'Дата требуемой готовности склада',

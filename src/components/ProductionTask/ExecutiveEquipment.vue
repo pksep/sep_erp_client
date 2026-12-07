@@ -131,7 +131,7 @@
         :disabled="props.queueBusy"
         :group="productionQueueDragGroup"
         :item-key="getEquipmentQueueKey"
-        :move="canMoveEquipmentRow"
+        :move="event => canUseSortableMove() && canMoveEquipmentRow(event)"
         @change="handleChangeOrder"
         @end="stopQueueDrag"
         @start="startQueueDrag"
@@ -142,6 +142,7 @@
             class="executive-table__row production-queue-drag-compact-row"
             :data-assignment-id="item.assignmentId ?? 'primary'"
             :data-operation-position-id="item.operationPosId"
+            :data-queue-row-key="getEquipmentQueueKey(item)"
             :data-testid="`${dataTestid}-Row${item.id}`"
           >
             <template #default>
@@ -572,7 +573,8 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
   Boolean(
-    item.responsibleUser?.id ||
+    item.isCnc ||
+      item.responsibleUser?.id ||
       item.productionOperationType === ProductionOperationType.metalworking
   ) &&
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
@@ -581,15 +583,20 @@ const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
 const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
   `${item.operationPosId}:${item.assignmentId ?? 0}`;
 
+/** ЧПУ принадлежит очереди станка при любом назначенном исполнителе. */
+const getQueueUserId = (row: IExecutiveTableItem): number | undefined =>
+  row.isCnc ? undefined : row.responsibleUser?.id;
+
 /** Ограничивает вставку работами того же исполнителя или станка. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
+  canMoveQueueDrag() &&
   !props.queueBusy &&
   (!props.resourceQueueEnabled ||
     (canMoveQueuePosition(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
-          event.draggedContext.element.responsibleUser?.id ===
-            event.relatedContext.element.responsibleUser?.id &&
+          getQueueUserId(event.draggedContext.element) ===
+            getQueueUserId(event.relatedContext.element) &&
           canMoveQueuePosition(event.relatedContext.element)
       )));
 
@@ -601,6 +608,7 @@ const equipmentQueueRef = (item: IExecutiveTableItem): ResourceQueueRef => ({
 
 /** У перечёркнутой ячейки дата начала относится к очереди назначенного исполнителя. */
 const hasEmployeeStartTime = (item: IExecutiveTableItem): boolean =>
+  !item.isCnc &&
   item.productionOperationType === ProductionOperationType.metalworking &&
   Boolean(
     item.responsibleUser?.id &&
@@ -2850,12 +2858,38 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 const {
   productionQueueDragOptions,
   isPaginationSuspended,
+  canMoveQueueDrag,
+  canUseSortableMove,
+  nearestDrop,
   startQueueDrag,
   stopQueueDrag
 } = useProductionQueueDrag(
   () => tableRef.value?.scrollWrapperRef?.slotRef,
-  () => props.resourceQueueEnabled
+  () => props.resourceQueueEnabled,
+  true,
+  true,
+  true,
+  canDropEquipmentRow
 );
+const dropEquipmentRowsByKey = computed(
+  () =>
+    new Map(displayPositions.value.map(row => [getEquipmentQueueKey(row), row]))
+);
+
+/** Прижимает вставку только к работам той же очереди с прежней проверкой доступа. */
+function canDropEquipmentRow(sourceKey: string, targetKey: string): boolean {
+  const source = dropEquipmentRowsByKey.value.get(sourceKey);
+  const target = dropEquipmentRowsByKey.value.get(targetKey);
+
+  return Boolean(
+    source &&
+      target &&
+      canMoveEquipmentRow({
+        draggedContext: { element: source },
+        relatedContext: { element: target }
+      })
+  );
+}
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
@@ -3039,15 +3073,22 @@ const handleChangeOrder = (
     pendingEquipmentRows.value = null;
     return;
   }
+  const drop = nearestDrop.value;
+  const selectedDrop =
+    drop?.sourceKey === getEquipmentQueueKey(val.moved.element) ? drop : null;
   const target = props.resourceQueueEnabled
-    ? previousEquipmentRows[val.moved.newIndex]
+    ? selectedDrop
+      ? previousEquipmentRows.find(
+          row => getEquipmentQueueKey(row) === selectedDrop.targetKey
+        )
+      : previousEquipmentRows[val.moved.newIndex]
     : props.items[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
     const source = val.moved.element;
     if (
       !target ||
-      source.responsibleUser?.id !== target.responsibleUser?.id ||
+      getQueueUserId(source) !== getQueueUserId(target) ||
       !canMoveQueuePosition(source) ||
       !canMoveQueuePosition(target)
     ) {
@@ -3063,7 +3104,9 @@ const handleChangeOrder = (
         operationPositionId: target.operationPosId,
         assignmentId: target.assignmentId ?? null
       },
-      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before',
+      placement:
+        selectedDrop?.placement ??
+        (val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'),
       relativeTarget:
         target.workStartCalcType !== WorkStartCalcType.automatic ||
         target.isManualStartTime,

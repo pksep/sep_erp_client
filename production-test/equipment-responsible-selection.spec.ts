@@ -70,6 +70,7 @@ describe('Оборудование: назначение исполнителя 
       { assignmentId: null, isShowCbed: true, format: 'legacy' },
       { assignmentId: 82, isShowCbed: true, format: 'legacy' },
       { assignmentId: null, isShowCbed: false, format: 'current' },
+      { assignmentId: 82, isShowCbed: false, format: 'current', isCnc: true },
       { assignmentId: 82, isShowCbed: true, format: 'current' },
       {
         assignmentId: null,
@@ -93,6 +94,7 @@ describe('Оборудование: назначение исполнителя 
     ].map(testCase => ({
       initialUserId: 18,
       initialStartTime: '2026-11-16T09:00:00Z',
+      isCnc: false,
       ...testCase
     }))
   )(
@@ -102,7 +104,8 @@ describe('Оборудование: назначение исполнителя 
       isShowCbed,
       format,
       initialUserId,
-      initialStartTime
+      initialStartTime,
+      isCnc
     }): Promise<void> => {
       const assignedUsers = new Map<number | null, number | null>([
         [assignmentId, initialUserId],
@@ -190,6 +193,7 @@ describe('Оборудование: назначение исполнителя 
                       assignmentId: shareId,
                       workStartCalcType: WorkStartCalcType.automatic,
                       isManualStartTime: false,
+                      isCnc,
                       isManualQueuePosition: !isShowCbed && shareId !== 83,
                       startTime: initialStartTime,
                       userId: assignedUsers.get(shareId),
@@ -295,7 +299,7 @@ describe('Оборудование: назначение исполнителя 
       expect(
         table.findAll('td.operation-path-work-start--employee')
       ).toHaveLength(
-        isShowCbed || !initialStartTime
+        isCnc || isShowCbed || !initialStartTime
           ? 0
           : Number(initialUserId !== null) + Number(assignmentId !== null)
       );
@@ -358,7 +362,9 @@ describe('Оборудование: назначение исполнителя 
       expect(
         table.findAll('td.operation-path-work-start--employee')
       ).toHaveLength(
-        isShowCbed || !initialStartTime ? 0 : 1 + Number(assignmentId !== null)
+        isCnc || isShowCbed || !initialStartTime
+          ? 0
+          : 1 + Number(assignmentId !== null)
       );
       expect(assignedUsers.get(83)).toBe(18);
 
@@ -367,7 +373,7 @@ describe('Оборудование: назначение исполнителя 
       const [calendar] = table.findAll('[data-testid$="-EditStartTime"]');
       await calendar.trigger('click');
       await flushPromises();
-      const crossed = !isShowCbed && Boolean(initialStartTime);
+      const crossed = !isCnc && !isShowCbed && Boolean(initialStartTime);
       expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
         !crossed
       );
@@ -383,8 +389,8 @@ describe('Оборудование: назначение исполнителя 
       } else if (!isShowCbed) {
         expect(queueRequests.slice(previewCount)).toContainEqual(
           expect.objectContaining({
-            entityType: StockOrderType.ass,
-            resourceId: 19,
+            entityType: isCnc ? StockOrderType.metall : StockOrderType.ass,
+            resourceId: isCnc ? 25 : 19,
             source: { operationPositionId: 71, assignmentId }
           })
         );

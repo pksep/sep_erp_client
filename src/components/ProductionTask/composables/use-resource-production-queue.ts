@@ -6,6 +6,7 @@ import type {
 } from '@/api/interface/resource-queue-snapshot';
 import { ref, watch, onBeforeUnmount } from 'vue';
 import type { ResourceQueueScope } from '@pksep/zod-shared';
+import { isClientError } from '@pksep/reqi';
 
 import useProductionTask from '@/api/production-task';
 import { showMessage } from '@/utils';
@@ -24,6 +25,7 @@ export const useResourceProductionQueue = (
     fetchResourceQueue,
     fetchMoveResourceQueue,
     fetchResetResourceQueue,
+    fetchFormExecutorQueue,
     fetchMakeResourceWorkAutomatic,
     fetchResourceTaskStart
   } = useProductionTask();
@@ -34,8 +36,12 @@ export const useResourceProductionQueue = (
   const order = ref<ResourceQueueRef[] | null>(null);
   const confirmedOrder = ref<ResourceQueueRef[] | null>(null);
   const confirmedRevision = ref<number | null>(null);
+  const restoring = ref(false);
   const canReset = ref(false);
+  const canForm = ref(false);
+  let initialCalculation = Promise.resolve();
   let availabilityRequestId = 0;
+  let lastAppliedAvailability = 0;
   let requestId = 0;
   let mutationId = 0;
   let active = true;
@@ -59,62 +65,45 @@ export const useResourceProductionQueue = (
 
   /** Проверяет изменения полной очереди независимо от фильтров и пагинации. */
   const refreshResetAvailability = async (): Promise<void> => {
-    // Пока ответ не получен, не предлагаем сброс неизвестного состояния.
     const currentRequest = ++availabilityRequestId;
     const currentMutation = mutationId;
     const scope = getScope();
-    canReset.value = false;
 
     if (!Number.isInteger(scope.resourceId) || scope.resourceId <= 0) return;
 
-    let result = await fetchResourceQueue(scope);
+    // Начало фонового чтения не отменяет уже подтверждённый ответ.
+    const isCurrent = (): boolean =>
+      isCurrentRequest(scope, currentMutation) &&
+      currentRequest >= lastAppliedAvailability;
 
-    // При открытии во время пересчёта дождёмся окончательного состояния очереди.
-    for (
-      let attempt = 0;
-      active &&
-      isCurrentScope(scope) &&
-      currentRequest === availabilityRequestId &&
-      result.pending &&
-      attempt < 120;
-      attempt++
-    ) {
-      await new Promise<void>(resolve => window.setTimeout(resolve, 1000));
+    for (let attempt = 0; isCurrent(); attempt++) {
+      const result = await fetchResourceQueue(scope);
+      if (!isCurrent()) return;
 
-      if (
-        !active ||
-        !isCurrentScope(scope) ||
-        currentRequest !== availabilityRequestId
-      )
+      lastAppliedAvailability = currentRequest;
+      canReset.value = !result.pending && result.hasResettableChanges === true;
+      canForm.value = !result.pending;
+      if (!result.pending || (attempt >= 120 && !restoring.value)) {
+        tasks.value = result.tasks ?? [];
+        workdays.value = result.dailyWorkMinutes ?? {};
+        if (!result.pending) {
+          confirmedRevision.value = result.revision;
+          confirmedOrder.value = result.items.map(item => ({
+            operationPositionId: item.operationPositionId,
+            assignmentId: item.assignmentId,
+            taskId: item.taskId
+          }));
+        }
         return;
-
-      result = await fetchResourceQueue(scope);
-    }
-
-    // Запоздавший ответ прежней страницы не должен включить её кнопку.
-    if (
-      active &&
-      currentRequest === availabilityRequestId &&
-      isCurrentScope(scope)
-    ) {
-      canReset.value = result.hasResettableChanges === true && !result.pending;
-      tasks.value = result.tasks ?? [];
-      workdays.value = result.dailyWorkMinutes ?? {};
-      // Ответ проверки, начатой до переноса, не отменяет новый порядок.
-      if (currentMutation === mutationId && !result.pending) {
-        confirmedRevision.value = result.revision;
-        confirmedOrder.value = result.items.map(item => ({
-          operationPositionId: item.operationPositionId,
-          assignmentId: item.assignmentId,
-          taskId: item.taskId
-        }));
       }
+
+      await new Promise<void>(resolve => window.setTimeout(resolve, 1000));
     }
   };
 
   watch(
     [() => getScope().entityType, () => getScope().resourceId],
-    async (): Promise<void> => {
+    (): void => {
       // Персональные даты прежнего исполнителя нельзя применять к следующему.
       tasks.value = [];
       workdays.value = {};
@@ -122,14 +111,21 @@ export const useResourceProductionQueue = (
       order.value = null;
       confirmedOrder.value = null;
       confirmedRevision.value = null;
+      canReset.value = false;
+      canForm.value = false;
       requestId++;
       mutationId++;
-      try {
-        // Новый ресурс всегда проверяем до первого доступного сброса.
-        await refreshResetAvailability();
-      } catch {
-        showMessage('', 'Не удалось проверить доступность сброса', 'e');
-      }
+      const scope = getScope();
+      restoring.value = scope.resourceId > 0;
+      // Таблица станка может дождаться этого же чтения перед запросом дат.
+      initialCalculation = refreshResetAvailability()
+        .catch((): void => {
+          if (isCurrentScope(scope))
+            showMessage('', 'Не удалось проверить доступность сброса', 'e');
+        })
+        .finally((): void => {
+          if (isCurrentScope(scope)) restoring.value = false;
+        });
     },
     { immediate: true }
   );
@@ -380,6 +376,8 @@ export const useResourceProductionQueue = (
     order,
     confirmedOrder,
     confirmedRevision,
+    restoring,
+    waitForInitialCalculation: (): Promise<void> => initialCalculation,
     tasks,
     workdays,
     /** Перевод сохраняется сервером до открытия автоматического списка. */
@@ -422,6 +420,33 @@ export const useResourceProductionQueue = (
     snapshot,
     busy,
     canReset,
+    canForm,
+    /** Использует подтверждённую ревизию и обновляет таблицу после пересчёта. */
+    formExecutorQueue: async (): Promise<void> => {
+      const revision = confirmedRevision.value;
+      if (busy.value || !canForm.value || revision === null) return;
+      const scope = getScope();
+      const currentRequest = ++mutationId;
+      requestId++;
+      busy.value = true;
+
+      try {
+        const result = await fetchFormExecutorQueue({ ...scope, revision });
+        if (isCurrentRequest(scope, currentRequest))
+          await settle(result, currentRequest);
+      } catch (error) {
+        // При конфликте показываем новые даты и порядок до следующего нажатия.
+        if (
+          isCurrentRequest(scope, currentRequest) &&
+          isClientError(error) &&
+          error.status === 409
+        )
+          await onChanged();
+        throw error;
+      } finally {
+        busy.value = false;
+      }
+    },
     refreshResetAvailability,
     load,
     move,

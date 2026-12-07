@@ -17,6 +17,7 @@ import {
   ModelStartDetalTime,
   IGetByEquipment,
   IGetByUser,
+  HolidayConfig,
   ITotalTimeData,
   GetProductionTaskByUserDtoZodType,
   GetProductionTaskDtoZodType,
@@ -264,6 +265,7 @@ const useProductionTask = () => {
     queueViolation?: ResourceQueueRef | null;
     queueViolations?: ResourceQueueRef[];
     queueRows?: ResourceQueueTableRow[];
+    queueCalendar?: HolidayConfig;
     positions: IGetByUser[];
     totalData: ITotalTimeData;
     user: ModelUser;
@@ -590,6 +592,19 @@ const useProductionTask = () => {
   ): Promise<ResourceQueueSnapshot> => {
     const result = await serverApi.put(
       '/production-task/resource-queue/order',
+      data,
+      { parsed: true }
+    );
+
+    return parseResourceQueueSnapshot(result);
+  };
+
+  /** Расставляет полную очередь исполнителя по срокам и текущей просрочке. */
+  const fetchFormExecutorQueue = async (
+    data: Omit<ResourceQueueReset, 'source'>
+  ): Promise<ResourceQueueSnapshot> => {
+    const result = await serverApi.put(
+      '/production-task/resource-queue/form-executor',
       data,
       { parsed: true }
     );
@@ -1010,6 +1025,7 @@ const useProductionTask = () => {
     fetchResourceTaskStart,
     fetchMoveResourceQueue,
     fetchResetResourceQueue,
+    fetchFormExecutorQueue,
     fetchNeedsByProductionTask,
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,

@@ -1203,8 +1203,8 @@
                   <!-- № Заказа -->
                   <col style="width: clamp(300px, 680px, 100%)" />
 
-                  <!-- Дата заказа -->
-                  <col style="width: 90px" />
+                  <!-- Последнее изменение заказа: дата и время -->
+                  <col style="width: 160px" />
 
                   <!-- Требуемое время готовности -->
                   <col style="width: 160px" />
@@ -1239,7 +1239,7 @@
                       data-testid="ModalShipmentsToIzed-TheadSclad-Date"
                       data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"
                     >
-                      {{ $tt('orderList.table.headers.dateOrder') }}
+                      {{ $tt('orderList.table.headers.lastOrderChange') }}
                     </YTableTh>
 
                     <YTableTh
@@ -1310,10 +1310,12 @@
                       class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                       data-testid="ModalShipmentsToIzed-TbodySclad-DateOrder"
                     >
+                      <!-- Если заказ ещё не изменяли, показываем время его создания. -->
                       {{
-                        work?.stock_order?.date_order
-                          ? getLocalDate(work?.stock_order?.date_order)
-                          : '-'
+                        getLocalDateAndTime(
+                          work?.stock_order?.updatedAt ||
+                            work?.stock_order?.createdAt
+                        )
                       }}
                     </YTableTd>
 

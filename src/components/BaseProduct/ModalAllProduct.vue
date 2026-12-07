@@ -2,11 +2,11 @@
   <ModalRight
     class="modal-all-product"
     v-bind="props"
-    data-tour-id="ModalAllProduct-Main"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalAllProduct-Main' : undefined"
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     @close="closeModal"
-    @unmount-support="startThisTour"
   >
     <template #title>Выбрать изделие</template>
 
@@ -14,6 +14,7 @@
       <TableProduct
         class="modal-add-product__table"
         data-testid="ModalAllProducts-TableProduct"
+        data-tour-id="ModalAllProduct-Products"
         light
         :status="state.status"
         @unmount-db-set="infoModalProduct"
@@ -77,7 +78,8 @@ const productStore = useProductStore();
 const emits = defineEmits(['unmount', 'close']);
 
 const props = withDefaults(defineProps<IYModal & IDataTestidProp>(), {
-  dataTestid: 'ModalAllProduct'
+  dataTestid: 'ModalAllProduct',
+  width: 'min(700px, 100vw)'
 });
 
 const state = reactive({
@@ -141,11 +143,7 @@ const { startThisTour } = useTour(
   display: grid;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--surface-overlay);
   gap: 20px;
-}
-.modal-all-product {
-  --width: 27.5vw;
 }
 :deep(div.table-yui-kit__border) {
   margin: 0;

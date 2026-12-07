@@ -1,5 +1,17 @@
+diff --git a/dist/components/Calendar/interfaces/interfaces.d.ts b/dist/components/Calendar/interfaces/interfaces.d.ts
+index 5e90585..b03f83f 100644
+--- a/dist/components/Calendar/interfaces/interfaces.d.ts
++++ b/dist/components/Calendar/interfaces/interfaces.d.ts
+@@ -24,6 +24,7 @@ export interface IDatePickerProps extends IDatePickerBaseProps {
+     startDate?: Date | null;
+     endDate?: Date | null;
+     isSelectTime?: boolean;
++    showTodayButton?: boolean;
+ }
+ export type DateTimePickerUnit = 'hours' | 'minutes';
+ export interface IDateTimePickerAddition {
 diff --git a/dist/components/InputNumber/InputNumber.vue.d.ts b/dist/components/InputNumber/InputNumber.vue.d.ts
-index a5352e5274e09134b4bae174a7aebf3aa51efed7..17bdedf761ebec528a073eb8df3531d8fde5e0d2 100644
+index a5352e5..17bdedf 100644
 --- a/dist/components/InputNumber/InputNumber.vue.d.ts
 +++ b/dist/components/InputNumber/InputNumber.vue.d.ts
 @@ -9,6 +9,7 @@ declare const _default: import('vue').DefineComponent<import('vue').ExtractPropT
@@ -27,7 +39,7 @@ index a5352e5274e09134b4bae174a7aebf3aa51efed7..17bdedf761ebec528a073eb8df3531d8
  }, {}, {}, {}, string, import('vue').ComponentProvideOptions, true, {}, any>;
  export default _default;
 diff --git a/dist/components/InputNumber/interface/interface.d.ts b/dist/components/InputNumber/interface/interface.d.ts
-index d2ff4bb3fcf3fdae6aca9f0a4aabdc5ef362237a..a6152c72fc323279de509ed91d21f0a3345b2cf8 100644
+index d2ff4bb..a6152c7 100644
 --- a/dist/components/InputNumber/interface/interface.d.ts
 +++ b/dist/components/InputNumber/interface/interface.d.ts
 @@ -10,6 +10,8 @@ export interface IInputNumberProps extends IDataTestIdProp {
@@ -40,7 +52,7 @@ index d2ff4bb3fcf3fdae6aca9f0a4aabdc5ef362237a..a6152c72fc323279de509ed91d21f0a3
  }
  export interface IState {
 diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
-index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f820e31de 100644
+index fa62465..37465bd 100644
 --- a/dist/sep-yui.mjs
 +++ b/dist/sep-yui.mjs
 @@ -15568,7 +15568,7 @@ const RAg = ["data-testid"], HAg = ["data-testid"], MAg = ["data-testid"], fAg =
@@ -256,7 +268,15 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
          }, [
            dg(Lg, {
              name: Q(bg).chevronDown,
-@@ -57583,7 +57645,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57555,6 +57617,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+     startDate: {},
+     endDate: {},
+     isSelectTime: { type: Boolean },
++    showTodayButton: { type: Boolean },
+     isRange: { type: Boolean },
+     isSmall: { type: Boolean },
+     disabled: { type: Boolean },
+@@ -57583,10 +57646,11 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
          period: "Выбор даты и времени",
          date: "Установка даты",
          time: "Установка времени",
@@ -265,7 +285,11 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
          clear: "Очистить дату и время",
          clock: "Показать циферблат",
          keyboard: "Ввести время с клавиатуры",
-@@ -57594,7 +57656,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
++        today: "Сегодня",
+         cancel: "Отменить",
+         reset: "Сбросить",
+         save: "Сохранить"
+@@ -57594,10 +57658,11 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
          period: "Select date and time",
          date: "Set date",
          time: "Set time",
@@ -274,7 +298,11 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
          clear: "Clear date and time",
          clock: "Show clock",
          keyboard: "Enter time with keyboard",
-@@ -57606,45 +57668,45 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
++        today: "Today",
+         cancel: "Cancel",
+         reset: "Reset",
+         save: "Save"
+@@ -57606,45 +57671,61 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
        if (!n.value) return null;
        const P = Math.round(m.value * 60);
        return new Date(n.value.getTime() + P * 6e4);
@@ -322,6 +350,22 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
 -      I.disabled || (M(null), R(!0));
 +    }, x = () => {
 +      I.disabled || (M(null), X(!0));
++    };
++    const calendarViewKey = K(0);
++    const { now, resume, pause } = fH({ controls: true, interval: 1000 });
++    hg(() => i.value && I.showTodayButton, open => {
++      if (open) {
++        now.value = new Date();
++        resume();
++      } else {
++        pause();
++      }
++    }, { immediate: true });
++    const canSelectToday = gg(() => !!I.showTodayButton && !!n.value && w(n.value) !== w(now.value));
++    const selectToday = () => {
++      y(new Date());
++      calendarViewKey.value++;
++      A.value?.focus({ preventScroll: true });
      };
      return hg(
        () => t.value,
@@ -335,7 +379,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
        }
      ), (P, Cg) => (F(), E("div", {
        class: kg(["date-time-picker-yui-kit__wrapper", { "date-time-picker-yui-kit__wrapper_titled": I.title }]),
-@@ -57662,7 +57724,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57662,7 +57743,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
        dg(jH, {
          open: i.value && !I.disabled,
          "fit-viewport": "",
@@ -344,7 +388,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
        }, {
          trigger: Dg(() => [
            $("div", {
-@@ -57682,7 +57744,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57682,7 +57763,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                "aria-haspopup": "dialog",
                "aria-expanded": i.value,
                "data-testid": `${I.dataTestid}-Choose-HeaderBtn-Trigger`,
@@ -353,7 +397,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
              }, [
                dg(Lg, {
                  name: Q(bg).calendar
-@@ -57698,7 +57760,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57698,7 +57779,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                "aria-haspopup": "dialog",
                "aria-expanded": i.value,
                "data-testid": `${I.dataTestid}-Choose-Time-Trigger`,
@@ -362,7 +406,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
              }, [
                dg(Lg, {
                  name: Q(bg).time
-@@ -57711,7 +57773,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57711,7 +57792,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                disabled: I.disabled,
                "aria-label": G.value.clear,
                "data-testid": `${I.dataTestid}-Choose-Button-Clear`,
@@ -371,7 +415,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
              }, [
                dg(Lg, {
                  name: Q(bg).crossSmall,
-@@ -57722,7 +57784,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57722,7 +57803,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
            ], 10, d_g)
          ]),
          default: Dg(() => {
@@ -380,7 +424,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
            return [
              $("div", {
                ref_key: "panel",
-@@ -57732,7 +57794,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57732,7 +57813,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                "aria-label": I.title || G.value.period,
                tabindex: "-1",
                "data-testid": `${I.dataTestid}-Panel`,
@@ -389,7 +433,29 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
              }, [
                I.title ? (F(), E("div", u_g, $g(I.title), 1)) : Bg("", !0),
                $("div", b_g, [
-@@ -57747,7 +57809,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57740,14 +57821,28 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+                   role: "group",
+                   "aria-label": G.value.date
+                 }, [
+-                  $("div", G_g, $g(G.value.date), 1),
++                  $("div", G_g, [
++                    AC($g(G.value.date), 1),
++                    canSelectToday.value ? (F(), Ug(VI, {
++                      key: "today",
++                      style: { marginInlineStart: "auto" },
++                      type: Q(yI).secondary,
++                      size: Q(vI).little,
++                      "data-testid": `${I.dataTestid}-Today`,
++                      onClick: II(selectToday, ["stop"])
++                    }, {
++                      default: Dg(() => [AC($g(G.value.today), 1)]),
++                      _: 1
++                    }, 8, ["type", "size", "data-testid"])) : Bg("", true),
++                  ]),
+                   dg(vT, {
++                    key: calendarViewKey.value,
+                     date: n.value,
+                     "start-date": I.startDate,
                      "end-date": I.endDate,
                      locale: I.locale,
                      "data-testid": `${I.dataTestid}-Component`,
@@ -398,7 +464,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
                    }, null, 8, ["date", "start-date", "end-date", "locale", "data-testid"])
                  ], 8, h_g),
                  $("div", {
-@@ -57757,7 +57819,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57757,7 +57852,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                    $("div", w_g, $g(G.value.time), 1),
                    $("div", {
                      class: "date-time-picker-yui-kit__time-editor",
@@ -407,7 +473,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
                    }, [
                      dg(Ly, {
                        ref_key: "timePicker",
-@@ -57774,6 +57836,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57774,6 +57869,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                          id: `${Q(d)}-additional-time`,
                          class: "date-time-picker-yui-kit__addition-input",
                          "input-message": "",
@@ -415,7 +481,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
                          disabled: I.disabled,
                          max: 8760,
                          min: -8760,
-@@ -57790,7 +57853,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57790,7 +57886,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                    class: "date-time-picker-yui-kit__clock-switch",
                    type: Q(yI).ghost,
                    size: Q(vI).little,
@@ -424,7 +490,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
                    "aria-pressed": ((j = o.value) == null ? void 0 : j.isClockOpen) ?? !1,
                    "data-testid": `${I.dataTestid}-Clock-Switch`,
                    onClick: Cg[4] || (Cg[4] = II((lg) => {
-@@ -57812,7 +57875,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57812,7 +57908,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                    type: Q(yI).ghost,
                    size: Q(vI).little,
                    "data-testid": `${I.dataTestid}-Cancel`,
@@ -433,7 +499,7 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
                  }, {
                    default: Dg(() => [
                      AC($g(G.value.cancel), 1)
-@@ -57823,7 +57886,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+@@ -57823,7 +57919,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
                    type: Q(yI).secondary,
                    size: Q(vI).little,
                    "data-testid": `${I.dataTestid}-Reset`,
@@ -442,3 +508,24 @@ index fa62465fe872b640e4e8784660587daa63a7f38f..5d8adb721022c5f7023b6b582b59003f
                  }, {
                    default: Dg(() => [
                      AC($g(G.value.reset), 1)
+@@ -57863,6 +57959,7 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+     startDate: {},
+     endDate: {},
+     isSelectTime: { type: Boolean },
++    showTodayButton: { type: Boolean },
+     isRange: { type: Boolean },
+     isSmall: { type: Boolean },
+     disabled: { type: Boolean },
+@@ -57929,10 +58026,11 @@ const zT = (e) => e instanceof Date && !isNaN(e.getTime()), TT = (e) => {
+       locale: I.locale,
+       "is-small": I.isSmall,
+       "initial-additional-hours": I.initialAdditionalHours,
++      "show-today-button": I.showTodayButton,
+       "data-testid": `${I.dataTestid}-DataPicker`,
+       onClick: s[4] || (s[4] = (o) => t("click")),
+       onChange: n
+-    }, null, 8, ["modelValue", "title", "disabled", "start-date", "end-date", "locale", "is-small", "initial-additional-hours", "data-testid"])) : (F(), Ug(o_g, {
++    }, null, 8, ["modelValue", "title", "disabled", "start-date", "end-date", "locale", "is-small", "initial-additional-hours", "show-today-button", "data-testid"])) : (F(), Ug(o_g, {
+       key: 2,
+       modelValue: C.date,
+       "onUpdate:modelValue": s[5] || (s[5] = (o) => C.date = o),

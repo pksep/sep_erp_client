@@ -10,18 +10,21 @@
       >
         <YTableTh
           class="parent-filter-table__th parent-filter-table__header-designation"
+          data-tour-id="ParentFilterTable-Designation"
           :data-testid="`${props.dataTestid}-Thead-Designation`"
           >{{ $tt('parentFilter.table.designation') }}
         </YTableTh>
 
         <YTableTh
           class="parent-filter-table__th parent-filter-table__header-name"
+          data-tour-id="ParentFilterTable-Name"
           :data-testid="`${props.dataTestid}-Thead-Name`"
           >{{ $tt('parentFilter.table.name') }}</YTableTh
         >
 
         <YTableTh
           class="parent-filter-table__th parent-filter-table__header-remove"
+          data-tour-id="ParentFilterTable-Remove"
           :data-testid="`${props.dataTestid}-Thead-Remove`"
         />
       </YHeadTableRow>

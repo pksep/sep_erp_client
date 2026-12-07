@@ -3,6 +3,7 @@
     class="modal-add-operation"
     width="1170px"
     :data-testid="`${dataTestid}-Modal`"
+    :data-tour-id="props.open ? 'ModalAddOperation-Main' : undefined"
     :loader="state.loader"
     :open
     @close="closeModal"
@@ -18,13 +19,15 @@
           class="modal-add-operation__header"
           :data-testid="`${dataTestid}-Header`"
         >
-          <h3
+          <BaseTitle
             class="modal-add-operation__title"
+            data-tour-id="ModalAddOperation-Heading"
             :data-testid="`${dataTestid}-OperationTitle`"
+            @unmount-support="startThisTour"
           >
             {{ props.operation?.id ? 'Изменение' : 'Добавление' }} операции
             технологического процесса
-          </h3>
+          </BaseTitle>
 
           <div
             class="modal-add-operation__options"
@@ -46,6 +49,7 @@
                   <YBaseFilter
                     v-model="defaultOption"
                     class="modal-add-operation__select"
+                    data-tour-id="ModalAddOperation-OperationType"
                     default-option="Не выбран"
                     title="Тип операции:"
                     is-search
@@ -64,6 +68,7 @@
             <RowLabel
               class="modal-add-operation__type-start-time"
               data-print-field="workStartCalcType"
+              data-tour-id="ModalAddOperation-WorkStart"
               :data-testid="`${dataTestid}-Operation-TypeStartTime`"
             >
               <template #title>
@@ -89,6 +94,7 @@
             >
               <div
                 data-print-field="preTime"
+                data-tour-id="ModalAddOperation-PreparationTime"
                 :data-testid="`${dataTestid}-PreTime`"
               >
                 <span :data-testid="`${dataTestid}-PreTimeLabel`"
@@ -100,6 +106,7 @@
               </div>
               <div
                 data-print-field="helperTime"
+                data-tour-id="ModalAddOperation-AuxiliaryTime"
                 :data-testid="`${dataTestid}-HelperTime`"
               >
                 <span :data-testid="`${dataTestid}-HelperTimeLabel`"
@@ -111,6 +118,7 @@
               </div>
               <div
                 data-print-field="mainTime"
+                data-tour-id="ModalAddOperation-MainTime"
                 :data-testid="`${dataTestid}-MainTime-Wrapper`"
               >
                 <span :data-testid="`${dataTestid}-MainTimeLabel`"
@@ -125,6 +133,7 @@
               </div>
               <div
                 data-print-field="totalTime"
+                data-tour-id="ModalAddOperation-TotalTime"
                 :data-testid="`${dataTestid}-TotalTime-Wrapper`"
               >
                 <span :data-testid="`${dataTestid}-TotalTimeLabel`"
@@ -174,6 +183,7 @@
                     <YTableTh
                       class="modal-add-operation__th"
                       data-excel-column="equipment"
+                      data-tour-id="ModalAddOperation-Equipment"
                       :class="{
                         'selected-th': selectedExcelColumns.has('equipment')
                       }"
@@ -217,6 +227,7 @@
 
               <YButton
                 class="modal-add-operation__recource-button"
+                data-tour-id="ModalAddOperation-AddEquipment"
                 size="small"
                 :data-testid="`${dataTestid}-AddEquipmentBtn`"
                 @click="addAttachment('eq')"
@@ -258,6 +269,7 @@
                     <YTableTh
                       class="modal-add-operation__th"
                       data-excel-column="instrument"
+                      data-tour-id="ModalAddOperation-Tools"
                       :class="{
                         'selected-th': selectedExcelColumns.has('instrument')
                       }"
@@ -302,6 +314,7 @@
 
               <YButton
                 class="modal-add-operation__recource-button"
+                data-tour-id="ModalAddOperation-AddTools"
                 size="small"
                 :data-testid="`${dataTestid}-AddToolsBtn`"
                 @click="addAttachment('instrument')"
@@ -343,6 +356,7 @@
                     <YTableTh
                       class="modal-add-operation__th"
                       data-excel-column="tooling"
+                      data-tour-id="ModalAddOperation-Tooling"
                       :class="{
                         'selected-th': selectedExcelColumns.has('tooling')
                       }"
@@ -387,6 +401,7 @@
 
               <YButton
                 class="modal-add-operation__recource-button"
+                data-tour-id="ModalAddOperation-AddTooling"
                 size="small"
                 :data-testid="`${dataTestid}-AddToolingBtn`"
                 @click="addAttachment('instrumentOsn')"
@@ -428,6 +443,7 @@
                     <YTableTh
                       class="modal-add-operation__th"
                       data-excel-column="measuringInstrument"
+                      data-tour-id="ModalAddOperation-MeasuringTools"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'measuringInstrument'
@@ -474,6 +490,7 @@
 
               <YButton
                 class="modal-add-operation__recource-button"
+                data-tour-id="ModalAddOperation-AddMeasuringTools"
                 size="small"
                 :data-testid="`${dataTestid}-AddResourcesBtn`"
                 @click="addAttachment('instrumentMer')"
@@ -503,6 +520,7 @@
           <YTextarea
             v-model="state.description"
             class="secondary modal-add-operation__textarea"
+            data-tour-id="ModalAddOperation-Description"
             maxlength="250"
             placeholder="Введите примечание"
             :data-testid="`${dataTestid}-DescriptionInput`"
@@ -533,6 +551,7 @@
           class="base-modal__section-button base-modal__section-button_return"
         >
           <YButton
+            data-tour-id="ModalAddOperation-Cancel"
             type="outline"
             :data-testid="`${dataTestid}-CancelButton`"
             @click="closeModal"
@@ -541,6 +560,7 @@
           </YButton>
 
           <YButton
+            data-tour-id="ModalAddOperation-Save"
             type="outline"
             :data-testid="`${dataTestid}-SaveButton`"
             :disabled="isDisabledSave"
@@ -554,6 +574,7 @@
           <HtmlTablePrintControl
             button-size="medium"
             class="base-modal__button base-modal__button_print"
+            data-tour-id="ModalAddOperation-Print"
             print-target="#modal-operation-content"
             selection-key="components/BaseDetal/ModalAddOperation:print"
             type="outline"
@@ -568,6 +589,7 @@
             v-if="props.open"
             button-size="medium"
             button-type="outline"
+            data-tour-id="ModalAddOperation-ExcelExport"
             selection-key="components/BaseDetal/ModalAddOperation:excel"
             right-modal
             :column-definitions="OperationCardExcelColumnDefinitions"
@@ -584,6 +606,9 @@
 </template>
 <script setup lang="ts">
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalAddOperationTour } from './modal-add-operation.tour';
 /**
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
@@ -639,6 +664,10 @@ const props = withDefaults(defineProps<IModalAddOperationProps>(), {
   isCanUpdateTechProcess: false
 });
 const emits = defineEmits<IModalAddOperationEmit>();
+const { startThisTour } = useTour(
+  'modal-add-operation-tour',
+  modalAddOperationTour
+);
 const defaultOption = ref(null);
 
 const savedExcelSnapshot = ref<string | null>(null);
@@ -1009,9 +1038,17 @@ onUnmounted(() => {
 }
 
 .modal-add-operation__title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: bold;
+  --base-title-font-size: 20px;
+
+  & :deep(.base-title__title) {
+    font-weight: 700;
+  }
+}
+
+@media print {
+  .modal-add-operation__title :deep(.base-title__icon) {
+    display: none;
+  }
 }
 
 .modal-add-operation__options {
@@ -1073,13 +1110,6 @@ onUnmounted(() => {
   right: 8px;
   margin-right: 0;
   transform: translateY(-50%);
-}
-
-h3 {
-  margin: 0 0 14px;
-  font-weight: 400;
-  font-size: 18px;
-  line-height: 100%;
 }
 
 .modal-add-operation__filter-wrapper {

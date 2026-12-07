@@ -105,3 +105,16 @@ await store.updateColumn(7, { color: '#ffffff' });
 assert.equal(store.columns[0].movePermission, 'creators_only');
 assert.equal('movePermission' in requested, false);
 console.log('Column permission store scenarios passed');
+
+// Открытие и закрытие проекта меняют снимок колонок, но не сам каталог.
+const revision = store.columnCatalogRevision;
+store.resetProjectState();
+store.columns = [{ ...snapshot, status: null, movePermission: 'any_actions' }];
+assert.equal(store.columnCatalogRevision, revision);
+await store.updateColumn(7, { title: 'Updated title' });
+store.applyColumnUpdated({ ...snapshot, title: 'Updated title' });
+await store.updateColumn(7, { color: '#ffffff' });
+assert.equal(store.columnCatalogRevision, revision + 1);
+store.applyColumnDeleted({ id: 7 });
+store.applyColumnDeleted({ id: 7 });
+assert.equal(store.columnCatalogRevision, revision + 2);

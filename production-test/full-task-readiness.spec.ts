@@ -74,6 +74,9 @@ describe.each([
 
     await flushPromises();
     // Пустые служебные заголовки выбора строк не входят в блок дат.
+    const isOnlineBoard = component !== MetalloworkingTable;
+    const timeUnit = isOnlineBoard ? 'чч:мм' : 'ч';
+
     expect(
       wrapper
         .findAll('th')
@@ -83,22 +86,31 @@ describe.each([
       component === OperationTableProductionMO
         ? 'Начало работ сборки'
         : 'Начало работ',
-      'Просрочка готовности начала работ, ч',
-      'Просрочка расчётного начала работ, ч'
+      `Просрочка готовности начала работ, ${timeUnit}`,
+      `Просрочка расчётного начала работ, ${timeUnit}`
     ]);
-    expect(wrapper.text()).toContain('Просрочка готовности начала работ, ч');
+    expect(wrapper.text()).toContain(
+      `Просрочка готовности начала работ, ${timeUnit}`
+    );
     const selector =
       '[data-testid$="tdWorkStartReadinessDelay"], [data-testid$="Row0-WorkStartReadinessDelay"]';
-    expect(wrapper.get(selector).text()).toBe('-1.50');
+    expect(wrapper.get(selector).text()).toBe(
+      isOnlineBoard ? '-01:30' : '-1.50'
+    );
+    expect(wrapper.get(selector).classes()).toContain('color_red');
     for (const [delay, text] of [
-      [120, '2.00'],
-      [0, '0.00'],
+      [120, isOnlineBoard ? '02:00' : '2.00'],
+      [0, isOnlineBoard ? '00:00' : '0.00'],
       [null, '-']
     ] as const) {
       await wrapper.setProps({
         items: [{ ...item, workStartReadinessDelay: delay }]
       });
       expect(wrapper.get(selector).text()).toBe(text);
+      expect(wrapper.get(selector).classes()).not.toContain('color_red');
+      expect(wrapper.get(selector).classes().includes('color_green')).toBe(
+        delay !== null
+      );
     }
   });
 });

@@ -15,34 +15,22 @@
     </summary>
     <div class="projects-tasks-section__body">
       <div class="projects-tasks-section__actions">
-        <div
-          class="projects-tasks-section__filter"
-          :style="{ '--status-filter-anchor': `--personal-status-${scope}` }"
-        >
-          <YFilterTag
-            default-value="Все статусы"
-            title=""
-            show-clear-button
-            :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
-            :icon-name="''"
-            :max-show-count="1"
-            :options="statusOptions"
-            :selected-values="selectedStatuses"
-            @change="setStatuses"
-          />
-        </div>
         <YBaseFilter
-          class="projects-tasks-section__column-filter"
-          default-option="Все колонки"
+          v-for="filter in filterGroups"
+          :key="filter.field"
+          class="projects-tasks-section__filter"
           title=""
           is-posible-to-clear
           is-search
           is-show-mini-options
-          :data-testid="`ProjectsPage-Tasks-${scope}-ColumnFilter`"
-          :disabled="!state.columnOptions.length && !selectedColumnIds.length"
-          :model-value="selectedColumnKeys"
-          :options="columnOptions"
-          @update:model-value="setColumns"
+          :data-testid="`ProjectsPage-Tasks-${scope}-${filter.testId}`"
+          :default-option="filter.label"
+          :disabled="
+            !filter.options.length && !selectedFilters[filter.field].length
+          "
+          :model-value="selectedFilters[filter.field].map(String)"
+          :options="filter.options"
+          @update:model-value="value => setFilter(filter.field, value)"
         />
         <CommentCounter
           v-if="sectionComments.loaded && sectionComments.unread > 0"
@@ -90,7 +78,7 @@
                     ? activeSort.descending
                     : undefined
                 "
-                @unmount-change="setDateSort(column.sortField, $event)"
+                @unmount-change="setTaskSort(column.sortField, $event)"
               >
                 {{ column.label }}
               </TableThSort>
@@ -168,6 +156,10 @@
                 {{ formatTaskDate(item.task[column.sortField]) }}
               </YTooltip>
             </YTableTd>
+            <YTableTd>{{ item.task.timeNormMinutes ?? '-' }}</YTableTd>
+            <YTableTd>{{
+              formatTaskProductionDelayMinutes(productionDelay(item))
+            }}</YTableTd>
             <YTableTd>
               <YTooltip
                 v-if="item.task.assigneeIds.length"
@@ -188,18 +180,6 @@
             <YTableTd>{{
               columnById.get(item.task.columnId ?? 0)?.title ?? 'Нет данных'
             }}</YTableTd>
-            <YTableTd>
-              <YBadges
-                :text="
-                  statusByValue.get(item.columnStatus ?? '')?.label ??
-                  'Без статуса'
-                "
-                :type="
-                  statusByValue.get(item.columnStatus ?? '')?.type ??
-                  BadgesTypeEnum.disabled
-                "
-              />
-            </YTableTd>
           </YTableRow>
           <YTableRow
             v-for="index in state.loading ? 3 : 0"
@@ -224,7 +204,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
-import { BadgesTypeEnum } from '@pksep/yui';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
@@ -238,9 +217,14 @@ import TaskCardCounters from './TaskCardCounters.vue';
 import TaskPrioritySelect from './TaskPrioritySelect.vue';
 import TaskTagsSelect from './TaskTagsSelect.vue';
 import type {
+  IPersonalTaskColumnOption,
+  IPersonalTaskFilterGroup,
   IPersonalTaskItem,
+  IPersonalTaskQuery,
   IPersonalTaskSectionProps,
   IPersonalTaskSort,
+  TPersonalTaskFilterField,
+  TPersonalTaskFilters,
   TPersonalTaskSortField
 } from './interface/personal-task';
 import { usePersonalTaskList } from './composables/usePersonalTaskList';
@@ -249,28 +233,15 @@ import { getGanttSelfUser } from './utils/projects-gantt';
 import { useProjectsSectionPreferences } from './composables/useProjectsSectionPreferences';
 import CommentCounter from '@/components/Comments/CommentCounter.vue';
 import { useTaskCommentCountersStore } from '@/stores/task-comment-counters';
-import { COLUMN_STATUS_OPTIONS } from './utils/column-status';
+import {
+  formatTaskProductionDelayMinutes,
+  getTaskCalculatedFinish,
+  getTaskProductionDelayMinutes
+} from './utils/task-production-delay';
 
 const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
 const sectionPreferences = useProjectsSectionPreferences();
-const selectedStatuses = computed(() =>
-  sectionPreferences.statuses(props.scope)
-);
-
-/** Сохраняет только допустимые статусы из выбора в фильтре. */
-function setStatuses(values: string[]): void {
-  sectionPreferences.rememberStatuses(props.scope, values);
-}
-
-const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
-  value: option.value,
-  label: option.label,
-  type: BadgesTypeEnum[option.type]
-}));
-const statusByValue = new Map<string, (typeof statusOptions)[number]>(
-  statusOptions.map(option => [option.value, option])
-);
 const dateColumns = [
   { label: 'Дата начала работ', width: '116px', sortField: 'startDate' },
   { label: 'Требуемое время готовности', width: '132px', sortField: 'dueDate' }
@@ -281,41 +252,62 @@ const tableColumns = [
   { label: 'Приоритет', width: '124px' },
   { label: 'Теги', width: '92px' },
   ...dateColumns,
+  { label: 'Норма времени, мин', width: '108px' },
+  {
+    label: 'Просрочка изготовления, ч',
+    width: '125px',
+    sortField: 'productionDelay'
+  },
   { label: 'Исполнители', width: '100px' },
-  { label: 'Колонка', width: '120px' },
-  { label: 'Статус', width: '108px' }
+  { label: 'Колонка', width: '120px' }
 ] as const;
 const defaultSort: IPersonalTaskSort = {
-  field: 'startDate',
+  field: 'dueDate',
   descending: false
 };
 const activeSort = ref<IPersonalTaskSort>(defaultSort);
 const searchInput = ref('');
 const search = ref('');
-const selectedColumnIds = ref<number[]>([]);
-const selectedColumnKeys = computed((): string[] =>
-  selectedColumnIds.value.map(String)
+const selectedFilters = ref<TPersonalTaskFilters>(
+  sectionPreferences.readFilters(props.scope)
+);
+const query = computed(
+  (): IPersonalTaskQuery => ({
+    ...selectedFilters.value,
+    sort: activeSort.value,
+    search: search.value
+  })
 );
 const auth = useAuthStore();
 const dateFormatter = new Intl.DateTimeFormat('ru-RU');
 
 watch(
-  () => auth._sessionRevision,
+  [() => auth.getAuth?.id, () => auth._sessionRevision],
   () => {
-    selectedColumnIds.value = [];
+    selectedFilters.value = sectionPreferences.readFilters(props.scope);
     searchInput.value = '';
     search.value = '';
   },
   { flush: 'sync' }
 );
 
-/** При сбросе срока таблица возвращается к порядку по дате начала работ. */
-function setDateSort(
+/** Просрочка сначала показывает самые отрицательные значения, потом обратный порядок. */
+function setTaskSort(
   field: TPersonalTaskSortField,
   descending: boolean | undefined
 ): void {
+  if (field === 'productionDelay') {
+    activeSort.value =
+      activeSort.value.field !== field
+        ? { field, descending: false }
+        : activeSort.value.descending
+          ? defaultSort
+          : { field, descending: true };
+    return;
+  }
+
   activeSort.value =
-    field === 'dueDate' && descending === undefined
+    field !== defaultSort.field && descending === undefined
       ? defaultSort
       : { field, descending: descending ?? true };
 }
@@ -336,33 +328,116 @@ function formatTaskDate(date: Date | null): string {
     : 'Нет даты';
 }
 
-const { state, loadMore, reload } = usePersonalTaskList(
-  props.scope,
-  selectedStatuses,
-  activeSort,
-  selectedColumnIds,
-  search
-);
+const { state, loadMore } = usePersonalTaskList(props.scope, query);
 const columnById = computed(
-  () => new Map(state.columnOptions.map(column => [column.id, column]))
-);
-const columnOptions = computed(() =>
-  state.columnOptions.map(column => ({
-    key: String(column.id),
-    value: `${column.title} · ${column.projectTitle} / ${column.boardTitle}`
-  }))
+  () => new Map((state.columnOptions ?? []).map(column => [column.id, column]))
 );
 
-/** Различает одноимённые колонки разных досок и принимает штатный сброс фильтра. */
-function setColumns(value: string | string[]): void {
-  const keys = Array.isArray(value) ? value : [value];
+// Проверяем сохранённый выбор только после успешной загрузки справочника этой сессии.
+watch(
+  () => state.columnOptions,
+  columns => {
+    if (!columns) return;
 
-  selectedColumnIds.value = [
-    ...new Set(keys.map(Number).filter(id => columnById.value.has(id)))
-  ];
-}
+    const selected = selectedFilters.value.columnIds;
+    const available = selected.filter(id => columnById.value.has(id));
+    if (available.length === selected.length) return;
+
+    selectedFilters.value = { ...selectedFilters.value, columnIds: available };
+    sectionPreferences.rememberFilters(props.scope, selectedFilters.value);
+  }
+);
 
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
+
+/** Возвращает колонки выбранных проектов, включая колонки без задач. */
+function filterColumns(
+  projectIds: ReadonlySet<number>
+): IPersonalTaskColumnOption[] {
+  const columns = state.columnOptions ?? [];
+  if (!projectIds.size) return columns;
+
+  return columns.filter(column => projectIds.has(column.projectId));
+}
+
+/** Берёт всех участников выбранных проектов, независимо от назначений на задачи. */
+function filterAssignees(projectIds: ReadonlySet<number>): IBoardUserOption[] {
+  if (!projectIds.size) return usersOptions.value;
+
+  const memberIds = new Set(
+    projects.value
+      .filter(project => projectIds.has(project.id))
+      .flatMap(project => project.membersIds)
+  );
+
+  return usersOptions.value.filter(user => memberIds.has(user.key));
+}
+
+/** Принимает множественный выбор и штатный сброс любого фильтра. */
+function setFilter(
+  field: TPersonalTaskFilterField,
+  value: string | string[]
+): void {
+  const keys = Array.isArray(value) ? value : [value];
+  const ids = [
+    ...new Set(
+      keys.map(Number).filter(id => Number.isSafeInteger(id) && id > 0)
+    )
+  ];
+
+  if (field !== 'projectIds') {
+    selectedFilters.value[field] = ids;
+    sectionPreferences.rememberFilters(props.scope, selectedFilters.value);
+    return;
+  }
+
+  const projectIds = new Set(ids);
+  const columnIds = new Set(filterColumns(projectIds).map(column => column.id));
+  const assigneeIds = new Set(
+    filterAssignees(projectIds).map(user => user.key)
+  );
+
+  // Обновляем вместе, чтобы не отправлять запрос со старыми зависимыми фильтрами.
+  selectedFilters.value = {
+    projectIds: ids,
+    columnIds: selectedFilters.value.columnIds.filter(id => columnIds.has(id)),
+    assigneeIds: selectedFilters.value.assigneeIds.filter(id =>
+      assigneeIds.has(String(id))
+    )
+  };
+  sectionPreferences.rememberFilters(props.scope, selectedFilters.value);
+}
+
+const filterGroups = computed((): IPersonalTaskFilterGroup[] => {
+  const projectIds = new Set(selectedFilters.value.projectIds);
+
+  return [
+    {
+      field: 'projectIds',
+      label: 'Все проекты',
+      testId: 'ProjectFilter',
+      options: projects.value.map(project => ({
+        key: String(project.id),
+        value: project.title
+      }))
+    },
+    {
+      field: 'columnIds',
+      label: 'Все колонки',
+      testId: 'ColumnFilter',
+      options: filterColumns(projectIds).map(column => ({
+        key: String(column.id),
+        value: `${column.title} · ${column.projectTitle} / ${column.boardTitle}`
+      }))
+    },
+    {
+      field: 'assigneeIds',
+      label: 'Все исполнители',
+      testId: 'AssigneeFilter',
+      options: filterAssignees(projectIds)
+    }
+  ];
+});
 const board = useTaskBoardStore();
 const commentCounters = useTaskCommentCountersStore();
 const sectionComments = computed(
@@ -375,15 +450,23 @@ let observer: IntersectionObserver | null = null;
 // Уже открытая задача берётся из общего снимка, поэтому изменения модалки видны в строке.
 const visibleItems = computed<IPersonalTaskItem[]>(() => {
   const accessible = new Set(projects.value.map(project => project.id));
-  const selectedColumns = new Set(selectedColumnIds.value);
+  const selectedColumns = new Set(selectedFilters.value.columnIds);
+  const selectedProjects = new Set(selectedFilters.value.projectIds);
+  const selectedAssignees = new Set(
+    selectedFilters.value.assigneeIds.map(String)
+  );
   const snapshots = new Map(board.tasks.map(task => [task.id, task]));
   const columns = new Map(
     board.columns.map(column => [column.id, column.status])
   );
   const self = getGanttSelfUser(usersOptions.value, auth.getAuth?.tabel);
 
-  return state.items
-    .filter(item => accessible.has(item.projectId))
+  const rows = state.items
+    .filter(
+      item =>
+        accessible.has(item.projectId) &&
+        (!selectedProjects.size || selectedProjects.has(item.projectId))
+    )
     .map(item => {
       const snapshot = snapshots.get(item.task.id);
       const snapshotTime = Date.parse(snapshot?.updatedAt ?? '') || 0;
@@ -410,33 +493,56 @@ const visibleItems = computed<IPersonalTaskItem[]>(() => {
     )
     .filter(
       item =>
-        !selectedStatuses.value.length ||
-        (item.columnStatus != null &&
-          selectedStatuses.value.includes(item.columnStatus))
+        !selectedAssignees.size ||
+        item.task.assigneeIds.some(id => selectedAssignees.has(id))
     )
     .filter(
       item =>
         props.scope !== 'assigned' ||
         !self ||
         item.task.assigneeIds.includes(self.key)
-    )
-    .sort((left, right) => {
-      const { field, descending } = activeSort.value;
-      const leftDate = left.task[field]?.getTime();
-      const rightDate = right.task[field]?.getTime();
-      if (leftDate == null || rightDate == null) {
-        return (
-          Number(leftDate == null) - Number(rightDate == null) ||
-          left.task.id - right.task.id
-        );
-      }
+    );
 
+  const { field, descending } = activeSort.value;
+  const values = new Map(
+    rows.map(item => [
+      item.task.id,
+      field === 'productionDelay'
+        ? productionDelay(item)
+        : item.task[field]?.getTime()
+    ])
+  );
+
+  return rows.sort((left, right) => {
+    const leftValue = values.get(left.task.id) ?? null;
+    const rightValue = values.get(right.task.id) ?? null;
+    if (leftValue === null || rightValue === null) {
       return (
-        (descending ? rightDate - leftDate : leftDate - rightDate) ||
+        Number(leftValue === null) - Number(rightValue === null) ||
         left.task.id - right.task.id
       );
-    });
+    }
+
+    return (
+      (descending ? rightValue - leftValue : leftValue - rightValue) ||
+      left.task.id - right.task.id
+    );
+  });
 });
+
+/** Оценивает срок по датам самой задачи, со знаком и единицами таблицы ПЗ. */
+function productionDelay(item: IPersonalTaskItem): number | null {
+  // В производственном планировании завершённые и архивные задачи не участвуют.
+  if (item.columnStatus === 'completed' || item.columnStatus === 'archived')
+    return null;
+
+  const { startDate, dueDate, timeNormMinutes } = item.task;
+
+  return getTaskProductionDelayMinutes(
+    getTaskCalculatedFinish(startDate, timeNormMinutes),
+    dueDate
+  );
+}
 
 /** Сохраняет тот же справочник участников проекта, что строки на его доске. */
 function projectUsers(projectId: number): IBoardUserOption[] {
@@ -515,12 +621,6 @@ watch([sentinel, () => state.loading, () => state.offset], observeSentinel, {
   flush: 'post'
 });
 
-watch(
-  () => board.columns.map(column => `${column.id}:${column.status}`).join(','),
-  () => {
-    void reload();
-  }
-);
 onUnmounted(() => {
   if (countersTimer) clearInterval(countersTimer);
   observer?.disconnect();
@@ -591,57 +691,21 @@ onUnmounted(() => {
 }
 
 .projects-tasks-section__filter {
-  display: flex;
-  flex-shrink: 0;
-}
-
-.projects-tasks-section__column-filter {
   box-sizing: border-box;
   max-width: min(260px, 100%);
   width: auto;
 }
 
-.projects-tasks-section__column-filter :deep(.filter__header) {
+.projects-tasks-section__filter :deep(.filter__header) {
   min-height: 24px;
   height: 100%;
   padding: 0 8px;
   border-radius: 5px;
 }
 
-.projects-tasks-section__column-filter :deep(.filter__options) {
+.projects-tasks-section__filter :deep(.filter__options) {
   width: max-content;
   max-width: min(420px, calc(100vw - 32px));
-}
-
-.projects-tasks-section__filter :deep(.filter-yui-kit) {
-  anchor-name: var(--status-filter-anchor);
-}
-
-/* Фильтры остаются одной высоты при загрузке списка. */
-.projects-tasks-section
-  .projects-tasks-section__filter
-  :deep(.filter-yui-kit__wrapper) {
-  height: auto;
-  min-height: 24px;
-  padding: 0 8px;
-  border-radius: 5px;
-}
-
-.projects-tasks-section__filter :deep(.filter-yui-kit__select-wrapper) {
-  box-sizing: border-box;
-  position: fixed;
-  position-anchor: var(--status-filter-anchor);
-  position-try-fallbacks:
-    flip-block,
-    flip-inline,
-    flip-block flip-inline;
-  top: calc(anchor(bottom) + 5px);
-  left: anchor(left);
-  z-index: 2222;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
 }
 
 .projects-tasks-section__table {
@@ -649,7 +713,7 @@ onUnmounted(() => {
 }
 
 .projects-tasks-section__table :deep(.table__table) {
-  min-width: 1070px;
+  min-width: 1195px;
 }
 
 .projects-tasks-section__table :deep(.table-th) {
