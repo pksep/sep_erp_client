@@ -286,6 +286,7 @@
       :mode="CreateProductionTaskMode.decomposition"
       :open="state.isShowSplitModal"
       :production-operation-type="state.task?.working_type"
+      :submitting="isSplitting"
       @unmount-close="handleCloseSplitModal"
       @unmount-decomposition="submitSplitProductionTask"
     />
@@ -379,6 +380,7 @@ const dateMethods = new DateMethods();
 
 const parallelAssignmentsEnabled = PARALLEL_ASSIGNMENTS_ENABLED;
 const selectedOperationSplitPositionId = ref<number | null>(null);
+const isSplitting = ref(false);
 const {
   fetchProductionTaskById,
   fetchSplitProductionTask,
@@ -1487,13 +1489,15 @@ const handleCloseSplitModal = (): void => {
 const submitSplitProductionTask = async (
   result: SplitProductionTaskDtoZodType
 ): Promise<void> => {
-  if (!state.task) return;
+  // Синхронная блокировка закрывает повторные события даже до обновления props мастера.
+  if (!state.task || isSplitting.value) return;
 
   if (result.positions.length !== 1) {
     showMessage('', 'За один раз можно разделить только одну сущность ПЗ', 'w');
     return;
   }
 
+  isSplitting.value = true;
   state.loader = true;
 
   try {
@@ -1531,6 +1535,7 @@ const submitSplitProductionTask = async (
 
     throw error;
   } finally {
+    isSplitting.value = false;
     state.loader = false;
   }
 };

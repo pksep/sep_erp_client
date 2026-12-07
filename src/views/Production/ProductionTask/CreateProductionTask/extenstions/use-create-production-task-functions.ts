@@ -19,7 +19,6 @@ import {
   PlanForProductionTaskDtoZodType,
   ModelOperation,
   OperationSchema,
-  ModelProductionOperationPos,
   ProductionTaskDeficitFilterEnum,
   SortReadinesEnum
 } from '@pksep/zod-shared';
@@ -620,7 +619,7 @@ export const useCreateProductionTaskFunctions = (
   /** Сохраняет ПЗ или обновляет операции при конфликте актуальности. */
   const saveProductionTask = async (
     isNew: boolean = true,
-    operations: ModelProductionOperationPos
+    operations: IUniqueOperation[]
   ): Promise<any> => {
     if (state.isFectching) return;
 
@@ -786,26 +785,28 @@ export const useCreateProductionTaskFunctions = (
         throw error;
       }
     } finally {
-      // Оба сценария освобождают форму после конфликта, сохраняя прежнюю задержку модалки.
+      // После создания удерживаем блокировку до reload: повторный клик создаст ещё одно ПЗ.
       if (isNew) {
-        state.loader = false;
+        state.loader = Boolean(result);
       } else {
         setTimeout(() => (state.loader = false), 1000);
       }
 
-      state.isFectching = false;
+      // Ошибка разрешает исправление и повторную попытку с прежними назначениями.
+      if (!isNew || !result) state.isFectching = false;
     }
 
     return result;
   };
 
-  // Использование:
+  /** Создаёт ПЗ через общий обработчик сохранения и его блокировку. */
   const createProductionTask = (
-    operations: ModelProductionOperationPos
+    operations: IUniqueOperation[]
   ): Promise<boolean> => saveProductionTask(true, operations);
 
+  /** Добавляет позиции через тот же обработчик сохранения. */
   const addingProductionTask = (
-    operations: ModelProductionOperationPos
+    operations: IUniqueOperation[]
   ): Promise<boolean> => saveProductionTask(false, operations);
 
   /** Формирует назначения и фиксирует исходные операции каждой выбранной сущности. */

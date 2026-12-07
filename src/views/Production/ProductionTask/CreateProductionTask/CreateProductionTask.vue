@@ -167,7 +167,9 @@
               data-testid="CreateProductionTaskFooter-SaveButton"
               data-tour-id="CreateProductionTask-Button-SohranitPz-2"
               size="small"
-              :disabled="!isOperationsWithUsers(operations)"
+              :disabled="
+                !isOperationsWithUsers(operations) || state.isFectching
+              "
               @click="createProductionTask(operations)"
             >
               Сохранить ПЗ
@@ -185,6 +187,7 @@
                 data-testid="CreateProductionTaskFooter-SaveButton"
                 data-tour-id="CreateProductionTask-Button-Otmenit-3"
                 type="outline"
+                :disabled="props.submitting || state.isFectching"
                 @click="handlePreviousOperationStep"
               >
                 Отменить
@@ -194,7 +197,9 @@
                 data-testid="CreateProductionTaskFooter-SaveButton"
                 data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
                 :disabled="
-                  !isOperationsWithUsers(operations) || state.isFectching
+                  !isOperationsWithUsers(operations) ||
+                  state.isFectching ||
+                  props.submitting
                 "
                 @click="handleModalSubmit"
               >
@@ -479,6 +484,9 @@ const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
 
 /** Завершает текущий модальный сценарий штатного мастера создания ПЗ. */
 const handleModalSubmit = async (): Promise<void> => {
+  // Разделение выполняет родительская карточка; её блокировка действует до ответа.
+  if (props.submitting || state.isFectching) return;
+
   if (!isDecomposition.value) {
     // Штатное сохранение добавляемых позиций также обрабатывает конфликт техпроцесса.
     await addingProductionTask(operations.value);
