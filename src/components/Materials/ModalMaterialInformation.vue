@@ -2,19 +2,21 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
-    data-tour-id="ModalMaterialInformation-Main"
+    :data-tour-id="props.open ? 'ModalMaterialInformation-Main' : undefined"
     :is-error="state.isFetchError"
     :loader="state.loader"
+    :on-unmount-support="startThisTour"
     @unmount-close="closeModal"
     @unmount-refresh="loadMaterial"
-    @unmount-support="startThisTour"
   >
+    <template #title> Краткая информация о материале </template>
+
     <section class="short-information">
-      <h3 class="short-information__headings">
-        Краткая информация о материале
-      </h3>
       <div class="short-information__informations">
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalMaterialInformation-Name"
+        >
           <span class="short-information__information-title">
             Наименование:
           </span>
@@ -37,7 +39,10 @@
           class="short-information__information short-information__information_aliases"
         >
           <details class="short-information__aliases">
-            <summary class="short-information__aliases-summary">
+            <summary
+              class="short-information__aliases-summary"
+              data-tour-id="ModalMaterialInformation-Aliases"
+            >
               <span class="short-information__information-title">Алиасы:</span>
               <span class="short-information__aliases-count">
                 {{ state.materialAliases.length }} шт
@@ -73,7 +78,10 @@
           </details>
         </div>
 
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalMaterialInformation-Type"
+        >
           <span class="short-information__information-title"> Тип: </span>
           <div class="short-information__information-text">
             <span>
@@ -89,7 +97,10 @@
             </YTooltip>
           </div>
         </div>
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalMaterialInformation-Subtype"
+        >
           <span class="short-information__information-title"> Подтип: </span>
           <div class="short-information__information-text">
             <span>
@@ -122,12 +133,14 @@
         <MediaSlider
           ref="mediaSliderRef"
           class="short-information__slider"
+          data-tour-id="ModalMaterialInformation-MediaSlider"
           :data="state.getOneMaterial.documents || []"
         />
       </div>
       <TableDocument
         v-if="state.getOneMaterial.documents?.length"
         class="short-information__document"
+        data-tour-id="ModalMaterialInformation-Documents"
         permission-resource="files.attachments.material"
         :change-slide="changeSlide"
         :documents="state.getOneMaterial.documents"
@@ -135,8 +148,14 @@
       <div
         v-if="state.getOneMaterial.companies?.length"
         class="short-information__category"
+        data-tour-id="ModalMaterialInformation-Providers"
       >
-        <h4 class="short-information__category-title">Поставщики</h4>
+        <h4
+          class="short-information__category-title"
+          data-tour-id="ModalMaterialInformation-ProvidersTitle"
+        >
+          Поставщики
+        </h4>
         <GeneralTableProvider :all-provider="state.getOneMaterial.companies" />
       </div>
       <div class="short-information__category">

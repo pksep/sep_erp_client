@@ -1,12 +1,12 @@
 <template>
   <ModalRight
     class="modal-equipment"
-    data-tour-id="ModalAddEditEquipment-Main"
     width="589px"
     :data-testid="dataTestid"
+    :data-tour-id="open ? 'ModalAddEditEquipment-Main' : undefined"
+    :on-unmount-support="startThisTour"
     :open
     @unmount-close="handleCancel"
-    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} оборудования
@@ -21,6 +21,7 @@
           v-if="props.parametrs.parent"
           class="modal-equipment__type"
           data-testid="ModalAddEditEquipment-Content-Type"
+          data-tour-id="ModalAddEditEquipment-ParentType"
         >
           <span
             class="modal-equipment__span"

@@ -1,17 +1,26 @@
 <template>
   <BaseModal
     v-model="state.instrumentList"
-    data-tour-id="ModalBaseTool-Main"
     title="Добавление Инструмента"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalBaseTool-Main' : undefined"
     :get-one="props.getOne"
     :is-disabled-add="state.isDisabled"
     :list="state.instrumentList"
     :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
-    @unmount-support="startThisTour"
   >
+    <template #title="{ title }">
+      <BaseTitle
+        class="modal-base-tool__title"
+        :data-testid="`${props.dataTestid}-Title`"
+        @unmount-support="startThisTour"
+      >
+        {{ title }}
+      </BaseTitle>
+    </template>
+
     <TableInstrumentList
       ref="tableInstrument"
       no-filter
@@ -25,6 +34,7 @@ import { useTour } from '@/extensions/use-tour';
 import { modalBaseToolTour } from './modal-base-tool.tour';
 import { watch, reactive, ref } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import TableInstrumentList from './TableInstrumentList.vue';
 import type {
   IModalBaseToolProps,
@@ -89,6 +99,15 @@ const { startThisTour } = useTour('modal-base-tool-tour', modalBaseToolTour);
 </script>
 
 <style scoped>
+.modal-base-tool__title {
+  --base-title-font-size: 20px;
+  margin-bottom: 5px;
+
+  & :deep(.base-title__title) {
+    line-height: normal;
+  }
+}
+
 :deep(.base-modal__section__tables) {
   display: grid;
 }

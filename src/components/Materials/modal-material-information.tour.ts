@@ -1,220 +1,172 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalMaterialInformation-Main"]';
+const documentsSelector = `${modalSelector} [data-tour-id="ModalMaterialInformation-Documents"]`;
+const providersSelector = `${modalSelector} [data-tour-id="ModalMaterialInformation-Providers"]`;
+
 /**
  * @title Информация о материале
  * @type Modal
  */
 export const modalMaterialInformationTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalMaterialInformation-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Информация о материале',
-      description: 'Основные элементы модального окна «Информация о материале».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"]'
-    },
-    content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"]'
-    },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"]'
-    },
-    content: {
-      title: 'История изменений',
+      title: 'Краткая информация о материале',
       description:
-        'При клике открывается модальное окно, в котором показана история изменения этого материала.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="GeneralTableProvider-Column-Inn-1"]' },
-    content: {
-      title: 'ИНН',
-      description: 'Идентификационный номер налогоплательщика.'
+        'В карточке можно посмотреть данные материала, его файлы, поставщиков и позиции, в которых он используется.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="GeneralTableProvider-Column-Naimenovanie-2"]'
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-Name"]`
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otkryt-1"]' },
-    content: {
-      title: 'Открыть',
-      description: 'Выполняет действие «Открыть».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Skachat-2"]' },
-    content: {
-      title: 'Скачать',
-      description: 'Выполняет действие «Скачать».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Pechat-3"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+        'Наименование материала. Нажмите значок рядом с ним, чтобы скопировать название.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-IstoriyaIzmenenii-4"]'
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-Aliases"]`
     },
     content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      title: 'Алиасы',
+      description:
+        'Дополнительные наименования материала, по которым его можно найти в справочнике. Нажмите на строку, чтобы раскрыть список. Значок рядом с алиасом копирует его.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Prinadlezhnost-5"]'
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-Type"]`
+    },
+    content: {
+      title: 'Тип',
+      description:
+        'Тип материала, например тип профиля заготовки. Нажмите значок рядом, чтобы скопировать значение.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-Subtype"]`
+    },
+    content: {
+      title: 'Подтип',
+      description:
+        'Подтип материала внутри выбранного типа. Нажмите значок рядом, чтобы скопировать значение.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"]`
+    },
+    content: {
+      title: 'Полная информация',
+      description: 'Открывает полную карточку материала в новой вкладке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-MediaSlider"]`
+    },
+    content: {
+      title: 'Медиафайлы',
+      description:
+        'Здесь можно просмотреть вложения материала. Стрелки переключают файлы.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Column-Element-1"]`
+    },
+    content: {
+      title: '№ файла',
+      description: 'Порядковый номер файла в списке вложений материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Column-Faily-2"]`
+    },
+    content: {
+      title: 'Файлы',
+      description:
+        'Нажмите на имя файла, чтобы открыть его карточку. В карточке можно открыть или скачать файл.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Column-Stolbec3-3"]`
+    },
+    content: {
+      title: 'Выбор файлов',
+      description:
+        'Отметьте изображения или PDF, которые хотите напечатать. Флажок в заголовке выбирает все файлы, доступные для печати.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${documentsSelector} [data-tour-id="TableDocument-Button-Pechat-1"]`
+    },
+    content: {
+      title: 'Печать',
+      description: 'Отправляет отмеченные файлы на печать.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${providersSelector} [data-tour-id="ModalMaterialInformation-ProvidersTitle"]`
+    },
+    content: {
+      title: 'Поставщики',
+      description: 'Компании, указанные как поставщики этого материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${providersSelector} [data-tour-id="GeneralTableProvider-Column-Inn-1"]`
+    },
+    content: {
+      title: 'ИНН',
+      description: 'Идентификационный номер налогоплательщика поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${providersSelector} [data-tour-id="GeneralTableProvider-Column-Naimenovanie-2"]`
+    },
+    content: {
+      title: 'Наименование поставщика',
+      description: 'Название компании-поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"]`
+    },
+    content: {
+      title: 'Описание / Примечание',
+      description: 'Описание материала или служебное примечание к нему.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-Heading"]`
     },
     content: {
       title: 'Принадлежность',
       description:
-        'При клике открывается модальное окно, в котором показаны родительские позиции, к которым относится материал.'
+        'Показывает детали, сборочные единицы и изделия, в которых используется материал. Раскройте группу, чтобы увидеть номера строк, обозначения и наименования связанных позиций.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"]'
+      element: `${modalSelector} [data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"]`
     },
     content: {
-      title: 'Просмотреть другие версии документа',
-      description: 'Выполняет действие «Просмотреть другие версии документа».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Redaktirovat-7"]'
-    },
-    content: {
-      title: 'Редактировать',
-      description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Field-Pole1-1"]' },
-    content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"]'
-    },
-    content: {
-      title: 'Ответственный:',
-      description: 'Фильтрация данных по значению «Ответственный:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"]'
-    },
-    content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otmena-8"]' },
-    content: {
-      title: 'Отмена',
-      description: 'Выполняет действие «Отмена».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Sohranit-9"]' },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="NodeTable-Button-SohranitVVideOtchetaExel-1"]'
-    },
-    content: {
-      title: 'Сохранить в виде отчета EXEL',
-      description: 'Выполняет действие «Сохранить в виде отчета EXEL».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Stolbec2-2"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'История изменений',
+      description: 'Открывает список изменений материала.'
     }
   }
 ];

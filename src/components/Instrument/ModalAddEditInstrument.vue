@@ -1,12 +1,12 @@
 <template>
   <ModalRight
     class="modal-instrument"
-    data-tour-id="ModalAddEditInstrument-Main"
     width="589px"
     :data-testid="dataTestid"
+    :data-tour-id="open ? 'ModalAddEditInstrument-Main' : undefined"
+    :on-unmount-support="startThisTour"
     :open
     @unmount-close="handleCancel"
-    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} инструмента или оснастки
@@ -21,6 +21,7 @@
           v-if="props.parametrs.parent"
           class="modal-instrument__type"
           data-testid="ModalAddEditInstrument-Content-Type"
+          data-tour-id="ModalAddEditInstrument-ParentType"
         >
           <span
             class="modal-instrument__span"
@@ -51,7 +52,11 @@
           />
         </div>
 
-        <div v-if="!props.parametrs.parent" class="modal-instrument__row">
+        <div
+          v-if="!props.parametrs.parent"
+          class="modal-instrument__row"
+          data-tour-id="ModalAddEditInstrument-Category"
+        >
           <div class="modal-instrument__label-radio">
             <div class="modal-instrument__name">Инструмент</div>
 

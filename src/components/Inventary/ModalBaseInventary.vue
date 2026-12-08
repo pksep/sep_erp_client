@@ -1,17 +1,26 @@
 <template>
   <BaseModal
     v-model="state.inventaryList"
-    data-tour-id="ModalBaseInventary-Main"
     title="Добавление техники и инвентаря"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalBaseInventary-Main' : undefined"
     :get-one="props.getOne"
     :is-disabled-add="state.isDisabled"
     :list="state.inventaryList"
     :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
-    @unmount-support="startThisTour"
   >
+    <template #title="{ title }">
+      <BaseTitle
+        class="modal-base-inventary__title"
+        :data-testid="`${props.dataTestid}-Title`"
+        @unmount-support="startThisTour"
+      >
+        {{ title }}
+      </BaseTitle>
+    </template>
+
     <TableInventaryList
       :is-filter="false"
       @unmount-set="unmountSetAttachment"
@@ -32,6 +41,7 @@ import { modalBaseInventaryTour } from './modal-base-inventary.tour';
 import { reactive } from 'vue';
 import { IModalBaseInventaryProps } from '@/components/Inventary/interfaces/interfaces';
 import BaseModal from '@/layouts/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import TableInventaryList from './TableInventaryList.vue';
 import { ModelInventary } from '@pksep/zod-shared';
 
@@ -71,3 +81,14 @@ const { startThisTour } = useTour(
   modalBaseInventaryTour
 );
 </script>
+
+<style scoped>
+.modal-base-inventary__title {
+  --base-title-font-size: 20px;
+  margin-bottom: 5px;
+
+  & :deep(.base-title__title) {
+    line-height: normal;
+  }
+}
+</style>

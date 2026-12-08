@@ -1,39 +1,56 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalAddEditInventary-Main"]';
+
 /**
  * @title Добавление/редактирование техники и инвентаря
  * @type Modal
  */
 export const modalAddEditTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalAddEdit-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Добавление/редактирование техники и инвентаря',
+      title: 'Типы и подтипы техники и инвентаря',
       description:
-        'Основные элементы модального окна «Добавление/редактирование техники и инвентаря».'
+        'В этом окне можно создать или отредактировать тип или подтип в справочнике непроизводственной техники и инвентаря.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddEdit-Field-VvediteNaimenovanie-1"]'
+      element: `${modalSelector} [data-tour-id="ModalAddEditInventary-ParentType"]`
     },
     content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
+      title: 'Тип',
+      description: 'Показывает, к какому типу относится подтип.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalAddEdit-Button-Otmenit-1"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddEdit-Field-VvediteNaimenovanie-1"]`
+    },
+    content: {
+      title: 'Наименование',
+      description:
+        'Введите наименование из трёх или более символов. Для типов и подтипов уникальность наименования проверяется отдельно.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddEdit-Button-Otmenit-1"]`
+    },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без сохранения изменений.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalAddEdit-Button-Sohranit-2"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddEdit-Button-Sohranit-2"]`
+    },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      description:
+        'Добавляет новый тип или подтип в справочник либо сохраняет изменения выбранной записи.'
     }
   }
 ];
