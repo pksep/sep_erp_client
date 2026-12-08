@@ -70,6 +70,8 @@ export interface ICreateProductionTask extends IDataTestidProp {
   excludeIds?: number[];
   mode?: CreateProductionTaskMode;
   decompositionPositions?: ProductionTaskDecompositionPositionZodType[];
+  /** Владелец модалки выполняет разделение и удерживает кнопку до его завершения. */
+  submitting?: boolean;
 }
 
 export interface IModalProductionTaskProps extends IYModal {

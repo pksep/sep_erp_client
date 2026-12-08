@@ -21,6 +21,7 @@
       :mode
       :production-operation-type
       :production-task-id
+      :submitting="props.submitting"
       @unmount-add-position="unmountAddPosition"
       @unmount-decomposition="unmountDecomposition"
       @unmount-support="startThisTour"
