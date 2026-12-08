@@ -12,6 +12,7 @@ import type {
   IPersonalTaskQuery
 } from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
+import type { ITaskBoardColumn } from '@/stores/interface/task-board';
 import type { IProjectBoardColumnCatalog } from '@/views/TaskBoard/interface/project-task-permissions';
 import type {
   IGanttProjectQuery,
@@ -165,6 +166,14 @@ const useBoardApi = () => {
     boardApi.get<any>(`/projects/${projectId}`);
   const fetchProjectBoards = (projectId: number) =>
     boardApi.get<any[]>(`/projects/${projectId}/boards`);
+
+  /** Читает расположение архивных карточек всех досок текущего проекта. */
+  const fetchArchivedTaskColumns = (
+    projectId: number
+  ): ReturnType<typeof boardApi.get<ITaskBoardColumn[]>> =>
+    boardApi.get<ITaskBoardColumn[]>(
+      `/projects/${projectId}/archived-task-columns`
+    );
 
   /** Читает названия колонок для формы проекта тем же списком досок. */
   const fetchProjectBoardsWithColumnTitles = (
@@ -480,6 +489,7 @@ const useBoardApi = () => {
     deleteTag,
     fetchProjectInfo,
     fetchProjectBoards,
+    fetchArchivedTaskColumns,
     fetchProjectBoardsWithColumnTitles,
     fetchProjectGantt,
     fetchProjectBoardsPage,

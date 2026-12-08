@@ -33,10 +33,16 @@ Object.defineProperty(globalThis, 'window', {
 
 const erpResponses: Record<string, unknown> = {};
 let refreshRequests = 0;
+let permissionRequests = 0;
+let forbiddenMessages = 0;
 
 mock.module('../src/utils/api/server-api', () => ({
   default: {
-    get: async (path: string): Promise<unknown> => erpResponses[path],
+    get: async (path: string): Promise<unknown> => {
+      if (path === '/authorization/me') permissionRequests++;
+
+      return erpResponses[path];
+    },
     post: async (path: string): Promise<unknown> => {
       if (path === '/auth/refresh') refreshRequests++;
 
@@ -57,7 +63,9 @@ mock.module('../src/stores/tables', () => ({
 }));
 
 mock.module('../src/utils/api/forbidden-interceptor', () => ({
-  showForbiddenNotification: (): void => {}
+  showForbiddenNotification: (): void => {
+    forbiddenMessages++;
+  }
 }));
 
 const { useAuthStore } = await import('../src/stores/auth');
@@ -131,6 +139,8 @@ async function reset(): Promise<void> {
     tabel: 'isolated',
     password: 'not-a-real-password'
   });
+  permissionRequests = 0;
+  forbiddenMessages = 0;
 }
 
 /** Меняет аккаунт через тот же вход, которым пользуется интерфейс. */
@@ -183,6 +193,109 @@ await check(
         [id]
       );
     }
+  }
+);
+
+await check(
+  'projects and users wait for one role response during sign-in',
+  async (): Promise<void> => {
+    const pending = deferred<IUserPermissionsResponse>();
+    erpResponses['/authorization/me'] = pending.promise;
+    const permissions = usePermissionsStore();
+    permissions.clearPermissions();
+    const signIn = permissions.loadPermissions(true);
+    const navigation = permissions.loadPermissions();
+    let reads = 0;
+    fetchResponse = async (): Promise<Response> => {
+      reads++;
+      return Response.json([]);
+    };
+    const projects = useTaskBoardProjectsStore();
+    const initialData = Promise.all([
+      projects.fetchProjects(),
+      projects.loadUsers()
+    ]);
+    assert.equal(permissionRequests, 1);
+    assert.equal(reads, 0);
+    pending.resolve(permissionsFor(1));
+    await Promise.all([signIn, navigation]);
+    assert.ok((await initialData).every(result => result.ok));
+    assert.equal(reads, 2);
+    assert.equal(forbiddenMessages, 0);
+  }
+);
+
+await check(
+  'a new unrelated resource does not grant project access',
+  async (): Promise<void> => {
+    usePermissionsStore().clearPermissions();
+    const role = permissionsFor(1);
+    role.permissions = [
+      {
+        permission_id: 8,
+        resource_code: 'general.projects-extra',
+        action: 'view'
+      }
+    ];
+    erpResponses['/authorization/me'] = role;
+    fetchResponse = (): never =>
+      assert.fail('denied board request reached the server');
+    assert.equal((await boardApi.get('/projects')).status, 403);
+    assert.equal(usePermissionsStore().isLoaded, true);
+    assert.equal(forbiddenMessages, 1);
+  }
+);
+
+await check(
+  'a role edit during loading requests the updated permissions',
+  async (): Promise<void> => {
+    const permissions = usePermissionsStore();
+    const pending = deferred<IUserPermissionsResponse>();
+    erpResponses['/authorization/me'] = pending.promise;
+    permissions.clearPermissions();
+    const initial = permissions.loadPermissions();
+    const afterEdit = permissions.loadPermissions(true);
+    erpResponses['/authorization/me'] = {
+      ...permissionsFor(1),
+      permissions: []
+    };
+    pending.resolve(permissionsFor(1));
+    await Promise.all([initial, afterEdit]);
+    assert.equal(permissionRequests, 2);
+    assert.equal(permissions.can('general.projects', 'view'), false);
+  }
+);
+
+await check(
+  'an invalid permission response can be retried without signing in again',
+  async (): Promise<void> => {
+    usePermissionsStore().clearPermissions();
+    erpResponses['/authorization/me'] = { ...permissionsFor(1), roleId: null };
+    assert.equal((await boardApi.get('/projects')).status, 503);
+    assert.equal(forbiddenMessages, 0);
+    erpResponses['/authorization/me'] = permissionsFor(1);
+    assert.equal((await boardApi.get('/projects')).status, 200);
+    assert.equal(permissionRequests, 2);
+  }
+);
+
+await check(
+  'an action waiting for permissions cannot run as the next account',
+  async (): Promise<void> => {
+    usePermissionsStore().clearPermissions();
+    const pending = deferred<IUserPermissionsResponse>();
+    erpResponses['/authorization/me'] = pending.promise;
+    let writes = 0;
+    fetchResponse = async (): Promise<Response> => {
+      writes++;
+      return Response.json({});
+    };
+    const action = boardApi.put('/tasks/1', { title: 'old account' });
+    await login(2);
+    pending.resolve(permissionsFor(1));
+    assert.equal((await action).status, 0);
+    assert.equal(writes, 0);
+    assert.equal(forbiddenMessages, 0);
   }
 );
 

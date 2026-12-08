@@ -88,6 +88,18 @@ function createHarness(
       route,
       projectId,
       selectedBoardId,
+      isArchiveOverview: {
+        get value(): boolean {
+          return (
+            store.boardArchiveMode === 'archived' &&
+            selectedBoardId.value === null
+          );
+        }
+      },
+      toggleArchivedBoards: async (): Promise<void> => {
+        await store.setBoardArchiveMode('archived');
+        selectedBoardId.value = null;
+      },
       boards,
       props,
       state,
@@ -133,6 +145,16 @@ function createHarness(
 }
 
 describe('project board links', () => {
+  it('restores the project archive overview from its link without looking up a board ID', async (): Promise<void> => {
+    const app = createHarness({ board: 'archive', task: '15' });
+    await app.openBoardFromRoute();
+    await app.replaceBoardQuery();
+
+    expect(app.selectedBoardId.value).toBeNull();
+    expect(app.calls).toEqual(['archive:archived']);
+    expect(app.route.query).toEqual({ board: 'archive', task: '15' });
+  });
+
   it('opens a board beyond the first page and preserves unrelated parameters', async () => {
     const app = createHarness();
     await app.openBoardFromRoute();

@@ -8,6 +8,8 @@ export interface ITaskFieldIdentity {
 
 export interface ITaskFieldPermissions {
   canEditFields: boolean;
+  /** Назначение контроллеров и ответственных за задачу. */
+  canEditTaskManagers: boolean;
   canEditAssignees: boolean;
   canEditAttributes: boolean;
   canEditDescription: boolean;

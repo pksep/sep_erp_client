@@ -21,7 +21,11 @@ describe('task responsibilities', () => {
   it.each([true, false])(
     'preserves role management independently of role attribute editing: %j',
     (ownerOnly): void => {
-      const policy = { responsible: { canEditAttributes: !ownerOnly } };
+      const policy = {
+        responsible: { canEditAttributes: !ownerOnly },
+        assignee: { canEditAttributes: false },
+        otherMember: { canEditAttributes: false }
+      };
       expect(getTaskFieldPermissions(task, '1', policy)).toMatchObject({
         canEditFields: true,
         canEditAssignees: true
@@ -30,12 +34,14 @@ describe('task responsibilities', () => {
         expect(getTaskFieldPermissions(task, actor, policy)).toMatchObject({
           canEditFields: false,
           canEditAssignees: true,
+          canEditTaskManagers: !ownerOnly,
           canEditAttributes: !ownerOnly
         });
       }
       for (const actor of ['3', '5', null]) {
         expect(getTaskFieldPermissions(task, actor, policy)).toMatchObject({
           canEditFields: false,
+          canEditTaskManagers: false,
           canEditAssignees: false
         });
       }
@@ -54,7 +60,12 @@ describe('task responsibilities', () => {
         ).outputText,
         {
           props: { task },
-          fieldPermissions: ref(getTaskFieldPermissions(task, actor)),
+          fieldPermissions: ref(
+            getTaskFieldPermissions(task, actor, {
+              responsible: { canEditAttributes: false },
+              assignee: { canEditAttributes: false }
+            })
+          ),
           canEditCustomAttributes: ref(actor === '1'),
           state: {
             form: {
@@ -79,8 +90,8 @@ describe('task responsibilities', () => {
               timeNormMinutes: 60
             }
           : actor === '2'
-            ? { assigneeIds: ['5'], timeNormMinutes: 60 }
-            : { timeNormMinutes: 60 }
+            ? { assigneeIds: ['5'] }
+            : {}
       );
     }
   );

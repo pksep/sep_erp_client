@@ -10,6 +10,12 @@ const { fetchPersonalTasks } = vi.hoisted(() => ({
   fetchPersonalTasks: vi.fn()
 }));
 
+// Таблицы открыты на странице проектов без выбранной карточки в адресе.
+vi.mock('vue-router', async importOriginal => ({
+  ...(await importOriginal<typeof import('vue-router')>()),
+  useRoute: (): { query: Record<string, string> } => ({ query: {} })
+}));
+
 vi.mock('@/api/board', () => ({
   default: () => ({ fetchPersonalTasks })
 }));

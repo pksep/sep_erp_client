@@ -4,6 +4,8 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { effectScope, onScopeDispose, reactive, watch } from 'vue';
 import { Reqi } from '@pksep/reqi';
+import { startPageRequest } from '../src/extensions/loader/use-page-loader';
+import { getServiceTelemetryRoute } from '../src/utils/api/service-telemetry-route';
 import type { IExecutorBoardTasksState } from '../src/views/Production/ProductionTask/interface/executor-board-tasks';
 
 /** Исполняет настоящий TS-модуль с явно заданным окружением без перехвата fetch. */
@@ -50,6 +52,11 @@ function load(
 }
 
 const transport = load('utils/api/board-api.ts', {
+  '@/extensions/loader/use-page-loader': { startPageRequest },
+  '@/utils/api/service-telemetry-route': { getServiceTelemetryRoute },
+  '@/stores/permissions': {
+    usePermissionsStore: (): { isLoaded: boolean } => ({ isLoaded: true })
+  },
   '@/utils/permissions/permission-policies': {
     PROJECTS_PERMISSIONS: { view: {} }
   },

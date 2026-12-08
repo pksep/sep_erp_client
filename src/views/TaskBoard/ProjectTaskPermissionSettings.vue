@@ -228,6 +228,11 @@ function setCreationUsers(value: string | string[]): void {
   min-width: 0;
 }
 
+.short-information__category + .short-information__category {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-table);
+}
+
 .short-information__category-title {
   line-height: 22px;
 }

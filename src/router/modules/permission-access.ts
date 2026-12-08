@@ -25,11 +25,19 @@ const permissionAccess = async (
   }
 
   // Запрещённый прямой переход возвращает пользователя на главную страницу.
-  showMessage(
-    'Ограниченный доступ',
-    'У вас нет доступа к данной странице',
-    'w'
-  );
+  if (permissionsStore.isLoaded) {
+    showMessage(
+      'Ограниченный доступ',
+      'У вас нет доступа к данной странице',
+      'w'
+    );
+  } else {
+    showMessage(
+      'Ошибка',
+      'Не удалось загрузить права доступа. Попробуйте ещё раз.',
+      'e'
+    );
+  }
   const fallback = to.path.startsWith('/apps/') ? 'mobile-apps' : 'main';
   next({ name: fallback, replace: true });
 };

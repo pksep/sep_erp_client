@@ -94,6 +94,7 @@ function boardHarness(): IBoardReconciliationHarness {
       useBoardConnectionNotification: ignore,
       state: { isInitialLoading: false, isBoardLoading: false },
       selectedBoardId: { value: 7 },
+      isArchiveOverview: { value: false },
       projectId: { value: 1 },
       boardColumns: { value: [{ id: 42 }] },
       columnCapacities: { 42: 1 },
