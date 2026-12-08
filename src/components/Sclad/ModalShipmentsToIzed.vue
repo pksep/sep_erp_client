@@ -3925,8 +3925,12 @@ const loadParentOrderItems = async (
   let isLoaded = false;
 
   try {
-    if (table !== 'demand' && !state.isRelativesStairsLoaded) {
-      // Дерево родителей запрашивается только при первом открытии одной из таблиц заказов.
+    if (
+      (table === 'shipments' ||
+        (table === 'stockOrders' && props.type === IzdType.material)) &&
+      !state.isRelativesStairsLoaded
+    ) {
+      // Для ЗС деталей и сборок родители определяются тем же расчётом, что в принадлежности.
       await getRelativesStairs();
     }
 
@@ -4001,7 +4005,15 @@ const loadParentOrderItems = async (
       promises.push(shipmentFunc);
     }
 
-    if (table === 'stockOrders' && props.type !== IzdType.product)
+    if (
+      table === 'stockOrders' &&
+      (props.type === IzdType.detal || props.type === IzdType.cbed)
+    ) {
+      // Один расчёт учитывает нормы вложения и общий остаток текущей позиции.
+      const result = await fetchGetStockOrderItems(props.type, props.id, true);
+
+      newState.stockOrderParentItems = result.map(getStockOrderParentItem);
+    } else if (table === 'stockOrders' && props.type !== IzdType.product)
       for (const stockOrderElement of getFirstLevelStockOrderParentNodes()) {
         const storageFunc = async (): Promise<void> => {
           // Запрашиваем заказы только непосредственного родителя.
