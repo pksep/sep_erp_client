@@ -3,36 +3,38 @@
     <template #title>База Оборудования</template>
     <template #default>
       <div class="base-equipment__main">
-        <div class="base-equipment__filters">
-          <Chip
-            v-model="state.isSortedByAttention"
-            class="base-equipment__chip"
-            data-tour-id="BaseEquipment-Filter-Attention"
-            name="attention"
-            :value="true"
-          >
-            Фильтровать по отметке
-          </Chip>
+        <div class="base-equipment__content">
+          <div class="base-equipment__filters">
+            <Chip
+              v-model="state.isSortedByAttention"
+              class="base-equipment__chip"
+              data-tour-id="BaseEquipment-Filter-Attention"
+              name="attention"
+              :value="true"
+            >
+              Фильтровать по отметке
+            </Chip>
 
-          <Chip
-            v-model="state.isSortedByDate"
-            class="base-equipment__chip"
-            data-tour-id="BaseEquipment-Filter-Date"
-            name="date-create"
-            :value="true"
-          >
-            Сортировать по дате создания
-          </Chip>
+            <Chip
+              v-model="state.isSortedByDate"
+              class="base-equipment__chip"
+              data-tour-id="BaseEquipment-Filter-Date"
+              name="date-create"
+              :value="true"
+            >
+              Сортировать по дате создания
+            </Chip>
+          </div>
+
+          <TableEquipmentList
+            ref="tableEquipment"
+            data-testid="BaseEquipment"
+            :is-sorted-by-attention="state.isSortedByAttention"
+            :is-sorted-by-date="state.isSortedByDate"
+            :is-sorted-by-own="state.isSortedByOwn"
+            @unmount-set="selectEquipment"
+          />
         </div>
-
-        <TableEquipmentList
-          ref="tableEquipment"
-          data-testid="BaseEquipment"
-          :is-sorted-by-attention="state.isSortedByAttention"
-          :is-sorted-by-date="state.isSortedByDate"
-          :is-sorted-by-own="state.isSortedByOwn"
-          @unmount-set="selectEquipment"
-        />
 
         <div class="action-btns" data-testid="BaseEquipment-ActionsButtons">
           <YButton
@@ -271,10 +273,15 @@ h3 {
   gap: 10px;
 }
 
-.base-equipment__main {
+.base-equipment__main,
+.base-equipment__content {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.base-equipment__content {
+  gap: 15px;
 }
 
 .base-equipment__filters {

@@ -211,7 +211,7 @@
           :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberInOrder-${item.id}`"
         >
           <YInputNumber
-            class="minor count-shipments"
+            class="secondary count-shipments"
             min="0"
             size="small"
             :disabled="item.ban"
@@ -589,5 +589,9 @@ onMounted(() => {
 
 .count-shipments {
   width: 38px;
+}
+
+.table-stock-order-items__checkbox {
+  flex-shrink: 0;
 }
 </style>

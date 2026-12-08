@@ -629,6 +629,11 @@ const handleClickOnName = (item: ITableStockOrderParentItem): void => {
 </script>
 
 <style scoped>
+/* YHeadTableRow задаёт нижнюю границу только последней строке шапки. */
+.table-stock-order-parent__th[rowspan='2'] {
+  border-bottom: 0.5px solid var(--border-table);
+}
+
 .table-stock-order-parent__th_number {
   width: 45px;
 }
@@ -670,8 +675,7 @@ const handleClickOnName = (item: ITableStockOrderParentItem): void => {
 }
 
 .table-stock-order-parent__th_demand {
-  border-left: 1px solid #e7e7e7;
-  box-shadow: inset 1px 0 0 #e7e7e7;
+  box-shadow: inset 1px 0 0 var(--border-table);
 }
 
 .table-stock-order-parent__tooltip {
