@@ -14,7 +14,7 @@
     <template #title> Краткая информация об изделии </template>
 
     <template #default>
-      <div class="short-information__content">
+      <div v-if="state.selectedProduct" class="short-information__content">
         <section
           class="short-information"
           :data-testid="`${props.dataTestid}-Section`"
@@ -574,6 +574,7 @@ const countOperation = computed(() => {
 });
 
 const mediaSliderRef = ref(null);
+let productLoadSequence = 0;
 
 /**
  * Закрывает вложенные модальные окна
@@ -645,8 +646,21 @@ const updateProductForModal = async (): Promise<void> => {
   const productId = props.id;
   if (!productId || !props.open) return;
 
-  // Сохраняем текущую сущность для восстановления после ошибки обновления.
-  const previousProduct = state.selectedProduct;
+  // Поздний ответ предыдущего открытия не должен менять текущую карточку.
+  const loadSequence = ++productLoadSequence;
+  // При ошибке обновления сохраняем данные только того же изделия.
+  const previousProduct =
+    state.selectedProduct?.id === productId ? state.selectedProduct : null;
+  state.selectedProduct = previousProduct;
+
+  if (!previousProduct) {
+    // Новое изделие не наследует спецификацию ранее открытой карточки.
+    state.materialList = [];
+    state.listPokDet = [];
+    state.listDetal = [];
+    state.listCbed = [];
+  }
+
   // Сбрасываем ошибку перед повторной загрузкой.
   state.isFetchError = false;
   state.loader = true;
@@ -658,7 +672,7 @@ const updateProductForModal = async (): Promise<void> => {
       modelsInclude: [ModuleInclude.document]
     });
     // После закрытия или смены изделия больше не загружаем связанные данные.
-    if (!props.open || props.id !== productId) return;
+    if (loadSequence !== productLoadSequence) return;
 
     if (!product) {
       state.isFetchError = true;
@@ -668,9 +682,12 @@ const updateProductForModal = async (): Promise<void> => {
     state.selectedProduct = product;
 
     // Дополняем основную сущность технологическим процессом.
-    const { techProcesses } =
+    const productWithTechProcess =
       await productStore.getOneProductTechProcess(productId);
-    if (!props.open || props.id !== productId) return;
+    if (loadSequence !== productLoadSequence) return;
+
+    // Пустой ответ дополнительного запроса не удаляет загруженное изделие.
+    const techProcesses = productWithTechProcess?.techProcesses;
 
     if (techProcesses) {
       state.selectedProduct.techProcesses = techProcesses;
@@ -685,6 +702,9 @@ const updateProductForModal = async (): Promise<void> => {
     if (state.selectedProduct.listCbed)
       state.listCbed = state.selectedProduct.listCbed;
   } catch (error) {
+    // Ошибка старого запроса не относится к новой открытой карточке.
+    if (loadSequence !== productLoadSequence) return;
+
     // Восстанавливаем последние успешно загруженные данные.
     state.selectedProduct = previousProduct;
     // Отменённый запрос не отображаем как ошибку.
@@ -697,13 +717,13 @@ const updateProductForModal = async (): Promise<void> => {
     }
     throw error;
   } finally {
-    // Всегда завершаем состояние загрузки.
-    state.loader = false;
+    // Завершаем только собственную загрузку, не затрагивая следующий запрос.
+    if (loadSequence === productLoadSequence) state.loader = false;
   }
 };
 
 watch(
-  () => props.open,
+  () => [props.open, props.id],
   async () => {
     if (props.open) {
       if (!props.id) {
@@ -713,10 +733,13 @@ watch(
 
       await updateProductForModal();
     } else {
-      // При закрытии сбрасываем состояние ошибки.
+      // Закрытие отменяет влияние незавершённых запросов на следующее открытие.
+      productLoadSequence++;
       state.isFetchError = false;
+      state.loader = false;
     }
-  }
+  },
+  { immediate: true }
 );
 
 const changeSlide = (id: number): void => {
