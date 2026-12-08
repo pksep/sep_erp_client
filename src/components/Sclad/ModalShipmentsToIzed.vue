@@ -5247,6 +5247,10 @@ th.modal-shipments-to-ized__th_group {
   margin: 0 auto;
 }
 
+.modal-shipments-to-ized__td_group-left-border {
+  border-left: 0.5px solid var(--border-table);
+}
+
 .modal-shipments-to-ized__td_not-deficit {
   background-color: var(--action-disabled-bg);
 }
