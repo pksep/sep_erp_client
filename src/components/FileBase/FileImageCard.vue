@@ -2,7 +2,10 @@
   <article
     ref="cardElement"
     class="file-image-card"
-    :class="{ 'file-image-card_dragging': isDragging }"
+    :class="{
+      'file-image-card_dragging': isDragging,
+      'file-image-card_selected': selected
+    }"
     :data-file-drag-id="canDrag ? props.file.id : undefined"
     :data-testid="props.dataTestid"
     :draggable="canDrag"
@@ -591,12 +594,19 @@ onUnmounted((): void => {
   background: var(--surface-overlay);
   color: var(--text-primary);
   font-family: var(--font-family);
+  transition: background-color 0.2s ease;
+}
+
+.file-image-card_selected {
+  background: var(--action-secondary-pressed-bg);
 }
 
 .file-image-card__preview {
   position: relative;
   height: 114px;
   border-bottom: 1px solid var(--border-table);
+  border-radius: 4px 4px 0 0;
+  background: var(--surface-overlay);
 }
 
 .file-image-card__open,
@@ -768,6 +778,7 @@ onUnmounted((): void => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .file-image-card,
   .file-image-card__menu > button {
     transition: none;
   }

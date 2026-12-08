@@ -9,10 +9,14 @@
       @click="toggle"
     >
       <span>{{ title }}</span>
-      <span
+      <YIcon
         aria-hidden="true"
         class="menu-section__caret"
+        color="#B8B8B8"
+        name="chevron-down"
         :class="{ 'menu-section__caret--closed': !isOpen }"
+        :height="16"
+        :width="16"
       />
     </button>
     <span v-else aria-hidden="true" class="menu-section__marker" />
@@ -121,18 +125,10 @@ const toggle = (): void => {
 }
 
 .menu-section__caret {
-  width: 7px;
-  height: 6px;
-  background-color: var(--text-disabled);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
   flex-shrink: 0;
-  transition:
-    background-color 0.3s ease,
-    transform 0.3s ease;
-}
-
-.menu-section__toggle:is(:hover, :focus-visible) .menu-section__caret {
-  background-color: var(--text-secondary);
+  /* В viewBox 24×24 толщина 1.5 даёт линию 1 px при размере 16×16. */
+  stroke-width: 1.5;
+  transition: transform 0.3s ease;
 }
 
 .menu-section__caret--closed {

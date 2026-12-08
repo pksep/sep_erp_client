@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { config, enableAutoUnmount, mount } from '@vue/test-utils';
 import MenuSection from '@/components/MenuSection.vue';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
 
@@ -8,6 +8,8 @@ enableAutoUnmount(afterEach);
 describe('main menu sections', () => {
   /** Разделяет сохранённые состояния между проверками. */
   beforeEach((): void => {
+    // Иконка зарегистрирована глобально в приложении; здесь изолируем YUI.
+    config.global.stubs = { YIcon: true };
     window.localStorage.clear();
     vi.restoreAllMocks();
   });
