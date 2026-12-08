@@ -341,7 +341,7 @@
           </TaskAttributeRow>
 
           <TaskAttributeRow
-            class="task-modal__attr-row task-modal__participant-row"
+            class="task-modal__attr-row"
             :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
@@ -368,7 +368,7 @@
           </TaskAttributeRow>
 
           <TaskAttributeRow
-            class="task-modal__attr-row task-modal__participant-row"
+            class="task-modal__attr-row"
             :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
@@ -392,7 +392,7 @@
           </TaskAttributeRow>
 
           <TaskAttributeRow
-            class="task-modal__attr-row task-modal__participant-row"
+            class="task-modal__attr-row"
             :inert="!fieldPermissions.canEditAssignees || undefined"
           >
             <template #label
@@ -3226,11 +3226,6 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   border: none;
   border-top: 1px solid var(--border-table);
   margin: 0;
-}
-
-.task-modal__participant-row {
-  padding-top: 8px;
-  border-top: 1px solid var(--border-table);
 }
 
 .task-modal__executor-heading {
