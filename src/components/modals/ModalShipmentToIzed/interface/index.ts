@@ -12,19 +12,12 @@ import {
   PlanningOrderDocument
 } from '@pksep/zod-shared';
 
-export interface IStockOrderParentMetrics {
-  demand: number;
-  comingOrder: number;
-  deficitOnOrder: number;
-}
-
 export interface ITableStockOrderParentItem
   extends IAttentionState,
     IDiscontinuedState {
   id: number;
   stockOrderId: number;
   entityId: number;
-  loadedId: string | number;
   type: IzdType;
   designation: string;
   name: string;
@@ -37,23 +30,16 @@ export interface ITableStockOrderParentItem
   demand: number;
   comingOrder: number;
   deficitOnOrder: number;
-  neo4jChildrens: Neo4jRelativesStairs[];
-  childrens: ITableStockOrderParentItem[];
-  isRelative: boolean;
-  relativeOrderMetrics: IStockOrderParentMetrics | null;
 }
 
 export interface ITableStockOrderParentProps extends IDataTestidProp {
   items: ITableStockOrderParentItem[];
   isLoading?: boolean;
   isFetchError?: boolean;
-  loadingChildrenIds?: Array<string | number>;
   loadingRowsCount?: number;
-  childrenLoadingRowsCount?: number;
 }
 
 export interface ITableStockOrderParentEmit extends IModalStockOrderSubEmit {
-  (e: 'load-childrens', item: ITableStockOrderParentItem): void;
   (e: 'error-handler'): void;
   (e: 'unmount-updated'): void;
 }

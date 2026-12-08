@@ -220,12 +220,14 @@ const useStockOrder = () => {
     return response;
   };
 
+  /** Загружает собственные ЗС или показатели родительских ЗС в единицах текущей позиции. */
   const fetchGetStockOrderItems = async (
     entityType: IzdType,
-    entityId: number
+    entityId: number,
+    byParents = false
   ): Promise<StockOrderItemByEntityResponse[]> => {
     const res = await serverApi.get(
-      `/stock-order/items/by-entity/${entityType}/${entityId}`,
+      `/stock-order/items/by-entity/${entityType}/${entityId}${byParents ? '?byParents=true' : ''}`,
       {
         parsed: true
       }
