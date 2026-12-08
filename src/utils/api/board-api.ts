@@ -6,6 +6,7 @@ import {
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
 import { getBoardRequestAction } from '@/utils/permissions/board-request-action';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import PATH_TO_SERVER from '@/utils/path';
 import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
 import { getServiceTelemetryRoute } from '@/utils/api/service-telemetry-route';
@@ -84,6 +85,24 @@ async function boardApiFetch<T = unknown>(
   const { body, headers, ...rest } = options;
   const authStore = useAuthStore();
   const sessionRevision = authStore._sessionRevision;
+
+  // Вход и открытие страницы могут одновременно ждать права одного пользователя.
+  if (authStore.getAuth) {
+    const permissions = usePermissionsStore();
+    if (!permissions.isLoaded) {
+      await permissions.loadPermissions();
+      if (sessionRevision !== authStore._sessionRevision) {
+        return { ok: false, status: 0, data: null };
+      }
+      if (!permissions.isLoaded) {
+        return {
+          ok: false,
+          status: 503,
+          data: { message: 'Не удалось загрузить права доступа' } as T
+        };
+      }
+    }
+  }
 
   // Запрещённый запрос не должен достигать внешнего Board API.
   // Только два GET планирования читают межпроектную нагрузку по правам производства.

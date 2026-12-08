@@ -4,6 +4,8 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { ref, shallowRef } from 'vue';
 import { SeverityNumber } from '@opentelemetry/api-logs';
+import { startPageRequest } from '../src/extensions/loader/use-page-loader';
+import { getServiceTelemetryRoute } from '../src/utils/api/service-telemetry-route';
 
 /** Исполняет настоящий модуль с env конкретной сборки и контролируемыми границами. */
 function loadModule<T>(
@@ -12,6 +14,11 @@ function loadModule<T>(
   dependencies: Record<string, unknown> = {}
 ): T {
   const moduleDependencies = {
+    '@/extensions/loader/use-page-loader': { startPageRequest },
+    '@/utils/api/service-telemetry-route': { getServiceTelemetryRoute },
+    '@/stores/permissions': {
+      usePermissionsStore: (): { isLoaded: boolean } => ({ isLoaded: true })
+    },
     '@/utils/api/http-request-telemetry': {
       trackedServiceFetch: (
         _route: string,

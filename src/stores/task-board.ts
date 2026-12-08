@@ -395,6 +395,7 @@ export const useTaskBoardStore = defineStore('task_board', {
     selectedBoardId: null as number | null,
     boards: [] as ITaskBoardBoard[],
     boardArchiveMode: 'active' as TBoardArchiveMode,
+    archiveOverviewError: '',
     columns: [] as ITaskBoardColumn[],
     tasks: [] as ITaskBoardTask[],
     projectPrefix: '',
@@ -438,13 +439,21 @@ export const useTaskBoardStore = defineStore('task_board', {
       columns.forEach(column => column.sort((a, b) => a.order - b.order));
       return (columnId: number) => columns.get(columnId) ?? [];
     },
-    boardColumns: state =>
-      state.columns.filter(column => column.boardId === state.selectedBoardId)
+    isArchiveOverview: state =>
+      state.boardArchiveMode === 'archived' && state.selectedBoardId === null,
+    boardColumns(): ITaskBoardColumn[] {
+      return this.isArchiveOverview
+        ? this.columns
+        : this.columns.filter(
+            column => column.boardId === this.selectedBoardId
+          );
+    }
   },
   actions: {
     resetProjectState() {
       this.projectContextRevision += 1;
       this.boardArchiveMode = 'active';
+      this.archiveOverviewError = '';
       // Инвалидируем незавершённую загрузку предыдущей доски.
       this.boardLoadRequestId += 1;
       this.boardsLoadRequestId += 1;
@@ -706,10 +715,18 @@ export const useTaskBoardStore = defineStore('task_board', {
           !this.boards.some(board => board.id === this.selectedBoardId)
         ) {
           this.selectedBoardId = null;
+          if (this.isArchiveOverview) {
+            const overview = await this.selectArchiveOverview();
+            if (!overview.ok) return { ok: false, message: overview.message };
+          }
         }
 
-        if (this.boards.length && !this.selectedBoardId) {
-          // Старому API нужна прежняя загрузка всех задач выбранной доски.
+        if (
+          this.boards.length &&
+          !this.selectedBoardId &&
+          !this.isArchiveOverview
+        ) {
+          // В архиве первым выбран общий раздел, независимо от пагинации реальных досок.
           const boardResult = await this.selectBoard(
             this.boards[0].id,
             isLegacyResponse
@@ -719,7 +736,7 @@ export const useTaskBoardStore = defineStore('task_board', {
           }
         }
 
-        if (!this.boards.length) {
+        if (!this.boards.length && !this.isArchiveOverview) {
           this.columns = [];
           this.tasks = [];
         }
@@ -1078,13 +1095,31 @@ export const useTaskBoardStore = defineStore('task_board', {
     /** Сверяет структуру после пропущенных событий, сохраняя уже открытые карточки. */
     async refreshBoardStructure(): Promise<IBoardActionResult> {
       const boardId = this.selectedBoardId;
-      if (!boardId) return { ok: true, message: '' };
+      const projectId = this.currentProjectId;
+      const revision = this.boardLoadRequestId;
       try {
-        const result = await boardApi.fetchBoard(boardId);
-        if (this.selectedBoardId !== boardId) return { ok: true, message: '' };
-        if (!result.ok)
-          return { ok: false, message: 'Не удалось обновить структуру доски' };
-        this.columns = normalizeColumns(result.data?.columns || [], boardId);
+        let columns: ITaskBoardColumn[];
+        if (boardId) {
+          const result = await boardApi.fetchBoard(boardId);
+          if (!result.ok) throw new Error();
+          columns = normalizeColumns(result.data?.columns || [], boardId);
+        } else {
+          if (!projectId || !this.isArchiveOverview)
+            return { ok: true, message: '' };
+          const result = await boardApi.fetchArchivedTaskColumns(projectId);
+          if (!result.ok || !Array.isArray(result.data)) throw new Error();
+          columns = result.data.map((column, index) => ({
+            ...mapColumn(column, index),
+            boardTitle: column.boardTitle,
+            boardArchived: column.boardArchived
+          }));
+        }
+
+        // Запоздалый ответ из другой доски или другого проекта больше не применим.
+        if (this.boardLoadRequestId !== revision)
+          return { ok: true, message: '' };
+        this.archiveOverviewError = '';
+        this.columns = columns;
         const columnIds = new Set(this.columns.map(column => column.id));
         Object.keys(this.columnPageStates).forEach(id => {
           if (!columnIds.has(Number(id)))
@@ -1093,6 +1128,12 @@ export const useTaskBoardStore = defineStore('task_board', {
         this.columns.forEach(column => this.ensureColumnPageState(column.id));
         return { ok: true, message: '' };
       } catch {
+        if (this.boardLoadRequestId !== revision)
+          return { ok: true, message: '' };
+        if (this.isArchiveOverview) {
+          this.archiveOverviewError = 'Не удалось загрузить архивные задачи';
+          return { ok: false, message: this.archiveOverviewError };
+        }
         return { ok: false, message: 'Не удалось обновить структуру доски' };
       }
     },
@@ -1247,16 +1288,43 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
     },
 
+    /** Открывает общий архив, сохраняя исходные ID досок, колонок и задач. */
+    async selectArchiveOverview(): Promise<IBoardActionResult> {
+      this.boardLoadRequestId += 1;
+      this.selectedBoardId = null;
+      this.archiveOverviewError = '';
+      this.columns = [];
+      this.tasks = [];
+      this.columnPageStates = {};
+      this.taskFilters = {
+        ...createEmptyTaskQueryFilters(),
+        archive: 'archived'
+      };
+
+      return this.refreshBoardStructure();
+    },
+
     /** Переключает список досок, сохраняя стандартную пагинацию и защиту от старых ответов. */
     async setBoardArchiveMode(
-      mode: TBoardArchiveMode
+      mode: TBoardArchiveMode,
+      openOverview = true
     ): Promise<IBoardActionResult> {
       this.boardArchiveMode = mode;
+      this.boardLoadRequestId += 1;
       this.selectedBoardId = null;
       this.columns = [];
       this.tasks = [];
       this.boards = [];
+      this.columnPageStates = {};
 
+      if (mode === 'archived' && openOverview) {
+        const [boards, overview] = await Promise.all([
+          this.reloadLoadedBoards(),
+          this.selectArchiveOverview()
+        ]);
+
+        return boards.ok ? overview : { ok: false, message: boards.message };
+      }
       return this.reloadLoadedBoards();
     },
 

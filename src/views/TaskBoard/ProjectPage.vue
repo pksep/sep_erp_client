@@ -59,6 +59,7 @@
         v-model:view="taskView"
         class="project-page__filters"
         data-tour-id="ProjectPage-Filter-Filtr1-1"
+        :archived-boards="taskBoardStore.boardArchiveMode === 'archived'"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
         :tags="projectTags"
@@ -136,6 +137,31 @@
               data-testid="ProjectPage-Boards"
               @scroll.passive="handleBoardsScroll"
             >
+              <button
+                v-if="taskBoardStore.boardArchiveMode === 'archived'"
+                aria-label="Все архивные задачи"
+                class="board-item board-item--overview"
+                data-testid="ProjectPage-ArchiveOverview"
+                title="Все архивные задачи"
+                type="button"
+                :aria-pressed="isArchiveOverview"
+                :class="{
+                  'board-item--active': isArchiveOverview,
+                  'board-item--collapsed': state.isBoardsPanelCollapsed
+                }"
+                @click="selectBoard(null)"
+              >
+                <span class="board-item__header">
+                  <span class="board-item__avatar"
+                    ><YIcon name="archive" :height="16" :width="16"
+                  /></span>
+                  <span
+                    v-if="!state.isBoardsPanelCollapsed"
+                    class="board-item__title"
+                    >Все архивные задачи</span
+                  >
+                </span>
+              </button>
               <div
                 v-for="(board, idx) in boards"
                 :key="board.id"
@@ -264,7 +290,10 @@
             />
           </div>
           <div
-            v-if="!state.isBoardLoading && boards.length === 0"
+            v-if="
+              !state.isBoardLoading &&
+              (isArchiveOverview ? !boardColumns.length : !boards.length)
+            "
             class="project-page__empty"
             data-testid="ProjectPage-Empty"
             role="status"
@@ -272,8 +301,24 @@
             <span aria-hidden="true" class="project-page__empty-icon">
               <YIcon height="40" name="project" width="40" />
             </span>
-            <h2 class="project-page__empty-title">Проект пустой</h2>
-            <p class="project-page__empty-description">
+            <h2 class="project-page__empty-title">
+              {{
+                isArchiveOverview
+                  ? taskBoardStore.archiveOverviewError || 'Нет архивных задач'
+                  : 'Проект пустой'
+              }}
+            </h2>
+            <YButton
+              v-if="isArchiveOverview && taskBoardStore.archiveOverviewError"
+              size="small"
+              type="secondary"
+              @click="selectBoard(null)"
+              >Повторить</YButton
+            >
+            <p
+              v-if="!isArchiveOverview"
+              class="project-page__empty-description"
+            >
               Создайте первую доску через кнопку «Добавить доску».
             </p>
           </div>
@@ -314,7 +359,7 @@
                   ? { borderBottom: `3px solid ${col.color}` }
                   : {}
               "
-              :title="col.title"
+              :title="getColumnLabel(col)"
               @dragover.prevent="
                 taskView === 'list' &&
                   onTaskDragOverBody(
@@ -377,7 +422,7 @@
                   class="board-column__title-tooltip"
                   position="bottom-center"
                   type="white"
-                  :hint="col.title"
+                  :hint="getColumnLabel(col)"
                 >
                   <p
                     class="board-column__title"
@@ -385,7 +430,7 @@
                       canUpdateProjects && (state.editingColumnId = col.id)
                     "
                   >
-                    {{ col.title }}
+                    {{ getColumnLabel(col) }}
                   </p>
                 </YTooltip>
               </template>
@@ -646,7 +691,7 @@
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
+    :board-archived="isTaskBoardArchived(state.taskBoardId)"
     :board-id="state.taskBoardId"
     :column-id="state.taskColumnId"
     :columns="taskBoardStore.columns"
@@ -680,7 +725,7 @@
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
+    :board-archived="isTaskBoardArchived(state.subtaskBoardId)"
     :board-id="state.subtaskBoardId"
     :column-id="state.subtaskColumnId"
     :columns="taskBoardStore.columns"
@@ -777,6 +822,7 @@ import {
 import { useTaskBoardStore } from '@/stores/task-board';
 import type {
   ITaskBoardBoard,
+  ITaskBoardColumn,
   ITaskBoardTask,
   ITaskFormPayload
 } from '@/stores/interface/task-board';
@@ -809,6 +855,7 @@ const commentCounters = useTaskCommentCountersStore();
 const permissionsStore = usePermissionsStore();
 const {
   boards,
+  isArchiveOverview,
   selectedBoardId,
   tasks,
   projectPrefix,
@@ -1009,14 +1056,13 @@ const replaceBoardQuery = async (): Promise<void> => {
   if (props.modalOnly || state.isInitialLoading || isResolvingBoardLink.value) {
     return;
   }
-  if (
-    route.query.board ===
-    (selectedBoardId.value ? String(selectedBoardId.value) : undefined)
-  )
-    return;
+  const board = isArchiveOverview.value
+    ? 'archive'
+    : selectedBoardId.value?.toString();
+  if (route.query.board === board) return;
 
   const query = { ...route.query };
-  if (selectedBoardId.value) query.board = String(selectedBoardId.value);
+  if (board) query.board = board;
   else delete query.board;
 
   await router.replace({ query });
@@ -1025,6 +1071,14 @@ const replaceBoardQuery = async (): Promise<void> => {
 /** Открывает доступную доску из ссылки, включая архив и следующие страницы списка. */
 const openBoardFromRoute = async (): Promise<void> => {
   if (props.modalOnly || route.query.board === undefined) return;
+
+  if (route.query.board === 'archive') {
+    if (taskBoardStore.boardArchiveMode === 'active')
+      await toggleArchivedBoards();
+    else if (!isArchiveOverview.value) await selectBoard(null);
+
+    return;
+  }
 
   const id = getRouteBoardId();
   if (!id) {
@@ -1059,7 +1113,10 @@ const openBoardFromRoute = async (): Promise<void> => {
       const mode = result.data.deletedAt ? 'archived' : 'active';
       if (taskBoardStore.boardArchiveMode !== mode) {
         filterState.archive = mode;
-        const archiveResult = await taskBoardStore.setBoardArchiveMode(mode);
+        const archiveResult = await taskBoardStore.setBoardArchiveMode(
+          mode,
+          false
+        );
         if (!isCurrent()) return;
         if (!archiveResult.ok) {
           showError(archiveResult.message);
@@ -1628,6 +1685,10 @@ const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
+/** В общем архиве у одноимённых колонок видна исходная доска. */
+const getColumnLabel = (column: ITaskBoardColumn): string =>
+  column.boardTitle ? `${column.boardTitle} / ${column.title}` : column.title;
+
 /** Считает все дочерние задачи, включая скрытые фильтром карточек подзадачи. */
 const subtaskCounters = computed(
   (): Record<number, ITaskCardSubtaskCounter> => {
@@ -1686,7 +1747,10 @@ watch(
 
 /** Перезапрашивает видимые порции всех колонок по актуальному набору фильтров. */
 const reloadFilteredColumns = async (): Promise<void> => {
-  if (state.isInitialLoading || !selectedBoardId.value) {
+  if (
+    state.isInitialLoading ||
+    !(selectedBoardId.value || isArchiveOverview.value)
+  ) {
     return;
   }
 
@@ -1793,15 +1857,22 @@ const replaceTaskQuery = async (taskId: number | null): Promise<void> => {
 };
 
 /** Переключает доску и сохраняет лоадер до завершения последнего запроса. */
-const selectBoard = async (id: number): Promise<boolean> => {
+const selectBoard = async (id: number | null): Promise<boolean> => {
   // Повторный клик по активной доске не запускает лишнюю загрузку.
-  if (selectedBoardId.value === id) return true;
+  if (
+    selectedBoardId.value === id &&
+    !(id === null && taskBoardStore.archiveOverviewError)
+  )
+    return true;
 
   const requestId = ++boardSwitchRequestId;
   state.isBoardLoading = true;
 
   try {
-    const result = await taskBoardStore.selectBoard(id);
+    const result =
+      id === null
+        ? await taskBoardStore.selectArchiveOverview()
+        : await taskBoardStore.selectBoard(id);
     // Только последний выбор управляет ошибкой и WebSocket-комнатой.
     if (requestId !== boardSwitchRequestId) return true;
     if (!result.ok) {
@@ -1809,7 +1880,8 @@ const selectBoard = async (id: number): Promise<boolean> => {
       return false;
     }
 
-    boardSocket.joinBoard(id);
+    if (id === null) boardSocket.leaveBoard();
+    else boardSocket.joinBoard(id);
     // Структура уже готова: показываем её, чтобы измерить доступную высоту колонок.
     state.isBoardLoading = false;
     await nextTick();
@@ -1879,9 +1951,20 @@ const getTaskModalLocation = (
 
   return {
     projectId: projectId.value,
-    boardId: selectedBoardId.value
+    boardId:
+      selectedBoardId.value ??
+      boardColumns.value.find(column => column.id === task.columnId)?.boardId ??
+      null
   };
 };
+
+/** В общем архиве восстановление зависит от исходной доски конкретной карточки. */
+const isTaskBoardArchived = (boardId: number | null): boolean =>
+  isArchiveOverview.value
+    ? boardColumns.value.some(
+        column => column.boardId === boardId && column.boardArchived
+      )
+    : taskBoardStore.boardArchiveMode === 'archived';
 
 /** Показывает загруженную карточку; ответ фонового запроса не управляет открытием окна. */
 const showTaskModal = (
@@ -2046,10 +2129,19 @@ const prepareLinkedTaskBoard = async (
   lookup: IBoardTaskLookup<ITaskBoardTask>,
   requestId: number
 ): Promise<boolean> => {
+  if (route.query.board === 'archive' && lookup.task.isArchived) {
+    await openBoardFromRoute();
+    if (requestId !== taskLinkRequestId || projectId.value !== lookup.projectId)
+      return false;
+    mergeLinkedTaskHierarchy(lookup);
+
+    return true;
+  }
+
   // Прямая ссылка на архивную доску открывает правильный список, а не скрытую активную.
   if (lookup.boardArchived && taskBoardStore.boardArchiveMode !== 'archived') {
     filterState.archive = 'archived';
-    await taskBoardStore.setBoardArchiveMode('archived');
+    await taskBoardStore.setBoardArchiveMode('archived', false);
   } else if (lookup.task.isArchived) filterState.archive = 'archived';
   // Целевая доска может ещё не попасть в короткую страницу левого меню.
   const boardsResult = await taskBoardStore.loadAllBoards();
@@ -2118,7 +2210,10 @@ const openTaskFromRoute = async (
     return null;
   }
 
-  if (props.modalOnly && lookupResult.data.projectId !== projectId.value) {
+  if (
+    (props.modalOnly || route.query.board === 'archive') &&
+    lookupResult.data.projectId !== projectId.value
+  ) {
     // Подменённая ссылка не смешивает атрибуты и участников разных проектов.
     showError('Задача не относится к выбранному проекту');
     await replaceTaskQuery(null);
@@ -2408,21 +2503,25 @@ const handleDeleteBoard = async (id: number) => {
 
 /** Переключает левую колонку между активными и архивными досками проекта. */
 const toggleArchivedBoards = async (): Promise<void> => {
-  if (state.isBoardLoading) return;
+  const requestId = ++boardSwitchRequestId;
   const mode =
     taskBoardStore.boardArchiveMode === 'archived' ? 'active' : 'archived';
   state.isBoardLoading = true;
   filterState.archive = mode;
   try {
     const result = await taskBoardStore.setBoardArchiveMode(mode);
+    if (requestId !== boardSwitchRequestId) return;
     if (!result.ok) showError(result.message);
     if (selectedBoardId.value) boardSocket.joinBoard(selectedBoardId.value);
+    else boardSocket.leaveBoard();
   } finally {
-    state.isBoardLoading = false;
+    if (requestId === boardSwitchRequestId) state.isBoardLoading = false;
   }
-  await nextTick();
-  setupViewportObserver();
-  await initializeViewportLoading();
+  if (!state.isInitialLoading) {
+    await nextTick();
+    setupViewportObserver();
+    await initializeViewportLoading();
+  }
 };
 
 /** Возвращает всю доску одним запросом и показывает её активные карточки. */
@@ -2460,6 +2559,10 @@ const handleRestoreTask = async (id: number): Promise<void> => {
     }
     if (state.isSubtaskModalOpen) await closeSubtaskModal();
     if (state.isTaskModalOpen) await closeTaskModal();
+    if (isArchiveOverview.value) {
+      const structure = await taskBoardStore.refreshBoardStructure();
+      if (!structure.ok) showError(structure.message);
+    }
     await reloadFilteredColumns();
     await taskBoardStore.reloadLoadedBoards();
   } finally {
@@ -2587,7 +2690,7 @@ const scheduleBoardReconciliation = (full = false): void => {
     reconciliationRunning ||
     state.isInitialLoading ||
     state.isBoardLoading ||
-    !selectedBoardId.value
+    !(selectedBoardId.value || isArchiveOverview.value)
   )
     return;
   reconciliationTimer = setTimeout(async () => {
@@ -2598,7 +2701,7 @@ const scheduleBoardReconciliation = (full = false): void => {
     fullReconciliationPending = false;
     const boardId = selectedBoardId.value;
     try {
-      if (refreshFullSnapshot) {
+      if (refreshFullSnapshot || isArchiveOverview.value) {
         const structure = await taskBoardStore.refreshBoardStructure();
         if (!structure.ok) throw new Error(structure.message);
       }
@@ -2942,6 +3045,7 @@ watch(
 watch(
   [
     selectedBoardId,
+    isArchiveOverview,
     () => state.isInitialLoading,
     () => state.isBoardLoading,
     isResolvingBoardLink
@@ -3896,6 +4000,12 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   min-width: 40px;
   height: 40px;
   padding: 10px;
+}
+
+.board-item--overview {
+  font: inherit;
+  color: inherit;
+  text-align: start;
 }
 
 .board-item:hover {

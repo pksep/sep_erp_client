@@ -167,15 +167,19 @@
             v-model:board-id="locationState.boardId"
             v-model:column-id="locationState.columnId"
             v-model:project-id="locationState.projectId"
-            :board-disabled="shouldLockProjectAndBoard"
+            :board-disabled="isSubtaskLocation"
             :board-options="locationState.boards"
             :column-options="locationState.columns"
             :data-testid="`${props.dataTestid}-LocationPicker`"
             :disabled="!canChangeLocation && !props.readOnly"
-            :is-boards-loading="locationState.isBoardsLoading"
+            :is-boards-loading="
+              locationState.isProjectsLoading || locationState.isBoardsLoading
+            "
             :is-columns-loading="locationState.isColumnsLoading"
             :is-projects-loading="locationState.isProjectsLoading"
-            :project-disabled="shouldLockProjectAndBoard"
+            :project-disabled="
+              isSubtaskLocation || isCreatingTaskAtFixedLocation
+            "
             :project-options="locationState.projects"
             @select-board="handleLocationBoardChange"
             @select-project="handleLocationProjectChange"
@@ -338,7 +342,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
               <YIcon
@@ -365,7 +369,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
               <YIcon
@@ -1188,12 +1192,10 @@ const isCreatingSubtaskAtFixedLocation = computed(
   () => props.draftKind === 'subtask' && !hasPersistedTask.value
 );
 
-/** Блокирует изменение проекта и доски там, где доступен только выбор колонки. */
-const shouldLockProjectAndBoard = computed(
-  () =>
-    canChangeSubtaskColumn.value ||
-    isCreatingTaskAtFixedLocation.value ||
-    isCreatingSubtaskAtFixedLocation.value
+/** Подзадача остаётся в проекте и на доске родителя. */
+const isSubtaskLocation = computed(
+  (): boolean =>
+    canChangeSubtaskColumn.value || isCreatingSubtaskAtFixedLocation.value
 );
 const canChangeLocation = computed(
   () =>
@@ -2287,7 +2289,7 @@ const mergeRemoteTaskIntoForm = async (
       state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
     }
     if (
-      !nextPermissions.canEditFields ||
+      !nextPermissions.canEditTaskManagers ||
       areTaskSyncArraysEqual(
         state.form.controllerIds ?? [],
         previousSnapshot.controllerIds ?? []
@@ -2301,7 +2303,7 @@ const mergeRemoteTaskIntoForm = async (
       state.form.title = nextSnapshot.title;
     }
     if (
-      !nextPermissions.canEditFields ||
+      !nextPermissions.canEditTaskManagers ||
       areTaskSyncArraysEqual(
         state.form.responsibleIds,
         previousSnapshot.responsibleIds
@@ -2429,27 +2431,25 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   const baseline = lastSyncedTaskSnapshot;
   if (!baseline || baseline.id !== props.task?.id) return {};
   const patch: ITaskFormPatch = {};
+  const access = fieldPermissions.value;
+  const editable: Record<keyof typeof state.form, boolean> = {
+    title: access.canEditFields,
+    description: access.canEditDescription,
+    controllerIds: access.canEditTaskManagers,
+    responsibleIds: access.canEditTaskManagers,
+    assigneeIds: access.canEditAssignees,
+    startDate: access.canEditStartDate,
+    dueDate: access.canEditDueDate,
+    linkedEntity: access.canEditAttributes,
+    priority: access.canEditAttributes,
+    approvalStatus: access.canEditAttributes,
+    timeNormMinutes: access.canEditAttributes,
+    tags: access.canEditAttributes,
+    customAttributeValues: access.canEditAttributes
+  };
+
   for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
-    const access = fieldPermissions.value;
-    const allowed =
-      field === 'startDate'
-        ? access.canEditStartDate
-        : field === 'description'
-          ? access.canEditDescription
-          : field === 'assigneeIds'
-            ? access.canEditAssignees
-            : [
-                  'linkedEntity',
-                  'dueDate',
-                  'priority',
-                  'approvalStatus',
-                  'timeNormMinutes',
-                  'tags',
-                  'customAttributeValues'
-                ].includes(field)
-              ? access.canEditAttributes
-              : access.canEditFields;
-    if (!allowed) continue;
+    if (!editable[field]) continue;
     if (
       serializeTaskField(field, state.form[field]) !==
       serializeTaskField(field, baseline[field])
@@ -2973,12 +2973,18 @@ const handleSave = (): void => {
   if (props.isSaving || !state.form.title.trim()) return;
   if (!validateRequiredTaskDates()) return;
 
+  const { location, isIncompleteChange } = resolveLocation(
+    !isCreatingTaskAtFixedLocation.value
+  );
+  if (isCreatingTaskAtFixedLocation.value && isIncompleteChange) {
+    showWarning('Выберите доску и колонку для новой задачи');
+    return;
+  }
+
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
     draftSaveTimer = null;
   }
-
-  const { location, isIncompleteChange } = resolveLocation(true);
 
   emit('unmount-save', {
     linkedEntity: normalizeTaskEntity(state.form.linkedEntity),

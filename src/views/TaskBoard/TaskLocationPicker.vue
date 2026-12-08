@@ -32,10 +32,10 @@
       v-model="boardId"
       class="task-location-picker__segment"
       data-tour-id="TaskLocationPicker-Filter-Filtr2-2"
-      default-option="Доска"
       title=""
       is-search
       :data-testid="`${props.dataTestid}-Board`"
+      :default-option="boardPlaceholder"
       :disabled="
         props.disabled ||
         props.boardDisabled ||
@@ -74,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { ITaskLocationPickerProps } from '@/views/TaskBoard/interface/task-location';
 
 defineOptions({ name: 'TaskLocationPicker' });
@@ -92,6 +93,11 @@ const props = withDefaults(defineProps<ITaskLocationPickerProps>(), {
 const projectId = defineModel<string>('projectId', { required: true });
 const boardId = defineModel<string>('boardId', { required: true });
 const columnId = defineModel<string>('columnId', { required: true });
+
+// Подсказка нужна только без выбора, даже если сама доска называется «Доска».
+const boardPlaceholder = computed((): string =>
+  props.boardOptions.some(board => board.key === boardId.value) ? '' : 'Доска'
+);
 
 const emit = defineEmits<{
   (e: 'select-project', value: string | string[]): void;

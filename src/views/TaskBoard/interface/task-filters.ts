@@ -31,6 +31,7 @@ export interface IBoardCustomFilterDefinition {
 }
 
 export interface ITaskBoardFiltersProps {
+  archivedBoards?: boolean;
   canEditProject?: boolean;
   projectOptions?: ITaskBoardSelectOption[];
   users?: IBoardUserOption[];

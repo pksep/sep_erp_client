@@ -10,7 +10,7 @@ const script = parse(readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8'))
   .descriptor.scriptSetup!.content;
 
 describe('project custom attribute permissions', () => {
-  it('recomputes attributes for overlapping roles without granting controller management', (): void => {
+  it('recomputes attributes for overlapping roles while keeping title edits restricted to controllers', (): void => {
     const state = reactive({
       canEditAttributes: false,
       actor: '7' as string | null
@@ -30,9 +30,11 @@ describe('project custom attribute permissions', () => {
     );
 
     expect(access.value.canEditAttributes).toBe(false);
+    expect(access.value.canEditTaskManagers).toBe(false);
     state.canEditAttributes = true;
     expect(access.value).toMatchObject({
       canEditFields: false,
+      canEditTaskManagers: true,
       canEditAssignees: true,
       canEditAttributes: true,
       canEditDueDate: true,
@@ -44,9 +46,13 @@ describe('project custom attribute permissions', () => {
     expect(access.value.canEditAttributes).toBe(false);
     expect(access.value.canEditFields).toBe(true);
   });
-  it.each([false, true])(
-    'sends standard and custom values without granting task management: %s',
-    (allowed): void => {
+
+  it.each([undefined, true, false])(
+    'applies the other-member attribute rule to assignments while protecting the title: %s',
+    (rule): void => {
+      const allowed = rule !== false;
+      const task = { id: 1, controllerIds: ['3'], assigneeIds: [] };
+
       const start = script.indexOf('const getPendingTaskPatch =');
       const end = script.indexOf('/** Сравнивает выбранные даты', start);
       const actual = runInNewContext(
@@ -55,14 +61,16 @@ describe('project custom attribute permissions', () => {
           {}
         ).outputText,
         {
-          props: { task: { id: 1 } },
-          fieldPermissions: ref({
-            canEditFields: false,
-            canEditAssignees: false,
-            canEditAttributes: allowed,
-            canEditDescription: true,
-            canEditStartDate: false
-          }),
+          props: { task },
+          fieldPermissions: ref(
+            getTaskFieldPermissions(
+              task,
+              '5',
+              rule === undefined
+                ? null
+                : { otherMember: { canEditAttributes: rule } }
+            )
+          ),
           canEditCustomAttributes: ref(allowed),
           state: {
             form: {
@@ -74,6 +82,7 @@ describe('project custom attribute permissions', () => {
               dueDate: '2026-10-28',
               linkedEntity: { id: 2, type: 'detal', name: 'Part' },
               title: 'Forbidden',
+              responsibleIds: ['8'],
               controllerIds: ['7']
             }
           },
@@ -87,6 +96,7 @@ describe('project custom attribute permissions', () => {
             dueDate: '2026-10-27',
             linkedEntity: null,
             title: 'Original',
+            responsibleIds: [],
             controllerIds: ['3']
           },
           serializeTaskField: (_field: string, value: unknown): string =>
@@ -100,6 +110,9 @@ describe('project custom attribute permissions', () => {
               customAttributeValues: { flag: true },
               priority: 'high',
               approvalStatus: 'yes',
+              controllerIds: ['7'],
+              responsibleIds: ['8'],
+              assigneeIds: ['9'],
               tags: ['4'],
               dueDate: '2026-10-28',
               linkedEntity: { id: 2, type: 'detal', name: 'Part' }

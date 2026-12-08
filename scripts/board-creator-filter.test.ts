@@ -146,26 +146,58 @@ describe('board date filter requests', () => {
     expect(url.searchParams.has('dueDateFrom')).toBe(false);
   });
 
-  it('reuses date bounds for the following pages and clears them with the filter', async (): Promise<void> => {
-    setActivePinia(createPinia());
-    const store = useTaskBoardStore();
-    const from = '2026-10-01T00:00:00Z';
-    store.setTaskFilters(createQuery({ startDateFrom: from }));
+  it.each(['active', 'archived'] as const)(
+    'reuses date bounds for the following pages and clears them with the filter in %s',
+    async (archive): Promise<void> => {
+      setActivePinia(createPinia());
+      const store = useTaskBoardStore();
+      const from = '2026-10-01T00:00:00Z';
+      store.columns = [
+        {
+          id: 42,
+          boardId: 7,
+          title: 'В работе',
+          color: '',
+          status: null,
+          order: 0
+        }
+      ];
+      const mode = archive === 'archived' ? '&archive=archived' : '';
+      const date = `&startDateFrom=${encodeURIComponent(from)}`;
+      const first = `/columns/42/tasks?limit=1&offset=0${mode}`;
+      const next = `/columns/42/tasks?limit=1&offset=1${mode}${date}`;
+      const page = { items: [], offset: 0, limit: 1, total: 0, hasMore: false };
+      responses[first + date] = {
+        items: [{ id: 71, columnId: 42 }],
+        offset: 0,
+        limit: 1,
+        total: 2,
+        hasMore: true
+      };
+      responses[next] = { ...page, offset: 1 };
+      responses[first] = page;
+      store.setTaskFilters(createQuery({ archive, startDateFrom: from }));
 
-    await store.loadColumnTasks(42, 1);
-    expect(
-      new URL(requestedPath, 'http://board.test').searchParams.get(
-        'startDateFrom'
-      )
-    ).toBe(from);
-    store.setTaskFilters(createQuery());
-    await store.loadColumnTasks(42, 1, { reset: true });
-    expect(
-      new URL(requestedPath, 'http://board.test').searchParams.has(
-        'startDateFrom'
-      )
-    ).toBe(false);
-  });
+      expect((await store.loadColumnTasks(42, 1)).ok).toBe(true);
+      expect((await store.loadColumnTasks(42, 1)).ok).toBe(true);
+      expect(requestedPath).toBe(next);
+      expect(
+        new URL(requestedPath, 'http://board.test').searchParams.get(
+          'startDateFrom'
+        )
+      ).toBe(from);
+      store.setTaskFilters(createQuery({ archive }));
+      expect((await store.loadColumnTasks(42, 1, { reset: true })).ok).toBe(
+        true
+      );
+      expect(requestedPath).toBe(first);
+      expect(
+        new URL(requestedPath, 'http://board.test').searchParams.has(
+          'startDateFrom'
+        )
+      ).toBe(false);
+    }
+  );
 
   it('discards a late response after the selected date period changes', async (): Promise<void> => {
     setActivePinia(createPinia());
@@ -218,6 +250,98 @@ describe('board date filter requests', () => {
 });
 
 describe('board archive requests', () => {
+  it('opens archived cards from active boards even when the project has no archived boards', async (): Promise<void> => {
+    setActivePinia(createPinia());
+    const store = useTaskBoardStore();
+    store.currentProjectId = 17;
+    responses['/projects/17/boards?limit=1&offset=0&archive=archived'] = {
+      items: [],
+      total: 0,
+      hasMore: false
+    };
+    responses['/projects/17/archived-task-columns'] = [
+      {
+        id: 4,
+        boardId: 8,
+        boardTitle: 'Первый участок',
+        boardArchived: false,
+        title: 'В работе'
+      },
+      {
+        id: 5,
+        boardId: 9,
+        boardTitle: 'Второй участок',
+        boardArchived: false,
+        title: 'В работе'
+      }
+    ];
+
+    const result = await store.setBoardArchiveMode('archived');
+    await store.reloadLoadedBoards();
+    expect(result.ok).toBe(true);
+    expect(store.isArchiveOverview).toBe(true);
+    expect(store.selectedBoardId).toBeNull();
+    expect(store.boardColumns.map(column => column.boardId)).toEqual([8, 9]);
+    expect(store.boardColumns.map(column => column.boardTitle)).toEqual([
+      'Первый участок',
+      'Второй участок'
+    ]);
+    responses['/columns/5/tasks?limit=10&offset=0&archive=archived'] = {
+      items: [
+        {
+          id: 51,
+          title: 'Архивная подзадача',
+          columnId: 5,
+          parentTaskId: 42,
+          deletedAt: '2026-12-01'
+        }
+      ],
+      total: 1,
+      rootTotal: 0,
+      hasMore: false
+    };
+    expect((await store.loadColumnTasks(5, 10)).ok).toBe(true);
+    expect(store.columnPageStates[5].taskIds).toEqual([51]);
+    expect(store.tasks[0]).toMatchObject({
+      id: 51,
+      columnId: 5,
+      isArchived: true
+    });
+    expect(requestedPath).toContain('/columns/5/tasks?');
+    expect(
+      new URL(requestedPath, 'http://board.test').searchParams.get('archive')
+    ).toBe('archived');
+  });
+
+  it('keeps the selected archived board when the overview finishes loading late', async (): Promise<void> => {
+    setActivePinia(createPinia());
+    const store = useTaskBoardStore();
+    store.currentProjectId = 18;
+    let release!: (columns: unknown[]) => void;
+    responses['/projects/18/archived-task-columns'] = new Promise<unknown[]>(
+      resolve => {
+        release = resolve;
+      }
+    );
+    responses['/projects/18/boards?limit=1&offset=0&archive=archived'] = {
+      items: [{ id: 7, title: 'Архивная доска', deletedAt: '2026-12-01' }],
+      total: 1,
+      hasMore: false
+    };
+    responses['/boards/7'] = {
+      id: 7,
+      columns: [{ id: 19, title: 'Упаковка', boardId: 7 }]
+    };
+
+    const overview = store.setBoardArchiveMode('archived');
+    await store.selectBoard(7);
+    release([]);
+    await overview;
+
+    expect(store.isArchiveOverview).toBe(false);
+    expect(store.boardColumns.map(column => column.id)).toEqual([19]);
+  });
+
   it('registers hot updates for the already opened board store', (): void => {
     // Без регистрации новые действия появляются только после ручного reload.
     const source = readFileSync(
@@ -258,6 +382,7 @@ describe('board archive requests', () => {
       total: 0,
       hasMore: false
     };
+    responses['/projects/7/archived-task-columns'] = [];
     responses['/projects/7/boards?limit=1&offset=0'] = {
       items: [],
       total: 0,
@@ -266,7 +391,7 @@ describe('board archive requests', () => {
 
     expect((await store.setBoardArchiveMode('archived')).ok).toBe(true);
     expect(store.boardArchiveMode).toBe('archived');
-    expect(requestedPath).toContain('archive=archived');
+    expect(store.isArchiveOverview).toBe(true);
     expect((await store.setBoardArchiveMode('active')).ok).toBe(true);
     expect(store.boardArchiveMode).toBe('active');
     expect(requestedPath).toBe('/projects/7/boards?limit=1&offset=0');
