@@ -12,7 +12,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Создание заказа на сборку',
       description:
-        'Выберите позиции для заказа склада, проверьте рекомендуемое количество и задайте своё. Для деталей эта же форма создаёт заказ на металлообработку.'
+        'Позволяет создать заказ склада на изготовление выбранных сущностей с указанием количества.'
     }
   },
   {
@@ -43,8 +43,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description:
-        'В меню по троеточию доступны: «Список заказов». Позволяет посмотреть заказы по позиции.'
+      description: 'В меню по троеточию доступны: «Список заказов».'
     }
   },
   {
@@ -64,7 +63,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Изображение сущности.'
+      description: 'Превью сущности.'
     }
   },
   {
@@ -207,7 +206,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Описание/Примечание',
-      description: 'Добавьте пояснения к создаваемому заказу склада.'
+      description: 'Описание заказа склада или служебное примечание к нему.'
     }
   },
   {

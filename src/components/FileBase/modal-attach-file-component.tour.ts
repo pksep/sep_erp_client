@@ -12,7 +12,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     content: {
       title: 'Библиотека документов',
       description:
-        'Библиотека документов, прикреплённых к выбранной позиции. Здесь можно просматривать файлы, открывать их карточки и печатать отмеченные документы.'
+        'Изображения, документы и другие вложения, связанные с сущностью.'
     }
   },
   {
@@ -23,7 +23,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     content: {
       title: 'Предпросмотр файлов',
       description:
-        'Позволяет просмотреть прикреплённые файлы. Нажмите строку в таблице, чтобы перейти к её файлу в области просмотра.'
+        'Изображения, документы и другие вложения сущности. Стрелки переключают файлы.'
     }
   },
   {
@@ -32,8 +32,8 @@ export const modalAttachFileComponentTour: TourStep[] = [
         '[data-tour-id="ModalAttachFileComponent-Main"] [data-tour-id="TableDocument-Column-Element-1"]'
     },
     content: {
-      title: '№',
-      description: 'Порядковый номер прикреплённого файла.'
+      title: '№ файла',
+      description: 'Порядковый номер файла в списке вложений.'
     }
   },
   {
@@ -43,8 +43,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Файлы',
-      description:
-        'Названия прикреплённых документов. Нажмите название или дважды нажмите строку, чтобы открыть карточку файла.'
+      description: 'Нажмите на имя файла, чтобы открыть его.'
     }
   },
   {
@@ -54,8 +53,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Отметьте файлы для печати или открепления. Флажок в заголовке выбирает все доступные файлы.'
+      description: 'Отметьте все файлы или отдельные вложения для печати.'
     }
   },
   {
@@ -65,8 +63,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Печать файлов',
-      description:
-        'Печатает отмеченные файлы. Для печати доступны изображения и PDF.'
+      description: 'Отправьте выбранные изображения или PDF-файлы на печать.'
     }
   },
   {
@@ -76,8 +73,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'В архив',
-      description:
-        'Убирает отмеченные файлы из списка прикреплённых документов.'
+      description: 'Исключите выбранные вложения из записи сущности.'
     }
   },
   {
@@ -87,8 +83,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Загрузка файлов',
-      description:
-        'Перетащите файлы в эту область или выберите их на компьютере, чтобы прикрепить к документу. Доступно при редактировании.'
+      description: 'Добавляет файл с компьютера к сущности.'
     }
   },
   {
@@ -98,8 +93,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Добавить из базы',
-      description:
-        'Открывает библиотеку документов для выбора и прикрепления существующих файлов. Доступно при редактировании.'
+      description: 'Открывает базу файлов для привязки документов.'
     }
   }
 ];
