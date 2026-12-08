@@ -76,6 +76,12 @@ export interface IExecutorBoardTaskPage {
   hasMore: boolean;
 }
 
+/** Rows sharing a catalog read, with the same last linked-entity snapshot. */
+export interface IExecutorBoardTaskEntityGroup {
+  entity: ITaskEntity;
+  tasks: IExecutorBoardTask[];
+}
+
 export interface IExecutorBoardTaskRow {
   isAutomaticStartTime?: boolean;
   isManualStartTime?: boolean;
