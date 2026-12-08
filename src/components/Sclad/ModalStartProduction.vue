@@ -185,7 +185,7 @@
                 >
                   <YInputNumber
                     v-model="izd.myQuantity"
-                    class="modal-start-production__input minor"
+                    class="modal-start-production__input secondary"
                     data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenterInput"
                     size="small"
                     is-integer
@@ -770,7 +770,7 @@ td.modal-start-production__td {
   text-align: center;
 }
 
-fieldset.modal-start-production__input.minor {
+fieldset.modal-start-production__input {
   width: 100%;
 }
 
