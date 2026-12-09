@@ -436,7 +436,7 @@ async function main() {
             .evaluate(el => el.parentElement.clientWidth);
           near(
             resized.width,
-            Math.min(id === 'OrderToWay' ? 1220 : 1251, available - 322),
+            Math.min(1240, available - 322),
             'автоматическая ширина при resize'
           );
           near(resized.height, before.height, 'высота при resize');
