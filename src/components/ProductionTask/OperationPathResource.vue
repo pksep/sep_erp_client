@@ -169,15 +169,15 @@ const getOptions = (
         ? !props.isAssembly &&
           resource.id !== +option.key &&
           operations.some(operation =>
+            operation.operationPositionId ===
+              props.operation.operationPositionId &&
             operation.startTimeAssignments?.length
               ? operation.startTimeAssignments.some(
                   assignment =>
                     assignment.id !== resource.assignmentId &&
                     assignment.equipmentId === +option.key
                 )
-              : operation.operationPositionId !==
-                  props.operation.operationPositionId &&
-                operation.equipmentId === +option.key
+              : false
           )
         : props.isAssembly &&
           operations.some(
@@ -198,7 +198,7 @@ const handleDisabledClick = (): void => {
   showMessage(
     '',
     props.equipment
-      ? 'Оборудование используется в другой операции'
+      ? 'Оборудование уже назначено на другую часть этой операции'
       : 'Этот исполнитель уже назначен на другую часть операции',
     'w'
   );

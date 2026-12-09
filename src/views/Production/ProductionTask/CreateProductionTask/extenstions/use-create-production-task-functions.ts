@@ -671,8 +671,6 @@ export const useCreateProductionTaskFunctions = (
     });
 
     for (const pos of productionOperationPos) {
-      const usedEquipmentIds = new Set<number>();
-
       for (const element of pos.operationPositions) {
         if (!element.employeeId) {
           state.isFectching = false;
@@ -684,17 +682,6 @@ export const useCreateProductionTaskFunctions = (
             state.isFectching = false;
             return showMessage('', 'Выберите оборудование для операций', 'e');
           }
-
-          if (usedEquipmentIds.has(element.equipmentId)) {
-            state.isFectching = false;
-            return showMessage(
-              '',
-              'Оборудование повторяется внутри производственной позиции',
-              'e'
-            );
-          }
-
-          usedEquipmentIds.add(element.equipmentId);
         }
       }
     }

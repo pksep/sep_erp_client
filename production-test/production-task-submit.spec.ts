@@ -4,6 +4,8 @@ import { StockOrderType } from '@pksep/zod-shared';
 import { ClientError } from '@pksep/reqi';
 import { useMainCreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-main-create-production-task';
 import TaskModal from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ModalOperation from '@/views/Production/ProductionTask/ModalOperation.vue';
+import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation.vue';
 import type { IUniqueOperation } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/production-task-extenstions';
 
 const calls = vi.hoisted(() => ({
@@ -31,7 +33,19 @@ vi.mock('@/extensions/filters/use-filter', () => ({
   default: (): object => ({ setQueries: vi.fn() })
 }));
 vi.mock('@/stores/users', () => ({
-  useUsersStore: (): object => ({ getUsers: [], getAllUsers: vi.fn() })
+  useUsersStore: (): object => ({
+    getUsers: [{ id: 2, login: 'Исполнитель' }],
+    getAllUsers: vi.fn(),
+    getUsersByTypeOperation: vi.fn().mockResolvedValue([{ id: 2 }])
+  })
+}));
+vi.mock('@/api/equipment', () => ({
+  default: (): object => ({
+    fetchAllEquipment: vi.fn().mockResolvedValue([{ id: 27, name: 'Станок' }]),
+    fetchByTypeOperation: vi
+      .fn()
+      .mockResolvedValue([{ id: 27, name: 'Станок' }])
+  })
 }));
 vi.mock('@/stores/permissions', () => ({
   usePermissionsStore: (): object => ({ canRequirement: (): boolean => true })
@@ -94,6 +108,94 @@ afterEach((): void => {
 });
 
 describe('Отправка производственного задания', (): void => {
+  it.each([false, true])(
+    'сохраняет повторный станок в разных операциях одного названия (добавление: %s)',
+    async (adding): Promise<void> => {
+      const page = useMainCreateProductionTask({
+        props: {
+          productionOperationType: StockOrderType.metall,
+          productionTaskId: 91
+        },
+        emits: vi.fn()
+      });
+      page.state.selectedPositionPO = [
+        {
+          id: 100,
+          myQuantity: 2,
+          entity: {
+            techProcesses: {
+              operations: [
+                { id: 7, idx: 1, tOperationId: 3, full_name: 'Токарная' },
+                { id: 8, idx: 2, tOperationId: 3, full_name: 'Токарная' }
+              ]
+            }
+          }
+        }
+      ];
+      page.updateOperationList();
+      const operations = page.state.uniqueOperationsMo;
+      expect(operations).toHaveLength(1);
+      expect(operations[0].productionOperatioins).toHaveLength(2);
+
+      for (const position of operations[0].productionOperatioins) {
+        position.selectedUsers = [2];
+        position.selectedEquipments = [27];
+      }
+
+      const table = shallowMount(POTableByTypeOperation, {
+        props: {
+          items: operations[0].productionOperatioins,
+          typeOperationId: 3
+        },
+        global: { directives: { 'permission-disabled': {} } }
+      });
+      await flushPromises();
+      expect(
+        operations[0].productionOperatioins.map(item => item.selectedEquipments)
+      ).toEqual([[27], [27]]);
+      table.unmount();
+
+      const modal = shallowMount(ModalOperation, {
+        props: {
+          operation: operations[0],
+          operations,
+          workType: StockOrderType.metall,
+          open: true
+        },
+        global: {
+          stubs: {
+            ModalRight: {
+              template: '<div><slot /><slot name="bottom" /></div>'
+            },
+            YButton: {
+              props: ['disabled'],
+              template: '<button :disabled="disabled"><slot /></button>'
+            }
+          }
+        }
+      });
+      expect(modal.findAll('button')[1].attributes('disabled')).toBeUndefined();
+      modal.unmount();
+
+      calls.create.mockResolvedValue({ id: 92 });
+      calls.add.mockResolvedValue(true);
+      if (adding) await page.addingProductionTask(operations);
+      else await page.createProductionTask(operations);
+
+      const save = adding ? calls.add : calls.create;
+      expect(save).toHaveBeenCalledTimes(1);
+      const saved = save.mock.calls[0][0];
+      expect(
+        adding
+          ? saved.operation_positions
+          : saved.productionOperationPos[0].operationPositions
+      ).toEqual([
+        { operationId: 7, employeeId: 2, equipmentId: 27 },
+        { operationId: 8, employeeId: 2, equipmentId: 27 }
+      ]);
+    }
+  );
+
   it('отправляет создание один раз при быстрых кликах и после успеха до reload', async (): Promise<void> => {
     const { page, operations } = prepareCreate();
     let finish = (): void => {};
