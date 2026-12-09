@@ -61,148 +61,171 @@
           </template>
         </SectionBlock>
 
-        <div
-          class="task-by-operation__row"
-          data-testid="TaskByOperation-Content-Row"
-        >
-          <div
-            class="task-by-operation__label"
-            data-testid="TaskByOperation-Content-Label"
-          >
-            <YCalendar
-              data-tour-id="TaskByTOperation-DateRange"
-              title="Начало работ по операции (фильтр)"
-              is-range
-              :range
-              @change="handleChange"
-            />
-            <YCalendar
-              data-testid="TaskByTOperation-ReadyRange"
-              data-tour-id="TaskByTOperation-ReadyDateRange"
-              title="Дата требуемой готовности на операцию"
-              is-range
-              :range="requiredReadyRange"
-              @change="handleRequiredReadyRange"
-            />
-
-            <YBaseFilter
-              v-model="stateEquipments.equipmentIds"
-              class="task-by-operation__equipment-filter"
-              data-testid="TaskByOperation-Content-Label-EquipmentFilter"
-              data-tour-id="TaskByTOperation-EquipmentFilter"
-              default-option="Не выбрано"
-              title="Оборудование:"
-              is-posible-to-clear
-              is-search
-              :options="stateEquipments.options"
-              @unmount-pagination="paginateEquipment"
-            />
-
-            <SettingsChip
-              v-model="isOpen"
-              data-testid="TaskByOperation-Content-Label-Settings"
-              data-tour-id="TaskByTOperation-Settings"
-            />
-          </div>
-        </div>
-
         <div class="task-by-operation__excel-layout">
-          <div class="task-by-operation__queue-heading">
-            <h3>Производственные задания</h3>
-            <QueueViolationNotice
-              data-testid="TaskByTOperation-QueueViolation"
-              :container="queueTableContainer"
-              :disabled="state.isLoading || state.loader"
-              :load-target="loadQueueViolation"
-              :violation="state.data.queueViolation"
-              @busy-change="isNavigatingQueueViolation = $event"
-            />
-          </div>
-          <div
-            ref="queueTableContainer"
-            class="task-by-operation__row-table"
-            data-testid="TaskByOperation-Content-RowTable"
+          <Accordion
+            class="task-by-operation__accordion-table"
+            data-testid="TaskByTOperation-Tasks"
+            title="Производственные задания"
+            keep-mounted
+            :open="isTasksAccordionOpen"
+            :type="AccordionTypeEnum.white"
+            @unmount-toggle="handleTasksAccordionToggle"
           >
+            <template #title>
+              <div class="task-by-operation__queue-heading">
+                <h3>Производственные задания</h3>
+                <QueueViolationNotice
+                  data-testid="TaskByTOperation-QueueViolation"
+                  :container="queueTableContainer"
+                  :disabled="state.isLoading || state.loader"
+                  :load-target="loadQueueViolation"
+                  :open-table="() => handleTasksAccordionToggle(true)"
+                  :violation="state.data.queueViolation"
+                  @busy-change="isNavigatingQueueViolation = $event"
+                />
+              </div>
+            </template>
             <div
-              class="task-by-operation__list"
-              data-testid="TaskByOperation-Content-RowTable-List"
+              class="task-by-operation__row"
+              data-testid="TaskByOperation-Content-Row"
             >
-              <ExecutiveTableNew
-                ref="table"
-                class="task-by-operation__table"
-                data-testid="TaskByOperation-Content-RowTable-List-Table"
-                manage-manual-start-time
-                :executer-options="stateEquipments.options"
-                :is-loading="state.isLoading"
-                :is-paginating="state.isPaginating"
-                :items="state.positions"
-                :product-type="StockOrderType.ass"
-                :search-value="state.searchString"
-                :selected-columns="
-                  isOpen ? state.selectedColumns : selectedExcelColumns
-                "
-                :sort-arr="visibleColumns"
-                :total-info="state.totalInfo"
-                :type="ExecutiveTypeEnum.user"
-                @unmount-change-executer="unmountChangeExecuter"
-                @unmount-change-idx="unmountChangePosition"
-                @unmount-change-resource="unmountChangeExecuter"
-                @unmount-scroll="callPagination"
-                @unmount-search="unmountSearch"
-                @unmount-sort="handleSort"
-                @unmount-updated="init"
-              />
+              <div
+                class="task-by-operation__label"
+                data-testid="TaskByOperation-Content-Label"
+              >
+                <YCalendar
+                  data-tour-id="TaskByTOperation-DateRange"
+                  title="Начало работ по операции (фильтр)"
+                  is-range
+                  :range
+                  @change="handleChange"
+                />
+                <YCalendar
+                  data-testid="TaskByTOperation-ReadyRange"
+                  data-tour-id="TaskByTOperation-ReadyDateRange"
+                  title="Дата требуемой готовности на операцию"
+                  is-range
+                  :range="requiredReadyRange"
+                  @change="handleRequiredReadyRange"
+                />
+
+                <YBaseFilter
+                  v-model="stateEquipments.equipmentIds"
+                  class="task-by-operation__equipment-filter"
+                  data-testid="TaskByOperation-Content-Label-EquipmentFilter"
+                  data-tour-id="TaskByTOperation-EquipmentFilter"
+                  default-option="Не выбрано"
+                  title="Оборудование:"
+                  is-posible-to-clear
+                  is-search
+                  :options="stateEquipments.options"
+                  @unmount-pagination="paginateEquipment"
+                />
+
+                <SettingsChip
+                  v-model="isOpen"
+                  data-testid="TaskByOperation-Content-Label-Settings"
+                  data-tour-id="TaskByTOperation-Settings"
+                />
+              </div>
             </div>
 
-            <ShiftTransition>
-              <TableSettings
-                v-if="isOpen"
-                class="task-by-operation__select"
-                :check-columns="state.selectedColumns"
-                :columns="state.exportColumns"
-                :disabled-actions="isSending"
-                @unmount-cancel="handleCloseSelectColumns"
-                @unmount-save="handleSaveConfig"
-                @unmount-select="unmountSelectColumn"
+            <div
+              ref="queueTableContainer"
+              class="task-by-operation__row-table"
+              data-testid="TaskByOperation-Content-RowTable"
+            >
+              <div
+                class="task-by-operation__list"
+                data-testid="TaskByOperation-Content-RowTable-List"
               >
-                <template #description>
-                  Укажите какие столбцы будут отображаться в таблице
-                </template>
-              </TableSettings>
-            </ShiftTransition>
-          </div>
+                <ExecutiveTableNew
+                  ref="table"
+                  class="task-by-operation__table"
+                  data-testid="TaskByOperation-Content-RowTable-List-Table"
+                  manage-manual-start-time
+                  :executer-options="stateEquipments.options"
+                  :is-loading="state.isLoading"
+                  :is-paginating="state.isPaginating"
+                  :items="state.positions"
+                  :product-type="StockOrderType.ass"
+                  :search-value="state.searchString"
+                  :selected-columns="
+                    isOpen ? state.selectedColumns : selectedExcelColumns
+                  "
+                  :sort-arr="visibleColumns"
+                  :total-info="state.totalInfo"
+                  :type="ExecutiveTypeEnum.user"
+                  @unmount-change-executer="unmountChangeExecuter"
+                  @unmount-change-idx="unmountChangePosition"
+                  @unmount-change-resource="unmountChangeExecuter"
+                  @unmount-scroll="callPagination"
+                  @unmount-search="unmountSearch"
+                  @unmount-sort="handleSort"
+                  @unmount-updated="init"
+                />
+              </div>
 
-          <div class="task-by-operation__export-actions no-print">
-            <HtmlTablePrintControl
-              id="task-by-operation-print"
-              button-size="small"
-              class="task-by-operation__button"
-              data-testid="TaskByOperation-Content-ButtonPrint"
-              data-tour-id="TaskByTOperation-Print"
-              print-target="#task-by-operation-content"
-              selection-key="views/Production/ProductionTask/TaskByTOperation:print"
-              side-panel-target=".task-by-operation__list"
-              :column-definitions="table?.excelColumnDefinitions ?? {}"
-              :disabled="isOpen || state.isLoading || state.loader"
-              :print-action="handlePrint"
-            />
+              <ShiftTransition>
+                <TableSettings
+                  v-if="isOpen"
+                  class="task-by-operation__select"
+                  :check-columns="state.selectedColumns"
+                  :columns="state.exportColumns"
+                  :disabled-actions="isSending"
+                  @unmount-cancel="handleCloseSelectColumns"
+                  @unmount-save="handleSaveConfig"
+                  @unmount-select="unmountSelectColumn"
+                >
+                  <template #description>
+                    Укажите какие столбцы будут отображаться в таблице
+                  </template>
+                </TableSettings>
+              </ShiftTransition>
+            </div>
 
-            <TableExcelExportControl
-              ref="excelExport"
-              data-testid="TaskByTOperation-ExcelExport"
-              data-tour-id="TaskByTOperation-ExcelExport"
-              disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-              selection-key="views/Production/ProductionTask/TaskByTOperation:excel"
-              side-panel-target=".task-by-operation__list"
-              side-panel
-              :column-definitions="table?.excelColumnDefinitions ?? {}"
-              :create-request="createExcelExportRequest"
-              :disabled="isOpen || state.isLoading || state.loader"
-              @selection-change="
-                selectedExcelColumns = $event as Set<tablesEnumConfig>
-              "
-            />
-          </div>
+            <div class="task-by-operation__export-actions no-print">
+              <HtmlTablePrintControl
+                id="task-by-operation-print"
+                button-size="small"
+                class="task-by-operation__button"
+                data-testid="TaskByOperation-Content-ButtonPrint"
+                data-tour-id="TaskByTOperation-Print"
+                print-target="#task-by-operation-content"
+                selection-key="views/Production/ProductionTask/TaskByTOperation:print"
+                side-panel-target=".task-by-operation__list"
+                :column-definitions="table?.excelColumnDefinitions ?? {}"
+                :disabled="
+                  !isTasksAccordionOpen ||
+                  isOpen ||
+                  state.isLoading ||
+                  state.loader
+                "
+                :print-action="handlePrint"
+              />
+
+              <TableExcelExportControl
+                ref="excelExport"
+                data-testid="TaskByTOperation-ExcelExport"
+                data-tour-id="TaskByTOperation-ExcelExport"
+                disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                selection-key="views/Production/ProductionTask/TaskByTOperation:excel"
+                side-panel-target=".task-by-operation__list"
+                side-panel
+                :column-definitions="table?.excelColumnDefinitions ?? {}"
+                :create-request="createExcelExportRequest"
+                :disabled="
+                  !isTasksAccordionOpen ||
+                  isOpen ||
+                  state.isLoading ||
+                  state.loader
+                "
+                @selection-change="
+                  selectedExcelColumns = $event as Set<tablesEnumConfig>
+                "
+              />
+            </div>
+          </Accordion>
         </div>
       </div>
 
@@ -285,6 +308,8 @@ import {
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import ViewportTableControls from './ViewportTableControls.vue';
 
 const queueTableContainer = useTemplateRef<HTMLDivElement>(
@@ -292,6 +317,7 @@ const queueTableContainer = useTemplateRef<HTMLDivElement>(
 );
 
 const isNavigatingQueueViolation = ref(false);
+const isTasksAccordionOpen = ref(true);
 
 const router = useRouter();
 const {
@@ -305,6 +331,14 @@ const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const table = useTemplateRef<InstanceType<typeof ExecutiveTableNew>>('table');
 const excelExport =
   useTemplateRef<InstanceType<typeof TableExcelExportControl>>('excelExport');
+
+/** Сворачивает задания и закрывает выбор столбцов, сохраняя загруженные строки. */
+const handleTasksAccordionToggle = (opened: boolean): void => {
+  // Выбор для Excel не должен оставаться открытым у свёрнутой таблицы.
+  if (!opened) excelExport.value?.closeColumnSelection();
+  isTasksAccordionOpen.value = opened;
+};
+
 const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
@@ -1302,6 +1336,12 @@ onMounted(async () => {
   color: var(--text-secondary);
 }
 
+.task-by-operation__accordion-table {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
 .task-by-operation__excel-layout {
   position: relative;
   min-width: 0;
@@ -1320,7 +1360,8 @@ onMounted(async () => {
 .task-by-operation__excel-layout:has(
     .table-excel-export-control__column-selection_side-panel
   )
-  > :is(.task-by-operation__row-table, .task-by-operation__export-actions) {
+  > .task-by-operation__accordion-table {
+  width: calc(100% - 322px);
   margin-right: 322px;
 }
 </style>
