@@ -486,6 +486,117 @@ describe('time tracking preferences', () => {
 });
 
 describe('time tracking role access', () => {
+  it('orders the employee period by day and creation time across all sources without changing totals or filters', async (): Promise<void> => {
+    const state = fixture(
+      [
+        'general.time-tracking:view',
+        'general.work-results:view',
+        'general.projects:view'
+      ],
+      undefined,
+      undefined,
+      {
+        query: {
+          startDate: '2026-12-07',
+          endDate: '2026-12-08',
+          view: 'table',
+          source: 'all'
+        }
+      }
+    );
+    await state.page.load();
+    const task: ITimeEntry = {
+      key: 'task:1077',
+      employeeKey: 'erp:1',
+      employee: 'Грибовский О.М.',
+      serviceNumber: '001',
+      date: '2026-12-08',
+      createdAt: '2026-12-08T16:18:31+03:00',
+      minutes: 30,
+      source: 'task',
+      title: 'ERP-1077',
+      context: '',
+      comment: '',
+      record: { kind: 'task', projectId: 1, taskId: 1077 }
+    };
+    // Воспроизводим объединение источников и обратный порядок страниц Board.
+    const original: ITimeEntry[] = [
+      {
+        ...task,
+        key: 'work:1',
+        date: '2026-12-07',
+        createdAt: '2026-12-07T12:00:00+03:00',
+        source: 'work',
+        record: { kind: 'work', markId: 1 }
+      },
+      task,
+      { ...task, key: 'task:1085', createdAt: '2026-12-08T15:58:33+03:00' },
+      { ...task, key: 'task:1065', createdAt: '2026-12-08T15:27:41+03:00' },
+      {
+        ...task,
+        key: 'task:late',
+        date: '2026-12-07',
+        createdAt: '2026-12-07T14:00:00+03:00'
+      },
+      {
+        ...task,
+        key: 'task:768',
+        date: '2026-12-07',
+        createdAt: '2026-12-07T08:13:03+03:00'
+      },
+      {
+        ...task,
+        key: 'manual:1',
+        date: '2026-12-07',
+        createdAt: '2026-12-07T10:53:31Z',
+        source: 'manual',
+        record: { kind: 'manual' }
+      }
+    ];
+    state.page.entries.value = original;
+    const employee = state.page.rows.value[0];
+    const callsBefore = { ...state.calls };
+
+    state.page.openCell(employee);
+    expect(state.page.selectedEntries.value.map(entry => entry.key)).toEqual([
+      'task:768',
+      'work:1',
+      'manual:1',
+      'task:late',
+      'task:1065',
+      'task:1085',
+      'task:1077'
+    ]);
+    expect(state.page.selectedTotal.value).toBe(210);
+    expect(employee.total).toBe(210);
+    expect(state.page.entries.value.map(entry => entry.key)).toEqual(
+      original.map(entry => entry.key)
+    );
+
+    // Расшифровка дня и сегмента аналитики сохраняет ту же хронологию.
+    state.page.selection.value = {
+      employeeKey: employee.key,
+      date: '2026-12-07'
+    };
+    expect(state.page.selectedEntries.value.map(entry => entry.key)).toEqual([
+      'task:768',
+      'work:1',
+      'manual:1',
+      'task:late'
+    ]);
+    state.page.selection.value = { employeeKey: employee.key, source: 'task' };
+    expect(state.page.selectedEntries.value.map(entry => entry.key)).toEqual([
+      'task:768',
+      'task:late',
+      'task:1065',
+      'task:1085',
+      'task:1077'
+    ]);
+    expect(state.page.selectedTotal.value).toBe(150);
+    expect(state.calls).toEqual(callsBefore);
+    state.scope.stop();
+  });
+
   it('restores recorded time when clearing an employee without entries without another request', async (): Promise<void> => {
     const firstDay = time.getTimeMonthRange().start;
     if (!firstDay) throw new Error('Expected current month');
@@ -495,6 +606,7 @@ describe('time tracking role access', () => {
       employee: 'Алексеев А.А.',
       serviceNumber: '011',
       date: time.timeDateKey(firstDay),
+      createdAt: firstDay.toISOString(),
       minutes: 45,
       source: 'work',
       title: 'Отметка',
@@ -593,6 +705,7 @@ describe('time tracking role access', () => {
       employee: 'Иванов',
       serviceNumber: '001',
       date: '2026-10-22',
+      createdAt: '2026-10-22T10:00:00Z',
       minutes: 90,
       source: 'task',
       title: 'Задача',
@@ -604,6 +717,7 @@ describe('time tracking role access', () => {
       ...task,
       key: 'work:1',
       date: '2026-10-19',
+      createdAt: '2026-10-19T10:00:00Z',
       minutes: 30,
       source: 'work',
       comment: 'Комментарий отметки\nВторая строка',
@@ -684,6 +798,7 @@ describe('time tracking role access', () => {
       employee: 'Иванов',
       serviceNumber: '001',
       date: '2026-10-19',
+      createdAt: '2026-10-19T10:00:00Z',
       minutes: 35,
       source: 'work',
       title: 'Отметка',
@@ -755,6 +870,7 @@ describe('time tracking role access', () => {
         employee: 'Test',
         serviceNumber: '1',
         date: '2026-10-20',
+        createdAt: '2026-10-20T10:00:00Z',
         minutes: 60,
         source: 'work',
         title: 'Test',
