@@ -335,6 +335,7 @@
           :type-izd="state?.selectedMarkItem?.productionOperationType"
           :update="isMarkModalUpdate"
           @close="unmountCloseModal"
+          @unmount="handleSavedMark"
         />
 
         <ModalOperationByPt
@@ -416,6 +417,7 @@ import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import { getDurationFromMinutes, getTimeFromMinute } from '@/utils/time';
 import {
   IzdType,
+  type ModelMarks,
   ProductionOperationType,
   ProductionPlanSortField,
   ProductionTaskResourceSortField,
@@ -2985,6 +2987,20 @@ const handleClickOperation = (item: IExecutiveTableItem): void => {
 const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
+};
+
+/** Сообщает странице, что отметка может закрыть работу в очереди станка. */
+const handleSavedMark = (
+  mark: Pick<ModelMarks, 'id' | 'kol' | 'brak'> | null
+): void => {
+  const item = state.selectedMarkItem;
+  if (!item?.operationPosId || item.remaining <= 0 || !mark || mark.brak)
+    return;
+
+  const previous = item.marks.find(saved => saved.id === mark.id);
+  if (mark.kol - (previous?.countComplited ?? 0) < item.remaining) return;
+
+  emit('queue-operation-completed', equipmentQueueRef(item));
 };
 
 /** Передаёт выбранную долю вместе с новым оборудованием. */

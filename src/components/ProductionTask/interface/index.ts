@@ -451,6 +451,7 @@ export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionTaskResourceSortField> {
   (e: 'queue-start-change', start: Date): void;
+  (e: 'queue-operation-completed', source: ResourceQueueRef): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-change-responsible',
