@@ -1,12 +1,12 @@
 <template>
   <ModalRight
     class="modal-add-edit"
-    data-tour-id="ModalAddEdit-Main"
     width="589px"
     :data-testid="dataTestid"
+    :data-tour-id="open ? 'ModalAddEditInventary-Main' : undefined"
+    :on-unmount-support="startThisTour"
     :open
     @unmount-close="unmountsCancel"
-    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} непроизв. техники и
@@ -22,6 +22,7 @@
           v-if="props.parametrs.parent"
           class="modal-add-edit__type"
           data-testid="ModalAddEditInventary-Content-Type"
+          data-tour-id="ModalAddEditInventary-ParentType"
         >
           <span
             class="modal-add-edit__span"
@@ -187,7 +188,10 @@ const unmountsSave = async (): Promise<void> => {
   }
 };
 
-const { startThisTour } = useTour('modal-add-edit-tour', modalAddEditTour);
+const { startThisTour } = useTour(
+  'modal-add-edit-inventary-tour',
+  modalAddEditTour
+);
 </script>
 
 <style scoped>

@@ -2,10 +2,10 @@
   <BaseModal
     v-model="state.equipments"
     class="modal-base-equipment"
-    data-tour-id="ModalBaseEquipment-Main"
     title="Добавление Оборудования"
     :box-fields="['remove', 'name']"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalBaseEquipment-Main' : undefined"
     :enable-data-check="false"
     :get-one="props.getOne"
     :is-disabled="state.isDisabled"
@@ -15,13 +15,23 @@
     @response="response"
     @response-add="unmountAddSelectItem"
     @unmount="closeModal"
-    @unmount-support="startThisTour"
   >
+    <template #title="{ title }">
+      <BaseTitle
+        class="modal-base-equipment__title"
+        :data-testid="`${props.dataTestid}-Title`"
+        @unmount-support="startThisTour"
+      >
+        {{ title }}
+      </BaseTitle>
+    </template>
+
     <template #filters>
       <div class="modal-base-equipment__filters">
         <Chip
           v-model="state.isAttention"
           class="modal-base-equipment__chip"
+          data-tour-id="ModalBaseEquipment-FilterAttention"
           name="attention"
           :value="true"
         >
@@ -31,6 +41,7 @@
         <Chip
           v-model="state.isDate"
           class="modal-base-equipment__chip"
+          data-tour-id="ModalBaseEquipment-SortDate"
           name="date"
           :value="true"
         >
@@ -40,6 +51,7 @@
         <Chip
           v-model="state.isOwn"
           class="modal-base-equipment__chip"
+          data-tour-id="ModalBaseEquipment-FilterOwn"
           name="own"
           :value="true"
         >
@@ -73,6 +85,7 @@ import { modalBaseEquipmentTour } from './modal-base-equipment.tour';
 
 import { computed, reactive, ref } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import type {
   IModalBaseEquipmentProps,
   ITableEquipmentListRef
@@ -191,6 +204,15 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-base-equipment__title {
+  --base-title-font-size: 20px;
+  margin-bottom: 5px;
+
+  & :deep(.base-title__title) {
+    line-height: normal;
+  }
+}
+
 .modal-base-equipment__filters {
   display: flex;
   justify-content: flex-start;

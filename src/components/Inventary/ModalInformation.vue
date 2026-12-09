@@ -2,21 +2,25 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
-    data-tour-id="ModalInformation-Main"
+    :data-tour-id="props.open ? 'ModalInventaryInformation-Main' : undefined"
     :is-error="state.isFetchError"
+    :on-unmount-support="startThisTour"
     @unmount-close="closeModal"
     @unmount-refresh="loadInventary"
-    @unmount-support="startThisTour"
   >
+    <template v-if="state.inventary?.name" #title>
+      Краткая информация о технике и инвентаре
+    </template>
+
     <section
       v-if="state.inventary && state.inventary.name"
       class="short-information"
     >
-      <h3 class="short-information__headings">
-        Краткая информация о технике и инвентаре
-      </h3>
       <div class="short-information__informations">
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalInventaryInformation-Name"
+        >
           <span class="short-information__information-title">
             Наименование:
           </span>
@@ -32,7 +36,10 @@
             </YTooltip>
           </div>
         </div>
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalInventaryInformation-Type"
+        >
           <span class="short-information__information-title"> Тип: </span>
           <div class="short-information__information-text">
             <span>
@@ -48,7 +55,10 @@
             </YTooltip>
           </div>
         </div>
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalInventaryInformation-Subtype"
+        >
           <span class="short-information__information-title"> Подтип: </span>
           <div class="short-information__information-text">
             <span>
@@ -87,11 +97,13 @@
         <MediaSlider
           ref="mediaSliderRef"
           class="short-information__slider"
+          data-tour-id="ModalInventaryInformation-MediaSlider"
           :data="state.inventary.documents"
         />
       </div>
       <TableDocument
         class="short-information__document"
+        data-tour-id="ModalInventaryInformation-Documents"
         permission-resource="files.attachments.inventory"
         :change-slide="changeSlide"
         :documents="state.inventary.documents"
@@ -99,8 +111,14 @@
       <div
         v-if="state.inventary?.companies?.length"
         class="short-information__category"
+        data-tour-id="ModalInventaryInformation-Providers"
       >
-        <h4 class="short-information__category-title">Поставщики</h4>
+        <h4
+          class="short-information__category-title"
+          data-tour-id="ModalInventaryInformation-ProvidersTitle"
+        >
+          Поставщики
+        </h4>
         <GeneralTableProvider :all-provider="state.inventary.companies" />
       </div>
 
@@ -229,7 +247,7 @@ watch(
 );
 
 const { startThisTour } = useTour(
-  'modal-information-tour',
+  'modal-inventary-information-tour',
   modalInformationTour
 );
 </script>

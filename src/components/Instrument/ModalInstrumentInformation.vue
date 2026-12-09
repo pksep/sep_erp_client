@@ -2,21 +2,25 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
-    data-tour-id="ModalInstrumentInformation-Main"
+    :data-tour-id="props.open ? 'ModalInstrumentInformation-Main' : undefined"
     :is-error="state.isFetchError"
+    :on-unmount-support="startThisTour"
     @unmount-close="closeModal"
     @unmount-refresh="loadInstrument"
-    @unmount-support="startThisTour"
   >
+    <template v-if="state.getOneNameInstrument?.name" #title>
+      Краткая информация об инструменте или оснастке
+    </template>
+
     <section
       v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
       class="short-information"
     >
-      <h3 class="short-information__headings">
-        Краткая информация об инструменте или оснастке
-      </h3>
       <div class="short-information__informations">
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalInstrumentInformation-Name"
+        >
           <span class="short-information__information-title">
             Наименование:
           </span>
@@ -32,7 +36,10 @@
             </YTooltip>
           </div>
         </div>
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalInstrumentInformation-Type"
+        >
           <span class="short-information__information-title"> Тип: </span>
           <div class="short-information__information-text">
             <span>
@@ -50,7 +57,10 @@
             </YTooltip>
           </div>
         </div>
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalInstrumentInformation-Subtype"
+        >
           <span class="short-information__information-title"> Подтип: </span>
           <div class="short-information__information-text">
             <span>
@@ -84,12 +94,14 @@
         <MediaSlider
           ref="mediaSliderRef"
           class="short-information__slider"
+          data-tour-id="ModalInstrumentInformation-MediaSlider"
           :data="state.getOneNameInstrument.documents || []"
         />
       </div>
       <TableDocument
         v-if="state.getOneNameInstrument?.documents?.length"
         class="short-information__document"
+        data-tour-id="ModalInstrumentInformation-Documents"
         permission-resource="files.attachments.instrument"
         :change-slide="changeSlide"
         :documents="state.getOneNameInstrument.documents"
@@ -97,8 +109,14 @@
       <div
         v-if="state.getOneNameInstrument?.companies?.length"
         class="short-information__category"
+        data-tour-id="ModalInstrumentInformation-Providers"
       >
-        <h4 class="short-information__category-title">Поставщики</h4>
+        <h4
+          class="short-information__category-title"
+          data-tour-id="ModalInstrumentInformation-ProvidersTitle"
+        >
+          Поставщики
+        </h4>
         <GeneralTableProvider
           :all-provider="state.getOneNameInstrument.companies"
         />

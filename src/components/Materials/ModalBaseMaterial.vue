@@ -3,8 +3,8 @@
     v-model="state.material"
     class="modal-base-material"
     data-testid="ModalBaseMaterial"
-    data-tour-id="ModalBaseMaterial-Main"
     is-designation-possible-to-edit
+    :data-tour-id="state.openModal ? 'ModalBaseMaterial-Main' : undefined"
     :get-one="props.getOneMaterial"
     :is-disabled="state.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
@@ -15,8 +15,17 @@
     @response-add="responseAdd"
     @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
-    @unmount-support="startThisTour"
   >
+    <template #title="{ title: modalTitle }">
+      <BaseTitle
+        class="modal-base-material__title"
+        data-testid="ModalBaseMaterial-Title"
+        @unmount-support="startThisTour"
+      >
+        {{ modalTitle }}
+      </BaseTitle>
+    </template>
+
     <MaterialTableList
       ref="tableMaterial"
       data-testid="ModalBaseMaterial-TableList"
@@ -40,6 +49,7 @@ import { modalBaseMaterialTour } from './modal-base-material.tour';
 import { reactive, computed, onMounted, ref } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import BaseModal from '@/layouts/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import type {
   IMaterialTableListRef,
@@ -182,6 +192,15 @@ const { startThisTour } = useTour(
 <style scoped>
 .modal-base-material {
   width: 1540px;
+}
+
+.modal-base-material__title {
+  --base-title-font-size: 20px;
+  margin-bottom: 5px;
+
+  & :deep(.base-title__title) {
+    line-height: normal;
+  }
 }
 
 :deep(.switch) {
