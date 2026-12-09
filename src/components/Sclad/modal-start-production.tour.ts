@@ -1,15 +1,28 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Запуск производства
+ * @title Запустить в производство
  * @type Modal
  */
 export const modalStartProductionTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalStartProduction-Main"]' },
+    attachTo: {
+      element: '[data-tour-id="ModalStartProduction-Main"]'
+    },
     content: {
-      title: 'Запуск производства',
-      description: 'Основные элементы модального окна «Запуск производства».'
+      title: 'Запустить в производство',
+      description:
+        'Позволяет создать заказ склада на изготовление выбранных сущностей с указанием количества и требуемой даты готовности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalStartProduction-OrderDate"]'
+    },
+    content: {
+      title: 'Дата заказа',
+      description:
+        'Дата создания заказа склада. Нажмите значок рядом с датой, чтобы скопировать её.'
     }
   },
   {
@@ -19,7 +32,7 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение сущности для запуска в производство.'
     }
   },
   {
@@ -29,7 +42,7 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование сущности для запуска в производство.'
     }
   },
   {
@@ -39,7 +52,8 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Дата требуемой готовности склада',
-      description: 'Дата требуемой готовности склада для текущей записи.'
+      description:
+        'Укажите дату и время, к которым сущность должна быть готова для склада. Срок задаётся отдельно для каждой строки.'
     }
   },
   {
@@ -49,7 +63,7 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во по заказам покупателя',
-      description: 'Кол-во по заказам покупателя для текущей записи.'
+      description: 'Количество сущности, необходимое по заказам покупателей.'
     }
   },
   {
@@ -59,7 +73,8 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Рекомендации к заказу',
-      description: 'Рекомендации к заказу для текущей записи.'
+      description:
+        'Рекомендуемое количество: тройной минимальный остаток плюс количество по заказам покупателей.'
     }
   },
   {
@@ -69,7 +84,8 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Свое кол-во',
-      description: 'Свое кол-во для текущей записи.'
+      description:
+        'Укажите количество для запуска этой сущности в производство. Перед отправкой проверьте значение в каждой строке.'
     }
   },
   {
@@ -77,8 +93,8 @@ export const modalStartProductionTour: TourStep[] = [
       element: '[data-tour-id="ModalStartProduction-Field-Pole1-1"]'
     },
     content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
+      title: 'Описание/Примечание',
+      description: 'Описание заказа склада или служебное примечание к нему.'
     }
   },
   {
@@ -88,7 +104,7 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Отменить',
-      description: 'Закрытие окна без запуска заказа в производство.'
+      description: 'Закрывает окно без запуска заказа в производство.'
     }
   },
   {
@@ -98,7 +114,8 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'В производство',
-      description: 'Запуск выбранного заказа в производство.'
+      description:
+        'Создаёт заказ склада на выбранные сущности с указанными количествами и сроками готовности.'
     }
   }
 ];

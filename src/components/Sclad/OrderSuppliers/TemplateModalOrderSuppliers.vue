@@ -1,13 +1,15 @@
 <template>
   <ModalRight
-    v-bind="props"
+    v-bind="{
+      ...props,
+      onUnmountSupport: props.onUnmountSupport ?? startThisTour
+    }"
     class="template-modal-order-suppliers"
     data-tour-id="TemplateModalOrderSuppliers-Main"
     width="910px"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
-    @unmount-support="startThisTour"
   >
     <template #title><slot name="title" /></template>
 

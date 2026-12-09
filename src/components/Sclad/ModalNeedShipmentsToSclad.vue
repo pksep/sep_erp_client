@@ -14,7 +14,10 @@
 
     <template #default>
       <div class="modal-need-shipments-to-sclad__content">
-        <div class="modal-need-shipments-to-sclad__label">
+        <div
+          class="modal-need-shipments-to-sclad__label"
+          data-tour-id="ModalNeedShipmentsToSclad-Name"
+        >
           <div class="modal-need-shipments-to-sclad__label-title">
             {{ type }}:
           </div>
@@ -41,6 +44,7 @@
         <div
           v-if="props.type !== IzdType.product"
           class="modal-need-shipments-to-sclad__label"
+          data-tour-id="ModalNeedShipmentsToSclad-Designation"
         >
           <div class="modal-need-shipments-to-sclad__label-title">
             Обозначение:

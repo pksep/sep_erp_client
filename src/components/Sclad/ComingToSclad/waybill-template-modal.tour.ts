@@ -1,167 +1,125 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Шаблон накладной
+ * @title Накладная
  * @type Modal
  */
 export const waybillTemplateModalTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="WaybillTemplateModal-Main"]' },
-    content: {
-      title: 'Шаблон накладной',
-      description: 'Основные элементы модального окна «Шаблон накладной».'
-    }
-  },
-  {
     attachTo: {
-      element: '[data-tour-id="WaybillTemplateModal-Field-Pole1-1"]'
+      element: '[data-tour-id="WaybillTemplateModal-Main"]'
     },
     content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
-    },
-    content: {
-      title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otkryt-1"]' },
-    content: {
-      title: 'Открыть',
-      description: 'Выполняет действие «Открыть».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Skachat-2"]' },
-    content: {
-      title: 'Скачать',
-      description: 'Выполняет действие «Скачать».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Pechat-3"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-IstoriyaIzmenenii-4"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Prinadlezhnost-5"]'
-    },
-    content: {
-      title: 'Принадлежность',
-      description: 'Выполняет действие «Принадлежность».'
+      title: 'Накладная',
+      description: 'Документы и примечание к приходу на склад.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"]'
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="WaybillTemplateModal-Documents"]'
     },
     content: {
-      title: 'Просмотреть другие версии документа',
-      description: 'Выполняет действие «Просмотреть другие версии документа».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Redaktirovat-7"]'
-    },
-    content: {
-      title: 'Редактировать',
+      title: 'Медиа файлы',
       description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Field-Pole1-1"]' },
-    content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
+        'Изображения, документы и другие вложения, связанные с сущностью.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"]'
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="AttachFileComponent-Preview"]'
     },
     content: {
-      title: 'Ответственный:',
-      description: 'Фильтрация данных по значению «Ответственный:».'
+      title: 'Предпросмотр файлов',
+      description:
+        'Позволяет просмотреть прикреплённые файлы. Нажмите строку в таблице, чтобы перейти к её файлу в области просмотра.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"]'
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="TableDocument-Column-Element-1"]'
     },
     content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
+      title: '№',
+      description: 'Порядковый номер прикреплённого файла.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otmena-8"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="TableDocument-Column-Faily-2"]'
+    },
     content: {
-      title: 'Отмена',
-      description: 'Выполняет действие «Отмена».'
+      title: 'Файлы',
+      description:
+        'Названия прикреплённых документов. Нажмите название или дважды нажмите строку, чтобы открыть карточку файла.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Sohranit-9"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="TableDocument-Column-Stolbec3-3"]'
+    },
     content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      title: 'Выбор файлов',
+      description:
+        'Отметьте файлы для печати или открепления. Флажок в заголовке выбирает все доступные файлы.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="TableDocument-Button-Pechat-1"]'
+    },
+    content: {
+      title: 'Печать файлов',
+      description:
+        'Печатает отмеченные файлы. Для печати доступны изображения и PDF.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="TableDocument-Button-Udalit-2"]'
+    },
+    content: {
+      title: 'В архив',
+      description:
+        'Убирает отмеченные файлы из списка прикреплённых документов.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="AttachFileComponent-DragAndDrop"]'
+    },
+    content: {
+      title: 'Загрузка файлов',
+      description:
+        'Перетащите файлы в эту область или выберите их на компьютере, чтобы прикрепить к документу. Доступно при редактировании.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
+    },
+    content: {
+      title: 'Добавить из базы',
+      description:
+        'Открывает библиотеку документов для выбора и прикрепления существующих файлов. Доступно при редактировании.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="WaybillTemplateModal-Field-Pole1-1"]'
+    },
+    content: {
+      title: 'Описание/Примечание',
+      description: 'Описание накладной или служебное примечание к ней.'
     }
   }
 ];

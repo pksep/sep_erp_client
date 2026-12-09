@@ -23,6 +23,7 @@
       >
         <p
           class="modal-up-coming__provider-label"
+          data-tour-id="ModalUpComing-Provider"
           :data-testid="`${props.dataTestid}-Content-ProviderLabel`"
         >
           <span
@@ -131,6 +132,7 @@
             v-if="props.open"
             button-size="medium"
             button-type="outline"
+            data-tour-id="ModalUpComing-Excel"
             disabled-reason="Сначала загрузите сохранённую накладную"
             selection-key="components/Sclad/ComingToSclad/ModalUpComing:excel"
             right-modal

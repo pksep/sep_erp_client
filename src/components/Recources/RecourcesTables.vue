@@ -2,6 +2,7 @@
   <div class="resources-tables" :data-testid="`${props.dataTestid}`">
     <RecourcesTable
       class="resources-tables__table resources-tables__table_type"
+      data-tour-id="RecourcesTables-Type"
       header-title="Тип"
       search-placeholder="Поиск по наименованию"
       :data-testid="`${props.dataTestid}-Table-Type`"
@@ -19,6 +20,7 @@
 
     <RecourcesTable
       class="resources-tables__table resources-tables__table_subtype"
+      data-tour-id="RecourcesTables-Subtype"
       header-title="Подтип"
       search-placeholder="Поиск по наименованию"
       :data-testid="`${props.dataTestid}-Table-Subtype`"
@@ -37,6 +39,7 @@
     <RecourcesTable
       v-if="isShowEntity"
       class="resources-tables__table resources-tables__table_name"
+      data-tour-id="RecourcesTables-Entity"
       header-title="Наименование"
       search-placeholder="Поиск по наименованию"
       :data-testid="`${props.dataTestid}-Table-Entity`"

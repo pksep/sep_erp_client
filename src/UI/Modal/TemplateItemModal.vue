@@ -29,6 +29,7 @@
           >
             <div
               class="template-item-modal__block"
+              data-tour-id="TemplateItemModal-Documents"
               :data-testid="`${props.dataTestid}-Content-Row-ContrastBlock-Block1`"
             >
               <div
@@ -69,6 +70,7 @@
             <YTextarea
               v-model="state.description"
               class="template-item-modal__description minor"
+              data-tour-id="TemplateItemModal-Description"
               :data-testid="`${props.dataTestid}-Content-Row-Block2-Textarea`"
               :placeholder
               :readonly="!isEdit"
@@ -94,6 +96,7 @@
         >
           <YButton
             class="template-item-modal__button"
+            data-tour-id="TemplateItemModal-Cancel"
             type="outline"
             autofocus
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
@@ -105,6 +108,7 @@
           <YButton
             v-permission-disabled="props.actionPermission"
             class="template-item-modal__button"
+            data-tour-id="TemplateItemModal-Save"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="isActionDisabled"
             @click="unmountSave"
@@ -120,6 +124,7 @@
           <YButton
             v-if="isPrint"
             class="template-item-modal__button"
+            data-tour-id="TemplateItemModal-Print"
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print`"

@@ -22,6 +22,7 @@
         <p
           v-if="!isProvider"
           class="modal-add-new-waybill__provider-label"
+          data-tour-id="ModalAddNewWaybill-Source"
           :data-testid="`${dataTestid}-Main-ProviderLabel`"
         >
           <span
@@ -58,6 +59,7 @@
           :data-testid="`${dataTestid}-Main-ProviderOrders`"
         >
           <DeliveriesByCompanyTable
+            data-tour-id="ModalAddNewWaybill-Orders"
             :data-testid="`${dataTestid}-Main-ProviderOrders-Table`"
             :deliveries="state.providerDeliveries"
             :search-string="state.providerDeliveriesSearchString"
@@ -88,6 +90,7 @@
             >
               <Chip
                 v-model="stateMetalloworking.filters"
+                data-tour-id="ModalAddNewWaybill-Filter-All"
                 name="available"
                 type="radio"
                 value="all"
@@ -118,6 +121,7 @@
             >
               <Chip
                 v-model="stateAssemble.filters"
+                data-tour-id="ModalAddNewWaybill-Filter-All"
                 name="available"
                 type="radio"
                 value="all"
@@ -165,6 +169,7 @@
             <template v-else>
               <YSwitch
                 class="modal-add-new-waybill__switch"
+                data-tour-id="ModalAddNewWaybill-Category"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
                 :default-value="stateProvider.typeEntity"
                 :items="switchTypeEntityItems"
@@ -174,6 +179,7 @@
               <YSwitch
                 v-if="stateProvider.typeEntity === RecourcesEntityEnum.material"
                 class="modal-add-new-waybill__switch"
+                data-tour-id="ModalAddNewWaybill-Direction"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
                 :default-value="stateProvider.typeDirection"
                 :items="switchTypeDirectionItems"

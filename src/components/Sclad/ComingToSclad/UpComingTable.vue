@@ -5,6 +5,7 @@
         <YTableTh
           class="up-coming-table__th up-coming-table__th_designation"
           data-excel-column="designation"
+          data-tour-id="UpComingTable-Column-Oboznachenie-1"
           :class="{ 'selected-th': props.selectedColumns?.has('designation') }"
         >
           Обозначение
@@ -13,6 +14,7 @@
         <YTableTh
           class="up-coming-table__th up-coming-table__th_name"
           data-excel-column="name"
+          data-tour-id="UpComingTable-Column-Naimenovanie-2"
           :class="{ 'selected-th': props.selectedColumns?.has('name') }"
         >
           Наименование
@@ -22,6 +24,7 @@
           v-if="isProvider || isAssemble"
           class="up-coming-table__th up-coming-table__th_type"
           data-excel-column="type"
+          data-tour-id="UpComingTable-Column-Tip-3"
           :class="{
             'up-coming-table__th_type-wide': isProvider,
             'selected-th': props.selectedColumns?.has('type')
@@ -34,6 +37,7 @@
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_ez"
           data-excel-column="unit"
+          data-tour-id="UpComingTable-Column-Ei-4"
           :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
         >
           ЕИ
@@ -42,6 +46,7 @@
         <YTableTh
           class="up-coming-table__th up-coming-table__th_count"
           data-excel-column="quantity"
+          data-tour-id="UpComingTable-Column-KolVo-5"
           :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"
         >
           Кол-во
@@ -51,6 +56,7 @@
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_note"
           data-excel-column="description"
+          data-tour-id="UpComingTable-Column-Primechanie-6"
           :class="{ 'selected-th': props.selectedColumns?.has('description') }"
         >
           Примечание
@@ -60,6 +66,7 @@
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_sum"
           data-excel-column="sum"
+          data-tour-id="UpComingTable-Column-Summa-7"
           :class="{ 'selected-th': props.selectedColumns?.has('sum') }"
         >
           Сумма
