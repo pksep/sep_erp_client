@@ -175,6 +175,11 @@
   </YTableTd>
 </template>
 
+<script lang="ts">
+// Все экземпляры ячейки делят один просмотр, даже в разных таблицах и диалогах.
+let closeActivePreview: (() => void) | null = null;
+</script>
+
 <script setup lang="ts">
 import {
   ITableTdOperationEmit,
@@ -211,6 +216,8 @@ const isExpanded = ref(false);
 const previewStyle = ref<CSSProperties>({});
 const previewTarget = ref<string | HTMLElement>('body');
 
+let previewRevision = 0;
+
 /** Показывает просрочку в чч:мм, сохраняя отсутствие значения. */
 const formatOperationDelay = (minutes?: number | null): string => {
   // Отсутствие даты нельзя подменять нулевой просрочкой.
@@ -243,10 +250,18 @@ const delayItems = computed<ITableOperationDelayItem[]>(() => [
 
 /** Возвращает карточку в таблицу и снимает обработчики открытого просмотра. */
 const closePreview = (): void => {
+  // Отменяем и незавершённое позиционирование после nextTick.
+  previewRevision += 1;
+
+  if (closeActivePreview === closePreview) closeActivePreview = null;
+
   // Подписки существуют только у раскрытой карточки, а не у каждой строки таблицы.
   window.removeEventListener('scroll', closePreview, true);
-  window.removeEventListener('resize', closePreview);
-  window.removeEventListener('keydown', handlePreviewKeydown);
+  window.removeEventListener('resize', closePreview, false);
+  window.removeEventListener('keydown', handlePreviewKeydown, false);
+  window.removeEventListener('pointermove', handlePreviewPointer, true);
+  window.removeEventListener('pointerdown', handlePreviewPointer, true);
+  window.removeEventListener('blur', closePreview, false);
   isExpanded.value = false;
   previewStyle.value = {};
   cellHeight.value = undefined;
@@ -258,6 +273,20 @@ const handlePreviewKeydown = (event: KeyboardEvent): void => {
   if (event.key === 'Escape') closePreview();
 };
 
+/** Закрывает просмотр вне карточки, даже если Teleport прервал mouseleave. */
+const handlePreviewPointer = (event: PointerEvent): void => {
+  const target = event.target;
+
+  // Исходная ячейка остаётся допустимой областью во время переноса карточки.
+  if (
+    target instanceof Node &&
+    (card.value?.contains(target) || cell.value?.contains(target))
+  )
+    return;
+
+  closePreview();
+};
+
 /** Раскрывает ту же карточку поверх прокручиваемой таблицы в пределах окна. */
 const openPreview = async (event: MouseEvent): Promise<void> => {
   // Пустые позиции не раскрываются и не получают статусную рамку.
@@ -266,6 +295,12 @@ const openPreview = async (event: MouseEvent): Promise<void> => {
   const target = event.currentTarget;
 
   if (!(target instanceof HTMLElement)) return;
+
+  // Предыдущая карточка закрывается синхронно, не полагаясь на события мыши.
+  closeActivePreview?.();
+  closeActivePreview = closePreview;
+
+  const revision = ++previewRevision;
 
   const rect = target.getBoundingClientRect();
   const width = Math.min(Math.max(rect.width, 310), window.innerWidth - 16);
@@ -281,16 +316,25 @@ const openPreview = async (event: MouseEvent): Promise<void> => {
   };
   isExpanded.value = true;
 
+  // Подписываемся до nextTick: Escape, прокрутка и смена окна могут прийти сразу.
+  window.addEventListener('scroll', closePreview, true);
+  window.addEventListener('resize', closePreview);
+  window.addEventListener('keydown', handlePreviewKeydown);
+  window.addEventListener('pointermove', handlePreviewPointer, {
+    capture: true,
+    passive: true
+  });
+  window.addEventListener('pointerdown', handlePreviewPointer, true);
+  window.addEventListener('blur', closePreview);
+
   await nextTick();
 
-  if (!isExpanded.value || !card.value) return;
+  // Устаревший вызов не должен менять повторно открытую или другую карточку.
+  if (revision !== previewRevision || !isExpanded.value || !card.value) return;
 
   // Измеряем реальный текст, чтобы карточка оставалась видна у нижнего края окна.
   const height = card.value.getBoundingClientRect().height;
   previewStyle.value.top = `${Math.max(8, Math.min(rect.top - 20, window.innerHeight - height - 8))}px`;
-  window.addEventListener('scroll', closePreview, true);
-  window.addEventListener('resize', closePreview);
-  window.addEventListener('keydown', handlePreviewKeydown);
 };
 
 /** Сохраняет обработчики клика по td после переноса карточки через Teleport. */
@@ -298,6 +342,8 @@ const forwardPreviewClick = (event: MouseEvent): void => {
   // Клик названия уже испускает unmount-click; здесь восстанавливаем только DOM-всплытие.
   if (isExpanded.value) {
     cell.value?.dispatchEvent(new MouseEvent('click', event));
+    // Убираем карточку и затемнение при переходе к подробностям операции.
+    closePreview();
   }
 };
 
