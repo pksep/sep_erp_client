@@ -652,7 +652,10 @@ const dayTotals = computed(() =>
 );
 const selectedEntries = computed(() =>
   filterTimeSelection(visibleEntries.value, selection.value).sort(
-    (left, right) => left.date.localeCompare(right.date)
+    // После объединения источников упорядочиваем весь день по созданию, учитывая часовой пояс.
+    (left, right) =>
+      left.date.localeCompare(right.date) ||
+      Date.parse(left.createdAt) - Date.parse(right.createdAt)
   )
 );
 const selectedTotal = computed(() =>

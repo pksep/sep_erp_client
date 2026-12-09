@@ -35,6 +35,7 @@ const entry = (overrides: Partial<ITimeEntry> = {}): ITimeEntry => ({
   employee: 'Иванов',
   serviceNumber: '042',
   date: '2026-10-19',
+  createdAt: '2026-10-19T10:00:00Z',
   minutes: 75,
   source: 'task',
   title: 'Задача',
@@ -167,6 +168,7 @@ describe('time tracking reads', () => {
         employeeKey: 'erp:39',
         employee: 'Коллега К.К.',
         source: 'manual',
+        createdAt: '2026-10-20T10:00:00Z',
         minutes: 75,
         comment: 'Помощь коллеге',
         record: { kind: 'manual' }
@@ -185,6 +187,7 @@ describe('time tracking reads', () => {
     id: 1,
     user_id: 42,
     date_build: '2026-10-19T10:00:00Z',
+    createdAt: '2026-10-19T11:23:45Z',
     execution_time: 20,
     description: 'Комментарий отметки\nВторая строка',
     operation: {
@@ -202,6 +205,14 @@ describe('time tracking reads', () => {
       .mockResolvedValueOnce({ count: 2, rows: [{ ...mark, id: 2 }] });
     const result = await loadWorkTime(start, end, () => true);
     expect(result.map(item => item.minutes)).toEqual([20, 20]);
+    expect(result.map(item => item.createdAt)).toEqual([
+      mark.createdAt,
+      mark.createdAt
+    ]);
+    expect(result.map(item => item.date)).toEqual([
+      timeDateKey(new Date(mark.date_build)),
+      timeDateKey(new Date(mark.date_build))
+    ]);
     expect(result.map(item => item.record)).toEqual([
       { kind: 'work', markId: 1 },
       { kind: 'work', markId: 2 }
@@ -223,6 +234,18 @@ describe('time tracking reads', () => {
     await expect(loadWorkTime(start, end, () => true)).rejects.toThrow(
       'Incomplete'
     );
+  });
+
+  it('uses the execution timestamp for legacy marks without a creation timestamp', async (): Promise<void> => {
+    // Ответ старой версии сохраняет дату исполнения, но не содержит createdAt.
+    fetchMarks.mockReset().mockResolvedValue({
+      count: 1,
+      rows: [{ ...mark, createdAt: undefined }]
+    });
+    const result = await loadWorkTime(start, end, () => true);
+
+    expect(result[0].createdAt).toBe(mark.date_build);
+    expect(result[0].minutes).toBe(mark.execution_time);
   });
 
   it('keeps legacy marks without an employee in a separate row', async (): Promise<void> => {
@@ -289,6 +312,7 @@ describe('time tracking reads', () => {
     expect(result).toHaveLength(2);
     expect(result[0]).toMatchObject({
       employeeKey: 'erp:42',
+      createdAt: task.createdAt,
       minutes: 40,
       comment: 'Тест',
       taskNorm: { minutes: 480, totalMinutes: 600, status: 'completed' },

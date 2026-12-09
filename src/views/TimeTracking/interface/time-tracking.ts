@@ -21,6 +21,8 @@ export interface ITimeEntry {
   employee: string;
   serviceNumber: string;
   date: string;
+  /** Полное время создания для порядка строк внутри отчётного дня. */
+  createdAt: string;
   minutes: number;
   source: TimeSource;
   title: string;
