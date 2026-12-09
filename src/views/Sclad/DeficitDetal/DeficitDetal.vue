@@ -492,6 +492,7 @@ th {
   padding: 10px;
   background-color: var(--surface-overlay);
   border: 0.5px solid var(--border-table);
+  border-radius: 10px;
   grid-area: table;
   overflow: auto;
   width: 100%;
