@@ -590,6 +590,7 @@ onUnmounted(() => {
 
   background-color: var(--surface-overlay);
   border-radius: 10px;
+  border: 0.5px solid var(--border-table);
 }
 
 .deficit-material__table-wrapper {
@@ -597,6 +598,7 @@ onUnmounted(() => {
   background-color: var(--surface-overlay);
   padding: 10px;
   border-radius: 10px;
+  border: 0.5px solid var(--border-table);
 }
 
 .deficit-material__table {

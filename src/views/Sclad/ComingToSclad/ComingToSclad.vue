@@ -290,6 +290,10 @@ const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
   gap: 10px;
 }
 
+.coming-to-sclad__main {
+  gap: 15px;
+}
+
 .coming-to-sclad__content {
   --warehouse-table-max-width: 1251px;
   max-width: var(--warehouse-table-max-width);
@@ -322,7 +326,7 @@ const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 }
 
 .coming-to-sclad__table {
-  height: calc(100vh - 340px);
+  height: calc(100vh - 350px);
 }
 
 .coming-to-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {

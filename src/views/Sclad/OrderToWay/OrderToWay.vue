@@ -258,7 +258,7 @@ const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 .order-to-way__table-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
 }
 
 .order-to-way__content {
@@ -276,8 +276,10 @@ const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 }
 
 .order-to-way__table-wrapper {
-  padding: 12px;
+  padding: 10px;
+  border-radius: 10px;
   background-color: var(--surface-overlay);
+  border: 0.5px solid var(--border-table);
 }
 
 .order-to-way__table {
