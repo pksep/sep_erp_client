@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import {
@@ -19,7 +19,12 @@ import useTablesStore from '@/stores/tables';
 
 enableAutoUnmount(afterEach);
 
+beforeEach((): void => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+});
+
 afterEach((): void => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -114,6 +119,7 @@ describe('Оборудование: назначение исполнителя 
       const savedRequests: string[] = [];
       const readRequests: string[] = [];
       const queueRequests: ResourceQueuePreview[] = [];
+      const startRequests: unknown[] = [];
       usePermissionsStore().$patch({
         _available: true,
         _permissionKeys: ['production.tasks:update']
@@ -159,7 +165,14 @@ describe('Оборудование: назначение исполнителя 
           }
 
           if (url.pathname === '/api/production-task/get/start/time/detal/25') {
-            return Response.json({ time: '2026-10-29T05:00:00Z' });
+            return Response.json({ id: 1, time: '2026-10-29T05:00:00Z' });
+          }
+
+          if (url.pathname === '/api/production-task/set/start/time/detal') {
+            expect(request.method).toBe('POST');
+            startRequests.push(await request.json());
+
+            return Response.json({ id: 1, time: '2026-10-29T05:00:00Z' });
           }
 
           if (url.pathname === '/api/production-task/set/responsible/71/19') {
@@ -290,6 +303,18 @@ describe('Оборудование: назначение исполнителя 
           )
           .props('setDate')
       ).toEqual(new Date('2026-10-29T05:00:00Z'));
+
+      if (isCnc) {
+        // Повторный выбор той же даты должен дойти до серверного пересчёта.
+        const calendar = wrapper.getComponent(
+          '[data-testid="TaskByEquipment-Content-Automatic-DatePicter"]'
+        );
+        calendar.vm.$emit('change', new Date('2026-10-29T05:00:00Z'));
+        await flushPromises();
+        expect(startRequests).toEqual([
+          { equipmentId: 25, time: '2026-10-29T05:00:00.000Z' }
+        ]);
+      }
 
       const table = wrapper
         .findAllComponents(ExecutiveEquipment)

@@ -1250,9 +1250,7 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
       minutes
     );
 
-    if (savedQueueStart.value?.getTime() === formattedDate.getTime()) return;
-
-    // Передаем дату в calendar composable.
+    // Повторный выбор тоже пересчитывает уже сохранённые даты операций.
     handleChange(formattedDate);
   } else {
     // Пустое значение сбрасывает дату в calendar composable.
