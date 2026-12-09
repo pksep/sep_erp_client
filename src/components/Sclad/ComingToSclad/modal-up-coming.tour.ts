@@ -44,7 +44,7 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Название оприходованной позиции. Двойной щелчок по строке открывает её карточку.'
+        'Наименование оприходованной сущности. Двойной щелчок по строке открывает краткую информацию.'
     }
   },
   {
@@ -54,7 +54,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Категория оприходованной позиции.'
+      description: 'Тип оприходованной сущности.'
     }
   },
   {
@@ -73,8 +73,8 @@ export const modalUpComingTour: TourStep[] = [
         '[data-tour-id="ModalUpComing-Main"] [data-tour-id="UpComingTable-Column-KolVo-5"]'
     },
     content: {
-      title: 'Кол-во',
-      description: 'Количество позиции, оприходованное по этой накладной.'
+      title: 'Количество',
+      description: 'Количество сущности, оприходованное по этой накладной.'
     }
   },
   {

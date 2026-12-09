@@ -34,7 +34,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Поставщик',
       description:
-        'Открывает список компаний для выбора поставщика, от которого принимаются позиции.'
+        'Открывает список компаний для выбора поставщика, от которого принимаются сущности.'
     }
   },
   {
@@ -66,7 +66,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Выбор заказа',
       description:
-        'Отметьте заказ поставщика, позиции которого нужно принять на склад.'
+        'Отметьте заказ поставщика, сущности которого нужно принять на склад.'
     }
   },
   {
@@ -77,7 +77,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: '№ Заказа',
       description:
-        'Номер заказа поставщика. Выберите заказ, чтобы работать с его позициями.'
+        'Номер заказа поставщика. Выберите заказ, чтобы работать с его сущностями.'
     }
   },
   {
@@ -117,7 +117,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Планируемая дата прихода',
-      description: 'Ожидаемая дата поступления позиций по заказу поставщика.'
+      description: 'Ожидаемая дата поступления сущностей по заказу поставщика.'
     }
   },
   {
@@ -136,8 +136,8 @@ export const modalAddNewWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-Category"]'
     },
     content: {
-      title: 'Категория позиций',
-      description: 'Фильтрует по категории закупленных позиций.'
+      title: 'Категория сущностей',
+      description: 'Фильтрует по категории закупленных сущностей.'
     }
   },
   {
@@ -153,12 +153,23 @@ export const modalAddNewWaybillTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-Filter-All"]'
+    },
+    content: {
+      title: 'Все',
+      description:
+        'Показывает все сущности, в том числе те, у которых по отметкам производства пока нет количества, доступного к приходу.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-Filter-AvailableComing"]'
     },
     content: {
       title: 'Доступные на приход',
       description:
-        'Фильтрует по наличию количества, доступного к приходу по отметкам производства. Красная рамка означает, что такие позиции есть в списке, в том числе на других страницах. Переключение «Все» возвращает полный список.'
+        'Фильтрует по наличию количества, доступного к приходу по отметкам производства. Красная рамка означает, что такие сущности есть в списке, в том числе на других страницах.'
     }
   },
   {
@@ -177,8 +188,8 @@ export const modalAddNewWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ComingTable-Column-Stolbec1-1"]'
     },
     content: {
-      title: 'Выбор позиций',
-      description: 'Отметьте позиции для добавления в приходную накладную.'
+      title: 'Выбор сущностей',
+      description: 'Отметьте сущности для добавления в приходную накладную.'
     }
   },
   {
@@ -199,7 +210,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности.'
+      description: 'Обозначение сущности для прихода на склад.'
     }
   },
   {
@@ -209,7 +220,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Изображение позиции для прихода на склад.'
+      description: 'Превью сущности для прихода на склад.'
     }
   },
   {
@@ -219,7 +230,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название позиции для прихода на склад.'
+      description: 'Наименование сущности для прихода на склад.'
     }
   },
   {
@@ -229,7 +240,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Категория позиции для прихода на склад.'
+      description: 'Категория сущности для прихода на склад.'
     }
   },
   {
@@ -239,7 +250,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Заказано',
-      description: 'Количество позиции, заказанное складом у производства.'
+      description: 'Количество сущности, заказанное складом у производства.'
     }
   },
   {
@@ -250,7 +261,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Кол-во на приход',
       description:
-        'Количество позиции, которое будет принято на склад по создаваемой накладной.'
+        'Количество сущности, которое будет принято на склад по создаваемой накладной.'
     }
   },
   {
@@ -271,7 +282,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Процент готовности',
-      description: 'Готовность позиции по производственным операциям.'
+      description: 'Готовность сущности по производственным операциям.'
     }
   },
   {
@@ -282,7 +293,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности',
       description:
-        'Дата и время требуемой готовности последней производственной операции. По умолчанию при открытии окна и сбросе фильтров применяется сортировка по возрастанию: заполненные даты идут от ранних к поздним, затем позиции без даты. Значок в заголовке позволяет менять направление или отключать сортировку по дате. Сортировка применяется ко всей выборке до пагинации.'
+        'Срок, к которому сущность в количестве по ПЗ должна быть полностью готова. Нажмите значок сортировки в заголовке, чтобы изменить сортировку.'
     }
   },
   {
@@ -293,7 +304,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления',
       description:
-        'Просрочка изготовления в часах. Отрицательные значения выделены красным, нулевые и положительные — зелёным.'
+        'Требуемая дата готовности минус расчётная дата изготовления. Разница указана в рабочих часах. Отрицательное значение означает опоздание. <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Справочник формул</a>.'
     }
   },
   {
@@ -303,7 +314,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Поиск по наименованию',
-      description: 'Поиск по наименованию позиции поставщика.'
+      description: 'Поиск по наименованию сущности поставщика.'
     }
   },
   {
@@ -312,8 +323,8 @@ export const modalAddNewWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ComingProviderTable-Column-Stolbec1-1"]'
     },
     content: {
-      title: 'Выбор позиций',
-      description: 'Отметьте позиции для добавления в приходную накладную.'
+      title: 'Выбор сущностей',
+      description: 'Отметьте сущности для добавления в приходную накладную.'
     }
   },
   {
@@ -323,7 +334,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название позиции для прихода на склад.'
+      description: 'Наименование сущности для прихода на склад.'
     }
   },
   {
@@ -333,7 +344,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Изображение позиции для прихода на склад.'
+      description: 'Превью сущности для прихода на склад.'
     }
   },
   {
@@ -343,7 +354,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения количества позиции.'
+      description: 'Единица измерения количества сущности.'
     }
   },
   {
@@ -353,7 +364,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во в заказе',
-      description: 'Количество позиции в заказе поставщика.'
+      description: 'Количество сущности в заказе поставщика.'
     }
   },
   {
@@ -363,7 +374,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во, доступн...',
-      description: 'Количество позиции, доступное для оформления прихода.'
+      description: 'Количество сущности, доступное для оформления прихода.'
     }
   },
   {
@@ -373,7 +384,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Сумма, руб',
-      description: 'Стоимость позиции поставки в рублях.'
+      description: 'Стоимость сущности поставки в рублях.'
     }
   },
   {
@@ -383,7 +394,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Примечание',
-      description: 'Пояснения к позиции поставки.'
+      description: 'Пояснения к сущности поставки.'
     }
   },
   {
@@ -394,7 +405,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Добавить',
       description:
-        'Переносит отмеченные позиции в таблицу «Выбранные позиции», где можно указать количество на приход.'
+        'Переносит отмеченные сущности в таблицу «Выбранные позиции», где можно указать количество на приход.'
     }
   },
   {
@@ -404,7 +415,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности.'
+      description: 'Обозначение сущности для прихода на склад.'
     }
   },
   {
@@ -414,7 +425,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название позиции для прихода на склад.'
+      description: 'Наименование сущности для прихода на склад.'
     }
   },
   {
@@ -425,7 +436,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Кол-во на приход',
       description:
-        'Количество позиции, которое будет принято на склад по создаваемой накладной.'
+        'Количество сущности, которое будет принято на склад по создаваемой накладной.'
     }
   },
   {
@@ -447,7 +458,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности',
       description:
-        'Дата и время требуемой готовности последней производственной операции выбранной позиции.'
+        'Срок, к которому сущность в количестве по ПЗ должна быть полностью готова.'
     }
   },
   {
@@ -458,7 +469,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления',
       description:
-        'Просрочка изготовления выбранной позиции в часах. Отрицательные значения выделены красным, нулевые и положительные — зелёным.'
+        'Требуемая дата готовности минус расчётная дата изготовления. Разница указана в рабочих часах. Отрицательное значение означает опоздание. <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Справочник формул</a>.'
     }
   },
   {
@@ -467,8 +478,8 @@ export const modalAddNewWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ComingSelectedTable-Column-Stolbec6-6"]'
     },
     content: {
-      title: 'Удаление позиции',
-      description: 'Убирает строку из списка позиций создаваемой накладной.'
+      title: 'Удаление сущности',
+      description: 'Убирает строку из списка сущностей создаваемой накладной.'
     }
   },
   {
@@ -478,7 +489,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название позиции для прихода на склад.'
+      description: 'Наименование сущности для прихода на склад.'
     }
   },
   {
@@ -488,7 +499,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Категория позиции для прихода на склад.'
+      description: 'Категория сущности для прихода на склад.'
     }
   },
   {
@@ -498,7 +509,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения количества позиции.'
+      description: 'Единица измерения количества сущности.'
     }
   },
   {
@@ -508,7 +519,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во в заказе',
-      description: 'Количество позиции в заказе поставщика.'
+      description: 'Количество сущности в заказе поставщика.'
     }
   },
   {
@@ -519,7 +530,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Кол-во на приход',
       description:
-        'Количество позиции, которое будет принято на склад по создаваемой накладной.'
+        'Количество сущности, которое будет принято на склад по создаваемой накладной.'
     }
   },
   {
@@ -529,7 +540,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Сумма, руб',
-      description: 'Стоимость позиции поставки в рублях.'
+      description: 'Стоимость сущности поставки в рублях.'
     }
   },
   {
@@ -539,7 +550,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Примечание',
-      description: 'Пояснения к позиции поставки.'
+      description: 'Пояснения к сущности поставки.'
     }
   },
   {
@@ -548,8 +559,8 @@ export const modalAddNewWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ComingProviderSelectedTable-Column-Stolbec8-8"]'
     },
     content: {
-      title: 'Удаление позиции',
-      description: 'Убирает строку из списка позиций создаваемой накладной.'
+      title: 'Удаление сущности',
+      description: 'Убирает строку из списка сущностей создаваемой накладной.'
     }
   },
   {
@@ -559,7 +570,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Введите примечание',
-      description: 'Добавьте пояснения к выбранной позиции прихода.'
+      description: 'Добавьте пояснения к выбранной сущности прихода.'
     }
   },
   {
@@ -688,7 +699,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Создать',
       description:
-        'Создаёт приходную накладную и принимает выбранные позиции на склад в указанном количестве. Доступно после добавления позиций и при наличии права на создание прихода.'
+        'Создаёт приходную накладную и принимает выбранные сущности на склад в указанном количестве. Доступно после добавления сущностей и при наличии права на создание прихода.'
     }
   }
 ];

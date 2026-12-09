@@ -22,7 +22,7 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
     content: {
       title: 'Выбранная позиция',
       description:
-        'Название позиции, для которой показана принадлежность. Значок копирования позволяет скопировать текст.'
+        'Название позиции, для которой показана принадлежность. Нажмите значок рядом с названием, чтобы скопировать его.'
     }
   },
   {
@@ -32,7 +32,7 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
     content: {
       title: 'Обозначение выбранной позиции',
       description:
-        'Обозначение позиции, для которой открыто окно. Значок копирования позволяет скопировать текст.'
+        'Обозначение позиции, для которой открыто окно. Нажмите значок рядом с обозначением, чтобы скопировать его.'
     }
   },
   {
@@ -83,7 +83,7 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название сущности.'
+      description: 'Наименование сущности, в которую входит выбранная позиция.'
     }
   },
   {
@@ -95,6 +95,27 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
       title: 'Кол-во',
       description:
         'Количество сущностей по заказам покупателей и заказам склада. Значения приведены отдельно в столбцах «ЗП» и «ЗС».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Zp-9"]'
+    },
+    content: {
+      title: 'ЗП',
+      description: 'Количество сущности из строки, заказанное покупателями.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Zs-10"]'
+    },
+    content: {
+      title: 'ЗС',
+      description:
+        'Количество сущности из строки, заказанное складом у производства.'
     }
   },
   {
@@ -116,28 +137,7 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
     content: {
       title: 'Итого по заказам склада',
       description:
-        'Общая потребность в выбранной позиции: потребность на одну штуку умножается на количество по заказам склада.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Zp-9"]'
-    },
-    content: {
-      title: 'ЗП',
-      description: 'Количество позиции из строки, заказанное покупателями.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Zs-10"]'
-    },
-    content: {
-      title: 'ЗС',
-      description:
-        'Количество позиции из строки, заказанное складом у производства.'
+        'Общая потребность в выбранной сущности: потребность на одну штуку умножается на количество по заказам склада.'
     }
   }
 ];

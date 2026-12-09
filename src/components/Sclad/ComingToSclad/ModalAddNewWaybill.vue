@@ -90,6 +90,7 @@
             >
               <Chip
                 v-model="stateMetalloworking.filters"
+                data-tour-id="ModalAddNewWaybill-Filter-All"
                 name="available"
                 type="radio"
                 value="all"
@@ -120,6 +121,7 @@
             >
               <Chip
                 v-model="stateAssemble.filters"
+                data-tour-id="ModalAddNewWaybill-Filter-All"
                 name="available"
                 type="radio"
                 value="all"
