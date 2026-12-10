@@ -1,21 +1,20 @@
 <template>
   <template v-for="(row, index) in rows" :key="row.id">
-    <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->
+    <!-- Перенос включает задачу в персональную очередь выбранного исполнителя. -->
     <YTableTd
       class="executive-table__td drag-handle"
       :aria-disabled="props.queueBusy || undefined"
       :class="{
         'drag-handle_active':
           !props.queueBusy &&
-          row.isAutomaticStartTime &&
-          !row.isManualStartTime &&
           row.canEditStartDate &&
+          row.canReadTask !== false &&
           permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update),
         'drag-handle_disabled': props.queueBusy
       }"
       :title="props.queueBusy ? 'Сохраняется порядок позиций' : undefined"
     >
-      <div v-if="row.isAutomaticStartTime" class="center_block">
+      <div class="center_block">
         <YIcon :name="IconNameEnum.move" />
       </div>
     </YTableTd>
