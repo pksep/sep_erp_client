@@ -568,7 +568,7 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
 /** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
 const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
-/** Локальная очередь допускает переведённые задачи; общий перенос ПЗ сохраняет свои ограничения. */
+/** Локальная очередь включает задачу при переносе; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
   canMoveQueueDrag() &&
   !props.queueBusy &&
@@ -589,9 +589,7 @@ const canMoveQueueRow = (row: IExecutiveDisplayRow): boolean =>
   row.kind === 'production'
     ? canMoveQueuePosition(row.position)
     : Boolean(
-        row.row.isAutomaticStartTime &&
-          !row.row.isManualStartTime &&
-          row.row.canEditStartDate &&
+        row.row.canEditStartDate &&
           row.row.canReadTask !== false &&
           permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
       );
@@ -2764,9 +2762,12 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
       relativeTarget:
-        targetRow.kind === 'production' &&
-        (targetRow.position.workStartCalcType !== WorkStartCalcType.automatic ||
-          targetRow.position.isManualStartTime),
+        targetRow.kind === 'production'
+          ? targetRow.position.workStartCalcType !==
+              WorkStartCalcType.automatic ||
+            targetRow.position.isManualStartTime
+          : !targetRow.row.isAutomaticStartTime ||
+            targetRow.row.isManualStartTime,
       placement:
         drop?.sourceKey === val.moved.element.key
           ? drop.placement

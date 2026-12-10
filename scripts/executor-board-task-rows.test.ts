@@ -117,7 +117,7 @@ describe('Board tasks in executor production table', () => {
     expect(rows[0].cells[tablesEnumConfig.designation]).toBe('Д-01');
     expect(rows[0].image).toBe('/images/detail.png');
     expect(rows[0].timeNormMinutes).toBe(90);
-    expect(rows[0].cells[tablesEnumConfig.timeToProduction]).toBe('1.5 / 90');
+    expect(rows[0].cells[tablesEnumConfig.timeToProduction]).toBe('01:30');
     expect(
       rows[0].cells[tablesEnumConfig.productionTaskDueDate]
     ).toBeUndefined();
@@ -158,16 +158,20 @@ describe('Board tasks in executor production table', () => {
           minute: '2-digit'
         })
     );
-    expect(late.cells[tablesEnumConfig.productionDelay]).toBe('-0.50');
-    expect(late.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('-0.50');
+    expect(late.cells[tablesEnumConfig.productionDelay]).toBe('-00:30');
+    expect(late.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe(
+      '-00:30'
+    );
     expect(late.calculatedTimeAlert?.tooltip).toBeTruthy();
-    expect(onTime.cells[tablesEnumConfig.productionDelay]).toBe('0.00');
+    expect(onTime.cells[tablesEnumConfig.productionDelay]).toBe('00:00');
     expect(onTime.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe(
-      '0.00'
+      '00:00'
     );
     expect(onTime.calculatedTimeAlert?.tooltip).toBe('');
-    expect(early.cells[tablesEnumConfig.productionDelay]).toBe('0.50');
-    expect(early.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('0.50');
+    expect(early.cells[tablesEnumConfig.productionDelay]).toBe('00:30');
+    expect(early.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe(
+      '00:30'
+    );
     // Соседняя строка списка не становится предыдущей технологической операцией.
     expect(late.cells[tablesEnumConfig.workStartReadinessDelay]).toBe('-');
     expect(base).not.toHaveProperty('calculateNeedsTime');
@@ -193,16 +197,40 @@ describe('Board tasks in executor production table', () => {
       null,
       null
     );
-    expect(lunch.cells[tablesEnumConfig.productionDelay]).toBe('0.00');
-    expect(lunch.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe('0.00');
-    expect(weekend.cells[tablesEnumConfig.productionDelay]).toBe('0.00');
+    expect(lunch.cells[tablesEnumConfig.productionDelay]).toBe('00:00');
+    expect(lunch.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe(
+      '00:00'
+    );
+    expect(weekend.cells[tablesEnumConfig.productionDelay]).toBe('00:00');
     expect(weekend.cells[tablesEnumConfig.calculatedStartTimeDelay]).toBe(
-      '0.00'
+      '00:00'
     );
   });
 
-  it.each([null, undefined, 0, -1, Number.NaN])(
-    'does not invent a zero-duration finish without a valid norm: %s',
+  it.each([null, undefined, 0])(
+    'shows zero minutes and the same start and finish even outside a shift: %s',
+    timeNormMinutes => {
+      const task = { ...tasks[0], timeNormMinutes, isAutomaticStartTime: true };
+      const [row, unscheduled] = getExecutorBoardTaskRows(
+        [task, { ...task, startDate: null }],
+        '',
+        null,
+        null
+      );
+
+      expect(row.cells[tablesEnumConfig.timeToProduction]).toBe('00:00');
+      expect(row.endTimeValue?.getTime()).toBe(
+        new Date(task.startDate!).getTime()
+      );
+      expect(row.cells[tablesEnumConfig.calculateNeedsTime]).toBe(
+        row.cells[tablesEnumConfig.startTime]?.replace('\n', ' ')
+      );
+      expect(unscheduled.endTimeValue).toBeNull();
+    }
+  );
+
+  it.each([-1, Number.NaN])(
+    'does not calculate a finish for an invalid norm: %s',
     timeNormMinutes => {
       const [row] = getExecutorBoardTaskRows(
         [{ ...tasks[0], timeNormMinutes }],
