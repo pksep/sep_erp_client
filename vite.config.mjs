@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { dirname, resolve } from 'path';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { localDevelopmentLogin } from './scripts/local-development-login';
@@ -10,6 +10,7 @@ import { createDevelopmentLogger } from './scripts/development-logger';
 const require = createRequire(import.meta.url);
 
 export default defineConfig(({ mode }) => {
+  const buildVersion = randomUUID();
   const env = loadEnv(mode, process.cwd(), '');
   const yuiLocalPath = process.env.YUI_LOCAL_PATH || env.YUI_LOCAL_PATH;
   const yuiEntryPath = yuiLocalPath
@@ -58,6 +59,7 @@ export default defineConfig(({ mode }) => {
   });
 
   return {
+    define: { __APP_BUILD_VERSION__: JSON.stringify(buildVersion) },
     cacheDir: resolve(__dirname, 'node_modules/.vite', dependencyCacheKey),
     customLogger: createDevelopmentLogger(mode),
     build: {
@@ -147,6 +149,16 @@ export default defineConfig(({ mode }) => {
       }
     },
     plugins: [
+      {
+        name: 'app-build-version',
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'app-version.json',
+            source: JSON.stringify({ version: buildVersion })
+          });
+        }
+      },
       localDevelopmentLogin({
         enabled: env.VITE_BOARD_LOCAL_AUTO_LOGIN === 'true',
         erpTarget: devErpTarget,

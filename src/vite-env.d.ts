@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+declare const __APP_BUILD_VERSION__: string;
+
 interface ImportMetaEnv {
   readonly VITE_DEV_EXTERNAL_SERVICES_ENABLED?: string;
   readonly VITE_BOARD_SERVICE_ENABLED?: string;

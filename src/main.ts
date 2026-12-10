@@ -40,6 +40,7 @@ import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
 import { API_ERROR_MESSAGES } from '@pksep/zod-shared';
 import { usePermissionsStore } from '@/stores/permissions';
 import { installAuthSessionInterceptor } from '@/utils/api/auth-session-interceptor';
+import { installBuildVersionCheck } from '@/utils/build-version';
 
 // @ts-ignore
 const app = createApp(App);
@@ -159,6 +160,7 @@ subscribeForbiddenResponse(refreshPermissionsAfterForbidden);
 installForbiddenInterceptor();
 installApiErrorInterceptor();
 installAuthSessionInterceptor();
+installBuildVersionCheck(router);
 
 /**
  * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
