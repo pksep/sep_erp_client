@@ -57,7 +57,8 @@ export interface IUseWorkloadTableReturn {
     subdivision?: EnumSubdivision | null,
     typeOperationId?: number | null,
     range?: IRangeForDatePicker,
-    visibleDays?: number
+    visibleDays?: number,
+    preservePosition?: boolean
   ) => Promise<void>;
   fetchNextDays: () => Promise<void>;
 }

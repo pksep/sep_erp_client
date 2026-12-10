@@ -1112,8 +1112,8 @@ const handleChangeEquipment = async (
   // Сохраняем оборудование через таблицу-источник.
   await changeCallback(operationPosId, equipmentId, assignmentId);
 
-  // После смены оборудования обновляем все таблицы страницы.
-  await reloadTables(Number(route.params.equipmentId));
+  // Сохраняем показанные страницы после смены оборудования.
+  await reloadAutomatic(Number(route.params.equipmentId), true);
 
   // Последняя сущность с ручным началом могла перейти другому оборудованию.
   await resourceQueue.refreshResetAvailability();
@@ -1368,7 +1368,7 @@ const refreshAfterWorkdayChange = async (): Promise<void> => {
   await Promise.all([
     reloadStartTime(equipmentId),
     reloadWorkload(equipmentId),
-    reloadTables(equipmentId)
+    reloadAutomatic(equipmentId, true)
   ]);
 };
 

@@ -162,7 +162,7 @@
                   @unmount-scroll="callPagination"
                   @unmount-search="unmountSearch"
                   @unmount-sort="handleSort"
-                  @unmount-updated="init"
+                  @unmount-updated="init(true)"
                 />
               </div>
 
@@ -547,11 +547,13 @@ const { types: workloadTypes, handleSwitch: getWorkloadType } = useSwitch([
 ]);
 
 /** Загружает мини-таблицу ресурсов именно выбранной операции. */
-const loadOperationWorkload = async (): Promise<void> => {
+const loadOperationWorkload = async (preserveItems = false): Promise<void> => {
   // Блокируем повторное переключение до получения актуальных строк.
   isWorkloadLoading.value = true;
-  // Старые строки не должны вести на другой вид ресурса при ошибке запроса.
-  stateWorkload.items = [];
+  if (!preserveItems) {
+    // При смене вида ресурсов старые строки больше не соответствуют выбору.
+    stateWorkload.items = [];
+  }
 
   try {
     await fetchWorkload(workloadType.value, {
@@ -819,7 +821,8 @@ const unmountChangeExecuter = async (
     return;
 
   await saveExecuterInPosition(task, executerId, executerType);
-  await reloadOperation();
+  // Перечитываем показанные страницы без очистки после назначения ресурса.
+  await reloadOperation(true);
 };
 
 const unmountSearch = (value: string): void => {
@@ -1208,10 +1211,11 @@ watch(
 /** Перечитывает загрузку и позиции после смены нормы или создания задачи. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
   // Сохраняем фильтр типа операции для обеих таблиц.
-  await Promise.all([reloadOperation(), loadOperationWorkload()]);
+  await Promise.all([reloadOperation(true), loadOperationWorkload(true)]);
 };
 
-const init = async (): Promise<void> => {
+/** Загружает операцию, сохраняя строки при обновлении после изменения задания. */
+const init = async (preservePosition = false): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   if (!tOperationId) {
     showMessage('', 'Не верно переданы параметры', 'w');
@@ -1220,8 +1224,8 @@ const init = async (): Promise<void> => {
 
   await Promise.all([
     loadEquipmentForFilter(),
-    reloadOperation(),
-    loadOperationWorkload()
+    reloadOperation(preservePosition),
+    loadOperationWorkload(preservePosition)
   ]);
 };
 
