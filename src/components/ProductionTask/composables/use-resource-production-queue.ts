@@ -227,6 +227,21 @@ export const useResourceProductionQueue = (
     );
   };
 
+  /** Обновляет даты после подтверждённой записи, пока очередью уже можно пользоваться. */
+  const refreshAfterSave = (
+    result: ResourceQueueSnapshot,
+    currentRequest: number
+  ): void => {
+    void settle(result, currentRequest, true).catch((): void => {
+      if (!isCurrentRequest(result, currentRequest)) return;
+      showMessage(
+        '',
+        'Изменение сохранено, но не удалось обновить даты. Обновите данные очереди.',
+        'w'
+      );
+    });
+  };
+
   /** Сохраняет точку вставки с ревизией, которую пользователь видел при выборе. */
   const move = async (
     source: ResourceQueueRef,
@@ -342,14 +357,7 @@ export const useResourceProductionQueue = (
       );
 
       // Ответ сохранения освобождает перенос; актуальные даты приходят отдельно.
-      void settle(result, currentRequest, true).catch((): void => {
-        if (!isCurrentRequest(scope, currentRequest)) return;
-        showMessage(
-          '',
-          'Позиция перемещена, но не удалось обновить даты. Обновите данные очереди.',
-          'w'
-        );
-      });
+      refreshAfterSave(result, currentRequest);
     } catch (error) {
       // Ошибка сохранения отменяет только последний перенос, сохраняя подтверждённые.
       if (!isCurrentRequest(scope, currentRequest)) return;
@@ -425,12 +433,25 @@ export const useResourceProductionQueue = (
     makeAutomatic: async (source: ResourceQueueRef): Promise<void> => {
       if (busy.value) return;
       requestId++;
-      mutationId++;
+      const currentRequest = ++mutationId;
+      const scope = getScope();
       busy.value = true;
       try {
-        await settle(
-          await fetchMakeResourceWorkAutomatic({ ...getScope(), source })
-        );
+        const result = await fetchMakeResourceWorkAutomatic({
+          ...scope,
+          source
+        });
+        if (!isCurrentRequest(scope, currentRequest)) return;
+        if (!source.taskId) {
+          await settle(result, currentRequest);
+          return;
+        }
+
+        // Назначение уже сохранено. Очередной перенос сам прочитает актуальную ревизию.
+        snapshot.value = result;
+        tasks.value = result.tasks ?? [];
+        showMessage('', 'Задача включена в автоматическую очередь', 's');
+        refreshAfterSave(result, currentRequest);
       } finally {
         busy.value = false;
       }
