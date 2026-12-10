@@ -699,7 +699,7 @@
                         </YTableTd>
                         <!-- Тип родителя -->
                         <YTableTd
-                          class="table-yui-kit__td modal-complect-table__td center extra-small-padding"
+                          class="table-yui-kit__td modal-complect-table__td modal-complect-table__td_parent-type center extra-small-padding"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-ParentType${detal.id}`"
                         >
                           <div class="modal-complect__wrapper">
@@ -1711,6 +1711,11 @@ onMounted(async () => {
 
 .modal-complect-table th {
   height: 66px;
+}
+
+/* После первой строки rowspan ячейка типа родителя становится первой в строке. */
+.modal-complect-table_detals .modal-complect-table__td_parent-type {
+  border-left: 0.5px solid var(--border-table);
 }
 
 .modal-complect-table__skeleton {

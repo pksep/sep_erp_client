@@ -287,11 +287,11 @@ const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 .coming-to-sclad__table-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
 }
 
 .coming-to-sclad__content {
-  --warehouse-table-max-width: 1251px;
+  --warehouse-table-max-width: 1240px;
   max-width: var(--warehouse-table-max-width);
 }
 
@@ -306,6 +306,8 @@ const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 
 .coming-to-sclad__filters {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -317,26 +319,28 @@ const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 .coming-to-sclad__table-wrapper {
   padding: 10px;
   border-radius: 10px;
-
   background-color: var(--surface-overlay);
+  border: 0.5px solid var(--border-table);
 }
 
 .coming-to-sclad__table {
-  height: calc(100vh - 340px);
+  height: calc(100vh - 355px);
 }
 
+/* Широкие столбцы прокручиваются внутри таблицы и не вытесняют полосу прокрутки. */
+.coming-to-sclad__table :deep(.scroll-wrapper__horizont-wrapper) {
+  min-width: 0;
+}
+
+/* Полоса прокрутки с зазором занимает 9 px внутри правого отступа 10 px. */
 .coming-to-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
-  padding: 10px 3px 10px 10px;
+  padding-right: 1px;
 }
 
 .coming-to-sclad__buttons {
   display: flex;
   gap: 10px;
   justify-content: flex-end;
-}
-
-.coming-to-sclad__buttons :deep(button.coming-to-sclad__button) {
-  padding: 10.5px 13px;
 }
 
 .coming-to-sclad__switch {
