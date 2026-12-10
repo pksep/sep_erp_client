@@ -1,44 +1,66 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalAddEditInstrument-Main"]';
+
 /**
  * @title Добавление/редактирование инструмента
  * @type Modal
  */
 export const modalAddEditInstrumentTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalAddEditInstrument-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Добавление/редактирование инструмента',
+      title: 'Типы и подтипы инструмента и оснастки',
       description:
-        'Основные элементы модального окна «Добавление/редактирование инструмента».'
+        'В этом окне можно создать или отредактировать тип или подтип в справочнике инструмента и оснастки.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalAddEditInstrument-Field-VvediteNaimenovanie-1"]'
+      element: `${modalSelector} [data-tour-id="ModalAddEditInstrument-ParentType"]`
     },
     content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
+      title: 'Тип',
+      description: 'Показывает, к какому типу относится подтип.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddEditInstrument-Button-Otmenit-1"]'
+      element: `${modalSelector} [data-tour-id="ModalAddEditInstrument-Field-VvediteNaimenovanie-1"]`
+    },
+    content: {
+      title: 'Наименование',
+      description:
+        'Введите наименование из трёх или более символов. Для типов и подтипов уникальность наименования проверяется отдельно.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddEditInstrument-Category"]`
+    },
+    content: {
+      title: 'Категория',
+      description:
+        'Укажите категорию типа. Доступны «Инструмент», «Оснастка» и «Мерительный инструмент».'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalAddEditInstrument-Button-Otmenit-1"]`
     },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без сохранения изменений.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalAddEditInstrument-Button-Sohranit-2"]'
+      element: `${modalSelector} [data-tour-id="ModalAddEditInstrument-Button-Sohranit-2"]`
     },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      description:
+        'Добавляет новый тип или подтип в справочник либо сохраняет изменения выбранной записи.'
     }
   }
 ];

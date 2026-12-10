@@ -2,6 +2,7 @@
   <div class="recources-represintation" :data-testid="`${props.dataTestid}`">
     <YSwitch
       class="recources-represintation__switch"
+      data-tour-id="RecourcesRepresintation-TypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
       :default-value="selectedType"
       :disabled="isDisabledFilter"
@@ -13,6 +14,7 @@
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
       class="recources-represintation__switch"
+      data-tour-id="RecourcesRepresintation-MaterialTypes"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
       :default-value="selectedSubtype"
       :disabled="isDisabledFilter"
@@ -24,6 +26,7 @@
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
       class="recources-represintation__switch"
+      data-tour-id="RecourcesRepresintation-InstrumentTypes"
       :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
       :default-value="selectedSubtype"
       :items="switchInstrumentTypes"

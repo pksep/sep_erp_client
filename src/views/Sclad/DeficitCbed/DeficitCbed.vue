@@ -390,7 +390,7 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
 }
 
 :global(
@@ -430,12 +430,13 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__section {
-  padding: 15px;
+  padding: 10px;
   background: var(--surface-overlay);
   border-radius: 10px;
   overflow-x: hidden;
   grid-area: table;
   min-width: 0;
+  border: 0.5px solid var(--border-table);
 }
 
 .deficit-cbed__table {

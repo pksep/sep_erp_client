@@ -8,6 +8,7 @@
       v-if="state.entity?.documents?.length"
       ref="mediaSliderRef"
       class="attach-file-component__slider"
+      data-tour-id="AttachFileComponent-Preview"
       :data="filteringDocuments"
       :data-testid="`${props.dataTestid}-MediaSlider`"
     />

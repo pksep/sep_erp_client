@@ -4,7 +4,6 @@ import type { IProductionTaskItem } from '../CreateProductionTask/interfaces/pro
 export interface IPOTableByTypeOperationProps {
   items: IProductionTaskItem[];
   typeOperationId: number;
-  usedEquipmentsByEntityId?: Record<number, number[]>;
 }
 
 export interface IOperationUserOption extends Pick<ModelUser, 'id' | 'login'> {

@@ -10,6 +10,7 @@ import {
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 import type { IResourceProductionQueue } from '@/components/ProductionTask/interface/resource-production-queue';
 import type { IResourceQueueSnapshot } from '@/api/interface/resource-queue-snapshot';
+import { parseResourceQueueSnapshot } from '@/api/extensions/parse-resource-queue-snapshot';
 
 const api = vi.hoisted(() => ({
   fetchResourceQueue: vi.fn(),
@@ -174,6 +175,181 @@ describe('локальная производственная очередь', (
     );
   });
 
+  it.each([StockOrderType.ass, StockOrderType.metall])(
+    'восстанавливает кнопки по сохранённому порядку очереди %s',
+    async (entityType): Promise<void> => {
+      // Начальная загрузка и повторные открытия читают полный снимок без фильтров.
+      for (const kind of ['formed', 'reset', 'manual'] as const) {
+        api.fetchResourceQueue.mockResolvedValueOnce(
+          parseResourceQueueSnapshot({
+            ...snapshot(),
+            entityType,
+            resourceId: scope.resourceId + 1,
+            hasResettableChanges: kind !== 'reset',
+            sourceHasResettableChanges: kind === 'manual'
+          })
+        );
+        scope.entityType = entityType;
+        scope.resourceId++;
+        await flushPromises();
+
+        expect(queue.canReset.value).toBe(kind !== 'reset');
+        expect(queue.canForm.value).toBe(kind !== 'formed');
+      }
+    }
+  );
+
+  it('обновляет кнопки после формирования и сброса без дополнительного чтения страницы', async (): Promise<void> => {
+    // Состояние берём из ответа операции, даже если onChanged не читает очередь.
+    api.fetchFormExecutorQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      revision: 6,
+      sourceHasResettableChanges: false,
+      hasResettableChanges: true
+    });
+    const forming = queue.formExecutorQueue();
+    expect(queue.busy.value).toBe(true);
+    await queue.formExecutorQueue();
+    await queue.reset();
+    expect(api.fetchFormExecutorQueue).toHaveBeenCalledTimes(1);
+    expect(api.fetchResetResourceQueue).not.toHaveBeenCalled();
+    await forming;
+    expect(queue.busy.value).toBe(false);
+    expect(queue.canReset.value).toBe(true);
+    expect(queue.canForm.value).toBe(false);
+
+    api.fetchResetResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      revision: 7,
+      sourceHasResettableChanges: false,
+      // Вычисленная цепочка после сброса не считается ручным закреплением.
+      hasResettableChanges: false
+    });
+    const resetting = queue.reset();
+    expect(queue.busy.value).toBe(true);
+    await resetting;
+    expect(queue.busy.value).toBe(false);
+    expect(queue.canReset.value).toBe(false);
+    expect(queue.canForm.value).toBe(true);
+  });
+
+  it('после ручного переноса сформированной очереди разрешает оба действия', async (): Promise<void> => {
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      sourceHasResettableChanges: false,
+      hasResettableChanges: true
+    });
+    await queue.refreshResetAvailability();
+    expect(queue.canForm.value).toBe(false);
+    api.fetchMoveResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      sourceHasResettableChanges: true,
+      hasResettableChanges: true
+    });
+    await queue.load(source);
+    await queue.move(source, target);
+
+    expect(queue.canReset.value).toBe(true);
+    expect(queue.canForm.value).toBe(true);
+  });
+
+  it('при совпадающих данных оставляет оба действия доступными после повторного чтения', async (): Promise<void> => {
+    // Для единственной работы в ответе нет достоверного различия между двумя действиями.
+    const sameSlots = {
+      ...snapshot(),
+      items: snapshot().items.slice(0, 1),
+      hasResettableChanges: true,
+      sourceHasResettableChanges: true
+    };
+    api.fetchResourceQueue.mockResolvedValue(sameSlots);
+    api.fetchFormExecutorQueue.mockResolvedValue(sameSlots);
+    api.fetchResetResourceQueue.mockResolvedValue(sameSlots);
+    await queue.refreshResetAvailability();
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+
+    await queue.formExecutorQueue();
+    expect(queue.canReset.value).toBe(true);
+    expect(queue.canForm.value).toBe(false);
+    await queue.refreshResetAvailability();
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+
+    await queue.reset();
+    expect(queue.canReset.value).toBe(false);
+    expect(queue.canForm.value).toBe(true);
+    await queue.refreshResetAvailability();
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+  });
+
+  it('не заменяет доступность более новой ручной перестановки ответом формирования', async (): Promise<void> => {
+    api.fetchFormExecutorQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      revision: 6,
+      hasResettableChanges: true,
+      sourceHasResettableChanges: false
+    });
+    // Пока страница обновляла строки, другой пользователь уже переставил работу.
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      revision: 7,
+      hasResettableChanges: true,
+      sourceHasResettableChanges: true
+    });
+    changed.mockImplementationOnce(queue.refreshResetAvailability);
+    await queue.formExecutorQueue();
+
+    expect(queue.confirmedRevision.value).toBe(7);
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+  });
+
+  it.each(['formed', 'reset', 'manual'] as const)(
+    'возвращает кнопки в состояние %s после ошибки действия',
+    async (kind): Promise<void> => {
+      api.fetchResourceQueue.mockResolvedValueOnce({
+        ...snapshot(),
+        hasResettableChanges: kind !== 'reset',
+        sourceHasResettableChanges: kind === 'manual'
+      });
+      await queue.refreshResetAvailability();
+      const error = new Error('ERP недоступна');
+      api.fetchResetResourceQueue.mockRejectedValueOnce(error);
+      api.fetchFormExecutorQueue.mockRejectedValueOnce(error);
+
+      const action =
+        kind === 'formed' ? queue.reset() : queue.formExecutorQueue();
+      expect(queue.busy.value).toBe(true);
+      await expect(action).rejects.toBe(error);
+
+      expect(queue.busy.value).toBe(false);
+      expect(queue.canReset.value).toBe(kind !== 'reset');
+      expect(queue.canForm.value).toBe(kind !== 'formed');
+      expect(api.message).not.toHaveBeenCalled();
+    }
+  );
+
+  it('восстанавливает доступность, если чтение во время пересчёта закончилось ошибкой', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      sourceHasResettableChanges: true,
+      hasResettableChanges: true
+    });
+    await queue.refreshResetAvailability();
+    api.fetchFormExecutorQueue.mockResolvedValueOnce({
+      ...snapshot(true),
+      sourceHasResettableChanges: false,
+      hasResettableChanges: true
+    });
+    const error = new Error('Не удалось прочитать результат пересчёта');
+    api.fetchResourceQueue.mockRejectedValueOnce(error);
+    const forming = queue.formExecutorQueue();
+    const rejected = expect(forming).rejects.toBe(error);
+    await vi.advanceTimersByTimeAsync(1000);
+    await rejected;
+
+    expect(queue.busy.value).toBe(false);
+    expect(queue.canReset.value && queue.canForm.value).toBe(true);
+  });
+
   it('формирует полную очередь одним запросом с показанной ревизией', async (): Promise<void> => {
     api.fetchFormExecutorQueue.mockResolvedValue(snapshot());
     await queue.formExecutorQueue();
@@ -189,12 +365,21 @@ describe('локальная производственная очередь', (
 
   it('после конфликта обновляет показанные приоритеты без повторной расстановки', async (): Promise<void> => {
     const conflict = new ClientError(409, 'Очередь изменилась');
+    // Перечитывание после конфликта не должно менять кнопки неуспешного действия.
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      sourceHasResettableChanges: false,
+      hasResettableChanges: true
+    });
+    changed.mockImplementationOnce(queue.refreshResetAvailability);
     api.fetchFormExecutorQueue.mockRejectedValueOnce(conflict);
     await expect(queue.formExecutorQueue()).rejects.toBe(conflict);
 
     expect(changed).toHaveBeenCalledTimes(1);
     expect(api.fetchFormExecutorQueue).toHaveBeenCalledTimes(1);
     expect(queue.busy.value).toBe(false);
+    expect(queue.canReset.value).toBe(false);
+    expect(queue.canForm.value).toBe(true);
   });
 
   it('учитывает ручные изменения за пределами видимых строк и отключается после сброса', async (): Promise<void> => {

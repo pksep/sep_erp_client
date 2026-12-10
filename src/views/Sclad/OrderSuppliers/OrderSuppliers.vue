@@ -322,6 +322,7 @@ const { startThisTour } = useTour('order-suppliers-tour', orderSuppliersTour);
 
 .order-suppliers__main {
   max-width: 1240px;
+  min-width: 0;
   gap: 15px;
 }
 
@@ -335,15 +336,26 @@ const { startThisTour } = useTour('order-suppliers-tour', orderSuppliersTour);
 }
 
 .order-suppliers__table-wrapper {
-  height: max(calc(100vh - 283px), 300px);
-  gap: 10px;
-  padding: 12px 3px 12px 12px;
+  min-width: 0;
+  gap: 15px;
+  padding: 10px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
+  border: 0.5px solid var(--border-table);
+}
+
+/* Полоса прокрутки с зазором занимает 9 px внутри правого отступа 10 px. */
+.order-suppliers__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding-right: 1px;
 }
 
 .order-suppliers__table {
-  height: calc(100vh - 350px);
+  height: calc(100vh - 355px);
+}
+
+/* Широкие столбцы прокручиваются внутри таблицы и не вытесняют полосу прокрутки. */
+.order-suppliers__table :deep(.scroll-wrapper__horizont-wrapper) {
+  min-width: 0;
 }
 
 .order-suppliers__button {

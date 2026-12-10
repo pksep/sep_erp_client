@@ -2,14 +2,17 @@
   <ModalRight
     v-bind="props"
     class="modal-description"
+    data-tour-id="ModalDescription-Main"
     width="587px"
     @close="closeModal"
+    @unmount-support="startThisTour"
   >
     <template #title>Примечание</template>
     <YTextarea
       v-model="state.description"
       autofocus="off"
       class="modal-description__textarea"
+      data-tour-id="ModalDescription-Text"
       maxlength="250"
       readonly
       :data-testid="`${props.dataTestid}-Textarea`"
@@ -25,6 +28,8 @@
  */
 
 import { reactive, watch } from 'vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalDescriptionTour } from './modal-description.tour';
 import {
   IModalDescriptionEmit,
   IModalDescriptionProps
@@ -33,6 +38,11 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { onUnmounted } from 'vue';
 
 const DEFAULT_TEXT = 'Нет примечания';
+
+const { startThisTour } = useTour(
+  'modal-description-tour',
+  modalDescriptionTour
+);
 
 const props = withDefaults(defineProps<IModalDescriptionProps>(), {});
 const emits = defineEmits<IModalDescriptionEmit>();

@@ -1350,7 +1350,7 @@ const renderResponsibleUserCell = (
  * Проверяет, нужно ли заблокировать оборудование для строки.
  * @param item - Строка производственного задания.
  * @param equipmentId - Id оборудования из option.
- * @returns true, если оборудование занято другой операцией этой детали.
+ * @returns true, если оборудование выбрано другой долей этой операции.
  */
 const isEquipmentOptionDisabled = (
   item: IExecutiveTableItem,
@@ -1359,20 +1359,23 @@ const isEquipmentOptionDisabled = (
   // Для сборок и изделий правило блокировки оборудования не применяется.
   if (item.type !== IzdType.detal) return false;
 
-  // Без списка занятых станков блокировать нечего.
-  if (!item.usedEquipmentsId?.length) return false;
+  // Текущий станок остаётся доступен и в старых назначениях.
+  if (!item.operationPosId || item.executerEntity?.id === equipmentId)
+    return false;
 
-  // Текущий станок этой операции должен оставаться доступным в списке.
-  if (item.executerEntity?.id === equipmentId) return false;
-
-  // Блокируем станок, если он уже используется в другой операции этой детали.
-  return item.usedEquipmentsId.some(id => +id === equipmentId);
+  // Только параллельные доли одной операции конфликтуют за станок.
+  return state.positions.some(
+    position =>
+      position.operationPosId === item.operationPosId &&
+      (position.assignmentId ?? null) !== (item.assignmentId ?? null) &&
+      position.executerEntity?.id === equipmentId
+  );
 };
 
 /**
  * Возвращает список оборудования с disabled-статусом для строки.
  * @param item - Строка производственного задания.
- * @returns Опции оборудования с учетом занятости по детали.
+ * @returns Опции оборудования с учётом назначений внутри одной операции.
  */
 const getEquipmentFilterOptions = (
   item: IExecutiveTableItem
@@ -1386,7 +1389,7 @@ const getEquipmentFilterOptions = (
   // Создаем новый массив, чтобы disabled пересчитывался отдельно для каждой строки.
   return equipmentOptions.map(option => ({
     ...option,
-    // Сохраняем внешний disabled и добавляем запрет по занятости детали.
+    // Сохраняем внешний disabled и добавляем запрет по долям одной операции.
     disabled: option.disabled || isEquipmentOptionDisabled(item, +option.key)
   }));
 };
@@ -1402,7 +1405,7 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
   // Сообщаем пользователю причину блокировки выбора.
   showMessage(
     '',
-    `Нельзя выбрать ${equipmentLabel}, т.к. используется в другой операции`,
+    `${equipmentLabel} уже назначено на другую часть этой операции`,
     'w'
   );
 };
@@ -3044,7 +3047,7 @@ const handleChangeExecuter = (
   );
 
   if (item && isEquipmentOptionDisabled(item, +executerId)) {
-    // Не позволяем сохранить станок, занятый другой операцией детали.
+    // Не назначаем один станок одновременно двум долям одной операции.
     handleDisabledEquipmentOptionClick(executerId);
 
     return;

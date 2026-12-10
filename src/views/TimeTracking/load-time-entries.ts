@@ -45,6 +45,8 @@ export const loadWorkTime = async (
         employee: mark.user?.login || 'Сотрудник не указан',
         serviceNumber: mark.user?.tabel ?? '',
         date,
+        // Дата исполнения по-прежнему задаёт день отчёта, создание — порядок внутри дня.
+        createdAt: mark.createdAt ?? mark.date_build,
         minutes: mark.execution_time,
         source: 'work',
         title: mark.operation?.full_name || 'Отметка о выполнении',
@@ -101,6 +103,7 @@ export const loadTaskTime = async (
           employee: entry.actor.login,
           serviceNumber: entry.serviceNumber,
           date: timeDateKey(new Date(entry.createdAt)),
+          createdAt: entry.createdAt,
           minutes: entry.durationMinutes,
           source: taskEntry ? 'task' : 'manual',
           title: taskEntry

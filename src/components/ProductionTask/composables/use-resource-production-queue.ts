@@ -63,6 +63,16 @@ export const useResourceProductionQueue = (
   ): boolean =>
     active && isCurrentScope(scope) && mutationId === currentRequest;
 
+  /** Обновляет кнопки по сохранённому порядку всей очереди, а не видимым строкам. */
+  const applyAvailability = (result: ResourceQueueSnapshot): void => {
+    // Вычисленные слоты после сброса не включают сброс; ручные правки разрешают оба действия.
+    canReset.value = !result.pending && result.hasResettableChanges === true;
+    canForm.value =
+      !result.pending &&
+      (result.hasResettableChanges !== true ||
+        result.sourceHasResettableChanges !== false);
+  };
+
   /** Проверяет изменения полной очереди независимо от фильтров и пагинации. */
   const refreshResetAvailability = async (): Promise<void> => {
     const currentRequest = ++availabilityRequestId;
@@ -81,8 +91,7 @@ export const useResourceProductionQueue = (
       if (!isCurrent()) return;
 
       lastAppliedAvailability = currentRequest;
-      canReset.value = !result.pending && result.hasResettableChanges === true;
-      canForm.value = !result.pending;
+      applyAvailability(result);
       if (!result.pending || (attempt >= 120 && !restoring.value)) {
         tasks.value = result.tasks ?? [];
         workdays.value = result.dailyWorkMinutes ?? {};
@@ -219,7 +228,8 @@ export const useResourceProductionQueue = (
   const settle = async (
     result: ResourceQueueSnapshot,
     currentRequest = mutationId,
-    background = false
+    background = false,
+    completedAction?: 'form' | 'reset'
   ): Promise<void> => {
     const scope: ResourceQueueScope = {
       entityType: result.entityType,
@@ -243,6 +253,24 @@ export const useResourceProductionQueue = (
     workdays.value = result.dailyWorkMinutes ?? {};
     await onChanged();
     if (!isCurrentRequest(scope, currentRequest)) return;
+
+    // Новое чтение страницы могло уже подтвердить более позднюю ревизию.
+    if (
+      confirmedRevision.value === null ||
+      result.revision >= confirmedRevision.value
+    ) {
+      applyAvailability(result);
+      if (!result.pending) {
+        confirmedRevision.value = result.revision;
+        // Результат только что выполненного действия известен даже при совпадающих слотах.
+        if (completedAction === 'form') {
+          canForm.value = result.items.length === 0;
+        } else if (completedAction === 'reset') {
+          canReset.value = false;
+          canForm.value = true;
+        }
+      }
+    }
 
     // Только полностью обновлённые строки могут заменить показанные перестановки.
     if (!result.pending) order.value = null;
@@ -406,19 +434,32 @@ export const useResourceProductionQueue = (
   const reset = async (source?: ResourceQueueRef): Promise<void> => {
     if (busy.value) return;
     requestId++;
-    mutationId++;
+    const currentRequest = ++mutationId;
+    const scope = getScope();
+    const previousCanReset = canReset.value;
+    const previousCanForm = canForm.value;
     busy.value = true;
     try {
-      const scope = getScope();
       const current = await fetchResourceQueue(scope);
-      if (!active || !isCurrentScope(scope)) return;
+      if (!isCurrentRequest(scope, currentRequest)) return;
       await settle(
         await fetchResetResourceQueue({
           ...scope,
           revision: current.revision,
           ...(source ? { source } : {})
-        })
+        }),
+        currentRequest,
+        false,
+        source ? undefined : 'reset'
       );
+    } catch (error) {
+      // Ошибка не должна оставлять кнопки в промежуточном состоянии пересчёта.
+      if (isCurrentRequest(scope, currentRequest)) {
+        canReset.value = previousCanReset;
+        canForm.value = previousCanForm;
+      }
+
+      throw error;
     } finally {
       busy.value = false;
     }
@@ -486,13 +527,15 @@ export const useResourceProductionQueue = (
       if (busy.value || !canForm.value || revision === null) return;
       const scope = getScope();
       const currentRequest = ++mutationId;
+      const previousCanReset = canReset.value;
+      const previousCanForm = canForm.value;
       requestId++;
       busy.value = true;
 
       try {
         const result = await fetchFormExecutorQueue({ ...scope, revision });
         if (isCurrentRequest(scope, currentRequest))
-          await settle(result, currentRequest);
+          await settle(result, currentRequest, false, 'form');
       } catch (error) {
         // При конфликте показываем новые даты и порядок до следующего нажатия.
         if (
@@ -500,7 +543,18 @@ export const useResourceProductionQueue = (
           isClientError(error) &&
           error.status === 409
         )
-          await onChanged();
+          try {
+            await onChanged();
+          } catch {
+            // Сохраняем исходную ошибку ERP, если обновление после конфликта не удалось.
+          }
+
+        // Возвращаем доступность до нажатия даже после неудачного обновления строк.
+        if (isCurrentRequest(scope, currentRequest)) {
+          canReset.value = previousCanReset;
+          canForm.value = previousCanForm;
+        }
+
         throw error;
       } finally {
         busy.value = false;

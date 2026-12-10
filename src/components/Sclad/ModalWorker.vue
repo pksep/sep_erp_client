@@ -24,6 +24,7 @@
         >
           <div
             class="modal-worker__label"
+            data-tour-id="ModalWorker-Date"
             :data-testid="`${props.dataTestid}-Content-Headers-Label`"
           >
             Дата заказа:
@@ -41,6 +42,7 @@
 
           <div
             class="modal-worker__label"
+            data-tour-id="ModalWorker-Number"
             :data-testid="`${props.dataTestid}-Content-Headers-LabelOrder`"
           >
             № заказа:

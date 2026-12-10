@@ -31,6 +31,7 @@ function entry(key: string, overrides: Partial<ITimeEntry> = {}): ITimeEntry {
     employee: 'Абрамов И.В.',
     serviceNumber: '007',
     date: '2026-11-01',
+    createdAt: '2026-11-01T10:00:00Z',
     minutes: 30,
     source: 'task',
     title: 'Задача',

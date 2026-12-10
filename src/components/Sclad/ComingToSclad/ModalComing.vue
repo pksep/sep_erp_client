@@ -10,6 +10,7 @@
     <div class="modal-coming__main" :data-testid="`${dataTestid}-Main`">
       <YCard
         class="modal-coming__card"
+        data-tour-id="ModalComing-Metalloworking"
         :data-testid="`${dataTestid}-Main-Metalloworking`"
         @click="handleChooseMetalloworking"
       >
@@ -18,6 +19,7 @@
 
       <YCard
         class="modal-coming__card"
+        data-tour-id="ModalComing-Assembly"
         :data-testid="`${dataTestid}-Main-Assembly`"
         @click="handleChooseAssembly"
       >
@@ -26,6 +28,7 @@
 
       <YCard
         class="modal-coming__card"
+        data-tour-id="ModalComing-Provider"
         :data-testid="`${dataTestid}-Main-Provider`"
         @click="handleChooseProvider"
       >

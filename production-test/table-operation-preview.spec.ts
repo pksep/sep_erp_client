@@ -119,13 +119,60 @@ describe('Карточка операции: просрочки и раскры�
     expect(wrapper.emitted('unmount-click')).toEqual([[42]]);
     expect(onClick).toHaveBeenCalledOnce();
 
-    card.dispatchEvent(new MouseEvent('mouseleave'));
     await nextTick();
 
     expect(card.closest('td')).toBe(wrapper.element);
     expect(
       document.querySelector('[data-testid="TableTdOperation-Backdrop"]')
     ).toBeNull();
+  });
+
+  it('возвращает карточку в таблицу при уходе мыши', async (): Promise<void> => {
+    const wrapper = mount(TableTdOperationExtension, mountOptions);
+    const card = wrapper.get('.table-td-operation__wrapper').element;
+
+    await wrapper.trigger('mouseenter');
+    card.dispatchEvent(new MouseEvent('mouseleave'));
+    await nextTick();
+
+    expect(card.closest('td')).toBe(wrapper.element);
+    expect(document.querySelector('.table-td-operation__backdrop')).toBeNull();
+  });
+
+  it('переключает просмотр между таблицей и диалогом', async (): Promise<void> => {
+    const table = mount(TableTdOperationExtension, mountOptions);
+    const dialog = document.createElement('dialog');
+
+    document.body.append(dialog);
+
+    const modalTable = mount(TableTdOperationExtension, {
+      ...mountOptions,
+      attachTo: dialog
+    });
+    const modalCard = modalTable.get('.table-td-operation__wrapper').element;
+
+    try {
+      // Один id в разных таблицах также не должен создавать два просмотра.
+      await table.trigger('mouseenter');
+      await modalTable.trigger('mouseenter');
+      await nextTick();
+
+      expect(modalCard.parentElement).toBe(dialog);
+      expect(table.find('.table-td-operation__wrapper').exists()).toBe(true);
+      expect(
+        document.querySelectorAll('.table-td-operation__backdrop')
+      ).toHaveLength(1);
+
+      await table.trigger('mouseenter');
+
+      expect(modalCard.closest('td')).toBe(modalTable.element);
+      expect(
+        document.querySelectorAll('.table-td-operation__backdrop')
+      ).toHaveLength(1);
+    } finally {
+      modalTable.unmount();
+      dialog.remove();
+    }
   });
 
   it.each(['scroll', 'resize', 'Escape'])(
@@ -149,6 +196,115 @@ describe('Карточка операции: просрочки и раскры�
       ).toBeNull();
     }
   );
+
+  it('оставляет только последнюю карточку при быстрых открытиях без mouseleave', async (): Promise<void> => {
+    const wrappers = [42, 43, 44].map(id =>
+      mount(TableTdOperationExtension, {
+        ...mountOptions,
+        props: { ...mountOptions.props, id }
+      })
+    );
+
+    // Уход мыши может потеряться при переносе карточки: открываем все до nextTick.
+    for (let index = 0; index < 60; index += 1) {
+      wrappers[index % wrappers.length].element.dispatchEvent(
+        new MouseEvent('mouseenter')
+      );
+    }
+
+    await nextTick();
+    await nextTick();
+
+    expect(
+      document.querySelectorAll('.table-td-operation__backdrop')
+    ).toHaveLength(1);
+    expect(
+      document.querySelectorAll('.table-td-operation__wrapper_expanded')
+    ).toHaveLength(1);
+    expect(wrappers[0].find('.table-td-operation__wrapper').exists()).toBe(
+      true
+    );
+    expect(wrappers[1].find('.table-td-operation__wrapper').exists()).toBe(
+      true
+    );
+    expect(wrappers[2].find('.table-td-operation__wrapper').exists()).toBe(
+      false
+    );
+
+    // Удаление прежней карточки не должно сбросить владельца текущего просмотра.
+    wrappers[0].unmount();
+    await wrappers[1].trigger('mouseenter');
+
+    expect(
+      document.querySelectorAll('.table-td-operation__backdrop')
+    ).toHaveLength(1);
+    expect(wrappers[2].find('.table-td-operation__wrapper').exists()).toBe(
+      true
+    );
+  });
+
+  it.each(['pointermove', 'pointerdown', 'blur'])(
+    'закрывает карточку при %s вне просмотра без mouseleave',
+    async (action): Promise<void> => {
+      const wrapper = mount(TableTdOperationExtension, mountOptions);
+
+      await wrapper.trigger('mouseenter');
+      await nextTick();
+
+      if (action === 'blur') {
+        window.dispatchEvent(new Event(action));
+      } else {
+        // События внутри карточки и её исходной ячейки не закрывают просмотр.
+        document
+          .querySelector('.table-td-operation__name')
+          ?.dispatchEvent(new MouseEvent(action, { bubbles: true }));
+        wrapper.element.dispatchEvent(
+          new MouseEvent(action, { bubbles: true })
+        );
+        await nextTick();
+
+        expect(
+          document.querySelectorAll('.table-td-operation__backdrop')
+        ).toHaveLength(1);
+        document.body.dispatchEvent(new MouseEvent(action, { bubbles: true }));
+      }
+
+      await nextTick();
+
+      expect(
+        document.querySelector('.table-td-operation__backdrop')
+      ).toBeNull();
+      expect(wrapper.find('.table-td-operation__wrapper').exists()).toBe(true);
+    }
+  );
+
+  it('не оставляет просмотр и подписки после закрытия до nextTick', async (): Promise<void> => {
+    const wrapper = mount(TableTdOperationExtension, mountOptions);
+    const addListener = vi.spyOn(window, 'addEventListener');
+    const removeListener = vi.spyOn(window, 'removeEventListener');
+
+    try {
+      // Escape может прийти до окончания отложенного позиционирования.
+      wrapper.element.dispatchEvent(new MouseEvent('mouseenter'));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+      await nextTick();
+
+      expect(
+        document.querySelector('.table-td-operation__backdrop')
+      ).toBeNull();
+
+      for (const [type, listener, options] of addListener.mock.calls) {
+        const capture =
+          typeof options === 'boolean' ? options : !!options?.capture;
+
+        expect(removeListener).toHaveBeenCalledWith(type, listener, capture);
+      }
+    } finally {
+      addListener.mockRestore();
+      removeListener.mockRestore();
+    }
+  });
 
   it('закрывает просмотр при переиспользовании строки и удалении компонента', async (): Promise<void> => {
     const wrapper = mount(TableTdOperationExtension, mountOptions);

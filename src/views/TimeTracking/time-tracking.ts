@@ -15,7 +15,12 @@ import type {
   ITimeWeek
 } from './interface/time-tracking';
 
-export const workTimePageSchema = TimeTrackingWorkPageSchema;
+// Старые ответы отметок могут не содержать дату создания; дата исполнения обязательна.
+export const workTimePageSchema = TimeTrackingWorkPageSchema.extend({
+  rows: TimeTrackingWorkPageSchema.shape.rows.element
+    .extend({ createdAt: z.string().datetime({ offset: true }).nullish() })
+    .array()
+});
 
 // Старый сервер сохраняет фактический отчёт, но без новых полей коэффициент неизвестен.
 export const taskTimePageSchema = TimeTrackingTaskPageSchema.extend({

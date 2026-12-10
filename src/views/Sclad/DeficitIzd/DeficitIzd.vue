@@ -604,6 +604,7 @@ onBeforeUnmount(() => {
   padding: 10px 10px 10px 10px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
+  border: 0.5px solid var(--border-table);
 }
 
 .deficit-izd__table-wrapper:not(:has(.scroll-wrapper__track_vertical)) {

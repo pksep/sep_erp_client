@@ -258,11 +258,11 @@ const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 .order-to-way__table-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
 }
 
 .order-to-way__content {
-  --warehouse-table-max-width: 1220px;
+  --warehouse-table-max-width: 1240px;
   max-width: var(--warehouse-table-max-width);
 }
 
@@ -276,26 +276,28 @@ const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 }
 
 .order-to-way__table-wrapper {
-  padding: 12px;
+  padding: 10px;
+  border-radius: 10px;
   background-color: var(--surface-overlay);
+  border: 0.5px solid var(--border-table);
 }
 
 .order-to-way__table {
-  height: calc(100vh - 346px);
-
-  border-radius: 10px;
+  height: calc(100vh - 350px);
 }
 
+/* Широкие столбцы прокручиваются внутри таблицы и не вытесняют полосу прокрутки. */
+.order-to-way__table :deep(.scroll-wrapper__horizont-wrapper) {
+  min-width: 0;
+}
+
+/* Полоса прокрутки с зазором занимает 9 px внутри правого отступа 10 px. */
 .order-to-way__table-wrapper:has(.scroll-wrapper__track_vertical) {
-  padding: 12px 1px 12px 12px;
+  padding-right: 1px;
 }
 
 .order-to-way__button {
   align-self: flex-end;
-}
-
-:deep(button.order-to-way__button) {
-  padding: 8px 10px;
 }
 
 :deep(.order-to-way__calendar button.small) {

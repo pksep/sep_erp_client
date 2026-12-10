@@ -2,21 +2,25 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
-    data-tour-id="ModalInformation-Main"
+    :data-tour-id="props.open ? 'ModalEquipmentInformation-Main' : undefined"
     :is-error="state.isFetchError"
+    :on-unmount-support="startThisTour"
     @unmount-close="closeModal"
     @unmount-refresh="loadEquipment"
-    @unmount-support="startThisTour"
   >
+    <template v-if="state.equipment?.name" #title>
+      Краткая информация об оборудовании
+    </template>
+
     <section
       v-if="state.equipment && state.equipment.name"
       class="short-information"
     >
-      <h3 class="short-information__headings">
-        Краткая информация об оборудовании
-      </h3>
       <div class="short-information__informations">
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalEquipmentInformation-Name"
+        >
           <span class="short-information__information-title">
             Наименование:
           </span>
@@ -32,7 +36,10 @@
             </YTooltip>
           </div>
         </div>
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalEquipmentInformation-Type"
+        >
           <span class="short-information__information-title"> Тип: </span>
           <div class="short-information__information-text">
             <span>
@@ -48,7 +55,10 @@
             </YTooltip>
           </div>
         </div>
-        <div class="short-information__information">
+        <div
+          class="short-information__information"
+          data-tour-id="ModalEquipmentInformation-Subtype"
+        >
           <span class="short-information__information-title"> Подтип: </span>
           <div class="short-information__information-text">
             <span>
@@ -82,12 +92,14 @@
         <MediaSlider
           ref="mediaSliderRef"
           class="short-information__slider"
+          data-tour-id="ModalEquipmentInformation-MediaSlider"
           :data="state.equipment.documents || []"
         />
       </div>
       <TableDocument
         v-if="state.equipment.documents?.length"
         class="short-information__document"
+        data-tour-id="ModalEquipmentInformation-Documents"
         permission-resource="files.attachments.equipment"
         :change-slide="changeSlide"
         :documents="state.equipment.documents"
@@ -95,8 +107,14 @@
       <div
         v-if="state.equipment?.companies?.length"
         class="short-information__category"
+        data-tour-id="ModalEquipmentInformation-Providers"
       >
-        <h4 class="short-information__category-title">Поставщики</h4>
+        <h4
+          class="short-information__category-title"
+          data-tour-id="ModalEquipmentInformation-ProvidersTitle"
+        >
+          Поставщики
+        </h4>
         <GeneralTableProvider :all-provider="state.equipment.companies" />
       </div>
       <div class="short-information__category">
@@ -237,7 +255,7 @@ watch(
 );
 
 const { startThisTour } = useTour(
-  'modal-information-tour',
+  'modal-equipment-information-tour',
   modalInformationTour
 );
 </script>
