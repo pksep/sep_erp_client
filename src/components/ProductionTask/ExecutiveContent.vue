@@ -312,6 +312,7 @@
       :metaloworking-id="state.selectedId"
       :open="state.isShowMetalloworkingOperationModal"
       :production-task-id="state.selectProductionTaskId"
+      @unmount-change-operations="handleChangedOperations"
       @unmount-close="unmountCloseModal"
     />
 
@@ -320,6 +321,7 @@
       :data-testid="`${dataTestid}-ModalOperationPathAssemble`"
       :open="state.isShowAssembleOperationModal"
       :production-task-id="state.selectProductionTaskId"
+      @unmount-change-options="handleChangedOperations"
       @unmount-close="unmountCloseModal"
     />
 
@@ -343,6 +345,7 @@
       :type-izd="state?.selectedMarkItem?.productionOperationType"
       :update="!!state?.selectedMarkId"
       @close="unmountCloseModal"
+      @unmount="handleSavedMark"
     />
 
     <ModalOperationByPt
@@ -351,6 +354,7 @@
       :open="state.isShowOperationByPtModal"
       :operation-id="state.selectedId"
       :production-task-id="state.selectProductionTaskId"
+      @unmount-change-operations="handleChangedOperations"
       @unmount-close="unmountCloseModal"
     />
 
@@ -371,6 +375,7 @@
 
 <script setup lang="ts">
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
+import type { ModelMarks } from '@pksep/zod-shared';
 
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type {
@@ -435,7 +440,11 @@ import {
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
-import { applyResourceQueueOrder } from './utils/resource-queue-order';
+import {
+  applyResourceQueueOrder,
+  getQueueCompletionRef,
+  getQueueCompletionRefFromOperations
+} from './utils/resource-queue-order';
 import type {
   IExecutiveDisplayMoveEvent,
   IExecutiveDisplayRow
@@ -2923,6 +2932,41 @@ const handleClickCreateMark = (item: IExecutiveContentItem): void => {
 
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
+};
+
+/** Сообщает странице, что отметка может закрыть работу в очереди сотрудника. */
+const handleSavedMark = (
+  mark: Pick<ModelMarks, 'id' | 'kol' | 'brak'> | null,
+  marksBeforeSave?: Pick<ModelMarks, 'id' | 'kol' | 'brak' | 'ban'>[]
+): void => {
+  const source = getQueueCompletionRef(
+    state.selectedMarkItem,
+    mark,
+    marksBeforeSave
+  );
+  if (props.resourceQueueEnabled && source)
+    emit('queue-operation-completed', source);
+};
+
+/** Передаёт закрытие из окна операций в общую очередь сотрудника. */
+const handleChangedOperations = (
+  operations: Parameters<typeof getQueueCompletionRefFromOperations>[1]
+): void => {
+  if (!props.resourceQueueEnabled) return;
+
+  for (const item of state.positions) {
+    if (
+      item.id !==
+        (state.isShowOperationByPtModal
+          ? state.selectedEntityId
+          : state.selectedId) ||
+      item.productionTaskId !== state.selectProductionTaskId
+    )
+      continue;
+
+    const source = getQueueCompletionRefFromOperations(item, operations);
+    if (source) emit('queue-operation-completed', source);
+  }
 };
 
 const handleClickMark = (

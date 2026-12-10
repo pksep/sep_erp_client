@@ -239,7 +239,9 @@
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateAutomatic.totalInfo"
-                      @queue-operation-completed="refreshAfterQueueCompletion"
+                      @queue-operation-completed="
+                        resourceQueue.refreshAfterCompletion
+                      "
                       @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
@@ -421,7 +423,6 @@ import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.v
 import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNotice.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
-import { isSameResourceQueueRef } from '@/components/ProductionTask/utils/resource-queue-order';
 
 import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -475,12 +476,7 @@ const resourceQueue = useResourceProductionQueue(
     resourceId: Number(route.params.equipmentId)
   }),
   async (): Promise<void> => {
-    const equipmentId = Number(route.params.equipmentId);
-
-    await Promise.all([
-      reloadStartTime(equipmentId),
-      handleProductionTaskUpdated()
-    ]);
+    await handleProductionTaskUpdated();
   }
 );
 const personalQueueUserId = ref<number | null>(null);
@@ -500,7 +496,6 @@ const selectedResourceQueue = computed(() =>
 const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
-  fetchResourceQueue,
   fetchReorderProductionTasks,
   fetchSetOperationPositionStartTime,
   fetchSetResponsibleToProductionTaskItem,
@@ -1688,46 +1683,11 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Ручные даты и порядок могли измениться вне видимой страницы таблицы.
   await resourceQueue.refreshResetAvailability();
 
-  // Обновляем агрегированную загрузку после получения актуального состава очередей.
-  await reloadWorkload(equipmentId);
-};
-
-/** Перечитывает начало, когда первая работа исчезла из очереди после отметки. */
-const refreshAfterQueueCompletion = async (
-  source: ResourceQueueRef
-): Promise<void> => {
-  const first = resourceQueue.confirmedOrder.value?.[0];
-  if (!first || first.operationPositionId !== source.operationPositionId)
-    return;
-
-  const equipmentId = Number(route.params.equipmentId);
-  const scope = { entityType: StockOrderType.metall, resourceId: equipmentId };
-  const isCurrent = (): boolean =>
-    Number(route.params.equipmentId) === equipmentId;
-
-  try {
-    // Сохранение отметки предшествует пересчёту, поэтому ждём исчезновения работы.
-    for (let attempt = 0; attempt < 8 && isCurrent(); attempt++) {
-      const { items, pending } = await fetchResourceQueue(scope);
-      if (!pending && (!items[0] || !isSameResourceQueueRef(first, items[0])))
-        break;
-
-      await new Promise<void>(resolve => window.setTimeout(resolve, 750));
-    }
-
-    if (isCurrent())
-      await Promise.all([
-        reloadStartTime(equipmentId),
-        handleProductionTaskUpdated()
-      ]);
-  } catch {
-    if (isCurrent())
-      showMessage(
-        '',
-        'Отметка сохранена. Обновите страницу для проверки очереди.',
-        'w'
-      );
-  }
+  // Первая работа могла закрыться: поле и загрузка читают пересчитанную очередь.
+  await Promise.all([
+    reloadStartTime(equipmentId),
+    reloadWorkload(equipmentId)
+  ]);
 };
 
 /** Сохраняет глобальную перестановку и перечитывает очереди оборудования. */

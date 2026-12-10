@@ -101,6 +101,64 @@ export const useResourceProductionQueue = (
     }
   };
 
+  /** Перечитывает поля страницы после пересчёта по полной отметке первой работы. */
+  const refreshAfterCompletion = async (
+    source: ResourceQueueRef
+  ): Promise<void> => {
+    const first = confirmedOrder.value?.[0];
+    // Отметки распределяются по операции, в том числе между её долями.
+    // Уже исчезнувшая работа тоже требует чтения поля: список мог обновиться раньше формы.
+    if (
+      first &&
+      first.operationPositionId !== source.operationPositionId &&
+      confirmedOrder.value?.some(item => isSameResourceQueueRef(source, item))
+    )
+      return;
+
+    const completed =
+      first?.operationPositionId === source.operationPositionId
+        ? first
+        : source;
+    const scope = getScope();
+    const currentMutation = mutationId;
+    const isCurrent = (): boolean => isCurrentRequest(scope, currentMutation);
+
+    try {
+      // Отметка сохраняется раньше, чем завершается фоновый пересчёт.
+      for (let attempt = 0; attempt < 120 && isCurrent(); attempt++) {
+        const { items, pending } = await fetchResourceQueue(scope);
+        if (!isCurrent()) return;
+
+        if (
+          !pending &&
+          !items.some(item => isSameResourceQueueRef(completed, item))
+        ) {
+          await onChanged();
+
+          return;
+        }
+
+        if (attempt < 119)
+          await new Promise<void>(resolve => window.setTimeout(resolve, 750));
+      }
+
+      // При долгом пересчёте не выдаём прежнее начало за обновлённое.
+      if (isCurrent())
+        showMessage(
+          '',
+          'Отметка сохранена. Пересчёт очереди ещё не завершён. Обновите данные позже.',
+          'w'
+        );
+    } catch {
+      if (isCurrent())
+        showMessage(
+          '',
+          'Отметка сохранена. Обновите страницу для проверки очереди.',
+          'w'
+        );
+    }
+  };
+
   watch(
     [() => getScope().entityType, () => getScope().resourceId],
     (): void => {
@@ -376,6 +434,7 @@ export const useResourceProductionQueue = (
     order,
     confirmedOrder,
     confirmedRevision,
+    refreshAfterCompletion,
     restoring,
     waitForInitialCalculation: (): Promise<void> => initialCalculation,
     tasks,

@@ -311,6 +311,7 @@
           :metaloworking-id="state.selectedId"
           :open="state.isShowMetalloworkingOperationModal"
           :production-task-id="state.selectProductionTaskId"
+          @unmount-change-operations="handleChangedOperations"
           @unmount-close="unmountCloseModal"
         />
 
@@ -319,6 +320,7 @@
           :data-testid="`${dataTestid}-ModalOperationPath`"
           :open="state.isShowAssembleOperationModal"
           :production-task-id="state.selectProductionTaskId"
+          @unmount-change-options="handleChangedOperations"
           @unmount-close="unmountCloseModal"
         />
 
@@ -344,6 +346,7 @@
           :open="state.isShowOperationByPtModal"
           :operation-id="state.selectedId"
           :production-task-id="state.selectProductionTaskId"
+          @unmount-change-operations="handleChangedOperations"
           @unmount-close="unmountCloseModal"
         />
 
@@ -446,7 +449,11 @@ import {
   getQueueStartSlot,
   vQueueStartBoundary
 } from './utils/queue-start-boundary';
-import { applyResourceQueueOrder } from './utils/resource-queue-order';
+import {
+  applyResourceQueueOrder,
+  getQueueCompletionRef,
+  getQueueCompletionRefFromOperations
+} from './utils/resource-queue-order';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type {
@@ -2991,16 +2998,36 @@ const handleClickCreateMark = (item: IExecutiveTableItem): void => {
 
 /** Сообщает странице, что отметка может закрыть работу в очереди станка. */
 const handleSavedMark = (
-  mark: Pick<ModelMarks, 'id' | 'kol' | 'brak'> | null
+  mark: Pick<ModelMarks, 'id' | 'kol' | 'brak'> | null,
+  marksBeforeSave?: Pick<ModelMarks, 'id' | 'kol' | 'brak' | 'ban'>[]
 ): void => {
-  const item = state.selectedMarkItem;
-  if (!item?.operationPosId || item.remaining <= 0 || !mark || mark.brak)
-    return;
+  const source = getQueueCompletionRef(
+    state.selectedMarkItem,
+    mark,
+    marksBeforeSave
+  );
+  if (source) emit('queue-operation-completed', source);
+};
 
-  const previous = item.marks.find(saved => saved.id === mark.id);
-  if (mark.kol - (previous?.countComplited ?? 0) < item.remaining) return;
+/** Передаёт закрытие из окна операций в тот же сценарий обновления очереди. */
+const handleChangedOperations = (
+  operations: Parameters<typeof getQueueCompletionRefFromOperations>[1]
+): void => {
+  if (!props.resourceQueueEnabled) return;
 
-  emit('queue-operation-completed', equipmentQueueRef(item));
+  for (const item of state.positions) {
+    if (
+      item.id !==
+        (state.isShowOperationByPtModal
+          ? state.selectedEntityId
+          : state.selectedId) ||
+      item.productionTaskId !== state.selectProductionTaskId
+    )
+      continue;
+
+    const source = getQueueCompletionRefFromOperations(item, operations);
+    if (source) emit('queue-operation-completed', source);
+  }
 };
 
 /** Передаёт выбранную долю вместе с новым оборудованием. */

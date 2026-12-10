@@ -11,11 +11,15 @@ import Draggable from 'vuedraggable';
 import {
   IzdType,
   ProductionOperationType,
+  StockOrderType,
   tablesEnumConfig,
   WorkStartCalcType
 } from '@pksep/zod-shared';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import ExecutorBoardTaskRows from '@/views/Production/ProductionTask/ExecutorBoardTaskRows.vue';
 import type {
   IExecutiveContentItem,
@@ -198,6 +202,120 @@ const stubs = {
   ModalOperationByPt: true,
   ModalProductionTaskByParents: true
 };
+
+it.each(['user', 'user-detail', 'equipment'])(
+  'передаёт закрытие работы после отметок 1 + 124 из формы: %s',
+  async kind => {
+    vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
+    const row = {
+      ...(kind === 'user' ? position(11) : equipmentPosition(11)),
+      remaining: 125,
+      currentOperation: { id: 7, idx: 2, name: 'Операция', typeOperationId: 7 }
+    };
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: { render: (): null => null } }]
+    });
+    const wrapper = mount(
+      kind === 'equipment' ? ExecutiveEquipment : ExecutiveContent,
+      {
+        props: {
+          ...(kind === 'equipment' ? { items: [row] } : { positions: [row] }),
+          selectedColumns: new Set(),
+          sortArr: [
+            tablesEnumConfig.createMarkLabel,
+            tablesEnumConfig.name,
+            tablesEnumConfig.currentOperation
+          ],
+          resourceQueueEnabled: true
+        },
+        global: {
+          renderStubDefaultSlot: true,
+          stubs,
+          plugins: [router],
+          directives: { 'permission-disabled': {}, 'number-colored': {} }
+        }
+      }
+    );
+    await wrapper.get('.executive-table__button').trigger('click');
+    await flushPromises();
+    const modal = wrapper.getComponent({ name: 'ModalMark' });
+    const partial = { id: 1, kol: 1, brak: false, ban: false };
+    modal.vm.$emit('unmount', partial, []);
+    expect(wrapper.emitted('queue-operation-completed')).toBeUndefined();
+
+    // Вторая форма прочла первую отметку, хотя таблица ещё показывает остаток 125.
+    modal.vm.$emit('unmount', { id: 2, kol: 124, brak: false }, [partial]);
+    expect(wrapper.emitted('queue-operation-completed')).toEqual([
+      [{ operationPositionId: 11, assignmentId: null }]
+    ]);
+
+    // Окно операций передаёт уже существующее событие изменения техпроцесса.
+    wrapper.getComponent(TableNameCell).vm.$emit('unmount-click-operation');
+    await flushPromises();
+    const operationModal = wrapper.getComponent({
+      name:
+        kind === 'user'
+          ? 'ModalOperationPath'
+          : 'ModalOperationPathMetaloworking'
+    });
+    const event =
+      kind === 'user' ? 'unmount-change-options' : 'unmount-change-operations';
+    operationModal.vm.$emit(event, [{ id: 7, marks: [partial] }]);
+    expect(wrapper.emitted('queue-operation-completed')).toHaveLength(1);
+    operationModal.vm.$emit(event, [
+      {
+        id: 7,
+        marks: [{ ...partial, kol: 125 }]
+      }
+    ]);
+    expect(wrapper.emitted('queue-operation-completed')).toEqual([
+      [{ operationPositionId: 11, assignmentId: null }],
+      [{ operationPositionId: 11, assignmentId: null }]
+    ]);
+
+    wrapper
+      .getComponent(TableTdOperationExtension)
+      .vm.$emit('unmount-click', 7);
+    await flushPromises();
+    wrapper
+      .getComponent(ModalOperationByPt)
+      .vm.$emit('unmount-change-operations', [
+        {
+          id: 7,
+          marks: [{ ...partial, kol: 125 }]
+        }
+      ]);
+    expect(wrapper.emitted('queue-operation-completed')).toHaveLength(3);
+  }
+);
+
+it.each([StockOrderType.ass, StockOrderType.metall])(
+  'передаёт изменение отметок из окна выбранной операции %s',
+  async (entityType): Promise<void> => {
+    const wrapper = shallowMount(ModalOperationByPt, {
+      props: { entityType, entityId: 11, operationId: 7, open: true }
+    });
+    const child = wrapper.getComponent({
+      name:
+        entityType === StockOrderType.ass
+          ? 'ModalOperationPath'
+          : 'ModalOperationPathMetaloworking'
+    });
+    const operations = [
+      { id: 7, marks: [{ id: 1, kol: 125, brak: false, ban: false }] }
+    ];
+    child.vm.$emit(
+      entityType === StockOrderType.ass
+        ? 'unmount-change-options'
+        : 'unmount-change-operations',
+      operations
+    );
+    expect(wrapper.emitted('unmount-change-operations')).toEqual([
+      [operations]
+    ]);
+  }
+);
 
 describe.each(['user', 'user-detail', 'equipment'])(
   'отображение переноса до ответа: %s',

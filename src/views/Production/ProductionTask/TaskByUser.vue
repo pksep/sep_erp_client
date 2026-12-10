@@ -237,6 +237,9 @@
                       :sort-arr="visibleColumns"
                       :sort-by-start-time="sortBoardAndProductionByStart"
                       :total-info="totalInfoWithBoardTasks"
+                      @queue-operation-completed="
+                        resourceQueue.refreshAfterCompletion
+                      "
                       @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"

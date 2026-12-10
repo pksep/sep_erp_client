@@ -134,7 +134,7 @@ describe('прямые вызовы API из формы отметки', () => {
 
     expect(requests[1].method).toBe('POST');
     expect(requests[1].url).toBe('http://erp.test/api/marks/mark');
-    expect(wrapper.emitted('unmount')).toEqual([[{ id: 9 }]]);
+    expect(wrapper.emitted('unmount')).toEqual([[{ id: 9 }, []]]);
     expect(wrapper.emitted('close')).toHaveLength(1);
     expect(mocks.showMessage).toHaveBeenCalledWith(
       '',
@@ -170,7 +170,7 @@ describe('прямые вызовы API из формы отметки', () => {
     await wrapper.get('[data-testid="ModalMark-Button-Save"]').trigger('click');
     await flushPromises();
 
-    expect(wrapper.emitted('unmount')).toEqual([[null]]);
+    expect(wrapper.emitted('unmount')).toEqual([[null, []]]);
     expect(mocks.showMessage).not.toHaveBeenCalled();
   });
 
@@ -186,7 +186,7 @@ describe('прямые вызовы API из формы отметки', () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(requests[1].method).toBe('PUT');
-    expect(wrapper.emitted('unmount')).toEqual([[{ id: 9 }]]);
+    expect(wrapper.emitted('unmount')).toEqual([[{ id: 9 }, [currentMark]]]);
     expect(wrapper.emitted('close')).toHaveLength(1);
     expect(mocks.showMessage).toHaveBeenCalledWith(
       '',
