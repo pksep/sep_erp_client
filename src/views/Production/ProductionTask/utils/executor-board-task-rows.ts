@@ -76,17 +76,18 @@ export const getExecutorBoardTaskRows = (
     }
 
     // Норма задачи — полная длительность, она не умножается на число исполнителей.
-    const norm = task.timeNormMinutes;
-    const hasNorm = norm != null && Number.isFinite(norm) && norm > 0;
+    const norm = task.timeNormMinutes ?? 0;
+    const hasValidNorm = Number.isFinite(norm) && norm >= 0;
     const start = task.startDate ? new Date(task.startDate) : null;
     const due = task.dueDate ? new Date(task.dueDate) : null;
     const validStart = start && Number.isFinite(start.getTime()) ? start : null;
     const validDue = due && Number.isFinite(due.getTime()) ? due : null;
-    const finish = validStart
-      ? calculateEndDate(validStart, norm ?? 0, { dailyWorkMinutes })
-      : null;
+    // У задачи с нулевой длительностью окончание совпадает с началом даже на границе смены.
+    let finish = hasValidNorm ? validStart : null;
+    if (finish && norm > 0)
+      finish = calculateEndDate(finish, norm, { dailyWorkMinutes });
     const calculatedStart =
-      hasNorm && validDue
+      hasValidNorm && norm > 0 && validDue
         ? calculateStartDate(validDue, norm, { dailyWorkMinutes })
         : null;
 
@@ -99,7 +100,7 @@ export const getExecutorBoardTaskRows = (
         projectId: task.projectId,
         canReadTask: task.canReadTask,
         image: task.linkedEntityImage,
-        timeNormMinutes: task.timeNormMinutes || 0,
+        timeNormMinutes: hasValidNorm ? norm : 0,
         startTimeValue: task.startDate,
         endTimeValue: finish,
         startTimeAlert: getOperationStartAlert(validStart),
@@ -128,8 +129,8 @@ export const getExecutorBoardTaskRows = (
           [tablesEnumConfig.description]: description,
           [tablesEnumConfig.entityType]: 'З',
           [tablesEnumConfig.designation]: task.linkedEntity?.designation || '',
-          [tablesEnumConfig.timeToProduction]: task.timeNormMinutes
-            ? getTimeFromMinute(task.timeNormMinutes)
+          [tablesEnumConfig.timeToProduction]: hasValidNorm
+            ? getTimeFromMinute(norm)
             : '-',
           [tablesEnumConfig.responsibleUserName]: task.assignees
             .map(
