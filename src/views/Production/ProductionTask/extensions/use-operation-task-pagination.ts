@@ -13,6 +13,7 @@ export const useOperationTaskPagination = (
 ): IOperationTaskPagination => {
   const { state } = options;
   let revision = 0;
+  let isRefreshing = false;
   let pageRequest: Promise<void> | null = null;
   let scrollRequest: Promise<void> | null = null;
 
@@ -40,28 +41,61 @@ export const useOperationTaskPagination = (
     options.setTotalTime();
   };
 
-  /** Новые фильтры или операция отменяют все запросы прежнего списка. */
-  const reload = async (): Promise<void> => {
+  /**
+   * Перечитывает таблицу с возможностью сохранить уже показанные строки.
+   * @param preservePosition - Сохраняет строки и текущую позицию при фоновом обновлении.
+   */
+  const reload = async (preservePosition = false): Promise<void> => {
     const currentRevision = ++revision;
+    const lastPage = preservePosition ? state.page : 0;
     pageRequest = null;
     scrollRequest = null;
-    state.isLoading = true;
+    isRefreshing = true;
+    state.isLoading = !preservePosition;
     state.isPaginating = false;
-    state.positions = [];
-    state.itemsCount = 0;
-    state.page = 0;
     state.data.queueViolation = null;
+
+    if (!preservePosition) {
+      // При смене фильтра старые строки больше не соответствуют результату.
+      state.positions = [];
+      state.itemsCount = 0;
+      state.page = 0;
+    }
+
     try {
-      await append(0, currentRevision);
+      // Загружаем все ранее показанные страницы параллельно.
+      const pages = await Promise.all(
+        Array.from({ length: lastPage + 1 }, (_, page) => options.getPage(page))
+      );
+
+      if (revision !== currentRevision) return;
+
+      // Применяем ответ целиком, не показывая промежуточный пустой список.
+      state.data = {
+        ...pages[0],
+        queueViolation: pages[0].queueViolation ?? null
+      };
+      state.itemsCount = pages[0].count ?? 0;
+      state.page = pages.reduce(
+        (last, data, page) => (data.positions?.length ? page : last),
+        0
+      );
+      state.positions = pages.flatMap(data =>
+        (data.positions ?? []).map(options.mapPosition)
+      );
+      options.setTotalTime();
     } finally {
-      if (revision === currentRevision) state.isLoading = false;
+      if (revision === currentRevision) {
+        state.isLoading = false;
+        isRefreshing = false;
+      }
     }
   };
 
   /** Переход и обычная прокрутка разделяют запрос следующей страницы. */
   const loadNextPage = async (): Promise<void> => {
     if (pageRequest) return pageRequest;
-    if (state.isLoading || state.positions.length >= state.itemsCount) return;
+    if (isRefreshing || state.positions.length >= state.itemsCount) return;
 
     const currentRevision = revision;
     state.isPaginating = true;
@@ -86,7 +120,7 @@ export const useOperationTaskPagination = (
 
   /** Запоминает также восстановление положения скролла после дозагрузки. */
   const callPagination = async (event: Event): Promise<void> => {
-    if (state.isLoading || options.isNavigating()) return;
+    if (isRefreshing || options.isNavigating()) return;
     if (scrollRequest) return scrollRequest;
 
     const request = handleScroll({
@@ -107,7 +141,7 @@ export const useOperationTaskPagination = (
 
   /** Последовательно находит точную долю в текущем результате по операции. */
   const loadTarget = async (): Promise<ResourceQueueRef | null> => {
-    if (state.isLoading) return null;
+    if (isRefreshing) return null;
     const currentRevision = revision;
 
     return loadQueueViolationTarget({

@@ -77,7 +77,7 @@
       @unmount-paginate="fetchNextDays"
       @unmount-refresh="refreshWorkload"
       @unmount-search="searchValue = $event"
-      @workday-updated="refreshWorkload"
+      @workday-updated="refreshWorkloadInBackground"
     />
 
     <!-- Полное размонтирование освобождает блокировку прокрутки YUI. -->
@@ -145,19 +145,7 @@ const {
   state: stateTable
 } = useWorkloadTable({
   // В режиме исполнителей задачи скрытых проектов не добавляют строки и часы.
-  onlyProductionProjects: true,
-  decorators: {
-    fetch: calle => {
-      return async () => {
-        try {
-          state.loader = true;
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
-      };
-    }
-  }
+  onlyProductionProjects: true
 });
 
 const { types, handleSwitch: getType } = useSwitch([
@@ -182,6 +170,32 @@ const state = reactive<IWorkloadBodyState>({
   typeOperationId: '',
   range: readWorkloadRange()
 });
+
+let loadRevision = 0;
+
+/** Загружает таблицу с выбранными фильтрами и управляет полноэкранным Loader. */
+const loadWorkload = async (preservePosition = false): Promise<void> => {
+  const revision = ++loadRevision;
+
+  // При фоновом обновлении готовые строки остаются видимыми до ответа.
+  state.loader = !preservePosition;
+
+  try {
+    await fetchWorkload(
+      state.type,
+      state.subdivision,
+      state.typeOperationId === '' ? null : Number(state.typeOperationId),
+      state.range,
+      preservePosition
+        ? new Set([...stateTable.dates, ...stateTable.pendingDates]).size
+        : undefined,
+      preservePosition
+    );
+  } finally {
+    // Ошибка и устаревший ответ не оставляют экран заблокированным.
+    if (revision === loadRevision) state.loader = false;
+  }
+};
 
 const searchValue = ref('');
 const typeOperations = ref<ModelTypeOperation[]>([]);
@@ -217,12 +231,13 @@ const handleChangeSubdivision = async (
  */
 const refreshWorkload = async (): Promise<void> => {
   // Используем сохраненные значения фильтров только этой таблицы.
-  await fetchWorkload(
-    state.type,
-    state.subdivision,
-    state.typeOperationId === '' ? null : Number(state.typeOperationId),
-    state.range
-  );
+  await loadWorkload();
+};
+
+/** Обновляет показатели после пересчёта, сохраняя строки и открытые дни. */
+const refreshWorkloadInBackground = async (): Promise<void> => {
+  // Готовые строки остаются на экране до завершения фонового запроса.
+  await loadWorkload(true);
 };
 
 const {
@@ -234,7 +249,7 @@ const {
   openTaskModal,
   closeTaskModal,
   createTask
-} = useWorkloadTaskCreation(refreshWorkload);
+} = useWorkloadTaskCreation(refreshWorkloadInBackground);
 
 /** Применяет и запоминает период для следующего открытия таблицы. */
 const handleChangeRange = async (
@@ -262,13 +277,7 @@ onMounted(refreshWorkload);
 
 // В том числе после переноса в другой вкладке сохраняем уже открытые дни и фильтры.
 watch(completedProductionRecalculation, async (): Promise<void> => {
-  await fetchWorkload(
-    state.type,
-    state.subdivision,
-    state.typeOperationId === '' ? null : Number(state.typeOperationId),
-    state.range,
-    new Set([...stateTable.dates, ...stateTable.pendingDates]).size
-  );
+  await loadWorkload(true);
 });
 </script>
 

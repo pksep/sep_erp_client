@@ -154,7 +154,7 @@
                   @unmount-scroll="callPagination"
                   @unmount-search="unmountSearch"
                   @unmount-sort="handleSort"
-                  @unmount-updated="init"
+                  @unmount-updated="init(true)"
                 />
               </div>
 
@@ -797,7 +797,8 @@ const unmountChangeExecuter = async (
     return;
 
   await saveExecuterInPosition(task, executerId, executerType);
-  await reloadOperation();
+  // Перечитываем показанные страницы без очистки после назначения ресурса.
+  await reloadOperation(true);
 };
 
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
@@ -1163,14 +1164,15 @@ watch(
 const refreshAfterWorkdayChange = async (): Promise<void> => {
   // Сохраняем фильтр типа операции для обеих таблиц.
   await Promise.all([
-    reloadOperation(),
+    reloadOperation(true),
     fetchWorkload(StockOrderType.metall, {
       typeOperationId: Number(props.tOperationId)
     })
   ]);
 };
 
-const init = async (): Promise<void> => {
+/** Загружает операцию, сохраняя строки при обновлении после изменения задания. */
+const init = async (preservePosition = false): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   if (!tOperationId) {
     showMessage('', 'Не верно переданы параметры', 'w');
@@ -1179,7 +1181,7 @@ const init = async (): Promise<void> => {
 
   await Promise.all([
     loadEquipmentForFilter(),
-    reloadOperation(),
+    reloadOperation(preservePosition),
     fetchWorkload(StockOrderType.metall, {
       typeOperationId: tOperationId
     })

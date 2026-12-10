@@ -23,7 +23,7 @@ export interface IOperationTaskPaginationOptions {
 }
 
 export interface IOperationTaskPagination {
-  reload: () => Promise<void>;
+  reload: (preservePosition?: boolean) => Promise<void>;
   loadTarget: () => Promise<ResourceQueueRef | null>;
   callPagination: (event: Event) => Promise<void>;
 }
