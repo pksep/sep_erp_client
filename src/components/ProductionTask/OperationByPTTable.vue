@@ -1171,7 +1171,7 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
  * @param pt - Позиция производственного задания с операциями.
  * @param operation - Текущая операция строки.
  * @param equipmentId - Id оборудования из option.
- * @returns true, если оборудование уже выбрано в другой операции этой позиции.
+ * @returns true, если станок уже выбран в другой доле этой операции.
  */
 const isEquipmentOptionDisabled = (
   pt: IOperationByPtTableItem,
@@ -1184,16 +1184,15 @@ const isEquipmentOptionDisabled = (
   // Текущее оборудование этой операции должно оставаться доступным в списке.
   if (operation.equipmentId === equipmentId) return false;
 
-  // Блокируем станок, если он уже выбран в другой операции этой же позиции.
+  // Соседние операции могут последовательно использовать тот же станок.
   return pt.operations.some(item =>
-    item.assignments?.length
+    item.operationPosId === operation.operationPosId && item.assignments?.length
       ? item.assignments.some(
           assignment =>
             assignment.id !== operation.assignment?.id &&
             assignment.equipmentId === equipmentId
         )
-      : item.operationPosId !== operation.operationPosId &&
-        item.equipmentId === equipmentId
+      : false
   );
 };
 
@@ -1267,7 +1266,7 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
   // Показываем причину, почему option недоступна для выбора.
   showMessage(
     '',
-    `Нельзя выбрать ${equipmentLabel}, т.к. используется в другой операции`,
+    `${equipmentLabel} уже назначено на другую часть этой операции`,
     'w'
   );
 };

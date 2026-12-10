@@ -120,6 +120,48 @@ const operation = (): IOperationPathStartTimeOperation => ({
 
 describe('Ресурсы основного производственного пути', () => {
   it.each([false, true])(
+    'разрешает станок соседней операции того же названия (доли: %s)',
+    async (split): Promise<void> => {
+      const current = { ...operation(), equipmentId: 28 };
+      const previous = {
+        ...operation(),
+        id: 11,
+        operationPositionId: 72,
+        equipmentId: 27,
+        startTimeAssignments: split
+          ? [
+              {
+                id: 82,
+                quantity: 2,
+                startTime: null,
+                isManualStartTime: false,
+                isRelevant: true,
+                equipmentId: 27,
+                equipmentName: 'Станок 1'
+              }
+            ]
+          : []
+      };
+      const wrapper = mount(OperationPathResource, {
+        props: {
+          operation: current,
+          operations: [previous, current],
+          entityId: 2,
+          productionTaskId: 91,
+          equipment: true
+        },
+        global: { stubs: { teleport: true } }
+      });
+      const filter = wrapper.getComponent(BaseFilter);
+      expect(filter.props('options')[0].disabled).toBeFalsy();
+      filter.vm.$emit('change', '27');
+      await flushPromises();
+      expect(api.equipment).toHaveBeenCalledWith(71, 27, undefined);
+      expect(wrapper.emitted('unmount-refresh')).toEqual([[]]);
+    }
+  );
+
+  it.each([false, true])(
     'назначает пустой ресурс из списка без формы разделения (оборудование: %s)',
     async (equipment): Promise<void> => {
       const wrapper = mount(OperationPathResource, {

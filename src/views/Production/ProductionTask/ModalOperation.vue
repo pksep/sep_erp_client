@@ -15,7 +15,6 @@
         data-testid="ModalOperation-POTableByTypeOperation"
         :items="props.operation.productionOperatioins"
         :type-operation-id="props.operation.tOperationId"
-        :used-equipments-by-entity-id="usedEquipmentsByEntityId"
         @entity-closed="refreshOperations"
       />
     </template>
@@ -55,7 +54,7 @@ import { IModalOperationProps } from './interfaces/modal-operation';
 import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, ref, watch } from 'vue';
-import { EntityTypes, StockOrderType } from '@pksep/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import type { IOperationResourceSelection } from './interfaces/parallel-assignment';
 import { showMessage } from '@/utils';
 
@@ -66,57 +65,11 @@ const prevProductionOperatioins = ref<IOperationResourceSelection[]>([]);
 const isRefreshingOperations = ref(false);
 
 /**
- * Собирает занятое оборудование по id детали из других операций.
- *
- * @returns Карта, где ключ - id сущности детали, значение - список занятых id оборудования.
- */
-const usedEquipmentsByEntityId = computed<Record<number, number[]>>(() => {
-  // Создаем карту занятости оборудования по сущности детали.
-  const equipmentsByEntityId: Record<number, number[]> = {};
-
-  // Проходим по всем операциям, чтобы найти оборудование в соседних операциях.
-  props.operations.forEach(operation => {
-    // Не учитываем только текущую открытую операцию, чтобы она не блокировала сама себя.
-    if (operation === props.operation) return;
-
-    // Проверяем позиции внутри другой операции.
-    operation.productionOperatioins.forEach(item => {
-      // Ограничение действует только для деталей.
-      if (item.typeIzd !== EntityTypes.detal) return;
-
-      // Без id сущности нельзя связать одинаковую деталь между операциями.
-      if (!item.entity?.id) return;
-
-      // Пропускаем позиции без выбранного оборудования.
-      if (!item.selectedEquipments?.length) return;
-
-      // Готовим массив занятых станков для конкретной детали.
-      equipmentsByEntityId[item.entity.id] ||= [];
-
-      // Добавляем выбранные станки другой операции к этой детали.
-      equipmentsByEntityId[item.entity.id].push(...item.selectedEquipments);
-    });
-  });
-
-  // Убираем дубли оборудования внутри каждой детали.
-  Object.keys(equipmentsByEntityId).forEach(entityId => {
-    equipmentsByEntityId[+entityId] = Array.from(
-      new Set(equipmentsByEntityId[+entityId])
-    );
-  });
-
-  // Возвращаем карту вида { [entityId]: equipmentIds[] }.
-  return equipmentsByEntityId;
-});
-
-/**
  * Проверяет, можно ли сохранить выбранные исполнители и оборудование.
  */
 const isDisableSave = computed<boolean>(() => {
   // Пока техпроцесс читается, прежний выбор нельзя подтвердить.
   if (isRefreshingOperations.value) return true;
-
-  const usedEquipmentByEntity = new Map<number, Set<number>>();
 
   for (const item of props.operation.productionOperatioins) {
     if (!item.selectedUsers?.[0]) return true;
@@ -125,23 +78,6 @@ const isDisableSave = computed<boolean>(() => {
       !item.selectedEquipments?.[0]
     ) {
       return true;
-    }
-
-    const entityId = Number(item.entity?.id);
-    const usedEquipment =
-      usedEquipmentByEntity.get(entityId) || new Set<number>();
-    const primaryEquipmentId = Number(item.selectedEquipments?.[0]);
-
-    if (props.workType === StockOrderType.metall) {
-      if (
-        usedEquipment.has(primaryEquipmentId) ||
-        usedEquipmentsByEntityId.value[entityId]?.includes(primaryEquipmentId)
-      ) {
-        return true;
-      }
-
-      usedEquipment.add(primaryEquipmentId);
-      usedEquipmentByEntity.set(entityId, usedEquipment);
     }
   }
 

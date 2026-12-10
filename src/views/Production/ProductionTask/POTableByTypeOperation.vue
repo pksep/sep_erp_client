@@ -164,9 +164,8 @@
               tooltip-position="top-right"
               is-posible-to-clear
               is-search
-              :options="getEquipmentOptions(item)"
+              :options="state.getEquipmentsForMultiselect"
               @change="val => handleSelectEquipment(val, item)"
-              @disabled-click="val => handleSelectDisabledValue(val)"
             />
           </YTableTd>
         </YTableRow>
@@ -205,7 +204,6 @@ import { EntityTypes } from '@pksep/zod-shared';
 import useEquipmentApi from '@/api/equipment';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { showMessage } from '@/utils';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import type { IProductionTaskItem } from './CreateProductionTask/interfaces/production-task-extenstions';
 import type {
@@ -223,9 +221,7 @@ const defaultUser = ref<(IOperationUserOption | null | undefined)[] | null>(
   null
 );
 const defaultEquipment = ref<Record<string, number | ''>>({});
-const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
-  usedEquipmentsByEntityId: () => ({})
-});
+const props = defineProps<IPOTableByTypeOperationProps>();
 
 const state = reactive({
   getUsersForMultiselect: [] as IOperationUserOption[],
@@ -270,27 +266,6 @@ const handleSelectUser = (val: string, item: IProductionTaskItem): void => {
 };
 
 /**
- * Показывает предупреждение при клике по заблокированному оборудованию.
- *
- * @param val - id оборудования, по которому кликнули в фильтре.
- */
-const handleSelectDisabledValue = (val: string): void => {
-  // Ищем оборудование в базовом списке options.
-  const equipment = state.getEquipmentsForMultiselect.find(
-    equipment => equipment.id === +val
-  );
-  // Если оборудование не найдено, предупреждение показать невозможно.
-  if (!equipment) return;
-
-  // Показываем пользователю причину блокировки оборудования.
-  showMessage(
-    '',
-    `Нельзя выбрать ${equipment.name} , т.к. используется в другой операции`,
-    'w'
-  );
-};
-
-/**
  * Записывает выбранное оборудование в позицию операции.
  *
  * @param val - id выбранного оборудования из фильтра.
@@ -306,12 +281,6 @@ const handleSelectEquipment = (
     return;
   }
 
-  // Не записываем оборудование, занятое другой операцией этой детали.
-  if (isEquipmentDisabledForItem(item, +val)) {
-    handleSelectDisabledValue(val);
-    return;
-  }
-
   // Ищем оборудование по id из списка options.
   const equipment = state.getEquipmentsForMultiselect.find(
     equipment => equipment.id === +val
@@ -319,80 +288,6 @@ const handleSelectEquipment = (
 
   // Записываем id оборудования или очищаем выбор, если значение сброшено.
   item.selectedEquipments = equipment ? [equipment.id] : [];
-};
-
-/**
- * Возвращает занятое оборудование по этой же детали внутри текущей операции.
- *
- * @param item - Позиция операции, для которой нужно найти соседние назначения.
- * @returns Список id оборудования, выбранного в других строках этой же детали.
- */
-const getUsedEquipmentIdsInCurrentOperation = (
-  item: IProductionTaskItem
-): number[] => {
-  // Без id сущности нельзя связать одинаковую деталь между строками.
-  if (!item.entity?.id) return [];
-
-  // Ищем другие строки текущей операции с этой же сущностью детали.
-  return props.items
-    .filter(position => position !== item)
-    .filter(position => position.typeIzd === EntityTypes.detal)
-    .filter(position => position.entity?.id === item.entity.id)
-    .flatMap(position => position.selectedEquipments || []);
-};
-
-/**
- * Проверяет, заблокировано ли оборудование для позиции операции.
- *
- * @param item - Позиция операции, для которой проверяется оборудование.
- * @param equipmentId - id оборудования, которое нужно проверить.
- * @returns true, если оборудование занято в другой операции этой же детали.
- */
-const isEquipmentDisabledForItem = (
-  item: IProductionTaskItem,
-  equipmentId: number
-): boolean => {
-  // Для сборок и изделий правило блокировки оборудования не применяется.
-  if (item.typeIzd !== EntityTypes.detal) return false;
-
-  // Без id сущности нельзя связать одинаковую деталь между операциями.
-  if (!item.entity?.id) return false;
-
-  // Получаем оборудование, занятое другими операциями этой же детали.
-  const usedEquipmentIdsByOtherOperations =
-    props.usedEquipmentsByEntityId[item.entity.id] || [];
-
-  // Получаем оборудование, занятое другой строкой текущей операции этой же детали.
-  const usedEquipmentIdsByCurrentOperation =
-    getUsedEquipmentIdsInCurrentOperation(item);
-
-  // Объединяем внешние и текущие занятые станки без дублей.
-  const usedEquipmentIds = Array.from(
-    new Set([
-      ...usedEquipmentIdsByOtherOperations,
-      ...usedEquipmentIdsByCurrentOperation
-    ])
-  );
-
-  // Оборудование заблокировано, если оно уже выбрано в другой операции детали.
-  return usedEquipmentIds.includes(equipmentId);
-};
-
-/**
- * Возвращает список оборудования с disabled-статусом для конкретной позиции.
- *
- * @param item - Позиция операции, для которой строится список оборудования.
- * @returns Options для YBaseFilter с учетом занятости оборудования по детали.
- */
-const getEquipmentOptions = (
-  item: IProductionTaskItem
-): IOperationEquipmentOption[] => {
-  // Возвращаем новый список, чтобы disabled пересчитывался отдельно для строки.
-  return state.getEquipmentsForMultiselect.map(equipment => ({
-    ...equipment,
-    // Блокируем только станки, занятые в других операциях этой же детали.
-    disabled: isEquipmentDisabledForItem(item, equipment.id)
-  }));
 };
 
 /**
@@ -414,14 +309,11 @@ const setDefaultAvailableEquipment = (
   );
 
   // Проверяем, можно ли оставить текущее выбранное оборудование.
-  const isSelectedAvailable =
-    selectedEquipmentId &&
-    isSelectedInOptions &&
-    !isEquipmentDisabledForItem(item, selectedEquipmentId);
+  const isSelectedAvailable = selectedEquipmentId && isSelectedInOptions;
 
   if (!isSelectedAvailable) {
-    // Автоматически выбираем только привязанный к типу операции свободный станок.
-    const firstAvailableEquipment = getEquipmentOptions(item).find(
+    // Соседняя операция не мешает выбрать связанный с типом операции станок.
+    const firstAvailableEquipment = state.getEquipmentsForMultiselect.find(
       equipment => equipment.used && !equipment.disabled
     );
 
@@ -552,7 +444,7 @@ onMounted(async () => {
       );
 
     props.items.forEach((item, inx) => {
-      // Для каждой позиции выбираем default, который не находится в disabled.
+      // Для каждой позиции сохраняем выбор либо назначаем станок её типа операции.
       setDefaultAvailableEquipment(item, inx);
     });
   }
