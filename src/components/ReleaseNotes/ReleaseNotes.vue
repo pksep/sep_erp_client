@@ -2,9 +2,10 @@
   <YModal
     v-if="release"
     aria-labelledby="erp-release-title"
+    class="release-notes-dialog"
     data-testid="ReleaseNotes"
     position="center"
-    width="min(640px, calc(100vw - 32px))"
+    width="100%"
     :open="true"
     @close="dismiss(false)"
   >
@@ -196,6 +197,11 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.release-notes-dialog {
+  width: 640px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+}
 .release-notes {
   --release-inset: clamp(20px, 5vw, 32px);
   display: flex;
