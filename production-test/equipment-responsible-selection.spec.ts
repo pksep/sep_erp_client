@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import Draggable from 'vuedraggable';
+import { Tooltip } from '@pksep/yui';
 import {
   GetProductionTaskByEquipmentDtoZod,
   IzdType,
@@ -342,11 +343,18 @@ describe('Оборудование: назначение исполнителя 
         'td.operation-path-work-start--employee'
       )) {
         expect(cell.text()).toContain(initialStartTime ? '16.11.2026' : '-');
-        expect(cell.attributes('title')).toBe(
-          isShowCbed
-            ? 'Планирование сборки доступно только в ПЗ по исполнителю'
-            : 'Начало работ рассчитано по очереди исполнителя'
-        );
+        const hint = isShowCbed
+          ? 'Планирование сборки доступно только в ПЗ по исполнителю'
+          : 'Начало работ рассчитано по очереди исполнителя';
+        expect(cell.attributes('title')).toBeUndefined();
+        expect(cell.attributes('aria-description')).toBe(hint);
+        const tooltip = cell.getComponent(Tooltip);
+        expect(tooltip.props('hint')).toBe(hint);
+        expect(tooltip.props('isShow')).toBe(false);
+        await cell.trigger('mouseover');
+        expect(tooltip.props('isShow')).toBe(true);
+        await cell.trigger('mouseleave');
+        expect(tooltip.props('isShow')).toBe(false);
       }
       // Отметка доходит из API через модель до реальной ячейки и подсказки.
       expect(table.findAll('td.operation-path-work-start--other')).toHaveLength(

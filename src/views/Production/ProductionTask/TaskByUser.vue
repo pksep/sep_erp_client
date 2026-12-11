@@ -158,8 +158,8 @@
 
                     <YTooltip
                       class="task-by-user__queue-action-tooltip no-print"
+                      data-testid="TaskByUser-QueueActionTooltip"
                       hint="Сбросить ручные даты и порядок текущего исполнителя"
-                      hint-class="task-by-user__queue-action-hint"
                       position="top-center"
                       :hint-gap="6"
                     >
@@ -184,8 +184,8 @@
                     </YTooltip>
                     <YTooltip
                       class="task-by-user__queue-action-tooltip no-print"
+                      data-testid="TaskByUser-QueueActionTooltip"
                       hint="Расставить все операции и задачи исполнителя от установленного начала работ"
-                      hint-class="task-by-user__queue-action-hint"
                       position="top-center"
                       :hint-gap="6"
                     >
@@ -2350,7 +2350,7 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-:global(.tooltip-yui-kit__hint.task-by-user__queue-action-hint) {
+:global(.tooltip-yui-kit__hint[data-testid='TaskByUser-QueueActionTooltip']) {
   border-radius: 8px;
 }
 

@@ -155,8 +155,8 @@
 
                     <YTooltip
                       class="task-by-equipment__queue-action-tooltip no-print"
+                      data-testid="TaskByEquipment-QueueActionTooltip"
                       hint="Сбросить ручные даты и порядок текущего оборудования"
-                      hint-class="task-by-equipment__queue-action-hint"
                       position="top-center"
                       :hint-gap="6"
                     >
@@ -181,8 +181,8 @@
                     </YTooltip>
                     <YTooltip
                       class="task-by-equipment__queue-action-tooltip no-print"
+                      data-testid="TaskByEquipment-QueueActionTooltip"
                       hint="Расставить работы выбранного станка от установленного начала"
-                      hint-class="task-by-equipment__queue-action-hint"
                       position="top-center"
                       :hint-gap="6"
                     >
@@ -2090,7 +2090,9 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-:global(.tooltip-yui-kit__hint.task-by-equipment__queue-action-hint) {
+:global(
+    .tooltip-yui-kit__hint[data-testid='TaskByEquipment-QueueActionTooltip']
+  ) {
   border-radius: 8px;
 }
 

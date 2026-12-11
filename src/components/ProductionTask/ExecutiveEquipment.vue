@@ -594,6 +594,24 @@ const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
 const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
   `${item.operationPosId}:${item.assignmentId ?? 0}`;
 
+const hoveredStartTimeKey = shallowRef<string | null>(null);
+
+/** Показывает пояснение крестика, уступая наведение подсказкам кнопок и значков. */
+const handleStartTimeCellHover = (
+  event: MouseEvent,
+  item: IExecutiveTableItem,
+  hasPlanningHint: boolean
+): void => {
+  const target = event.target;
+  const isControl =
+    target instanceof Element &&
+    Boolean(target.closest('button, .tooltip-yui-kit'));
+
+  // Невидимая привязка подсказки не перехватывает выбор даты и действия ячейки.
+  hoveredStartTimeKey.value =
+    hasPlanningHint && !isControl ? getEquipmentQueueKey(item) : null;
+};
+
 /** ЧПУ принадлежит очереди станка при любом назначенном исполнителе. */
 const getQueueUserId = (row: IExecutiveTableItem): number | undefined =>
   row.isCnc ? undefined : row.responsibleUser?.id;
@@ -1610,6 +1628,11 @@ const renderStartTimeCell = (
   const isAssembly =
     data.item.productionOperationType === ProductionOperationType.assembly;
   const isEmployeeStart = isAssembly || hasEmployeeStartTime(data.item);
+  const planningHint = isAssembly
+    ? 'Планирование сборки доступно только в ПЗ по исполнителю'
+    : isEmployeeStart
+      ? 'Начало работ рассчитано по очереди исполнителя'
+      : '';
 
   // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
   const alert = getOperationStartAlert(
@@ -1632,13 +1655,25 @@ const renderStartTimeCell = (
         )
       ],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`,
-      title: isAssembly
-        ? 'Планирование сборки доступно только в ПЗ по исполнителю'
-        : isEmployeeStart
-          ? 'Начало работ рассчитано по очереди исполнителя'
-          : undefined
+      'aria-description': planningHint || undefined,
+      onMouseover: (event: MouseEvent): void =>
+        handleStartTimeCellHover(event, data.item, Boolean(planningHint)),
+      onMouseleave: (): void => {
+        hoveredStartTimeKey.value = null;
+      }
     },
     () => [
+      planningHint
+        ? h(YTooltip, {
+            class: 'executive-table__planning-tooltip',
+            dataTestid: `${props.dataTestid}-PlanningTooltip-${getEquipmentQueueKey(data.item)}`,
+            hint: planningHint,
+            hintGap: 6,
+            position: 'top-center',
+            isShow:
+              hoveredStartTimeKey.value === getEquipmentQueueKey(data.item)
+          })
+        : null,
       data.item.startTime || '-',
       alert.tooltip
         ? h(TableTimeAttentionIcon, {
@@ -3382,6 +3417,13 @@ th.executive-table__th {
   position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+/* Привязка занимает ячейку, сохраняя её размеры, выделение текста и действия. */
+.executive-table__planning-tooltip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .executive-table__td_danger {
