@@ -1,0 +1,29 @@
+name: Предпросмотр выпуска ERP
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Версия предстоящего выпуска
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/release/preview.mjs "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+          ERP_RELEASE_READ_TOKEN: ${{ secrets.ERP_RELEASE_READ_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-editorial
+          path: editorial.json

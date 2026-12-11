@@ -4,12 +4,17 @@ on:
     branches:
       - main
 
+concurrency:
+  group: erp-client-release
+  cancel-in-progress: false
+
 jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
       issues: write
       pull-requests: write
     steps:
@@ -23,10 +28,27 @@ jobs:
         with:
           node-version: 'lts/*'
 
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.13'
+
       - name: Install dependencies
-        run: npm install
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: DEBUG=semantic-release:* npx semantic-release
+          ERP_RELEASE_READ_TOKEN: ${{ secrets.ERP_RELEASE_READ_TOKEN }}
+        run: node node_modules/semantic-release/bin/semantic-release.js
+
+      - name: Deploy the exact client tag
+        if: vars.ERP_TAGGED_DEPLOY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          [ -f release/production.json ] || exit 0
+          tag="v$(node -p "require('./release/production.json').version")"
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse "$tag^{commit}")" ]; then
+            gh workflow run deploy.yml --ref "$tag"
+          fi

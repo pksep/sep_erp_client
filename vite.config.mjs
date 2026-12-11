@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { dirname, resolve } from 'path';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { localDevelopmentLogin } from './scripts/local-development-login';
 import { createDevelopmentLogger } from './scripts/development-logger';
@@ -147,6 +147,16 @@ export default defineConfig(({ mode }) => {
       }
     },
     plugins: [
+      {
+        name: 'erp-release-version',
+        transformIndexHtml() {
+          const snapshot = resolve(__dirname, 'release/production.json');
+          if (!existsSync(snapshot)) return [];
+
+          const { version } = JSON.parse(readFileSync(snapshot, 'utf8'));
+          return [{ tag: 'meta', attrs: { name: 'erp-release', content: version }, injectTo: 'head' }];
+        }
+      },
       localDevelopmentLogin({
         enabled: env.VITE_BOARD_LOCAL_AUTO_LOGIN === 'true',
         erpTarget: devErpTarget,
