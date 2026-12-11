@@ -78,6 +78,40 @@ test('cross-repo references merge a single feature, unrelated and multi-feature 
   assert.deepEqual(lines, ['Перенос задачи.', 'Поиск комментария.']);
 });
 
+test('tag uses an immediate verified snapshot even if the periodic receipt still points to an old deployment', async () => {
+  const live = { ...prior.revisions, comments: after };
+  const get = async (repo, route) => {
+    assert(!route.startsWith('deployments'));
+    return api({})(repo, route);
+  };
+  assert.deepEqual((await collect(get, prior, '1.0.1', before, live)).notes, [
+    'Фото доступно в карточке.'
+  ]);
+  await assert.rejects(
+    collect(get, prior, '1.0.1', before, {}),
+    /Invalid deployed revision/
+  );
+});
+
+test('restoring a previously announced service revision does not repeat its PRs', async () => {
+  const release = await collect(
+    api({ comments: after }),
+    prior,
+    '1.0.1',
+    before
+  );
+  const rollback = async (repo, route) =>
+    route.startsWith('compare/')
+      ? { status: 'behind', commits: [] }
+      : api({})(repo, route);
+  const reverted = await collect(rollback, release, '1.0.2', before);
+  assert.deepEqual(reverted.notes, []);
+  assert.deepEqual(
+    (await collect(api({ comments: after }), reverted, '1.0.3', before)).notes,
+    []
+  );
+});
+
 test('a failed rollout is never substituted with main', async () => {
   const failed = async (repo, route) =>
     route.includes('/statuses') ? [{ state: 'failure' }] : api({})(repo, route);

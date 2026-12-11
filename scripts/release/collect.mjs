@@ -130,13 +130,17 @@ async function changedPulls(get, repo, before, after) {
 }
 
 /** Same wording across PRs produces one entry. Different wording can be edited in the release draft. */
-export async function collect(get, previous, version, clientRevision) {
+export async function collect(get, previous, version, clientRevision, live) {
   const revisions = {};
   const entries = [];
   const included = new Set(previous?.included ?? []);
   for (const repo of services) {
     const sha =
-      repo === client ? clientRevision : await productionRevision(get, repo);
+      repo === client
+        ? clientRevision
+        : live
+          ? live[repo]
+          : await productionRevision(get, repo);
     if (!shaPattern.test(sha))
       throw new Error('Invalid deployed revision for ' + repo);
     revisions[repo] = sha;
@@ -249,11 +253,17 @@ export async function generateNotes(options, context) {
   const current =
     context.nextRelease.gitHead ??
     execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const verified = context.env.ERP_VERIFIED_REVISIONS;
+  if (!options.preview && !verified)
+    throw new Error(
+      'Production snapshot is required before tagging the release'
+    );
   candidate = await collect(
     github(token),
     previous,
     context.nextRelease.version,
-    current
+    current,
+    verified ? JSON.parse(verified) : undefined
   );
 
   const editorial = await optionalJson('release/editorial.json');

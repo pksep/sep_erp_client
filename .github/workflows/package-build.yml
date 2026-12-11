@@ -21,7 +21,7 @@ jobs:
         run: bun install --frozen-lockfile --ignore-scripts
       - name: Check release notes and update dialog
         run: |
-          node --test scripts/release/collect.test.mjs
+          node --test scripts/release/*.test.mjs
           bun run vitest run --config vitest.release.config.ts
       - name: Check native ERP components used by CRM
         run: bun run test:crm

@@ -9,7 +9,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  snapshot:
+    if: vars.ERP_ROLLOUTS != ''
+    runs-on: [self-hosted, erp-release-observer]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      revisions: ${{ steps.live.outputs.revisions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: pksep/configs
+          ref: main
+          token: ${{ secrets.ERP_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+      - id: live
+        env:
+          ERP_ROLLOUTS: ${{ vars.ERP_ROLLOUTS }}
+        run: |
+          set -eu
+          node scripts/erp-release-observer.mjs --snapshot "$RUNNER_TEMP/erp-revisions-$GITHUB_RUN_ID.json"
+          echo "revisions=$(cat "$RUNNER_TEMP/erp-revisions-$GITHUB_RUN_ID.json")" >> "$GITHUB_OUTPUT"
+
   release:
+    needs: snapshot
+    if: always() && !cancelled() && (needs.snapshot.result == 'success' || needs.snapshot.result == 'skipped')
     name: Release
     runs-on: ubuntu-latest
     permissions:
@@ -39,6 +64,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ERP_RELEASE_READ_TOKEN: ${{ secrets.ERP_RELEASE_READ_TOKEN }}
+          ERP_VERIFIED_REVISIONS: ${{ needs.snapshot.outputs.revisions }}
         run: node node_modules/semantic-release/bin/semantic-release.js
 
       - name: Deploy the exact client tag
