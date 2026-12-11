@@ -12,7 +12,7 @@
       <header class="release-notes__header">
         <h2 id="erp-release-title">
           {{ needsReload ? 'Доступна версия' : 'ERP обновлена до версии' }}
-          {{ release.version }}
+          <strong class="release-notes__version">{{ release.version }}</strong>
         </h2>
         <button
           aria-label="Закрыть"
@@ -197,24 +197,46 @@ onUnmounted(() => {
 
 <style scoped>
 .release-notes {
-  display: grid;
-  gap: 20px;
-  padding: 24px;
+  --release-inset: 24px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
   color: var(--text-primary);
 }
 .release-notes__header {
+  position: relative;
+  flex: none;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: clamp(112px, 32vw, 160px);
+  padding: 16px var(--release-inset);
+  background: #071a33 url('@/assets/img/erp-release-cover.webp') center / cover
+    no-repeat;
+  color: #fff;
 }
 .release-notes h2 {
   margin: 0;
-  font-size: 20px;
+  width: 58%;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.release-notes__version {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(32px, 8vw, 44px);
+  line-height: 1.1;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .release-notes__sections {
   display: grid;
   gap: 16px;
+  min-height: 0;
+  margin: 20px var(--release-inset) 0;
   max-height: 48vh;
   overflow-y: auto;
   overflow-wrap: anywhere;
@@ -233,15 +255,45 @@ onUnmounted(() => {
   margin-top: 8px;
 }
 .release-notes__action {
+  flex: none;
+  margin: 20px var(--release-inset) var(--release-inset);
   justify-content: center;
   text-align: center;
 }
 .release-notes__close {
-  background: transparent;
-  color: inherit;
-  border: 0;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 6px;
+  background: rgb(7 26 51 / 85%);
+  color: #fff;
   cursor: pointer;
   font-size: 24px;
   line-height: 1;
+}
+.release-notes__close:hover {
+  background: #071a33;
+}
+.release-notes__close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-height: 460px) {
+  .release-notes {
+    --release-inset: 16px;
+  }
+  .release-notes__header {
+    min-height: 84px;
+    padding-block: 10px;
+  }
+  .release-notes__version {
+    font-size: 30px;
+  }
 }
 </style>

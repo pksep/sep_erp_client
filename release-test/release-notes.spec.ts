@@ -64,6 +64,7 @@ afterEach(() => {
 it('offers only the newest release and dismisses it without navigation', async () => {
   await open('2.8.0');
   expect(wrapper.text()).toContain('Доступна версия 2.10.0');
+  expect(wrapper.get('h2 strong').text()).toBe(release.version);
   expect(wrapper.text()).toContain('Обновить');
   await wrapper.get('[aria-label="Закрыть"]').trigger('click');
   await flushPromises();
@@ -72,9 +73,11 @@ it('offers only the newest release and dismisses it without navigation', async (
 });
 
 it('shows an already loaded release even with an empty list', async () => {
+  release.version = '12.30.405';
   release.notes = [];
-  await open('2.10.0');
-  expect(wrapper.text()).toContain('ERP обновлена до версии 2.10.0');
+  await open('12.30.405');
+  expect(wrapper.get('h2').text()).toBe('ERP обновлена до версии 12.30.405');
+  expect(wrapper.get('h2 strong').text()).toBe('12.30.405');
   expect(wrapper.find('ol').exists()).toBe(false);
   expect(wrapper.find('h3').exists()).toBe(false);
   expect(wrapper.text()).toContain('Понятно');
