@@ -1,3 +1,18 @@
+# [1.7.0](https://github.com/pksep/sep_erp_client/compare/v1.6.0...v1.7.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* fit release content to the available dialog width ([2a940cc](https://github.com/pksep/sep_erp_client/commit/2a940ccae85378acbdb42334f08bd768a354b7fe))
+* keep the full release cover inside narrow dialogs ([a497ddf](https://github.com/pksep/sep_erp_client/commit/a497ddf386938821512c90db33cc15cc22aeddc2))
+
+
+### Features
+
+* enlarge the ERP release dialog and feature the product assembly ([3a850ae](https://github.com/pksep/sep_erp_client/commit/3a850ae7c1f280be9a07b4e3b46664b61018a137))
+* group ERP update notes by screen ([a9fa5a1](https://github.com/pksep/sep_erp_client/commit/a9fa5a1ea78077e5e853a3229919f6c30b6392fa))
+* show the current release number on a branded ERP cover ([22723e2](https://github.com/pksep/sep_erp_client/commit/22723e28fcad94bb30d79c3cd992a3e8cfe775c9))
+
 # [1.6.0](https://github.com/pksep/sep_erp_client/compare/v1.5.1...v1.6.0) (2026-12-11)
 
 
