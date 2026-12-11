@@ -6,6 +6,7 @@
     :open="props.open"
     :operation-id="props.operationId"
     :production-task-id="props.productionTaskId"
+    @unmount-change-options="emit('unmount-change-operations', $event)"
     @unmount-close="emit('unmount-close')"
     @unmount-end-animation="emit('unmount-end-animation')"
   />
@@ -17,6 +18,7 @@
     :open="props.open"
     :operation-id="props.operationId"
     :production-task-id="props.productionTaskId"
+    @unmount-change-operations="emit('unmount-change-operations', $event)"
     @unmount-close="emit('unmount-close')"
     @unmount-end-animation="emit('unmount-end-animation')"
   />
@@ -25,10 +27,12 @@
 <script setup lang="ts">
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
-import { IModalOperationByPt } from '@/components/ProductionTask/interface';
-import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import type {
+  IModalOperationByPt,
+  IModalOperationByPtEmit
+} from '@/components/ProductionTask/interface';
 import { StockOrderType } from '@pksep/zod-shared';
 
 const props = defineProps<IModalOperationByPt>();
-const emit = defineEmits<IYModalEmit>();
+const emit = defineEmits<IModalOperationByPtEmit>();
 </script>

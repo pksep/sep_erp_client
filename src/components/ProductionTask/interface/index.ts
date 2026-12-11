@@ -13,7 +13,8 @@ import {
   ITableSelectProps,
   ITableSortEmit,
   ITableSortProps,
-  IYModal
+  IYModal,
+  IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
 import { IDataTestidProp } from '@/utils/types/types';
@@ -370,6 +371,7 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
 export interface IExecutiveContentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionTaskResourceSortField> {
+  (e: 'queue-operation-completed', source: ResourceQueueRef): void;
   (e: 'queue-start-change', start: Date): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
@@ -451,6 +453,7 @@ export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionTaskResourceSortField> {
   (e: 'queue-start-change', start: Date): void;
+  (e: 'queue-operation-completed', source: ResourceQueueRef): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-change-responsible',
@@ -495,6 +498,10 @@ export interface IModalOperationByPt extends IYModal {
   entityId: number | undefined;
   entityType: StockOrderType | undefined;
   productionTaskId?: number | undefined;
+}
+
+export interface IModalOperationByPtEmit extends IYModalEmit {
+  (e: 'unmount-change-operations', operations: ModelOperation[]): void;
 }
 
 export interface IOperationTableByPtOperation {

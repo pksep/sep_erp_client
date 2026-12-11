@@ -2,6 +2,63 @@ import type {
   ResourceQueueDrag,
   ResourceQueueRef
 } from '@/api/interface/resource-queue-snapshot';
+import type { ModelMarks, ModelOperation } from '@pksep/zod-shared';
+import type { IExecutiveTableItem } from '../interface';
+
+/** Возвращает работу, которую сохранённая отметка может закрыть. */
+export const getQueueCompletionRef = (
+  item: Pick<
+    IExecutiveTableItem,
+    'operationPosId' | 'assignmentId' | 'remaining' | 'marks'
+  > | null,
+  mark: Pick<ModelMarks, 'id' | 'kol' | 'brak'> | null,
+  marksBeforeSave?: Pick<ModelMarks, 'id' | 'kol' | 'brak' | 'ban'>[]
+): ResourceQueueRef | null => {
+  if (!item?.operationPosId || item.remaining <= 0 || !mark || mark.brak)
+    return null;
+
+  // Форма читает свежие отметки при открытии; строка могла остаться прежней
+  // после частичной отметки или изменения в другом открытом окне.
+  const completedBeforeSave = marksBeforeSave
+    ?.filter(saved => !saved.brak && !saved.ban && saved.id !== mark.id)
+    .reduce((sum, saved) => sum + saved.kol, 0);
+  const displayedCompleted = item.marks.reduce(
+    (sum, saved) => sum + saved.countComplited,
+    0
+  );
+  const previous = item.marks.find(saved => saved.id === mark.id);
+  const added =
+    completedBeforeSave === undefined
+      ? mark.kol - (previous?.countComplited ?? 0)
+      : completedBeforeSave + mark.kol - displayedCompleted;
+  if (added < item.remaining) return null;
+
+  return {
+    operationPositionId: item.operationPosId,
+    assignmentId: item.assignmentId ?? null
+  };
+};
+
+/** Проверяет закрытие строки после изменения отметок в окне её операций. */
+export const getQueueCompletionRefFromOperations = (
+  item: Pick<
+    IExecutiveTableItem,
+    | 'operationPosId'
+    | 'assignmentId'
+    | 'remaining'
+    | 'marks'
+    | 'currentOperation'
+  >,
+  operations: Pick<ModelOperation, 'id' | 'marks'>[]
+): ResourceQueueRef | null => {
+  const marks = operations.find(
+    operation => operation.id === item.currentOperation?.id
+  )?.marks;
+  const mark = marks?.find(saved => !saved.brak && !saved.ban);
+
+  // Переиспользуем проверку количества и идентичности доли из прямой формы.
+  return mark ? getQueueCompletionRef(item, mark, marks) : null;
+};
 
 /** Возвращает самостоятельный ключ задачи или конкретной доли операции. */
 export const getResourceQueueRefKey = (ref: ResourceQueueRef): string => {

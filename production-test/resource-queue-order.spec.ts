@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import {
   applyResourceQueueOrder,
+  getQueueCompletionRef,
   isSameResourceQueueRef
 } from '@/components/ProductionTask/utils/resource-queue-order';
 
@@ -51,5 +52,66 @@ describe('мгновенный порядок строк производств�
       refs[0]
     ]);
     expect(applyResourceQueueOrder(rows, null, row => row)).toBe(rows);
+  });
+});
+
+describe('закрытие работы несколькими отметками', (): void => {
+  const item = {
+    operationPosId: 11,
+    assignmentId: null,
+    remaining: 125,
+    marks: []
+  };
+  const partial = { id: 1, kol: 1, brak: false, ban: false };
+
+  it('учитывает свежую частичную отметку при устаревшем остатке строки', (): void => {
+    expect(getQueueCompletionRef(item, partial, [])).toBeNull();
+    expect(
+      getQueueCompletionRef(item, { id: 2, kol: 124, brak: false }, [partial])
+    ).toEqual({ operationPositionId: 11, assignmentId: null });
+    expect(item.remaining).toBe(125);
+    expect(item.marks).toEqual([]);
+  });
+
+  it('при редактировании заменяет прежнюю отметку, не складывая её дважды', (): void => {
+    expect(
+      getQueueCompletionRef(item, { ...partial, kol: 124 }, [partial])
+    ).toBeNull();
+    expect(
+      getQueueCompletionRef(item, { ...partial, kol: 125 }, [partial])
+    ).toEqual({ operationPositionId: 11, assignmentId: null });
+  });
+
+  it('не учитывает брак и архивные отметки и сохраняет проверку долей', (): void => {
+    const share = { ...item, assignmentId: 82 };
+    const mark = { id: 2, kol: 124, brak: false };
+    expect(
+      getQueueCompletionRef(share, mark, [{ ...partial, brak: true }])
+    ).toBeNull();
+    expect(
+      getQueueCompletionRef(share, mark, [{ ...partial, ban: true }])
+    ).toBeNull();
+    expect(getQueueCompletionRef(share, mark, [partial])).toEqual({
+      operationPositionId: 11,
+      assignmentId: 82
+    });
+    expect(
+      getQueueCompletionRef(share, { ...mark, brak: true }, [partial])
+    ).toBeNull();
+  });
+
+  it('сохраняет расчёт прибавки для прежних событий без свежего снимка', (): void => {
+    const saved = {
+      ...item,
+      remaining: 124,
+      marks: [
+        { id: 1, countComplited: 1, dateExecution: '', timeExecution: '' }
+      ]
+    };
+    expect(getQueueCompletionRef(saved, { ...partial, kol: 124 })).toBeNull();
+    expect(getQueueCompletionRef(saved, { ...partial, kol: 125 })).toEqual({
+      operationPositionId: 11,
+      assignmentId: null
+    });
   });
 });

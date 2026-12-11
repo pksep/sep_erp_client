@@ -311,6 +311,7 @@
           :metaloworking-id="state.selectedId"
           :open="state.isShowMetalloworkingOperationModal"
           :production-task-id="state.selectProductionTaskId"
+          @unmount-change-operations="handleChangedOperations"
           @unmount-close="unmountCloseModal"
         />
 
@@ -319,6 +320,7 @@
           :data-testid="`${dataTestid}-ModalOperationPath`"
           :open="state.isShowAssembleOperationModal"
           :production-task-id="state.selectProductionTaskId"
+          @unmount-change-options="handleChangedOperations"
           @unmount-close="unmountCloseModal"
         />
 
@@ -335,6 +337,7 @@
           :type-izd="state?.selectedMarkItem?.productionOperationType"
           :update="isMarkModalUpdate"
           @close="unmountCloseModal"
+          @unmount="handleSavedMark"
         />
 
         <ModalOperationByPt
@@ -343,6 +346,7 @@
           :open="state.isShowOperationByPtModal"
           :operation-id="state.selectedId"
           :production-task-id="state.selectProductionTaskId"
+          @unmount-change-operations="handleChangedOperations"
           @unmount-close="unmountCloseModal"
         />
 
@@ -416,6 +420,7 @@ import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import { getDurationFromMinutes, getTimeFromMinute } from '@/utils/time';
 import {
   IzdType,
+  type ModelMarks,
   ProductionOperationType,
   ProductionPlanSortField,
   ProductionTaskResourceSortField,
@@ -444,7 +449,11 @@ import {
   getQueueStartSlot,
   vQueueStartBoundary
 } from './utils/queue-start-boundary';
-import { applyResourceQueueOrder } from './utils/resource-queue-order';
+import {
+  applyResourceQueueOrder,
+  getQueueCompletionRef,
+  getQueueCompletionRefFromOperations
+} from './utils/resource-queue-order';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
 import type {
@@ -2988,6 +2997,40 @@ const handleClickOperation = (item: IExecutiveTableItem): void => {
 const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
+};
+
+/** Сообщает странице, что отметка может закрыть работу в очереди станка. */
+const handleSavedMark = (
+  mark: Pick<ModelMarks, 'id' | 'kol' | 'brak'> | null,
+  marksBeforeSave?: Pick<ModelMarks, 'id' | 'kol' | 'brak' | 'ban'>[]
+): void => {
+  const source = getQueueCompletionRef(
+    state.selectedMarkItem,
+    mark,
+    marksBeforeSave
+  );
+  if (source) emit('queue-operation-completed', source);
+};
+
+/** Передаёт закрытие из окна операций в тот же сценарий обновления очереди. */
+const handleChangedOperations = (
+  operations: Parameters<typeof getQueueCompletionRefFromOperations>[1]
+): void => {
+  if (!props.resourceQueueEnabled) return;
+
+  for (const item of state.positions) {
+    if (
+      item.id !==
+        (state.isShowOperationByPtModal
+          ? state.selectedEntityId
+          : state.selectedId) ||
+      item.productionTaskId !== state.selectProductionTaskId
+    )
+      continue;
+
+    const source = getQueueCompletionRefFromOperations(item, operations);
+    if (source) emit('queue-operation-completed', source);
+  }
 };
 
 /** Передаёт выбранную долю вместе с новым оборудованием. */

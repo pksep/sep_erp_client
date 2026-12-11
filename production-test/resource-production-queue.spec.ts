@@ -81,6 +81,101 @@ describe('локальная производственная очередь', (
     expect(queue.canReset.value).toBe(false);
   });
 
+  it('обновляет начало после исчезновения закрытой первой работы', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchResourceQueue.mockResolvedValueOnce(snapshot());
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      items: snapshot().items.slice(1)
+    });
+
+    const refreshed = queue.refreshAfterCompletion(hidden);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(changed).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(750);
+    await refreshed;
+
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('не ждёт пересчёта начала после закрытия другой работы', async (): Promise<void> => {
+    api.fetchResourceQueue.mockClear();
+    await queue.refreshAfterCompletion(target);
+
+    expect(api.fetchResourceQueue).not.toHaveBeenCalled();
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it.each([StockOrderType.ass, StockOrderType.metall])(
+    'дожидается пересчёта %s дольше шести секунд',
+    async (entityType): Promise<void> => {
+      scope.entityType = entityType;
+      await flushPromises();
+      vi.useFakeTimers();
+      api.fetchResourceQueue.mockImplementation(
+        async (): Promise<ResourceQueueSnapshot> => snapshot(true)
+      );
+
+      const refreshed = queue.refreshAfterCompletion(hidden);
+      await vi.advanceTimersByTimeAsync(6750);
+      expect(changed).not.toHaveBeenCalled();
+
+      api.fetchResourceQueue.mockResolvedValue({
+        ...snapshot(),
+        items: snapshot().items.slice(1)
+      });
+      await vi.advanceTimersByTimeAsync(750);
+      await refreshed;
+
+      expect(changed).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('перечитывает начало, если список успел убрать первую работу до ответа формы', async (): Promise<void> => {
+    api.fetchResourceQueue.mockResolvedValue({
+      ...snapshot(),
+      items: snapshot().items.slice(1)
+    });
+    await queue.refreshResetAvailability();
+    expect(queue.confirmedOrder.value?.[0]).toEqual(target);
+
+    await queue.refreshAfterCompletion(hidden);
+
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('прекращает ожидание отметки после перехода к другому ресурсу', async (): Promise<void> => {
+    vi.useFakeTimers();
+    const refreshed = queue.refreshAfterCompletion(hidden);
+    await vi.advanceTimersByTimeAsync(0);
+
+    scope.resourceId = 99;
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(750);
+    await refreshed;
+
+    expect(changed).not.toHaveBeenCalled();
+    expect(api.message).not.toHaveBeenCalled();
+  });
+
+  it('сообщает об истечении ожидания, не перечитывая ещё не готовое начало', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchResourceQueue.mockImplementation(
+      async (): Promise<ResourceQueueSnapshot> => snapshot(true)
+    );
+
+    const refreshed = queue.refreshAfterCompletion(hidden);
+    await vi.advanceTimersByTimeAsync(90000);
+    await refreshed;
+
+    expect(changed).not.toHaveBeenCalled();
+    expect(api.message).toHaveBeenCalledWith(
+      '',
+      expect.stringContaining('Пересчёт очереди ещё не завершён'),
+      'w'
+    );
+  });
+
   it.each([StockOrderType.ass, StockOrderType.metall])(
     'восстанавливает кнопки по сохранённому порядку очереди %s',
     async (entityType): Promise<void> => {

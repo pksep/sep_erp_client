@@ -41,6 +41,7 @@ export interface IResourceProductionQueue {
   canReset: Ref<boolean>;
   canForm: Ref<boolean>;
   refreshResetAvailability: () => Promise<void>;
+  refreshAfterCompletion: (source: ResourceQueueRef) => Promise<void>;
   load: (source?: ResourceQueueRef) => Promise<void>;
   move: (
     source: ResourceQueueRef,

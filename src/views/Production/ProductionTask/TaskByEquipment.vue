@@ -239,6 +239,9 @@
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateAutomatic.totalInfo"
+                      @queue-operation-completed="
+                        resourceQueue.refreshAfterCompletion
+                      "
                       @queue-start-change="handleChangeDate"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
@@ -1242,9 +1245,7 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
       minutes
     );
 
-    if (savedQueueStart.value?.getTime() === formattedDate.getTime()) return;
-
-    // Передаем дату в calendar composable.
+    // Повторный выбор тоже пересчитывает уже сохранённые даты операций.
     handleChange(formattedDate);
   } else {
     // Пустое значение сбрасывает дату в calendar composable.
@@ -1682,8 +1683,11 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Ручные даты и порядок могли измениться вне видимой страницы таблицы.
   await resourceQueue.refreshResetAvailability();
 
-  // Обновляем агрегированную загрузку после получения актуального состава очередей.
-  await reloadWorkload(equipmentId);
+  // Первая работа могла закрыться: поле и загрузка читают пересчитанную очередь.
+  await Promise.all([
+    reloadStartTime(equipmentId),
+    reloadWorkload(equipmentId)
+  ]);
 };
 
 /** Сохраняет глобальную перестановку и перечитывает очереди оборудования. */

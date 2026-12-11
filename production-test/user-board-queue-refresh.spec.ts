@@ -134,6 +134,38 @@ beforeEach(async (): Promise<void> => {
 });
 
 describe('обновление общей ёлочки после изменений Board', (): void => {
+  it('обновляет поле начала после завершения фонового пересчёта по отметке', async (): Promise<void> => {
+    vi.useFakeTimers();
+    try {
+      const source = { operationPositionId: 8, assignmentId: null };
+      api.queue.mockResolvedValue({
+        ...snapshot(),
+        pending: true,
+        items: [source]
+      });
+      page
+        .getComponent({ name: 'ExecutiveContent' })
+        .vm.$emit('queue-operation-completed', source);
+      await vi.advanceTimersByTimeAsync(6750);
+      expect(api.start).not.toHaveBeenCalled();
+
+      api.queue.mockResolvedValue(snapshot());
+      api.start.mockResolvedValue({ time: '2026-12-28T13:05:00Z' });
+      await vi.advanceTimersByTimeAsync(750);
+      await flushPromises();
+
+      const calendar = page.getComponent(
+        '[data-testid="TaskByUser-Content-Automatic-DatePicter"]'
+      );
+      expect(calendar.props('setDate')).toEqual(
+        new Date('2026-12-28T13:05:00Z')
+      );
+      expect(api.saveStart).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('показывает стандартный лоадер страницы до получения обновлённых строк', async (): Promise<void> => {
     let finishReload!: () => void;
     api.formQueue.mockResolvedValue(snapshot());

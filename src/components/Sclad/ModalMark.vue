@@ -831,7 +831,8 @@ const save = async (): Promise<void> => {
 
     if (res) showMessage('', 'Отметка успешно создана', 's');
 
-    emit('unmount', res ? res.data : null);
+    // Передаём снимок до сохранения для проверки остатка в открытой таблице.
+    emit('unmount', res ? res.data : null, state.izd.current?.marks);
   } catch (error) {
     if (isHttpError) showMessage('', error.message, 'e');
   } finally {
@@ -866,7 +867,8 @@ const fethUpdate = async (): Promise<void> => {
   state.loader = false;
   if (res?.status !== QueueStatusEnum.completed || !res.data) return;
 
-  emit('unmount', res.data);
+  // Строка таблицы могла устареть после предыдущих частичных отметок.
+  emit('unmount', res.data, state.izd.current?.marks);
   return closeModal();
 };
 
