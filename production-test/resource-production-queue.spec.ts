@@ -14,6 +14,7 @@ import { parseResourceQueueSnapshot } from '@/api/extensions/parse-resource-queu
 
 const api = vi.hoisted(() => ({
   fetchResourceQueue: vi.fn(),
+  fetchMakeResourceWorkAutomatic: vi.fn(),
   fetchMoveResourceQueue: vi.fn(),
   fetchResetResourceQueue: vi.fn(),
   fetchFormExecutorQueue: vi.fn(),
@@ -781,6 +782,58 @@ describe('локальная производственная очередь', (
     expect(changed).toHaveBeenCalledOnce();
     expect(queue.order.value).toBeNull();
     expect(api.message).toHaveBeenCalledTimes(1);
+  });
+
+  it('после сброса разрешает захват задачи сразу после подтверждения автоматического режима', async (): Promise<void> => {
+    vi.useFakeTimers();
+    const task = { taskId: 949, assignmentId: null };
+    const saved = {
+      ...snapshot(true),
+      revision: 6,
+      tasks: [
+        { taskId: task.taskId, startTime: null, isManualStartTime: false }
+      ]
+    };
+    let confirm!: (result: typeof saved) => void;
+    api.fetchMakeResourceWorkAutomatic.mockReturnValueOnce(
+      new Promise<typeof saved>(resolve => {
+        confirm = resolve;
+      })
+    );
+
+    await queue.reset(task);
+    changed.mockClear();
+    const promoting = queue.makeAutomatic(task);
+    expect(queue.busy.value).toBe(true);
+    confirm(saved);
+    await flushPromises();
+    expect(queue.busy.value).toBe(false);
+    expect(queue.tasks.value).toEqual(saved.tasks);
+    await promoting;
+
+    api.fetchResourceQueue.mockResolvedValueOnce(saved);
+    await queue.drag({ source: task, target, placement: 'after' });
+    expect(api.fetchMoveResourceQueue).toHaveBeenLastCalledWith({
+      ...scope,
+      source: task,
+      after: target,
+      revision: 6
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('при отказе во включении сохраняет режим задачи и освобождает очередь', async (): Promise<void> => {
+    api.fetchMakeResourceWorkAutomatic.mockRejectedValueOnce(
+      new Error('Нет доступа')
+    );
+
+    await expect(
+      queue.makeAutomatic({ taskId: 949, assignmentId: null })
+    ).rejects.toThrow('Нет доступа');
+    expect(queue.busy.value).toBe(false);
+    expect(queue.tasks.value).toEqual([]);
+    expect(changed).not.toHaveBeenCalled();
   });
 
   it('разрешает следующий перенос по сохранённой ревизии, пока даты ещё пересчитываются', async (): Promise<void> => {

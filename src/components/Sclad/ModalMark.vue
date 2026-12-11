@@ -153,6 +153,7 @@
             >
             <YInputNumber
               v-model="state.actualKol"
+              class="minor"
               data-testid="ModalMark-ExecutiveCountInput"
               style="width: 97px"
               is-integer
@@ -196,7 +197,7 @@
         <div data-testid="ModalMark-FactParagraph">
           <div class="fields-2" data-testid="ModalMark-Time1Operation">
             <span data-testid="ModalMark-Time1Operation-Title"
-              >Расчетное время (мин)</span
+              >Расчетное время (чч:мм)</span
             >
             <YTable
               data-testid="ModalMark-Time1Operation-Table"
@@ -253,28 +254,38 @@
                     data-testid="ModalMark-Time1TableData-preTime"
                     style="padding: 4px 10px"
                   >
-                    {{ state.operationExecutionTime.preTime }}
+                    {{
+                      getDurationFromMinutes(
+                        state.operationExecutionTime.preTime
+                      )
+                    }}
                   </YTableTd>
                   <YTableTd
                     data-testid="ModalMark-Time1TableData-helperTime"
                     style="padding: 4px 10px"
                   >
-                    {{ state.operationExecutionTime.helperTime }}
+                    {{
+                      getDurationFromMinutes(
+                        state.operationExecutionTime.helperTime
+                      )
+                    }}
                   </YTableTd>
                   <YTableTd
                     data-testid="ModalMark-Time2TableData-helperTime"
                     style="padding: 4px 10px"
                   >
-                    {{ Number(state.oldMainTime.toFixed(2)) }}
+                    {{ getDurationFromMinutes(state.oldMainTime) }}
                   </YTableTd>
                   <YTableTd
                     data-testid="ModalMark-Time1TableData-mainTime"
                     style="padding: 4px 10px"
                   >
                     {{
-                      state.operationExecutionTime.preTime +
-                      state.operationExecutionTime.helperTime +
-                      state.oldMainTime
+                      getDurationFromMinutes(
+                        state.operationExecutionTime.preTime +
+                          state.operationExecutionTime.helperTime +
+                          state.oldMainTime
+                      )
                     }}
                   </YTableTd>
                 </YTableRow>
@@ -289,7 +300,9 @@
                     style="padding: 4px 10px"
                   >
                     {{
-                      Number(state.operationExecutionTime.preTime.toFixed(2))
+                      getDurationFromMinutes(
+                        state.operationExecutionTime.preTime
+                      )
                     }}
                   </YTableTd>
                   <YTableTd
@@ -297,11 +310,9 @@
                     style="padding: 4px 10px"
                   >
                     {{
-                      Number(
-                        (
-                          state.operationExecutionTime.helperTime *
+                      getDurationFromMinutes(
+                        state.operationExecutionTime.helperTime *
                           state.actualKol
-                        ).toFixed(2)
                       )
                     }}
                   </YTableTd>
@@ -309,20 +320,20 @@
                     data-testid="ModalMark-Time3TableData-mainTime"
                     style="padding: 4px 10px"
                     >{{
-                      Number((state.oldMainTime * state.actualKol).toFixed(2))
+                      getDurationFromMinutes(
+                        state.oldMainTime * state.actualKol
+                      )
                     }}</YTableTd
                   >
                   <YTableTd
                     data-testid="ModalMark-Time2TableData-mainTime"
                     style="padding: 4px 10px"
                     >{{
-                      Number(
-                        (
-                          state.operationExecutionTime.preTime +
+                      getDurationFromMinutes(
+                        state.operationExecutionTime.preTime +
                           state.operationExecutionTime.helperTime *
                             state.actualKol +
                           state.oldMainTime * state.actualKol
-                        ).toFixed(2)
                       )
                     }}
                   </YTableTd>
@@ -341,6 +352,7 @@
 
             <YInputNumber
               v-model="state.executionTime"
+              class="minor"
               data-testid="ModalMark-FactInput"
               style="width: 97px"
               :min="
@@ -357,6 +369,7 @@
           data-testid="ModalMark-Time3Operation"
           style="margin-top: 15px"
         >
+          <span>Фактическое время (чч:мм)</span>
           <YTable
             data-testid="ModalMark-Time3Operation-Table"
             style="width: 668px"
@@ -414,29 +427,38 @@
                   data-testid="ModalMark-Time3TableData-preTime"
                   style="padding: 4px 10px"
                 >
-                  {{ state.operationExecutionTime.preTime }}
+                  {{
+                    getDurationFromMinutes(state.operationExecutionTime.preTime)
+                  }}
                 </YTableTd>
                 <YTableTd
                   data-testid="ModalMark-Time3TableData-helperTime"
                   style="padding: 4px 10px"
                 >
-                  {{ state.operationExecutionTime.helperTime }}
+                  {{
+                    getDurationFromMinutes(
+                      state.operationExecutionTime.helperTime
+                    )
+                  }}
                 </YTableTd>
                 <YTableTd
                   data-testid="ModalMark-Time3TableData-mainTime"
                   style="padding: 4px 10px"
-                  >{{ state.operationExecutionTime.mainTime }}</YTableTd
                 >
+                  {{
+                    getDurationFromMinutes(
+                      state.operationExecutionTime.mainTime
+                    )
+                  }}
+                </YTableTd>
                 <YTableTd
                   data-testid="ModalMark-Time3TableData-mainTime"
                   style="padding: 4px 10px"
                   >{{
-                    Number(
-                      (
-                        state.operationExecutionTime.preTime +
+                    getDurationFromMinutes(
+                      state.operationExecutionTime.preTime +
                         state.operationExecutionTime.helperTime +
                         state.operationExecutionTime.mainTime
-                      ).toFixed(2)
                     )
                   }}</YTableTd
                 >
@@ -453,18 +475,17 @@
                   data-testid="ModalMark-Time4TableData-preTime"
                   style="padding: 4px 10px"
                 >
-                  {{ state.operationExecutionTime.preTime }}
+                  {{
+                    getDurationFromMinutes(state.operationExecutionTime.preTime)
+                  }}
                 </YTableTd>
                 <YTableTd
                   data-testid="ModalMark-Time4TableData-helperTime"
                   style="padding: 4px 10px"
                 >
                   {{
-                    Number(
-                      (
-                        state.operationExecutionTime.helperTime *
-                        state.actualKol
-                      ).toFixed(2)
+                    getDurationFromMinutes(
+                      state.operationExecutionTime.helperTime * state.actualKol
                     )
                   }}
                 </YTableTd>
@@ -473,13 +494,11 @@
                   style="padding: 4px 10px"
                 >
                   {{
-                    Number(
-                      (
-                        state.executionTime -
+                    getDurationFromMinutes(
+                      state.executionTime -
                         state.operationExecutionTime.helperTime *
                           state.actualKol -
                         state.operationExecutionTime.preTime
-                      ).toFixed(2)
                     )
                   }}
                 </YTableTd>
@@ -487,7 +506,7 @@
                   data-testid="ModalMark-Time4TableData-mainTime"
                   style="padding: 4px 10px"
                 >
-                  {{ Number((+state.executionTime || 0).toFixed(2)) }}
+                  {{ getDurationFromMinutes(+state.executionTime || 0) }}
                 </YTableTd>
               </YTableRow>
             </template>
@@ -601,6 +620,7 @@ import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
 import { BadRequestError, isHttpError } from '@pksep/reqi';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getDurationFromMinutes } from '@/utils/time';
 import { watch } from 'vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
