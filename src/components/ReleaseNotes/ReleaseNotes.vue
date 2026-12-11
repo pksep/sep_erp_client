@@ -4,7 +4,7 @@
     aria-labelledby="erp-release-title"
     data-testid="ReleaseNotes"
     position="center"
-    width="min(480px, calc(100vw - 32px))"
+    width="min(640px, calc(100vw - 32px))"
     :open="true"
     @close="dismiss(false)"
   >
@@ -197,7 +197,7 @@ onUnmounted(() => {
 
 <style scoped>
 .release-notes {
-  --release-inset: 24px;
+  --release-inset: clamp(20px, 5vw, 32px);
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 32px);
@@ -210,10 +210,13 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: clamp(112px, 32vw, 160px);
+  aspect-ratio: 5 / 2;
+  min-height: 148px;
   padding: 16px var(--release-inset);
-  background: #071a33 url('@/assets/img/erp-release-cover.webp') center / cover
-    no-repeat;
+  background:
+    linear-gradient(90deg, #04152d 5%, rgb(4 21 45 / 76%) 30%, transparent 58%),
+    #04152d url('@/assets/img/erp-release-cover.webp') right center / auto 100%
+      no-repeat;
   color: #fff;
 }
 .release-notes h2 {
@@ -226,7 +229,7 @@ onUnmounted(() => {
 .release-notes__version {
   display: block;
   margin-top: 4px;
-  font-size: clamp(32px, 8vw, 44px);
+  font-size: clamp(34px, 8vw, 54px);
   line-height: 1.1;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -234,9 +237,9 @@ onUnmounted(() => {
 }
 .release-notes__sections {
   display: grid;
-  gap: 16px;
+  gap: 20px;
   min-height: 0;
-  margin: 20px var(--release-inset) 0;
+  margin: 24px var(--release-inset) 0;
   max-height: 48vh;
   overflow-y: auto;
   overflow-wrap: anywhere;
@@ -256,7 +259,7 @@ onUnmounted(() => {
 }
 .release-notes__action {
   flex: none;
-  margin: 20px var(--release-inset) var(--release-inset);
+  margin: 24px var(--release-inset) var(--release-inset);
   justify-content: center;
   text-align: center;
 }
@@ -289,7 +292,8 @@ onUnmounted(() => {
     --release-inset: 16px;
   }
   .release-notes__header {
-    min-height: 84px;
+    aspect-ratio: auto;
+    min-height: clamp(90px, 30dvh, 132px);
     padding-block: 10px;
   }
   .release-notes__version {
