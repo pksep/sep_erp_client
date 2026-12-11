@@ -121,9 +121,11 @@ import {
 } from 'v-onboarding';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { useThemeStore } from '@/stores/theme';
+import { useNotificationsStore } from '@/stores/notifications';
 import 'v-onboarding/dist/style.css';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { restoreShowMessages } from '@/utils';
+import { isNewBuildAvailable } from '@/utils/build-version';
 import type {
   ITourStepHighlight,
   ITourTargetVisibleBounds
@@ -132,12 +134,32 @@ import type {
 const onboardingStore = useOnboardingStore();
 const { isLoading } = usePageLoader();
 const themeStore = useThemeStore();
+const notificationsStore = useNotificationsStore();
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
 const tourStepHighlights = ref<ITourStepHighlight[]>([]);
 const tourHighlightTopBoundary = ref(0);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
 const TOUR_TARGET_VISIBILITY_TOLERANCE = 1;
+
+// Используем общий стек уведомлений и штатное действие обновления страницы.
+watch(
+  isNewBuildAvailable,
+  available => {
+    if (!available) return;
+
+    notificationsStore.addUserActionNotified({
+      id: 'app-build-update',
+      title: 'Доступна новая версия приложения',
+      message: 'Сохраните изменения и обновите страницу.',
+      type: 'i',
+      icon: 'info',
+      persistent: true,
+      reload: true
+    });
+  },
+  { immediate: true }
+);
 const TOUR_TABLE_HEADER_HIGHLIGHT_INSET = 1;
 const TOUR_STEP_HIGHLIGHT_GAP = 1;
 const TOUR_HEADER_SELECTOR = '[data-tour-id="AppHeader"]';
