@@ -198,6 +198,7 @@ onUnmounted(() => {
 
 <style scoped>
 .release-notes-dialog {
+  grid-template-columns: minmax(0, 1fr);
   width: 640px;
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 32px);
