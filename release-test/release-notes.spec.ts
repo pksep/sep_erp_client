@@ -64,6 +64,7 @@ afterEach(() => {
 it('offers only the newest release and dismisses it without navigation', async () => {
   await open('2.8.0');
   expect(wrapper.text()).toContain('Доступна версия 2.10.0');
+  expect(wrapper.get('h2 strong').text()).toBe(release.version);
   expect(wrapper.text()).toContain('Обновить');
   await wrapper.get('[aria-label="Закрыть"]').trigger('click');
   await flushPromises();
@@ -72,11 +73,26 @@ it('offers only the newest release and dismisses it without navigation', async (
 });
 
 it('shows an already loaded release even with an empty list', async () => {
+  release.version = '12.30.405';
   release.notes = [];
-  await open('2.10.0');
-  expect(wrapper.text()).toContain('ERP обновлена до версии 2.10.0');
-  expect(wrapper.find('ul').exists()).toBe(false);
+  await open('12.30.405');
+  expect(wrapper.get('h2').text()).toBe('ERP обновлена до версии 12.30.405');
+  expect(wrapper.get('h2 strong').text()).toBe('12.30.405');
+  expect(wrapper.find('ol').exists()).toBe(false);
+  expect(wrapper.find('h3').exists()).toBe(false);
   expect(wrapper.text()).toContain('Понятно');
+});
+
+it('groups numbered items by screen and keeps older unlabelled notes under СЭП', async () => {
+  release.notes = ['Старая запись.', 'Доска задач: Есть поиск.', 'СЭП: Печать: доступна.', 'Доска задач: Есть фильтр.', 'CRM: '];
+  await open('2.8.0');
+
+  const sections = wrapper.findAll('section');
+  expect(sections.map(section => section.get('h3').text())).toEqual(['СЭП', 'Доска задач']);
+  expect(sections.map(section => section.findAll('ol > li').map(item => item.text()))).toEqual([
+    ['Старая запись.', 'Печать: доступна.'],
+    ['Есть поиск.', 'Есть фильтр.']
+  ]);
 });
 
 it('respects the account receipt and rechecks on account change', async () => {

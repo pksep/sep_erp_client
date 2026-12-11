@@ -30,14 +30,14 @@ test('release tag, reviewed wording and saved snapshot agree after semantic-rele
       nextRelease:{version:'1.1.0',gitHead:deployed}};
     const preview = await import('./collect.mjs?preview');
     await preview.generateNotes({preview:true},ctx);
-    await writeFile('release/editorial.json', JSON.stringify({...preview.editorialDraft(), notes:['В реестре появился поиск.']}));
+    await writeFile('release/editorial.json', JSON.stringify({...preview.editorialDraft(), notes:['Доска задач: В реестре появился поиск.']}));
     const plugin = await import('./collect.mjs?publishing');
     const notes = await plugin.generateNotes({},ctx);
-    assert.equal(notes,'- В реестре появился поиск.');
+    assert.equal(notes,'### Доска задач\n\n1. В реестре появился поиск.');
     await plugin.prepare({},ctx);
     ctx.nextRelease.gitHead = releaseCommit;
     assert.equal(await plugin.generateNotes({},ctx),notes);
-    assert.deepEqual(JSON.parse(await readFile('release/production.json')).notes,['В реестре появился поиск.']);
+    assert.deepEqual(JSON.parse(await readFile('release/production.json')).notes,['Доска задач: В реестре появился поиск.']);
   } finally {
     globalThis.fetch = originalFetch;
     process.chdir(origin);

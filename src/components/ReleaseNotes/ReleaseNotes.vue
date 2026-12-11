@@ -2,9 +2,10 @@
   <YModal
     v-if="release"
     aria-labelledby="erp-release-title"
+    class="release-notes-dialog"
     data-testid="ReleaseNotes"
     position="center"
-    width="min(480px, calc(100vw - 32px))"
+    width="100%"
     :open="true"
     @close="dismiss(false)"
   >
@@ -12,7 +13,7 @@
       <header class="release-notes__header">
         <h2 id="erp-release-title">
           {{ needsReload ? 'Доступна версия' : 'ERP обновлена до версии' }}
-          {{ release.version }}
+          <strong class="release-notes__version">{{ release.version }}</strong>
         </h2>
         <button
           aria-label="Закрыть"
@@ -23,10 +24,16 @@
           ×
         </button>
       </header>
-      <ul v-if="release.notes.length">
-        <li v-for="note in release.notes" :key="note">{{ note }}</li>
-      </ul>
+      <div v-if="sections.length" class="release-notes__sections">
+        <section v-for="section in sections" :key="section.title">
+          <h3>{{ section.title }}</h3>
+          <ol>
+            <li v-for="note in section.notes" :key="note">{{ note }}</li>
+          </ol>
+        </section>
+      </div>
       <YButton
+        class="release-notes__action"
         data-testid="ReleaseNotes-Action"
         type="primary"
         @click="dismiss(needsReload)"
@@ -41,6 +48,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import serverApi from '@/utils/api/server-api';
+import { releaseSections } from './areas.mjs';
 import { compareVersions, parseRelease } from './release';
 import type { ErpRelease } from './interface/release';
 
@@ -50,6 +58,7 @@ const loadedVersion =
   document.querySelector<HTMLMetaElement>('meta[name="erp-release"]')
     ?.content ?? '';
 const release = ref<ErpRelease | null>(null);
+const sections = computed(() => releaseSections(release.value?.notes ?? []));
 const needsReload = computed(
   () => !!release.value && release.value.version !== loadedVersion
 );
@@ -188,38 +197,114 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.release-notes-dialog {
+  grid-template-columns: minmax(0, 1fr);
+  width: 640px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+}
 .release-notes {
-  display: grid;
-  gap: 20px;
-  padding: 24px;
+  --release-inset: clamp(20px, 5vw, 32px);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
   color: var(--text-primary);
 }
 .release-notes__header {
+  position: relative;
+  flex: none;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  box-sizing: border-box;
+  aspect-ratio: 5 / 2;
+  min-height: 148px;
+  padding: 16px var(--release-inset);
+  background:
+    linear-gradient(90deg, #04152d 5%, rgb(4 21 45 / 76%) 30%, transparent 58%),
+    #04152d url('@/assets/img/erp-release-cover.webp') right center / auto 100%
+      no-repeat;
+  color: #fff;
 }
 .release-notes h2 {
   margin: 0;
-  font-size: 20px;
+  width: 58%;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
 }
-.release-notes ul {
-  margin: 0;
-  padding-inline-start: 22px;
+.release-notes__version {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(34px, 8vw, 54px);
+  line-height: 1.1;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.release-notes__sections {
+  display: grid;
+  gap: 20px;
+  min-height: 0;
+  margin: 24px var(--release-inset) 0;
   max-height: 48vh;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
+.release-notes h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.release-notes ol {
+  margin: 0;
+  padding-inline-start: 24px;
+  list-style: decimal outside;
+}
 .release-notes li + li {
   margin-top: 8px;
 }
+.release-notes__action {
+  flex: none;
+  margin: 24px var(--release-inset) var(--release-inset);
+  justify-content: center;
+  text-align: center;
+}
 .release-notes__close {
-  background: transparent;
-  color: inherit;
-  border: 0;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 6px;
+  background: rgb(7 26 51 / 85%);
+  color: #fff;
   cursor: pointer;
   font-size: 24px;
   line-height: 1;
+}
+.release-notes__close:hover {
+  background: #071a33;
+}
+.release-notes__close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-height: 460px) {
+  .release-notes {
+    --release-inset: 16px;
+  }
+  .release-notes__header {
+    aspect-ratio: auto;
+    min-height: clamp(90px, 30dvh, 132px);
+    padding-block: 10px;
+  }
+  .release-notes__version {
+    font-size: 30px;
+  }
 }
 </style>
