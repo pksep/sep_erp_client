@@ -75,8 +75,21 @@ it('shows an already loaded release even with an empty list', async () => {
   release.notes = [];
   await open('2.10.0');
   expect(wrapper.text()).toContain('ERP обновлена до версии 2.10.0');
-  expect(wrapper.find('ul').exists()).toBe(false);
+  expect(wrapper.find('ol').exists()).toBe(false);
+  expect(wrapper.find('h3').exists()).toBe(false);
   expect(wrapper.text()).toContain('Понятно');
+});
+
+it('groups numbered items by screen and keeps older unlabelled notes under СЭП', async () => {
+  release.notes = ['Старая запись.', 'Доска задач: Есть поиск.', 'СЭП: Печать: доступна.', 'Доска задач: Есть фильтр.', 'CRM: '];
+  await open('2.8.0');
+
+  const sections = wrapper.findAll('section');
+  expect(sections.map(section => section.get('h3').text())).toEqual(['СЭП', 'Доска задач']);
+  expect(sections.map(section => section.findAll('ol > li').map(item => item.text()))).toEqual([
+    ['Старая запись.', 'Печать: доступна.'],
+    ['Есть поиск.', 'Есть фильтр.']
+  ]);
 });
 
 it('respects the account receipt and rechecks on account change', async () => {

@@ -3,20 +3,13 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import {
+  defaultArea, releaseSections, serviceAreas, splitReleaseNote
+} from '../../src/components/ReleaseNotes/areas.mjs';
 
-export const services = [
-  'sep_erp_client',
-  'sep_erp_server',
-  'crm-server',
-  'board_server',
-  'knowledge-base',
-  'sep-calendar',
-  'notifications',
-  'comments',
-  'sep-auth'
-];
+export const services = Object.keys(serviceAreas);
 
-const client = services[0];
+const client = 'sep_erp_client';
 const snapshotPath = 'release/production.json';
 const shaPattern = /^[a-f0-9]{40}$/;
 const receiptPattern = /^<!-- erp-release-notes:v1 ([A-Za-z0-9+/=]+) -->/;
@@ -208,11 +201,30 @@ export function groupFeatures(entries) {
               (links.has(source.url) || source.links.has(url))
           )
       );
-    const source = { url, links, repo: entry.repo };
+    const area = lines.length === 1 ? splitReleaseNote(lines[0]).area : undefined;
+    const source = { url, links, repo: entry.repo, area };
     if (group) group.sources.push(source);
     else groups.push({ lines, sources: [source] });
   }
-  return [...new Set(groups.flatMap(group => group.lines))];
+  // Для общей функции берём формулировку клиента и раздел, видимый сотруднику.
+  const labeled = new Map();
+  for (const { lines, sources } of groups) {
+    const area = sources.find(source => source.area)?.area ??
+      sources.map(source => serviceAreas[source.repo]).find(title => title !== defaultArea) ??
+      defaultArea;
+
+    for (const line of lines) {
+      const note = splitReleaseNote(line);
+      if (!note.text) continue;
+
+      const title = note.area ?? area;
+      if (!labeled.has(line) || labeled.get(line).title === defaultArea) {
+        labeled.set(line, { title, text: note.text });
+      }
+    }
+  }
+
+  return [...new Set(Array.from(labeled.values(), note => note.title + ': ' + note.text))];
 }
 
 let candidate;
@@ -284,9 +296,13 @@ export async function generateNotes(options, context) {
 
 function markdownNotes(notes) {
   // Escape Markdown syntax and HTML in the public GitHub release. The UI renders plain text.
-  return notes
-    .map(note => '- ' + note.replace(/[\\`*_{}\[\]()<>#!|]/g, '\\$&'))
-    .join('\n');
+  return releaseSections(notes).map(section => {
+    const items = section.notes.map((note, index) =>
+      (index + 1) + '. ' + note.replace(/[\\`*_{}\[\]()<>#!|]/g, '\\$&')
+    );
+
+    return '### ' + section.title + '\n\n' + items.join('\n');
+  }).join('\n\n');
 }
 
 export async function prepare(_, context) {

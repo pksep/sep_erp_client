@@ -23,10 +23,16 @@
           ×
         </button>
       </header>
-      <ul v-if="release.notes.length">
-        <li v-for="note in release.notes" :key="note">{{ note }}</li>
-      </ul>
+      <div v-if="sections.length" class="release-notes__sections">
+        <section v-for="section in sections" :key="section.title">
+          <h3>{{ section.title }}</h3>
+          <ol>
+            <li v-for="note in section.notes" :key="note">{{ note }}</li>
+          </ol>
+        </section>
+      </div>
       <YButton
+        class="release-notes__action"
         data-testid="ReleaseNotes-Action"
         type="primary"
         @click="dismiss(needsReload)"
@@ -41,6 +47,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import serverApi from '@/utils/api/server-api';
+import { releaseSections } from './areas.mjs';
 import { compareVersions, parseRelease } from './release';
 import type { ErpRelease } from './interface/release';
 
@@ -50,6 +57,7 @@ const loadedVersion =
   document.querySelector<HTMLMetaElement>('meta[name="erp-release"]')
     ?.content ?? '';
 const release = ref<ErpRelease | null>(null);
+const sections = computed(() => releaseSections(release.value?.notes ?? []));
 const needsReload = computed(
   () => !!release.value && release.value.version !== loadedVersion
 );
@@ -204,15 +212,29 @@ onUnmounted(() => {
   margin: 0;
   font-size: 20px;
 }
-.release-notes ul {
-  margin: 0;
-  padding-inline-start: 22px;
+.release-notes__sections {
+  display: grid;
+  gap: 16px;
   max-height: 48vh;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
+.release-notes h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.release-notes ol {
+  margin: 0;
+  padding-inline-start: 24px;
+  list-style: decimal outside;
+}
 .release-notes li + li {
   margin-top: 8px;
+}
+.release-notes__action {
+  justify-content: center;
+  text-align: center;
 }
 .release-notes__close {
   background: transparent;

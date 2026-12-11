@@ -51,7 +51,7 @@ test('server PR enters the first cut after its actual rollout and only once', as
   const early = await collect(api({}), prior, '1.0.1', before);
   assert.deepEqual(early.notes, []);
   const next = await collect(api({ comments: after }), early, '1.1.0', after);
-  assert.deepEqual(next.notes, ['Фото доступно в карточке.']);
+  assert.deepEqual(next.notes, ['Комментарии: Фото доступно в карточке.']);
   assert.deepEqual(
     (await collect(api({ comments: after }), next, '1.1.1', after)).notes,
     []
@@ -75,7 +75,23 @@ test('cross-repo references merge a single feature, unrelated and multi-feature 
     },
     { repo: 'comments', pull, lines: ['Перенос задачи.', 'Поиск комментария.'] }
   ]);
-  assert.deepEqual(lines, ['Перенос задачи.', 'Поиск комментария.']);
+  assert.deepEqual(lines, ['Доска задач: Перенос задачи.', 'Комментарии: Поиск комментария.']);
+});
+
+test('one client PR can describe different screens; plain colons stay in the description', () => {
+  const lines = groupFeatures([{
+    repo: 'sep_erp_client', pull, lines: [
+      'Доска задач: В карточке появились вложения.',
+      'Уведомления: Можно выбрать канал.',
+      'Новый статус: готово.'
+    ]
+  }]);
+
+  assert.deepEqual(lines, [
+    'Доска задач: В карточке появились вложения.',
+    'Уведомления: Можно выбрать канал.',
+    'СЭП: Новый статус: готово.'
+  ]);
 });
 
 test('tag uses an immediate verified snapshot even if the periodic receipt still points to an old deployment', async () => {
@@ -85,7 +101,7 @@ test('tag uses an immediate verified snapshot even if the periodic receipt still
     return api({})(repo, route);
   };
   assert.deepEqual((await collect(get, prior, '1.0.1', before, live)).notes, [
-    'Фото доступно в карточке.'
+    'Комментарии: Фото доступно в карточке.'
   ]);
   await assert.rejects(
     collect(get, prior, '1.0.1', before, {}),
