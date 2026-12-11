@@ -10,6 +10,7 @@
     :is-disabled-add="state.isDisabledAdd"
     :list="getListMaterial"
     :open-modal="state.openModal"
+    :selected-row-offset="props.selectedRowOffset"
     :title
     @response="response"
     @response-add="responseAdd"

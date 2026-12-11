@@ -19,6 +19,10 @@ export interface ISpecificationProps extends IDataTestidProp {
   isDemonstration?: boolean;
 }
 
+export interface ISpecificationTableProps extends ISpecificationProps {
+  continuousNumbering?: boolean;
+}
+
 export interface ISpecificationEmit {
   (e: 'unmountResponseList', value: any): void;
   (e: 'unmount-draggable-list', data: specificationItemsType[]): void;

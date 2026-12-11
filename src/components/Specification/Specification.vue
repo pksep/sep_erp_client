@@ -30,6 +30,7 @@
     </div>
     <TableSpecification
       ref="refTableSpecification"
+      continuous-numbering
       :data-testid="`${removeLastPart(props.dataTestid)}-TableSpecification-${toPascalCase(props.type)}`"
       :disabled
       :table-specification="state.tableSpecification"
@@ -85,6 +86,7 @@
       :relative-cbed-id="
         props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
       "
+      :selected-row-offset="0"
       @respons-cbed="responsCbed"
       @unmount="closeCbedModal"
     />
@@ -93,6 +95,7 @@
       :data-testid="`Specification-ModalBaseDetal`"
       :get-list-detal="true"
       :list-detal="state.listDetal"
+      :selected-row-offset="sectionRowOffsets[1] ?? 0"
       @unmount="closeDetalModal"
       @unmount-response-detal="responsDetal"
     />
@@ -103,6 +106,11 @@
       :get-one-material="false"
       :instan-material="state.instanMaterial"
       :list-material="state.listMaterial"
+      :selected-row-offset="
+        sectionRowOffsets[
+          state.instanMaterial === 2 ? 2 : materialGroupIndex
+        ] ?? 0
+      "
       :title="state.modalLabel"
       @respons-material="unmountMaterial"
       @unmount="closeMaterialModal"
@@ -119,7 +127,7 @@
 
 <script setup lang="ts">
 import { isEqual, random } from 'lodash';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
@@ -133,6 +141,7 @@ import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import { useRoute } from 'vue-router';
 import useSpecification from '@/api/specification';
+import { getSpecificationRowOffsets } from '@/extensions/items/table-specification-items';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const route = useRoute();
@@ -212,6 +221,16 @@ const state = reactive({
   ]
 });
 
+/** Использует ту же нумерацию разделов, что и основная таблица. */
+const sectionRowOffsets = computed((): number[] =>
+  getSpecificationRowOffsets(state.tableSpecification ?? [])
+);
+
+/** В спецификации детали расходные материалы образуют единственный раздел. */
+const materialGroupIndex = computed((): number =>
+  props.type === ActionEntityTypes.detal ? 0 : 3
+);
+
 /**
  * Создает независимую копию списка для отката состояния модального окна.
  */
@@ -225,6 +244,7 @@ const cloneList = <T,>(list: T[] = []): T[] => {
  */
 const createCbed = (): void => {
   // Запоминаем последнее подтвержденное состояние перед новой сессией выбора.
+  state.listCbed = cloneList(state.tableSpecification?.[0]?.entities);
   state.modalSession.cbed.snapshot = cloneList(state.listCbed);
   state.modalSession.cbed.isSaved = false;
 
@@ -239,6 +259,7 @@ const createCbed = (): void => {
  */
 const createDetal = (): void => {
   // Запоминаем последнее подтвержденное состояние перед новой сессией выбора.
+  state.listDetal = cloneList(state.tableSpecification?.[1]?.entities);
   state.modalSession.detal.snapshot = cloneList(state.listDetal);
   state.modalSession.detal.isSaved = false;
 
@@ -252,6 +273,22 @@ const createDetal = (): void => {
  * Открывает модальное окно выбора материала нужного типа и сохраняет исходный список.
  */
 const createMaterial = (id: number): void => {
+  // Берём текущий порядок обоих разделов материалов из основной таблицы.
+  state.listMaterial = [
+    {
+      entries: cloneList(
+        state.tableSpecification?.[materialGroupIndex.value]?.entities
+      ),
+      instan: 3
+    }
+  ];
+  if (props.type !== ActionEntityTypes.detal) {
+    state.listMaterial.unshift({
+      entries: cloneList(state.tableSpecification?.[2]?.entities),
+      instan: 2
+    });
+  }
+
   // Запоминаем последнее подтвержденное состояние перед новой сессией выбора.
   state.modalSession.material.snapshot = cloneList(state.listMaterial);
   state.modalSession.material.isSaved = false;
@@ -474,12 +511,7 @@ watch(
 const initFetch = async () => {
   state.tableSpecification = props.tableSpecification;
 
-  if (props.type === ActionEntityTypes.detal) {
-    state.listMaterial = [
-      { entries: state.tableSpecification[0]?.entities, instan: 3 }
-    ];
-    return;
-  }
+  if (props.type === ActionEntityTypes.detal) return;
   if (props.tableSpecification?.length) {
     const attributes = await fetchGetAttributesFromIds({
       cbedIds:
@@ -527,13 +559,6 @@ const initFetch = async () => {
         };
       }
     );
-
-    state.listCbed = state.tableSpecification[0]?.entities;
-    state.listDetal = state.tableSpecification[1]?.entities?.map(item => item);
-    state.listMaterial = [
-      { entries: state.tableSpecification[2]?.entities, instan: 2 },
-      { entries: state.tableSpecification[3]?.entities, instan: 3 }
-    ];
   }
 };
 

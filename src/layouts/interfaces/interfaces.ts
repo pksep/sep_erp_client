@@ -50,6 +50,7 @@ export interface IBaseModalProps extends IDataTestidProp {
   isDisabledAdd?: boolean | null;
   relativeCbedId?: number;
   boxFields?: string[];
+  selectedRowOffset?: number;
   title: string;
   isDesignationPossibleToEdit?: boolean;
   // isCustomTableUpdate нужен, если добавление и удаление элементов происходит в родительском компоненте
