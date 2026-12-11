@@ -45,6 +45,7 @@ export interface IModalBaseDetalProps extends IDataTestidProp {
   getListDetal?: boolean;
   listDetal?: IListDetalType[];
   get_one?: boolean;
+  selectedRowOffset?: number;
 }
 
 export interface ITableDetalProps extends IDataTestidProp {

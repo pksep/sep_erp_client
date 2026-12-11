@@ -12,6 +12,7 @@ export interface IModalBaseCbedProps extends IDataTestidProp, IYModal {
   getOne?: boolean;
   relativeCbedId?: number;
   parentCbeds?: ModelCbed[];
+  selectedRowOffset?: number;
 }
 
 export interface IModalCbedProps extends IYModal, IDataTestidProp {

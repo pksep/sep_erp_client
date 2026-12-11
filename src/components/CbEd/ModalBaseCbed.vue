@@ -9,6 +9,7 @@
     :list="props.listCbed"
     :open-modal="state.openModal"
     :relative-cbed-id="props.relativeCbedId"
+    :selected-row-offset="props.selectedRowOffset"
     @response="response"
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
