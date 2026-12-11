@@ -1,0 +1,94 @@
+name: ERP Release Notes
+
+on:
+  push:
+    tags:
+      - 'erp-v*'
+  workflow_dispatch:
+    inputs:
+      from_tag:
+        description: 'Начальный тег, без его изменений'
+        type: string
+      to_tag:
+        description: 'Конечный тег, включая его изменения'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: erp-release-notes
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout client
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Checkout server
+        uses: actions/checkout@v4
+        with:
+          repository: pksep/sep_erp_server
+          path: erp-release-sources/sep_erp_server
+          token: ${{ secrets.ERP_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Checkout board
+        uses: actions/checkout@v4
+        with:
+          repository: pksep/board_server
+          path: erp-release-sources/board_server
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Checkout notifications
+        uses: actions/checkout@v4
+        with:
+          repository: pksep/notifications
+          path: erp-release-sources/notifications
+          token: ${{ secrets.ERP_RELEASE_READ_TOKEN }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Checkout comments
+        uses: actions/checkout@v4
+        with:
+          repository: pksep/comments
+          path: erp-release-sources/comments
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Summarize pull requests between ERP release tags
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ERP_RELEASE_READ_TOKEN: ${{ secrets.ERP_RELEASE_READ_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RELEASE_NOTES_MODEL: ${{ vars.RELEASE_NOTES_MODEL }}
+          FROM_TAG: ${{ inputs.from_tag }}
+          TO_TAG: ${{ inputs.to_tag || github.ref_name }}
+        run: node scripts/generate-release-notes.mjs "$FROM_TAG" "$TO_TAG"
+
+      - name: Publish notes to main
+        run: |
+          if git diff --quiet -- RELEASE_NOTES.md; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add RELEASE_NOTES.md
+          git commit -m 'docs(release): обновить сводку ERP [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main

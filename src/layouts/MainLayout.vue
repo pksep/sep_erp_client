@@ -62,6 +62,14 @@
         />
         <router-view />
       </div>
+      <ReleaseNotesDialog
+        :key="authStore._sessionRevision"
+        :ready="
+          permissionsStore.isLoaded &&
+          !isLoading &&
+          !onboardingStore.isTourRunning
+        "
+      />
     </div>
     <template v-if="!state.renderApplication">
       <Authorization />
@@ -75,8 +83,11 @@ import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft.vue';
 import Authorization from '@/views/Authorization';
 import PushNotification from '@/UI/NotificationPortal.vue';
+import ReleaseNotesDialog from '@/components/ReleaseNotes/ReleaseNotesDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import {
@@ -94,6 +105,8 @@ import { useProductionRecalculationNotification } from '@/extensions/use-product
 import { getAppsPageTitle } from '@/views/MobileApps/revision-types';
 
 const authStore = useAuthStore();
+const onboardingStore = useOnboardingStore();
+const permissionsStore = usePermissionsStore();
 
 useCentralSessionHeartbeat();
 useUserActivity();
