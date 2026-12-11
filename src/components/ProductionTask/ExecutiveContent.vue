@@ -102,7 +102,7 @@
           :disabled="props.queueBusy"
           :starts="queueRowStarts"
           :viewport="tableRef?.scrollWrapperRef?.slotRef"
-          @change="emit('queue-start-change', $event)"
+          @change="handleQueueStartChange"
         />
         <YSearch
           v-model="state.searchValue"
@@ -158,7 +158,12 @@
                   <!-- drag -->
                   <YTableTd
                     class="executive-table__td drag-handle"
-                    :aria-disabled="props.queueBusy || undefined"
+                    :aria-disabled="
+                      props.queueBusy ||
+                      (props.resourceQueueEnabled &&
+                        !canMoveQueuePosition(position)) ||
+                      undefined
+                    "
                     :class="{
                       'drag-handle_active':
                         !props.queueBusy &&
@@ -181,7 +186,7 @@
                       :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                     >
                       <YIcon
-                        v-if="!position.isCnc"
+                        color="var(--text-light-color)"
                         name="move"
                         :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
                       />
@@ -192,9 +197,7 @@
                   <YTableTd
                     class="executive-table__td center"
                     :data-testid="`${dataTestid}-Row${position.id}-Popover`"
-                    @click.stop="
-                      togglePopover(position.operationPositionId, $event)
-                    "
+                    @click.stop="togglePopover(getPopoverKey(position), $event)"
                   >
                     <div
                       class="executive-table__wrapper"
@@ -204,7 +207,7 @@
                         class="executive-table__popover"
                         :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
                         :is-show="
-                          statePopover.popoverOpen[position.operationPositionId]
+                          statePopover.popoverOpen[getPopoverKey(position)]
                         "
                         :options="[
                           {
@@ -230,9 +233,9 @@
                           ...getManualStartTimeOptions(position)
                         ]"
                         @click.stop="
-                          togglePopover(position.operationPositionId, $event)
+                          togglePopover(getPopoverKey(position), $event)
                         "
-                        @close="closePopover(position.operationPositionId)"
+                        @close="closePopover(getPopoverKey(position))"
                       />
                     </div>
                   </YTableTd>
@@ -396,6 +399,7 @@ import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
   getVisibleExcelColumnDefinitions,
+  openInNewTab,
   ProductionTaskUserExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
 import {
@@ -443,7 +447,9 @@ import { getExecutiveDisplayRows } from './utils/executive-display-rows';
 import {
   applyResourceQueueOrder,
   getQueueCompletionRef,
-  getQueueCompletionRefFromOperations
+  getQueueCompletionRefFromOperations,
+  getResourceQueueRefKey,
+  isSameResourceQueueRef
 } from './utils/resource-queue-order';
 import type {
   IExecutiveDisplayMoveEvent,
@@ -577,6 +583,13 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
 /** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
 const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 
+/** Изолирует меню каждой операции и её доли независимо от совпадения изделия и ПЗ. */
+const getPopoverKey = (position: IExecutiveContentItem): string =>
+  getResourceQueueRefKey({
+    operationPositionId: position.operationPositionId,
+    assignmentId: position.assignmentId ?? null
+  });
+
 /** Локальная очередь включает задачу при переносе; общий перенос ПЗ сохраняет свои ограничения. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
   canMoveQueueDrag() &&
@@ -588,7 +601,9 @@ const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
           (event.draggedContext.element.kind !== 'production' ||
             event.draggedContext.element.key !==
               event.relatedContext.element.key) &&
-          canMoveQueueRow(event.relatedContext.element)
+          (canMoveQueueRow(event.relatedContext.element) ||
+            (event.relatedContext.element.kind === 'production' &&
+              event.relatedContext.element.position.isCnc))
       )
     : event.draggedContext.element.kind === 'production' &&
       event.relatedContext.element?.kind !== 'additional');
@@ -780,7 +795,7 @@ const getDecompositionOptions = (
         // Сохраняем проверку остатка при программном вызове пункта меню.
         if (position.transferableQuantity <= 0) return;
 
-        closePopover(position.operationPositionId);
+        closePopover(getPopoverKey(position));
         emit('unmount-decompose', position.productionTaskId, position.id);
       }
     }
@@ -891,10 +906,18 @@ const displayRows = computed<IExecutiveDisplayRow[]>({
 const queueRowStarts = computed(() =>
   displayRows.value.map(row =>
     row.kind === 'production'
-      ? row.position.startTimeValue
+      ? row.position.isCnc
+        ? null
+        : row.position.startTimeValue
       : row.row.startTimeValue
   )
 );
+
+/** Сохраняет выбранный промежуток даже между работами с одинаковым началом. */
+const handleQueueStartChange = (start: Date, index: number): void => {
+  const row = displayRows.value[index];
+  if (row) emit('queue-start-change', start, queueRowRef(row));
+};
 
 /** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
 const queueStartSlot = computed<number | null>(() => {
@@ -906,7 +929,12 @@ const queueStartSlot = computed<number | null>(() => {
     props.queueStart,
     queueRowStarts.value,
     sort.number === 1 && sort.sortDesc === true,
-    props.hasMorePositions
+    props.hasMorePositions,
+    props.queueStartBefore
+      ? displayRows.value.findIndex(row =>
+          isSameResourceQueueRef(queueRowRef(row), props.queueStartBefore)
+        )
+      : undefined
   );
 });
 
@@ -1375,14 +1403,16 @@ const renderEquipmentCell = (data: {
                       {
                         class: 'executive-table__executer link',
                         onClick: (): void => {
-                          // Открываем задания оборудования штатным маршрутом.
-                          void router.push({
+                          // Открываем задания оборудования в новой вкладке.
+                          const route = router.resolve({
                             name: 'task-by-equipment',
                             params: {
                               taskId: 'null',
                               equipmentId: data.position.responsibleEquipment.id
                             }
                           });
+
+                          openInNewTab(route.fullPath);
                         }
                       },
                       data.position.responsibleEquipment.name
@@ -1741,6 +1771,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                   {
                     'operation-path-work-start--employee': data.position.isCnc
                   },
+                  'operation-path-work-start',
                   getOperationPathWorkStartBorderClass(
                     data.position.workStartCalcType,
                     data.position.isManualStartTime,
@@ -2762,7 +2793,8 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
     if (
       !targetRow ||
       !canMoveQueueRow(val.moved.element) ||
-      !canMoveQueueRow(targetRow)
+      (!canMoveQueueRow(targetRow) &&
+        !(targetRow.kind === 'production' && targetRow.position.isCnc))
     ) {
       pendingDisplayRows.value = null;
       return;
@@ -2770,6 +2802,8 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
     emit('resource-queue-move', {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
+      externalTarget:
+        targetRow.kind === 'production' && targetRow.position.isCnc,
       relativeTarget:
         targetRow.kind === 'production'
           ? targetRow.position.workStartCalcType !==
@@ -2988,15 +3022,17 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
 };
 
 /**
- * Открывает страницу заданий выбранного исполнителя.
+ * Открывает страницу заданий выбранного исполнителя в новой вкладке.
  * @param id - Идентификатор назначенного сотрудника.
  */
 const handleClickOnUser = (id: number): void => {
   // Используем общий список заданий сотрудника без ограничения по одному ПЗ.
-  void router.push({
+  const route = router.resolve({
     name: 'task-by-user',
     params: { taskId: 'null', userId: id }
   });
+
+  openInNewTab(route.fullPath);
 };
 
 /** Открывает родительские ПЗ только при разрешённом просмотре заданий. */

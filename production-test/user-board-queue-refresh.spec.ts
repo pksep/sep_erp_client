@@ -134,6 +134,45 @@ beforeEach(async (): Promise<void> => {
 });
 
 describe('обновление общей ёлочки после изменений Board', (): void => {
+  it('переносит линию с точными секундами без сдвига работ, а календарь сохраняет прежний режим', async (): Promise<void> => {
+    const boundary = new Date('2026-12-02T07:35:36.123Z');
+    api.saveStart.mockResolvedValue({ id: 1, time: boundary.toISOString() });
+    api.start.mockResolvedValue({ id: 1, time: boundary.toISOString() });
+    const table = page.getComponent({ name: 'ExecutiveContent' });
+    const before = { operationPositionId: 8, assignmentId: null };
+    api.queue.mockResolvedValue({ ...snapshot(), queueStartBefore: before });
+    table.vm.$emit('queue-start-change', boundary, before);
+    table.vm.$emit('queue-start-change', boundary, before);
+    await flushPromises();
+
+    expect(api.saveStart).toHaveBeenCalledTimes(1);
+    expect(api.saveStart).toHaveBeenCalledWith({
+      userId: 47,
+      time: boundary.toISOString(),
+      preserveQueueDates: true,
+      queueRevision: 1,
+      queueStartBefore: before
+    });
+    expect(table.props('queueStart')).toEqual(boundary);
+    expect(table.props('queueStartBefore')).toEqual(before);
+    expect(table.props('queueBusy')).toBe(false);
+
+    const calendarDate = new Date('2026-12-03T08:12:34Z');
+    const minute = new Date('2026-12-03T08:12:00Z');
+    api.saveStart.mockResolvedValue({ id: 1, time: minute.toISOString() });
+    api.start.mockResolvedValue({ id: 1, time: minute.toISOString() });
+    api.queue.mockResolvedValue(snapshot());
+    page
+      .getComponent('[data-testid="TaskByUser-Content-Automatic-DatePicter"]')
+      .vm.$emit('change', calendarDate);
+    await flushPromises();
+
+    expect(api.saveStart).toHaveBeenLastCalledWith({
+      userId: 47,
+      time: minute.toISOString()
+    });
+  });
+
   it('обновляет поле начала после завершения фонового пересчёта по отметке', async (): Promise<void> => {
     vi.useFakeTimers();
     try {

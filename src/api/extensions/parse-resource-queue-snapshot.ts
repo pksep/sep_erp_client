@@ -30,7 +30,9 @@ const resourceQueueTaskSchema = z.object({
 
 /** Расширяет прежний канонический разбор, сохраняя новые поля ответов. */
 export const resourceQueueSnapshotSchema = ResourceQueueSnapshotSchema.extend({
+  displayOrder: z.array(resourceQueueRefSchema).optional(),
   sourceAfter: resourceQueueRefSchema.nullable(),
+  queueStartBefore: resourceQueueRefSchema.optional(),
   sourcePosition: resourceQueueRefSchema
     .extend(queueDelayFields)
     .nullable()
@@ -55,6 +57,16 @@ export const parseResourceQueueSnapshot = (
     revision: result.revision,
     pending: result.pending,
     queueStart: result.queueStart,
+    displayOrder: result.displayOrder?.map(ref => ({
+      ...ref,
+      assignmentId: ref.assignmentId ?? null
+    })),
+    queueStartBefore: result.queueStartBefore
+      ? {
+          ...result.queueStartBefore,
+          assignmentId: result.queueStartBefore.assignmentId ?? null
+        }
+      : undefined,
     sourcePosition: result.sourcePosition
       ? {
           ...result.sourcePosition,

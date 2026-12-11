@@ -644,6 +644,54 @@ describe('локальная производственная очередь', (
     );
   });
 
+  it('переносит сборку перед ЧПУ-деталью и восстанавливает видимые места после пересчёта', async (): Promise<void> => {
+    const foreign = { operationPositionId: 99, assignmentId: 81 };
+    const displayOrder = [source, foreign, hidden, target];
+    api.fetchMoveResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      displayOrder
+    });
+    await queue.drag({
+      source,
+      target: foreign,
+      externalTarget: true,
+      placement: 'before',
+      order: displayOrder
+    });
+    await flushPromises();
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({
+      ...scope,
+      revision: 5,
+      source,
+      after: null,
+      displayTarget: { ref: foreign, placement: 'before' }
+    });
+    expect(queue.order.value).toBeNull();
+    expect(queue.displayOrder.value).toEqual(displayOrder);
+    expect(queue.confirmedOrder.value).toEqual([hidden, target]);
+    // Полный ответ сохраняет отдельные ссылки на доли, без участия детали в расчёте.
+    const parsed = parseResourceQueueSnapshot({ ...snapshot(), displayOrder });
+    expect(parsed.displayOrder).toEqual(displayOrder);
+  });
+
+  it('ищет пользовательского предшественника, пропуская несколько деталей оборудования', async (): Promise<void> => {
+    const foreign = { operationPositionId: 99, assignmentId: 81 };
+    await queue.drag({
+      source,
+      target: foreign,
+      externalTarget: true,
+      placement: 'after',
+      order: [hidden, foreign, source, target]
+    });
+    expect(api.fetchResourceQueue).not.toHaveBeenCalledWith({
+      ...scope,
+      source: foreign
+    });
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ source, after: hidden })
+    );
+  });
+
   it('использует один контракт для точки вставки из модалки', async (): Promise<void> => {
     await queue.load(source);
     await queue.move(source, target);

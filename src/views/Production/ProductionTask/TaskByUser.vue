@@ -156,44 +156,58 @@
                       :disabled="automaticTable.state.loader"
                     />
 
-                    <YButton
-                      class="task-by-user__queue-action no-print"
-                      data-testid="TaskByUser-ResetQueue"
-                      data-tour-id="TaskByUser-ResetQueue"
-                      size="small"
-                      title="Сбросить ручные даты и порядок текущего исполнителя"
-                      pill
-                      :disabled="
-                        resourceQueue.busy.value ||
-                        !resourceQueue.canReset.value ||
-                        !permissionsStore.canRequirement(
-                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
-                        )
-                      "
-                      :type="ButtonTypeEnum.primary"
-                      @click="resetLocalQueue"
+                    <YTooltip
+                      class="task-by-user__queue-action-tooltip no-print"
+                      data-testid="TaskByUser-QueueActionTooltip"
+                      hint="Сбросить ручные даты и порядок текущего исполнителя"
+                      position="top-center"
+                      :hint-gap="6"
                     >
-                      Сбросить порядок операций
-                    </YButton>
-                    <YButton
-                      class="task-by-user__queue-action no-print"
-                      data-testid="TaskByUser-FormQueue"
-                      data-tour-id="TaskByUser-FormQueue"
-                      size="small"
-                      title="Расставить все операции и задачи исполнителя от установленного начала работ"
-                      pill
-                      :disabled="
-                        resourceQueue.busy.value ||
-                        !resourceQueue.canForm.value ||
-                        !permissionsStore.canRequirement(
-                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
-                        )
-                      "
-                      :type="ButtonTypeEnum.primary"
-                      @click="formExecutorQueue"
+                      <YButton
+                        class="task-by-user__queue-action no-print"
+                        data-testid="TaskByUser-ResetQueue"
+                        data-tour-id="TaskByUser-ResetQueue"
+                        size="small"
+                        pill
+                        :disabled="
+                          resourceQueue.busy.value ||
+                          !resourceQueue.canReset.value ||
+                          !permissionsStore.canRequirement(
+                            PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                          )
+                        "
+                        :type="ButtonTypeEnum.primary"
+                        @click="resetLocalQueue"
+                      >
+                        Сбросить порядок операций
+                      </YButton>
+                    </YTooltip>
+                    <YTooltip
+                      class="task-by-user__queue-action-tooltip no-print"
+                      data-testid="TaskByUser-QueueActionTooltip"
+                      hint="Расставить все операции и задачи исполнителя от установленного начала работ"
+                      position="top-center"
+                      :hint-gap="6"
                     >
-                      Сформировать ёлочку
-                    </YButton>
+                      <YButton
+                        class="task-by-user__queue-action no-print"
+                        data-testid="TaskByUser-FormQueue"
+                        data-tour-id="TaskByUser-FormQueue"
+                        size="small"
+                        pill
+                        :disabled="
+                          resourceQueue.busy.value ||
+                          !resourceQueue.canForm.value ||
+                          !permissionsStore.canRequirement(
+                            PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                          )
+                        "
+                        :type="ButtonTypeEnum.primary"
+                        @click="formExecutorQueue"
+                      >
+                        Сформировать ёлочку
+                      </YButton>
+                    </YTooltip>
                     <SettingsChip
                       v-model="isOpen"
                       class="task-by-user__settings no-print"
@@ -223,11 +237,15 @@
                       :queue-busy="resourceQueue.busy.value"
                       :queue-order="
                         resourceQueue.order.value ??
-                        (automaticTable.state.sort.length === 0
-                          ? resourceQueue.confirmedOrder.value
-                          : null)
+                        (sortBoardAndProductionByStart &&
+                        resourceQueue.displayOrder.value
+                          ? resourceQueue.displayOrder.value
+                          : automaticTable.state.sort.length === 0
+                            ? resourceQueue.confirmedOrder.value
+                            : null)
                       "
                       :queue-start="savedQueueStart"
+                      :queue-start-before="resourceQueue.queueStartBefore.value"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen
@@ -240,7 +258,7 @@
                       @queue-operation-completed="
                         resourceQueue.refreshAfterCompletion
                       "
-                      @queue-start-change="handleChangeDate"
+                      @queue-start-change="handleMoveQueueStart"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-equipment="handleChangeEquipment"
@@ -461,7 +479,11 @@ import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNoti
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 
-import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
+import {
+  Button as YButton,
+  ButtonTypeEnum,
+  Tooltip as YTooltip
+} from '@pksep/yui';
 import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import {
   ReorderProductionTasksDtoZodType,
@@ -656,9 +678,11 @@ const automaticTable: TaskByUserTable = useTaskByUserTable({
   getQueueCalendar: () => ({ dailyWorkMinutes: resourceQueue.workdays.value }),
   getQueueOrder: () =>
     resourceQueue.order.value ??
-    (automaticTable.state.sort.length === 0
-      ? resourceQueue.confirmedOrder.value
-      : null),
+    (automaticTable.sortByStartTime.value && resourceQueue.displayOrder.value
+      ? resourceQueue.displayOrder.value
+      : automaticTable.state.sort.length === 0
+        ? resourceQueue.confirmedOrder.value
+        : null),
   filters: {
     /** Исключает ПЗ из строк, итогов, пагинации и экспорта при выборе задач досок. */
     get boardTasksOnly(): boolean {
@@ -1466,7 +1490,11 @@ const handleOpenSelectedVisible = (): void => {
  * Обновляет дату и время начала работ.
  * @param newDate - Новая дата из календаря.
  */
-const handleChangeDate = async (newDate: Date): Promise<void> => {
+const handleChangeDate = async (
+  newDate: Date,
+  preserveQueueDates = false,
+  queueStartBefore?: ResourceQueueRef
+): Promise<void> => {
   // Пустое значение сбрасывает дату в calendar composable.
   if (!newDate) {
     handleChange(null);
@@ -1480,24 +1508,46 @@ const handleChangeDate = async (newDate: Date): Promise<void> => {
   const minutes = newDate.getMinutes();
 
   // Создаем нормализованную дату без лишних секунд и миллисекунд.
-  const formattedDate = new Date(
-    newDate.getFullYear(),
-    newDate.getMonth(),
-    newDate.getDate(),
-    hours,
-    minutes
-  );
+  const formattedDate = preserveQueueDates
+    ? new Date(newDate)
+    : new Date(
+        newDate.getFullYear(),
+        newDate.getMonth(),
+        newDate.getDate(),
+        hours,
+        minutes
+      );
 
   // Повторный выбор той же минуты не требует пересчёта очереди.
-  if (date.value?.getTime() === formattedDate.getTime()) return;
+  if (!preserveQueueDates && date.value?.getTime() === formattedDate.getTime())
+    return;
 
   // Передаем дату в calendar composable.
   handleChange(formattedDate);
 
-  // Календарь и перенос границы сохраняют выбранную минуту одним способом.
-  await setTime();
+  // Линия меняет границу поверх дат, календарь переносит всю очередь.
+  await setTime(preserveQueueDates, queueStartBefore);
   // Общий сценарий обновляет также персональные даты задач после пересчёта очереди.
   await handleProductionTaskUpdated();
+};
+
+/** Сохраняет линию без сдвига работ и блокирует повторный перенос до ответа. */
+const handleMoveQueueStart = async (
+  newDate: Date,
+  before?: ResourceQueueRef
+): Promise<void> => {
+  if (
+    resourceQueue.busy.value ||
+    resourceQueue.confirmedRevision.value === null
+  )
+    return;
+
+  resourceQueue.busy.value = true;
+  try {
+    await handleChangeDate(newDate, true, before);
+  } finally {
+    resourceQueue.busy.value = false;
+  }
 };
 
 /** Сохраняет оборудование выбранной операции через штатный API назначения. */
@@ -1535,7 +1585,10 @@ const handleChangeEquipment = async (
 /**
  * Сохраняет время начала работ пользователя.
  */
-const setTime = async (): Promise<void> => {
+const setTime = async (
+  preserveQueueDates = false,
+  queueStartBefore?: ResourceQueueRef
+): Promise<void> => {
   const userId = Number(route.params.userId);
   const requestedTime = date.value.getTime();
 
@@ -1543,7 +1596,14 @@ const setTime = async (): Promise<void> => {
     // Сохраняем выбранное время для пользователя.
     const saved = await fetchSetStartTimeByUserId({
       userId,
-      time: date.value.toISOString()
+      time: date.value.toISOString(),
+      ...(preserveQueueDates
+        ? {
+            preserveQueueDates: true,
+            queueRevision: resourceQueue.confirmedRevision.value,
+            ...(queueStartBefore ? { queueStartBefore } : {})
+          }
+        : {})
     });
 
     // Запоздалый ответ не меняет другого пользователя или более новый выбор.
@@ -2283,6 +2343,15 @@ onUnmounted(() => {
 .task-by-user__queue-action {
   flex-shrink: 0;
   min-height: 44px;
+}
+
+.task-by-user__queue-action-tooltip {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+:global(.tooltip-yui-kit__hint[data-testid='TaskByUser-QueueActionTooltip']) {
+  border-radius: 8px;
 }
 
 .task-by-user__operations {

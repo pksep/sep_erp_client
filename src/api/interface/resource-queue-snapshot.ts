@@ -35,6 +35,8 @@ export interface ResourceQueueSnapshot extends ResourceQueueScope {
   revision: number;
   pending: boolean;
   queueStart: Date | null;
+  queueStartBefore?: ResourceQueueRef;
+  displayOrder?: ResourceQueueRef[];
   sourceAfter: ResourceQueueRef | null;
   sourcePosition?: ResourceQueuePosition | null;
   items: ResourceQueueItem[];
@@ -56,6 +58,7 @@ export interface ResourceQueuePreview extends ResourceQueueScope {
 export interface ResourceQueueMove extends ResourceQueueScope {
   source: ResourceQueueRef;
   after: ResourceQueueRef | null;
+  displayTarget?: { ref: ResourceQueueRef; placement: 'before' | 'after' };
   revision: number;
 }
 
@@ -81,6 +84,8 @@ export interface ResourceQueueDrag {
   placement: 'before' | 'after';
   /** При относительном начале соседняя работа задаёт место среди автоматических работ. */
   relativeTarget?: boolean;
+  /** Сосед отображается у пользователя, но планируется на оборудовании. */
+  externalTarget?: boolean;
   /** Видимые строки после переноса задают место вставки и сразу отображаются в таблице. */
   order?: ResourceQueueRef[];
 }

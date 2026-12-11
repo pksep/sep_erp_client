@@ -35,7 +35,9 @@ export const useResourceProductionQueue = (
   const busy = ref(false);
   const order = ref<ResourceQueueRef[] | null>(null);
   const confirmedOrder = ref<ResourceQueueRef[] | null>(null);
+  const displayOrder = ref<ResourceQueueRef[] | null>(null);
   const confirmedRevision = ref<number | null>(null);
+  const queueStartBefore = ref<ResourceQueueRef | null>(null);
   const restoring = ref(false);
   const canReset = ref(false);
   const canForm = ref(false);
@@ -65,6 +67,7 @@ export const useResourceProductionQueue = (
 
   /** Обновляет кнопки по сохранённому порядку всей очереди, а не видимым строкам. */
   const applyAvailability = (result: ResourceQueueSnapshot): void => {
+    queueStartBefore.value = result.queueStartBefore ?? null;
     // Вычисленные слоты после сброса не включают сброс; ручные правки разрешают оба действия.
     canReset.value = !result.pending && result.hasResettableChanges === true;
     canForm.value =
@@ -97,6 +100,7 @@ export const useResourceProductionQueue = (
         workdays.value = result.dailyWorkMinutes ?? {};
         if (!result.pending) {
           confirmedRevision.value = result.revision;
+          displayOrder.value = result.displayOrder ?? null;
           confirmedOrder.value = result.items.map(item => ({
             operationPositionId: item.operationPositionId,
             assignmentId: item.assignmentId,
@@ -177,7 +181,9 @@ export const useResourceProductionQueue = (
       snapshot.value = null;
       order.value = null;
       confirmedOrder.value = null;
+      displayOrder.value = null;
       confirmedRevision.value = null;
+      queueStartBefore.value = null;
       canReset.value = false;
       canForm.value = false;
       requestId++;
@@ -262,6 +268,7 @@ export const useResourceProductionQueue = (
       applyAvailability(result);
       if (!result.pending) {
         confirmedRevision.value = result.revision;
+        displayOrder.value = result.displayOrder ?? null;
         // Результат только что выполненного действия известен даже при совпадающих слотах.
         if (completedAction === 'form') {
           canForm.value = result.items.length === 0;
@@ -359,7 +366,7 @@ export const useResourceProductionQueue = (
       );
       const firstVisible = change.order?.[0];
       const visiblePredecessor =
-        targetIndex < 0 && change.relativeTarget
+        targetIndex < 0 && (change.relativeTarget || change.externalTarget)
           ? getVisibleQueuePredecessor(change, rows)
           : undefined;
       let predecessor: ResourceQueueRef | null;
@@ -378,24 +385,35 @@ export const useResourceProductionQueue = (
       } else if (visiblePredecessor !== undefined) {
         predecessor = visiblePredecessor;
       } else {
-        if (!change.relativeTarget)
+        if (change.externalTarget) {
+          // В единственной видимой работе нет предшественника пользовательской очереди.
+          predecessor = current.sourceAfter;
+        } else if (!change.relativeTarget)
           throw new Error('Строка больше не входит в автоматическую очередь');
         // Когда в таблице видны только работы со своими датами, место указывает сервер.
-        const anchor = await fetchResourceQueue({
-          ...scope,
-          source: change.target
-        });
-        if (!isCurrentRequest(scope, currentRequest)) return;
-        if (anchor.revision !== current.revision)
-          throw new Error('Очередь изменилась. Повторите перенос.');
-        predecessor = anchor.sourceAfter;
-        if (predecessor && isSameResourceQueueRef(predecessor, change.source))
-          predecessor = current.sourceAfter;
+        if (!change.externalTarget) {
+          const anchor = await fetchResourceQueue({
+            ...scope,
+            source: change.target
+          });
+          if (!isCurrentRequest(scope, currentRequest)) return;
+          if (anchor.revision !== current.revision)
+            throw new Error('Очередь изменилась. Повторите перенос.');
+          predecessor = anchor.sourceAfter;
+          if (predecessor && isSameResourceQueueRef(predecessor, change.source))
+            predecessor = current.sourceAfter;
+        }
       }
       const result = await fetchMoveResourceQueue({
         ...scope,
         revision: current.revision,
         source: change.source,
+        ...(scope.entityType === 'ass' &&
+        (change.externalTarget || displayOrder.value?.length)
+          ? {
+              displayTarget: { ref: change.target, placement: change.placement }
+            }
+          : {}),
         after: predecessor
           ? {
               operationPositionId: predecessor.operationPositionId,
@@ -482,7 +500,9 @@ export const useResourceProductionQueue = (
   return {
     order,
     confirmedOrder,
+    displayOrder,
     confirmedRevision,
+    queueStartBefore,
     refreshAfterCompletion,
     restoring,
     waitForInitialCalculation: (): Promise<void> => initialCalculation,

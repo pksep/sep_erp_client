@@ -15,7 +15,7 @@
       :title="props.queueBusy ? 'Сохраняется порядок позиций' : undefined"
     >
       <div class="center_block">
-        <YIcon :name="IconNameEnum.move" />
+        <YIcon color="var(--text-light-color)" :name="IconNameEnum.move" />
       </div>
     </YTableTd>
     <YTableTd class="executive-table__td" />
@@ -29,6 +29,7 @@
           center: centeredColumns.has(column) || !row.cells[column],
           'executor-board-task__start-time-cell':
             column === tablesEnumConfig.startTime,
+          'operation-path-work-start': column === tablesEnumConfig.startTime,
           'executor-board-task__finish-time-cell':
             column === tablesEnumConfig.calculateNeedsTime,
           'executive-table__td_name': column === tablesEnumConfig.name

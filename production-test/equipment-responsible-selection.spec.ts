@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import Draggable from 'vuedraggable';
+import { Tooltip } from '@pksep/yui';
 import {
   GetProductionTaskByEquipmentDtoZod,
   IzdType,
@@ -88,6 +90,13 @@ describe('Оборудование: назначение исполнителя 
         isShowCbed: true,
         format: 'current',
         initialUserId: null
+      },
+      {
+        assignmentId: null,
+        isShowCbed: true,
+        format: 'current',
+        initialUserId: null,
+        initialStartTime: null
       },
       {
         assignmentId: 82,
@@ -320,21 +329,32 @@ describe('Оборудование: назначение исполнителя 
         .findAllComponents(ExecutiveEquipment)
         .find(component => component.props('items').length > 0)!;
       expect(table).toBeDefined();
-      // Фоновая отметка не заменяет дату операции и не относится к сборочным строкам.
+      // Крест показывает запрет планирования сборок и прежнее начало назначенных деталей.
       expect(
         table.findAll('td.operation-path-work-start--employee')
       ).toHaveLength(
-        isCnc || isShowCbed || !initialStartTime
-          ? 0
-          : Number(initialUserId !== null) + Number(assignmentId !== null)
+        isShowCbed
+          ? table.props('items').length
+          : isCnc || !initialStartTime
+            ? 0
+            : Number(initialUserId !== null) + Number(assignmentId !== null)
       );
       for (const cell of table.findAll(
         'td.operation-path-work-start--employee'
       )) {
-        expect(cell.text()).toContain('16.11.2026');
-        expect(cell.attributes('title')).toBe(
-          'Начало работ рассчитано по очереди исполнителя'
-        );
+        expect(cell.text()).toContain(initialStartTime ? '16.11.2026' : '-');
+        const hint = isShowCbed
+          ? 'Планирование сборки доступно только в ПЗ по исполнителю'
+          : 'Начало работ рассчитано по очереди исполнителя';
+        expect(cell.attributes('title')).toBeUndefined();
+        expect(cell.attributes('aria-description')).toBe(hint);
+        const tooltip = cell.getComponent(Tooltip);
+        expect(tooltip.props('hint')).toBe(hint);
+        expect(tooltip.props('isShow')).toBe(false);
+        await cell.trigger('mouseover');
+        expect(tooltip.props('isShow')).toBe(true);
+        await cell.trigger('mouseleave');
+        expect(tooltip.props('isShow')).toBe(false);
       }
       // Отметка доходит из API через модель до реальной ячейки и подсказки.
       expect(table.findAll('td.operation-path-work-start--other')).toHaveLength(
@@ -387,20 +407,66 @@ describe('Оборудование: назначение исполнителя 
       expect(
         table.findAll('td.operation-path-work-start--employee')
       ).toHaveLength(
-        isCnc || isShowCbed || !initialStartTime
-          ? 0
-          : 1 + Number(assignmentId !== null)
+        isShowCbed
+          ? table.props('items').length
+          : isCnc || !initialStartTime
+            ? 0
+            : 1 + Number(assignmentId !== null)
       );
       expect(assignedUsers.get(83)).toBe(18);
 
       // Нажимаем именно на календарь строки после обновления её исполнителя.
       const previewCount = queueRequests.length;
       const [calendar] = table.findAll('[data-testid$="-EditStartTime"]');
-      await calendar.trigger('click');
+
+      if (isShowCbed) {
+        // Сборке недоступны календарь, меню даты и захват строки даже после назначения.
+        expect(calendar).toBeUndefined();
+        expect(table.find('.drag-handle_active').exists()).toBe(false);
+        for (const popover of table.findAllComponents({
+          name: 'ActionPopover'
+        })) {
+          expect(popover.props('options')).not.toContainEqual(
+            expect.objectContaining({ value: 'Изменить начало работ' })
+          );
+        }
+
+        const row = table.props('items')[0];
+        const requestCount = readRequests.length;
+        const move = {
+          source: { operationPositionId: 71, assignmentId },
+          target: { operationPositionId: 71, assignmentId: 83 },
+          placement: 'after',
+          relativeTarget: false,
+          order: []
+        };
+
+        // Прямые события не обходят запрет таблицы и обработчиков страницы.
+        table.getComponent(Draggable).vm.$emit('change', {
+          moved: { oldIndex: 1, newIndex: 0, element: row }
+        });
+        expect(table.emitted('resource-queue-move')).toBeUndefined();
+        table.vm.$emit('resource-queue-move', move);
+        table.vm.$emit(
+          'unmount-edit-start-time',
+          71,
+          row.startTimeValue,
+          false,
+          assignmentId,
+          undefined,
+          true
+        );
+        await flushPromises();
+        expect(readRequests).toHaveLength(requestCount);
+      } else {
+        // Детали сохраняют прежний сценарий открытия календаря.
+        await calendar.trigger('click');
+      }
+
       await flushPromises();
       const crossed = !isCnc && !isShowCbed && Boolean(initialStartTime);
       expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
-        !crossed
+        !isShowCbed && !crossed
       );
       if (crossed) {
         expect(queueRequests).toHaveLength(previewCount);
@@ -440,6 +506,13 @@ describe('Оборудование: назначение исполнителя 
       expect(refreshedTable.props('items')[0].responsibleUser?.id).toBe(19);
       expect(refreshedTable.text()).toContain('Новый исполнитель');
       expect(savedRequests).toHaveLength(1);
+      if (isShowCbed) {
+        // Повторная загрузка не возвращает доступ к планированию сборки.
+        expect(refreshedTable.find('.drag-handle_active').exists()).toBe(false);
+        expect(
+          refreshedTable.find('[data-testid$="-EditStartTime"]').exists()
+        ).toBe(false);
+      }
     }
   );
 });

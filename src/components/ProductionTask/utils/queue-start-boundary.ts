@@ -5,10 +5,22 @@ export const getQueueStartSlot = (
   queueStart: Date,
   starts: readonly (Date | string | null | undefined)[],
   descending: boolean,
-  hasMore = false
+  hasMore = false,
+  beforeIndex?: number
 ): number | null => {
   const boundary = queueStart.getTime();
   if (!Number.isFinite(boundary)) return null;
+
+  // Связанная операция и следующая работа могут иметь одно начало: сохраняем
+  // выбранный промежуток, пока дата указанной строки совпадает с границей.
+  if (
+    beforeIndex !== undefined &&
+    beforeIndex >= 0 &&
+    beforeIndex < starts.length &&
+    starts[beforeIndex] &&
+    new Date(starts[beforeIndex]).getTime() === boundary
+  )
+    return beforeIndex;
 
   let firstRegular = -1;
   let earliestRegularTime = Infinity;
@@ -56,20 +68,33 @@ const bindBoundary = (
   if (slot === null) return;
 
   let marked: HTMLTableRowElement | undefined;
+  const beforeStart = new Set<HTMLTableRowElement>();
 
   /** Возвращает строке обычный вид перед переносом отметки или размонтированием. */
   const unmark = (): void => {
     marked?.removeAttribute('data-queue-start-edge');
     marked?.removeAttribute('aria-description');
+
+    // Удалённая или перенесённая строка не сохраняет отметку прежней границы.
+    beforeStart.forEach(row => row.removeAttribute('data-before-queue-start'));
+    beforeStart.clear();
   };
 
   /** Рисует границу у следующей строки или под последней, не добавляя строк в Sortable. */
   const paint = (): void => {
+    unmark();
     const next = body.rows[slot];
     const row = next ?? body.rows[slot - 1];
-    if (marked !== row) unmark();
     marked = row;
     if (!row) return;
+
+    // Та же позиция линии определяет крестики независимо от сортировки по датам.
+    Array.from(body.rows)
+      .slice(0, slot)
+      .forEach(row => {
+        row.setAttribute('data-before-queue-start', '');
+        beforeStart.add(row);
+      });
 
     row.dataset.queueStartEdge = next ? 'before' : 'after';
     row.setAttribute('aria-description', 'Начало текущего распределения работ');

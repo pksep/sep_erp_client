@@ -106,7 +106,7 @@
         :disabled="props.queueBusy"
         :starts="queueRowStarts"
         :viewport="tableRef?.scrollWrapperRef?.slotRef"
-        @change="emit('queue-start-change', $event)"
+        @change="handleQueueStartChange"
       />
       <YSearch
         v-model="state.searchString"
@@ -149,7 +149,11 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle no-print"
-                :aria-disabled="props.queueBusy || undefined"
+                :aria-disabled="
+                  props.queueBusy ||
+                  (props.resourceQueueEnabled && !canMoveQueuePosition(item)) ||
+                  undefined
+                "
                 :class="{
                   'drag-handle_active':
                     props.resourceQueueEnabled &&
@@ -168,6 +172,7 @@
                   :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div`"
                 >
                   <YIcon
+                    color="var(--text-light-color)"
                     name="move"
                     :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div-IconMove`"
                   />
@@ -178,9 +183,7 @@
               <YTableTd
                 class="executive-table__td center no-print"
                 :data-testid="`${dataTestid}-Row${item.id}-Popover`"
-                @click.stop="
-                  togglePopover(`${item.id}-${item.productionTaskId}`)
-                "
+                @click.stop="togglePopover(getEquipmentQueueKey(item))"
               >
                 <div
                   class="executive-table__wrapper"
@@ -190,9 +193,7 @@
                     class="executive-table__popover"
                     :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
                     :is-show="
-                      statePopover.popoverOpen[
-                        `${item.id}-${item.productionTaskId}`
-                      ]
+                      statePopover.popoverOpen[getEquipmentQueueKey(item)]
                     "
                     :options="[
                       {
@@ -216,10 +217,8 @@
                       ...getDecompositionOptions(item),
                       ...getManualStartTimeOptions(item)
                     ]"
-                    @click.stop="
-                      togglePopover(`${item.id}-${item.productionTaskId}`)
-                    "
-                    @close="closePopover(`${item.id}-${item.productionTaskId}`)"
+                    @click.stop="togglePopover(getEquipmentQueueKey(item))"
+                    @close="closePopover(getEquipmentQueueKey(item))"
                   />
                 </div>
               </YTableTd>
@@ -385,6 +384,7 @@ import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
   getVisibleExcelColumnDefinitions,
+  openInNewTab,
   ProductionTaskEquipmentExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
@@ -452,7 +452,8 @@ import {
 import {
   applyResourceQueueOrder,
   getQueueCompletionRef,
-  getQueueCompletionRefFromOperations
+  getQueueCompletionRefFromOperations,
+  isSameResourceQueueRef
 } from './utils/resource-queue-order';
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
@@ -561,13 +562,14 @@ const emit = defineEmits<IExecutiveEquipmentEmit>();
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
  * @param item - Строка производственного задания.
- * @returns true для существующей позиции независимо от типа расчёта.
+ * @returns true для существующей позиции детали независимо от типа расчёта.
  */
 const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
   // Общие потребители таблицы не получают новый управляющий элемент.
   if (!props.manageManualStartTime || !item.operationPosId) return false;
 
-  return true;
+  // Сборки планируются в очереди исполнителя, а не оборудования.
+  return item.productionOperationType !== ProductionOperationType.assembly;
 };
 
 // Стабильная группа сохраняет активный перенос при повторном рендере таблицы.
@@ -591,6 +593,24 @@ const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
 /** Несколько долей одной операции имеют независимые строки на одном станке. */
 const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
   `${item.operationPosId}:${item.assignmentId ?? 0}`;
+
+const hoveredStartTimeKey = shallowRef<string | null>(null);
+
+/** Показывает пояснение крестика, уступая наведение подсказкам кнопок и значков. */
+const handleStartTimeCellHover = (
+  event: MouseEvent,
+  item: IExecutiveTableItem,
+  hasPlanningHint: boolean
+): void => {
+  const target = event.target;
+  const isControl =
+    target instanceof Element &&
+    Boolean(target.closest('button, .tooltip-yui-kit'));
+
+  // Невидимая привязка подсказки не перехватывает выбор даты и действия ячейки.
+  hoveredStartTimeKey.value =
+    hasPlanningHint && !isControl ? getEquipmentQueueKey(item) : null;
+};
 
 /** ЧПУ принадлежит очереди станка при любом назначенном исполнителе. */
 const getQueueUserId = (row: IExecutiveTableItem): number | undefined =>
@@ -779,7 +799,7 @@ const getDecompositionOptions = (
         // Сохраняем проверку остатка при программном вызове пункта меню.
         if (item.transferableQuantity <= 0) return;
 
-        closePopover(`${item.id}-${item.productionTaskId}`);
+        closePopover(getEquipmentQueueKey(item));
         emit('unmount-decompose', item.productionTaskId, item.id);
       }
     }
@@ -899,6 +919,12 @@ const queueRowStarts = computed(() =>
   displayPositions.value.map(row => row.startTimeValue)
 );
 
+/** Сохраняет выбранный промежуток даже между работами с одинаковым началом. */
+const handleQueueStartChange = (start: Date, index: number): void => {
+  const row = displayPositions.value[index];
+  if (row) emit('queue-start-change', start, equipmentQueueRef(row));
+};
+
 /** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
 const queueStartSlot = computed<number | null>(() => {
   if (!props.queueStart) return null;
@@ -909,7 +935,12 @@ const queueStartSlot = computed<number | null>(() => {
     props.queueStart,
     queueRowStarts.value,
     sort.number === 1 && sort.sortDesc === true,
-    props.hasMorePositions
+    props.hasMorePositions,
+    props.queueStartBefore
+      ? displayPositions.value.findIndex(row =>
+          isSameResourceQueueRef(equipmentQueueRef(row), props.queueStartBefore)
+        )
+      : undefined
   );
 });
 
@@ -1294,13 +1325,15 @@ const renderResponsibleUserCell = (
                             )
                               return;
 
-                            void router.push({
+                            const route = router.resolve({
                               name: 'task-by-user',
                               params: {
                                 taskId: 'null',
                                 userId: data.item.responsibleUser.id
                               }
                             });
+
+                            openInNewTab(route.fullPath);
                           }
                         },
                         data.item.responsibleUser.login
@@ -1591,8 +1624,15 @@ const renderWorkpieceParametersCell = (
 const renderStartTimeCell = (
   data: ExecutiveEquipmentRenderData
 ): VNodeChild => {
-  // Начало назначенной детали принадлежит очереди сотрудника, но видно и на станке.
-  const isEmployeeStart = hasEmployeeStartTime(data.item);
+  // Сборки и назначенные детали показывают начало из очереди сотрудника.
+  const isAssembly =
+    data.item.productionOperationType === ProductionOperationType.assembly;
+  const isEmployeeStart = isAssembly || hasEmployeeStartTime(data.item);
+  const planningHint = isAssembly
+    ? 'Планирование сборки доступно только в ПЗ по исполнителю'
+    : isEmployeeStart
+      ? 'Начало работ рассчитано по очереди исполнителя'
+      : '';
 
   // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
   const alert = getOperationStartAlert(
@@ -1607,6 +1647,7 @@ const renderStartTimeCell = (
         'executive-table__td center',
         alert.className,
         { 'operation-path-work-start--employee': isEmployeeStart },
+        'operation-path-work-start',
         getOperationPathWorkStartBorderClass(
           data.item.workStartCalcType,
           data.item.isManualStartTime,
@@ -1614,11 +1655,25 @@ const renderStartTimeCell = (
         )
       ],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`,
-      title: isEmployeeStart
-        ? 'Начало работ рассчитано по очереди исполнителя'
-        : undefined
+      'aria-description': planningHint || undefined,
+      onMouseover: (event: MouseEvent): void =>
+        handleStartTimeCellHover(event, data.item, Boolean(planningHint)),
+      onMouseleave: (): void => {
+        hoveredStartTimeKey.value = null;
+      }
     },
     () => [
+      planningHint
+        ? h(YTooltip, {
+            class: 'executive-table__planning-tooltip',
+            dataTestid: `${props.dataTestid}-PlanningTooltip-${getEquipmentQueueKey(data.item)}`,
+            hint: planningHint,
+            hintGap: 6,
+            position: 'top-center',
+            isShow:
+              hoveredStartTimeKey.value === getEquipmentQueueKey(data.item)
+          })
+        : null,
       data.item.startTime || '-',
       alert.tooltip
         ? h(TableTimeAttentionIcon, {
@@ -3188,7 +3243,7 @@ const handleLoadOptionsEquipment = (typeOperationId: number): void => {
 };
 
 /**
- * Открывает страницу заданий выбранного оборудования.
+ * Открывает страницу заданий выбранного оборудования в новой вкладке.
  * @param position - Строка с назначенным оборудованием.
  */
 const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
@@ -3196,13 +3251,15 @@ const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
 
   // Используем общий список заданий оборудования без ограничения по одному ПЗ.
   if (position.executerType === ExecutiveTypeEnum.equipment) {
-    void router.push({
+    const route = router.resolve({
       name: 'task-by-equipment',
       params: {
         taskId: 'null',
         equipmentId: position.executerEntity.id
       }
     });
+
+    openInNewTab(route.fullPath);
   }
 };
 
@@ -3360,6 +3417,13 @@ th.executive-table__th {
   position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+/* Привязка занимает ячейку, сохраняя её размеры, выделение текста и действия. */
+.executive-table__planning-tooltip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .executive-table__td_danger {
