@@ -153,44 +153,58 @@
                       :disabled="stateAutomatic.loader"
                     />
 
-                    <YButton
-                      class="task-by-equipment__reset-queue no-print"
-                      data-testid="TaskByEquipment-ResetQueue"
-                      data-tour-id="TaskByEquipment-ResetQueue"
-                      size="small"
-                      title="Сбросить ручные даты и порядок текущего оборудования"
-                      pill
-                      :disabled="
-                        resourceQueue.busy.value ||
-                        !resourceQueue.canReset.value ||
-                        !permissionsStore.canRequirement(
-                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
-                        )
-                      "
-                      :type="ButtonTypeEnum.primary"
-                      @click="resetLocalQueue"
+                    <YTooltip
+                      class="task-by-equipment__queue-action-tooltip no-print"
+                      hint="Сбросить ручные даты и порядок текущего оборудования"
+                      hint-class="task-by-equipment__queue-action-hint"
+                      position="top-center"
+                      :hint-gap="6"
                     >
-                      Сбросить порядок операций
-                    </YButton>
-                    <YButton
-                      class="task-by-equipment__reset-queue no-print"
-                      data-testid="TaskByEquipment-FormQueue"
-                      data-tour-id="TaskByEquipment-FormQueue"
-                      size="small"
-                      title="Расставить работы выбранного станка от установленного начала"
-                      pill
-                      :disabled="
-                        resourceQueue.busy.value ||
-                        !resourceQueue.canForm.value ||
-                        !permissionsStore.canRequirement(
-                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
-                        )
-                      "
-                      :type="ButtonTypeEnum.primary"
-                      @click="formEquipmentQueue"
+                      <YButton
+                        class="task-by-equipment__reset-queue no-print"
+                        data-testid="TaskByEquipment-ResetQueue"
+                        data-tour-id="TaskByEquipment-ResetQueue"
+                        size="small"
+                        pill
+                        :disabled="
+                          resourceQueue.busy.value ||
+                          !resourceQueue.canReset.value ||
+                          !permissionsStore.canRequirement(
+                            PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                          )
+                        "
+                        :type="ButtonTypeEnum.primary"
+                        @click="resetLocalQueue"
+                      >
+                        Сбросить порядок операций
+                      </YButton>
+                    </YTooltip>
+                    <YTooltip
+                      class="task-by-equipment__queue-action-tooltip no-print"
+                      hint="Расставить работы выбранного станка от установленного начала"
+                      hint-class="task-by-equipment__queue-action-hint"
+                      position="top-center"
+                      :hint-gap="6"
                     >
-                      Сформировать ёлочку
-                    </YButton>
+                      <YButton
+                        class="task-by-equipment__reset-queue no-print"
+                        data-testid="TaskByEquipment-FormQueue"
+                        data-tour-id="TaskByEquipment-FormQueue"
+                        size="small"
+                        pill
+                        :disabled="
+                          resourceQueue.busy.value ||
+                          !resourceQueue.canForm.value ||
+                          !permissionsStore.canRequirement(
+                            PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                          )
+                        "
+                        :type="ButtonTypeEnum.primary"
+                        @click="formEquipmentQueue"
+                      >
+                        Сформировать ёлочку
+                      </YButton>
+                    </YTooltip>
                     <SettingsChip
                       v-model="isOpen"
                       class="task-by-equipment__settings no-print"
@@ -229,6 +243,7 @@
                           : null)
                       "
                       :queue-start="savedQueueStart"
+                      :queue-start-before="resourceQueue.queueStartBefore.value"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
@@ -242,7 +257,7 @@
                       @queue-operation-completed="
                         resourceQueue.refreshAfterCompletion
                       "
-                      @queue-start-change="handleChangeDate"
+                      @queue-start-change="handleMoveQueueStart"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-executer="
@@ -413,6 +428,7 @@ import {
   createCorrectColumnConfig,
   getVisibleExcelColumnDefinitions,
   ProductionTaskEquipmentExcelExportColumnDefinitions,
+  ProductionOperationType,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
   type IWorkloadByOperationData,
@@ -424,7 +440,11 @@ import QueueViolationNotice from '@/components/ProductionTask/QueueViolationNoti
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 
-import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
+import {
+  Button as YButton,
+  ButtonTypeEnum,
+  Tooltip as YTooltip
+} from '@pksep/yui';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import useCalendar from '@/extensions/use-calendar';
@@ -1116,7 +1136,7 @@ const handleChangeEquipment = async (
   await changeCallback(operationPosId, equipmentId, assignmentId);
 
   // После смены оборудования обновляем все таблицы страницы.
-  await reloadTables(Number(route.params.equipmentId));
+  await reloadTables(Number(route.params.equipmentId), true);
 
   // Последняя сущность с ручным началом могла перейти другому оборудованию.
   await resourceQueue.refreshResetAvailability();
@@ -1228,7 +1248,11 @@ const handleOpenSelectedVisible = (): void => {
  * Обновляет дату и время начала работ.
  * @param newDate - Новая дата из календаря.
  */
-const handleChangeDate = async (newDate: Date | null): Promise<void> => {
+const handleChangeDate = async (
+  newDate: Date | null,
+  preserveQueueDates = false,
+  queueStartBefore?: ResourceQueueRef
+): Promise<void> => {
   if (newDate) {
     // Берем часы из выбранной даты.
     const hours = newDate.getHours();
@@ -1237,13 +1261,15 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
     const minutes = newDate.getMinutes();
 
     // Создаем нормализованную дату без лишних секунд и миллисекунд.
-    const formattedDate = new Date(
-      newDate.getFullYear(),
-      newDate.getMonth(),
-      newDate.getDate(),
-      hours,
-      minutes
-    );
+    const formattedDate = preserveQueueDates
+      ? new Date(newDate)
+      : new Date(
+          newDate.getFullYear(),
+          newDate.getMonth(),
+          newDate.getDate(),
+          hours,
+          minutes
+        );
 
     // Повторный выбор тоже пересчитывает уже сохранённые даты операций.
     handleChange(formattedDate);
@@ -1252,20 +1278,44 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
     handleChange(null);
   }
 
-  // Календарь и перенос границы используют один способ сохранения.
-  await setTime();
+  // Линия меняет границу поверх дат, календарь переносит всю очередь.
+  await setTime(preserveQueueDates, queueStartBefore);
 
   // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
   reloadWorkload(Number(route.params.equipmentId));
 
   // Изменение времени влияет на все загруженные таблицы.
-  await reloadTables(Number(route.params.equipmentId));
+  await reloadTables(Number(route.params.equipmentId), true);
+  // Перечитываем также выбранный промежуток при одинаковых началах строк.
+  await resourceQueue.refreshResetAvailability();
+};
+
+/** Сохраняет линию без сдвига работ и блокирует повторный перенос до ответа. */
+const handleMoveQueueStart = async (
+  newDate: Date,
+  before?: ResourceQueueRef
+): Promise<void> => {
+  if (
+    resourceQueue.busy.value ||
+    resourceQueue.confirmedRevision.value === null
+  )
+    return;
+
+  resourceQueue.busy.value = true;
+  try {
+    await handleChangeDate(newDate, true, before);
+  } finally {
+    resourceQueue.busy.value = false;
+  }
 };
 
 /**
  * Сохраняет время начала работ оборудования.
  */
-const setTime = async (): Promise<void> => {
+const setTime = async (
+  preserveQueueDates = false,
+  queueStartBefore?: ResourceQueueRef
+): Promise<void> => {
   const equipmentId = Number(route.params.equipmentId);
   const requestedTime = date.value?.getTime();
 
@@ -1273,7 +1323,14 @@ const setTime = async (): Promise<void> => {
     // Сохраняем выбранное время для оборудования.
     const saved = await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
-      date.value?.toISOString() || undefined
+      date.value?.toISOString() || undefined,
+      preserveQueueDates
+        ? {
+            preserveQueueDates: true,
+            queueRevision: resourceQueue.confirmedRevision.value,
+            ...(queueStartBefore ? { queueStartBefore } : {})
+          }
+        : {}
     );
 
     // Запоздалый ответ не меняет другое оборудование или более новый выбор.
@@ -1369,20 +1426,24 @@ const refreshAfterWorkdayChange = async (): Promise<void> => {
   await Promise.all([
     reloadStartTime(equipmentId),
     reloadWorkload(equipmentId),
-    reloadTables(equipmentId)
+    reloadTables(equipmentId, true)
   ]);
 };
 
 /**
  * Перезагружает все таблицы страницы.
  * @param equipmentId - Id оборудования из маршрута.
+ * @param preservePosition - Сохраняет строки, прокрутку и подгруженные страницы при обновлении.
  */
-const reloadTables = async (equipmentId: number): Promise<void> => {
+const reloadTables = async (
+  equipmentId: number,
+  preservePosition = false
+): Promise<void> => {
   // Без оборудования таблицы не перезагружаем.
   if (!equipmentId) return;
 
   // Единый запрос возвращает детали, сборочные единицы и изделия.
-  await reloadAutomatic(equipmentId);
+  await reloadAutomatic(equipmentId, preservePosition);
 };
 
 /**
@@ -1408,9 +1469,14 @@ const openManualStartTimeModal = async (
       item.operationPosId === operationPositionId &&
       (item.assignmentId ?? null) === assignmentId
   );
-  personalQueueUserId.value = row?.isCnc
+
+  // Сборку нельзя планировать через событие таблицы оборудования.
+  if (!row || row.productionOperationType === ProductionOperationType.assembly)
+    return;
+
+  personalQueueUserId.value = row.isCnc
     ? null
-    : row?.responsibleUser?.id ?? null;
+    : row.responsibleUser?.id ?? null;
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
@@ -1503,7 +1569,12 @@ const moveLocalQueueByDrag = async (
         row.operationPosId === change.source.operationPositionId &&
         (row.assignmentId ?? null) === change.source.assignmentId
     );
-    if (!item) return;
+    // Сборка остаётся в очереди исполнителя даже при прямом вызове события.
+    if (
+      !item ||
+      item.productionOperationType === ProductionOperationType.assembly
+    )
+      return;
     personalQueueUserId.value = item.isCnc
       ? null
       : item.responsibleUser?.id ?? null;
@@ -2012,6 +2083,15 @@ onUnmounted(() => {
 .task-by-equipment__reset-queue {
   flex-shrink: 0;
   min-height: 44px;
+}
+
+.task-by-equipment__queue-action-tooltip {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+:global(.tooltip-yui-kit__hint.task-by-equipment__queue-action-hint) {
+  border-radius: 8px;
 }
 
 .task-by-equipment__operations {

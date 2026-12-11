@@ -30,6 +30,16 @@ describe('граница сохранённого начала очереди', 
     }
   );
 
+  it('сохраняет выбранный промежуток между одинаковыми началами и игнорирует устаревшую привязку', (): void => {
+    expect(
+      getQueueStartSlot(start, [early, start, start, later], false, false, 2)
+    ).toBe(2);
+    expect(
+      getQueueStartSlot(start, [early, start, later], false, false, 2)
+    ).toBe(1);
+    expect(getQueueStartSlot(start, [early, start], false, false, -1)).toBe(1);
+  });
+
   it('сохраняет границу на месте, когда Sortable переносит отмеченную строку', async (): Promise<void> => {
     const table = mount(
       {
@@ -46,19 +56,33 @@ describe('граница сохранённого начала очереди', 
 
     try {
       expect(moved.dataset.queueStartEdge).toBe('before');
+      expect(first.hasAttribute('data-before-queue-start')).toBe(true);
+      expect(moved.hasAttribute('data-before-queue-start')).toBe(false);
       body.insertBefore(moved, first);
       await Promise.resolve();
       expect(first.dataset.queueStartEdge).toBe('before');
       expect(moved.dataset.queueStartEdge).toBeUndefined();
       expect(body.querySelectorAll('[data-queue-start-edge]')).toHaveLength(1);
+      expect(moved.hasAttribute('data-before-queue-start')).toBe(true);
+      expect(first.hasAttribute('data-before-queue-start')).toBe(false);
 
       await table.setProps({ slotIndex: 3 });
       expect(body.rows[2].dataset.queueStartEdge).toBe('after');
+      expect(body.querySelectorAll('[data-before-queue-start]')).toHaveLength(
+        3
+      );
+      await table.setProps({ slotIndex: 0 });
+      expect(body.querySelector('[data-before-queue-start]')).toBeNull();
       await table.setProps({ slotIndex: null });
       expect(body.querySelector('[data-queue-start-edge]')).toBeNull();
+      expect(body.querySelector('[data-before-queue-start]')).toBeNull();
+
+      await table.setProps({ slotIndex: 2 });
     } finally {
       table.unmount();
     }
+
+    expect(body.querySelector('[data-before-queue-start]')).toBeNull();
   });
 
   it('захват точки сохраняет дату строки только при отпускании над работой с датой', async (): Promise<void> => {
@@ -156,7 +180,7 @@ describe('граница сохранённого начала очереди', 
       pointer('pointermove', 220);
       expect(boundary.emitted('change')).toBeUndefined();
       pointer('pointerup', 220);
-      expect(boundary.emitted('change')).toEqual([[new Date(later)]]);
+      expect(boundary.emitted('change')).toEqual([[new Date(later), 1]]);
 
       // Колесо с неподвижной мышью тоже может подвести к точке другую работу.
       const wheel = (): WheelEvent => {
@@ -175,6 +199,15 @@ describe('граница сохранённого начала очереди', 
       pointer('pointerup', 180);
       expect(boundary.emitted('change')).toHaveLength(2);
       expect(wheel().defaultPrevented).toBe(false);
+
+      // Связанная операция и следующая работа начинаются одновременно.
+      // Выбор перед третьей строкой должен отличаться от выбора перед второй.
+      await boundary.setProps({ starts: [early, later, later] });
+      hit.mockReturnValue(rows[2].cells[0]);
+      pointer('pointerdown', 180);
+      pointer('pointermove', 260);
+      pointer('pointerup', 260);
+      expect(boundary.emitted('change')?.[2]).toEqual([new Date(later), 2]);
     } finally {
       boundary.unmount();
       host.remove();

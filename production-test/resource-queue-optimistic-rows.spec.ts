@@ -20,6 +20,7 @@ import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.v
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import ExecutorBoardTaskRows from '@/views/Production/ProductionTask/ExecutorBoardTaskRows.vue';
 import type {
   IExecutiveContentItem,
@@ -202,6 +203,325 @@ const stubs = {
   ModalOperationByPt: true,
   ModalProductionTaskByParents: true
 };
+
+it('разрешает сборку перед деталью оборудования, сохраняя неактивную ручку детали и место после обновления', async (): Promise<void> => {
+  vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
+  usePermissionsStore().$patch({
+    _available: true,
+    _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+  });
+  const foreign = {
+    ...position(11),
+    isCnc: true,
+    type: IzdType.detal,
+    assignmentId: 81,
+    startTimeValue: '2026-11-25T06:00:00'
+  };
+  const assembly = position(12);
+  const wrapper = mount(ExecutiveContent, {
+    props: {
+      positions: [foreign, assembly],
+      resourceQueueEnabled: true,
+      sortByStartTime: true,
+      selectedColumns: new Set(),
+      sortArr: [tablesEnumConfig.name, tablesEnumConfig.startTime],
+      queueStart: new Date('2026-11-25T08:30:00')
+    },
+    global: {
+      renderStubDefaultSlot: true,
+      stubs,
+      plugins: [
+        createRouter({
+          history: createMemoryHistory(),
+          routes: [{ path: '/', component: { render: (): null => null } }]
+        })
+      ],
+      directives: { 'permission-disabled': {}, 'number-colored': {} }
+    }
+  });
+  const draggable = wrapper.findComponent(Draggable);
+  const initial: IExecutiveDisplayRow[] = draggable.props('modelValue');
+  const canMove = draggable.props('move');
+  expect(
+    canMove({
+      draggedContext: { element: initial[1] },
+      relatedContext: { element: initial[0] }
+    })
+  ).toBe(true);
+  expect(
+    canMove({
+      draggedContext: { element: initial[0] },
+      relatedContext: { element: initial[1] }
+    })
+  ).toBe(false);
+  const foreignHandle = wrapper.get(
+    'tr[data-row-key="production:11:81"] .drag-handle'
+  );
+  expect(foreignHandle.attributes('aria-disabled')).toBe('true');
+  // Дата детали 06:00 не притягивает линию: она стоит у пользовательской работы 09:00.
+  expect(
+    wrapper.get('[data-queue-start-edge]').attributes('data-row-key')
+  ).toBe('production:12:primary');
+  draggable.vm.$emit('update:modelValue', [initial[1], initial[0]]);
+  await flushPromises();
+  draggable.vm.$emit('change', {
+    moved: { oldIndex: 1, newIndex: 0, element: initial[1] }
+  });
+  await flushPromises();
+  expect(wrapper.emitted('resource-queue-move')?.[0]?.[0]).toMatchObject({
+    source: { operationPositionId: 12, assignmentId: null },
+    target: { operationPositionId: 11, assignmentId: 81 },
+    externalTarget: true,
+    placement: 'before'
+  });
+  const order = [
+    { operationPositionId: 12, assignmentId: null },
+    { operationPositionId: 11, assignmentId: 81 }
+  ];
+  await wrapper.setProps({
+    queueOrder: order,
+    positions: [{ ...foreign }, { ...assembly, name: 'Свежая сборка' }]
+  });
+  expect(
+    draggable.props('modelValue').map((row: IExecutiveDisplayRow) => row.key)
+  ).toEqual(['production:12:primary', 'production:11:81']);
+  expect(foreign.startTimeValue).toBe('2026-11-25T06:00:00');
+});
+
+it.each(['user', 'equipment'])(
+  'сохраняет серую иконку недоступной работы без разрешения перетаскивания: %s',
+  async (kind): Promise<void> => {
+    usePermissionsStore().$patch({
+      _available: true,
+      _permissionKeys: ['production.tasks:view', 'production.tasks:update']
+    });
+    const unavailable =
+      kind === 'user'
+        ? { ...position(11), isCnc: true }
+        : {
+            ...equipmentPosition(11),
+            productionOperationType: ProductionOperationType.assembly
+          };
+    const allowed = kind === 'user' ? position(12) : equipmentPosition(12);
+    const items = [unavailable, allowed];
+    const wrapper = shallowMount(
+      kind === 'user' ? ExecutiveContent : ExecutiveEquipment,
+      {
+        props: {
+          ...(kind === 'user' ? { positions: items } : { items }),
+          selectedColumns: new Set(),
+          sortArr: [],
+          resourceQueueEnabled: true,
+          manageManualStartTime: true
+        },
+        global: {
+          renderStubDefaultSlot: true,
+          stubs,
+          plugins: [
+            createRouter({
+              history: createMemoryHistory(),
+              routes: [{ path: '/', component: { render: (): null => null } }]
+            })
+          ],
+          directives: { 'permission-disabled': {}, 'number-colored': {} }
+        }
+      }
+    );
+    const handles = wrapper.findAll('.drag-handle');
+    for (const handle of handles) {
+      expect(handle.find('y-icon-stub[name="move"]').exists()).toBe(true);
+      expect(handle.find('y-icon-stub[name="move"]').attributes('color')).toBe(
+        'var(--text-light-color)'
+      );
+    }
+    expect(handles[0].attributes('aria-disabled')).toBe('true');
+    expect(handles[0].classes()).not.toContain('drag-handle_active');
+    expect(handles[1].classes()).toContain('drag-handle_active');
+    const draggable = wrapper.getComponent(Draggable);
+    const model = draggable.props('modelValue');
+    expect(
+      draggable.props('move')({
+        draggedContext: { element: model[0] },
+        relatedContext: { element: model[1] }
+      })
+    ).toBe(false);
+    await handles[0].trigger('click');
+    expect(wrapper.emitted('resource-queue-move')).toBeUndefined();
+  }
+);
+
+it.each(['user', 'equipment'])(
+  'открывает только меню выбранной строки одинаковой сущности и её долей: %s',
+  async (kind): Promise<void> => {
+    const items = [71, 72, 71].map((operationPositionId, index) => ({
+      ...(kind === 'user' ? position(11) : equipmentPosition(11)),
+      id: 42,
+      productionTaskId: 981,
+      operationPositionId,
+      operationPosId: operationPositionId,
+      assignmentId: index === 2 ? 82 : null,
+      transferableQuantity: 1
+    }));
+    const wrapper = mount(
+      kind === 'user' ? ExecutiveContent : ExecutiveEquipment,
+      {
+        props: {
+          ...(kind === 'user' ? { positions: items } : { items }),
+          selectedColumns: new Set(),
+          sortArr: [],
+          allowOperationSplit: true
+        },
+        global: {
+          renderStubDefaultSlot: true,
+          stubs,
+          plugins: [
+            createRouter({
+              history: createMemoryHistory(),
+              routes: [{ path: '/', component: { render: (): null => null } }]
+            })
+          ],
+          directives: { 'permission-disabled': {}, 'number-colored': {} }
+        }
+      }
+    );
+    const cells = wrapper.findAll('[data-testid$="-Popover"]');
+    const menus = wrapper.findAllComponents(ActionPopover);
+
+    /** Возвращает видимость каждого независимого меню строк таблицы. */
+    const visible = (): boolean[] =>
+      menus.map(menu => Boolean(menu.props('isShow')));
+
+    expect(menus).toHaveLength(3);
+    await cells[0].trigger('click');
+    expect(visible()).toEqual([true, false, false]);
+    await cells[1].trigger('click');
+    expect(visible()).toEqual([false, true, false]);
+    await cells[1].trigger('click');
+    expect(visible()).toEqual([false, false, false]);
+    await cells[2].trigger('click');
+    expect(visible()).toEqual([false, false, true]);
+    menus[2].vm.$emit('close');
+    await flushPromises();
+    expect(visible()).toEqual([false, false, false]);
+
+    // Действие закрывает меню той же доли и передаёт прежние идентификаторы ПЗ.
+    await cells[2].trigger('click');
+    const split = menus[2].props('options')[2];
+    expect(split.value).toBe('Разделить ПЗ');
+    split.function();
+    await flushPromises();
+    expect(visible()).toEqual([false, false, false]);
+    expect(wrapper.emitted('unmount-decompose')).toEqual([[981, 42]]);
+  }
+);
+
+it.each(['user', 'equipment'])(
+  'отмечает ячейку начала у ПЗ перед красной линией: %s',
+  async (kind): Promise<void> => {
+    const items = [11, 12].map(id =>
+      kind === 'user' ? position(id) : equipmentPosition(id)
+    );
+    const wrapper = mount(
+      kind === 'user' ? ExecutiveContent : ExecutiveEquipment,
+      {
+        props: {
+          ...(kind === 'user' ? { positions: items } : { items }),
+          selectedColumns: new Set(),
+          sortArr: [tablesEnumConfig.startTime],
+          queueStart: new Date('2026-11-25T08:30:00'),
+          resourceQueueEnabled: true
+        },
+        global: {
+          renderStubDefaultSlot: true,
+          stubs,
+          plugins: [
+            createRouter({
+              history: createMemoryHistory(),
+              routes: [{ path: '/', component: { render: (): null => null } }]
+            })
+          ],
+          directives: { 'permission-disabled': {}, 'number-colored': {} }
+        }
+      }
+    );
+    /** Считает ячейки начала ПЗ, получившие отметку фактической границы. */
+    const marked = (): number =>
+      wrapper.findAll(
+        'tr[data-before-queue-start] > td.operation-path-work-start'
+      ).length;
+
+    await flushPromises();
+    // 08:00 находится до границы, 09:00 — после неё, у обеих строк одна ячейка начала.
+    expect(wrapper.findAll('td.operation-path-work-start')).toHaveLength(2);
+    expect(marked()).toBe(1);
+    await wrapper.setProps({ queueStart: new Date('2026-11-25T10:00:00') });
+    expect(marked()).toBe(2);
+    await wrapper.setProps({ queueStart: null });
+    expect(marked()).toBe(0);
+  }
+);
+
+it('показывает крестик на начале задачи выше линии и снимает его при переносе границы', async (): Promise<void> => {
+  const task = {
+    id: 99,
+    startTimeValue: '2026-11-25T07:30:00',
+    cells: { [tablesEnumConfig.startTime]: '07:30' }
+  };
+  const wrapper = mount(ExecutiveContent, {
+    props: {
+      positions: [position(11), position(12)],
+      additionalRows: [task],
+      sortByStartTime: true,
+      selectedColumns: new Set(),
+      sortArr: [tablesEnumConfig.startTime],
+      queueStart: new Date('2026-11-25T08:30:00'),
+      resourceQueueEnabled: true
+    },
+    slots: {
+      'additional-row': () =>
+        h(ExecutorBoardTaskRows, {
+          rows: [task],
+          columns: [
+            tablesEnumConfig.startTime,
+            tablesEnumConfig.calculateNeedsTime
+          ],
+          selectedColumns: new Set(),
+          offset: 0,
+          executorId: 85,
+          executorName: 'Исполнитель'
+        })
+    },
+    global: {
+      renderStubDefaultSlot: true,
+      stubs,
+      plugins: [
+        createRouter({
+          history: createMemoryHistory(),
+          routes: [{ path: '/', component: { render: (): null => null } }]
+        })
+      ],
+      directives: { 'permission-disabled': {}, 'number-colored': {} }
+    }
+  });
+  await flushPromises();
+  const row = wrapper.get('tr[data-row-key="additional:99"]');
+  const crossSelector =
+    'tr[data-before-queue-start] > td.operation-path-work-start';
+  expect(row.findAll('td.operation-path-work-start')).toHaveLength(1);
+  expect(
+    row.get('td.operation-path-work-start').attributes('data-excel-column')
+  ).toBe(tablesEnumConfig.startTime);
+  expect(row.attributes('data-before-queue-start')).toBeDefined();
+  expect(wrapper.findAll(crossSelector)).toHaveLength(2);
+
+  await wrapper.setProps({ queueStart: new Date('2026-11-25T07:00:00') });
+  expect(row.attributes('data-before-queue-start')).toBeUndefined();
+  expect(wrapper.findAll(crossSelector)).toHaveLength(0);
+
+  await wrapper.setProps({ queueStart: new Date('2026-11-25T10:00:00') });
+  expect(row.attributes('data-before-queue-start')).toBeDefined();
+  expect(wrapper.findAll(crossSelector)).toHaveLength(3);
+});
 
 it.each(['user', 'user-detail', 'equipment'])(
   'передаёт закрытие работы после отметок 1 + 124 из формы: %s',
@@ -602,7 +922,8 @@ describe('доступность захвата задачи доски в оч�
         .get('td.operation-path-work-start--other')
         .attributes('data-excel-column')
     ).toBe(tablesEnumConfig.startTime);
-    expect(handle.classes()).not.toContain('drag-handle_active');
+    // Ручная дата не запрещает вернуть задачу в автоматическую очередь переносом.
+    expect(handle.classes()).toContain('drag-handle_active');
 
     await wrapper.setProps({ rows: [{ ...row, isManualStartTime: false }] });
     expect(wrapper.find('td.operation-path-work-start--other').exists()).toBe(

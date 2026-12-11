@@ -12,7 +12,9 @@
 }
 
 .production-queue-drag-enabled .drag-handle_disabled,
-.production-queue-drag-enabled .drag-handle_disabled * {
+.production-queue-drag-enabled .drag-handle_disabled *,
+.production-queue-drag-enabled .drag-handle[aria-disabled='true'],
+.production-queue-drag-enabled .drag-handle[aria-disabled='true'] * {
   cursor: not-allowed;
 }
 
