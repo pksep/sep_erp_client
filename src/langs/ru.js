@@ -373,6 +373,7 @@ export default {
     orderedByPz: 'Заказано по ПЗ',
     ordered: 'Заказано на складе',
     startTime: 'Начало работ',
+    workStartReadinessDelay: 'Просрочка готовности начала работ, чч:мм',
     calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
     complectataionReadiness: 'Готовность к комплектации',
