@@ -38,12 +38,15 @@ RUN bun run build
 
 # ---------- Production Stage ----------
 FROM nginx:stable-alpine AS production
+ARG ERP_GIT_REVISION
+LABEL org.opencontainers.image.source="https://github.com/pksep/sep_erp_client" org.opencontainers.image.revision="$ERP_GIT_REVISION"
 
 # Удаляем дефолтный конфиг
 RUN rm /etc/nginx/conf.d/default.conf
 
 # Кладём свой конфиг Vite SPA
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=755 deploy/archive-release-assets.sh /docker-entrypoint.d/40-archive-erp-assets.sh
 
 # Копируем билд из предыдущего контейнера
 COPY --from=build /app/build /usr/share/nginx/html
