@@ -1,30 +1,127 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Отметка выполнения
+ * @title Отметка о выполнении
  * @type Modal
  */
 export const modalMarkTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalMark-Main"]' },
     content: {
-      title: 'Отметка выполнения',
-      description: 'Основные элементы модального окна «Отметка выполнения».'
+      title: 'Отметка о выполнении',
+      description:
+        'Здесь фиксируют выполнение производственной операции. Укажите дату исполнения, исполнителя, количество и фактическое время работы.'
+    },
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-Type"]' },
+    content: {
+      title: 'Тип',
+      description: 'Тип позиции, по которой оформляется отметка.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-EntityName"]' },
+    content: {
+      title: 'Наименование',
+      description:
+        'Наименование позиции. Нажмите на него, чтобы открыть карточку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-Designation"]' },
+    content: {
+      title: 'Обозначение',
+      description:
+        'Обозначение позиции. Нажмите на него, чтобы открыть карточку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-MarkDate"]' },
+    content: {
+      title: 'Дата отметки',
+      description:
+        'Дата создания отметки. При создании новой отметки показывается сегодняшняя дата.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-Operation"]' },
+    content: {
+      title: 'Операция',
+      description:
+        'Выделена операция, по которой ставят отметку. Рядом указаны предыдущая и следующая операции, если они есть.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-Completed"]' },
+    content: {
+      title: 'Выполнено',
+      description:
+        'Сколько уже выполнено на этой операции и сколько всего нужно выполнить.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-Shipped"]' },
+    content: {
+      title: 'Кол-во отгруженных',
+      description: 'Количество, уже отгруженное по позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-ExecutionDate"]' },
+    content: {
+      title: 'Дата исполнения',
+      description: 'Укажите дату, когда исполнитель выполнил операцию.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Filter-Ispolniteli-1"]' },
     content: {
-      title: 'Исполнители:',
-      description: 'Фильтрация данных по значению «Исполнители:».'
+      title: 'Исполнитель',
+      description: 'Выберите сотрудника, который выполнил операцию.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalMark-Column-Stolbec1-1"]' },
+    attachTo: { element: '[data-tour-id="ModalMark-CompletedQuantity"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Кол-во выполненных',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Укажите количество, выполненное за эту отметку. От него зависит расчёт времени на партию.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-Defect"]' },
+    content: {
+      title: 'Брак',
+      description:
+        'Отметьте флажок, если всё количество в этой отметке относится к браку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-TimeDistribution"]' },
+    content: {
+      title: 'Распределение времени',
+      description:
+        'Раздел раскрывает расчётное и фактическое время на одну штуку и на всю партию.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-EstimatedTimeTable"]' },
+    content: {
+      title: 'Расчётное время (чч:мм)',
+      description:
+        'Плановая длительность операции по технологическому процессу для одной штуки и указанного количества.'
     }
   },
   {
@@ -33,50 +130,60 @@ export const modalMarkTour: TourStep[] = [
     },
     content: {
       title: 'Подготовительное',
-      description: 'Подготовительное для текущей записи.'
+      description:
+        'Норма времени на подготовку. На партию учитывается один раз.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-Vspomogatelnoe-3"]' },
     content: {
       title: 'Вспомогательное',
-      description: 'Вспомогательное для текущей записи.'
+      description: 'Норма вспомогательных работ на штуку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-Osnovnoe-4"]' },
     content: {
       title: 'Основное',
-      description: 'Основное для текущей записи.'
+      description: 'Норма времени основной работы на штуку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-ObscheeVremya-5"]' },
     content: {
       title: 'Общее время',
-      description: 'Суммарное время выполнения задания.'
+      description:
+        'Сумма расчётного подготовительного, вспомогательного и основного времени.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-Na1Sht-6"]' },
     content: {
       title: 'На 1 шт',
-      description: 'На 1 шт для текущей записи.'
+      description: 'Норма времени на выполнение операции для одной штуки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-NaPartiyu-7"]' },
     content: {
       title: 'На партию',
-      description: 'На партию для текущей записи.'
+      description: 'Норма времени на указанное в отметке количество.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalMark-Column-Stolbec8-8"]' },
+    attachTo: { element: '[data-tour-id="ModalMark-ExecutionTime"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Фактическое время выполнения (мин)',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Укажите общую длительность работы над партией в минутах. Основное время пересчитается с учётом подготовки и вспомогательных работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMark-ActualTimeTable"]' },
+    content: {
+      title: 'Фактическое время (чч:мм)',
+      description:
+        'Здесь видно, как указанная длительность работы распределяется между подготовкой, вспомогательными и основными работами.'
     }
   },
   {
@@ -85,7 +192,8 @@ export const modalMarkTour: TourStep[] = [
     },
     content: {
       title: 'Подготовительное',
-      description: 'Подготовительное для текущей записи.'
+      description:
+        'Время подготовки берётся из нормы операции и учитывается один раз на партию.'
     }
   },
   {
@@ -94,35 +202,37 @@ export const modalMarkTour: TourStep[] = [
     },
     content: {
       title: 'Вспомогательное',
-      description: 'Вспомогательное для текущей записи.'
+      description: 'Время вспомогательных работ берётся из нормы операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-Osnovnoe-11"]' },
     content: {
       title: 'Основное',
-      description: 'Основное для текущей записи.'
+      description:
+        'Время основной работы. Рассчитывается из фактической длительности за вычетом подготовки и вспомогательных работ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-ObscheeVremya-12"]' },
     content: {
       title: 'Общее время',
-      description: 'Суммарное время выполнения задания.'
+      description:
+        'Длительность операции с учётом подготовки, вспомогательных и основных работ. Для партии показано введённое фактическое время.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-Na1Sht-13"]' },
     content: {
       title: 'На 1 шт',
-      description: 'На 1 шт для текущей записи.'
+      description: 'Длительность работ в расчёте на одну штуку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Column-NaPartiyu-14"]' },
     content: {
       title: 'На партию',
-      description: 'На партию для текущей записи.'
+      description: 'Длительность работ на всё количество из отметки.'
     }
   },
   {
@@ -130,8 +240,9 @@ export const modalMarkTour: TourStep[] = [
       element: '[data-tour-id="ModalMark-Field-VvediteOpisaniePrimechanie-1"]'
     },
     content: {
-      title: 'Введите описание / примечание',
-      description: 'Поле «Введите описание / примечание».'
+      title: 'Описание/Примечание',
+      description:
+        'Описание отметки о выполнении или служебное примечание к ней.'
     }
   },
   {
@@ -140,28 +251,29 @@ export const modalMarkTour: TourStep[] = [
     },
     content: {
       title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      description: 'Открывает журнал изменений сохранённой отметки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Button-Otmenit-2"]' },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без сохранения изменений.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Button-Sohranit-3"]' },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      description:
+        'Создаёт отметку. Для сохранения укажите исполнителя, дату исполнения и выполненное количество.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Button-Obnovit-4"]' },
     content: {
       title: 'Обновить',
-      description: 'Выполняет действие «Обновить».'
+      description: 'Сохраняет правки в существующей отметке.'
     }
   }
 ];

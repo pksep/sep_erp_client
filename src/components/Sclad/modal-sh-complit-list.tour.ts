@@ -9,7 +9,34 @@ export const modalShComplitListTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShComplitList-Main"]' },
     content: {
       title: 'Список отгрузок',
-      description: 'Основные элементы модального окна «Список отгрузок».'
+      description:
+        'Здесь собраны оформленные отгрузки по выбранному заказу покупателя. В списке можно проверить даты и отгруженное количество.'
+    },
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComplitList-OrderNumber"]' },
+    content: {
+      title: '№ заказа',
+      description: 'Номер заказа, по которому открыт список отгрузок.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComplitList-ShipmentsTable"]' },
+    content: {
+      title: 'Отгрузки по заказу',
+      description:
+        'В каждой отгрузке перечислены вошедшие в неё заказы и количество по ним. Двойной щелчок по строке отгрузки открывает информацию о ней, а по строке заказа — карточку заказа.'
     }
   },
   {
@@ -18,7 +45,7 @@ export const modalShComplitListTour: TourStep[] = [
     },
     content: {
       title: '№ отгрузки',
-      description: '№ отгрузки для текущей записи.'
+      description: 'Номер оформленной отгрузки.'
     }
   },
   {
@@ -27,7 +54,7 @@ export const modalShComplitListTour: TourStep[] = [
     },
     content: {
       title: 'Дата отгрузки',
-      description: 'Дата отгрузки для текущей записи.'
+      description: 'Фактическая дата отгрузки покупателю.'
     }
   },
   {
@@ -36,7 +63,7 @@ export const modalShComplitListTour: TourStep[] = [
     },
     content: {
       title: 'Отгруженные заказы',
-      description: 'Отгруженные заказы для текущей записи.'
+      description: 'Заказы, включённые в эту отгрузку.'
     }
   },
   {
@@ -45,7 +72,7 @@ export const modalShComplitListTour: TourStep[] = [
     },
     content: {
       title: '№ заказа',
-      description: '№ заказа для текущей записи.'
+      description: 'Номер заказа, включённого в отгрузку.'
     }
   },
   {
@@ -54,7 +81,7 @@ export const modalShComplitListTour: TourStep[] = [
     },
     content: {
       title: 'Отгружено по заказу',
-      description: 'Отгружено по заказу для текущей записи.'
+      description: 'Количество изделий по этому заказу в конкретной отгрузке.'
     }
   },
   {
@@ -63,7 +90,7 @@ export const modalShComplitListTour: TourStep[] = [
     },
     content: {
       title: 'Закрыть',
-      description: 'Закрытие окна.'
+      description: 'Закрывает список отгрузок.'
     }
   }
 ];

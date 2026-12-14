@@ -15,6 +15,7 @@
       <p
         class="modal-sh-complit-list-info"
         data-testid="ModalShComplitList-Type-Name"
+        data-tour-id="ModalShComplitList-OrderNumber"
       >
         <span data-testid="ModalShComplitList-Name">№ заказа:</span>
         {{ state.selectShipment?.number_order }}
@@ -28,6 +29,7 @@
           v-if="state.shipmentList?.length"
           class="modal-sh-complit-list__table"
           data-testid="ModalShComplitList-Table-Buyers"
+          data-tour-id="ModalShComplitList-ShipmentsTable"
         >
           <template #colspan>
             <col style="width: 100px" />
