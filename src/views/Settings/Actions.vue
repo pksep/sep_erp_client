@@ -33,9 +33,9 @@
 
           <FilterActionType
             v-model="state.choosenCategory"
-            :additional-categories="catalogActionTypes"
             class="actions__select actions__select_type"
             data-tour-id="Actions-Filter-Filtr2-2"
+            :additional-categories="catalogActionTypes"
           />
 
           <YButton
@@ -62,12 +62,12 @@
             <template v-if="searchPlaceholder" #search>
               <YSearch
                 v-model="searchInput"
+                aria-label="Поиск по объекту действия"
                 class="actions__search"
                 data-testid="Actions-Search"
                 data-tour-id="Actions-Search"
                 show-history
                 :placeholder="searchPlaceholder"
-                aria-label="Поиск по объекту действия"
                 @enter="applySearch"
               />
             </template>

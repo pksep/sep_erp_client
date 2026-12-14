@@ -83,8 +83,8 @@ export function createActionHistoryReader(): (
   query: ActionsHistoryQuery
 ) => Promise<IPaginationReturnData<ActionHistoryRow>> {
   const { fetchActionsByObject } = useActions();
-  let erp: ActionWithParsedTextType[] = [];
-  let board: ActionHistoryRow[] = [];
+  const erp: ActionWithParsedTextType[] = [];
+  const board: ActionHistoryRow[] = [];
   let nextErpOffset: number | null = 0;
   let nextBoardCursor: number | null | undefined;
   let displayed = 0;
