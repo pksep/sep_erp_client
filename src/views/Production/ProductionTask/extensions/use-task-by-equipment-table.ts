@@ -780,8 +780,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         assignmentId
       );
 
-      // После изменения обновляем текущую таблицу.
-      await reload(Number(route.params.equipmentId));
+      // После изменения обновляем текущую таблицу, сохраняя видимые строки.
+      await reload(Number(route.params.equipmentId), true);
     } catch (error) {
       // Клиентскую ошибку показываем пользователю.
       if (isClientError(error)) {
