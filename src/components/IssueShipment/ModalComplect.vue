@@ -1,12 +1,21 @@
 <template>
-  <ModalRight v-bind="props" width="758px" @close="closeModal">
+  <ModalRight
+    v-bind="props"
+    data-tour-id="ModalComplect-ShipmentWindow"
+    width="758px"
+    @close="closeModal"
+    @unmount-support="startThisTour"
+  >
     <template #title
       >Комплектация заказа {{ props.shipments?.number_order }}</template
     >
     <div id="komplect">
       <div :data-testid="props.dataTestid">
         <div v-if="state.komplect.length">
-          <YTable data-testid="ModalKomplect-Komplect-Table">
+          <YTable
+            data-testid="ModalKomplect-Komplect-Table"
+            data-tour-id="ModalComplect-ShipmentTable"
+          >
             <template #colspan>
               <col style="width: 50px" />
               <col style="width: 115px" />
@@ -18,12 +27,14 @@
                 <YTableTh
                   data-excel-column="number"
                   data-testid="ModalKomplect-TableHead-Number"
+                  data-tour-id="ModalComplect-Column-Number"
                   :class="{ 'selected-th': selectedExcelColumns.has('number') }"
                   >№</YTableTh
                 >
                 <YTableTh
                   v-if="props.change_complect || props.is_change_komplit"
                   data-testid="ModalKomplect-TableHead-Action"
+                  data-tour-id="ModalComplect-Column-Remove"
                 >
                   <unicon
                     data-testid="ModalKomplect-TableHead-ActionIcon"
@@ -35,6 +46,7 @@
                 <YTableTh
                   data-excel-column="designation"
                   data-testid="ModalKomplect-TableHead-Designation"
+                  data-tour-id="ModalComplect-Column-Designation"
                   :class="{
                     'selected-th': selectedExcelColumns.has('designation')
                   }"
@@ -44,12 +56,14 @@
                 <YTableTh
                   data-excel-column="name"
                   data-testid="ModalKomplect-TableHead-Name"
+                  data-tour-id="ModalComplect-Column-Name"
                   :class="{ 'selected-th': selectedExcelColumns.has('name') }"
                   >Наименование</YTableTh
                 >
                 <YTableTh
                   data-excel-column="quantity"
                   data-testid="ModalKomplect-TableHead-Quantity"
+                  data-tour-id="ModalComplect-Column-Quantity"
                   :class="{
                     'selected-th': selectedExcelColumns.has('quantity')
                   }"
@@ -139,6 +153,7 @@
           button-size="medium"
           class="no-print"
           data-testid="ModalKomplect-Button-Print"
+          data-tour-id="ModalComplect-Print"
           print-target="#komplect"
           selection-key="components/IssueShipment/ModalComplect:print"
           right-modal
@@ -153,6 +168,7 @@
         <TableExcelExportControl
           button-size="medium"
           button-type="outline"
+          data-tour-id="ModalComplect-Excel"
           disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
           selection-key="components/IssueShipment/ModalComplect:excel"
           right-modal
@@ -206,7 +222,13 @@ import {
   getShipmentSpecificationExcelColumnDefinitions
 } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalComplectTour } from './modal-complect.tour';
 
+const { startThisTour } = useTour(
+  'modal-issue-shipment-complect-tour',
+  modalComplectTour
+);
 const shipmentStore = useShipmentStore();
 
 const emit = defineEmits(['close']);

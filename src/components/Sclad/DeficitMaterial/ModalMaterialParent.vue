@@ -17,6 +17,7 @@
       <div data-testid="ModalMaterialParent-HiddenContent" :style="hiddens">
         <BaseTitle
           data-testid="ModalMaterialParent-Title"
+          data-tour-id="ModalMaterialParent-Title"
           @unmount-support="startThisTour"
         >
           Принадлежность материала.
@@ -52,7 +53,10 @@
           </p>
 
           <div class="table_block" data-testid="ModalMaterialParent-Block2">
-            <p data-testid="ModalMaterialParent-Paragraph-Izd">
+            <p
+              data-testid="ModalMaterialParent-Paragraph-Izd"
+              data-tour-id="ModalMaterialParent-ProductCount"
+            >
               <strong data-testid="ModalMaterialParent-Title-Izd"
                 >Изделие</strong
               >: {{ state.products.length }}
@@ -162,7 +166,10 @@
           </div>
 
           <div class="table_block" data-testid="ModalMaterialParent-Block3">
-            <p data-testid="ModalMaterialParent-Paragraph-Cbed">
+            <p
+              data-testid="ModalMaterialParent-Paragraph-Cbed"
+              data-tour-id="ModalMaterialParent-AssemblyCount"
+            >
               <strong data-testid="ModalMaterialParent-Cbed-Title"
                 >Сборка</strong
               >: {{ state.cbeds.length }}
@@ -295,7 +302,10 @@
           </div>
 
           <div class="table_block" data-testid="ModalMaterialParent-Block3">
-            <p data-testid="ModalMaterialParent-Paragraph-Detal">
+            <p
+              data-testid="ModalMaterialParent-Paragraph-Detal"
+              data-tour-id="ModalMaterialParent-PartCount"
+            >
               <strong data-testid="ModalMaterialParent-Title-Detal"
                 >Деталь</strong
               >: {{ state.detals.length }}

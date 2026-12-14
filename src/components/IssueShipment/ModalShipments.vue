@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="modal-shipments"
+    data-tour-id="ModalShipments-Main"
     width="1735px"
     :data-testid="props.dataTestid"
     :is-error="state.isMainFetchError"
@@ -15,7 +16,11 @@
       id="print-content"
       class="modal-shipments-component"
     >
-      <h3>
+      <BaseTitle
+        class="modal-shipments-component__heading"
+        :data-testid="`${props.dataTestid}-OrderTitle`"
+        @unmount-support="startThisTour"
+      >
         Заказ {{ state.pretterNumberOrder }}
         <span
           v-if="!!state.selectProduct?.attention"
@@ -24,7 +29,7 @@
         >
           <YIcon height="24" name="alert-triangle" width="24" />
         </span>
-      </h3>
+      </BaseTitle>
       <div
         class="modal-shipments-component__info"
         :data-testid="`${props.dataTestid}-Shipments-Info`"
@@ -34,6 +39,7 @@
           :data-testid="`${props.dataTestid}-ShipmentsInfo-Left`"
         >
           <ShipmentsHeader
+            data-tour-id="ModalShipments-OrderDetails"
             :data-testid="`${props.dataTestid}-ShipmentsHeader`"
           />
 
@@ -43,6 +49,7 @@
           >
             <div
               class="complectaion_block"
+              data-tour-id="ModalShipments-Specification"
               :data-testid="`${props.dataTestid}-Content-ComplectationKit`"
             >
               <ShipmentComplect
@@ -54,6 +61,7 @@
             </div>
             <div
               class="file_content"
+              data-tour-id="ModalShipments-MediaFiles"
               :data-testid="`${props.dataTestid}-FileContent`"
             >
               <h3 :data-testid="`${props.dataTestid}-AttachFile-Title`">
@@ -83,7 +91,7 @@
             class="attachments-section"
             :data-testid="`${props.dataTestid}-Attachments-Section`"
           >
-            <div>
+            <div data-tour-id="ModalShipments-Product">
               <span
                 class="title"
                 :data-testid="`${props.dataTestid}-Attachments-Product`"
@@ -110,7 +118,10 @@
                 >{{ state.getOneShipments.product?.name }}
               </span>
             </div>
-            <div :data-testid="`${props.dataTestid}-Company`">
+            <div
+              data-tour-id="ModalShipments-Buyer"
+              :data-testid="`${props.dataTestid}-Company`"
+            >
               <span
                 class="title"
                 :data-testid="`${props.dataTestid}-Company-Title`"
@@ -124,7 +135,10 @@
                 >{{ state.getOneShipments.company?.name }}</span
               >
             </div>
-            <div :data-testid="`${props.dataTestid}-Base`">
+            <div
+              data-tour-id="ModalShipments-Basis"
+              :data-testid="`${props.dataTestid}-Base`"
+            >
               <span
                 class="title"
                 :data-testid="`${props.dataTestid}-Base-Title`"
@@ -137,7 +151,10 @@
                 >{{ toShortText(state.getOneShipments.base) }}</span
               >
             </div>
-            <div :data-testid="`${props.dataTestid}-Manager`">
+            <div
+              data-tour-id="ModalShipments-Manager"
+              :data-testid="`${props.dataTestid}-Manager`"
+            >
               <span
                 class="title"
                 :data-testid="`${props.dataTestid}-Manager-Title`"
@@ -158,6 +175,7 @@
             <YTextarea
               v-model="state.getOneShipments.description"
               class="description-section__textearea"
+              data-tour-id="ModalShipments-Note"
               maxlength="250"
               placeholder="Отсутсвует"
               readonly
@@ -166,6 +184,7 @@
           </div>
           <YButton
             class="history-btn"
+            data-tour-id="ModalShipments-History"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryAction`"
             @click="historyAction"
@@ -194,6 +213,7 @@
           </h4>
           <ShipmentsTable
             ref="orderTable"
+            data-tour-id="ModalShipments-OrderPositions"
             in-modal
             :enable-selecting="props.shipmentSclad"
             :is-fetch-error="state.isChildrenFetchError"
@@ -212,6 +232,7 @@
               v-if="props.shipmentSclad"
               button-size="small"
               class="print-button"
+              data-tour-id="ModalShipments-PrintOrder"
               print-target="#print-content"
               selection-key="components/IssueShipment/ModalShipments:print"
               type="outline"
@@ -230,6 +251,7 @@
 
             <TableExcelExportControl
               button-type="outline"
+              data-tour-id="ModalShipments-ExcelOrder"
               disabled-reason="Сначала загрузите позиции заказа"
               selection-key="components/IssueShipment/ModalShipments:excel"
               right-modal
@@ -252,6 +274,7 @@
       <YButton
         v-if="props.shipmentSclad && state.childrens.length"
         class="add-button"
+        data-tour-id="ModalShipments-AddPositions"
         size="small"
         :data-testid="`${props.dataTestid}-AddButton`"
         :disabled="!state.selectedShipments.length"
@@ -276,6 +299,7 @@
 
           <ShipmentsTable
             ref="selectedTable"
+            data-tour-id="ModalShipments-SelectedPositions"
             delete-icon
             enable-selecting
             in-modal
@@ -294,6 +318,7 @@
               v-if="props.shipmentSclad"
               button-size="small"
               class="print-button"
+              data-tour-id="ModalShipments-PrintSelected"
               print-target="#selected-print-content"
               selection-key="components/IssueShipment/ModalShipments:print:2"
               type="outline"
@@ -306,6 +331,7 @@
 
             <TableExcelExportControl
               button-type="outline"
+              data-tour-id="ModalShipments-ExcelSelected"
               disabled-reason="Сначала загрузите выбранные позиции"
               selection-key="components/IssueShipment/ModalShipments:excel:2"
               right-modal
@@ -356,6 +382,7 @@
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
       <YButton
+        data-tour-id="ModalShipments-Cancel"
         type="outline"
         :data-testid="`${props.dataTestid}-CancelButton`"
         @click="handleCloseModal"
@@ -363,6 +390,7 @@
         Отменить
       </YButton>
       <YButton
+        data-tour-id="ModalShipments-Ship"
         :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         :disabled="!state.addedShipments.length"
         @click="handleShip"
@@ -373,6 +401,8 @@
 </template>
 <script setup lang="ts">
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalShipmentsTour } from './modal-shipments.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -396,6 +426,7 @@ import { isAbortError, showMessage, toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -409,6 +440,7 @@ import {
   PRODUCTS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
 
+const { startThisTour } = useTour('modal-shipments-tour', modalShipmentsTour);
 const shipmentsStore = useShipmentStore();
 const permissionsStore = usePermissionsStore();
 const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
@@ -823,16 +855,25 @@ watch(
   box-sizing: border-box;
   margin-bottom: 30px;
 
-  & h3 {
-    margin: 0;
-    font-weight: 700;
-    font-size: 20px;
-    line-height: 24.2px;
+  & .modal-shipments-component__heading {
+    --base-title-font-size: 20px;
+
+    :deep(.base-title__title) {
+      font-weight: 700;
+      line-height: 24.2px;
+    }
 
     & .warning-block {
       float: none;
       margin: 0;
     }
+  }
+
+  & h3 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 24.2px;
   }
 
   & .modal-shipments-component__info {
@@ -1015,6 +1056,16 @@ watch(
   justify-content: flex-end;
   gap: 10px;
   margin-top: 10px;
+
+  :deep(.table-excel-export-control__button) {
+    height: 40px;
+  }
+}
+
+@media print {
+  .modal-shipments-component__heading :deep(.base-title__icon) {
+    display: none;
+  }
 }
 
 .description-section__textearea {

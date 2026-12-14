@@ -17,11 +17,12 @@
       <div data-testid="ModalShipmentsToMaterial-Hiddens" :style="hiddens">
         <BaseTitle
           data-testid="ModalShipmentsToMaterial-Title"
+          data-tour-id="ModalShipmentsToMaterial-Title"
           @unmount-support="startThisTour"
         >
           Список заказов
         </BaseTitle>
-        <p v-if="props.izd">
+        <p v-if="props.izd" data-tour-id="ModalShipmentsToMaterial-Material">
           Для
           <strong>Материала:</strong>
           <span data-testid="ModalShipmentsToMaterial-Material-Name" npo-copy>

@@ -8,16 +8,19 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="init"
-    @unmount-support="startThisTour"
   >
     <div
       v-if="props.open && props.shipment"
       :data-testid="`${props.dataTestid}-WrapperComplect1`"
     >
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
-        <h3 :data-testid="`${props.dataTestid}-Complectation-Title`">
+        <BaseTitle
+          class="shipment-short-information__title"
+          :data-testid="`${props.dataTestid}-Complectation-Title`"
+          @unmount-support="startThisTour"
+        >
           Комплектация заказа {{ props.shipment?.number_order }}
-        </h3>
+        </BaseTitle>
 
         <YButton
           v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
@@ -32,6 +35,7 @@
         </YButton>
         <div
           id="table"
+          data-tour-id="ModalShipmentComplect-Specification"
           :data-testid="`${props.dataTestid}-Complectation-TableModal`"
         >
           <TableSpecification
@@ -67,6 +71,7 @@
           button-size="medium"
           button-type="outline"
           class="shipment-short-information__excel-button"
+          data-tour-id="ModalShipmentComplect-Excel"
           disabled-reason="Сначала загрузите сохранённый заказ"
           selection-key="components/IssueShipment/ModalShipmentComplect:excel"
           right-modal
@@ -120,6 +125,7 @@ import {
   SHIPMENT_COMPLECTATION_VIEW_POLICY
 } from '@/utils/permissions/permission-policies';
 import ModalRight from '@/UI/ModalRight.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 
 const { fetchShipmentComplectation } = useShipments();
 const permissionsStore = usePermissionsStore();
@@ -253,11 +259,13 @@ const { startThisTour } = useTour(
   min-height: 100vh;
   width: 758px;
 
-  h3 {
-    font-weight: 700;
-    font-size: 20px;
-    line-height: 24.2px;
-    margin: 0;
+  .shipment-short-information__title {
+    --base-title-font-size: 20px;
+
+    :deep(.base-title__title) {
+      font-weight: 700;
+      line-height: 24.2px;
+    }
   }
 
   .specification__btns-full {
