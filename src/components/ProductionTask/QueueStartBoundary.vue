@@ -56,7 +56,7 @@ import { Tooltip as YTooltip } from '@pksep/yui';
 import type { IQueueStartBoundaryProps } from './interface/production-queue-drag';
 
 const props = defineProps<IQueueStartBoundaryProps>();
-const emit = defineEmits<{ change: [start: Date] }>();
+const emit = defineEmits<{ change: [start: Date, beforeIndex: number] }>();
 const handle = useTemplateRef<HTMLButtonElement>('handle');
 const handleLabel = 'Перенести начало работ списка';
 const host = computed(() =>
@@ -181,8 +181,10 @@ const cancel = (): void => {
 /** Передаёт выбранное начало штатному обработчику календаря. */
 const commit = (): void => {
   const start = startOf(target);
+  const beforeIndex = target?.sectionRowIndex;
   cancel();
-  if (start && !props.disabled) emit('change', start);
+  if (start && beforeIndex !== undefined && !props.disabled)
+    emit('change', start, beforeIndex);
 };
 
 /** Захватывает указатель только за внешнюю ручку. */

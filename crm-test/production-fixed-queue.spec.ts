@@ -4,6 +4,26 @@ import { applyResourceQueueOrder } from '@/components/ProductionTask/utils/resou
 import type { ResourceQueueRef } from '@/api/interface/resource-queue-snapshot';
 
 describe('Fixed production resource order', (): void => {
+  it('prioritizes zero-duration production rows like Board tasks at the same start', (): void => {
+    const start = '2026-12-09T10:46:00Z';
+    const positions = [
+      {
+        operationPositionId: 1,
+        startTimeValue: start,
+        requiredTime: '2026-12-09T11:22:00Z'
+      },
+      { operationPositionId: 2, startTimeValue: start, requiredTime: start }
+    ];
+    const tasks = [{ id: 3, startTimeValue: start, endTimeValue: start }];
+
+    expect(
+      getExecutiveDisplayRows(positions, tasks, true).map(row => row.key)
+    ).toEqual(['production:2:primary', 'additional:3', 'production:1:primary']);
+    expect(
+      getExecutiveDisplayRows(positions, [], false).map(row => row.key)
+    ).toEqual(['production:1:primary', 'production:2:primary']);
+  });
+
   it('places zero-duration tasks between the previous finish and the next start', (): void => {
     const start = '2026-12-08T09:05:00Z';
     const positions = [

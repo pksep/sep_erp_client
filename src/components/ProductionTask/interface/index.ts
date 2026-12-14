@@ -211,6 +211,7 @@ export interface IExecutiveTableProps
     ITableSortProps<tablesEnumConfig> {
   items: IExecutiveTableItem[];
   queueStart?: Date | null;
+  queueStartBefore?: ResourceQueueRef | null;
   hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   isShowExtensionTime?: boolean;
@@ -345,6 +346,7 @@ export interface IExecutiveContentProps<
   additionalRows?: IExecutiveAdditionalRow[];
   sortByStartTime?: boolean;
   queueStart?: Date | null;
+  queueStartBefore?: ResourceQueueRef | null;
   hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
@@ -372,7 +374,7 @@ export interface IExecutiveContentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionTaskResourceSortField> {
   (e: 'queue-operation-completed', source: ResourceQueueRef): void;
-  (e: 'queue-start-change', start: Date): void;
+  (e: 'queue-start-change', start: Date, before?: ResourceQueueRef): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-split-operation',
@@ -452,7 +454,7 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionTaskResourceSortField> {
-  (e: 'queue-start-change', start: Date): void;
+  (e: 'queue-start-change', start: Date, before?: ResourceQueueRef): void;
   (e: 'queue-operation-completed', source: ResourceQueueRef): void;
   (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (

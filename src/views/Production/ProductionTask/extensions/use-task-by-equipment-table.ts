@@ -780,7 +780,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         assignmentId
       );
 
-      // После изменения обновляем текущую таблицу, сохраняя видимые строки.
+      // Переназначение обновляет загруженные страницы без очистки строк и прокрутки.
       await reload(Number(route.params.equipmentId), true);
     } catch (error) {
       // Клиентскую ошибку показываем пользователю.
