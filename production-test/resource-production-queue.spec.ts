@@ -98,6 +98,35 @@ describe('локальная производственная очередь', (
     expect(changed).toHaveBeenCalledTimes(1);
   });
 
+  it.each([source, target])(
+    'ждёт смены линии после закрытия привязанной операции $operationPositionId',
+    async (boundary): Promise<void> => {
+      vi.useFakeTimers();
+      const before = {
+        ...snapshot(),
+        queueStartBefore: boundary,
+        dateReferences: [{ ...snapshot().items[0], ...boundary }]
+      };
+      api.fetchResourceQueue.mockResolvedValueOnce(before);
+      await queue.refreshResetAvailability();
+
+      api.fetchResourceQueue.mockResolvedValueOnce(before);
+      api.fetchResourceQueue.mockResolvedValueOnce({
+        ...snapshot(),
+        queueStartBefore: { operationPositionId: 5, assignmentId: null },
+        items: [snapshot().items[0]]
+      });
+
+      const refreshed = queue.refreshAfterCompletion(boundary);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(changed).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(750);
+      await refreshed;
+
+      expect(changed).toHaveBeenCalledTimes(1);
+    }
+  );
+
   it('не ждёт пересчёта начала после закрытия другой работы', async (): Promise<void> => {
     api.fetchResourceQueue.mockClear();
     await queue.refreshAfterCompletion(target);
@@ -670,8 +699,14 @@ describe('локальная производственная очередь', (
     expect(queue.displayOrder.value).toEqual(displayOrder);
     expect(queue.confirmedOrder.value).toEqual([hidden, target]);
     // Полный ответ сохраняет отдельные ссылки на доли, без участия детали в расчёте.
-    const parsed = parseResourceQueueSnapshot({ ...snapshot(), displayOrder });
+    const queueStartBefore = { ...displayOrder[0], fixedPosition: true };
+    const parsed = parseResourceQueueSnapshot({
+      ...snapshot(),
+      displayOrder,
+      queueStartBefore
+    });
     expect(parsed.displayOrder).toEqual(displayOrder);
+    expect(parsed.queueStartBefore).toEqual(queueStartBefore);
   });
 
   it('ищет пользовательского предшественника, пропуская несколько деталей оборудования', async (): Promise<void> => {

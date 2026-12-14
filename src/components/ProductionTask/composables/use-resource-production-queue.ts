@@ -114,14 +114,17 @@ export const useResourceProductionQueue = (
     }
   };
 
-  /** Перечитывает поля страницы после пересчёта по полной отметке первой работы. */
+  /** Перечитывает поля страницы после закрытия первой работы или строки линии. */
   const refreshAfterCompletion = async (
     source: ResourceQueueRef
   ): Promise<void> => {
     const first = confirmedOrder.value?.[0];
+    const boundary = queueStartBefore.value;
+    const closesBoundary = boundary && isSameResourceQueueRef(boundary, source);
     // Отметки распределяются по операции, в том числе между её долями.
     // Уже исчезнувшая работа тоже требует чтения поля: список мог обновиться раньше формы.
     if (
+      !closesBoundary &&
       first &&
       first.operationPositionId !== source.operationPositionId &&
       confirmedOrder.value?.some(item => isSameResourceQueueRef(source, item))
@@ -139,13 +142,22 @@ export const useResourceProductionQueue = (
     try {
       // Отметка сохраняется раньше, чем завершается фоновый пересчёт.
       for (let attempt = 0; attempt < 120 && isCurrent(); attempt++) {
-        const { items, pending } = await fetchResourceQueue(scope);
+        const {
+          items,
+          pending,
+          queueStartBefore: currentBoundary,
+          dateReferences
+        } = await fetchResourceQueue(scope);
         if (!isCurrent()) return;
 
-        if (
-          !pending &&
-          !items.some(item => isSameResourceQueueRef(completed, item))
-        ) {
+        // Связанная операция может отсутствовать в списке автоматических работ.
+        const stillWaiting = closesBoundary
+          ? currentBoundary &&
+            isSameResourceQueueRef(source, currentBoundary) &&
+            (dateReferences?.some(ref => isSameResourceQueueRef(source, ref)) ??
+              true)
+          : items.some(item => isSameResourceQueueRef(completed, item));
+        if (!pending && !stillWaiting) {
           await onChanged();
 
           return;

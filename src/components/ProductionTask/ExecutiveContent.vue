@@ -934,7 +934,8 @@ const queueStartSlot = computed<number | null>(() => {
       ? displayRows.value.findIndex(row =>
           isSameResourceQueueRef(queueRowRef(row), props.queueStartBefore)
         )
-      : undefined
+      : undefined,
+    props.queueStartBefore?.fixedPosition
   );
 });
 

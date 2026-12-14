@@ -40,6 +40,16 @@ describe('граница сохранённого начала очереди', 
     expect(getQueueStartSlot(start, [early, start], false, false, -1)).toBe(1);
   });
 
+  it('после смены общего времени сохраняет линию у связанной строки с прежней датой', (): void => {
+    const newStart = new Date('2026-12-01T10:00:00+03:00');
+    const starts = [newStart, later, newStart];
+    expect(getQueueStartSlot(newStart, starts, false, false, 1, true)).toBe(1);
+    expect(getQueueStartSlot(newStart, starts, false, false, 1)).toBe(0);
+    expect(
+      getQueueStartSlot(newStart, [newStart], false, true, -1, true)
+    ).toBeNull();
+  });
+
   it('сохраняет границу на месте, когда Sortable переносит отмеченную строку', async (): Promise<void> => {
     const table = mount(
       {

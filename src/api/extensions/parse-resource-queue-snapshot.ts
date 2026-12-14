@@ -32,7 +32,9 @@ const resourceQueueTaskSchema = z.object({
 export const resourceQueueSnapshotSchema = ResourceQueueSnapshotSchema.extend({
   displayOrder: z.array(resourceQueueRefSchema).optional(),
   sourceAfter: resourceQueueRefSchema.nullable(),
-  queueStartBefore: resourceQueueRefSchema.optional(),
+  queueStartBefore: resourceQueueRefSchema
+    .extend({ fixedPosition: z.literal(true).optional() })
+    .optional(),
   sourcePosition: resourceQueueRefSchema
     .extend(queueDelayFields)
     .nullable()

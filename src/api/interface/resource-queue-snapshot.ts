@@ -4,6 +4,8 @@ export interface ResourceQueueRef {
   operationPositionId?: number;
   assignmentId: number | null;
   taskId?: number;
+  /** Только для строки линии, сохранённой после изменения общего начала. */
+  fixedPosition?: true;
 }
 
 /** Только исходные даты строк; остальная таблица по-прежнему загружается постранично. */

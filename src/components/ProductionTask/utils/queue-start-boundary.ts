@@ -6,21 +6,25 @@ export const getQueueStartSlot = (
   starts: readonly (Date | string | null | undefined)[],
   descending: boolean,
   hasMore = false,
-  beforeIndex?: number
+  beforeIndex?: number,
+  fixedPosition = false
 ): number | null => {
   const boundary = queueStart.getTime();
   if (!Number.isFinite(boundary)) return null;
 
-  // Связанная операция и следующая работа могут иметь одно начало: сохраняем
-  // выбранный промежуток, пока дата указанной строки совпадает с границей.
+  // После правки календаря связанная строка может сохранить собственную дату.
+  // В остальных сценариях привязка учитывается при совпадающем начале.
   if (
     beforeIndex !== undefined &&
     beforeIndex >= 0 &&
     beforeIndex < starts.length &&
-    starts[beforeIndex] &&
-    new Date(starts[beforeIndex]).getTime() === boundary
+    (fixedPosition ||
+      (starts[beforeIndex] &&
+        new Date(starts[beforeIndex]).getTime() === boundary))
   )
     return beforeIndex;
+
+  if (fixedPosition && hasMore && beforeIndex === -1) return null;
 
   let firstRegular = -1;
   let earliestRegularTime = Infinity;
