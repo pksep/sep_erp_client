@@ -205,8 +205,8 @@ export interface IUserContactInfoEntity {
 export interface IStableContactInfoProps extends IUserContactInfoEntity {
   errorClass: TUserFormErrorClass;
   passwordName: string;
-  birthday?: Date;
-  dateWorkUp?: Date;
+  birthday?: Date | null;
+  dateWorkUp?: Date | null;
   optionsRole: OptionsObject[];
   currentRole: OptionsObject | null;
   rolePermission?: IPermissionDisabledDirectiveValue;
