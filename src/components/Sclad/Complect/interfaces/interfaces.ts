@@ -4,8 +4,16 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import type { AssemblyPlanSortField } from '@pksep/zod-shared';
 import {
   IzdType,
+  type assemblyWaybillType,
+  type ComplectationMaterialRow,
+  type EntityCommonSpecificationArray,
+  type ModelCbed,
   ModelComment,
   ModelAssembleKit,
+  type ModelDetal,
+  type ModelDocuments,
+  type ModelProduct,
+  type ModelStockOrderItem,
   ModelOperation,
   ModelShipments,
   ProductionPlanSortField
@@ -54,6 +62,25 @@ export interface IModalAddWaybillShipmentSource {
   actual_shipment?: ModelShipments | null;
   shipment?: ModelShipments | null;
   shipments?: ModelShipments[] | null;
+}
+
+export interface IModalAddWaybillData {
+  ass?: assemblyWaybillType;
+  product?: ModelProduct | ModelCbed;
+  initListCbed: EntityCommonSpecificationArray;
+  initListDetal: EntityCommonSpecificationArray;
+  cbed: ModelCbed[];
+  detal: ModelDetal[];
+  material: (
+    | ComplectationMaterialRow
+    | assemblyWaybillType['material'][number]
+  )[];
+  materialPok: IModalAddWaybillData['material'];
+  shipmentsList: ModelShipments[];
+  documents: ModelDocuments[];
+  stockOrders: ModelStockOrderItem[];
+  allKolvoSclad: number;
+  allKolvoLeftToDo: number;
 }
 
 export interface IModalListWaybillForStockProps

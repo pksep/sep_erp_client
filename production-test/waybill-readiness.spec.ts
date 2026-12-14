@@ -1,85 +1,116 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import {
+  enableAutoUnmount,
+  flushPromises,
+  mount,
+  type VueWrapper
+} from '@vue/test-utils';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
-const scenario = vi.hoisted(() => ({ collected: 0, warehouseDemand: 39 }));
+const scenario = vi.hoisted(() => ({
+  collected: 0,
+  warehouseDemand: 39,
+  detailQuantity: 25,
+  reverseDetails: false,
+  waitForResponse: undefined as Promise<void> | undefined,
+  requests: 0
+}));
 
 beforeEach((): void => {
   scenario.collected = 0;
   scenario.warehouseDemand = 39;
+  scenario.detailQuantity = 25;
+  scenario.reverseDetails = false;
+  scenario.waitForResponse = undefined;
+  scenario.requests = 0;
 });
 
 vi.mock('@/api/assemble', () => ({
   default: (): object => ({
-    fetchAssembleWaybill: async (): Promise<object> => ({
-      id: 95600,
-      cbed_id: 1281,
-      type_izd: ActionEntityTypes.cbed,
-      kolvo_shipments: scenario.warehouseDemand + 5,
-      kolvo_create: 5,
-      collected: scenario.collected,
-      cbed: {
-        id: 1281,
-        name: 'Винт со штоком (600) СБ',
-        designation: '111.01-19.00СБ',
-        listCbed: [
-          { id: 1344, quantity: 1 },
-          { id: 592, quantity: 1 }
+    fetchAssembleWaybill: async (): Promise<object> => {
+      scenario.requests++;
+      const {
+        collected,
+        warehouseDemand,
+        detailQuantity,
+        reverseDetails,
+        waitForResponse
+      } = scenario;
+      const response = {
+        id: 95600,
+        cbed_id: 1281,
+        type_izd: ActionEntityTypes.cbed,
+        kolvo_shipments: warehouseDemand + 5,
+        kolvo_create: 5,
+        collected,
+        cbed: {
+          id: 1281,
+          name: 'Винт со штоком (600) СБ',
+          designation: '111.01-19.00СБ',
+          listCbed: [
+            { id: 1344, quantity: 1 },
+            { id: 592, quantity: 1 }
+          ],
+          listDetal: [
+            { id: 4199, quantity: 1 },
+            { id: 3965, quantity: 1 }
+          ]
+        },
+        cbeds: [
+          {
+            id: 1344,
+            designation: '-',
+            name: 'Комплект покупных деталей Винт со штоком',
+            quantity: 49,
+            in_kit: 7
+          },
+          {
+            id: 592,
+            designation: '111.01-19.01.00СБ',
+            name: 'Шток с поршнем (600) СБ',
+            quantity: 19,
+            in_kit: 7
+          }
         ],
-        listDetal: [
-          { id: 4199, quantity: 1 },
-          { id: 3965, quantity: 1 }
-        ]
-      },
-      cbeds: [
-        {
-          id: 1344,
-          designation: '-',
-          name: 'Комплект покупных деталей Винт со штоком',
-          quantity: 49,
-          in_kit: 7
-        },
-        {
-          id: 592,
-          designation: '111.01-19.01.00СБ',
-          name: 'Шток с поршнем (600) СБ',
-          quantity: 19,
-          in_kit: 7
-        }
-      ],
-      detal: [
-        {
-          id: 4199,
-          designation: '111.01-19.01',
-          name: 'Винт (600)',
-          quantity: 25,
-          in_kit: 7
-        },
-        {
-          id: 3965,
-          designation: '111.05-05.01',
-          name: 'Гайка страховочная',
-          quantity: 69,
-          in_kit: 7
-        }
-      ],
-      material: [],
-      materialPok: [],
-      documents: [],
-      stockOrders: [
-        {
-          id: 100,
-          count_shipments: scenario.warehouseDemand + 5,
-          count_create: 5,
-          stock_order: { id: 100, number_order: 100, ban: false }
-        }
-      ],
-      shipments: [],
-      assembleShipments: []
-    })
+        detal: [
+          {
+            id: 4199,
+            designation: '111.01-19.01',
+            name: 'Винт (600)',
+            quantity: detailQuantity,
+            in_kit: 7
+          },
+          {
+            id: 3965,
+            designation: '111.05-05.01',
+            name: 'Гайка страховочная',
+            quantity: 69,
+            in_kit: 7
+          }
+        ],
+        material: [],
+        materialPok: [],
+        documents: [],
+        stockOrders: [
+          {
+            id: 100,
+            count_shipments: warehouseDemand + 5,
+            count_create: 5,
+            stock_order: { id: 100, number_order: 100, ban: false }
+          }
+        ],
+        shipments: [],
+        assembleShipments: []
+      };
+
+      if (reverseDetails) response.detal.reverse();
+      await waitForResponse;
+
+      return response;
+    }
   })
 }));
 
@@ -97,6 +128,62 @@ vi.mock('@/stores/permissions', () => ({
 }));
 
 enableAutoUnmount(afterEach);
+
+/** Открывает накладную с реальными таблицами и управляемой загрузкой остатков. */
+const mountOpenWaybill = async (): Promise<{
+  wrapper: VueWrapper;
+  errors: unknown[];
+}> => {
+  const errors: unknown[] = [];
+  const wrapper = mount(ModalAddWaybill, {
+    props: {
+      open: false,
+      assemblyId: 95600,
+      typeOpen: 'add',
+      dataTestid: 'Waybill'
+    },
+    global: {
+      plugins: [createRouter({ history: createMemoryHistory(), routes: [] })],
+      directives: { 'permission-disabled': {}, 'number-colored': {} },
+      config: {
+        errorHandler: (error): void => {
+          errors.push(error);
+        }
+      },
+      renderStubDefaultSlot: true,
+      stubs: {
+        ModalRight: {
+          props: ['open', 'loader'],
+          template:
+            '<div v-if="open && !loader" class="waybill-viewport"><slot/><slot name="bottom"/></div>'
+        },
+        ModalAddWaybill: true,
+        ModalCbed: true,
+        ModalDetal: true,
+        ModalWorker: true,
+        ModalRevision: true,
+        ModalDescription: true,
+        ModalShipmentsToIzed: true,
+        ModalShipments: true,
+        ModalComing: true,
+        ModalOperationPath: true,
+        ModalOperationPathMetaloworking: true,
+        ModalNeedShipmentsToSclad: true,
+        ModalAttachFileComponent: true,
+        ModalMaterialInformation: true,
+        MediaSlider: true,
+        CommentItemView: true,
+        TableExcelExportControl: true,
+        ActionPopover: true,
+        TableImage: true,
+        TableZag: true
+      }
+    }
+  });
+  await wrapper.setProps({ open: true });
+  await flushPromises();
+  return { wrapper, errors };
+};
 
 describe('Накладная: отрисовка готовности', (): void => {
   it.each([0, 45, 100])(
@@ -122,61 +209,9 @@ describe('Накладная: отрисовка готовности', (): void
     async ({ collected, demand, header }): Promise<void> => {
       scenario.collected = collected;
       scenario.warehouseDemand = demand;
-      const errors: unknown[] = [];
-      const wrapper = mount(ModalAddWaybill, {
-        props: {
-          open: false,
-          assemblyId: 95600,
-          typeOpen: 'add',
-          dataTestid: 'Waybill'
-        },
-        global: {
-          plugins: [
-            createRouter({ history: createMemoryHistory(), routes: [] })
-          ],
-          directives: { 'permission-disabled': {}, 'number-colored': {} },
-          config: {
-            errorHandler: (error): void => {
-              errors.push(error);
-            }
-          },
-          renderStubDefaultSlot: true,
-          stubs: {
-            ModalRight: {
-              props: ['open', 'loader'],
-              template:
-                '<div v-if="open && !loader"><slot/><slot name="bottom"/></div>'
-            },
-            Accordion: {
-              template:
-                '<div><slot/><slot name="body"/><slot name="content"/></div>'
-            },
-            ModalAddWaybill: true,
-            ModalCbed: true,
-            ModalDetal: true,
-            ModalWorker: true,
-            ModalRevision: true,
-            ModalDescription: true,
-            ModalShipmentsToIzed: true,
-            ModalShipments: true,
-            ModalComing: true,
-            ModalOperationPath: true,
-            ModalOperationPathMetaloworking: true,
-            ModalNeedShipmentsToSclad: true,
-            ModalAttachFileComponent: true,
-            ModalMaterialInformation: true,
-            MediaSlider: true,
-            CommentItemView: true,
-            TableExcelExportControl: true,
-            ActionPopover: true,
-            TableImage: true,
-            TableZag: true
-          }
-        }
-      });
-      await wrapper.setProps({ open: true });
-      await flushPromises();
+      const { wrapper, errors } = await mountOpenWaybill();
       expect(errors).toEqual([]);
+
       /** Проверяет реальный текст шапки, включая отсутствие undefined и NaN. */
       const assertHeader = (): void => {
         const percent = wrapper.get(
@@ -269,16 +304,6 @@ describe('Накладная: отрисовка готовности', (): void
         assertHeader();
       }
 
-      // «Обновить» перечитывает остатки и возвращает потребность на оставшиеся 32 набора.
-      if (collected === 7) {
-        await wrapper
-          .get('[data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"]')
-          .trigger('click');
-        await flushPromises();
-        assertChildPercentages(initialExpected);
-        assertHeader();
-      }
-
       // Повторное открытие не теряет проценты дочерних строк.
       await wrapper.setProps({ open: false });
       await flushPromises();
@@ -289,4 +314,146 @@ describe('Накладная: отрисовка готовности', (): void
       expect(errors).toEqual([]);
     }
   );
+
+  it.each(['кнопки «Обновить»', 'ревизии', 'сохранения закрытой ревизии'])(
+    'применяет новые остатки после %s в тех же строках и положении прокрутки',
+    async (trigger): Promise<void> => {
+      const { wrapper, errors } = await mountOpenWaybill();
+      const quantity = wrapper.getComponent(
+        '[data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"]'
+      );
+      quantity.vm.$emit('update:modelValue', 12);
+      await flushPromises();
+
+      const section = wrapper.get('[data-testid="ModalAddWaybill-MiniLoader"]');
+      const table = wrapper.get(
+        '[data-testid="ModalAddWaybill-DetailsTable-Table"]'
+      );
+      const row = wrapper.get(
+        '[data-testid="ModalAddWaybill-DetailsTable-TableRow-4199"]'
+      );
+      const stock = row.get(
+        '[data-testid="ModalAddWaybill-DetailsTable-Row4199-QuantityCell"]'
+      );
+      const freeStock = row.get(
+        '[data-testid="ModalAddWaybill-DetailsTable-Row4199-FreeQuantityCell"]'
+      );
+      const refresh = wrapper.get(
+        '[data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"]'
+      );
+      const scrollContainer = table.element.closest('.scroll-wrapper__slot');
+      if (!scrollContainer)
+        throw new Error('Контейнер прокрутки деталей отсутствует');
+
+      scrollContainer.scrollLeft = 120;
+      const viewport = wrapper.get('.waybill-viewport');
+      viewport.element.scrollTop = 320;
+
+      const materials = wrapper
+        .findAll('.accordion__summary')
+        .find(summary => summary.text() === 'Материалы');
+      if (!materials) throw new Error('Секция материалов отсутствует');
+
+      await materials.trigger('click');
+      expect(
+        wrapper
+          .find('[data-testid="ModalAddWaybill-MaterialsTable-Table"]')
+          .exists()
+      ).toBe(false);
+
+      const pending = Promise.withResolvers<void>();
+      scenario.waitForResponse = pending.promise;
+      scenario.detailQuantity = 11;
+      scenario.reverseDetails = true;
+
+      if (trigger === 'кнопки «Обновить»') {
+        await refresh.trigger('click');
+      } else {
+        const revision = wrapper.getComponent({ name: 'ModalRevision' });
+        await stock.trigger('click');
+        expect(revision.props('open')).toBe(true);
+        revision.vm.$emit('unmount-close');
+        await flushPromises();
+        expect(scenario.requests).toBe(1);
+
+        await stock.trigger('click');
+        if (trigger === 'ревизии') {
+          revision.vm.$emit('unmount-update');
+          await flushPromises();
+          expect(scenario.requests).toBe(1);
+          revision.vm.$emit('unmount-close');
+        } else {
+          revision.vm.$emit('unmount-close');
+          await flushPromises();
+          expect(scenario.requests).toBe(1);
+          revision.vm.$emit('unmount-update');
+        }
+      }
+
+      await flushPromises();
+      expect(scenario.requests).toBe(2);
+      expect(section.isVisible()).toBe(true);
+      expect(stock.text()).toBe('25');
+      expect(refresh.attributes()).toHaveProperty('disabled');
+
+      pending.resolve();
+      await flushPromises();
+
+      expect(
+        wrapper.get(
+          '[data-testid="ModalAddWaybill-DetailsTable-TableRow-4199"]'
+        ).element
+      ).toBe(row.element);
+      expect(
+        table
+          .findAll('[data-testid^="ModalAddWaybill-DetailsTable-TableRow-"]')
+          .map(item => item.attributes('data-testid'))
+      ).toEqual([
+        'ModalAddWaybill-DetailsTable-TableRow-4199',
+        'ModalAddWaybill-DetailsTable-TableRow-3965'
+      ]);
+      expect(wrapper.get('.waybill-viewport').element).toBe(viewport.element);
+      expect(viewport.element.scrollTop).toBe(320);
+      expect(scrollContainer.scrollLeft).toBe(120);
+      expect(
+        wrapper
+          .find('[data-testid="ModalAddWaybill-MaterialsTable-Table"]')
+          .exists()
+      ).toBe(false);
+      expect(quantity.props('modelValue')).toBe(12);
+      expect(stock.text()).toBe('11');
+      expect(freeStock.text()).toBe('4');
+      expect(refresh.attributes()).not.toHaveProperty('disabled');
+      expect(errors).toEqual([]);
+    }
+  );
+
+  it('сохраняет результат ревизии, если прежнее ручное обновление завершилось позже', async (): Promise<void> => {
+    const { wrapper, errors } = await mountOpenWaybill();
+    const stock = wrapper.get(
+      '[data-testid="ModalAddWaybill-DetailsTable-Row4199-QuantityCell"]'
+    );
+    const refresh = wrapper.get(
+      '[data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"]'
+    );
+    const earlier = Promise.withResolvers<void>();
+    scenario.waitForResponse = earlier.promise;
+    scenario.detailQuantity = 15;
+    await refresh.trigger('click');
+
+    scenario.waitForResponse = undefined;
+    scenario.detailQuantity = 11;
+    await stock.trigger('click');
+    const revision = wrapper.getComponent({ name: 'ModalRevision' });
+    revision.vm.$emit('unmount-update');
+    revision.vm.$emit('unmount-close');
+    await flushPromises();
+    expect(stock.text()).toBe('11');
+
+    earlier.resolve();
+    await flushPromises();
+    expect(stock.text()).toBe('11');
+    expect(scenario.requests).toBe(3);
+    expect(errors).toEqual([]);
+  });
 });
