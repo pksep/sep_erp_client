@@ -143,7 +143,8 @@ const useWorkloadTable = (
     subdivision?: EnumSubdivision | null,
     typeOperationId?: number | null,
     range?: IRangeForDatePicker,
-    visibleDays = WORKLOAD_PAGE_DAYS
+    visibleDays = WORKLOAD_PAGE_DAYS,
+    preservePosition = false
   ): Promise<void> => {
     // Новый набор фильтров отменяет применение незавершённой старой страницы.
     const revision = ++requestRevision;
@@ -164,7 +165,11 @@ const useWorkloadTable = (
     const dates = getPageDates(
       start,
       end,
-      Math.max(WORKLOAD_PAGE_DAYS, visibleDays)
+      Math.max(
+        WORKLOAD_PAGE_DAYS,
+        visibleDays,
+        preservePosition ? state.dates.length : 0
+      )
     );
 
     filters = null;
@@ -174,7 +179,8 @@ const useWorkloadTable = (
     state.isPaginationError = false;
     state.isPaginating = false;
     state.hasMoreDates = false;
-    state.pendingDates = dates;
+    // Фоновое обновление сохраняет готовые ячейки до единой замены ответа.
+    state.pendingDates = preservePosition ? [] : dates;
 
     const func = async (): Promise<void> => {
       // Некорректные границы не превращаются в запрос с неопределёнными датами.

@@ -145,7 +145,7 @@
                             width="10%"
                             :data-testid="`TableSpecification-TableEntity-TableDataIndex${entity.id}`"
                           >
-                            {{ index + 1 }}
+                            {{ (sectionRowOffsets[idy] ?? 0) + index + 1 }}
                           </YTableTd>
                           <YTableTd
                             v-permission-disabled="
@@ -225,11 +225,11 @@
   />
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import type { IProductionQueueDragGroup } from '@/components/ProductionTask/interface/production-queue-drag';
 import type {
-  ISpecificationProps,
+  ISpecificationTableProps,
   ISpecificationTableEmit
 } from '@/components/Specification/interfaces/interfaces';
 import Draggable from 'vuedraggable';
@@ -242,6 +242,7 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import useSpecification from '@/api/specification';
+import { getSpecificationRowOffsets } from '@/extensions/items/table-specification-items';
 import { mergeAttributes } from '@/utils';
 import { ActionEntityTypes, ModelEdizm } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -259,7 +260,7 @@ const { fetchGetAttributesFromIds } = useSpecification();
 
 const { allTypeEdizm } = storeToRefs(edizmStore);
 
-const props = withDefaults(defineProps<ISpecificationProps>(), {
+const props = withDefaults(defineProps<ISpecificationTableProps>(), {
   tableSpecification: () => [],
   disabled: true
 });
@@ -300,6 +301,13 @@ const state = reactive<{
   isShowDetalModal: false,
   units: []
 });
+
+/** Считает количество строк перед каждым разделом сквозной нумерации. */
+const sectionRowOffsets = computed((): number[] =>
+  props.continuousNumbering
+    ? getSpecificationRowOffsets(state.tableSpecification)
+    : []
+);
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;

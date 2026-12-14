@@ -6,6 +6,7 @@
     @close="closeModal"
   >
     <section
+      ref="selectionSection"
       class="base-modal__section"
       :data-testid="`${props.dataTestid}-Section`"
     >
@@ -47,6 +48,7 @@
           v-if="state.list.length > 0 && !props.getOne"
           class="table-yui-kit__border"
           data-tour-id="BaseModal-SelectedList"
+          :class="{ 'production-queue-drag-enabled': canReorderSelectedRows }"
           :data-testid="`${props.dataTestid}-Table-Box`"
         >
           <table
@@ -61,6 +63,19 @@
                 class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-Thead-TableRow`"
               >
+                <YTableTh
+                  v-if="props.selectedRowOffset !== undefined"
+                  aria-label="Перетаскивание"
+                  class="base-modal__table-drag"
+                  :data-testid="`${props.dataTestid}-Thead-Drag`"
+                />
+                <YTableTh
+                  v-if="props.selectedRowOffset !== undefined"
+                  class="base-modal__table-position"
+                  :data-testid="`${props.dataTestid}-Thead-Position`"
+                >
+                  №
+                </YTableTh>
                 <template
                   v-for="item of state.baseModalboxTableItems.header"
                   :key="item.label"
@@ -76,94 +91,136 @@
                 </template>
               </YHeadTableRow>
             </thead>
-            <tbody class="table-yui-kit__tbody">
-              <YTableRow
-                v-for="item of state.list"
-                :key="item.id"
-                class="table-yui-kit__tr"
-                :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
-              >
-                <YTableTd
-                  v-if="boxFileds('designation')"
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Designation`"
+            <Draggable
+              v-bind="productionQueueDragOptions"
+              class="table-yui-kit__tbody"
+              handle=".drag-handle_active"
+              item-key="id"
+              tag="tbody"
+              :disabled="!canReorderSelectedRows"
+              :list="state.list"
+              @change="enableSelectedRowsConfirmation"
+              @end="stopQueueDrag"
+              @start="startQueueDrag"
+              @unchoose="stopQueueDrag"
+            >
+              <template #item="{ element: item, index }">
+                <YTableRow
+                  class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
                 >
-                  <template v-if="!props.isDesignationPossibleToEdit">
-                    {{ item.designation }}
-                  </template>
-
-                  <YInput
-                    v-if="props.isDesignationPossibleToEdit"
-                    v-model="item.designation"
-                    class="table-input initial"
-                    placeholder="Введите обозначение"
-                    type="text"
-                    :data-testid="`${props.dataTestid}-Designation-Input`"
-                  />
-                </YTableTd>
-
-                <YTableTd
-                  v-if="boxFileds('name')"
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Name`"
-                >
-                  {{ item.name }}
-                  <AlertTriangle
-                    v-if="item?.attention"
-                    :text="item?.description"
-                  />
-                  <DiscontinuedIcon v-if="item.discontinued" />
-                </YTableTd>
-
-                <YTableTd
-                  v-if="boxFileds('ez')"
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Unit`"
-                >
-                  <YDropdown
-                    v-if="item.availableUnits?.length"
-                    class="base-modal__dropdown"
-                    :data-testid="`${props.dataTestid}-Unit-Dropdown`"
-                    :defaultOption="getUnitShorName(item.measureId || 1)"
-                    :options="item.availableUnits"
-                    @change="value => handleChangeUnit(item, value)"
-                  />
-
-                  <span v-else>{{ getUnitShorName(item.measureId || 1) }}</span>
-                </YTableTd>
-
-                <YTableTd
-                  v-if="boxFileds('number')"
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Number`"
-                >
-                  <YInputNumber
-                    class="table-input active"
-                    size="small"
-                    :data-testid="`${props.dataTestid}-Quantity-Input`"
-                    :is-integer="item.measureId === 1"
-                    :min="item.measureId === 1 ? 1 : 0"
-                    :model-value="item.quantity"
-                    @update:model-value="value => changeKolvo(value, item)"
-                  />
-                </YTableTd>
-
-                <YTableTd
-                  v-if="boxFileds('remove')"
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Remove`"
-                >
-                  <YButton
-                    size="small"
-                    type="ghost"
-                    :data-testid="`${props.dataTestid}-Remove-Button`"
-                    @click="deleteItem(item.id)"
+                  <YTableTd
+                    v-if="props.selectedRowOffset !== undefined"
+                    class="table-yui-kit__td drag-handle"
+                    :class="{ 'drag-handle_active': canReorderSelectedRows }"
+                    :data-testid="`${props.dataTestid}-Tbody-Drag`"
+                    :title="
+                      canReorderSelectedRows
+                        ? 'Перетащите, чтобы изменить порядок'
+                        : undefined
+                    "
                   >
-                    <YIcon name="delete-small" />
-                  </YButton>
-                </YTableTd>
-              </YTableRow>
-            </tbody>
+                    <div v-if="canReorderSelectedRows" class="center_block">
+                      <YIcon
+                        aria-hidden="true"
+                        color="var(--text-disabled)"
+                        height="16"
+                        name="move"
+                        width="16"
+                      />
+                    </div>
+                  </YTableTd>
+                  <YTableTd
+                    v-if="props.selectedRowOffset !== undefined"
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Position`"
+                  >
+                    {{ props.selectedRowOffset + index + 1 }}
+                  </YTableTd>
+                  <YTableTd
+                    v-if="boxFileds('designation')"
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Designation`"
+                  >
+                    <template v-if="!props.isDesignationPossibleToEdit">
+                      {{ item.designation }}
+                    </template>
+
+                    <YInput
+                      v-if="props.isDesignationPossibleToEdit"
+                      v-model="item.designation"
+                      class="table-input initial"
+                      placeholder="Введите обозначение"
+                      type="text"
+                      :data-testid="`${props.dataTestid}-Designation-Input`"
+                    />
+                  </YTableTd>
+
+                  <YTableTd
+                    v-if="boxFileds('name')"
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Name`"
+                  >
+                    {{ item.name }}
+                    <AlertTriangle
+                      v-if="item?.attention"
+                      :text="item?.description"
+                    />
+                    <DiscontinuedIcon v-if="item.discontinued" />
+                  </YTableTd>
+
+                  <YTableTd
+                    v-if="boxFileds('ez')"
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Unit`"
+                  >
+                    <YDropdown
+                      v-if="item.availableUnits?.length"
+                      class="base-modal__dropdown"
+                      :data-testid="`${props.dataTestid}-Unit-Dropdown`"
+                      :defaultOption="getUnitShorName(item.measureId || 1)"
+                      :options="item.availableUnits"
+                      @change="value => handleChangeUnit(item, value)"
+                    />
+
+                    <span v-else>{{
+                      getUnitShorName(item.measureId || 1)
+                    }}</span>
+                  </YTableTd>
+
+                  <YTableTd
+                    v-if="boxFileds('number')"
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Number`"
+                  >
+                    <YInputNumber
+                      class="table-input active"
+                      size="small"
+                      :data-testid="`${props.dataTestid}-Quantity-Input`"
+                      :is-integer="item.measureId === 1"
+                      :min="item.measureId === 1 ? 1 : 0"
+                      :model-value="item.quantity"
+                      @update:model-value="value => changeKolvo(value, item)"
+                    />
+                  </YTableTd>
+
+                  <YTableTd
+                    v-if="boxFileds('remove')"
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Remove`"
+                  >
+                    <YButton
+                      size="small"
+                      type="ghost"
+                      :data-testid="`${props.dataTestid}-Remove-Button`"
+                      @click="deleteItem(item.id)"
+                    >
+                      <YIcon name="delete-small" />
+                    </YButton>
+                  </YTableTd>
+                </YTableRow>
+              </template>
+            </Draggable>
           </table>
         </div>
       </template>
@@ -193,8 +250,10 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { nextTick, reactive, watch } from 'vue';
+import { computed, nextTick, reactive, useTemplateRef, watch } from 'vue';
+import Draggable from 'vuedraggable';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
+import { useProductionQueueDrag } from '@/components/ProductionTask/composables/use-production-queue-drag';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { toPascalCase } from '@/utils';
@@ -250,6 +309,29 @@ const state = reactive<IStateType>({
   baseModalboxTableItems,
   openModal: props.openModal
 });
+
+const selectionSection = useTemplateRef<HTMLElement>('selectionSection');
+
+/** Разрешает перестановку только в открытом списке позиций спецификации. */
+const canReorderSelectedRows = computed(
+  (): boolean =>
+    state.openModal &&
+    props.selectedRowOffset !== undefined &&
+    state.list.length > 1
+);
+
+const { productionQueueDragOptions, startQueueDrag, stopQueueDrag } =
+  useProductionQueueDrag(
+    () => selectionSection.value?.closest('dialog'),
+    // Sortable фиксирует режим перетаскивания при создании, даже для одной строки.
+    () => props.selectedRowOffset !== undefined
+  );
+
+/** Позволяет подтвердить список после изменения порядка строк. */
+const enableSelectedRowsConfirmation = (): void => {
+  // Перестановка меняет порядок без изменений состава и количества.
+  state.isDisabledAdd = false;
+};
 
 const boxFileds = (title: string): boolean =>
   props.boxFields ? props.boxFields.includes(title) : true;
@@ -393,7 +475,13 @@ const returnList = (): void => {
   const errorStrings = Object.values(error);
 
   if (errorStrings.length === 0) {
-    emits('response', state.list);
+    // У спецификации порядок хранится внутри раздела, независимо от номера на экране.
+    const confirmedList =
+      props.selectedRowOffset === undefined
+        ? state.list
+        : state.list.map((item, order) => ({ ...item, order }));
+
+    emits('response', confirmedList);
     state.oldList = JSON.parse(JSON.stringify(state.list));
     state.isDisabledAdd = true;
     closeModal();
@@ -490,7 +578,10 @@ watch(
   async () => {
     if (props.openModal) {
       await initUnits();
-      state.list = JSON.parse(JSON.stringify(props.list));
+      // Окна спецификации получают свежую копию при создании. Не затираем локальные правки после загрузки единиц.
+      if (props.selectedRowOffset === undefined) {
+        state.list = JSON.parse(JSON.stringify(props.list));
+      }
       setIgnoreIdsList();
       initUnitsExistItems();
     }
@@ -545,6 +636,12 @@ table {
   }
   th.base-modal__table-designation {
     width: 240px;
+  }
+  th.base-modal__table-drag {
+    width: 34px;
+  }
+  th.base-modal__table-position {
+    width: 40px;
   }
   th.base-modal__table-name {
     width: 280px;
