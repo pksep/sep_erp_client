@@ -1,17 +1,20 @@
 name: Remote Dispath Deploy
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
 
 jobs:
   call-deploy:
+    if: (github.event_name == 'push' && vars.ERP_TAGGED_DEPLOY != 'true') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v'))
     uses: Denis112345/actions/.github/workflows/deploy-template.yml@main
     with:
       app_name: "sep-erp-client"
       deploy_env: "PROD"
     secrets:
+      ALLOW_REPOS: ${{ secrets.ALLOW_REPOS }}
       DEV_SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
       DEV_SSH_USER: ${{ secrets.DEV_SSH_USER }}
       DEV_SSH_KEY: ${{ secrets.DEV_SSH_KEY }}

@@ -1,5 +1,6 @@
 <template>
   <router-view />
+  <ReleaseNotes />
 
   <Loader v-if="isLoading" data-testid="App-PageLoader" page />
 
@@ -113,6 +114,7 @@
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import Loader from '@/UI/Loader.vue';
+import ReleaseNotes from '@/components/ReleaseNotes/ReleaseNotes.vue';
 import usePageLoader from '@/extensions/loader/use-page-loader';
 import {
   VOnboardingStep,
