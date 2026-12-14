@@ -1,9 +1,6 @@
+import type { ActionHistoryType } from '@/extensions/actions/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import {
-  ActionEntityTypes,
-  ModelTypeOperation,
-  WorkStartCalcTypeFilter
-} from '@pksep/zod-shared';
+import { ModelTypeOperation, WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 
 export interface IFilterTypeOption<T> {
   value: T;
@@ -37,7 +34,8 @@ export interface IFilterTypeEmit<T> {
 }
 
 export interface IFilterActionTypeProps extends IDataTestidProp {
-  includeCategory?: ActionEntityTypes[];
+  includeCategory?: ActionHistoryType[];
+  additionalCategories?: ActionHistoryType[];
 }
 
 export interface IFilterUserProps extends IDataTestidProp {}

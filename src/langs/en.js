@@ -249,6 +249,12 @@ export default {
     'short record': 'Short record'
   },
   entityNames: {
+    type_equipment: 'Equipment type',
+    subtype_equipment: 'Equipment subtype',
+    type_instrument: 'Tool type',
+    subtype_instrument: 'Tool subtype',
+    type_inventary: 'Inventory type',
+    subtype_inventary: 'Inventory subtype',
     all: 'All',
     [ActionEntityTypes.product]: 'Product',
     [ActionEntityTypes.cbed]: 'Cbed',

@@ -10,7 +10,8 @@
   />
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends ActionHistoryType">
+import type { ActionHistoryType } from '@/extensions/actions/interface';
 import { IOption } from '@/components/interface';
 import { IFilterActionTypeProps } from '@/UI/Filters/interface';
 import { $tt } from '@/utils/translate';
@@ -54,16 +55,19 @@ const props = withDefaults(defineProps<IFilterActionTypeProps>(), {
   ]
 });
 
-const model = defineModel<ActionEntityTypes | null>();
+const model = defineModel<T | null>();
 
-const getActionEntityLabel = (entityType: ActionEntityTypes): string => {
+const getActionEntityLabel = (entityType: ActionHistoryType): string => {
   return $tt(`entityNames.${entityType}`);
 };
 
 const options = computed(() => {
-  let result: IOption<ActionEntityTypes>[] = [];
+  let result: IOption<ActionHistoryType>[] = [];
 
-  for (const key of props.includeCategory) {
+  for (const key of [
+    ...props.includeCategory,
+    ...(props.additionalCategories || [])
+  ]) {
     const i18nValue = getActionEntityLabel(key);
 
     if (i18nValue === `entityNames.${key}`) continue;

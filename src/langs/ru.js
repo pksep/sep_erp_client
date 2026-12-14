@@ -457,6 +457,12 @@ export default {
     'short record': 'Краткая запись'
   },
   entityNames: {
+    type_equipment: 'Тип оборудования',
+    subtype_equipment: 'Подтип оборудования',
+    type_instrument: 'Тип инструмента',
+    subtype_instrument: 'Подтип инструмента',
+    type_inventary: 'Тип инвентаря',
+    subtype_inventary: 'Подтип инвентаря',
     board: 'Доска задач',
     all: 'Все',
     [ActionEntityTypes.production_operation_positions]:
