@@ -594,6 +594,10 @@ const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
 const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
   `${item.operationPosId}:${item.assignmentId ?? 0}`;
 
+// Скрытый Search создаёт измеряемое DOM-зеркало орфографии даже при пустом вводе.
+// Включаем штатный поиск только после первого открытия конкретной ресурсной ячейки.
+const activatedResourceFilters = reactive(new Set<string>());
+
 const hoveredStartTimeKey = shallowRef<string | null>(null);
 
 /** Показывает пояснение крестика, уступая наведение подсказкам кнопок и значков. */
@@ -1184,7 +1188,9 @@ const renderEquipmentCell = (
         filterComponent,
         {
           class: 'executive-table__equipment-filter',
-          isSearch: true,
+          isSearch: activatedResourceFilters.has(
+            `equipment:${getEquipmentQueueKey(data.item)}`
+          ),
           isUseAnchor: true,
           options: getEquipmentFilterOptions(data.item),
           onChange: (id: string) =>
@@ -1193,10 +1199,14 @@ const renderEquipmentCell = (
               id,
               data.item.assignmentId
             ),
-          onUnmountOpenOnce: () =>
+          onUnmountOpenOnce: (): void => {
+            activatedResourceFilters.add(
+              `equipment:${getEquipmentQueueKey(data.item)}`
+            );
             handleLoadOptionsEquipment(
               data.item.currentOperation.typeOperationId
-            ),
+            );
+          },
           onUnmountPagination: () =>
             paginate(data.item.currentOperation.typeOperationId),
           onDisabledClick: handleDisabledEquipmentOptionClick
@@ -1276,7 +1286,9 @@ const renderResponsibleUserCell = (
           class: 'executive-table__equipment-filter',
           dataTestid: `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Filter`,
           title: '',
-          isSearch: true,
+          isSearch: activatedResourceFilters.has(
+            `user:${getEquipmentQueueKey(data.item)}`
+          ),
           isUseAnchor: true,
           options: stateUsers.optionsByTypeOperationId[typeOperationId] || [],
           onChange: (id: string): void => {
@@ -1293,6 +1305,9 @@ const renderResponsibleUserCell = (
             );
           },
           onUnmountOpenOnce: (): void => {
+            activatedResourceFilters.add(
+              `user:${getEquipmentQueueKey(data.item)}`
+            );
             if (!stateUsers.optionsByTypeOperationId[typeOperationId]?.length) {
               void loadUsersForFilter(typeOperationId);
             }

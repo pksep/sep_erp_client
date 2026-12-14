@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import Draggable from 'vuedraggable';
-import { Tooltip } from '@pksep/yui';
+import { BaseFilter, Tooltip } from '@pksep/yui';
 import {
   GetProductionTaskByEquipmentDtoZod,
   IzdType,
@@ -149,6 +149,13 @@ describe('Оборудование: назначение исполнителя 
             return Response.json(users);
           }
 
+          if (
+            url.pathname === '/api/equipment/eq/all/true' ||
+            url.pathname === '/api/equipment/by-type-operation/91'
+          ) {
+            return Response.json([{ id: 25, name: 'Станок', ban: false }]);
+          }
+
           if (url.pathname === '/api/production-task/workload-by-entity') {
             return Response.json([]);
           }
@@ -268,6 +275,7 @@ describe('Оборудование: назначение исполнителя 
         production_task_by_user: [],
         production_task_by_operation: [],
         production_task_by_equipment: [
+          { columnName: tablesEnumConfig.responsibleEquipment },
           { columnName: tablesEnumConfig.responsibleUserName },
           { columnName: tablesEnumConfig.startTime }
         ]
@@ -329,6 +337,20 @@ describe('Оборудование: назначение исполнителя 
         .findAllComponents(ExecutiveEquipment)
         .find(component => component.props('items').length > 0)!;
       expect(table).toBeDefined();
+      // Закрытые селекторы не создают скрытые поля поиска на каждой доле строки.
+      const filters = table.findAllComponents(BaseFilter);
+      expect(filters).toHaveLength(table.props('items').length * 2);
+      expect(filters.every(filter => !filter.props('isSearch'))).toBe(true);
+
+      // Первое открытие станка включает только его штатный поиск, не соседние доли.
+      filters[0].vm.$emit('unmount-open', true);
+      await flushPromises();
+      expect(filters[0].props('isSearch')).toBe(true);
+      expect(filters.slice(1).every(filter => !filter.props('isSearch'))).toBe(
+        true
+      );
+      filters[0].vm.$emit('unmount-open', false);
+      await flushPromises();
       // Крест показывает запрет планирования сборок и прежнее начало назначенных деталей.
       expect(
         table.findAll('td.operation-path-work-start--employee')
@@ -389,6 +411,12 @@ describe('Оборудование: назначение исполнителя 
         )
         .trigger('click');
       await flushPromises();
+      const openedUserFilter = table
+        .findAllComponents(BaseFilter)
+        .find(filter =>
+          filter.attributes('data-testid')?.endsWith('-ResponsibleUser-Filter')
+        );
+      expect(openedUserFilter?.props('isSearch')).toBe(true);
       const option = table
         .findAll('li')
         .find(element => element.text() === 'Новый исполнитель')!;
