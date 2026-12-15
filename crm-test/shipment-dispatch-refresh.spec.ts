@@ -3,6 +3,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { statusShipment } from '@pksep/zod-shared';
 import IssueToPull from '@/views/Sclad/IssueToPull/IssueToPull.vue';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import type { TShipmentWithReadyToShipQuantity } from '@/components/IssueShipment/interface/ready-to-ship-quantity';
 
 const api = vi.hoisted(() => ({
@@ -109,8 +110,9 @@ afterEach((): void => {
 });
 
 /** Монтирует настоящую цепочку страницы, блока, таблицы и формы отгрузки. */
-async function warehousePage(): Promise<VueWrapper> {
+async function warehousePage(attachTo?: HTMLElement): Promise<VueWrapper> {
   const wrapper = mount(IssueToPull, {
+    attachTo,
     props: {
       q: 'Пресс',
       buyerId: '1',
@@ -128,7 +130,7 @@ async function warehousePage(): Promise<VueWrapper> {
         },
         YTable: {
           template:
-            '<table><thead><slot name="head" /></thead><tbody><slot name="body" /></tbody></table>'
+            '<div @scroll="$emit(\'unmount-scroll\', $event)"><table><thead><slot name="head" /></thead><tbody><slot name="body" /></tbody></table></div>'
         },
         YTableRow: { template: '<tr><slot /></tr>' },
         YHeadTableRow: { template: '<tr><slot /></tr>' },
@@ -183,6 +185,63 @@ async function openDispatch(wrapper: VueWrapper): Promise<void> {
 }
 
 describe('Обновление складской таблицы после отгрузки', () => {
+  it('limits visible orders, reloads earlier pages, and prints the full visited range with totals', async () => {
+    api.fetchShipmentsPagination.mockImplementation(async ({ offset }) => ({
+      rows: Array.from({ length: 25 }, (_, index) => ({
+        ...order,
+        id: offset * 25 + index + 1
+      })),
+      count: 125,
+      resultProductionTime: { ...productionTime, totalTime: 180 }
+    }));
+    const wrapper = await warehousePage(document.body);
+    const table = wrapper.get('#tableshipments');
+    const visibleOrders = (): string[] =>
+      table
+        .findAll('[data-table-page-row]')
+        .map(row => row.attributes('data-table-page-row'));
+    Object.defineProperties(table.element, {
+      clientHeight: { value: 100 },
+      scrollHeight: { value: 1000 }
+    });
+
+    for (let page = 1; page <= 4; page++) {
+      table.element.scrollTop = 500;
+      await table.trigger('scroll');
+      table.element.scrollTop = 900;
+      await table.trigger('scroll');
+      await flushPromises();
+    }
+
+    expect(visibleOrders()).toHaveLength(100);
+    expect(visibleOrders()[0]).toBe('26');
+    expect(visibleOrders().at(-1)).toBe('125');
+
+    table.element.scrollTop = 0;
+    await table.trigger('scroll');
+    await flushPromises();
+    expect(visibleOrders()).toHaveLength(100);
+    expect(visibleOrders()[0]).toBe('1');
+    expect(api.fetchShipmentsPagination.mock.calls.at(-1)?.[0].offset).toBe(0);
+
+    const printable = await wrapper
+      .getComponent(ShipmentsTableBlock)
+      .vm.prepareShipmentPrint();
+    expect(printable).toBeInstanceOf(HTMLElement);
+    if (!(printable instanceof HTMLElement))
+      throw new Error('Печать не подготовлена');
+    expect(printable.querySelectorAll('[data-table-page-row]')).toHaveLength(
+      125
+    );
+    expect(printable.querySelectorAll('.table-yui-kit__tr_total')).toHaveLength(
+      1
+    );
+    expect(
+      printable.querySelector('.table-yui-kit__tr_total')?.textContent?.trim()
+    ).toBe(table.get('.table-yui-kit__tr_total').text());
+    expect(visibleOrders()).toHaveLength(100);
+  });
+
   it('replaces old quantities after dispatch and preserves the active filters and sort', async (): Promise<void> => {
     const wrapper = await warehousePage();
     expect(wrapper.get('[data-testid$="-Product-Kol17"]').text()).toBe('5');

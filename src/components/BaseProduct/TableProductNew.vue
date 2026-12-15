@@ -11,18 +11,17 @@
       ref="basePaginationTable"
       data-tour-id="BaseProducts-Table"
       type="product"
-      :is-error-fetch="state.isErrorFetch"
+      :is-error-fetch="state.isErrorFetch || pageWindow.state.isErrorFetch"
       :is-show-responsible-filter="false"
-      :items-length="state.allProduct?.length || 0"
       :light="props.light"
       :placeholder="$tt('tables.product.placeholder')"
       :search-string="props.searchString"
       :title="$tt('tables.product.title')"
-      :total-items-count="canView ? productTable.allProductsCount : 0"
+      :total-items-count="canView ? pageWindow.state.totalCount : 0"
+      :window-pagination="windowPagination"
       :with-operations-items-count="
         canView ? state.withOperationsProductsCount.length : 0
       "
-      @clear-all-items-mutation="productTable.clearProduct"
       @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
@@ -75,6 +74,7 @@
             v-for="product in state.allProduct"
             :key="product.id"
             :class="['table-yui-kit__tr', activateElement(product.id)]"
+            :data-table-page-row="product.id"
             :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
             @click="umountSetElements(product)"
             @dblclick="unmountDbClick(product)"
@@ -112,7 +112,7 @@
         </template>
 
         <YTableRow
-          v-if="state.isPaginating"
+          v-if="pageWindow.state.loadingDirection === 'down'"
           class="table-yui-kit__tr"
           data-testid="TableProduct-TableBody-PaginationSkeletonRow"
         >
@@ -143,10 +143,20 @@ import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
-import { useProductTable } from '@/extensions/use-product-table';
+import useProductApi from '@/api/product';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 
 const productStore = useProductStore();
-const productTable = useProductTable();
+const { fetchAllProductPagination } = useProductApi();
+const pageWindow = useTablePageWindow({
+  pageSize: 40,
+  maxPages: 3,
+  rowKey: (row: ModelProduct): number => row.id,
+  fetchPage: (
+    page,
+    filters: Omit<Parameters<typeof fetchAllProductPagination>[0], 'page'>
+  ) => fetchAllProductPagination({ ...filters, page })
+});
 const permissionsStore = usePermissionsStore();
 
 // Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
@@ -163,12 +173,11 @@ const TABLE_PRODUCT_COLUMNS_COUNT = 3;
 
 const state = reactive({
   loader: false,
-  isPaginating: false,
   isErrorFetch: false,
   withOperationsProductsCount: [],
   allProduct: computed(() =>
     canView.value
-      ? productTable.allProduct.filter(item =>
+      ? pageWindow.state.items.filter(item =>
           props.idsToIgnore !== undefined
             ? !props.idsToIgnore.includes(item.id)
             : item
@@ -200,10 +209,10 @@ watch(
       basePaginationTable.value.clearFilters();
 
       // Возвращаем запрос к первой странице после смены фильтров.
-      state.unmountPaginationData.page = 0;
+      if (state.unmountPaginationData) state.unmountPaginationData.page = 0;
 
       // Загружаем новые данные таблицы с очисткой старых строк.
-      await updateDataFetch(true);
+      await updateDataFetch();
     } catch (error) {
       // Показываем ошибку, сохраняя ранее загруженные изделия.
       setFetchError(error);
@@ -235,35 +244,17 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   // События внутреннего пагинатора не должны обходить ограничение просмотра.
   if (!canView.value) return;
 
-  // Пагинацией считаем только запросы страниц больше первой.
-  const isPagination = data.page > 0;
-
-  // Сохраняем параметры пагинатора для запроса в стор.
   state.unmountPaginationData = data;
-
-  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
-
-  // Нижний скелетон показываем только при догрузке следующей страницы.
-  state.isPaginating = isPagination;
-
-  // Для первой страницы показываем полный скелетон вместо строк.
-  if (!isPagination) state.loader = true;
-
+  state.loader = true;
   emits('unmount-search', data.searchString);
 
   try {
-    // Загружаем данные таблицы по текущим параметрам пагинации.
     await updateDataFetch();
   } catch (error) {
-    // Сохраняем строки и разрешаем повторить текущий запрос.
     setFetchError(error);
   } finally {
-    // Снимаем скелетон пагинации после завершения запроса.
-    state.isPaginating = false;
-
-    // Снимаем полный скелетон после завершения запроса первой страницы.
-    if (!isPagination) state.loader = false;
+    state.loader = false;
   }
 };
 
@@ -277,9 +268,8 @@ const unmountDbClick = (product: ModelProduct): void =>
 
 /**
  * Загружает актуальную страницу изделий и независимо обновляет счётчик без операций.
- * @param deleteOlds Нужно ли заменить ранее загруженные строки.
  */
-const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+const updateDataFetch = async (): Promise<void> => {
   // Централизованно блокируем все повторные запросы закрытой таблицы.
   if (!canView.value) return;
 
@@ -315,12 +305,23 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
       }
     });
 
-  // Основная страница отправляется сразу при каждом поиске.
-  await productTable.fetchAllProductPagination(
-    parametrs,
-    deleteOlds,
-    () => fetchId === currentFetchId.value
-  );
+  await pageWindow.reload(parametrs);
+};
+
+/** Использует двустороннюю прокрутку только пока у пользователя есть право просмотра. */
+const windowPagination = {
+  handleScroll: async (event: Event): Promise<void> => {
+    if (canView.value) await pageWindow.handleScroll(event);
+  },
+  retry: async (): Promise<void> => {
+    if (!canView.value) return;
+
+    if (pageWindow.state.isErrorFetch) {
+      await pageWindow.retry();
+    } else if (state.unmountPaginationData) {
+      await unmountPagination(state.unmountPaginationData);
+    }
+  }
 };
 
 onMounted(async () => {

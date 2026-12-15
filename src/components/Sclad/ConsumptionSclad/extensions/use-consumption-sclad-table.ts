@@ -5,7 +5,7 @@ import type {
   IConsumptionTableState,
   TConsumptionTableOptions
 } from '../interfaces/table';
-import { handleScroll } from '@/utils/pagination';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 import {
   IConsumptionItem,
   IConsumptionOrder,
@@ -19,7 +19,7 @@ import {
   ModelWaybill,
   PositionItemType
 } from '@pksep/zod-shared';
-import { nextTick, reactive, ref, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import useFilters from '@/extensions/filters/use-filter';
@@ -31,8 +31,31 @@ const useConsumptionScladTable = (
   const expenditureApi = useExpenditureApi();
   const { setQueries } = useFilters();
 
-  const getExpenditures = ref<ModelExpenditureConsumption[]>([]);
-  const getExpendituresCount = ref(0);
+  const pageWindow = useTablePageWindow({
+    pageSize: 40,
+    maxPages: 2,
+    rowKey: (order: IConsumptionOrder): number => order.id,
+    fetchPage: async (
+      page,
+      filters: Omit<
+        Parameters<typeof expenditureApi.fetchGetExpenditures>[0],
+        'page'
+      >
+    ) => {
+      const response = await expenditureApi.fetchGetExpenditures({
+        ...filters,
+        page
+      });
+      if (!response) throw new Error('Не удалось загрузить расход со склада.');
+
+      return {
+        count: response.count,
+        rows: response.rows.map(order =>
+          reactive(getOneConsumptionOrder(order))
+        )
+      };
+    }
+  });
 
   const { range, handleChange: handleRange } = useCalendar({
     // При повторном открытии страницы восстанавливаем диапазон из query.
@@ -42,16 +65,15 @@ const useConsumptionScladTable = (
     }
   });
 
-  const state = reactive<IConsumptionTableState>({
-    isScrolling: false,
-    isPaginating: false,
-    loader: false,
-    isErrorFetch: false,
-    page: 0,
+  const state: IConsumptionTableState = reactive({
+    isPaginating: computed(() => pageWindow.state.loadingDirection === 'down'),
+    loader: computed(() => pageWindow.state.loader),
+    isErrorFetch: computed(() => pageWindow.state.isErrorFetch),
+    rowOffset: computed(() => pageWindow.state.rowOffset),
     // Начальное значение поиска поднимаем из query-параметров.
     searchString: options?.filters?.q || '',
     consumer: null,
-    items: [],
+    items: computed(() => pageWindow.state.items),
     type: options?.filters?.type || [],
     optionsType: [
       {
@@ -67,123 +89,22 @@ const useConsumptionScladTable = (
     ]
   });
 
-  watch(
-    () => state.searchString,
-    async () => {
-      syncQueries();
-      clearPagination();
-      state.loader = true;
-      await fetchConsumptions();
-    }
-  );
+  /** Загружает расход с первой страницы по выбранному периоду и заказчику. */
+  const fetchConsumptions = (): Promise<void> =>
+    pageWindow.reload({
+      customer: state.type?.[0] || null,
+      dateRange: getTimeForRequest(range.value),
+      searchString: state.searchString
+    });
 
   watch(
-    [range, () => state.type],
+    [() => state.searchString, range, () => state.type],
     async () => {
       syncQueries();
-      clearPagination();
-      await nextTick();
-      state.loader = true;
       await fetchConsumptions();
     },
-    {
-      deep: true
-    }
+    { deep: true }
   );
-
-  /** Загружает страницу расхода с текущими фильтрами и декораторами. */
-  const fetchConsumptions = async (): Promise<
-    ModelExpenditureConsumption[] | null
-  > => {
-    const func = async (): Promise<ModelExpenditureConsumption[] | null> => {
-      const date = getTimeForRequest(range.value);
-
-      const customer: ExpenditureTypeEnum | null = state.type[0] || null;
-
-      const res = await expenditureApi.fetchGetExpenditures({
-        page: state.page,
-        customer,
-        dateRange: date,
-        searchString: state.searchString
-      });
-
-      if (!res) {
-        // Пустой ответ API также считаем ошибкой загрузки данных.
-        state.isErrorFetch = true;
-        return null;
-      }
-
-      // Добавляем страницу только после успешного ответа.
-      getExpenditures.value.push(...res.rows);
-      getExpendituresCount.value = res.count;
-      state.items = getConsumptionOrder(getExpenditures.value);
-
-      return res.rows;
-    };
-
-    // Скрываем предыдущую ошибку перед каждым новым запросом.
-    state.isErrorFetch = false;
-
-    try {
-      // Сохраняем поддержку декоратора запроса экрана.
-      if (options?.decorators?.fetch) {
-        return await options.decorators.fetch(func)();
-      }
-
-      // Выполняем запрос напрямую, если декоратор не передан.
-      return await func();
-    } catch {
-      // Показываем встроенное состояние ошибки, не очищая текущие строки.
-      state.isErrorFetch = true;
-      return null;
-    } finally {
-      // Завершаем основную загрузку при любом результате запроса.
-      state.loader = false;
-    }
-  };
-
-  const paginationFetch = async (): Promise<void> => {
-    state.page = state.page + 1;
-    try {
-      state.isPaginating = true;
-      const result = await fetchConsumptions();
-
-      // Возвращаем номер страницы, если данные пагинации не загрузились.
-      if (!result) state.page = Math.max(0, state.page - 1);
-    } finally {
-      state.isPaginating = false;
-    }
-  };
-
-  /** Запускает догрузку при прокрутке таблицы. */
-  const callPagination = (event: Event): void => {
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      itemsCount: getExpendituresCount.value,
-      itemsLength: getExpenditures.value.length,
-      state: state,
-      scrollElement: '.scroll-wrapper__slot'
-    });
-  };
-
-  /** Сбрасывает пагинацию с поддержкой декоратора экрана. */
-  const clearPagination = (): void => {
-    /** Сбрасывает страницу и накопленные строки текущей таблицы. */
-    const func = (): void => {
-      state.page = 0;
-      // Счётчик, как и прежде, обновляется следующим ответом API.
-      getExpenditures.value = [];
-    };
-
-    // если передан декоратор, то оборачиваем функию запрос в нее
-    // в основном для сброса других данных
-    if (options?.decorators?.clearPagination) {
-      return options?.decorators?.clearPagination(func)();
-    }
-
-    return func();
-  };
 
   /**
    * Сохраняет фильтры и строку поиска в query,
@@ -204,13 +125,9 @@ const useConsumptionScladTable = (
   };
 
   const resetFilters = (): void => {
-    clearPagination();
+    pageWindow.clear();
     state.searchString = '';
   };
-
-  const getConsumptionOrder = (
-    orders: ModelExpenditureConsumption[]
-  ): IConsumptionOrder[] => orders.map(order => getOneConsumptionOrder(order));
 
   /**
    * Возвращает форматированный элемент для таблицы из ModelExpenditureConsumption
@@ -390,25 +307,14 @@ const useConsumptionScladTable = (
     return items;
   };
 
+  /** Обновляет ссылку на документ расхода после сохранения накладной. */
   const unmountChangeWaybill = (data: IUnmountSaveExpenditureWaybill): void => {
-    const originItem = getExpenditures.value.find(
-      item => item.id === data.expenditure
-    );
+    const order = state.items.find(item => item.id === data.expenditure);
+    if (!order) return;
 
-    if (originItem) {
-      const cloned: ModelExpenditureConsumption = JSON.parse(
-        JSON.stringify(originItem)
-      );
-
-      cloned.waybill.description = data.waybill.description;
-      cloned.waybill.documents = data.waybill.documents;
-
-      const newOrder = getOneConsumptionOrder(cloned);
-
-      const oldOrder = state.items.find(item => item.id === newOrder.id);
-
-      if (oldOrder) Object.assign(oldOrder, newOrder);
-    }
+    const document = data.waybill.documents?.[0];
+    order.base = document?.name || '';
+    order.baseId = document?.id ?? null;
   };
 
   const unmountSearch = (value: string): void => {
@@ -420,9 +326,10 @@ const useConsumptionScladTable = (
     handleRange,
     range,
     fetchConsumptions,
-    callPagination,
+    callPagination: pageWindow.handleScroll,
+    retryConsumptions: pageWindow.retry,
+    getPrintRows: pageWindow.getVisitedRows,
     resetFilters,
-    clearPagination,
     getOneConsumptionOrder,
     unmountChangeWaybill,
     unmountSearch

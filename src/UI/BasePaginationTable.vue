@@ -182,6 +182,10 @@ const updateData = async (list?: {
  * Повторяет последний запрос с сохраненными страницей, поиском и фильтрами.
  */
 const unmountRefresh = async (): Promise<void> => {
+  if (props.windowPagination) {
+    await props.windowPagination.retry();
+    return;
+  }
   // Используем текущее состояние пагинатора, чтобы повторить ошибочный запрос без потери контекста.
   await updateData();
 };
@@ -212,7 +216,12 @@ const handleSearchIconClick = (event: MouseEvent): void => {
   void handleSearch();
 };
 
+/** Передаёт прокрутку активному режиму пагинации таблицы. */
 const callPagination = (event: Event): void => {
+  if (props.windowPagination) {
+    void props.windowPagination.handleScroll(event);
+    return;
+  }
   state.loader = true;
   handleScroll({
     event,

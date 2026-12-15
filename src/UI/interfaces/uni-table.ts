@@ -26,6 +26,7 @@ export interface IUniTableProps<T extends { styleClass?: ClassValue }>
   dataTourId?: string;
   /** Скрывается, если поиск размещён в панели владельца таблицы. */
   showSearch?: boolean;
+  usePageWindow?: boolean;
   linkCellLabels?: string[];
   linkPermission?: IPermissionDisabledDirectiveValue;
 }

@@ -69,6 +69,7 @@ export interface IShipmentsListTableProps extends IDataTestidProp {
 }
 
 export interface IShipmentsTableProps extends IDataTestidProp {
+  forPrint?: boolean;
   selectedColumns?: ReadonlySet<string>;
   isSclad?: boolean;
   range?: {

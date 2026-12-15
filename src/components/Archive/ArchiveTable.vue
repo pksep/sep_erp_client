@@ -10,7 +10,7 @@
     >
       <span> Кол-во: </span>
       <span class="data-items__count">
-        {{ state.count }}
+        {{ props.totalCount ?? state.count }}
       </span>
     </div>
     <div
@@ -75,13 +75,14 @@
           <template v-else>
             <YTableRow
               v-for="(item, inx) in state.body"
-              :key="inx"
+              :key="item.id ?? inx"
               :class="[
                 'uni-table__row',
                 {
                   'archive-table__row_selected': item.id === state.selectedId
                 }
               ]"
+              :data-table-page-row="item.id"
               :data-testid="`${props.dataTestid}-TableRow-${inx}`"
               @click="handleClickRow(item)"
             >
@@ -119,6 +120,10 @@
                       </div>
                     </div>
                   </TableNameCell>
+                </template>
+
+                <template v-else-if="entity.label === 'number'">
+                  {{ (props.rowOffset ?? 0) + inx + 1 }}
                 </template>
 
                 <template v-else>

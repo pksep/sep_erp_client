@@ -115,6 +115,7 @@ export interface ITableCompletKit {
 
 export interface ITableComplectItem extends IComment {
   id: number;
+  rowKey: string;
   quantityToComplect: number;
   productionTaskNumber: number | string;
   orderedByProductionTask: number;
@@ -193,6 +194,7 @@ export interface ITableComplectNewProps
     ITableLoadProps,
     ITableProps {
   items: ITableComplectItem[];
+  rowOffset?: number;
   type: IzdType.product | IzdType.cbed;
   isErrorFetch?: boolean;
 }
