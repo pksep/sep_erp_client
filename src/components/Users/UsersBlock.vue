@@ -181,8 +181,10 @@
           :password-name
           :role-permission="USER_ROLE_OPTIONS_VIEW_POLICY"
           :user
-          @unmount-change-birthday="handleChangeBirthday"
-          @unmount-change-date-work-up="handleChangedateWorkUp"
+          @unmount-change-birthday="handleChangeUserDate('birthday', $event)"
+          @unmount-change-date-work-up="
+            handleChangeUserDate('dateUnWork', $event)
+          "
           @unmount-change-role="unmountsChangeRole"
           @unmount-change-subdivision="unmountsChangeSubdivision"
         />
@@ -383,9 +385,10 @@ import UsersWorkTable from '@/components/Users/UsersWorkTable.vue';
 import { TMarkResultFetch } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useMarkTable from '@/extensions/use-mark-table';
+import { parseUserDate } from '@/components/Users/extensions/parse-user-date';
 import useUsersForm from '@/components/Users/extensions/use-users-form';
 import { isAbortError, showMessage } from '@/utils';
-import getDateFromNormal from '@/utils/date/get-date-from-normal';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
@@ -440,10 +443,29 @@ const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
   defaultRange: defaultDate
 });
 
-const { date: birthday, handleChange: handleChangeBirthday } = useCalendar();
+// Открытие формы обновляет отображение даты, сохраняя исходную строку в форме.
+const birthday = computed((): Date | null =>
+  parseUserDate(user.value.birthday)
+);
+const dateWorkUp = computed((): Date | null =>
+  parseUserDate(user.value.dateUnWork)
+);
 
-const { date: dateWorkUp, handleChange: handleChangedateWorkUp } =
-  useCalendar();
+/** Записывает выбранный день в едином формате или очищает поле. */
+const handleChangeUserDate = (
+  field: 'birthday' | 'dateUnWork',
+  value: Date | IRangeForDatePicker | null
+): void => {
+  if (value === null) {
+    user.value[field] = '';
+    return;
+  }
+
+  // Форматируем календарный день с фиксированной локалью ru-RU.
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    user.value[field] = getLocalDate(value);
+  }
+};
 
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show',
@@ -748,8 +770,6 @@ watch([() => props.type, () => props.user], async () => {
         requisites: structuredClone(toRaw(props.user.requisites)),
         newPassword: null
       };
-      birthday.value = getDateFromNormal(props.user.birthday);
-      dateWorkUp.value = getDateFromNormal(props.user.dateUnWork);
       state.files = [];
       nextTick(() => {
         state.files = props.user?.documents || [];
@@ -774,22 +794,6 @@ watch([() => props.type, () => props.user], async () => {
 
   resetUnstageFile();
   await Promise.all(request);
-});
-
-watch(birthday, () => {
-  if (birthday.value && !isNaN(birthday.value.getTime())) {
-    user.value.birthday = birthday.value.toLocaleDateString();
-  } else {
-    user.value.birthday = '';
-  }
-});
-
-watch(dateWorkUp, () => {
-  if (dateWorkUp.value && !isNaN(dateWorkUp.value.getTime())) {
-    user.value.dateUnWork = dateWorkUp.value.toLocaleDateString();
-  } else {
-    user.value.dateUnWork = '';
-  }
 });
 
 const loadMarks = debounce(async () => {
@@ -822,8 +826,6 @@ const setStageData = (): void => {
       newPassword: null
     };
 
-    birthday.value = getDateFromNormal(props.user.birthday);
-    dateWorkUp.value = getDateFromNormal(props.user.dateUnWork);
     state.files = props.user?.documents || [];
     state.imageSrc = props.user.image;
     state.imageFile = null;
@@ -837,9 +839,6 @@ const setResetData = (): void => {
   state.imageSrc = '';
   state.imageFile = null;
   state.choosenFiles.length = 0;
-  birthday.value = null;
-  dateWorkUp.value = null;
-
   rangeDateJobs.value = defaultDate;
 };
 
