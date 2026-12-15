@@ -61,6 +61,10 @@
         </YHeadTableRow>
       </template>
 
+      <template v-if="$slots.search" #search>
+        <slot name="search" />
+      </template>
+
       <template #body>
         <template v-if="props.isLoading">
           <YTableRow
@@ -91,10 +95,11 @@
             <YTableTd
               class="table-action__td table-action__cell"
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-1`"
-              @click="openPopover(action.id)"
+              @click="!action.boardAction && openPopover(action.id)"
               @click.stop
             >
               <YPopover
+                v-if="!action.boardAction"
                 class="table-action__popover"
                 tooltip="Цепочка событий"
                 tooltip-position="top-left"
@@ -118,9 +123,13 @@
               v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
               class="table-action__td table-action__cell link"
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-3`"
-              @click="handleClickOnUser(action?.user?.id)"
+              @click="
+                handleClickOnUser(
+                  action.boardAction?.authorId ?? action?.user?.id
+                )
+              "
             >
-              {{ action?.user?.login }}
+              {{ action.boardAction?.author ?? action?.user?.login }}
             </YTableTd>
 
             <!-- Тип сущности -->
@@ -170,7 +179,11 @@
               class="table-action__td table-action__cell"
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
             >
-              <div v-html="parseActionsHtml(action?.parsedActionsText)" />
+              <div v-if="action.boardAction">{{ action.boardAction.text }}</div>
+              <div
+                v-else
+                v-html="parseActionsHtml(action?.parsedActionsText)"
+              />
             </YTableTd>
           </YTableRow>
         </template>

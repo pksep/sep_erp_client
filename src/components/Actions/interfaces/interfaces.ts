@@ -5,17 +5,14 @@ import type {
   ITableProps,
   ITableRefreshEmit
 } from '@/UI/interfaces/interfaces';
-import {
-  ModelActions,
-  ActionWithParsedTextType,
-  ModelUser
-} from '@pksep/zod-shared';
+import { ModelActions, ModelUser } from '@pksep/zod-shared';
+import type { ActionHistoryRow } from '@/extensions/actions/interface';
 
 export interface ITableActionProps
   extends IDataTestidProp,
     ITableLoadProps,
     ITableProps {
-  actions: ActionWithParsedTextType[];
+  actions: ActionHistoryRow[];
 }
 
 export interface ITooltipProps extends IDataTestidProp {
