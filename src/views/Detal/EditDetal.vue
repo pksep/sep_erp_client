@@ -1,18 +1,8 @@
 <template>
   <Loader v-if="state.loader" data-testid="EditDetal-Loader" />
-  <ContrastBlock
-    v-else-if="state.isFetchError"
-    data-testid="EditDetal-FetchError"
-    role="alert"
-  >
-    <p>Не удалось загрузить данные детали. Попробуйте обновить данные.</p>
-    <YButton size="small" @click="loadDetal(Number(route.params.id))">
-      Обновить данные
-    </YButton>
-  </ContrastBlock>
   <Creator
     :is="ActionEntityTypes.detal"
-    v-else
+    v-else-if="!state.isFetchError"
     v-model="state.entity"
     data-testid="EditDetal"
     data-tour-id="EditDetal-Main"
@@ -38,9 +28,12 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, ModuleInclude } from '@pksep/zod-shared';
 import Creator from '@/layouts/Creator.vue';
 import Loader from '@/UI/Loader.vue';
-import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isForbiddenError, isHttpError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
+import { ApiFetchError } from '@/utils/api/error-interceptor';
+import { API_ERROR_MESSAGES } from '@/utils/constants/api-error-messages';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const state = reactive({
   loader: false,
@@ -170,15 +163,32 @@ const getDetal = async (id: number): Promise<void> => {
   await updateForEditDetal();
 };
 
-/** Загружает редактор целиком и не открывает пустую форму после ошибки. */
+/** Загружает редактор целиком и сообщает о сбое через уведомление СЭП. */
 const loadDetal = async (id: number): Promise<void> => {
   state.loader = true;
   state.isFetchError = false;
+
   try {
     await getDetal(id);
-  } catch {
-    // Ошибка показана в самой странице; повторный toast здесь не нужен.
+  } catch (error) {
+    // Карточка и техпроцесс должны загрузиться до показа формы.
     state.isFetchError = true;
+
+    // Ответ 403 уже обработан глобально, отмена запроса не требует уведомления.
+    if (isForbiddenError(error) || isAbortError(error)) return;
+
+    // POST /detal/one читает данные, поэтому для 5xx используем сообщение о загрузке.
+    const status = isHttpError(error) ? error.status : 500;
+    const message =
+      error instanceof ApiFetchError
+        ? API_ERROR_MESSAGES.NETWORK_ERROR
+        : getSafeApiErrorMessage(
+            status,
+            'GET',
+            isClientError(error) ? error : undefined
+          );
+
+    showMessage('', message, 'e');
   } finally {
     state.loader = false;
   }
