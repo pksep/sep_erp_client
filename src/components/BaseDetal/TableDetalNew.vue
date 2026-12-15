@@ -12,19 +12,18 @@
       data-tour-id="BaseDetal-Table"
       title="Деталь (Тип Д)"
       type="detal"
-      :is-error-fetch="state.isErrorFetch"
+      :is-error-fetch="state.isErrorFetch || pageWindow.state.isErrorFetch"
       :is-parent-filter-active="props.isParentFilterActive"
       :is-show-responsible-filter="false"
-      :items-length="state.allDetal?.length || 0"
       :light="props.light"
       :list-detal="props.listDetal"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
-      :total-items-count="canView ? detalTable.allDetalCount : 0"
+      :total-items-count="canView ? pageWindow.state.totalCount : 0"
+      :window-pagination="windowPagination"
       :with-operations-items-count="
         canView ? state.withOperationsDetalCount.length : 0
       "
-      @clear-all-items-mutation="detalTable.clearDetal()"
       @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
@@ -67,8 +66,9 @@
         <template v-else>
           <YTableRow
             v-for="detal in state.allDetal"
-            :key="detal"
+            :key="detal.id"
             :class="[activateElement(detal.id)]"
+            :data-table-page-row="detal.id"
             :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
             @click="umountSetElements(detal)"
             @dblclick="unmountDbClick(detal)"
@@ -99,7 +99,7 @@
         </template>
 
         <YTableRow
-          v-if="state.isPaginating"
+          v-if="pageWindow.state.loadingDirection === 'down'"
           class="table-yui-kit__tr"
           data-testid="TableDetal-TableBody-PaginationSkeletonRow"
         >
@@ -131,10 +131,20 @@ import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
-import { useDetalTable } from '@/extensions/use-detal-table';
+import useDetalApi from '@/api/detal';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 
 const detalStore = useDetalStore();
-const detalTable = useDetalTable();
+const { fetchAllDetalPagination } = useDetalApi();
+const pageWindow = useTablePageWindow({
+  pageSize: 40,
+  maxPages: 3,
+  rowKey: (row: ModelDetal): number => row.id,
+  fetchPage: (
+    page,
+    filters: Omit<Parameters<typeof fetchAllDetalPagination>[0], 'page'>
+  ) => fetchAllDetalPagination({ ...filters, page })
+});
 const permissionsStore = usePermissionsStore();
 
 // Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
@@ -152,12 +162,11 @@ const TABLE_DETAL_COLUMNS_COUNT = 2;
 
 const state = reactive({
   loader: false,
-  isPaginating: false,
   isErrorFetch: false,
   withOperationsDetalCount: [],
   allDetal: computed(() =>
     canView.value
-      ? detalTable.allDetal.filter(item =>
+      ? pageWindow.state.items.filter(item =>
           props.idsToIgnore !== undefined
             ? !props.idsToIgnore.includes(item.id)
             : item
@@ -189,10 +198,10 @@ watch(
       basePaginationTable.value.clearFilters();
 
       // Возвращаем запрос к первой странице после смены фильтров.
-      state.unmountPaginationData.page = 0;
+      if (state.unmountPaginationData) state.unmountPaginationData.page = 0;
 
       // Загружаем новые данные таблицы с очисткой старых строк.
-      await updateDataFetch(true);
+      await updateDataFetch();
     } catch (error) {
       // Показываем ошибку, сохраняя ранее загруженные детали.
       setFetchError(error);
@@ -224,35 +233,17 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   // События внутреннего пагинатора не должны обходить ограничение просмотра.
   if (!canView.value) return;
 
-  // Пагинацией считаем только запросы страниц больше первой.
-  const isPagination = data.page > 0;
-
-  // Сохраняем параметры пагинатора для запроса в стор.
   state.unmountPaginationData = data;
-
-  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
-
-  // Нижний скелетон показываем только при догрузке следующей страницы.
-  state.isPaginating = isPagination;
-
-  // Для первой страницы показываем полный скелетон вместо строк.
-  if (!isPagination) state.loader = true;
-
+  state.loader = true;
   emits('unmount-search', data.searchString);
 
   try {
-    // Загружаем данные таблицы по текущим параметрам пагинации.
     await updateDataFetch();
   } catch (error) {
-    // Сохраняем строки и разрешаем повторить текущий запрос.
     setFetchError(error);
   } finally {
-    // Снимаем скелетон пагинации после завершения запроса.
-    state.isPaginating = false;
-
-    // Снимаем полный скелетон после завершения запроса первой страницы.
-    if (!isPagination) state.loader = false;
+    state.loader = false;
   }
 };
 
@@ -281,9 +272,8 @@ const filterNoOperationDetalByParent = (items: any[]): any[] => {
 
 /**
  * Загружает актуальную страницу деталей и независимо обновляет счётчик без операций.
- * @param deleteOlds Нужно ли заменить ранее загруженные строки.
  */
-const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+const updateDataFetch = async (): Promise<void> => {
   // Централизованно блокируем все повторные запросы закрытой таблицы.
   if (!canView.value) return;
 
@@ -291,13 +281,13 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   currentFetchId.value = fetchId;
 
   if (!props.refetchData) {
-    detalTable.clearDetal();
+    pageWindow.clear();
     return;
   }
 
   if (props.isParentFilterActive && !props.listDetal?.length) {
     state.withOperationsDetalCount = [];
-    detalTable.clearDetal();
+    pageWindow.clear();
     return;
   }
 
@@ -332,12 +322,23 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
       }
     });
 
-  // Основная страница отправляется сразу при каждом поиске.
-  await detalTable.fetchAllDetalPagination(
-    parametrs,
-    deleteOlds,
-    () => fetchId === currentFetchId.value
-  );
+  await pageWindow.reload(parametrs);
+};
+
+/** Использует двустороннюю прокрутку только пока у пользователя есть право просмотра. */
+const windowPagination = {
+  handleScroll: async (event: Event): Promise<void> => {
+    if (canView.value) await pageWindow.handleScroll(event);
+  },
+  retry: async (): Promise<void> => {
+    if (!canView.value) return;
+
+    if (pageWindow.state.isErrorFetch) {
+      await pageWindow.retry();
+    } else if (state.unmountPaginationData) {
+      await unmountPagination(state.unmountPaginationData);
+    }
+  }
 };
 
 onMounted(async () => {

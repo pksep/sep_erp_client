@@ -441,8 +441,17 @@ const printPage = async (): Promise<void> => {
   closePrintSelection();
   await showPrintPreparationNotification();
 
+  const source = await shipmentsTableBlockRef.value?.prepareShipmentPrint();
+  if (!source) {
+    hidePrintPreparationNotification();
+    return;
+  }
+
   printElementInPage({
-    printable: createSelectedShipmentPrint(selectedColumns),
+    printable: createSelectedShipmentPrint(
+      selectedColumns,
+      source instanceof HTMLElement ? source : document
+    ),
     documentTitle: 'Склад: Задачи на отгрузку',
     onLoadingEnd: hidePrintPreparationNotification,
     onUnsupported: showPrintUnavailableNotification,

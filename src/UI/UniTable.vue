@@ -83,8 +83,11 @@
         <template v-else>
           <YTableRow
             v-for="(item, inx) in props.data.body"
-            :key="inx"
+            :key="props.usePageWindow && 'id' in item ? String(item.id) : inx"
             :class="[`uni-table__row`, item.styleClass]"
+            :data-table-page-row="
+              props.usePageWindow && 'id' in item ? item.id : undefined
+            "
             :data-testid="`${props.dataTestid}-TableRow-${inx}`"
             @click.stop="unmountClick(item)"
             @dblclick.stop="unmountDblClick(item)"

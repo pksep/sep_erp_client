@@ -1,5 +1,5 @@
 import { handleScroll } from '@/utils/pagination';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref, toRefs } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import useActions from '@/api/actions';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -11,7 +11,11 @@ import type {
   TActionTableRetryFetch
 } from '@/extensions/actions/interface';
 
-import { createActionHistoryReader } from './action-history-reader';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
+import {
+  createActionHistoryReader,
+  needsBoardHistory
+} from './action-history-reader';
 
 /**
  * Управляет загрузкой, ошибками и пагинацией таблицы истории действий.
@@ -22,6 +26,23 @@ const useActionTable = (includeBoardHistory = false) => {
     ? createActionHistoryReader()
     : fetchActionsByObject;
   const searchString = ref<string>('');
+  const isWindowed = ref(false);
+  const pageWindow = useTablePageWindow({
+    pageSize: 100,
+    maxPages: 2,
+    rowKey: (action: ActionHistoryRow): number => action.id,
+    fetchPage: async (offset, filters: ActionsHistoryQuery) => {
+      try {
+        return await fetchActionsByObject({ ...filters, offset });
+      } catch (error) {
+        if (isClientError(error)) {
+          const message = error.message;
+          if (!isAbortError(error)) showMessage('', message, 'e');
+        }
+        throw error;
+      }
+    }
+  });
   let retryFetch: TActionTableRetryFetch | null = null;
   let filterVersion = 0;
   const state = reactive<{
@@ -42,6 +63,43 @@ const useActionTable = (includeBoardHistory = false) => {
     isErrorFetch: false
   });
 
+  const visibleState = reactive({
+    ...toRefs(state),
+    actions: computed(() =>
+      isWindowed.value ? pageWindow.state.items : state.actions
+    ),
+    count: computed(() =>
+      isWindowed.value ? pageWindow.state.totalCount : state.count
+    ),
+    isLoading: computed(() =>
+      isWindowed.value ? pageWindow.state.loader : state.isLoading
+    ),
+    isPaginating: computed(() =>
+      isWindowed.value
+        ? pageWindow.state.loadingDirection === 'down'
+        : state.isPaginating
+    ),
+    isErrorFetch: computed(() =>
+      isWindowed.value ? pageWindow.state.isErrorFetch : state.isErrorFetch
+    )
+  });
+
+  /** Снимает параметры фильтра для обоих источников журнала. */
+  const getRequest = (
+    data: ActionsHistoryQuery,
+    offset: number
+  ): ActionsHistoryQuery => ({
+    typeObject: data.typeObject,
+    offset,
+    entitySearch: data.entitySearch,
+    idObject: data.idObject,
+    operationId: data.operationId,
+    relativeActionType: data.relativeActionType,
+    responsibleId: data.responsibleId && [...data.responsibleId],
+    searchString: data.searchString || searchString.value,
+    rangeDate: getTimeForRequest(data.rangeDate as IRangeForDatePicker)
+  });
+
   /**
    * Загружает текущую страницу истории действий.
    * @param data Параметры фильтрации истории.
@@ -59,17 +117,7 @@ const useActionTable = (includeBoardHistory = false) => {
 
     try {
       // Запрашиваем страницу истории с текущими параметрами фильтрации.
-      const res = await readActions({
-        typeObject: data.typeObject,
-        offset,
-        entitySearch: data.entitySearch,
-        idObject: data.idObject,
-        operationId: data.operationId,
-        relativeActionType: data.relativeActionType,
-        responsibleId: data.responsibleId,
-        searchString: data.searchString || searchString.value,
-        rangeDate: getTimeForRequest(data.rangeDate as IRangeForDatePicker)
-      });
+      const res = await readActions(getRequest(data, offset));
 
       // Ответ предыдущего набора фильтров мог прийти после нового.
       if (version !== filterVersion) return false;
@@ -107,6 +155,11 @@ const useActionTable = (includeBoardHistory = false) => {
    * Повторяет последний запрос, завершившийся ошибкой.
    */
   const retryLastFetch = async (): Promise<boolean> => {
+    if (isWindowed.value) {
+      if (!pageWindow.state.isErrorFetch) return false;
+      await pageWindow.retry();
+      return !pageWindow.state.isErrorFetch;
+    }
     // Если ошибок загрузки не было, повторять запрос не требуется.
     if (!retryFetch) return false;
 
@@ -129,6 +182,14 @@ const useActionTable = (includeBoardHistory = false) => {
     if (includeBoardHistory) readActions = createActionHistoryReader();
     state.isPaginating = false;
     retryFetch = null;
+
+    isWindowed.value = includeBoardHistory && !needsBoardHistory(data);
+    if (isWindowed.value) {
+      state.actions = [];
+      await pageWindow.reload(getRequest(data, 0));
+      return;
+    }
+    pageWindow.clear();
 
     // Полный skeleton нужен только для загрузки первой страницы.
     state.isLoading = true;
@@ -188,6 +249,10 @@ const useActionTable = (includeBoardHistory = false) => {
     event: Event,
     data: ActionsHistoryQuery
   ): Promise<void> => {
+    if (isWindowed.value) {
+      await pageWindow.handleScroll(event);
+      return;
+    }
     // handleScroll сам проверяет, достигнут ли низ таблицы.
     await handleScroll({
       event,
@@ -204,6 +269,8 @@ const useActionTable = (includeBoardHistory = false) => {
    */
   const clearActions = (): void => {
     filterVersion += 1;
+    pageWindow.clear();
+    isWindowed.value = false;
     state.isLoading = false;
     state.isPaginating = false;
 
@@ -222,7 +289,7 @@ const useActionTable = (includeBoardHistory = false) => {
   };
 
   return {
-    state,
+    state: visibleState,
     fetchActions,
     fetchActionsWithSkeleton,
     paginationFetch,

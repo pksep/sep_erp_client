@@ -132,8 +132,14 @@ const columnCount = useGridColumnCount(gridElement);
 const {
   items: virtualItems,
   gridStyle: virtualGridStyle,
+  visibleRange,
   restoreScrollPosition
-} = useVirtualFileGrid(toRef(props, 'files'), gridElement, columnCount);
+} = useVirtualFileGrid(
+  toRef(props, 'files'),
+  gridElement,
+  columnCount,
+  computed(() => props.rowOffset ?? 0)
+);
 const paginationSentinel = useTemplateRef<HTMLDivElement>('paginationSentinel');
 let paginationObserver: IntersectionObserver | null = null;
 let paginationAnchor: IFileGridPaginationAnchor | null = null;
@@ -228,6 +234,17 @@ watch(
 watch(
   [paginationSentinel, canLoadMore, () => props.files.length],
   observePagination,
+  { flush: 'post' }
+);
+
+/** Передаёт видимые индексы для подгрузки вытесненных файлов сверху. */
+watch(
+  visibleRange,
+  (range): void => {
+    if (props.rowOffset === undefined || props.isLoading || !range.end) return;
+
+    emit('visibleRange', range);
+  },
   { flush: 'post' }
 );
 

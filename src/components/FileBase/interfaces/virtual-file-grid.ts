@@ -14,6 +14,7 @@ export interface IVirtualFileGridItem {
 export interface IVirtualFileGrid {
   items: ComputedRef<IVirtualFileGridItem[]>;
   gridStyle: ComputedRef<CSSProperties>;
+  visibleRange: ComputedRef<{ start: number; end: number }>;
   /** Сохраняет позицию окна после добавления файлов в сетку. */
   restoreScrollPosition: (scrollTop: number) => void;
 }

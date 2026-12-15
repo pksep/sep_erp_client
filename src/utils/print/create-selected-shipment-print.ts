@@ -55,10 +55,13 @@ const resetScreenTableStyles = (table: HTMLTableElement): void => {
 
 /** Создаёт облегчённую таблицу только из выбранных печатных столбцов. */
 export const createSelectedShipmentPrint = (
-  selectedColumns: ReadonlySet<string>
+  selectedColumns: ReadonlySet<string>,
+  source: ParentNode = document
 ): HTMLElement => {
-  const sourceTable = document.querySelector<HTMLTableElement>(
-    '#issue-to-pull #tableshipments table'
+  const sourceTable = source.querySelector<HTMLTableElement>(
+    source === document
+      ? '#issue-to-pull #tableshipments table'
+      : '#tableshipments table'
   );
 
   if (!sourceTable)

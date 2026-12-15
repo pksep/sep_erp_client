@@ -138,6 +138,7 @@
           <template #default="{ handleMouseEnter, handleMouseLeave }">
             <YTableRow
               class="coming-to-sclad-table__row"
+              :data-table-page-row="waybill.id"
               :data-testid="`${dataTestid}-Table-Body-Row${idx}`"
               @dblclick="handleDblclick(waybill)"
               @mouseenter="handleMouseEnter"
@@ -169,7 +170,7 @@
                 class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
                 :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdNumber`"
               >
-                {{ idx + 1 }}
+                {{ (props.rowOffset ?? 0) + idx + 1 }}
               </YTableTd>
 
               <!-- № Накладной -->
@@ -248,7 +249,7 @@
         </YTableTd>
       </YTableRow>
 
-      <Teleport to="body">
+      <Teleport v-if="!props.forPrint" to="body">
         <ModalDescription
           :data-testid="`${dataTestid}-Modal-Description`"
           :open="state.isShowDescrtiptionModal"

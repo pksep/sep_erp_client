@@ -47,6 +47,8 @@ export interface IConsumptionScladTableProps
     ITableLoadProps,
     ITableProps {
   orders: IConsumptionOrder[];
+  rowOffset?: number;
+  forPrint?: boolean;
   selectedColumns?: ReadonlySet<string>;
 }
 

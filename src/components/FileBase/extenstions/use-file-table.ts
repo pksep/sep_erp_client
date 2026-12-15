@@ -1,6 +1,6 @@
 import { getReversDate, ModelDocuments } from '@pksep/zod-shared';
 
-type ModelDocumentsWithDate = ModelDocuments & { updatedAt: Date };
+type ModelDocumentsWithDate = ModelDocuments & { updatedAt?: Date };
 
 type ExportedModelDocuments = ModelDocuments & {
   number: number;
@@ -26,16 +26,17 @@ type FileTable = {
 export const useFileTable = (data: {
   searchData: string;
   filesByParams: ModelDocumentsWithDate[];
+  rowOffset?: number;
 }): FileTable => {
   const makeBodyData = (
     files: ModelDocumentsWithDate[]
   ): ExportedModelDocuments[] => {
     return files.map((file, index) => ({
-      number: index + 1,
+      number: (data.rowOffset ?? 0) + index + 1,
       id: file.id,
       type: file.type || '',
       name: file.name || '',
-      date: getReversDate(file.updatedAt).date || '...',
+      date: (file.updatedAt && getReversDate(file.updatedAt).date) || '...',
       description: file.description || '',
       styleClass: {
         ban: file.ban,

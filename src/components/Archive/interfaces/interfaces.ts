@@ -21,6 +21,8 @@ export interface IArchiveTableProps<T>
     ITableLoadProps,
     ITableProps {
   dataTourId?: string;
+  rowOffset?: number;
+  totalCount?: number;
   data: {
     type: ActionEntityTypes;
     header: TableHeaderItem[];

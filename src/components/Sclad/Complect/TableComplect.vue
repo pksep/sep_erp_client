@@ -424,15 +424,14 @@
       </template>
 
       <template v-else>
-        <template
-          v-for="(item, idx) in state.items"
-          :key="`${item.productionTaskNumber}-${item.entityId}`"
-        >
+        <template v-for="(item, idx) in state.items" :key="item.rowKey">
           <YTableRow
             v-permission-disabled="completionViewPermission"
             class="table-complect__row table-complect__row_cbed"
+            data-table-page-anchor="entity"
             is-observed
             :colspan="mainCountCol"
+            :data-table-page-row="item.rowKey"
             :data-testid="`${props.dataTestid}-TableRow${item.id}`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :scrolledElement="tableRef?.scrollWrapperRef?.slotRef"
@@ -473,7 +472,7 @@
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Number`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
-                {{ idx + 1 }}
+                {{ (props.rowOffset ?? 0) + idx + 1 }}
               </YTableTd>
 
               <!-- Номер ПЗ -->
@@ -800,12 +799,14 @@
           <!-- Наборы -->
           <template v-if="item.kits.length">
             <YTableRow
-              v-for="(kit, idy) in item.kits"
-              :key="idy"
+              v-for="kit in item.kits"
+              :key="kit.id"
               class="table-complect__row table-complect__row_kit"
               :class="{
                 'table-complect__row_danger': !kit.isActualSpecification
               }"
+              :data-table-page-anchor="`kit-${kit.id}`"
+              :data-table-page-row="item.rowKey"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}`"
             >
               <!-- Примечание и др. -->
