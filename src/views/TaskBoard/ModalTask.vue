@@ -1,13 +1,13 @@
 <template>
   <TaskDetailLayout
     class="task-modal short-information__modal"
-    data-tour-id="ModalTask-Main"
     :class="{
       'task-modal--read-only': props.readOnly,
       'task-modal--dragging-subtask': draggedSubtask !== null
     }"
     :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
+    :data-tour-id="modalTourTarget"
     :expanded="state.isExpanded"
     :open="props.open"
     @click.capture="handleTaskFieldClickCapture"
@@ -18,7 +18,6 @@
     @keydown.capture="handleSaveShortcut"
     @keyup.capture="handleTaskFieldClickCapture"
     @unmount-close="handleCancel"
-    @unmount-support="startThisTour"
   >
     <template #header>
       <TaskDetailHeader
@@ -37,6 +36,7 @@
           >
             <span
               class="task-modal__parent-number"
+              data-tour-id="ModalTask-ParentNumber"
               @click.stop="emit('open-parent', parentTask.id)"
             >
               {{ props.prefix ? props.prefix + '-' : '№'
@@ -44,10 +44,29 @@
             </span>
           </YTooltip>
           <span v-if="parentTask" class="task-modal__number-separator">/</span>
-          <span v-if="hasPersistedTask" class="task-modal__number-text">
+          <span
+            v-if="hasPersistedTask"
+            class="task-modal__number-text"
+            data-tour-id="ModalTask-Number"
+          >
             {{ props.prefix ? props.prefix + '-' : '№' }}{{ state.taskNumber }}
           </span>
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
+          <YTooltip hint="Помощь" position="bottom-center" size="small">
+            <YButton
+              aria-label="Помощь по задаче"
+              class="task-modal__header-action"
+              type="ghost"
+              @click.stop="startThisTour"
+            >
+              <YIcon
+                color="var(--text-brand)"
+                height="24"
+                name="support"
+                width="24"
+              />
+            </YButton>
+          </YTooltip>
         </template>
         <template v-if="hasPersistedTask" #before-share>
           <YTooltip
@@ -61,6 +80,9 @@
               class="task-modal__header-action"
               type="secondary"
               :data-testid="`${props.dataTestid}-OpenOnBoard`"
+              :data-tour-id="
+                props.readOnly ? undefined : 'ModalTask-OpenOnBoard'
+              "
               :disabled="props.readOnly"
               @click.stop="emit('open-on-board')"
             >
@@ -85,7 +107,7 @@
             <YButton
               v-permission-disabled="PROJECTS_PERMISSIONS.update"
               class="task-modal__header-action"
-              data-tour-id="ModalTask-Button-Deistvie2-2"
+              data-tour-id="ModalTask-Detach"
               type="secondary"
               :data-testid="`${props.dataTestid}-DetachBtn`"
               @click.stop="selectParentTask(null)"
@@ -106,6 +128,11 @@
             size="small"
             type="outline"
             :data-testid="`${props.dataTestid}-RestoreBtn`"
+            :data-tour-id="
+              props.readOnly || props.boardArchived
+                ? undefined
+                : 'ModalTask-Restore'
+            "
             :disabled="props.readOnly || props.boardArchived || props.isSaving"
             @click.stop="emit('unmount-restore', props.task!.id)"
           >
@@ -115,9 +142,9 @@
             <YButton
               v-permission-disabled="PROJECTS_PERMISSIONS.archive"
               class="task-modal__header-action"
-              data-tour-id="ModalTask-Button-DobavitPodzadachu-4"
               type="secondary"
               :data-testid="`${props.dataTestid}-DeleteBtn`"
+              :data-tour-id="props.readOnly ? undefined : 'ModalTask-Archive'"
               :disabled="props.readOnly"
               @click.stop="
                 !props.readOnly && emit('unmount-delete', state.taskNumber)
@@ -144,7 +171,7 @@
         ref="titleInputRef"
         v-model="state.form.title"
         class="task-modal__title-input"
-        data-tour-id="ModalTask-Field-NaimenovanieZadachi-1"
+        data-tour-id="ModalTask-Title"
         maxlength="255"
         placeholder="Наименование задачи"
         :data-testid="`${props.dataTestid}-TitleInput`"
@@ -230,12 +257,10 @@
           </div>
         </TaskAttributeRow>
 
-        <div
-          class="task-modal__creator-fields"
-          data-tour-id="ModalTask-CreatorFields"
-        >
+        <div class="task-modal__creator-fields">
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-DueDate"
             :inert="!fieldPermissions.canEditAttributes || undefined"
           >
             <template #label
@@ -252,7 +277,6 @@
               @click="handleCalendarOpen"
             >
               <YCalendar
-                data-tour-id="ModalTask-ExecutionDate"
                 is-select-time
                 :data-testid="`${props.dataTestid}-DueDate`"
                 :set-date="state.form.dueDate"
@@ -264,6 +288,7 @@
           <TaskAttributeRow
             v-if="canChangeParent"
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-Parent"
             :inert="!fieldPermissions.canEditAttributes || undefined"
           >
             <template #label
@@ -278,7 +303,6 @@
             <YBaseFilter
               v-model="parentTaskFilterValue"
               class="task-modal__compact-filter task-modal__parent-filter"
-              data-tour-id="ModalTask-Filter-Filtr1-1"
               default-option="Не выбрана"
               title=""
               is-posible-to-clear
@@ -293,6 +317,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-Approval"
             :inert="!fieldPermissions.canEditAttributes || undefined"
           >
             <template #label
@@ -307,7 +332,6 @@
             >
             <YFilterTag
               class="task-modal__approval-tag"
-              data-tour-id="ModalTask-Filter-NeVybran-2"
               title="Не выбран"
               show-clear-button
               :data-testid="`${props.dataTestid}-ApprovalFilter`"
@@ -323,6 +347,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-Priority"
             :inert="!fieldPermissions.canEditAttributes || undefined"
           >
             <template #label
@@ -342,6 +367,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-Controllers"
             :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
@@ -356,7 +382,6 @@
             </template>
             <BoardUserFilter
               class="task-modal__compact-filter"
-              data-tour-id="ModalTask-Controllers"
               default-option="Выберите контроллера"
               fixed-options
               :data-testid="`${props.dataTestid}-ControllersFilter`"
@@ -369,6 +394,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-Responsibles"
             :inert="!fieldPermissions.canEditTaskManagers || undefined"
           >
             <template #label>
@@ -383,7 +409,6 @@
             <BoardUserFilter
               v-model="state.form.responsibleIds"
               class="task-modal__compact-filter"
-              data-tour-id="ModalTask-Responsibles"
               default-option="Не выбран"
               fixed-options
               :data-testid="`${props.dataTestid}-ResponsiblesFilter`"
@@ -393,6 +418,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-Assignees"
             :inert="!fieldPermissions.canEditAssignees || undefined"
           >
             <template #label
@@ -407,7 +433,6 @@
             <BoardUserFilter
               v-model="state.form.assigneeIds"
               class="task-modal__compact-filter"
-              data-tour-id="ModalTask-Filter-Filtr3-3"
               default-option="Не выбран"
               fixed-options
               :data-testid="`${props.dataTestid}-AssigneesFilter`"
@@ -417,6 +442,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-Tags"
             :inert="!fieldPermissions.canEditAttributes || undefined"
           >
             <template #label
@@ -438,6 +464,7 @@
 
           <TaskAttributeRow
             class="task-modal__attr-row"
+            data-tour-id="ModalTask-TimeNorm"
             :inert="!fieldPermissions.canEditAttributes || undefined"
           >
             <template #label>
@@ -451,7 +478,6 @@
             </template>
             <TaskDurationPicker
               v-model="state.form.timeNormMinutes"
-              data-tour-id="ModalTask-TimeNorm"
               :data-testid="`${props.dataTestid}-TimeNorm`"
               :disabled="
                 !props.open || isArchived || !fieldPermissions.canEditAttributes
@@ -461,6 +487,11 @@
         </div>
         <div
           class="task-modal__custom-fields"
+          :data-tour-id="
+            props.taskAttributeDefinitions.length
+              ? 'ModalTask-CustomFields'
+              : undefined
+          "
           :inert="!canEditCustomAttributes || undefined"
         >
           <TaskAttributeRow
@@ -551,6 +582,7 @@
         <div class="task-modal__executor-heading">Для исполнителя</div>
         <TaskAttributeRow
           class="task-modal__attr-row"
+          data-tour-id="ModalTask-StartDate"
           :inert="!fieldPermissions.canEditStartDate || undefined"
         >
           <template #label
@@ -567,7 +599,6 @@
             @click="handleCalendarOpen"
           >
             <YCalendar
-              data-tour-id="ModalTask-StartDate"
               is-select-time
               :data-testid="`${props.dataTestid}-StartDate`"
               :set-date="state.form.startDate"
@@ -601,6 +632,7 @@
     <section
       v-if="props.task && !props.task.parentTaskId"
       class="task-modal__section task-modal__subtasks"
+      data-tour-id="ModalTask-Subtasks"
     >
       <div class="task-modal__subtasks-header">
         <div class="task-modal__subtasks-title-group">
@@ -613,10 +645,10 @@
           v-if="canCreateSubtasks && !isArchived"
           v-permission-disabled="PROJECTS_PERMISSIONS.create"
           class="task-modal__add-subtask-btn"
-          data-tour-id="ModalTask-Button-Otmenit-5"
           size="small"
           type="primary"
           :data-testid="`${props.dataTestid}-AddSubtaskBtn`"
+          :data-tour-id="props.readOnly ? undefined : 'ModalTask-AddSubtask'"
           :disabled="props.readOnly"
           @click="handleAddSubtask"
         >
@@ -816,7 +848,7 @@
     <template v-if="!props.task" #bottom>
       <div class="task-modal__bottom-buttons">
         <YButton
-          data-tour-id="ModalTask-Button-Sohranit-6"
+          data-tour-id="ModalTask-Cancel"
           type="outline"
           :data-testid="`${props.dataTestid}-CancelBtn`"
           :disabled="props.isSaving"
@@ -826,6 +858,7 @@
         </YButton>
         <YButton
           v-permission-disabled="taskSavePermission"
+          data-tour-id="ModalTask-Create"
           :aria-busy="props.isSaving || isTaskContentUploading"
           :data-testid="`${props.dataTestid}-SaveBtn`"
           :disabled="
@@ -878,6 +911,7 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { usePageTitle } from '@/extensions/use-page-title';
+import type { TourStep } from '@/stores/onboarding';
 import { modalTaskTour } from './modal-task.tour';
 import { TASK_DESCRIPTION_MAX_LENGTH } from './utils/task-description';
 import {
@@ -887,6 +921,7 @@ import {
   onBeforeUnmount,
   reactive,
   ref,
+  useId,
   watch
 } from 'vue';
 import { useRoute } from 'vue-router';
@@ -3093,7 +3128,29 @@ watch(
     }
   }
 );
-const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
+const modalTourInstanceId = useId();
+const modalTourTarget = `ModalTask-Main-${modalTourInstanceId}`;
+
+/** Привязывает подсказки к открытому окну задачи или подзадачи. */
+const getModalTourSteps = (): TourStep[] => {
+  // Родительская задача остаётся в DOM под открытой подзадачей.
+  const root = `[data-tour-id="${CSS.escape(modalTourTarget)}"]`;
+
+  return modalTaskTour.map(step => ({
+    ...step,
+    attachTo: {
+      element:
+        step.attachTo.element === '[data-tour-id="ModalTask-Main"]'
+          ? root
+          : `${root} ${step.attachTo.element}`
+    }
+  }));
+};
+
+const { startThisTour } = useTour(
+  `modal-task-tour-${modalTourInstanceId}`,
+  getModalTourSteps
+);
 </script>
 
 <style scoped>
