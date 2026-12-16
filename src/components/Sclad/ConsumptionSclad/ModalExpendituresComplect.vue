@@ -16,6 +16,7 @@
     <template #default>
       <Accordion
         class="modal-expenditures-complect__accordion"
+        data-tour-id="ModalExpendituresComplect-Assemblies"
         title="Сборки"
         open
         :data-testid="`${props.dataTestid}-AccordionCbed`"
@@ -44,6 +45,7 @@
 
       <Accordion
         class="modal-expenditures-complect__accordion"
+        data-tour-id="ModalExpendituresComplect-Parts"
         title="Детали"
         open
       >
@@ -70,6 +72,7 @@
 
       <Accordion
         class="modal-expenditures-complect__accordion"
+        data-tour-id="ModalExpendituresComplect-Materials"
         title="Материалы"
       >
         <template #default>

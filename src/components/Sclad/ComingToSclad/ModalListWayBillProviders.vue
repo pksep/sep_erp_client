@@ -5,15 +5,17 @@
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
-    @unmount-support="startThisTour"
   >
     <div
       class="modal-waybill-providers-content"
       :data-testid="`${props.dataTestid}-Content`"
     >
-      <h3 :data-testid="`${props.dataTestid}-Content-Title`">
+      <BaseTitle
+        :data-testid="`${props.dataTestid}-Content-Title`"
+        @unmount-support="startThisTour"
+      >
         Список поставщиков
-      </h3>
+      </BaseTitle>
 
       <BuyersTable
         data-tour-id="ModalListWaybillProviders-Table"
@@ -60,6 +62,7 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { modalListWayBillProvidersTour } from './modal-list-way-bill-providers.tour';
 import { reactive, computed, onMounted } from 'vue';
 
@@ -156,7 +159,7 @@ const { startThisTour } = useTour(
     gap: 15px;
     padding: 30px;
 
-    & > h3 {
+    & > :deep(.base-title > .base-title__title) {
       margin: 0;
       font-size: 20px;
       font-weight: 700;

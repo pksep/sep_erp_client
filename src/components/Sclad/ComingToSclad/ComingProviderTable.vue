@@ -1,6 +1,7 @@
 <template>
   <YTable
     class="coming-provider-table"
+    data-tour-id="ComingProviderTable-Main"
     :data-testid
     @unmount-scroll="unmountScroll"
   >
