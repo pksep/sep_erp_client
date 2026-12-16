@@ -1,9 +1,15 @@
 <template>
   <ModalRight
     class="project-modal short-information__modal"
-    data-tour-id="ModalProject-Main"
     display-close-btn
     :data-testid="props.dataTestid"
+    :data-tour-id="
+      props.open
+        ? isEditMode
+          ? 'ModalProject-Edit'
+          : 'ModalProject-Main'
+        : undefined
+    "
     :open="
       props.open &&
       canManageProject &&
@@ -24,7 +30,10 @@
       >
         <div class="project-modal__metadata">
           <!-- Администратор -->
-          <div class="short-information__information">
+          <div
+            class="short-information__information"
+            data-tour-id="ModalProject-Administrator"
+          >
             <span class="short-information__information-title"
               >Администратор:</span
             >
@@ -34,7 +43,10 @@
           </div>
 
           <!-- Дата создания -->
-          <div class="short-information__information">
+          <div
+            class="short-information__information"
+            data-tour-id="ModalProject-CreatedDate"
+          >
             <span class="short-information__information-title"
               >Дата создания:</span
             >
@@ -44,12 +56,14 @@
           </div>
         </div>
         <!-- Наименование -->
-        <div class="short-information__category">
+        <div
+          class="short-information__category"
+          data-tour-id="ModalProject-Name"
+        >
           <h4 class="short-information__category-title">Наименование</h4>
           <YInput
             v-model="state.form.name"
             class="minor project-modal__name"
-            data-tour-id="ModalProject-Field-Pole1-1"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите наименование'"
@@ -57,12 +71,14 @@
         </div>
 
         <!-- Участники -->
-        <div class="short-information__category">
+        <div
+          class="short-information__category"
+          data-tour-id="ModalProject-Members"
+        >
           <h4 class="short-information__category-title">Участники</h4>
           <BoardUserFilter
             v-model="state.form.membersIds"
             class="project-modal__filter"
-            data-tour-id="ModalProject-Filter-Uchastniki-1"
             default-option="Не выбраны"
             title="Участники:"
             :data-testid="`${props.dataTestid}-MembersFilter`"
@@ -71,7 +87,10 @@
         </div>
 
         <!-- Теги -->
-        <div class="short-information__category">
+        <div
+          class="short-information__category"
+          data-tour-id="ModalProject-Tags"
+        >
           <h4 class="short-information__category-title">Теги</h4>
           <div class="project-modal__tags">
             <div
@@ -117,7 +136,10 @@
         </div>
 
         <!-- Атрибуты задач -->
-        <div class="short-information__category project-modal__attributes">
+        <div
+          class="short-information__category project-modal__attributes"
+          data-tour-id="ModalProject-Attributes"
+        >
           <h4 class="short-information__category-title">Атрибуты</h4>
           <div
             v-for="definition in state.form.taskAttributeDefinitions"
@@ -127,6 +149,7 @@
             <YBaseFilter
               v-model="definition.type"
               class="project-modal__attribute-type"
+              data-tour-id="ModalProject-AttributeType"
               default-option="Не выбрано"
               title="Атрибут:"
               is-use-anchor
@@ -136,6 +159,7 @@
             <YInput
               v-model="definition.name"
               class="minor project-modal__attribute-name"
+              data-tour-id="ModalProject-AttributeName"
               maxlength="100"
               placeholder="Введите наименование"
               hide-clear-button
@@ -144,6 +168,7 @@
             <button
               v-permission-disabled="taskAttributePermission"
               class="project-modal__attribute-remove"
+              data-tour-id="ModalProject-RemoveAttribute"
               type="button"
               :aria-label="`Удалить атрибут ${definition.name}`"
               @click="removeTaskAttribute(definition.id)"
@@ -156,6 +181,7 @@
             <YButton
               v-permission-disabled="taskAttributePermission"
               class="project-modal__action project-modal__action--compact"
+              data-tour-id="ModalProject-AddAttribute"
               size="little"
               type="outline"
               :data-testid="`${props.dataTestid}-AddAttributeBtn`"
@@ -170,12 +196,14 @@
         </div>
 
         <!-- Описание проекта -->
-        <div class="short-information__category">
+        <div
+          class="short-information__category"
+          data-tour-id="ModalProject-Description"
+        >
           <h4 class="short-information__category-title">Описание проекта</h4>
           <YTextarea
             v-model="state.form.description"
             class="project-modal__description"
-            data-tour-id="ModalProject-Field-VvediteOpisanieProekta-3"
             maxlength="500"
             placeholder="Введите описание проекта"
             type="minor"
@@ -190,12 +218,17 @@
           @toggle="loadPermissionColumns"
         >
           <template #summary>
-            <span class="project-modal__settings-title"
+            <span
+              class="project-modal__settings-title"
+              data-tour-id="ModalProject-Permissions"
               >Разрешения для проекта</span
             >
           </template>
           <div class="project-modal__settings-content">
-            <div class="short-information__category">
+            <div
+              class="short-information__category"
+              data-tour-id="ModalProject-PermissionBoards"
+            >
               <h4 class="short-information__category-title">Доски</h4>
               <YBaseFilter
                 aria-label="Доски"
@@ -215,6 +248,7 @@
                 <YButton
                   v-if="hasBoardPermissionRules"
                   class="project-modal__permission-reset"
+                  data-tour-id="ModalProject-ResetBoardPermissions"
                   size="little"
                   type="outline"
                   :data-testid="`${props.dataTestid}-ResetBoardPermissions`"
@@ -250,24 +284,30 @@
           <template #summary>
             <span
               class="project-modal__settings-title"
+              data-tour-id="ModalProject-Settings"
               :data-testid="`${props.dataTestid}-SettingsToggle`"
             >
               Дополнительные настройки
             </span>
           </template>
           <div class="project-modal__settings-content">
-            <div class="short-information__category">
+            <div
+              class="short-information__category"
+              data-tour-id="ModalProject-Prefix"
+            >
               <h4 class="short-information__category-title">Ключ проекта</h4>
               <YInput
                 v-model="state.form.prefix"
                 class="minor"
-                data-tour-id="ModalProject-Field-Pole2-2"
                 disabled
                 hide-clear-button
                 :data-testid="`${props.dataTestid}-PrefixInput`"
               />
             </div>
-            <div class="short-information__category">
+            <div
+              class="short-information__category"
+              data-tour-id="ModalProject-ShowInProduction"
+            >
               <h4 class="short-information__category-title">
                 Отображать на производстве
               </h4>
@@ -290,6 +330,7 @@
             <div
               v-if="state.form.showInProduction"
               class="short-information__category"
+              data-tour-id="ModalProject-ProductionColumns"
             >
               <h4 class="short-information__category-title">
                 Колонки «В работе» для производства
@@ -341,8 +382,12 @@
               action: isEditMode ? 'update' : 'create'
             }"
             class="project-modal__action"
-            data-tour-id="ModalProject-Button-Sohranit-4"
             :data-testid="`${props.dataTestid}-SaveBtn`"
+            :data-tour-id="
+              isEditMode
+                ? 'ModalProject-Button-Sohranit-4'
+                : 'ModalProject-Create'
+            "
             :disabled="isSaveDisabled"
             @click="handleSave"
           >
@@ -411,8 +456,10 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { usePageTitle } from '@/extensions/use-page-title';
+import type { TourStep } from '@/stores/onboarding';
+import { modalProjectEditTour } from './modal-project-edit.tour';
 import { modalProjectTour } from './modal-project.tour';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useId, watch } from 'vue';
 import { isEqual } from 'lodash';
 import { Badges as YBadges } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -1024,7 +1071,37 @@ const handleDeleteTagFromModal = (value: string) => {
   state.form.tags = state.form.tags.filter(t => t.value !== value);
 };
 
-const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
+/** Подбирает шаги по режиму и раскрытым разделам открытого окна. */
+function getProjectTourSteps(): TourStep[] {
+  const steps = isEditMode.value ? modalProjectEditTour : modalProjectTour;
+  const root = isEditMode.value
+    ? '[data-tour-id="ModalProject-Edit"]'
+    : '[data-tour-id="ModalProject-Main"]';
+
+  return steps.flatMap(step => {
+    // У страницы проектов и доски может быть по одному экземпляру формы.
+    const element =
+      step.attachTo.element === root
+        ? root
+        : `${root} ${step.attachTo.element}`;
+    const target = document.querySelector(element);
+    const collapsed = target?.closest('details:not([open])');
+
+    // У закрытого раздела виден только заголовок; поля остаются в DOM.
+    if (
+      !target ||
+      (collapsed && !collapsed.firstElementChild?.contains(target))
+    )
+      return [];
+
+    return [{ ...step, attachTo: { element } }];
+  });
+}
+
+const { startThisTour } = useTour(
+  `modal-project-tour-${useId()}`,
+  getProjectTourSteps
+);
 </script>
 
 <style scoped>
