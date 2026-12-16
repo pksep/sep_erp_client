@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 /**
@@ -323,8 +324,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalDeficitForObject-PrintButton"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -333,7 +333,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: 'Открывает выбор столбцов для экспорта таблиц дефицита.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

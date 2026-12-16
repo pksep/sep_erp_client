@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -201,7 +202,7 @@ export const baseInventaryEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
     content: {
       title: 'Номер файла',
-      description: 'Порядковый номер файла в списке вложений.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -223,7 +224,7 @@ export const baseInventaryEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
     content: {
       title: 'Печать файлов',
-      description: 'Отправьте выбранные изображения или PDF-файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {

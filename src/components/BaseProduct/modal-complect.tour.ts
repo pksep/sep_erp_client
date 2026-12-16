@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalComplect-Main"]';
@@ -50,8 +51,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Открывает выбор столбцов для печати. Отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -60,8 +60,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Открывает выбор столбцов для файла Excel. Отметьте нужные столбцы и нажмите «Экспортировать».'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {
@@ -80,7 +79,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер сборочной единицы в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -176,7 +175,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер детали в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -290,7 +289,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер покупного материала в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -327,7 +326,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер материала для деталей в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -365,7 +364,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер расходного материала в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

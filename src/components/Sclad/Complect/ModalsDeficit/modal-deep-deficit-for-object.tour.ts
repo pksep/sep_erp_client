@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 /**
@@ -359,8 +360,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печать». Если отмечены позиции комплектации, печатаются только они; иначе — всё окно. Экранные данные не изменяются.'
+      description: `${tourActionDescriptions.printWithColumns} Если отмечены позиции комплектации, будут напечатаны они. Если позиции не отмечены, на печать попадёт всё окно.`
     }
   },
   {
@@ -369,8 +369,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в EXCEL',
-      description:
-        'Открывает выбор столбцов для экспорта. Если отмечены позиции комплектации, экспортируются только они; иначе — все таблицы полного дефицита.'
+      description: `${tourActionDescriptions.exportWithColumns} Если отмечены позиции комплектации, в файл попадут они. Если позиции не отмечены, в файл попадут все таблицы полного дефицита.`
     }
   }
 ];

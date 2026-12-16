@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -126,7 +127,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер прикреплённого файла.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -158,8 +159,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Печать файлов',
-      description:
-        'Печатает отмеченные файлы. Для печати доступны изображения и PDF.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -234,8 +234,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Открывает печать накладной с её позициями, вложениями и примечанием.'
+      description: `${tourActionDescriptions.printDirectly} В печатную форму попадёт накладная с её позициями, вложениями и примечанием.`
     }
   },
   {
@@ -245,8 +244,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

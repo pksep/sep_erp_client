@@ -1,122 +1,130 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalListContact-Main"]';
+
 /**
  * @title Список контактов
  * @type Modal
  */
 export const modalListContactTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalListContact-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Список контактов',
-      description: 'Основные элементы модального окна «Список контактов».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalListContact-Column-Naimenovanie-1"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalListContact-Column-Stolbec2-2"]'
-    },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Контакты',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'В этом окне собраны контакты из базы, доступные для добавления в карточку.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalListContact-Button-Deistvie1-1"]'
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoTipu-1"]`
     },
     content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListContact-Button-Otmenit-2"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListContact-Button-Dobavit-3"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
+      title: 'По типу',
+      description: 'Фильтрует по типам компаний, связанных с контактами.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="SelectContactTable-Filter-PoTipu-1"]'
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoOsobennostyam-2"] [data-tour-id="Filter-Attention"]`
     },
     content: {
-      title: 'По типу:',
-      description: 'Фильтрация данных по значению «По типу:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="SelectContactTable-Filter-PoOsobennostyam-2"]'
-    },
-    content: {
-      title: 'По особенностям:',
-      description: 'Фильтрация данных по значению «По особенностям:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="SelectContactTable-Column-Stolbec1-1"]'
-    },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Фильтровать по отметке',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Фильтрует по отметке «Выделить в поиске» в карточках контактов.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="SelectContactTable-Column-Naimenovanie-2"]'
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoOsobennostyam-2"] [data-tour-id="Filter-Date"]`
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
+      title: 'Сортировать по дате создания',
+      description: 'Сортирует контакты по дате создания карточек.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="SelectContactTable-Column-TipKompanii-3"]'
-    },
-    content: {
-      title: 'Тип компании',
-      description: 'Тип компании для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="SelectContactTable-Filter-PoiskPoNaimenovaniyu-3"]'
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoiskPoNaimenovaniyu-3"]`
     },
     content: {
       title: 'Поиск по наименованию',
-      description: 'Фильтрация данных по значению «Поиск по наименованию».'
+      description: 'Поиск по ФИО контакта.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="SelectContactTable-Button-Dobavit-1"]'
+      element: `${modalSelector} [data-tour-id="SelectContactTable-SelectAll"]`
+    },
+    content: {
+      title: 'Выбор контактов',
+      description:
+        'Флажок в заголовке отмечает все строки в таблице. Для выбора одной строки нажмите на неё или на её флажок.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Column-Naimenovanie-2"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Фамилия, имя и отчество контакта.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Column-TipKompanii-3"]`
+    },
+    content: {
+      title: 'Тип компании',
+      description: 'Типы компаний, с которыми связан контакт.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Button-Dobavit-1"]`
+    },
+    content: {
+      title: 'Добавить в выбранное',
+      description:
+        'Переносит отмеченные контакты в список выбранных под таблицей.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListContact-Selected"]`
+    },
+    content: {
+      title: 'Выбранные контакты',
+      description:
+        'Здесь можно проверить ФИО контактов перед подтверждением выбора.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListContact-Remove"]`
+    },
+    content: {
+      title: 'Убрать из выбранного',
+      description: 'Убирает контакт из списка выбранных.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListContact-Button-Otmenit-2"]`
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Закрывает окно без применения выбора.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListContact-Button-Dobavit-3"]`
     },
     content: {
       title: 'Добавить',
-      description: 'Добавление новой записи.'
+      description: 'Подтверждает выбор и возвращает контакты в исходную форму.'
     }
   }
 ];

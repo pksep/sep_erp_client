@@ -70,7 +70,8 @@ export const modalBaseProductNewTour: TourStep[] = [
     },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия.'
+      description:
+        'Наименование изделия. Дважды нажмите на строку, чтобы открыть краткую информацию.'
     }
   },
   {

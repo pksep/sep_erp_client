@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -294,7 +295,7 @@ export const baseMaterialEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -316,7 +317,7 @@ export const baseMaterialEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -350,7 +351,7 @@ export const baseMaterialEditTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printUnavailable
     }
   },
   {
@@ -405,7 +406,7 @@ export const baseMaterialEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Accessory-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

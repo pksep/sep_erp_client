@@ -1,109 +1,146 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalListUser-Main"]';
+
 /**
  * @title Список пользователей
  * @type Modal
  */
 export const modalListUserTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalListUser-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Список пользователей',
-      description: 'Основные элементы модального окна «Список пользователей».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListUser-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalListUser-Column-TabelnyiNomer-2"]'
-    },
-    content: {
-      title: 'Табельный номер',
-      description: 'Табельный номер для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListUser-Column-Fio-3"]' },
-    content: {
-      title: 'ФИО',
-      description: 'Фамилия, Имя и Отчество контакта.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListUser-Column-Stolbec4-4"]' },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Сотрудники',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListUser-Button-Otmenit-1"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalListUser-Button-Dobavit-2"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="UserTableList-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'В таблице показаны сотрудники с табельными номерами, должностями и ФИО. Найдите нужного сотрудника, выберите его и подтвердите выбор внизу окна.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="UserTableList-Column-TabelnyiNomer-2"]'
-    },
-    content: {
-      title: 'Табельный номер',
-      description: 'Табельный номер для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="UserTableList-Column-Dolzhnost-3"]' },
-    content: {
-      title: 'Должность',
-      description: 'Должность для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="UserTableList-Column-Fio-4"]' },
-    content: {
-      title: 'ФИО',
-      description: 'Фамилия, Имя и Отчество контакта.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="UserTableList-Filter-PoiskPoInicialamITabelyu-1"]'
+      element: `${modalSelector} [data-tour-id="UserTableList-Filter-PoiskPoInicialamITabelyu-1"]`
     },
     content: {
       title: 'Поиск по инициалам и табелю',
-      description:
-        'Фильтрация данных по значению «Поиск по инициалам и табелю».'
+      description: 'Поиск по ФИО и табельному номеру сотрудника.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="UserTableList-Button-Dobavit-1"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="UserTableList-SelectUser"]`
+    },
+    content: {
+      title: 'Выбор сотрудника',
+      description: 'Нажмите на строку или её флажок, чтобы выбрать сотрудника.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="UserTableList-SelectAll"]`
+    },
+    content: {
+      title: 'Выбрать всех',
+      description:
+        'Отмечает все строки в таблице при выборе нескольких сотрудников.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="UserTableList-Column-TabelnyiNomer-2"]`
+    },
+    content: {
+      title: 'Табельный номер',
+      description: 'Табельный номер сотрудника.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="UserTableList-Column-Dolzhnost-3"]`
+    },
+    content: {
+      title: 'Должность',
+      description: 'Должность сотрудника.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="UserTableList-Column-Fio-4"]`
+    },
+    content: {
+      title: 'ФИО',
+      description: 'Фамилия, имя и отчество сотрудника.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="UserTableList-Button-Dobavit-1"]`
+    },
+    content: {
+      title: 'Добавить в выбранное',
+      description: 'Переносит отмеченных сотрудников в список выбранных.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListUser-Selected"]`
+    },
+    content: {
+      title: 'Выбранные сотрудники',
+      description: 'Проверьте сотрудников перед подтверждением выбора.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListUser-Column-Element-1"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер строки в таблице.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListUser-Column-TabelnyiNomer-2"]`
+    },
+    content: {
+      title: 'Табельный номер выбранного сотрудника',
+      description: 'Табельный номер сотрудника, включённого в список выбранных.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListUser-SelectedLogin"]`
+    },
+    content: {
+      title: 'Логин выбранного сотрудника',
+      description: 'В этой колонке указан логин сотрудника.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListUser-Remove"]`
+    },
+    content: {
+      title: 'Убрать из выбранного',
+      description: 'Убирает сотрудника из списка выбранных.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListUser-Button-Otmenit-1"]`
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Закрывает окно без применения выбора.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListUser-Button-Dobavit-2"]`
+    },
     content: {
       title: 'Добавить',
-      description: 'Добавление новой записи.'
+      description:
+        'Подтверждает выбор и возвращает сотрудников в исходную форму.'
     }
   }
 ];

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -69,7 +70,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -339,8 +340,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Столбцы для печати',
-      description:
-        'Открывает выбор колонок, которые будут включены в печатную форму таблицы.'
+      description: tourActionDescriptions.printFromColumnSettings
     }
   },
   {
@@ -349,8 +349,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в EXCEL',
-      description:
-        'Кнопка предназначена для выгрузки списка операций в Excel, когда действие доступно.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

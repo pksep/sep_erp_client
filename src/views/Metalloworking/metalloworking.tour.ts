@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
@@ -95,7 +96,7 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   [tablesEnumConfig.image]: {
@@ -247,16 +248,14 @@ export const metalloworkingFooterTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Metalloworking-ColumnButton"]' },
     content: {
       title: 'Столбцы для печати',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printFromColumnSettings
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ExcelExportButton"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

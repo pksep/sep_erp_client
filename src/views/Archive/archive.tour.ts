@@ -40,7 +40,7 @@ export const archiveTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ArchiveTable-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер записи в таблице архива.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

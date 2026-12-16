@@ -123,7 +123,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CommonTable-Column-Element-4"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

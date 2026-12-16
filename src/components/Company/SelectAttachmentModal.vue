@@ -5,12 +5,16 @@
     :open
     @close="closeModal"
     @end-animation="unmountEndAnimation"
-    @unmount-support="startThisTour"
   >
     <section class="base-modal__section">
-      <h3 class="base-modal__section-heading">
-        {{ titles[props.typeRecource] }}
-      </h3>
+      <BaseTitle
+        class="base-modal__section-heading"
+        @unmount-support="startThisTour"
+      >
+        <span data-tour-id="SelectAttachmentModal-Title">{{
+          titles[props.typeRecource]
+        }}</span>
+      </BaseTitle>
       <div
         :class="[
           'base-modal__section__tables',
@@ -59,7 +63,7 @@
         class="select-attachment-modal__table"
       >
         <template #head>
-          <YHeadTableRow>
+          <YHeadTableRow data-tour-id="SelectAttachmentModal-Selected">
             <YTableTh
               class="select-attachment-modal__th"
               data-tour-id="SelectAttachmentModal-Column-Stolbec1-1"
@@ -84,7 +88,14 @@
 
             <YTableTd class="select-attachment-modal__td">
               <div class="select-attachment-modal__wrapper">
-                <IconButton @click="deleteItem(item.id)" />
+                <IconButton
+                  :data-tour-id="
+                    item.id === state.list[0]?.id
+                      ? 'SelectAttachmentModal-Remove'
+                      : undefined
+                  "
+                  @click="deleteItem(item.id)"
+                />
               </div>
             </YTableTd>
           </YTableRow>
@@ -110,6 +121,7 @@
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { selectAttachmentModalTour } from './select-attachment-modal.tour';
 import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
@@ -268,7 +280,8 @@ const { startThisTour } = useTour(
 }
 
 .base-modal__section-heading {
-  font-size: 20px;
+  --base-title-font-size: 20px;
+
   font-weight: bold;
   margin-top: 0;
   margin-bottom: 5px;

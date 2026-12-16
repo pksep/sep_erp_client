@@ -84,7 +84,7 @@ export const modalBaseFilesTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер файла в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -149,7 +149,7 @@ export const modalBaseFilesTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalBaseFiles-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер файла среди выбранных.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

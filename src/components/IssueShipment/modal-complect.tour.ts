@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -36,7 +37,7 @@ export const modalComplectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplect-Column-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер позиции в комплекте.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -74,16 +75,14 @@ export const modalComplectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplect-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalComplect-Excel"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

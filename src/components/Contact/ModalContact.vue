@@ -8,7 +8,6 @@
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadContact"
-    @unmount-support="startThisTour"
   >
     <div v-if="state.entity" class="contact-modal">
       <div
@@ -19,21 +18,32 @@
           class="contact-modal-content__heading"
           :data-testid="`${props.dataTestid}-Content-Heading`"
         >
-          <h3
-            v-if="!state.isEdit"
-            :data-testid="`${props.dataTestid}-ContentInformation-Title`"
+          <BaseTitle
+            :data-testid="`${props.dataTestid}-Content-Heading-Help`"
+            @unmount-support="startThisTour"
           >
-            Информация о контакте
-          </h3>
-          <h3
-            v-else-if="state.action === ActionsEnum.create"
-            :data-testid="`${props.dataTestid}-ContentCreation-Title`"
-          >
-            Создание нового контакта
-          </h3>
-          <h3 v-else :data-testid="`${props.dataTestid}-ContentEdit-Title`">
-            Редактирование контакта
-          </h3>
+            <span
+              v-if="!state.isEdit"
+              data-tour-id="ModalContact-Title"
+              :data-testid="`${props.dataTestid}-ContentInformation-Title`"
+            >
+              Информация о контакте
+            </span>
+            <span
+              v-else-if="state.action === ActionsEnum.create"
+              data-tour-id="ModalContact-Title"
+              :data-testid="`${props.dataTestid}-ContentCreation-Title`"
+            >
+              Создание нового контакта
+            </span>
+            <span
+              v-else
+              data-tour-id="ModalContact-Title"
+              :data-testid="`${props.dataTestid}-ContentEdit-Title`"
+            >
+              Редактирование контакта
+            </span>
+          </BaseTitle>
         </div>
         <div
           v-if="!state.isEdit"
@@ -42,6 +52,7 @@
         >
           <div
             class="short-information__information"
+            data-tour-id="ModalContact-Field-VvediteFio-1"
             :data-testid="`${props.dataTestid}-ShortInformation-Wrapper`"
           >
             <span
@@ -58,6 +69,7 @@
           </div>
           <div
             class="short-information__information"
+            data-tour-id="ModalContact-Field-VvediteDolzhnost-2"
             :data-testid="`${props.dataTestid}-ShortInformation-Position`"
           >
             <span
@@ -89,6 +101,7 @@
             <YCheckbox
               id="attention"
               v-model="state.entity.attention"
+              data-tour-id="ModalContact-Attention"
               :data-testid="`${props.dataTestid}-Checkbox-Attention`"
             />
           </div>
@@ -112,7 +125,7 @@
           />
         </div>
 
-        <h4>Контактные данные</h4>
+        <h4 data-tour-id="ModalContact-Requisites">Контактные данные</h4>
         <RequisiteTable
           v-model="state.entity.requisites"
           :data-testid="`${props.dataTestid}-RequisiteTable`"
@@ -128,7 +141,7 @@
           :readonly="!state.isEdit"
         />
 
-        <h4>Компании</h4>
+        <h4 data-tour-id="ModalContact-Companies">Компании</h4>
         <AttachCompanyComponent
           v-model="state.entity.companies"
           :data-testid="`${props.dataTestid}-AttachCompany`"
@@ -186,8 +199,12 @@
                 state.action === ActionsEnum.create ? 'create' : 'update'
               )
             "
-            data-tour-id="ModalContact-Button-Sozdat-5"
             :data-testid="`${props.dataTestid}-Button-Save`"
+            :data-tour-id="
+              state.action === ActionsEnum.create
+                ? 'ModalContact-Create'
+                : 'ModalContact-Save'
+            "
             @click="saveContact"
             >{{
               state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
@@ -211,6 +228,7 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { modalContactTour } from './modal-contact.tour';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import { IModalContact } from '@/components/Contact/interfaces/interface';
@@ -483,7 +501,7 @@ const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
           min-height: 30px;
         }
 
-        & > h3 {
+        & > :deep(.base-title > .base-title__title) {
           margin: 0;
           font-size: 20px;
           font-weight: 700;

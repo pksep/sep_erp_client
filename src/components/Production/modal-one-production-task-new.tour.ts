@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 import { StockOrderType } from '@pksep/zod-shared';
 
@@ -47,7 +48,7 @@ export const modalOneProductionTaskNewTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер строки в списке заказов покупателя.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -379,7 +380,7 @@ export const modalOneProductionTaskNewTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Кнопка печати в этой карточке пока недоступна.'
+      description: tourActionDescriptions.printUnavailable
     }
   },
   {
@@ -388,8 +389,7 @@ export const modalOneProductionTaskNewTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные карточки в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках. Перед экспортом сохраните изменения.'
+      description: `Сначала сохраните изменения в карточке ПЗ. ${tourActionDescriptions.exportWithColumns}`
     }
   },
   {

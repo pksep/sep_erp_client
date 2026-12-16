@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -281,7 +282,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер прикреплённого файла.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -313,8 +314,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Печать файлов',
-      description:
-        'Печатает отмеченные файлы. Для печати доступны изображения и PDF.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -388,7 +388,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Печать в этой форме пока недоступна.'
+      description: tourActionDescriptions.printUnavailable
     }
   }
 ];

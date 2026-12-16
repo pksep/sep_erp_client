@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalEquipmentInformation-Main"]';
@@ -72,7 +73,7 @@ export const modalInformationTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -101,7 +102,7 @@ export const modalInformationTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Отправляет отмеченные файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {

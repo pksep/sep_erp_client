@@ -81,7 +81,7 @@ export const fileBaseTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseFile-Table-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер файла в текущем списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

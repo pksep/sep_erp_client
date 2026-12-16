@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
@@ -43,7 +44,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -176,7 +177,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -421,8 +422,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByUser-PrintButton"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -431,8 +431,7 @@ export const taskByUserTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Откройте панель справа, выберите столбцы и экспортируйте все ПЗ по текущим фильтрам.'
+      description: `${tourActionDescriptions.exportWithColumns} В файл попадут все ПЗ по текущим фильтрам.`
     }
   }
 ];

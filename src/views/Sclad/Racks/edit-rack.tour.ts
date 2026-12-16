@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -115,7 +116,7 @@ export const editRackTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Печать этикеток с адресами и QR-кодами ячеек стеллажа.'
+      description: `${tourActionDescriptions.printDirectly} В печатную форму попадут этикетки с адресами и QR-кодами ячеек стеллажа.`
     }
   },
   {

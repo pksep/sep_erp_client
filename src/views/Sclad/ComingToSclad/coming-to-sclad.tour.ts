@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -56,7 +57,7 @@ export const comingToScladTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -179,8 +180,7 @@ export const comingToScladTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -189,8 +189,7 @@ export const comingToScladTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Открывает выбор столбцов для выгрузки списка приходов в файл Excel.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

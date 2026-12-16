@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -53,7 +54,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер файла в списке вложений.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -84,7 +85,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Печать файлов',
-      description: 'Отправляет отмеченные изображения и PDF на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {

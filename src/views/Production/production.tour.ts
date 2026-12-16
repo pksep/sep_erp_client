@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 /**
@@ -138,8 +139,7 @@ export const productionTour: TourStep[] = [
     },
     content: {
       title: 'Номер операции в группе',
-      description:
-        'Порядковый номер операции внутри группы выбранного оборудования.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -148,8 +148,7 @@ export const productionTour: TourStep[] = [
     },
     content: {
       title: 'Номер операции в группе',
-      description:
-        'Порядковый номер операции внутри группы выбранного исполнителя.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -315,16 +314,14 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="UserTask-Print"]' },
     content: {
       title: 'Печать сводки исполнителей',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="UserTask-ExcelExport"]' },
     content: {
       title: 'Сводка исполнителей в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   // ПЗ выбранного исполнителя
@@ -335,8 +332,7 @@ export const productionTour: TourStep[] = [
     },
     content: {
       title: 'Номер строки в списке ПЗ исполнителя',
-      description:
-        'Порядковый номер задания в списке ПЗ выбранного исполнителя.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -514,16 +510,14 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="EquipmentTask-Print"]' },
     content: {
       title: 'Печать сводки оборудования',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="EquipmentTask-ExcelExport"]' },
     content: {
       title: 'Сводка оборудования в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {
@@ -533,8 +527,7 @@ export const productionTour: TourStep[] = [
     },
     content: {
       title: 'Номер строки в списке ПЗ оборудования',
-      description:
-        'Порядковый номер задания в списке ПЗ выбранного оборудования.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -640,8 +633,7 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultsTable-Th-Number"]' },
     content: {
       title: 'Номер строки отчёта',
-      description:
-        'Порядковый номер исполнителя в текущем списке результатов работ.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -686,16 +678,14 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Results-Print"]' },
     content: {
       title: 'Печать результатов работ',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="Results-ExcelExport"]' },
     content: {
       title: 'Результаты работ в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

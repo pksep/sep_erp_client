@@ -89,7 +89,7 @@ export const revisionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableHistoryRevision-Thead-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

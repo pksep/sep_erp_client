@@ -10,7 +10,9 @@
     @unmount-refresh="loadUsers"
     @unmount-support="startThisTour"
   >
-    <template #title>Сотрудники</template>
+    <template #title>
+      <span data-tour-id="ModalListUser-Title">Сотрудники</span>
+    </template>
 
     <template #default>
       <div class="modal-list-user__section-content">
@@ -40,6 +42,7 @@
               <YHeadTableRow
                 class="table-yui-kit__tr"
                 data-testid="ModalListUser-Thead-TableRow"
+                data-tour-id="ModalListUser-Selected"
               >
                 <YTableTh
                   class="table-yui-kit__th colored"
@@ -95,7 +98,12 @@
                   class="table-yui-kit__td"
                   data-testid="ModalListUser-TBody-Login"
                 >
-                  {{ user.login }}
+                  <span
+                    :data-tour-id="
+                      inx === 0 ? 'ModalListUser-SelectedLogin' : undefined
+                    "
+                    >{{ user.login }}</span
+                  >
                 </YTableTd>
 
                 <YTableTd
@@ -103,7 +111,12 @@
                   data-testid="ModalListUser-TBody-Remove"
                 >
                   <div class="modal-list-user__wrapper">
-                    <IconButton @click="removeUser(user.id)" />
+                    <IconButton
+                      :data-tour-id="
+                        inx === 0 ? 'ModalListUser-Remove' : undefined
+                      "
+                      @click="removeUser(user.id)"
+                    />
                   </div>
                 </YTableTd>
               </YTableRow>

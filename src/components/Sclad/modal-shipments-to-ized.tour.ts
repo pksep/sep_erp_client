@@ -145,7 +145,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Номер позиции в сводной таблице.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -364,7 +364,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: '№',
       description:
-        'Порядковый номер в списке. Нажмите на стрелку рядом с номером, чтобы раскрыть состав позиции.'
+        'Порядковый номер строки в таблице. Нажмите на стрелку рядом с номером, чтобы раскрыть состав позиции.'
     }
   },
   {
@@ -485,7 +485,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: '№',
       description:
-        'Порядковый номер в списке. Нажмите на стрелку рядом с номером, чтобы раскрыть состав заказа.'
+        'Порядковый номер строки в таблице. Нажмите на стрелку рядом с номером, чтобы раскрыть состав заказа.'
     }
   },
   {
@@ -631,8 +631,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description:
-        'Порядковый номер заказа склада непосредственного родителя в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -786,7 +785,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер родительской позиции в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

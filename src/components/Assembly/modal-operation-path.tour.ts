@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -292,7 +293,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -1210,16 +1211,14 @@ export const modalOperationPathTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalOperationPath-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalOperationPath-Export"]' },
     content: {
       title: 'Экспорт в EXCEL',
-      description:
-        'Кнопка предназначена для выгрузки списка операций в Excel, когда действие доступно.'
+      description: tourActionDescriptions.exportDirectly
     }
   },
   {

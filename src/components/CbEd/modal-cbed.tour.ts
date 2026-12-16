@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalCbed-Main"]';
@@ -100,7 +101,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений сборочной единицы.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -128,7 +129,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Отправляет отмеченные файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -154,7 +155,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: '№ позиции',
-      description: 'Номер строки или группы в таблице спецификации.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

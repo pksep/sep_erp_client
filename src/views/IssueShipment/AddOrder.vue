@@ -359,6 +359,7 @@
             <HtmlTablePrintControl
               button-size="medium"
               class="editor-buttons__button"
+              data-tour-id="AddOrder-Card-Print"
               print-target="#addOrderComponents"
               selection-key="views/IssueShipment/AddOrder:print"
               type="outline"

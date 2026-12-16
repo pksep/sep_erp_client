@@ -61,7 +61,7 @@ export const modalProductionTaskTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер строки в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

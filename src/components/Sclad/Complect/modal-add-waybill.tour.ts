@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 /**
@@ -154,7 +155,7 @@ export const modalAddWaybillTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedNumberColumn"]' },
     content: {
       title: 'Номер строки сборки',
-      description: 'Порядковый номер строки в таблице сборок.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -329,7 +330,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Номер строки',
-      description: 'Порядковый номер строки .'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -523,7 +524,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Номер строки покупной детали',
-      description: 'Порядковый номер в таблице покупных деталей.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -702,7 +703,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Номер строки материала',
-      description: 'Порядковый номер в таблице материалов.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -875,15 +876,14 @@ export const modalAddWaybillTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalAddWaybill-PrintButton"]' },
     content: {
       title: 'Печать',
-      description: 'Запускает печать текущего содержимого модального окна.'
+      description: `${tourActionDescriptions.printDirectly} В печатную форму попадёт текущий расчёт комплектации.`
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalAddWaybill-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Открывает выбор столбцов для экспорта расчёта комплектации. Накладная при этом не создаётся.'
+      description: `${tourActionDescriptions.exportWithColumns} В файл попадёт расчёт комплектации.`
     }
   },
   {

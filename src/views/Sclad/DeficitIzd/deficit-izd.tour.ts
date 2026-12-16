@@ -62,7 +62,7 @@ export const deficitizdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitIzd-HeadRow-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -85,7 +85,7 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование изделие. При клике открывает модальное окно с дополнительной инфромацией.'
+        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {

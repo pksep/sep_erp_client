@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -285,7 +286,7 @@ export const usersPageTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер файла в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -316,7 +317,7 @@ export const usersPageTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Открывает печать выбранных файлов.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {

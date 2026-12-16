@@ -16,7 +16,7 @@ export const dolznUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDolzn-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

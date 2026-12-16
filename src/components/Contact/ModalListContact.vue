@@ -5,13 +5,17 @@
     :data-testid="`${props.dataTestid}`"
     :open="state.openModal"
     @close="closeModal"
-    @unmount-support="startThisTour"
   >
     <div
       class="modal-contacts-content"
       :data-testid="`${props.dataTestid}-Content`"
     >
-      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Контакты</h3>
+      <BaseTitle
+        :data-testid="`${props.dataTestid}-Content-Title`"
+        @unmount-support="startThisTour"
+      >
+        <span data-tour-id="ModalListContact-Title">Контакты</span>
+      </BaseTitle>
 
       <SelectContactTable
         :data-testid="`${props.dataTestid}-SelectContactTable`"
@@ -19,17 +23,20 @@
         @select="selectContact"
       />
 
-      <div style="width: 820px">
+      <div class="modal-contacts__selected">
         <YTable
           v-if="state.selectedContacts.length > 0"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #colspan>
-            <col style="width: 765px" />
+            <col />
             <col style="width: 50px" />
           </template>
           <template #head>
-            <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
+            <YHeadTableRow
+              data-tour-id="ModalListContact-Selected"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
               <YTableTh
                 class="colored"
                 data-tour-id="ModalListContact-Column-Naimenovanie-1"
@@ -68,10 +75,14 @@
                 @click="unselect(contact.id)"
               >
                 <YButton
-                  data-tour-id="ModalListContact-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
+                  :data-tour-id="
+                    contact.id === state.selectedContacts[0]?.id
+                      ? 'ModalListContact-Remove'
+                      : undefined
+                  "
                 >
                   <YIcon name="delete-small" style="color: red" />
                 </YButton>
@@ -120,6 +131,7 @@
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { modalListContactTour } from './modal-list-contact.tour';
 /**
  * [TemplateDiscovery]:
@@ -194,10 +206,10 @@ const { startThisTour } = useTour(
 
   & .modal-contacts-content {
     display: grid;
-    justify-items: left;
+    grid-template-columns: minmax(0, 1fr);
     gap: 15px;
 
-    & > h3 {
+    & > :deep(.base-title > .base-title__title) {
       margin: 0;
       font-size: 20px;
       font-weight: 700;
@@ -213,8 +225,18 @@ const { startThisTour } = useTour(
   }
 }
 
+.modal-contacts__selected {
+  width: min(820px, 100%);
+
+  :deep(.table__table) {
+    width: 100%;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+}
+
 :deep(.modal-yui-kit__modal-content) {
-  padding: 30px;
+  padding: 30px clamp(12px, 4vw, 30px);
   display: flex;
   flex-direction: column;
   gap: 30px;

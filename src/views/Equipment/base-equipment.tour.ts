@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 export const baseEquipmentTour: TourStep[] = [
@@ -97,7 +98,7 @@ export const baseEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseEquipment-EditBtn"]' },
     content: {
       title: 'Редактировать',
-      description: 'Изменение параметров выбранного оборудования.'
+      description: tourActionDescriptions.editSelectedEntityPage
     }
   },
   {

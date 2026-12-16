@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -104,7 +105,7 @@ export const notificationModalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -126,7 +127,7 @@ export const notificationModalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -154,7 +155,7 @@ export const notificationModalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Pechat-3"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printFile
     }
   },
   {
@@ -238,7 +239,7 @@ export const notificationModalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Accessory-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

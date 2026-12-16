@@ -63,7 +63,7 @@ export const completCbedTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableComplect-Column-Element-2"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

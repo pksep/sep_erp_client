@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -53,7 +54,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер позиции в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -237,7 +238,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Печать в этой форме пока недоступна.'
+      description: tourActionDescriptions.printUnavailable
     }
   }
 ];

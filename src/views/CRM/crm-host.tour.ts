@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -162,8 +163,7 @@ export const crmHostTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CrmRecords-Export"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспорт доступен в виде списком. Выберите столбцы в боковой панели справа. Таблица освобождает место для панели. Файл содержит всю доступную выборку по текущему поиску, фильтрам и сортировке; состояние и скачивание доступны в общей истории экспорта ERP.'
+      description: `${tourActionDescriptions.exportWithColumns} В файл попадут все записи по текущим поиску, фильтрам и сортировке. Состояние выгрузки можно проверить в истории экспорта ERP.`
     }
   },
   {

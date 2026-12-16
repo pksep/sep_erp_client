@@ -55,7 +55,7 @@ export const complectIzdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableComplect-Column-Element-2"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -89,7 +89,8 @@ export const complectIzdTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование изделия.'
+      description:
+        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {

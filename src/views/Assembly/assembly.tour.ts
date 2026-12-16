@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -106,7 +107,7 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -239,16 +240,14 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Assembly-ColumnButton"]' },
     content: {
       title: 'Столбцы для печати',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printFromColumnSettings
     }
   },
   {
     attachTo: { element: '[data-tour-id="Assembly-ExcelExportButton"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {
@@ -263,7 +262,7 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Assembly-ExcelExportAction"]' },
     content: {
       title: 'Экспортировать',
-      description: 'Экспортирует данные таблицы в Excel с выбранными столбцами.'
+      description: tourActionDescriptions.submitExport
     }
   }
 ];

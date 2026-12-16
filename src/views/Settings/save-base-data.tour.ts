@@ -16,7 +16,7 @@ export const saveBaseDataTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseTable-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

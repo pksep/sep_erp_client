@@ -31,6 +31,7 @@
             >
               <div class="select-company-table__wrapper">
                 <YCheckbox
+                  data-tour-id="SelectCompanyTable-SelectAll"
                   size="small"
                   :disabled="isDisabledTotalCheckbox"
                   :modelValue="isCheckedAll()"

@@ -4,7 +4,6 @@
     class="modal-attachment-company-entity"
     data-tour-id="ModalAttachmentCompanyEntity-Main"
     @unmount-close="unmountClose"
-    @unmount-support="startThisTour"
   >
     <DefaultTransition>
       <div
@@ -12,6 +11,14 @@
         class="modal-attachment-company-entity__wrapper"
         data-testid="AttachmentDialog-Wrapper"
       >
+        <BaseTitle
+          class="modal-attachment-company-entity__title"
+          @unmount-support="startThisTour"
+        >
+          <span data-tour-id="ModalAttachmentCompanyEntity-Title"
+            >Выбор поставок</span
+          >
+        </BaseTitle>
         <template
           v-for="element in state.attachmentDialogElements"
           :key="element.title"
@@ -19,6 +26,7 @@
           <YCard
             class="modal-attachment-company-entity__card"
             data-testid="AttachmentDialog-Card"
+            :data-tour-id="`ModalAttachmentCompanyEntity-Category-${element.typeRecource}`"
             @click="() => handleClickCard(element)"
           >
             <YIcon
@@ -59,6 +67,7 @@ import {
   IModalAttachmentCompanyEntityProps
 } from '@/components/Company/interfaces/interface';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
 import { RecourcesEntityEnum } from '@/utils/enums';
@@ -182,7 +191,7 @@ const { startThisTour } = useTour(
 
 <style scoped>
 .modal-attachment-company-entity__wrapper {
-  padding: 60px 40px;
+  padding: 38px 40px;
   display: grid;
   grid-template-areas:
     '. .'
@@ -192,6 +201,10 @@ const { startThisTour } = useTour(
   background-color: var(--surface-input-secondary);
 
   border-radius: 15px;
+}
+.modal-attachment-company-entity__title {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 .modal-attachment-company-entity__card {
   width: 220px;

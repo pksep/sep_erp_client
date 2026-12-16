@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -49,7 +50,7 @@ export const modalShComlitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShComlit-PlannedDate"]' },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Запланированная дата отгрузки заказа покупателю.'
+      description: 'Запланированная дата отгрузки заказа покупателя.'
     }
   },
   {
@@ -102,7 +103,7 @@ export const modalShComlitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShComlit-Column-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер позиции в таблице.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -110,7 +111,7 @@ export const modalShComlitTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия в позиции заказа. Нажмите на него, чтобы открыть карточку изделия.'
+        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {
@@ -233,7 +234,7 @@ export const modalShComlitTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер вложения в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -264,7 +265,7 @@ export const modalShComlitTour: TourStep[] = [
     },
     content: {
       title: 'Печать вложений',
-      description: 'Печатает отмеченные изображения и PDF-файлы.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -326,16 +327,14 @@ export const modalShComlitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShComlit-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать». Печать доступна для исходных позиций заказа, пока в таблице нет несохранённых изменений.'
+      description: `${tourActionDescriptions.printWithColumns} Печать доступна для исходных позиций заказа до изменения таблицы.`
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalShComlit-Excel"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует исходные позиции заказа в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках. При несохранённых изменениях в таблице экспорт недоступен.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

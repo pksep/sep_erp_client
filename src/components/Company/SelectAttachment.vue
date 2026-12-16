@@ -6,10 +6,19 @@
       </div>
     </template>
 
-    <Accordion title="Поставляемые позиции" :type="AccordionTypeEnum.minor">
+    <Accordion :type="AccordionTypeEnum.minor">
+      <template #title>
+        <h3
+          data-testid="AccordionNoNative-Title"
+          data-tour-id="SelectAttachment-Title"
+        >
+          Поставляемые позиции
+        </h3>
+      </template>
       <div class="selsect-attachment__wrapper">
         <YSwitch
           class="switch__block"
+          data-tour-id="SelectAttachment-Category"
           theme="contrast"
           :defaultValue="
             state.attachmentDialogElements.find(a => a.is === state.is).title
@@ -23,6 +32,7 @@
             <YHeadTableRow class="select-attachment__head-row">
               <YTableTh
                 class="select-attachment__th"
+                data-tour-id="SelectAttachment-Number"
                 width="70px"
                 :class="{
                   'selected-th':
@@ -34,6 +44,7 @@
 
               <YTableTh
                 class="select-attachment__th"
+                data-tour-id="SelectAttachment-Name"
                 :class="{
                   'selected-th':
                     props.selectedExcelColumns?.has('supplied.name')
@@ -47,6 +58,7 @@
           <template #search>
             <YSearch
               v-model="state.searchData"
+              data-tour-id="SelectAttachment-Search"
               placeholder="Поиск"
               show-history
             />
@@ -92,6 +104,7 @@
         <YButton
           v-if="state.isEdit"
           class="attach-contact-component__btn"
+          data-tour-id="SelectAttachment-Add"
           size="small"
           @click="state.showDialog = true"
         >

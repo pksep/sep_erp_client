@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -37,7 +38,7 @@ export const modalShipmentsTour: TourStep[] = [
     content: {
       title: 'Изделие',
       description:
-        'Изделие, заказанное покупателем. Нажмите на наименование, чтобы открыть карточку изделия.'
+        'Изделие, заказанное покупателем. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {
@@ -94,7 +95,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер позиции внутри группы спецификации.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -185,7 +186,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер позиции в таблице.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -216,7 +217,7 @@ export const modalShipmentsTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия в позиции заказа. Нажмите на него, чтобы открыть карточку изделия.'
+        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
     }
   },
   {
@@ -326,16 +327,14 @@ export const modalShipmentsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShipments-PrintOrder"]' },
     content: {
       title: 'Печать позиций заказа',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalShipments-ExcelOrder"]' },
     content: {
       title: 'Экспорт позиций заказа в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {
@@ -372,16 +371,14 @@ export const modalShipmentsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShipments-PrintSelected"]' },
     content: {
       title: 'Печать выбранных позиций',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalShipments-ExcelSelected"]' },
     content: {
       title: 'Экспорт выбранных позиций в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

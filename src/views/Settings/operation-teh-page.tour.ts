@@ -17,7 +17,7 @@ export const operationTehPageTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTehPage-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер операции в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalTechProcess-Main"]';
@@ -33,7 +34,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер операции в технологическом процессе.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -169,7 +170,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -197,7 +198,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: 'Печать файлов',
-      description: 'Открывает печать отмеченных файлов.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -245,8 +246,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: 'Печать технологического процесса',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать». Если список операций изменился, сначала сохраните технологический процесс.'
+      description: `Сначала сохраните изменения технологического процесса. ${tourActionDescriptions.printWithColumns}`
     }
   },
   {
@@ -255,8 +255,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует таблицу сохранённого технологического процесса. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: `Сначала сохраните изменения технологического процесса. ${tourActionDescriptions.exportWithColumns}`
     }
   }
 ];

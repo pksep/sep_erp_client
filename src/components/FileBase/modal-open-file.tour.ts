@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -42,8 +43,7 @@ export const modalOpenFileTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Pechat-3"]' },
     content: {
       title: 'Печать',
-      description:
-        'Открывает печать файла. Печать доступна для изображений и PDF.'
+      description: tourActionDescriptions.printFile
     }
   },
   {

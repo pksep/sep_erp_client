@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 export const baseProductsTour: TourStep[] = [
@@ -90,7 +91,8 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-TableProduct-Th-Name"]' },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия.'
+      description:
+        'Наименование изделия. Дважды нажмите на строку, чтобы открыть краткую информацию.'
     }
   },
   // --- ТАБЛИЦА СБОРОК ---
@@ -205,7 +207,7 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Create"]' },
     content: {
-      title: 'Кнопка Создать',
+      title: 'Создать',
       description:
         'Создание новой карточки изделия, сборочной единицы или детали.'
     }
@@ -220,14 +222,14 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Edit"]' },
     content: {
-      title: 'Кнопка Редактировать',
-      description: 'Открывает страницу редактирования выбранной сущности.'
+      title: 'Редактировать',
+      description: tourActionDescriptions.editSelectedEntityPage
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Archive"]' },
     content: {
-      title: 'Кнопка Архив',
+      title: 'Архив',
       description: 'Перенос выбранной позиции в архив.'
     }
   }

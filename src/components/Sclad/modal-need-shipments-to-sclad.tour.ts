@@ -58,7 +58,7 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер строки.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalAddOperation-Main"]';
@@ -184,8 +185,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Открывает выбор полей карточки для печати. Перед печатью сохраните операцию и её изменения.'
+      description: `Сначала сохраните операцию и её изменения. ${tourActionDescriptions.printWithColumns}`
     }
   },
   {
@@ -194,8 +194,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Открывает выбор полей для выгрузки карточки в Excel. Перед экспортом сохраните операцию и её изменения.'
+      description: `Сначала сохраните операцию и её изменения. ${tourActionDescriptions.exportWithColumns}`
     }
   }
 ];

@@ -60,7 +60,8 @@ export const ostatkPCBDTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование изделия.'
+      description:
+        'Наименование изделия. Дважды нажмите на строку, чтобы открыть краткую информацию.'
     }
   },
   {

@@ -8,7 +8,9 @@
     @unmount-close="closeModal"
     @unmount-support="startThisTour"
   >
-    <template #title>Компании</template>
+    <template #title>
+      <span data-tour-id="ModalListCompany-Title">Компании</span>
+    </template>
 
     <template #default>
       <div
@@ -27,7 +29,10 @@
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #head>
-            <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
+            <YHeadTableRow
+              data-tour-id="ModalListCompany-Selected"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
                 data-tour-id="ModalListCompany-Column-Naimenovanie-1"
@@ -75,6 +80,11 @@
                     height="24"
                     name="trash-small"
                     width="24"
+                    :data-tour-id="
+                      company.id === state.selectedCompanies[0]?.id
+                        ? 'ModalListCompany-Remove'
+                        : undefined
+                    "
                   />
                 </div>
               </YTableTd>
