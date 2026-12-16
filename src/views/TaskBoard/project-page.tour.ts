@@ -1,263 +1,191 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Проект
+ * @title Доска задач
  * @type Страница
  */
 export const projectPageTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Main"]' },
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Search"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по названию, описанию и номеру задачи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-ProjectSettings"]' },
+    content: {
+      title: 'Настройки проекта',
+      description:
+        'Открывает настройки проекта. Доступно создателю проекта с правом редактирования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardViewSwitch-Mode"]' },
+    content: {
+      title: 'Вид задач',
+      description:
+        'Переключает задачи между карточками и списком. Поиск и фильтры сохраняются.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-AddFilter"]' },
+    content: {
+      title: 'Добавить фильтр',
+      description:
+        'Добавляет фильтр по исполнителю, создателю, приоритету, тегу, датам, архиву или подзадачам. Крестик рядом с фильтром убирает его и сбрасывает выбранные значения.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Project"]' },
     content: {
       title: 'Проект',
       description:
-        'При выборе доски её адрес появляется в строке браузера. Скопируйте этот адрес, чтобы другой участник открыл именно эту доску. Доступ определяется правами проекта.'
+        'Фильтрует по выбранному проекту и открывает список его досок.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Filter-Filtr1-1"]' },
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Assignees"]' },
     content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Исполнители',
+      description: 'Фильтрует по выбранным исполнителям задач.'
     }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="ProjectPage-Button-SvernutIliRazvernutPanelDosok-1"]'
-    },
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Creators"]' },
     content: {
-      title: 'Свернуть или развернуть панель досок',
-      description: 'Выполняет действие «Свернуть или развернуть панель досок».'
+      title: 'Создатели',
+      description: 'Фильтрует по выбранным создателям задач.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Button-DobavitDosku-2"]' },
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Priority"]' },
+    content: {
+      title: 'Приоритет',
+      description: 'Фильтрует по выбранным приоритетам задач.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Tag"]' },
+    content: {
+      title: 'Тег',
+      description: 'Фильтрует по выбранным тегам задач.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-DateRange"]' },
+    content: {
+      title: 'Даты',
+      description:
+        'Фильтрует по дате начала работ и требуемому времени готовности. Начало работ должно быть не раньше первой даты, а готовность — не позже последней.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Archive"]' },
+    content: {
+      title: 'Архив',
+      description:
+        'Фильтрует по типу задач. Доступны варианты «Активные» и «Архивные».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskBoardFilters-Subtasks"]' },
+    content: {
+      title: 'Подзадачи',
+      description:
+        'Фильтрует по наличию родительской задачи. В режиме «Активные» значение «Да» показывает задачи вместе с подзадачами.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectPage-ToggleBoardsPanel"]' },
+    content: {
+      title: 'Панель досок',
+      description: 'Сворачивает и разворачивает список досок проекта.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectPage-AddBoard"]' },
     content: {
       title: 'Добавить доску',
-      description: 'Выполняет действие «Добавить доску».'
+      description:
+        'Открывает форму создания доски. Кнопка «Создать» сохраняет доску с указанным названием.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Button-Deistvie3-3"]' },
+    attachTo: { element: '[data-tour-id="ProjectPage-BoardList"]' },
     content: {
-      title: 'Действие 3',
-      description: 'Выполняет действие «Действие 3».'
+      title: 'Список досок',
+      description: 'При выборе доски отображаются её задачи.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Field-Pole1-1"]' },
+    attachTo: { element: '[data-tour-id="ProjectPage-SelectedBoard"]' },
     content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
+      title: 'Редактировать доску',
+      description:
+        'Значок карандаша появляется при наведении на доску и открывает её настройки. В настройках можно изменить название, участников и период выполнения или восстановить архивную доску.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Button-Deistvie4-4"]' },
+    attachTo: { element: '[data-tour-id="ProjectPage-BoardArchive"]' },
     content: {
-      title: 'Действие 4',
-      description: 'Выполняет действие «Действие 4».'
+      title: 'Архивные доски',
+      description: 'Переключает между активными и архивными досками проекта.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Button-Deistvie5-5"]' },
+    attachTo: { element: '[data-tour-id="ProjectPage-ArchiveOverview"]' },
     content: {
-      title: 'Действие 5',
-      description: 'Выполняет действие «Действие 5».'
+      title: 'Все архивные задачи',
+      description:
+        'Открывает общий список архивных задач проекта по доскам и колонкам.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectPage-Button-Deistvie6-6"]' },
+    attachTo: { element: '[data-tour-id="ProjectPage-ColumnHeader"]' },
     content: {
-      title: 'Действие 6',
-      description: 'Выполняет действие «Действие 6».'
+      title: 'Колонка задач',
+      description:
+        'Колонка объединяет задачи. При наличии прав на изменение нажатие на название открывает редактирование, а перетаскивание переносит задачу в другую колонку.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ProjectPage-Field-NazvanieKolonki-2"]'
-    },
+    attachTo: { element: '[data-tour-id="ProjectPage-ToggleColumn"]' },
     content: {
-      title: 'Название колонки',
-      description: 'Поле «Название колонки».'
+      title: 'Свернуть или развернуть колонку',
+      description:
+        'Скрывает или показывает задачи этой колонки в режиме списка.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ProjectPage-Button-DobavitKolonku-7"]'
-    },
+    attachTo: { element: '[data-tour-id="ProjectPage-ColumnMenu"]' },
+    content: {
+      title: 'Действия с колонкой',
+      description:
+        'В меню по троеточию доступны: «Цвет колонки» и «Удалить». Удаление переносит колонку в архив после подтверждения.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectPage-AddTask"]' },
+    content: {
+      title: 'Добавить задачу в колонку',
+      description:
+        'Открывает форму создания задачи в выбранной колонке. Задача создаётся после заполнения обязательных полей и нажатия «Создать».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskCard-Preview"]' },
+    content: {
+      title: 'Задача',
+      description:
+        'На карточке видны номер, название, срок готовности, исполнители, приоритет и теги. Нажатие на название открывает задачу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectPage-AddColumn"]' },
     content: {
       title: 'Добавить колонку',
-      description: 'Выполняет действие «Добавить колонку».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskCard-Filter-Filtr1-1"]' },
-    content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskPrioritySelect-Button-Deistvie1-1"]'
-    },
-    content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskTagsSelect-Button-NeVybran-1"]' },
-    content: {
-      title: '+ Не выбран',
-      description: 'Выполняет действие «+ Не выбран».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BoardUserFilter-Filter-Filtr1-1"]' },
-    content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BoardUserFilter-Button-Element-1"]' },
-    content: {
-      title: '+',
-      description: 'Выполняет действие «+».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="BoardUserFilter-Filter-PoiskPoFioLoginuIliTabelnomuNomeru-2"]'
-    },
-    content: {
-      title: 'Поиск по ФИО, логину или табельному номеру',
-      description:
-        'Фильтрация данных по значению «Поиск по ФИО, логину или табельному номеру».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="BoardUserFilter-Button-Deistvie2-2"]'
-    },
-    content: {
-      title: 'Действие 2',
-      description: 'Выполняет действие «Действие 2».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="TaskBoardFilters-Button-OtkrytNastroikiProekta-1"]'
-    },
-    content: {
-      title: 'Открыть настройки проекта',
-      description: 'Выполняет действие «Открыть настройки проекта».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskBoardFilters-Filter-Poisk-1"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию изделия.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Button-DobavitFiltr-2"]'
-    },
-    content: {
-      title: 'Добавить фильтр',
-      description: 'Выполняет действие «Добавить фильтр».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Button-Deistvie3-3"]'
-    },
-    content: {
-      title: 'Действие 3',
-      description: 'Выполняет действие «Действие 3».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskBoardFilters-Filter-Proekt-2"]' },
-    content: {
-      title: 'Проект:',
-      description: 'Фильтрация данных по значению «Проект:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Filter-Ispolniteli-3"]'
-    },
-    content: {
-      title: 'Исполнители:',
-      description: 'Фильтрация данных по значению «Исполнители:».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="TaskBoardFilters-Button-UbratFiltrIspolniteli-4"]'
-    },
-    content: {
-      title: 'Убрать фильтр «Исполнители»',
-      description: 'Выполняет действие «Убрать фильтр «Исполнители»».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Filter-Prioritet-4"]'
-    },
-    content: {
-      title: 'Приоритет:',
-      description: 'Фильтрация данных по значению «Приоритет:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Button-UbratFiltrPrioritet-5"]'
-    },
-    content: {
-      title: 'Убрать фильтр «Приоритет»',
-      description: 'Выполняет действие «Убрать фильтр «Приоритет»».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskBoardFilters-Filter-Teg-5"]' },
-    content: {
-      title: 'Тег:',
-      description: 'Фильтрация данных по значению «Тег:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Button-UbratFiltrTeg-6"]'
-    },
-    content: {
-      title: 'Убрать фильтр «Тег»',
-      description: 'Выполняет действие «Убрать фильтр «Тег»».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Filter-Podzadachi-6"]'
-    },
-    content: {
-      title: 'Подзадачи:',
-      description: 'Фильтрация данных по значению «Подзадачи:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskBoardFilters-Button-UbratFiltrPodzadachi-7"]'
-    },
-    content: {
-      title: 'Убрать фильтр «Подзадачи»',
-      description: 'Выполняет действие «Убрать фильтр «Подзадачи»».'
+      description: 'Колонка добавляется после ввода названия и нажатия Enter.'
     }
   }
 ];
