@@ -290,7 +290,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции по текущему ПЗ и готовностью комплектующих или материалов, в рабочих часах и минутах (чч:мм). Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции по текущему ПЗ и готовностью необходимых сущностей, в рабочих часах и минутах (чч:мм). Плюс — запас времени, минус — опоздание.'
     }
   },
   {

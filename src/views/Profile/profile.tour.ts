@@ -266,7 +266,7 @@ export const profileTour: TourStep[] = [
     },
     content: {
       title: 'Изделие',
-      description: 'Наименование изделия, сборочной единицы или детали.'
+      description: 'Наименование сущности.'
     }
   },
   {

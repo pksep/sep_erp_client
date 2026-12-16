@@ -9,8 +9,7 @@ export const instrOsnastPageTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="InstrOsnastPage-Main"]' },
     content: {
       title: 'База инструмента и оснастки',
-      description:
-        'Настройка типов и подтипов инструмента, оснастки и мерительного инструмента.'
+      description: 'Настройка типов и подтипов сущностей справочника.'
     }
   },
   {
@@ -18,14 +17,14 @@ export const instrOsnastPageTour: TourStep[] = [
     content: {
       title: 'Тип (Инструмента или оснастки)',
       description:
-        'Основная группа инструмента или оснастки. Выбор типа показывает его подтипы в правой таблице.'
+        'Основная категория сущностей справочника. Выбор типа показывает его подтипы в правой таблице.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="InstrOsnastPage-TableType-Search"]' },
     content: {
       title: 'Поиск по типу',
-      description: 'Поиск по наименованию типа инструмента или оснастки.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -44,7 +43,7 @@ export const instrOsnastPageTour: TourStep[] = [
     },
     content: {
       title: 'Поиск по подтипу',
-      description: 'Поиск по наименованию подтипа инструмента или оснастки.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {

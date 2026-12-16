@@ -7,7 +7,7 @@
       <!-- Артикул заказа / подзаказа -->
       <col style="width: 100px" />
 
-      <!-- Наименование заказа / подзаказа -->
+      <!-- Основание заказа -->
       <col style="width: 180px" />
 
       <!-- Наименование изделия -->
@@ -52,7 +52,7 @@
           class="shipped-goods-table__th"
           data-tour-id="ShippedGoodsTable-Column-NaimenovanieZakazaPodzakaza-3"
         >
-          Наименование заказа / подзаказа
+          Основание заказа
         </YTableTh>
 
         <YTableTh
@@ -135,7 +135,7 @@
             {{ item.designation }}
           </YTableTd>
 
-          <!-- Наименование заказа / подзаказа -->
+          <!-- Основание заказа -->
           <YTableTd class="shipped-goods-table__td">
             {{ item.nameOrder }}
           </YTableTd>

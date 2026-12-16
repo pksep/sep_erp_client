@@ -11,7 +11,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Производственный путь',
       description:
-        'В окне показан ход сборки изделия или сборочной единицы. В производственном пути собраны заказы, операции, отметки о выполнении и сведения о комплектации.'
+        'В окне показан ход сборки сущности. В производственном пути собраны заказы, операции, отметки о выполнении и сведения о комплектации.'
     }
   },
   {
@@ -76,7 +76,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сборочной единицы или изделия.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -87,7 +87,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование сборочной единицы или изделия. По нажатию открывается краткая информация.'
+        'Наименование сущности. По нажатию открывается краткая информация.'
     }
   },
   {
@@ -109,7 +109,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Уровень готовности к комплектации по ПЗ',
       description:
-        'Для каждой детали, сборки и материала считаем, на сколько процентов свободный остаток закрывает потребность по ПЗ, максимум 100%. Складываем проценты и делим на количество детей. Доля каждого ребёнка одинакова.'
+        'Для каждой дочерней сущности определяется процент покрытия потребности по ПЗ свободным остатком, максимум 100%. Показатель равен среднему значению этих процентов.'
     }
   },
   {
@@ -303,8 +303,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Операции',
-      description:
-        'Операции технологического процесса сборочной единицы или изделия.'
+      description: 'Операции технологического процесса сущности.'
     }
   },
   {
@@ -348,7 +347,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью необходимых сущностей или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -678,7 +677,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью необходимых сущностей или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {

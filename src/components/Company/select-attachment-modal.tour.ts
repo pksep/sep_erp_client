@@ -174,7 +174,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Категория',
-      description: 'Фильтрует по категории инструментов и оснастки.'
+      description: 'Фильтрует по категории сущности.'
     }
   },
   {
@@ -183,7 +183,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Фильтрует по типу инструментов и оснастки.'
+      description: 'Фильтрует по типу сущности.'
     }
   },
   {
@@ -192,7 +192,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Поиск по наименованию типа инструментов и оснастки.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -201,7 +201,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description: 'Фильтрует по подтипу инструментов и оснастки.'
+      description: 'Фильтрует по подтипу сущности.'
     }
   },
   {
@@ -210,7 +210,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипа',
-      description: 'Поиск по наименованию подтипа инструментов и оснастки.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {
@@ -228,7 +228,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск позиции',
-      description: 'Поиск по наименованию инструментов и оснастки.'
+      description: 'Поиск по наименованию сущности.'
     }
   },
   {
@@ -255,7 +255,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Фильтрует по типу техники и инвентаря.'
+      description: 'Фильтрует по типу сущности.'
     }
   },
   {
@@ -264,7 +264,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Поиск по наименованию типа техники и инвентаря.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -273,7 +273,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description: 'Фильтрует по подтипу техники и инвентаря.'
+      description: 'Фильтрует по подтипу сущности.'
     }
   },
   {
@@ -282,7 +282,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипа',
-      description: 'Поиск по наименованию подтипа техники и инвентаря.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {
@@ -300,7 +300,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск позиции',
-      description: 'Поиск по наименованию техники и инвентаря.'
+      description: 'Поиск по наименованию сущности.'
     }
   },
   {

@@ -40,7 +40,7 @@ export const modalAttachmentCompanyEntityTour: TourStep[] = [
     content: {
       title: 'Инструменты и оснастка',
       description:
-        'Открывает выбор инструментов и оснастки для фильтра компаний.'
+        'Открывает выбор сущностей из справочника для фильтра компаний.'
     }
   },
   {
@@ -50,7 +50,8 @@ export const modalAttachmentCompanyEntityTour: TourStep[] = [
     },
     content: {
       title: 'Техника и инвентарь',
-      description: 'Открывает выбор техники и инвентаря для фильтра компаний.'
+      description:
+        'Открывает выбор сущностей из справочника для фильтра компаний.'
     }
   }
 ];

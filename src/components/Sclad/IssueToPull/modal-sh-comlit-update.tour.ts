@@ -77,7 +77,7 @@ export const modalShComlitUpdateTour: TourStep[] = [
         '[data-tour-id="ModalShComlitUpdate-Goods"] [data-tour-id="ShippedGoodsTable-Column-NaimenovanieZakazaPodzakaza-3"]'
     },
     content: {
-      title: 'Наименование заказа / подзаказа',
+      title: 'Основание заказа',
       description: 'Основание, указанное в заказе или подзаказе.'
     }
   },

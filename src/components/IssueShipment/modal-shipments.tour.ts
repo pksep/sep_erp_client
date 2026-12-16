@@ -26,11 +26,50 @@ export const modalShipmentsTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShipments-OrderDetails"]' },
+    attachTo: { element: '[data-tour-id="ModalShipments-OrderNumber"]' },
     content: {
-      title: 'Сведения о заказе',
+      title: 'Номер заказа',
+      description: 'Номер заказа покупателя в заголовке карточки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ShipmentsHeader-Quantity"]' },
+    content: {
+      title: 'Количество',
+      description: tourActionDescriptions.customerOrderRemainingQuantity
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ShipmentsHeader-OrderStatus"]' },
+    content: {
+      title: 'Статус заказа',
+      description: 'Текущее состояние заказа на отгрузку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ShipmentsHeader-OrderDate"]' },
+    content: {
+      title: 'Дата заказа',
+      description: 'Дата оформления заказа покупателя.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ShipmentsHeader-PlannedShipmentDate"]'
+    },
+    content: {
+      title: 'Дата плановой отгрузки',
+      description: 'Дата, на которую запланирована отгрузка заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ShipmentsHeader-ActualShipmentDate"]'
+    },
+    content: {
+      title: 'Дата фактической отгрузки',
       description:
-        'Количество по заказу, его статус, дата заказа, плановая и фактическая даты отгрузки.'
+        'В статусе «Отгружено» показывается сохранённая дата отгрузки. При отсутствии значения отображается прочерк.'
     }
   },
   {
@@ -105,8 +144,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description:
-        'Обозначение позиции спецификации. По нажатию открывается карточка позиции.'
+      description: 'Обозначение позиции.'
     }
   },
   {
@@ -116,7 +154,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции спецификации.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -126,7 +164,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения количества по позиции.'
+      description: 'Единица измерения количества сущности.'
     }
   },
   {
@@ -136,7 +174,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description: 'Количество по позиции на заказанное количество изделий.'
+      description: 'Количество сущности на весь заказ.'
     }
   },
   {

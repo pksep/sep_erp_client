@@ -384,7 +384,7 @@ export const usersPageTour: TourStep[] = [
     },
     content: {
       title: 'Изделие',
-      description: 'Наименование изделия, сборочной единицы или детали.'
+      description: 'Наименование сущности.'
     }
   },
   {

@@ -84,7 +84,7 @@ export const complectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Tip-4"]' },
     content: {
       title: 'Тип',
-      description: 'Тип сущности — сборочная единица или изделие.'
+      description: 'Тип сущности в выбранной позиции.'
     }
   },
   {

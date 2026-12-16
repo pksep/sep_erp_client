@@ -17,8 +17,7 @@ export const revisionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Revision-Switch"]' },
     content: {
       title: 'Переключатель типа',
-      description:
-        'Переключатель типа сущности для ревизии: Изделие, Сборочная единица, Деталь, Материал, Инструмент, Оборудование или Инвентарь.'
+      description: 'Переключает тип сущности для ревизии.'
     }
   },
   {

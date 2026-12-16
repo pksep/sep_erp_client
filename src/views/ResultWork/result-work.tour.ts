@@ -114,7 +114,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Type-1"]' },
     content: {
       title: 'Тип',
-      description: 'Тип объекта (Деталь, Сборочная единица, Изделие).'
+      description: 'Тип сущности.'
     }
   },
   {

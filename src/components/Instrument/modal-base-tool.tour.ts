@@ -57,7 +57,7 @@ export const modalBaseToolTour: TourStep[] = [
     content: {
       title: 'Тип (Инструмента или оснастки)',
       description:
-        'Фильтрует по типу инструмента или оснастки. Выбранный тип ограничивает список подтипов.'
+        'Фильтрует по типу сущности. Выбранный тип ограничивает список подтипов.'
     }
   },
   {
@@ -66,7 +66,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типов',
-      description: 'Поиск по наименованию типа инструмента или оснастки.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -84,7 +84,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипов',
-      description: 'Поиск по наименованию подтипа инструмента или оснастки.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {
@@ -101,8 +101,8 @@ export const modalBaseToolTour: TourStep[] = [
       element: `${modalSelector} [data-tour-id="BaseTools-TableInstrument-Search"]`
     },
     content: {
-      title: 'Поиск инструмента и оснастки',
-      description: 'Поиск по наименованию инструмента или оснастки.'
+      title: 'Поиск по наименованию',
+      description: 'Поиск по наименованию сущности.'
     }
   },
   {

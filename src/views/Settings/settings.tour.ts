@@ -60,7 +60,7 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Instrosn"]' },
     content: {
       title: 'База инструмента и оснастки',
-      description: 'Настройки типа и подтипа для инструментов и оснастки.'
+      description: 'Настройка типов и подтипов сущностей справочника.'
     }
   },
   {
@@ -74,8 +74,7 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Basetech"]' },
     content: {
       title: 'База непроизводственной техники и инвентаря',
-      description:
-        'Настройки типа и подтипа непроизводственной техники и инвентаря.'
+      description: 'Настройка типов и подтипов сущностей справочника.'
     }
   },
   {

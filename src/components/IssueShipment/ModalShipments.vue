@@ -18,6 +18,7 @@
     >
       <BaseTitle
         class="modal-shipments-component__heading"
+        title-tour-id="ModalShipments-OrderNumber"
         :data-testid="`${props.dataTestid}-OrderTitle`"
         @unmount-support="startThisTour"
       >
@@ -39,7 +40,6 @@
           :data-testid="`${props.dataTestid}-ShipmentsInfo-Left`"
         >
           <ShipmentsHeader
-            data-tour-id="ModalShipments-OrderDetails"
             :data-testid="`${props.dataTestid}-ShipmentsHeader`"
           />
 

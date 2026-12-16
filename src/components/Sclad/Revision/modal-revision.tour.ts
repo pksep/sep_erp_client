@@ -38,7 +38,7 @@ export const modalRevisionTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение изделия, сборочной единицы или детали.'
+      description: 'Обозначение сущности.'
     }
   },
   {

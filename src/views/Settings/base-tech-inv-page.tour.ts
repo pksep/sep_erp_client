@@ -9,8 +9,7 @@ export const baseTechInvPageTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseTechInvPage-Main"]' },
     content: {
       title: 'База непроизводственной техники и инвентаря',
-      description:
-        'Настройка типов и подтипов непроизводственной техники и инвентаря.'
+      description: 'Настройка типов и подтипов сущностей справочника.'
     }
   },
   {
@@ -18,14 +17,14 @@ export const baseTechInvPageTour: TourStep[] = [
     content: {
       title: 'Тип',
       description:
-        'Основная категория техники и инвентаря, например офисная техника или мебель. Выбор типа показывает его подтипы в правой таблице.'
+        'Основная категория сущностей справочника, например офисная техника или мебель. Выбор типа показывает его подтипы в правой таблице.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseTechInvPage-TableType-Search"]' },
     content: {
       title: 'Поиск по типу',
-      description: 'Поиск по наименованию типа техники или инвентаря.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -44,7 +43,7 @@ export const baseTechInvPageTour: TourStep[] = [
     },
     content: {
       title: 'Поиск по подтипу',
-      description: 'Поиск по наименованию подтипа техники или инвентаря.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {
@@ -63,7 +62,7 @@ export const baseTechInvPageTour: TourStep[] = [
     content: {
       title: 'Создать подтип',
       description:
-        'Открывает форму создания подтипа техники или инвентаря для типа, выбранного в левой таблице.'
+        'Открывает форму создания подтипа сущности для типа, выбранного в левой таблице.'
     }
   },
   {

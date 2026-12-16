@@ -51,8 +51,7 @@ export const modalBaseMaterialTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description:
-        'Фильтрует позиции по подтипу материала или материала заготовки.'
+      description: 'Фильтрует по подтипу сущности.'
     }
   },
   {

@@ -111,7 +111,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Уровень готовности к комплектации по ПЗ',
       description:
-        'Для каждой детали, сборки и материала считаем, на сколько процентов свободный остаток закрывает потребность по ПЗ, максимум 100%. Складываем проценты и делим на количество детей. Доля каждого ребёнка одинакова.'
+        'Для каждой дочерней сущности определяется процент покрытия потребности по ПЗ свободным остатком, максимум 100%. Показатель равен среднему значению этих процентов.'
     }
   },
   {
@@ -349,7 +349,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью необходимых сущностей или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -680,7 +680,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью необходимых сущностей или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {

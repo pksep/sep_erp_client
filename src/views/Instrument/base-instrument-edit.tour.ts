@@ -11,7 +11,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     content: {
       title: 'Редактирование инструмента и оснастки',
       description:
-        'Страница для редактирования основных данных инструмента и оснастки, типа и подтипа, параметров, поставщиков, описания и файлов.'
+        'Страница для редактирования данных сущности, включая тип, подтип, параметры, поставщиков, описание и файлы.'
     }
   },
   {
@@ -20,7 +20,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование инструмента или оснастки.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -29,8 +29,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Принадлежность',
-      description:
-        'Открывает список объектов, в которых используется инструмент или оснастка.'
+      description: 'Открывает список объектов, в которых используется сущность.'
     }
   },
   {
@@ -40,7 +39,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     content: {
       title: 'История изменений',
       description:
-        'Открывает журнал изменений инструмента или оснастки с датами и авторами действий.'
+        'Открывает журнал изменений сущности с датами и авторами действий.'
     }
   },
   {
@@ -49,8 +48,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Выделить в поиске',
-      description:
-        'Признак, который визуально выделяет инструмент или оснастку в списках и поисковых результатах.'
+      description: 'Отметка выделяет сущность в списках и результатах поиска.'
     }
   },
   {
@@ -58,9 +56,8 @@ export const baseInstrumentEditTour: TourStep[] = [
       element: '[data-tour-id="CreatorInstrument-Type-Column-Naimenovanie-1"]'
     },
     content: {
-      title: 'Тип инструмента или оснастки',
-      description:
-        'Тип инструмента или оснастки определяет доступный список подтипов.'
+      title: 'Тип сущности',
+      description: 'Тип сущности определяет доступный список подтипов.'
     }
   },
   {
@@ -70,7 +67,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Поиск по наименованию типа инструмента или оснастки.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -79,9 +76,8 @@ export const baseInstrumentEditTour: TourStep[] = [
         '[data-tour-id="CreatorInstrument-Subtype-Column-Naimenovanie-1"]'
     },
     content: {
-      title: 'Подтип инструмента или оснастки',
-      description:
-        'Подтип инструмента или оснастки. Обязательное поле для сохранения.'
+      title: 'Подтип сущности',
+      description: 'Подтип сущности. Обязательное поле для сохранения.'
     }
   },
   {
@@ -100,8 +96,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Изменить тип и подтип',
-      description:
-        'Дает возможность изменить выбранный тип и подтип для инструмента или оснастки.'
+      description: 'Позволяет изменить выбранный тип и подтип сущности.'
     }
   },
   {
@@ -119,7 +114,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     content: {
       title: 'Ответственный',
       description:
-        'Сотрудник, ответственный за инструмент или оснастку. Поле можно оставить без выбранного сотрудника.'
+        'Сотрудник, ответственный за сущность. Поле можно оставить без выбранного сотрудника.'
     }
   },
   {
@@ -128,7 +123,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Срок поставки',
-      description: 'Срок поставки инструмента или оснастки в днях.'
+      description: 'Срок поставки сущности в днях.'
     }
   },
   {
@@ -138,7 +133,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Среднемесячное потребление',
-      description: 'Среднемесячное потребление инструмента или оснастки.'
+      description: 'Среднемесячное потребление сущности.'
     }
   },
   {
@@ -147,7 +142,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Минимальный остаток на складе',
-      description: 'Минимальный остаток инструмента или оснастки на складе.'
+      description: 'Минимальный остаток сущности на складе.'
     }
   },
   {
@@ -176,8 +171,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Удаление поставщика',
-      description:
-        'В этом столбце можно удалить поставщика из списка привязанных к инструменту или оснастке.'
+      description: 'Убирает поставщика из списка связанных с сущностью.'
     }
   },
   {
@@ -187,8 +181,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Добавить поставщика',
-      description:
-        'Открывает базу компаний для выбора поставщиков инструмента или оснастки.'
+      description: 'Открывает базу компаний для выбора поставщиков сущности.'
     }
   },
   {
@@ -198,8 +191,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Описание и примечание',
-      description:
-        'Описание инструмента или оснастки либо служебное примечание к нему.'
+      description: 'Описание сущности или служебное примечание к ней.'
     }
   },
   {
@@ -221,8 +213,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
     content: {
       title: 'Файлы',
-      description:
-        'Наименования файлов, прикреплённых к инструменту или оснастке.'
+      description: 'Наименования файлов, прикреплённых к сущности.'
     }
   },
   {
@@ -243,8 +234,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
     content: {
       title: 'В архив',
-      description:
-        'Открепляет выбранные файлы от записи инструмента или оснастки.'
+      description: 'Открепляет выбранные файлы от сущности.'
     }
   },
   {
@@ -271,8 +261,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Отменить',
-      description:
-        'Возвращает в базу инструмента и оснастки без сохранения изменений.'
+      description: 'Возвращает в справочник без сохранения изменений.'
     }
   },
   {
@@ -282,7 +271,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     content: {
       title: 'Сохранить',
       description:
-        'Сохраняет изменения инструмента или оснастки после проверки обязательных полей.'
+        'Сохраняет изменения сущности после проверки обязательных полей.'
     }
   },
   {
@@ -291,8 +280,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Архив',
-      description:
-        'Перемещает инструмент или оснастку в архив после подтверждения действия.'
+      description: 'Перемещает сущность в архив после подтверждения.'
     }
   },
   {
@@ -302,8 +290,7 @@ export const baseInstrumentEditTour: TourStep[] = [
     },
     content: {
       title: 'Создать копированием',
-      description:
-        'Создает новую карточку инструмента или оснастки на основе текущих данных.'
+      description: 'Создаёт карточку сущности на основе текущих данных.'
     }
   }
 ];

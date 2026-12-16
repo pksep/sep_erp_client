@@ -143,7 +143,7 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение изделия, сборки или детали в составе заказа.'
+      description: 'Обозначение сущности в составе заказа.'
     }
   },
   {
@@ -166,8 +166,7 @@ export const orderSuppliersTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Tip-4"]' },
     content: {
       title: 'Тип',
-      description:
-        'Тип позиции заказа: изделие, сборка, деталь, материал, оборудование, инструмент или инвентарь.'
+      description: 'Тип сущности в позиции заказа.'
     }
   },
   {
@@ -199,8 +198,7 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Создать заказ',
-      description:
-        'Открывает выбор нового заказа: у поставщика, на сборку, изделие или детали.'
+      description: 'Открывает выбор типа нового заказа.'
     }
   }
 ];

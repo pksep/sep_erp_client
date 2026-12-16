@@ -12,7 +12,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     content: {
       title: 'Техника и инвентарь',
       description:
-        'В окне выбирается позиция из справочника непроизводственной техники и инвентаря для привязки файла.'
+        'В окне выбирается сущность из справочника для привязки файла.'
     }
   },
   {
@@ -22,7 +22,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     content: {
       title: 'Тип',
       description:
-        'Фильтрует по типу техники или инвентаря. Выбранный тип ограничивает список подтипов.'
+        'Фильтрует по типу сущности. Выбранный тип ограничивает список подтипов.'
     }
   },
   {
@@ -31,7 +31,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типов',
-      description: 'Поиск по наименованию типа техники или инвентаря.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -49,7 +49,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипов',
-      description: 'Поиск по наименованию подтипа техники или инвентаря.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {
@@ -66,8 +66,8 @@ export const modalBaseInventaryTour: TourStep[] = [
       element: `${modalSelector} [data-tour-id="BaseInventary-TableEntity-Search"]`
     },
     content: {
-      title: 'Поиск техники и инвентаря',
-      description: 'Поиск по наименованию техники или инвентаря.'
+      title: 'Поиск по наименованию',
+      description: 'Поиск по наименованию сущности.'
     }
   },
   {

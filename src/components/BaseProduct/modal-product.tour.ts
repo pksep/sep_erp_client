@@ -136,8 +136,7 @@ export const modalProductTour: TourStep[] = [
     attachTo: { element: specificationSelector },
     content: {
       title: 'Спецификация',
-      description:
-        'Сборочные единицы, детали, покупные детали и материалы, необходимые для изготовления изделия.'
+      description: 'Дочерние сущности, необходимые для изготовления изделия.'
     }
   },
   {

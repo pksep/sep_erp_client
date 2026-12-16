@@ -383,7 +383,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Материал детали',
-      description: 'Материал или заготовка, используемая для детали.'
+      description: 'Сущность, используемая для изготовления детали.'
     }
   },
   {

@@ -29,8 +29,7 @@ export const companyBaseTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment"]' },
     content: {
       title: 'Поставка/Покупка',
-      description:
-        'Фильтр по типу продукции: Материалы, Оборудование, Инструменты, Инвентарь.'
+      description: 'Фильтрует компании по типу поставляемых сущностей.'
     }
   },
   {

@@ -41,8 +41,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'Таблица комплектации',
-      description:
-        'В таблице по группам перечислены сборочные единицы, детали, покупные позиции и расходные материалы.'
+      description: 'Сущности комплектации сгруппированы по типам.'
     }
   },
   {
@@ -62,8 +61,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description:
-        'Обозначение позиции спецификации. По нажатию открывается карточка позиции.'
+      description: 'Обозначение позиции.'
     }
   },
   {
@@ -73,7 +71,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции спецификации.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -83,7 +81,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения количества по позиции.'
+      description: 'Единица измерения количества сущности.'
     }
   },
   {
@@ -93,7 +91,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description: 'Количество по позиции на заказанное количество изделий.'
+      description: 'Количество сущности на весь заказ.'
     }
   },
   {
