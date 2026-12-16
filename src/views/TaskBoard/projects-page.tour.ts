@@ -221,7 +221,7 @@ export const projectsTasksSectionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProjectsTasksSection-Tags"]' },
     content: {
       title: 'Теги',
-      description: 'Метки проекта, назначенные задаче.'
+      description: 'Теги проекта, назначенные задаче.'
     }
   },
   {
