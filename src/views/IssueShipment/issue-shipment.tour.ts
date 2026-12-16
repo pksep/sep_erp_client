@@ -93,7 +93,7 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityPies"]' },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество изделий в задаче на отгрузку.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {

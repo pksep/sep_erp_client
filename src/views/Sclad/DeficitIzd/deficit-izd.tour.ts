@@ -113,8 +113,9 @@ export const deficitizdTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-Demand"]' },
     content: {
-      title: 'Потребность по заказам на отгрузку',
-      description: 'Сумма["Заказанное кол-во по ЗО"]'
+      title: 'Потребность по заказам покупателя',
+      description:
+        'Суммарное количество изделий, оставшееся к отгрузке по заказам покупателей.'
     }
   },
   {

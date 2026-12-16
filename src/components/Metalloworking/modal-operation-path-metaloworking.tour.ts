@@ -889,7 +889,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество компонента, необходимое по заказам покупателей.'
+      description: tourActionDescriptions.customerOrdersDemand
     }
   },
   {

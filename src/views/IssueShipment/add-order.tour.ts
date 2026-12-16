@@ -261,7 +261,7 @@ export const addOrderTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Потребность по заказам покупателя для текущей записи.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {

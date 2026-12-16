@@ -227,7 +227,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество изделий, оставшееся к отгрузке по позиции.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {

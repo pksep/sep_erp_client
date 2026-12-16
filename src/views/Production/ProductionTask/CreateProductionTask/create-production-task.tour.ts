@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 import { StockOrderType } from '@pksep/zod-shared';
 
@@ -263,8 +264,8 @@ export const createProductionTaskTour: TourStep[] = [
       element: '[data-tour-id="CommonTable-Column-PotrebnostPoZo-20"]'
     },
     content: {
-      title: 'Потребность по ЗО',
-      description: 'Общая потребность в позиции по заказам на складе.'
+      title: 'Потребность по заказам покупателя',
+      description: `${tourActionDescriptions.customerOrdersDemand} При фильтрации по задачам на отгрузку учитываются выбранные задачи.`
     }
   },
   {

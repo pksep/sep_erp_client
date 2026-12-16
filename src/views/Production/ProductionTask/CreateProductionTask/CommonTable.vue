@@ -448,7 +448,13 @@
           data-testid="CommonTable-Header-DemandBySO"
           data-tour-id="CommonTable-Column-PotrebnostPoZo-20"
         >
-          Потребность по ЗО
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Потребность по заказам покупателя"
+            position="top-center"
+          >
+            Потребность по ЗО
+          </YTooltip>
         </YTableTh>
 
         <YTableTh

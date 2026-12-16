@@ -127,7 +127,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество изделий в задаче на отгрузку.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {

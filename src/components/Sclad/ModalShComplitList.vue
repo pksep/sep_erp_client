@@ -126,7 +126,7 @@
                 class="center"
                 data-testid="ModalShComplitList-Tbody-Shipped"
               >
-                {{ shComplit.kol }}
+                {{ shComplit.kol ?? 0 }}
               </YTableTd>
             </YTableRowNew>
           </template>
@@ -270,7 +270,7 @@ const loadShipment = async (): Promise<void> => {
         const row: ITableShipmentsList = {};
         row.numberOrder = shipmentItem.number_order;
         row.id = shipmentItem.id;
-        row.kol = shComplit.shipped_shipments.find(
+        row.kol = shComplit.shipped_shipments?.find(
           shippedItem => shippedItem.id === shipmentItem.id
         )?.shipped;
         data.push(row);
