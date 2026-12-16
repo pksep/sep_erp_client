@@ -25,18 +25,18 @@
 | **Изображение** | Изображение детали. |
 | **Обозначение** | Обозначение детали. |
 | **Наименование** | Наименование детали. |
-| **Просрочка готовности начала работ, ч** | Значение в рабочих часах. Для первой операции: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Начало первой операции − Самая поздняя расчётная готовность дефицитных комплектующих первого уровня</a>. Для второй и последующих операций: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Начало работ текущей операции − Расчётное окончание предыдущей операции</a>. |
-| **Просрочка расчётного начала работ, ч** | Просрочка начала работ по операции в рабочих часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>. |
+| **Просрочка готовности начала работ, чч:мм** | Значение в рабочих часах. Для первой операции: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Начало первой операции − Самая поздняя расчётная готовность дефицитных комплектующих первого уровня</a>. Для второй и последующих операций: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Начало работ текущей операции − Расчётное окончание предыдущей операции</a>. |
+| **Просрочка расчётного начала работ, чч:мм** | Просрочка начала работ по операции в рабочих часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>. |
 | **Требуемое время готовности** | Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию самой последней операции. |
 | **Дата требуемой готовности склада** | Дата, к которой деталь должна быть готова для отгрузки на склад. |
 | **Расчётная дата изготовления** | <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer">Расчётная дата изготовления</a> по последней операции последнего ПЗ детали. |
-| **Просрочка изготовления, ч** | Просрочка изготовления в часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>. |
+| **Просрочка изготовления, чч:мм** | Просрочка изготовления в часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>. |
 | **Заказано по ПЗ** | Заказанное по ПЗ количество. |
 | **Заказано** | Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства. |
 | **Потребность по заказам склада** | <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#potrebnost-po-zakazam-sklada" target="_blank" rel="noopener noreferrer">Потребность по заказам склада</a> указанной детали. |
 | **Дефицит с учетом минимального остатка** | <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakaz-mo-defitsit-min-ostatok" target="_blank" rel="noopener noreferrer">Дефицит с учетом минимального остатка</a> по заказам склада на металлообработку. |
 | **Кол-во** | Кол-во на складе. |
-| **Столбцы для печати** | Нажмите «Столбцы для печати». В окне «Выбор столбцов» отметьте нужные столбцы и нажмите «Печать». |
+| **Столбцы для печати** | Открывает выбор столбцов для печати. «Печать» открывает окно печати с выбранными столбцами. |
 | **Экспорт в Excel** | Открывает окно выбора столбцов для экспорта в Excel. |
 | **Архив** | Перемещение выбранной позиции в архив. Требуется выбор строки в таблице. |
 

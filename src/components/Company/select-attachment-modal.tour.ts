@@ -12,7 +12,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     content: {
       title: 'Выбор поставляемых позиций',
       description:
-        'В таблицах можно найти позиции нужной категории. Перенесите нужные строки в список выбранного, затем нажмите «Добавить».'
+        'В таблицах показаны позиции по категориям и позиции, подготовленные к добавлению.'
     }
   },
   {
@@ -84,8 +84,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description:
-        'Нажмите на нужную позицию в таблице, затем нажмите «Выбрать».'
+      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
     }
   },
   {
@@ -139,8 +138,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description:
-        'Нажмите на нужную позицию в таблице, затем нажмите «Выбрать».'
+      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
     }
   },
   {
@@ -221,8 +219,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description:
-        'Нажмите на нужную позицию в таблице, затем нажмите «Выбрать».'
+      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
     }
   },
   {
@@ -294,8 +291,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description:
-        'Нажмите на нужную позицию в таблице, затем нажмите «Выбрать».'
+      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
     }
   },
   {

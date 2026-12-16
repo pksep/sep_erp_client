@@ -30,7 +30,7 @@ export const baseInventaryEditTour: TourStep[] = [
     content: {
       title: 'История изменений',
       description:
-        'Откройте журнал изменений техники или инвентаря с датами и авторами выполненных действий.'
+        'Открывает журнал изменений техники или инвентаря с датами и авторами действий.'
     }
   },
   {
@@ -50,7 +50,7 @@ export const baseInventaryEditTour: TourStep[] = [
     content: {
       title: 'Тип техники или инвентаря',
       description:
-        'Выберите тип, к которому относится техника или инвентарь. После выбора список подтипов будет отфильтрован.'
+        'Тип техники или инвентаря определяет доступный список подтипов.'
     }
   },
   {
@@ -60,7 +60,7 @@ export const baseInventaryEditTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Найдите тип техники или инвентаря по его наименованию.'
+      description: 'Поиск по наименованию типа техники или инвентаря.'
     }
   },
   {
@@ -70,7 +70,7 @@ export const baseInventaryEditTour: TourStep[] = [
     content: {
       title: 'Подтип техники или инвентаря',
       description:
-        'Выберите подтип техники или инвентаря. Без выбранного подтипа сохранить запись нельзя.'
+        'Подтип техники или инвентаря. Обязательное поле для сохранения.'
     }
   },
   {
@@ -80,7 +80,7 @@ export const baseInventaryEditTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипа',
-      description: 'Найдите подходящий подтип по его наименованию.'
+      description: 'Поиск по наименованию подтипа.'
     }
   },
   {
@@ -108,7 +108,7 @@ export const baseInventaryEditTour: TourStep[] = [
     content: {
       title: 'Ответственный',
       description:
-        'Выберите сотрудника, ответственного за технику или инвентарь, или оставьте значение «Не выбран».'
+        'Сотрудник, ответственный за технику или инвентарь. Поле можно оставить без выбранного сотрудника.'
     }
   },
   {
@@ -117,7 +117,7 @@ export const baseInventaryEditTour: TourStep[] = [
     },
     content: {
       title: 'Срок поставки',
-      description: 'Укажите срок поставки техники или инвентаря в днях.'
+      description: 'Срок поставки техники или инвентаря в днях.'
     }
   },
   {
@@ -127,7 +127,7 @@ export const baseInventaryEditTour: TourStep[] = [
     },
     content: {
       title: 'Среднемесячное потребление',
-      description: 'Укажите среднемесячное потребление техники или инвентаря.'
+      description: 'Среднемесячное потребление техники или инвентаря.'
     }
   },
   {
@@ -136,8 +136,7 @@ export const baseInventaryEditTour: TourStep[] = [
     },
     content: {
       title: 'Минимальный остаток на складе',
-      description:
-        'Укажите минимальный остаток техники или инвентаря на складе.'
+      description: 'Минимальный остаток техники или инвентаря на складе.'
     }
   },
   {
@@ -177,7 +176,7 @@ export const baseInventaryEditTour: TourStep[] = [
     content: {
       title: 'Добавить поставщика',
       description:
-        'Откройте базу поставщиков и выберите компании, которые поставляют технику или инвентарь.'
+        'Открывает базу компаний для выбора поставщиков техники или инвентаря.'
     }
   },
   {
@@ -216,8 +215,7 @@ export const baseInventaryEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Отметьте все файлы или отдельные вложения для печати либо удаления.'
+      description: 'Флажки отмечают вложения для печати или открепления.'
     }
   },
   {
@@ -231,8 +229,7 @@ export const baseInventaryEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
     content: {
       title: 'В архив',
-      description:
-        'Исключите выбранные вложения из записи техники или инвентаря.'
+      description: 'Открепляет выбранные файлы от записи техники или инвентаря.'
     }
   },
   {
@@ -260,7 +257,7 @@ export const baseInventaryEditTour: TourStep[] = [
     content: {
       title: 'Отменить',
       description:
-        'Вернитесь к базе техники и инвентаря без сохранения внесённых изменений.'
+        'Возвращает в базу техники и инвентаря без сохранения изменений.'
     }
   },
   {
@@ -270,7 +267,7 @@ export const baseInventaryEditTour: TourStep[] = [
     content: {
       title: 'Сохранить',
       description:
-        'Проверьте обязательные поля и сохраните изменения техники или инвентаря.'
+        'Сохраняет изменения техники или инвентаря после проверки обязательных полей.'
     }
   },
   {

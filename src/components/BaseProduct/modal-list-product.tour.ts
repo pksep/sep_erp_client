@@ -12,7 +12,8 @@ export const modalListProductTour: TourStep[] = [
     attachTo: { element: modalSelector },
     content: {
       title: 'Выбрать изделие',
-      description: 'Выберите одно изделие из базы и нажмите «Добавить».'
+      description:
+        'В окне выбирается одно изделие из базы. «Добавить» подтверждает выбор.'
     }
   },
   {
@@ -36,7 +37,7 @@ export const modalListProductTour: TourStep[] = [
     content: {
       title: 'Показать мои',
       description:
-        'Фильтрует по изделиям, за которые вы отвечаете. В этом окне фильтр недоступен.'
+        'Фильтрует по изделиям, за которые отвечает текущий пользователь. В этом окне фильтр недоступен.'
     }
   },
   {
@@ -54,8 +55,7 @@ export const modalListProductTour: TourStep[] = [
     },
     content: {
       title: 'Выбор изделия',
-      description:
-        'Нажмите на строку или её флажок, чтобы выбрать изделие. Можно выбрать только одно изделие.'
+      description: 'Строка или её флажок отмечают одно изделие.'
     }
   },
   {
@@ -92,8 +92,7 @@ export const modalListProductTour: TourStep[] = [
     },
     content: {
       title: 'Поиск изделий',
-      description:
-        'Поиск по обозначению, артикулу и наименованию изделия. Нажмите Enter, чтобы применить поиск.'
+      description: 'Поиск по обозначению, артикулу и наименованию изделия.'
     }
   },
   {

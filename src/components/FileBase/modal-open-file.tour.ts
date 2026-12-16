@@ -51,7 +51,7 @@ export const modalOpenFileTour: TourStep[] = [
     content: {
       title: 'Предпросмотр файла',
       description:
-        'Нажмите на область просмотра, чтобы открыть файл в крупном виде.'
+        'По нажатию на область просмотра файл открывается в крупном виде.'
     }
   },
   {
@@ -102,7 +102,7 @@ export const modalOpenFileTour: TourStep[] = [
     },
     content: {
       title: 'Файл',
-      description: 'Укажите новое наименование без расширения.'
+      description: 'Новое наименование файла без расширения.'
     }
   },
   {

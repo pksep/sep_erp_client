@@ -63,7 +63,7 @@ export const complectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Stolbec1-1"]' },
     content: {
       title: 'Выбор сущности',
-      description: 'Отметьте нужную сущность в таблице.'
+      description: 'Флажок отмечает позицию в таблице.'
     }
   },
   {
@@ -257,8 +257,7 @@ export const complectKitTour: TourStep[] = [
     },
     content: {
       title: 'Раскомплектовать',
-      description:
-        'Кнопка становится доступна после выбора сущности. Нажмите её, чтобы открыть окно «Раскомплектовка».'
+      description: 'Открывает окно «Раскомплектовка» для выбранной позиции.'
     }
   },
   {
@@ -267,8 +266,7 @@ export const complectKitTour: TourStep[] = [
     },
     content: {
       title: 'Передать на сборку',
-      description:
-        'Кнопка становится доступна после выбора сущности. Нажмите её, чтобы открыть окно «Передача на сборку».'
+      description: 'Открывает окно «Передача на сборку» для выбранной позиции.'
     }
   }
 ];

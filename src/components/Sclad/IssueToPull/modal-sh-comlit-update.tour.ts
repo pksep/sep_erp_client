@@ -37,8 +37,7 @@ export const modalShComlitUpdateTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShComlitUpdate-ActualDate"]' },
     content: {
       title: 'Дата фактической отгрузки',
-      description:
-        'Дата, когда товар отгружен покупателю. Выберите другую дату, если её нужно исправить.'
+      description: 'Фактическая дата отгрузки покупателю. Дату можно изменить.'
     }
   },
   {
@@ -90,7 +89,7 @@ export const modalShComlitUpdateTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {

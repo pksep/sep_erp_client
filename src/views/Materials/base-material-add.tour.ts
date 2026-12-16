@@ -84,7 +84,7 @@ export const baseMaterialAddTour: TourStep[] = [
         '[data-tour-id="MaterialAliasesTable-Field-VvediteNaimenovanie-1"]'
     },
     content: {
-      title: 'Введите наименование',
+      title: 'Наименование',
       description: 'Поле для ввода наименования/алиаса.'
     }
   },

@@ -12,7 +12,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     content: {
       title: 'Техника и инвентарь',
       description:
-        'Выберите позицию из справочника непроизводственной техники и инвентаря, чтобы привязать к ней файл.'
+        'В окне выбирается позиция из справочника непроизводственной техники и инвентаря для привязки файла.'
     }
   },
   {
@@ -21,7 +21,8 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Выберите тип, чтобы сузить список подтипов и позиций.'
+      description:
+        'Фильтрует по типу техники или инвентаря. Выбранный тип ограничивает список подтипов.'
     }
   },
   {
@@ -39,7 +40,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description: 'Выберите подтип, чтобы найти позиции нужной группы.'
+      description: 'Фильтрует позиции по подтипу.'
     }
   },
   {
@@ -57,8 +58,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Наименование (Марка/Типоразмер)',
-      description:
-        'Выберите нужную позицию в таблице. Двойной щелчок по строке открывает её карточку.'
+      description: 'Двойной щелчок по строке открывает карточку позиции.'
     }
   },
   {
@@ -83,8 +83,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Добавить',
-      description:
-        'Выберите одну позицию и нажмите «Добавить», чтобы привязать к ней файл.'
+      description: 'Привязывает файл к одной выбранной позиции.'
     }
   }
 ];

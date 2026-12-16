@@ -50,8 +50,8 @@ export const addOrderTour: TourStep[] = [
       element: '[data-tour-id="AddOrder-Field-VveditePrimechanie-1"]'
     },
     content: {
-      title: 'Введите Примечание',
-      description: 'Поле «Введите Примечание».'
+      title: 'Примечание',
+      description: 'Примечание к заказу покупателя.'
     }
   },
   {
@@ -188,8 +188,8 @@ export const addOrderTour: TourStep[] = [
       element: '[data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"]'
     },
     content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
+      title: 'Наименование',
+      description: 'Наименование прикреплённого файла.'
     }
   },
   {
@@ -252,7 +252,7 @@ export const addOrderTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
@@ -502,14 +502,14 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AddOrder-Card-Print"]' },
     content: {
       title: 'Печать',
-      description: `Сначала сохраните изменения в заказе. ${tourActionDescriptions.printWithColumns}`
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения изменений заказа.`
     }
   },
   {
     attachTo: { element: '[data-tour-id="AddOrder-Card-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
-      description: `Сначала сохраните изменения в заказе. ${tourActionDescriptions.exportWithColumns}`
+      description: `${tourActionDescriptions.exportWithColumns} Доступно после сохранения изменений заказа.`
     }
   },
   {
@@ -789,8 +789,9 @@ export const addOrderTour: TourStep[] = [
       element: '[data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"]'
     },
     content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
+      title: 'Описание/Примечание',
+      description:
+        'Описание технологического процесса или служебное примечание к нему.'
     }
   },
   {
@@ -822,7 +823,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Pechat-7"]' },
     content: {
       title: 'Печать',
-      description: `Сначала сохраните изменения технологического процесса. ${tourActionDescriptions.printWithColumns}`
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения изменений технологического процесса.`
     }
   },
   {

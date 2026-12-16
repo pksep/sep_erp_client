@@ -267,8 +267,9 @@ export const modalOperationByPtTour: TourStep[] = [
       element: '[data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"]'
     },
     content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
+      title: 'Описание/Примечание',
+      description:
+        'Описание технологического процесса или служебное примечание к нему.'
     }
   },
   {
@@ -300,7 +301,7 @@ export const modalOperationByPtTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Pechat-7"]' },
     content: {
       title: 'Печать',
-      description: `Сначала сохраните изменения технологического процесса. ${tourActionDescriptions.printWithColumns}`
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения изменений технологического процесса.`
     }
   },
   {
@@ -486,7 +487,7 @@ export const modalOperationByPtTour: TourStep[] = [
     content: {
       title: 'Выбор оборудования',
       description:
-        'Выберите оборудование для этой операции или доли. Занятое в другой операции МО оборудование недоступно.'
+        'Оборудование для операции или её доли. Оборудование, занятое в другой операции металлообработки, недоступно.'
     }
   },
   {
@@ -515,7 +516,7 @@ export const modalOperationByPtTour: TourStep[] = [
     content: {
       title: 'Выбор исполнителя',
       description:
-        'Выберите сотрудника для этой операции или доли. Повторный сотрудник в долях одной сборочной операции недоступен.'
+        'Исполнитель операции или её доли. В долях одной сборочной операции сотрудник назначается один раз.'
     }
   },
   {

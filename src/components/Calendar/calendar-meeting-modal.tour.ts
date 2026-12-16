@@ -74,8 +74,8 @@ export const calendarMeetingModalTour: TourStep[] = [
       element: '[data-tour-id="CalendarMeetingModal-Field-VstavteSsylku-2"]'
     },
     content: {
-      title: 'Вставьте ссылку',
-      description: 'Поле «Вставьте ссылку».'
+      title: 'Ссылка на звонок',
+      description: 'Адрес страницы, на которую ведёт ссылка.'
     }
   },
   {

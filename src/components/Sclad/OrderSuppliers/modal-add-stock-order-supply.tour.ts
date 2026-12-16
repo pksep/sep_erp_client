@@ -34,7 +34,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Выбор позиций',
       description:
-        'Отметьте позиции для включения в заказ. Флажок в заголовке выбирает все доступные строки.'
+        'Флажки отмечают позиции для включения в заказ. Флажок в заголовке отмечает все доступные строки.'
     }
   },
   {
@@ -84,7 +84,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название позиции. Нажмите его, чтобы открыть карточку.'
+      description: 'Наименование позиции. По нажатию открывается её карточка.'
     }
   },
   {
@@ -156,7 +156,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Название выбранной позиции. Нажмите его, чтобы открыть карточку.'
+        'Наименование выбранной позиции. По нажатию открывается её карточка.'
     }
   },
   {
@@ -187,7 +187,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Свое кол-во',
-      description: 'Укажите количество позиции для создаваемого заказа.'
+      description: 'Количество позиции для создаваемого заказа.'
     }
   },
   {

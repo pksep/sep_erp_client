@@ -169,7 +169,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Открывает печать выбранных изображений и PDF.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {

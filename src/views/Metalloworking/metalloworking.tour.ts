@@ -120,7 +120,7 @@ export const metalloworkingColumnTourByField: Partial<
     content: {
       title: 'Наименование',
       description:
-        'Наименование детали. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование детали. По нажатию открывается краткая информация.'
     }
   },
   [tablesEnumConfig.startTime]: {
@@ -163,7 +163,7 @@ export const metalloworkingColumnTourByField: Partial<
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время, к которым должна быть завершена последняя операция изготовления детали. Нажмите на дату, чтобы открыть «Список заказов».'
+        'Дата и время, к которым должна быть завершена последняя операция изготовления детали. По нажатию на дату открывается «Список заказов».'
     }
   },
   [tablesEnumConfig.calculateNeedsTime]: {

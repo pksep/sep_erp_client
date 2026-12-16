@@ -16,7 +16,7 @@ export const diffSkladTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DiffSklad-Field-MinRemainder"]' },
     content: {
       title: 'Минимальный остаток (месячное потребление)',
-      description: 'Укажите нижнюю норму запаса на складе.'
+      description: 'Нижняя норма запаса на складе.'
     }
   },
   {
@@ -25,7 +25,7 @@ export const diffSkladTour: TourStep[] = [
     },
     content: {
       title: 'Рекомендуемый остаток (месячное потребление)',
-      description: 'Укажите целевой уровень запаса на складе.'
+      description: 'Целевой уровень запаса на складе.'
     }
   },
   {

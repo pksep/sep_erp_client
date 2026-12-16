@@ -9,7 +9,7 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Header"]' },
     content: {
       title: 'Настройки',
-      description: 'На этой странице вы можете изменить настройки приложения.'
+      description: 'Настройки приложения ERP.'
     }
   },
   {

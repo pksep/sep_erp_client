@@ -11,7 +11,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Создание производственного задания',
       description:
-        'Выберите позиции для металлообработки, задайте количество и назначьте исполнителей операций.'
+        'В таблице выбираются позиции для металлообработки, их количество и исполнители операций.'
     }
   },
   {
@@ -99,8 +99,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CommonTable-Column-Stolbec1-1"]' },
     content: {
       title: 'Порядок позиций',
-      description:
-        'Перетащите строку, чтобы изменить порядок выбранных позиций.'
+      description: 'Перетаскивание строки меняет порядок выбранных позиций.'
     }
   },
   {
@@ -108,7 +107,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Выбор позиций',
       description:
-        'Отметьте позиции для добавления в ПЗ. На втором этапе здесь можно удалить выбранные позиции.'
+        'Флажки отмечают позиции для добавления в ПЗ. На втором этапе выбранные позиции можно удалить из списка.'
     }
   },
   {
@@ -181,7 +180,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому деталь должна быть полностью готова для заказа склада или следующего этапа производства.<br /><br />Это требуемый срок завершения металлообработки.<br /><br />Нажмите на дату, чтобы открыть «Список заказов».'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому деталь должна быть полностью готова для заказа склада или следующего этапа производства.<br /><br />Это требуемый срок завершения металлообработки.<br /><br />По нажатию на дату открывается «Список заказов».'
     }
   },
   {
@@ -282,7 +281,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'СВОЕ кол-во',
       description:
-        'Введите количество для нового ПЗ. Значение ограничено доступным к планированию количеством.'
+        'Количество для нового ПЗ в пределах доступного к планированию количества.'
     }
   },
   {
@@ -311,7 +310,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Выбранные позиции и количество',
       description:
-        'Проверьте состав ПЗ, задайте своё количество для каждой позиции и при необходимости удалите лишние строки.'
+        'В таблице показан состав ПЗ. Количество можно изменить, отдельные позиции можно удалить.'
     }
   },
   {
@@ -337,7 +336,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CreateProductionTask-DueDate"]' },
     content: {
       title: 'Дата выполнения ПЗ',
-      description: 'Укажите плановую дату выполнения производственного задания.'
+      description: 'Плановая дата выполнения производственного задания.'
     }
   },
   {
@@ -434,7 +433,7 @@ export const getCreateProductionTaskTour = (
         content: {
           ...step.content,
           description:
-            'Выберите позиции для сборки, задайте количество и назначьте исполнителей операций.'
+            'В таблице выбираются позиции для сборки, их количество и исполнители операций.'
         }
       };
     }

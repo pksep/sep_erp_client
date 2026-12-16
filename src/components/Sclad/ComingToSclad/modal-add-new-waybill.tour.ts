@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -672,7 +673,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Открывает печать выбранных изображений и PDF.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {

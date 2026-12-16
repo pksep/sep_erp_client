@@ -25,7 +25,7 @@ export const modalTechProcessTour: TourStep[] = [
     content: {
       title: 'Порядок операций',
       description:
-        'Чтобы изменить порядок, перетащите строку за значок в первом столбце. У изделий и сборочных единиц первая операция остаётся на своём месте.'
+        'Порядок меняется при перетаскивании строки за значок в первом столбце. У изделий и сборочных единиц первая операция остаётся на своём месте.'
     }
   },
   {
@@ -44,7 +44,7 @@ export const modalTechProcessTour: TourStep[] = [
     content: {
       title: 'Наименование операции',
       description:
-        'Название выполняемой операции. Нажмите на строку, чтобы выбрать операцию.'
+        'Название выполняемой операции. По нажатию на строку выбирается операция.'
     }
   },
   {
@@ -122,7 +122,7 @@ export const modalTechProcessTour: TourStep[] = [
     content: {
       title: 'Добавить операцию',
       description:
-        'Открывает форму новой операции. Укажите её тип, время и необходимые ресурсы.'
+        'Открывает форму создания операции с полями типа, времени и ресурсов.'
     }
   },
   {
@@ -160,8 +160,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: 'Медиа файлы',
-      description:
-        'В этом блоке можно просмотреть прикреплённые файлы. Нажмите на строку файла, чтобы переключить превью.'
+      description: 'Область показывает прикреплённый файл, выбранный в таблице.'
     }
   },
   {
@@ -179,7 +178,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: 'Файлы',
-      description: 'Нажмите на название, чтобы открыть карточку файла.'
+      description: 'По нажатию на название открывается карточка файла.'
     }
   },
   {
@@ -189,7 +188,7 @@ export const modalTechProcessTour: TourStep[] = [
     content: {
       title: 'Выбор файлов для печати',
       description:
-        'Отметьте нужные PDF или изображения. Флажок в заголовке отмечает все файлы, доступные для печати.'
+        'Флажки отмечают изображения и PDF для печати. Флажок в заголовке отмечает все доступные для печати файлы.'
     }
   },
   {
@@ -227,7 +226,7 @@ export const modalTechProcessTour: TourStep[] = [
     content: {
       title: 'Отменить',
       description:
-        'Закрывает окно. Если вы изменили порядок операций или примечание, потребуется подтвердить выход.'
+        'Закрывает окно. При несохранённых изменениях порядка операций или примечания требуется подтверждение.'
     }
   },
   {
@@ -246,7 +245,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: 'Печать технологического процесса',
-      description: `Сначала сохраните изменения технологического процесса. ${tourActionDescriptions.printWithColumns}`
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения изменений технологического процесса.`
     }
   },
   {
@@ -255,7 +254,7 @@ export const modalTechProcessTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: `Сначала сохраните изменения технологического процесса. ${tourActionDescriptions.exportWithColumns}`
+      description: `${tourActionDescriptions.exportWithColumns} Доступно после сохранения изменений технологического процесса.`
     }
   }
 ];

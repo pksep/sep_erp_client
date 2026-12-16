@@ -25,7 +25,7 @@ export const modalAddOperationTour: TourStep[] = [
     content: {
       title: 'Тип операции',
       description:
-        'Выберите тип операции из справочника. По нему заполняются подготовительное и вспомогательное время и определяется способ расчёта начала работ.'
+        'Тип операции из справочника определяет подготовительное и вспомогательное время и способ расчёта начала работ.'
     }
   },
   {
@@ -64,7 +64,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Основное время, н.м.',
-      description: 'Укажите время выполнения основной работы по операции.'
+      description: 'Время выполнения основной работы по операции.'
     }
   },
   {
@@ -93,7 +93,7 @@ export const modalAddOperationTour: TourStep[] = [
     content: {
       title: 'Добавить оборудование',
       description:
-        'Открывает базу оборудования. Выберите нужное оборудование и подтвердите выбор.'
+        'Открывает базу оборудования для выбора оборудования операции.'
     }
   },
   {
@@ -185,7 +185,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: `Сначала сохраните операцию и её изменения. ${tourActionDescriptions.printWithColumns}`
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения операции и её изменений.`
     }
   },
   {
@@ -194,7 +194,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: `Сначала сохраните операцию и её изменения. ${tourActionDescriptions.exportWithColumns}`
+      description: `${tourActionDescriptions.exportWithColumns} Доступно после сохранения операции и её изменений.`
     }
   }
 ];
