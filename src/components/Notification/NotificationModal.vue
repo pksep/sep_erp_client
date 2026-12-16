@@ -28,6 +28,7 @@
       "
       class="notification-modal__empty"
       data-testid="NotificationModal-Empty"
+      data-tour-id="NotificationModal-Empty"
     >
       Уведомлений пока нет
     </div>
@@ -36,6 +37,7 @@
       v-else
       class="notification-modal__content"
       data-testid="NotificationModal-List"
+      data-tour-id="NotificationModal-List"
     >
       <TransitionGroup
         class="notification-modal__list"
@@ -44,9 +46,10 @@
         tag="div"
       >
         <NotificationMessage
-          v-for="item in notificationStore.unreadNotifications"
+          v-for="(item, index) in notificationStore.unreadNotifications"
           :key="`NotificationModal-unread-notification-${item.uuid}`"
           :data-testid="`NotificationModal-List-Unread-Item-${item.uuid}`"
+          :data-tour-id="index === 0 ? 'NotificationModal-Message' : undefined"
           :notification="item"
           @click="onItemClick(item)"
           @entity-click="handleEntityClick"
@@ -54,9 +57,14 @@
         />
 
         <NotificationMessage
-          v-for="item in notificationStore.readNotifications"
+          v-for="(item, index) in notificationStore.readNotifications"
           :key="`NotificationModal-read-notification-${item.uuid}`"
           :data-testid="`NotificationModal-List-Read-Item-${item.uuid}`"
+          :data-tour-id="
+            index === 0 && !notificationStore.unreadNotifications.length
+              ? 'NotificationModal-Message'
+              : undefined
+          "
           :notification="item"
           @click="onItemClick(item)"
           @entity-click="handleEntityClick"

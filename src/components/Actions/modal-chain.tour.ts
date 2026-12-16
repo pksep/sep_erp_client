@@ -1,15 +1,44 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalChain-Main"]';
+
 /**
- * @title Цепочка действий
+ * @title Цепочка событий
  * @type Modal
  */
 export const modalChainTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalChain-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Цепочка действий',
-      description: 'Основные элементы модального окна «Цепочка действий».'
+      title: 'Цепочка событий',
+      description:
+        'Схема показывает исходное событие и цепочки связанных с ним действий.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalChain-Author"]`
+    },
+    content: {
+      title: 'Автор события',
+      description: 'Сотрудник, выполнивший исходное действие.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalChain-CreatedAt"]`
+    },
+    content: {
+      title: 'Дата создания',
+      description: 'Дата исходного события.'
+    }
+  },
+  {
+    attachTo: { element: `${modalSelector} [data-tour-id="ModalChain-Flow"]` },
+    content: {
+      title: 'Схема событий',
+      description:
+        'Каждый блок содержит описание действия и время. По нажатию на блок выделяется его ветка. Повторное нажатие или выбор исходного события возвращает первоначальное выделение.'
     }
   }
 ];

@@ -1,48 +1,71 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalHistoryAction-Main"]';
+
 /**
- * @title История действий редактора
+ * @title История изменений
  * @type Modal
  */
 export const modalHistoryActionTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalHistoryAction-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'История действий редактора',
+      title: 'История изменений',
       description:
-        'Основные элементы модального окна «История действий редактора».'
+        'В окне собраны действия по открытой записи. Для записей со связанной историей доступны фильтры по периоду, сотрудникам и типу сущности.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Filter-Filtr1-1"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-DateRange"]`
     },
     content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Период',
+      description:
+        'Фильтрует по дате и времени выполнения действия за выбранный период.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Filter-Filtr2-2"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Filter-Filtr1-1"]`
     },
     content: {
-      title: 'Фильтр 2',
-      description: 'Фильтрация данных по значению «Фильтр 2».'
+      title: 'Сотрудники',
+      description: 'Фильтрует по сотрудникам, выполнившим действия.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Button-Sbrosit-1"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Filter-Filtr2-2"]`
+    },
+    content: {
+      title: 'Тип сущности',
+      description: 'Фильтрует по типу записи, с которой выполнено действие.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Button-Sbrosit-1"]`
     },
     content: {
       title: 'Сбросить',
-      description: 'Выполняет действие «Сбросить».'
+      description:
+        'Снимает выбор сотрудников и типа сущности, возвращает период к текущему дню.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Column-DataIVremya-1"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Table"]`
+    },
+    content: {
+      title: 'Таблица изменений',
+      description:
+        'В каждой строке показано, когда, кем и какое действие было выполнено.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Column-DataIVremya-1"]`
     },
     content: {
       title: 'Дата и время',
@@ -51,38 +74,39 @@ export const modalHistoryActionTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Column-Sotrudnik-2"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Column-Sotrudnik-2"]`
     },
     content: {
       title: 'Сотрудник',
-      description: 'Ответственный за выполнение задания.'
+      description:
+        'Логин сотрудника, выполнившего действие. По нажатию открывается информация о пользователе, если просмотр доступен.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Column-TipSuschnosti-3"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Column-TipSuschnosti-3"]`
     },
     content: {
       title: 'Тип сущности',
-      description: 'Тип сущности.'
+      description: 'Тип записи, с которой выполнено действие.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Column-Deistvie-4"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Column-Deistvie-4"]`
     },
     content: {
       title: 'Действие',
-      description: 'Выполненное действие с сущностью.'
+      description: 'Описание изменения или другого действия с записью.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalHistoryAction-Button-Zakryt-2"]'
+      element: `${modalSelector} [data-tour-id="ModalHistoryAction-Button-Zakryt-2"]`
     },
     content: {
       title: 'Закрыть',
-      description: 'Закрытие окна.'
+      description: 'Закрывает историю изменений.'
     }
   }
 ];
