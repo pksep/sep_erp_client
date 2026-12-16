@@ -166,7 +166,7 @@ export const modalTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalTask-Tags"]' },
     content: {
       title: 'Теги',
-      description: 'Метки проекта, по которым можно отбирать задачи на доске.'
+      description: 'По этим тегам можно отбирать задачи на доске.'
     }
   },
   {

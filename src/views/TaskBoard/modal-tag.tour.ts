@@ -1,57 +1,53 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Тег
+ * @title Создание тега
  * @type Modal
  */
 export const modalTagTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalTag-Main"]' },
     content: {
-      title: 'Тег',
-      description: 'Основные элементы модального окна «Тег».'
-    }
+      title: 'Создание тега',
+      description:
+        'Здесь создаётся тег, который можно назначать задачам проекта.'
+    },
+    options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalTag-Field-Pole1-1"]' },
+    attachTo: { element: '[data-tour-id="ModalTag-Name"]' },
     content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
+      title: 'Название',
+      description: 'Название тега, которое отображается в задачах и фильтрах.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalTag-Button-Deistvie1-1"]' },
+    attachTo: { element: '[data-tour-id="ModalTag-Color"]' },
     content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
+      title: 'Цвет',
+      description: 'Цвет, которым тег выделяется на карточках задач.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalTag-Field-VvediteOpisanie-2"]' },
+    attachTo: { element: '[data-tour-id="ModalTag-Description"]' },
     content: {
-      title: 'Введите описание',
-      description: 'Поле «Введите описание».'
+      title: 'Описание',
+      description: 'Пояснение, для каких задач используется тег.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalTag-Button-Otmenit-2"]' },
+    attachTo: { element: '[data-tour-id="ModalTag-Cancel"]' },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без добавления тега.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalTag-Button-Sohranit-3"]' },
+    attachTo: { element: '[data-tour-id="ModalTag-Save"]' },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTag-Button-Udalit-4"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
+      description:
+        'Добавляет тег в форму проекта. Тег становится доступен для задач после сохранения проекта.'
     }
   }
 ];
