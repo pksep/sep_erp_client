@@ -2,24 +2,28 @@
   <ModalRight
     v-bind="props"
     class="right-menu-modal"
+    data-tour-id="ModalCompany-Main"
     width="1121px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadCompany"
+    @unmount-support="startThisTour"
   >
     <template #title>
-      <template v-if="!state.isEdit">
-        Подробная информация о компании
-      </template>
+      <span data-tour-id="ModalCompany-Title">
+        <template v-if="!state.isEdit">
+          Подробная информация о компании
+        </template>
 
-      <template v-else-if="state.action === ActionsEnum.create">
-        Создание подробной информации о компании
-      </template>
+        <template v-else-if="state.action === ActionsEnum.create">
+          Создание подробной информации о компании
+        </template>
 
-      <template v-else>
-        Редактирование подробной информации о компании
-      </template>
+        <template v-else>
+          Редактирование подробной информации о компании
+        </template>
+      </span>
     </template>
     <div
       v-if="state.entity"
@@ -41,6 +45,7 @@
               size="small"
               type="outline"
               :data-testid="`${props.dataTestid}-ModalCompany-Button`"
+              :data-tour-id="props.id ? 'ModalCompany-History' : undefined"
               @click="state.historyModal = true"
             >
               История изменений
@@ -65,6 +70,7 @@
                 <YCheckbox
                   id="attention"
                   v-model="state.entity.attention"
+                  data-tour-id="ModalCompany-Attention"
                   :data-testid="`${props.dataTestid}-Attention-Checkbox`"
                 />
               </div>
@@ -87,6 +93,7 @@
               </label>
               <YCheckbox
                 id="provider"
+                data-tour-id="ModalCompany-Provider"
                 :data-testid="`${props.dataTestid}-Provider-Checkbox`"
                 :disabled="!state.isEdit"
                 :model-value="
@@ -108,6 +115,7 @@
               </label>
               <YCheckbox
                 id="buyer"
+                data-tour-id="ModalCompany-Buyer"
                 :data-testid="`${props.dataTestid}-Buyer-Checkbox`"
                 :disabled="!state.isEdit"
                 :model-value="state.entity.type.includes(EnumCompanyType.buyer)"
@@ -127,6 +135,7 @@
               </label>
               <YCheckbox
                 id="dealer"
+                data-tour-id="ModalCompany-Dealer"
                 :data-testid="`${props.dataTestid}-Diler-Checkbox`"
                 :disabled="!state.isEdit"
                 :model-value="
@@ -154,7 +163,10 @@
                 class="company-modal-content__inputs short-information__information"
                 :data-testid="`${props.dataTestid}-ShortInformation-Inputs`"
               >
-                <div :data-testid="`${props.dataTestid}-ShortInformation-Name`">
+                <div
+                  data-tour-id="ModalCompany-Name"
+                  :data-testid="`${props.dataTestid}-ShortInformation-Name`"
+                >
                   <span
                     class="short-information__information-title"
                     :data-testid="`${props.dataTestid}-Name-Title`"
@@ -175,7 +187,10 @@
                     <span>{{ state.entity.name }}</span>
                   </div>
                 </div>
-                <div :data-testid="`${props.dataTestid}-Inn`">
+                <div
+                  data-tour-id="ModalCompany-Inn"
+                  :data-testid="`${props.dataTestid}-Inn`"
+                >
                   <span
                     class="short-information__information-title"
                     :data-testid="`${props.dataTestid}-Inn-Title`"
@@ -198,7 +213,10 @@
                     }}</span>
                   </div>
                 </div>
-                <div :data-testid="`${props.dataTestid}-Kpp`">
+                <div
+                  data-tour-id="ModalCompany-Kpp"
+                  :data-testid="`${props.dataTestid}-Kpp`"
+                >
                   <span
                     class="short-information__information-title"
                     :data-testid="`${props.dataTestid}-Kpp-Title`"
@@ -225,7 +243,10 @@
             </div>
 
             <div :data-testid="`${props.dataTestid}-Requistes`">
-              <h4 :data-testid="`${props.dataTestid}-Requistes-Title`">
+              <h4
+                data-tour-id="ModalCompany-Requisites"
+                :data-testid="`${props.dataTestid}-Requistes-Title`"
+              >
                 Реквизиты
               </h4>
               <RequisiteTable
@@ -237,7 +258,10 @@
             </div>
 
             <div :data-testid="`${props.dataTestid}-Contacts`">
-              <h4 :data-testid="`${props.dataTestid}-Contacts-Title`">
+              <h4
+                data-tour-id="ModalCompany-Contacts"
+                :data-testid="`${props.dataTestid}-Contacts-Title`"
+              >
                 Контакты
               </h4>
               <AttachContactComponent
@@ -258,13 +282,17 @@
             <YTextarea
               v-model="state.entity.description"
               class="company-modal-content__info__left__textarea initial"
+              data-tour-id="ModalCompany-Note"
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea`"
               :readonly="!state.isEdit"
             />
 
             <section :data-testid="`${props.dataTestid}-MediaSlider`">
-              <h4 :data-testid="`${props.dataTestid}-MediaSlider-Title`">
+              <h4
+                data-tour-id="ModalCompany-Files"
+                :data-testid="`${props.dataTestid}-MediaSlider-Title`"
+              >
                 Медиа файлы
               </h4>
               <AttachFileComponent
@@ -302,6 +330,7 @@
               v-permission-disabled="
                 WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
               "
+              data-tour-id="ModalCompany-ArchiveDelivery"
               size="small"
               type="primary"
               :data-testid="`${props.dataTestid}-Buttons-ArchiveDelivery`"
@@ -339,12 +368,14 @@
         :data-testid="`${props.dataTestid}-Company-Buttons`"
       >
         <YButton
+          data-tour-id="ModalCompany-Close"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Cancel`"
           @click="closeModal"
           >Отменить</YButton
         >
         <YButton
+          data-tour-id="ModalCompany-Button-Pechat-4"
           :data-testid="`${props.dataTestid}-Buttons-Print`"
           @click="handlePrint"
         >
@@ -359,6 +390,7 @@
           v-if="props.open"
           button-size="medium"
           button-type="outline"
+          data-tour-id="ModalCompany-ExcelExport"
           selection-key="components/Company/ModalCompany:excel"
           right-modal
           :column-definitions="CompanyCardExcelColumnDefinitions"
@@ -375,6 +407,7 @@
             action: 'update'
           }"
           class="position-right"
+          data-tour-id="ModalCompany-Edit"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
           :disabled="!canUpdateCompany"
@@ -393,6 +426,7 @@
         :data-testid="`${props.dataTestid}-Companies-Buttons`"
       >
         <YButton
+          data-tour-id="ModalCompany-CancelEdit"
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
           @click="cancelEdit"
@@ -404,6 +438,7 @@
             resource: 'catalog.companies',
             action: state.action === ActionsEnum.create ? 'create' : 'update'
           }"
+          data-tour-id="ModalCompany-Save"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           @click="saveCompany"
           >Сохранить</YButton
@@ -417,6 +452,7 @@
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
+          :data-tour-id="props.id ? 'ModalCompany-Archive' : undefined"
           @click="state.banDialogOpen = true"
         >
           <template v-slot:left-icon>
@@ -462,6 +498,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalCompanyTour } from './modal-company.tour';
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import {
   IAttachmentList,
@@ -965,6 +1003,7 @@ const toggleType = (type: EnumCompanyType): void => {
 onUnmounted(() => {
   closeModal();
 });
+const { startThisTour } = useTour('modal-company-tour', modalCompanyTour);
 </script>
 
 <style scoped>

@@ -9,6 +9,7 @@
       <BaseTitle
         class="modal-files-title"
         data-testid="ModalAttachFileComponent-Title"
+        data-tour-id="ModalAttachFileComponent-Title"
         @unmount-support="startThisTour"
       >
         Библиотека документов
@@ -74,6 +75,7 @@ const { startThisTour } = useTour(
 
   & .modal-files-title {
     --base-title-font-size: 20px;
+    width: fit-content;
     font-size: 20px;
     font-weight: bold;
     margin: 0;

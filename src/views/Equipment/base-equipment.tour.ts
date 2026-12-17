@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 export const baseEquipmentTour: TourStep[] = [
@@ -5,8 +6,7 @@ export const baseEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseEquipment-Main"]' },
     content: {
       title: 'База Оборудования',
-      description:
-        'В этом разделе вы можете управлять парком оборудования предприятия.'
+      description: 'В базе собран парк оборудования предприятия.'
     }
   },
 
@@ -15,8 +15,7 @@ export const baseEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseEquipment-Filter-Attention"]' },
     content: {
       title: 'Фильтр по отметке',
-      description:
-        'Показывает в таблицах позиции с отметкой внимания. Используйте фильтр, чтобы быстрее находить оборудование, требующее отдельного контроля.'
+      description: 'Фильтрует по отмеченным единицам оборудования.'
     }
   },
   {
@@ -97,7 +96,7 @@ export const baseEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseEquipment-EditBtn"]' },
     content: {
       title: 'Редактировать',
-      description: 'Изменение параметров выбранного оборудования.'
+      description: tourActionDescriptions.editSelectedEntityPage
     }
   },
   {

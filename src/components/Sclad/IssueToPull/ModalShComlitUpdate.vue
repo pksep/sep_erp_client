@@ -17,7 +17,10 @@
     <template #default>
       <div class="modal-sh-complit-list__content">
         <ContrastBlock class="modal-sh-complit-list__header">
-          <div class="modal-sh-complit-list__label">
+          <div
+            class="modal-sh-complit-list__label"
+            data-tour-id="ModalShComlitUpdate-ShipmentNumber"
+          >
             <div
               class="modal-sh-complit-list__label-title modal-sh-complit-list__label-title_grey"
             >
@@ -42,6 +45,7 @@
                 WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update
               "
               class="modal-sh-complit-list__calendar"
+              data-tour-id="ModalShComlitUpdate-ActualDate"
             />
           </div>
 
@@ -78,6 +82,7 @@
 
           <ShippedGoodsTable
             class="modal-sh-complit-list__table"
+            data-tour-id="ModalShComlitUpdate-Goods"
             :items="stateNew.goods"
             :update-permission="WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update"
             @unmount-change-user="unmountChooseUser"
@@ -85,7 +90,10 @@
         </ContrastBlock>
 
         <div class="modal-sh-complit-list__row">
-          <ContrastBlock class="modal-sh-complit-list__block">
+          <ContrastBlock
+            class="modal-sh-complit-list__block"
+            data-tour-id="ModalShComlitUpdate-MediaFiles"
+          >
             <div class="modal-sh-complit-list__block-title">Медиа файлы</div>
 
             <AttachFileComponent
@@ -395,6 +403,11 @@ const getGoodsItem = (
     builder: ModelUser;
   }
 ): IShippedItemGoods => {
+  // Основание хранится как имя документа, прикреплённого к этой строке заказа.
+  const basisDocument = shipment.documents?.find(
+    document => document.name === shipment.base
+  );
+
   return {
     id: shipment.id,
     productId: shipment.productId,
@@ -407,6 +420,7 @@ const getGoodsItem = (
     numberOrder: shipment.number_order,
     nameProduct: shipment?.product?.name || '-',
     nameOrder: shipment?.base || '-',
+    basisDocumentId: basisDocument?.id ?? null,
     remaining: shipment.kol,
     shippedByCurrentShipments: shipment.shippedByShComplit,
     totalShipped: shipment.shipped,

@@ -8,77 +8,83 @@ export const calendarMarkModalTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="CalendarMarkModal-Main"]' },
     content: {
-      title: 'Отметка календаря',
-      description: 'Основные элементы модального окна «Отметка календаря».'
-    }
+      title: 'Отметка',
+      description:
+        'В этой форме оформляются отпуска, больничные и другие отметки о рабочем графике сотрудников.'
+    },
+    options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="CalendarMarkModal-Button-KopirovatSsylkuNaOtmetku-1"]'
-    },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-CopyLink"]' },
     content: {
       title: 'Копировать ссылку на отметку',
-      description: 'Выполняет действие «Копировать ссылку на отметку».'
-    }
+      description: 'Копирует ссылку на отметку.'
+    },
+    options: { overlay: { padding: 3 } }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="CalendarMarkModal-Button-UdalitOtmetku-2"]'
-    },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Archive"]' },
     content: {
-      title: 'Удалить отметку',
-      description: 'Выполняет действие «Удалить отметку».'
-    }
+      title: 'Архивировать отметку',
+      description: 'Удаляет отметку из календаря.'
+    },
+    options: { overlay: { padding: 3 } }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="CalendarMarkModal-Field-Naimenovanie-1"]'
-    },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Название, под которым отметка отображается в календаре.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="CalendarMarkModal-Filter-Filtr1-1"]' },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Type"]' },
     content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Тип',
+      description: 'Вид отметки, например отпуск или сокращённый день.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="CalendarMarkModal-Filter-Filtr2-2"]' },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Participants"]' },
     content: {
-      title: 'Фильтр 2',
-      description: 'Фильтрация данных по значению «Фильтр 2».'
+      title: 'Участники',
+      description: 'Сотрудники, для которых отметка отображается в календаре.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="CalendarMarkModal-Field-Primechanie-2"]'
-    },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Dates"]' },
+    content: {
+      title: 'Дата',
+      description: 'Период действия отметки, включая даты начала и окончания.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Note"]' },
     content: {
       title: 'Примечание',
-      description: 'Дополнительное описание содержимого файла'
+      description: 'Описание отметки или служебное примечание к ней.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="CalendarMarkModal-Button-Otmenit-3"]'
-    },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Cancel"]' },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без сохранения изменений.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="CalendarMarkModal-Button-Sohranit-4"]'
-    },
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Create"]' },
+    content: {
+      title: 'Создать',
+      description:
+        'Добавляет отметку в календарь. Для создания нужны наименование, тип, участники и даты.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CalendarMarkModal-Save"]' },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      description: 'Сохраняет изменения отметки и закрывает окно.'
     }
   }
 ];

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalDetal-Main"]';
@@ -13,7 +14,7 @@ export const modalDetalTour: TourStep[] = [
     content: {
       title: 'Краткая информация о детали',
       description:
-        'В карточке можно посмотреть данные детали, её файлы, характеристики детали и заготовки.'
+        'В окне показаны данные и характеристики детали, параметры её заготовки и прикреплённые файлы.'
     }
   },
   {
@@ -21,7 +22,7 @@ export const modalDetalTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование детали. Нажмите значок рядом с названием, чтобы скопировать его.'
+        'Наименование детали. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -31,7 +32,7 @@ export const modalDetalTour: TourStep[] = [
     content: {
       title: 'Обозначение',
       description:
-        'Обозначение детали. Нажмите значок рядом с обозначением, чтобы скопировать его.'
+        'Обозначение детали. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -96,7 +97,7 @@ export const modalDetalTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений детали.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -105,7 +106,7 @@ export const modalDetalTour: TourStep[] = [
     },
     content: {
       title: 'Файлы',
-      description: 'Нажмите на имя файла, чтобы открыть его.'
+      description: 'По нажатию на имя файла открывается файл.'
     }
   },
   {
@@ -115,7 +116,7 @@ export const modalDetalTour: TourStep[] = [
     content: {
       title: 'Выбор файлов',
       description:
-        'Отметьте файлы для печати. Флажок в заголовке столбца выбирает все доступные для печати файлы.'
+        'Флажки отмечают файлы для печати. Флажок в заголовке отмечает все доступные для печати файлы.'
     }
   },
   {
@@ -124,7 +125,7 @@ export const modalDetalTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Отправляет отмеченные файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -195,7 +196,7 @@ export const modalDetalTour: TourStep[] = [
     content: {
       title: 'Принадлежность',
       description:
-        'Изделия и сборочные единицы, в состав которых входит деталь. Раскройте нужную группу, чтобы увидеть номера строк, обозначения и наименования.'
+        'Родительские сущности, в состав которых входит деталь. В раскрытой группе показаны номера строк, обозначения и наименования.'
     }
   },
   {

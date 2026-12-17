@@ -17,7 +17,7 @@ export const modalPTSortTour: TourStep[] = [
     content: {
       title: 'Сортировка ПЗ',
       description:
-        'Подготовьте выбранные позиции для добавления или разделения ПЗ.'
+        'В окне показаны позиции для добавления в ПЗ или разделения ПЗ.'
     }
   }
 ];
@@ -30,15 +30,15 @@ export const getModalPTSortTour = (
   const quantityContent = {
     title: 'СВОЕ кол-во',
     description: isDecomposition
-      ? 'Укажите количество для переноса в новое ПЗ. Максимум указан в столбце «Доступно к планированию по ПЗ».'
-      : 'Укажите количество для добавления в ПЗ. Максимум указан в столбце «Доступно к планированию по ПЗ».'
+      ? 'Количество для переноса в новое ПЗ. Максимум указан в столбце «Доступно к планированию по ПЗ».'
+      : 'Количество для добавления в ПЗ. Максимум указан в столбце «Доступно к планированию по ПЗ».'
   };
 
   const modalDescriptions: Record<string, TourStep['content']> = {
     [`${availablePositionsSelector} [data-tour-id="CommonTable-Column-Stolbec2-2"]`]:
       {
         title: 'Выбор позиций',
-        description: 'Отметьте позиции, которые нужно добавить в ПЗ.'
+        description: 'Флажки отмечают позиции для добавления в ПЗ.'
       },
     [`${availablePositionsSelector} [data-tour-id="CreateProductionTask-AddPositions"]`]:
       {
@@ -48,8 +48,7 @@ export const getModalPTSortTour = (
     [`${selectedPositionsSelector} [data-tour-id="CommonTable-Column-Stolbec2-2"]`]:
       {
         title: 'Удаление позиции',
-        description:
-          'Нажмите на значок корзины, чтобы убрать строку из выбранных позиций.'
+        description: 'Значок корзины убирает строку из выбранных позиций.'
       },
     [`${availablePositionsSelector} ${quantitySelector}`]: quantityContent,
     [`${selectedPositionsSelector} ${quantitySelector}`]: quantityContent

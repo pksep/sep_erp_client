@@ -63,7 +63,7 @@ export const deficitdetalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitDetal-HeadRow-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

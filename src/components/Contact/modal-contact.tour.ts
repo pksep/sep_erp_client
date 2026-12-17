@@ -1,151 +1,193 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalContact-Main"]';
+
 /**
  * @title Контакт
  * @type Modal
  */
 export const modalContactTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalContact-Main"]' },
+    attachTo: { element: modalSelector },
     content: {
       title: 'Контакт',
-      description: 'Основные элементы модального окна «Контакт».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalContact-Field-VvediteFio-1"]' },
-    content: {
-      title: 'Введите ФИО',
-      description: 'Поле «Введите ФИО».'
+      description:
+        'В окне контакта можно посмотреть или обновить ФИО, должность, способы связи и список связанных компаний.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalContact-Field-VvediteDolzhnost-2"]'
+      element: `${modalSelector} [data-tour-id="ModalContact-Field-VvediteFio-1"]`
     },
     content: {
-      title: 'Введите должность',
-      description: 'Поле «Введите должность».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalContact-Field-Pole3-3"]' },
-    content: {
-      title: 'Поле 3',
-      description: 'Поле «Поле 3».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalContact-Button-Otmenit-1"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      title: 'ФИО',
+      description: 'Фамилия, имя и отчество контакта.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalContact-Button-Redaktirovat-2"]'
+      element: `${modalSelector} [data-tour-id="ModalContact-Field-VvediteDolzhnost-2"]`
     },
     content: {
-      title: 'Редактировать',
-      description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalContact-Button-Dobavit-3"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalContact-Button-Otmenit-4"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalContact-Button-Sozdat-5"]' },
-    content: {
-      title: 'Создать',
-      description: 'Добавление новой позиции в справочник.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="RequisiteTable-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="RequisiteTable-Field-Pole1-1"]' },
-    content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="RequisiteTable-Button-Deistvie1-1"]' },
-    content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="RequisiteTable-Button-Dobavit-2"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
+      title: 'Должность',
+      description: 'Должность контакта в компании.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="AttachCompanyComponent-Column-Element-1"]'
+      element: `${modalSelector} [data-tour-id="ModalContact-Attention"]`
+    },
+    content: {
+      title: 'Выделить в поиске',
+      description:
+        'Отметка выделяет контакт в базе и позволяет найти его через фильтр по отметке.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Requisites"]`
+    },
+    content: {
+      title: 'Контактные данные',
+      description: 'В таблице указаны способы связи и другие контактные данные.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="RequisiteTable-Field-Pole1-1"]`
+    },
+    content: {
+      title: 'Значение реквизита',
+      description:
+        'Значение дополнительного реквизита в соответствии с его типом.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="RequisiteTable-OptionalType"]`
+    },
+    content: {
+      title: 'Выбрать тип реквизита',
+      description: 'Тип дополнительного реквизита.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="RequisiteTable-Remove"]`
+    },
+    content: {
+      title: 'Убрать реквизит',
+      description: 'Убирает дополнительный реквизит из карточки.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="RequisiteTable-Button-Dobavit-2"]`
+    },
+    content: {
+      title: 'Добавить реквизит',
+      description:
+        'Добавляет строку с полями типа и значения дополнительного реквизита.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Field-Pole3-3"]`
+    },
+    content: {
+      title: 'Описание/Примечание',
+      description: 'Описание контакта или служебное примечание к нему.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Companies"]`
+    },
+    content: {
+      title: 'Компании',
+      description:
+        'В таблице перечислены компании, связанные с контактом. По двойному нажатию на строку открывается карточка компании.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="AttachCompanyComponent-Column-Element-1"]`
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="AttachCompanyComponent-Column-Naimenovanie-2"]'
+      element: `${modalSelector} [data-tour-id="AttachCompanyComponent-Column-Naimenovanie-2"]`
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Название связанной компании.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="AttachCompanyComponent-Column-Stolbec3-3"]'
+      element: `${modalSelector} [data-tour-id="AttachCompanyComponent-Button-Deistvie1-1"]`
     },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Убрать компанию',
+      description: 'Убирает компанию из списка связанных с контактом.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="AttachCompanyComponent-Button-Deistvie1-1"]'
-    },
-    content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AttachCompanyComponent-Button-DobavitIzBazy-2"]'
+      element: `${modalSelector} [data-tour-id="AttachCompanyComponent-Button-DobavitIzBazy-2"]`
     },
     content: {
       title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
+      description: 'Открывает список компаний для привязки к контакту.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Button-Otmenit-1"]`
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Закрывает карточку контакта.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Button-Redaktirovat-2"]`
+    },
+    content: {
+      title: 'Редактировать',
+      description: 'Открывает поля карточки для изменения.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Button-Otmenit-4"]`
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Отменяет изменения в форме.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Create"]`
+    },
+    content: {
+      title: 'Создать',
+      description: 'Создаёт новый контакт с указанными данными.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalContact-Save"]`
+    },
+    content: {
+      title: 'Сохранить',
+      description: 'Сохраняет изменения в окне контакта.'
     }
   }
 ];

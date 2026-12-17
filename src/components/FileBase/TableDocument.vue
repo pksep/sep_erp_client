@@ -14,6 +14,7 @@
 
     <YTable
       v-permission-disabled="viewPermission"
+      data-tour-id="TableDocument-List"
       :data-testid="`${props.dataTestid}-Table`"
     >
       <template #head>
@@ -48,6 +49,7 @@
             >
               <YCheckbox
                 class="table-document__checkbox"
+                data-tour-id="TableDocument-SelectAll"
                 size="small"
                 :data-testid="`${props.dataTestid}-Checkbox`"
                 :disabled="!Object.values(state.checked).length"

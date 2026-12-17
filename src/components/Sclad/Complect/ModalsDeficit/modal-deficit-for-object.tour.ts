@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 /**
@@ -79,7 +80,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Собрано наборов',
       description:
-        'Cумма собранных наборов для сущности. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
+        'Количество собранных наборов по позиции. По нажатию на значение открывается страница набора в новой вкладке.'
     }
   },
   {
@@ -141,7 +142,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование сущности',
       description:
-        'Название сущности открывает её карточку. У сборок и деталей иконка операций и их количество открывают производственный путь.'
+        'Наименование сущности открывает её карточку. Если для сущности показан значок операций, по нажатию открывается её производственный путь.'
     }
   },
   {
@@ -203,7 +204,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Потребность по заказам склада',
       description:
-        'Потребность по ЗС родителей запущенных в производство. Нажмите на значение, чтобы открыть модальное окно с детализацией потребности.'
+        'Потребность по заказам склада на родительские позиции, запущенные в производство. По нажатию на значение открывается детализация потребности.'
     }
   },
   {
@@ -245,7 +246,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Количество на складе',
       description:
-        'Количество  на складе. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
+        'Количество на складе. По нажатию на значение открывается страница ревизии в новой вкладке.'
     }
   },
   {
@@ -256,7 +257,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'В наборах',
       description:
-        'Сколько единиц уже входит в скомплектованные наборы родителей. Нажмите на значение, чтобы открыть модальное окно наборов по родителям.'
+        'Сколько единиц уже входит в скомплектованные наборы родителей. По нажатию на значение открывается модальное окно наборов по родителям.'
     }
   },
   {
@@ -323,8 +324,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalDeficitForObject-PrintButton"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -333,7 +333,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: 'Открывает выбор столбцов для экспорта таблиц дефицита.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

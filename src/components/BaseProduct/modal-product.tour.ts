@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalProduct-Main"]';
@@ -14,7 +15,7 @@ export const modalProductTour: TourStep[] = [
     content: {
       title: 'Краткая информация об изделии',
       description:
-        'В карточке можно посмотреть данные изделия, его файлы, спецификацию и трудоёмкость.'
+        'В окне можно посмотреть данные изделия, его файлы, спецификацию и трудоёмкость.'
     }
   },
   {
@@ -24,7 +25,7 @@ export const modalProductTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование изделия. Нажмите значок рядом с названием, чтобы скопировать его.'
+        'Наименование изделия. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -34,7 +35,7 @@ export const modalProductTour: TourStep[] = [
     content: {
       title: 'Артикул',
       description:
-        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем. Нажмите значок рядом с артикулом, чтобы скопировать его.'
+        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -100,7 +101,7 @@ export const modalProductTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений изделия.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -109,7 +110,7 @@ export const modalProductTour: TourStep[] = [
     },
     content: {
       title: 'Файлы',
-      description: 'Нажмите на имя файла, чтобы открыть его.'
+      description: 'По нажатию на имя файла открывается файл.'
     }
   },
   {
@@ -119,7 +120,7 @@ export const modalProductTour: TourStep[] = [
     content: {
       title: 'Выбор файлов',
       description:
-        'Отметьте файлы для печати. Флажок в заголовке столбца выбирает все доступные для печати файлы.'
+        'Флажки отмечают файлы для печати. Флажок в заголовке отмечает все доступные для печати файлы.'
     }
   },
   {
@@ -128,15 +129,14 @@ export const modalProductTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Отправляет отмеченные файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
     attachTo: { element: specificationSelector },
     content: {
       title: 'Спецификация',
-      description:
-        'Сборочные единицы, детали, покупные детали и материалы, необходимые для изготовления изделия.'
+      description: 'Дочерние сущности, необходимые для изготовления изделия.'
     }
   },
   {
@@ -154,7 +154,7 @@ export const modalProductTour: TourStep[] = [
     },
     content: {
       title: '№ позиции',
-      description: 'Номер строки или группы в таблице спецификации.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

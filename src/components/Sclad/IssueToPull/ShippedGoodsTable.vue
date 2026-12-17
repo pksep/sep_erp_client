@@ -7,7 +7,7 @@
       <!-- Артикул заказа / подзаказа -->
       <col style="width: 100px" />
 
-      <!-- Наименование заказа / подзаказа -->
+      <!-- Основание заказа / подзаказа -->
       <col style="width: 180px" />
 
       <!-- Наименование изделия -->
@@ -52,7 +52,7 @@
           class="shipped-goods-table__th"
           data-tour-id="ShippedGoodsTable-Column-NaimenovanieZakazaPodzakaza-3"
         >
-          Наименование заказа / подзаказа
+          Основание заказа / подзаказа
         </YTableTh>
 
         <YTableTh
@@ -135,9 +135,17 @@
             {{ item.designation }}
           </YTableTd>
 
-          <!-- Наименование заказа / подзаказа -->
+          <!-- Основание заказа / подзаказа -->
           <YTableTd class="shipped-goods-table__td">
-            {{ item.nameOrder }}
+            <button
+              v-if="item.basisDocumentId !== null"
+              class="link shipped-goods-table__basis-link"
+              type="button"
+              @click="state.selectedDocumentId = item.basisDocumentId"
+            >
+              {{ item.nameOrder }}
+            </button>
+            <template v-else>{{ item.nameOrder }}</template>
           </YTableTd>
 
           <!-- Наименование изделия -->
@@ -208,6 +216,12 @@
       </YTableRow>
 
       <Teleport to="body">
+        <ModalOpenFile
+          :open="state.selectedDocumentId !== null"
+          :parametrs="state.selectedDocumentId"
+          @unmount-close="state.selectedDocumentId = null"
+        />
+
         <ModalProduct
           :id="state.selectedProductId"
           :open="state.isShowProductModal"
@@ -227,6 +241,7 @@
 
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import {
   IShippedGoodsTableEmit,
   IShippedGoodsTableProps,
@@ -253,12 +268,14 @@ const state = reactive<{
   isShowProductModal: boolean;
   isShowUserModal: boolean;
   selectedProductId: number | null;
+  selectedDocumentId: number | null;
   mutableProductId: number | null;
   mutableUser: TShippedItemUser | null;
 }>({
   isShowProductModal: false,
   isShowUserModal: false,
   selectedProductId: null,
+  selectedDocumentId: null,
   mutableProductId: null,
   mutableUser: null
 });
@@ -357,5 +374,15 @@ th.shipped-goods-table__th {
 
 .shipped-goods-table__user {
   justify-content: center;
+}
+
+.shipped-goods-table__basis-link {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 </style>

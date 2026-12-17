@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -117,7 +118,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
@@ -126,7 +127,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество изделий в задаче на отгрузку.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {
@@ -156,7 +157,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Основание',
       description:
-        'Документ, на основании которого создана задача на отгрузку. Нажмите на основание, чтобы открыть документ.'
+        'Документ, на основании которого создана задача на отгрузку. По нажатию на основание открывается документ.'
     }
   },
   {
@@ -175,7 +176,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Уровень комплектации',
       description:
-        'Средний процент покрытия потребности в комплектующих и материалах для количества из задачи на отгрузку. Для каждой позиции учитывается свободный остаток в пределах потребности.'
+        'Средний процент покрытия потребности в дочерних сущностях для количества из задачи на отгрузку. Для каждой позиции учитывается свободный остаток в пределах потребности.'
     }
   },
   {
@@ -185,7 +186,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Текущий статус задачи на отгрузку. Нажмите на статус, чтобы установить или снять «Готово к отгрузке». Готовность доступна при наличии свободного количества изделий, не закреплённого за другими задачами.'
+        'Текущий статус задачи на отгрузку. По нажатию на статус можно установить или снять «Готово к отгрузке». Готовность доступна при наличии свободного количества изделий, не закреплённого за другими задачами.'
     }
   },
   {
@@ -195,7 +196,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Кол-во готовое к отгрузке',
       description:
-        'Количество изделий, закреплённое за задачей для отгрузки. В статусе «Готово к отгрузке» нажмите «Добавить» или число, чтобы изменить количество в пределах потребности и свободного остатка.'
+        'Количество изделий, закреплённое за задачей. В статусе «Готово к отгрузке» «Добавить» или число открывают изменение количества в пределах потребности и свободного остатка.'
     }
   },
   {
@@ -225,7 +226,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Дата планируемой фактической отгрузки',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#warehouse-readines-date" target="_blank" rel="noopener noreferrer" class="link">Дата</a>, к которой изделие должно быть готово для передачи на склад. Нажмите на дату, чтобы изменить срок.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#warehouse-readines-date" target="_blank" rel="noopener noreferrer" class="link">Дата</a>, к которой изделие должно быть готово для передачи на склад. По нажатию на дату можно изменить срок.'
     }
   },
   {
@@ -273,7 +274,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Комментарии',
       description:
-        'Комментарии и вложения по задаче на отгрузку. Нажмите на ячейку, чтобы открыть комментарии.'
+        'Комментарии и вложения по задаче на отгрузку. По нажатию на ячейку открываются комментарии.'
     }
   },
   {
@@ -330,8 +331,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -340,8 +340,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

@@ -12,7 +12,7 @@ export const modalAllProductTour: TourStep[] = [
     attachTo: { element: modalSelector },
     content: {
       title: 'Выбрать изделие',
-      description: 'Выберите изделие, к которому нужно прикрепить файл.'
+      description: 'В окне выбирается изделие для привязки файла.'
     }
   },
   {
@@ -20,7 +20,7 @@ export const modalAllProductTour: TourStep[] = [
     content: {
       title: 'Таблица изделий',
       description:
-        'Нажмите на строку, чтобы выделить изделие. Повторный щелчок по строке снимает выбор.'
+        'По нажатию на строку выделяется изделие. Повторный щелчок по строке снимает выбор.'
     }
   },
   {
@@ -57,8 +57,7 @@ export const modalAllProductTour: TourStep[] = [
     },
     content: {
       title: 'Поиск изделий',
-      description:
-        'Поиск по обозначению, артикулу и наименованию изделия. Нажмите Enter, чтобы применить поиск.'
+      description: 'Поиск по обозначению, артикулу и наименованию изделия.'
     }
   },
   {

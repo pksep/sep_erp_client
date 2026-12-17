@@ -1,15 +1,37 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Норма времени операции
+ * @title Норма времени по операциям
  * @type Modal
  */
 export const modalNormTimeOperationTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalNormTimeOperation-Main"]' },
     content: {
-      title: 'Норма времени операции',
-      description: 'Основные элементы модального окна «Норма времени операции».'
+      title: 'Норма времени по операциям',
+      description:
+        'В этом окне показано, сколько времени по технологическому процессу требуется на каждую операцию для одной штуки.'
+    },
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalNormTimeOperation-OperationsTable"]'
+    },
+    content: {
+      title: 'Операции технологического процесса',
+      description:
+        'Каждая строка содержит наименование операции и её норму времени.'
     }
   },
   {
@@ -18,7 +40,8 @@ export const modalNormTimeOperationTour: TourStep[] = [
     },
     content: {
       title: 'Операция',
-      description: 'Операция для текущей записи.'
+      description:
+        'Наименование операции в технологическом процессе выбранной позиции.'
     }
   },
   {
@@ -27,7 +50,8 @@ export const modalNormTimeOperationTour: TourStep[] = [
     },
     content: {
       title: 'Норма времени, чч:мм',
-      description: 'Норма времени, чч:мм для текущей записи.'
+      description:
+        'Подготовительное, вспомогательное и основное время на одну штуку, сложенные и показанные в часах и минутах.'
     }
   }
 ];

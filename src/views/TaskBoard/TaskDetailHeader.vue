@@ -4,7 +4,7 @@
       <YButton
         aria-label="Свернуть/развернуть"
         class="task-modal__expand-btn"
-        data-tour-id="ModalTask-Button-Deistvie1-1"
+        data-tour-id="TaskDetailHeader-Expand"
         type="secondary"
         :data-testid="`${dataTestid}-ExpandBtn`"
         @click="emit('toggle-expanded')"
@@ -30,10 +30,10 @@
       >
         <YButton
           class="task-modal__header-action"
-          data-tour-id="ModalTask-Button-Deistvie3-3"
           type="secondary"
           :aria-label="shareHint"
           :data-testid="`${dataTestid}-LinkBtn`"
+          :data-tour-id="disabled ? undefined : 'TaskDetailHeader-Share'"
           :disabled="disabled"
           @click.stop="emit('share')"
         >

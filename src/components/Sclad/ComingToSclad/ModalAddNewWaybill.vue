@@ -148,6 +148,7 @@
             <ComingTable
               v-if="props.type !== WaybilTypeComingEnums.provider"
               class="modal-add-new-waybill__table"
+              data-tour-id="ModalAddNewWaybill-ProductionPositions"
               :comings="state.allComing"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
               :hide-ids="choosedIdsComing"
@@ -227,6 +228,7 @@
         <div
           v-if="isExitsChoosedItems"
           class="modal-add-new-waybill__block"
+          data-tour-id="ModalAddNewWaybill-SelectedPositions"
           :data-testid="`${dataTestid}-Main-TableWrapper-Block`"
         >
           <div

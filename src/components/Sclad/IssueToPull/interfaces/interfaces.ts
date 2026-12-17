@@ -33,6 +33,7 @@ export interface IShippedItemGoods extends ITableItemState {
   numberOrder: string;
   designation: string;
   nameOrder: string;
+  basisDocumentId: number | null;
   nameProduct: string;
   shippedByCurrentShipments: number;
   totalShipped: number;

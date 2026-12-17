@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -6,13 +7,21 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalAttachFileComponentTour: TourStep[] = [
   {
-    attachTo: {
-      element: '[data-tour-id="ModalAttachFileComponent-Main"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalAttachFileComponent-Main"]' },
     content: {
       title: 'Библиотека документов',
-      description:
-        'Изображения, документы и другие вложения, связанные с сущностью.'
+      description: 'В окне собраны прикреплённые файлы.'
+    },
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
     }
   },
   {
@@ -22,8 +31,18 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Предпросмотр файлов',
+      description: 'Показывает выбранное вложение. Стрелки переключают файлы.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAttachFileComponent-Main"] [data-tour-id="TableDocument-List"]'
+    },
+    content: {
+      title: 'Список вложений',
       description:
-        'Изображения, документы и другие вложения сущности. Стрелки переключают файлы.'
+        'В таблице перечислены прикреплённые файлы. По нажатию на имя файла открывается его карточка.'
     }
   },
   {
@@ -32,8 +51,8 @@ export const modalAttachFileComponentTour: TourStep[] = [
         '[data-tour-id="ModalAttachFileComponent-Main"] [data-tour-id="TableDocument-Column-Element-1"]'
     },
     content: {
-      title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений.'
+      title: '№',
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -43,17 +62,18 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Файлы',
-      description: 'Нажмите на имя файла, чтобы открыть его.'
+      description: 'Имя прикреплённого файла с расширением.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalAttachFileComponent-Main"] [data-tour-id="TableDocument-Column-Stolbec3-3"]'
+        '[data-tour-id="ModalAttachFileComponent-Main"] [data-tour-id="TableDocument-SelectAll"]'
     },
     content: {
       title: 'Выбор файлов',
-      description: 'Отметьте все файлы или отдельные вложения для печати.'
+      description:
+        'Флажки отмечают файлы для печати или открепления. Флажок в заголовке отмечает все доступные файлы.'
     }
   },
   {
@@ -63,7 +83,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Печать файлов',
-      description: 'Отправьте выбранные изображения или PDF-файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -73,7 +93,8 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'В архив',
-      description: 'Исключите выбранные вложения из записи сущности.'
+      description:
+        'Убирает отмеченные файлы из списка вложений. Файлы остаются в базе.'
     }
   },
   {
@@ -83,7 +104,8 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Загрузка файлов',
-      description: 'Добавляет файл с компьютера к сущности.'
+      description:
+        'Область загрузки прикрепляет файлы, перетащенные или выбранные на устройстве.'
     }
   },
   {
@@ -93,7 +115,7 @@ export const modalAttachFileComponentTour: TourStep[] = [
     },
     content: {
       title: 'Добавить из базы',
-      description: 'Открывает базу файлов для привязки документов.'
+      description: 'Открывает базу файлов для выбора вложений.'
     }
   }
 ];

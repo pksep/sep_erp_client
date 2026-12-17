@@ -18,7 +18,6 @@
           >
             <th
               class="table-yui-kit__th"
-              data-tour-id="RequisiteTable-Column-Stolbec1-1"
               width="175"
               :class="{
                 'selected-th':
@@ -29,6 +28,12 @@
               <YDropdown
                 v-if="!requisite.disabled && editable"
                 :data-testid="`${props.dataTestid}-TypeDropdown`"
+                :data-tour-id="
+                  i ===
+                  state.requisitesWithDisabled.findIndex(item => !item.disabled)
+                    ? 'RequisiteTable-OptionalType'
+                    : undefined
+                "
                 :default-option="requisiteLabel[requisite.title.type]"
                 :options="Object.values(requisiteLabel)"
                 @change="item => selectTypeRequisite(item, i)"
@@ -67,10 +72,17 @@
               >
                 <YButton
                   class="table-yui-kit__td__delete-button"
-                  data-tour-id="RequisiteTable-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-DeleteButton`"
+                  :data-tour-id="
+                    i ===
+                    state.requisitesWithDisabled.findIndex(
+                      item => !item.disabled
+                    )
+                      ? 'RequisiteTable-Remove'
+                      : undefined
+                  "
                   :disabled="requisite.disabled"
                   @click="deleteRequisite(i)"
                 >

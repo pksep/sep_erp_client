@@ -1,65 +1,83 @@
 import type { TourStep } from '@/stores/onboarding';
 
+const modalSelector = '[data-tour-id="ModalListWaybillProviders"]';
+
 /**
- * @title Список накладных поставщиков
+ * @title Список поставщиков
  * @type Modal
  */
 export const modalListWayBillProvidersTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalListWaybillProviders"]' },
+    attachTo: { element: modalSelector },
     content: {
-      title: 'Список накладных поставщиков',
-      description:
-        'Основные элементы модального окна «Список накладных поставщиков».'
+      title: 'Список поставщиков',
+      description: 'В окне выбирается поставщик для приходной накладной.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalListWaybillProviders-Button-Cancel"]'
+      element: `${modalSelector} [data-tour-id="ModalListWaybillProviders-Table"]`
     },
     content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      title: 'Таблица поставщиков',
+      description:
+        'В таблице показаны компании, доступные для оформления прихода от поставщика.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalListWaybillProviders-Button-Add"]'
+      element: `${modalSelector} [data-tour-id="BuyersTable-Column-Stolbec1-1"]`
     },
     content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BuyersTable-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Выбор поставщика',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Флажок отмечает одного поставщика. Выбор другой строки заменяет предыдущий.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BuyersTable-Column-Naimenovanie-2"]' },
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="BuyersTable-Column-Naimenovanie-2"]`
+    },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BuyersTable-Column-TipKompanii-3"]' },
-    content: {
-      title: 'Тип компании',
-      description: 'Тип компании для текущей записи.'
+      description: 'Название компании-поставщика.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"]'
+      element: `${modalSelector} [data-tour-id="BuyersTable-Column-TipKompanii-3"]`
+    },
+    content: {
+      title: 'Тип компании',
+      description: 'Типы, указанные в окне компании.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"]`
     },
     content: {
       title: 'Поиск по наименованию',
-      description: 'Фильтрация данных по значению «Поиск по наименованию».'
+      description: 'Поиск по наименованию и ИНН поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListWaybillProviders-Button-Cancel"]`
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Закрывает список без применения выбора.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListWaybillProviders-Button-Add"]`
+    },
+    content: {
+      title: 'Добавить',
+      description:
+        'Подставляет поставщика в форму прихода. После выбора в форме доступны заказы этой компании.'
     }
   }
 ];

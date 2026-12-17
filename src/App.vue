@@ -37,9 +37,6 @@
           v-if="tourStepHighlights.length"
           aria-label="Быстрый переход по шагам тура"
           class="tour-step-highlights"
-          :style="{
-            clipPath: `inset(${tourHighlightTopBoundary}px 0 0 0)`
-          }"
         >
           <button
             v-for="highlight in tourStepHighlights"
@@ -98,11 +95,14 @@
               </YButton>
 
               <YButton
-                id="tour-next-btn"
+                v-if="hasNextVisibleTourStep(index)"
                 class="base-tour__button"
                 @click="goToNextVisibleTourStep(index)"
               >
-                {{ hasNextVisibleTourStep(index) ? 'Далее' : 'Закрыть' }}
+                Далее
+              </YButton>
+              <YButton v-else class="base-tour__button" @click="onFinish">
+                Закрыть
               </YButton>
             </div>
           </div>
@@ -137,7 +137,6 @@ const themeStore = useThemeStore();
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
 const tourStepHighlights = ref<ITourStepHighlight[]>([]);
-const tourHighlightTopBoundary = ref(0);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
 const TOUR_TARGET_VISIBILITY_TOLERANCE = 1;
 const TOUR_TABLE_HEADER_HIGHLIGHT_INSET = 1;
@@ -152,6 +151,7 @@ const CLIPPING_OVERFLOW_VALUES = new Set([
 ]);
 const TOUR_SCROLLABLE_OVERFLOW_VALUES = new Set(['auto', 'overlay', 'scroll']);
 let tourStepHighlightAnimationFrame: number | null = null;
+let tourEnterPressed = false;
 
 // Инициализируем тему на уровне приложения, чтобы восстановить ее до загрузки вложенных компонентов.
 themeStore.initTheme();
@@ -197,15 +197,15 @@ const getTourTargetVisibleBounds = (
   // Скрытые через display или пустые цели не участвуют в навигации тура.
   if (rect.width <= 0 || rect.height <= 0) return null;
 
-  // Начальная видимая область совпадает с viewport браузера.
+  // Шапка ERP перекрывает страницу, а нативное модальное окно находится над ней.
+  const modalDialog = element.closest('dialog:modal');
   const bounds: ITourTargetVisibleBounds = {
     bottom: window.innerHeight,
     left: 0,
     right: window.innerWidth,
-    top: getTourHeaderBottom()
+    top: modalDialog ? 0 : getTourHeaderBottom()
   };
   // Модальное окно в верхнем слое не обрезается внешними DOM-контейнерами.
-  const modalDialog = element.closest('dialog:modal');
   let parent = element === modalDialog ? null : element.parentElement;
 
   while (parent) {
@@ -437,13 +437,9 @@ const refreshTourStepHighlights = (): void => {
   // После закрытия тура вспомогательный слой должен исчезнуть сразу.
   if (!onboardingStore.isTourRunning) {
     tourStepHighlights.value = [];
-    tourHighlightTopBoundary.value = 0;
 
     return;
   }
-
-  // Верхняя маска не позволяет рамкам попасть в область хедера top-layer диалога.
-  tourHighlightTopBoundary.value = getTourHeaderBottom();
 
   // Координаты пересчитываются из актуального DOM после scroll или resize.
   tourStepHighlights.value = createTourStepHighlights();
@@ -724,8 +720,27 @@ const goToPreviousVisibleTourStep = async (index: number) => {
   }
 };
 
-const goToNextVisibleTourStep = async (index: number) => {
+/** Продвигает активный тур и завершает его после последнего видимого шага. */
+const goToNextVisibleTourStep = async (index: number): Promise<void> => {
+  const tour = onboardingStore.activeTour;
+  if (!onboardingStore.isTourRunning || index !== onboardingStore.currentStep)
+    return;
+
+  // «Закрыть» завершает тур сразу, без ожидания следующей цели.
+  if (!hasNextVisibleTourStep(index)) {
+    onFinish();
+    return;
+  }
+
   const nextIndex = await resolveVisibleTourStepIndex(index + 1, 1);
+
+  // Результат ожидания относится только к тому туру и шагу, с которых начался переход.
+  if (
+    !onboardingStore.isTourRunning ||
+    onboardingStore.activeTour !== tour ||
+    onboardingStore.currentStep !== index
+  )
+    return;
 
   if (nextIndex === -1) {
     onFinish();
@@ -736,44 +751,44 @@ const goToNextVisibleTourStep = async (index: number) => {
   onboardingStore.currentStep = nextIndex;
 };
 
-const handleGlobalKeydown = (event: KeyboardEvent) => {
-  if (onboardingStore.isTourRunning) {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
+/** Выполняет туровую навигацию и блокирует действие клавиши под туром. */
+const handleGlobalKeydown = (event: KeyboardEvent): void => {
+  // Новый Enter после потери фокуса начинает независимое нажатие.
+  if (event.key === 'Enter' && !event.repeat) tourEnterPressed = false;
 
-      // Программно нажимаем кнопку "Далее" / "Закрыть", чтобы запустить всю нативную логику
-      const nextBtn = document.getElementById('tour-next-btn');
-      if (nextBtn) {
-        nextBtn.click();
-      }
-    }
+  if (
+    (!onboardingStore.isTourRunning &&
+      !(event.key === 'Enter' && tourEnterPressed)) ||
+    !['Enter', 'Escape', 'ArrowLeft', 'ArrowRight'].includes(event.key)
+  )
+    return;
 
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
+  // Одно нажатие Enter выполняет один переход либо закрывает последний шаг.
+  event.preventDefault();
+  event.stopImmediatePropagation();
 
-      onFinish();
-    }
+  if (event.key === 'Enter') {
+    tourEnterPressed = true;
+    if (event.repeat) return;
   }
 
-  if (event.key === 'ArrowLeft') {
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-
-    goToPreviousVisibleTourStep(onboardingStore.currentStep);
+  if (event.key === 'Escape') {
+    onFinish();
+  } else if (event.key === 'ArrowLeft') {
+    void goToPreviousVisibleTourStep(onboardingStore.currentStep);
+  } else {
+    void goToNextVisibleTourStep(onboardingStore.currentStep);
   }
+};
 
-  if (event.key === 'ArrowRight') {
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
+/** Не передаёт кнопке под туром отпускание Enter, обработанного туром. */
+const handleTourKeyup = (event: KeyboardEvent): void => {
+  if (event.key !== 'Enter' || !tourEnterPressed) return;
 
-    goToNextVisibleTourStep(onboardingStore.currentStep);
-  }
+  // После закрытия диалога фокус уже мог вернуться на кнопку помощи.
+  tourEnterPressed = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
 };
 
 // Глобальный слушатель: при выполнении тура, предотвращает закрытие модального окна при клике на
@@ -794,7 +809,11 @@ const handleTourClick = (event: Event) => {
   }
 };
 
-const onFinish = () => {
+/** Закрывает тур и освобождает верхний слой для исходного окна. */
+const onFinish = (): void => {
+  // Библиотека также отправляет finish при очистке уже остановленного тура.
+  if (!onboardingStore.isTourRunning) return;
+
   onboardingStore.stopTour();
   // Безопасность: убедимся, что диалог закрыт
   if (tourDialog.value?.open) {
@@ -806,7 +825,6 @@ watch(
   () => onboardingStore.isTourRunning,
   async val => {
     if (val) {
-      window.addEventListener('keydown', handleGlobalKeydown, true);
       document.addEventListener('wheel', handleTourWheel, {
         capture: true,
         passive: false
@@ -827,7 +845,6 @@ watch(
       await setVisibleTourStep(0, 1);
       scheduleTourStepHighlightsRefresh();
     } else {
-      window.removeEventListener('keydown', handleGlobalKeydown, true);
       document.removeEventListener('wheel', handleTourWheel, true);
       window.removeEventListener('resize', scheduleTourStepHighlightsRefresh);
       document.removeEventListener(
@@ -836,7 +853,6 @@ watch(
         true
       );
       tourStepHighlights.value = [];
-      tourHighlightTopBoundary.value = 0;
       finish();
       // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
       if (tourDialog.value?.open) {
@@ -848,6 +864,8 @@ watch(
 
 onMounted(() => {
   restoreShowMessages();
+  window.addEventListener('keydown', handleGlobalKeydown, true);
+  window.addEventListener('keyup', handleTourKeyup, true);
   // Фаза захвата, чтобы мы перехватывали до обработчиков компонентов
   document.addEventListener('click', handleTourClick, true);
   document.addEventListener('mousedown', handleTourClick, true);
@@ -855,6 +873,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown, true);
+  window.removeEventListener('keyup', handleTourKeyup, true);
   document.removeEventListener('wheel', handleTourWheel, true);
   window.removeEventListener('resize', scheduleTourStepHighlightsRefresh);
   document.removeEventListener(

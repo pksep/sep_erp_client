@@ -27,6 +27,7 @@
             <YCheckbox
               v-if="!props.getOne"
               data-testid="UserTableList-Thead-InputCheckbox"
+              data-tour-id="UserTableList-SelectAll"
               size="small"
               :model-value="state.checkUserList.size === state.getUsers.length"
               @change="checkAll"
@@ -87,6 +88,11 @@
             <YCheckbox
               data-testid="UserTableList-Tbody-CheckboxInput"
               size="small"
+              :data-tour-id="
+                user.id === state.getUsers[0]?.id
+                  ? 'UserTableList-SelectUser'
+                  : undefined
+              "
               :model-value="state.checkUserList.has(user.id)"
               @click.stop
               @update:model-value="() => getCheckUser(user)"

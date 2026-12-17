@@ -32,7 +32,7 @@ export const priceHorsPageTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="PriceHorsTable-Column-Znachenie-3"]' },
     content: {
       title: 'Значение',
-      description: 'Введите стоимость одного нормо-часа в поле под заголовком.'
+      description: 'Стоимость одного нормо-часа.'
     }
   },
   {

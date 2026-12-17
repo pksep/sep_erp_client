@@ -42,7 +42,10 @@
             </div>
           </ContrastBlock>
 
-          <div class="waybill-template-modal__block">
+          <div
+            class="waybill-template-modal__block"
+            data-tour-id="WaybillTemplateModal-Field-Pole1-1"
+          >
             <div class="waybill-template-modal__block-title">
               Описание/Примечание
             </div>
@@ -50,7 +53,6 @@
             <YTextarea
               v-model="state.description"
               class="waybill-template-modal__description minor"
-              data-tour-id="WaybillTemplateModal-Field-Pole1-1"
               :placeholder
               :readonly="!isEdit"
             />

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -49,8 +50,8 @@ export const addOrderTour: TourStep[] = [
       element: '[data-tour-id="AddOrder-Field-VveditePrimechanie-1"]'
     },
     content: {
-      title: 'Введите Примечание',
-      description: 'Поле «Введите Примечание».'
+      title: 'Примечание',
+      description: 'Примечание к заказу покупателя.'
     }
   },
   {
@@ -75,7 +76,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -97,7 +98,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -125,7 +126,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Pechat-3"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printFile
     }
   },
   {
@@ -187,8 +188,8 @@ export const addOrderTour: TourStep[] = [
       element: '[data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"]'
     },
     content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
+      title: 'Наименование',
+      description: 'Наименование прикреплённого файла.'
     }
   },
   {
@@ -225,7 +226,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -250,7 +251,8 @@ export const addOrderTour: TourStep[] = [
     },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия для текущей записи.'
+      description:
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
@@ -259,7 +261,7 @@ export const addOrderTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Потребность по заказам покупателя для текущей записи.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {
@@ -363,7 +365,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ShipmentComplect-Button-Pechat-2"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: `${tourActionDescriptions.printDirectly} В печатную форму попадёт комплектация заказа.`
     }
   },
   {
@@ -372,7 +374,7 @@ export const addOrderTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -497,12 +499,17 @@ export const addOrderTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ButtonSaveAndCancel-Button-Pechat-3"]'
-    },
+    attachTo: { element: '[data-tour-id="AddOrder-Card-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения изменений заказа.`
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="AddOrder-Card-ExcelExport"]' },
+    content: {
+      title: 'Экспорт в Excel',
+      description: `${tourActionDescriptions.exportWithColumns} Доступно после сохранения изменений заказа.`
     }
   },
   {
@@ -555,7 +562,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="PrintComplect-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -672,7 +679,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalTechProcess-Column-Element-2"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -782,8 +789,9 @@ export const addOrderTour: TourStep[] = [
       element: '[data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"]'
     },
     content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
+      title: 'Описание/Примечание',
+      description:
+        'Описание технологического процесса или служебное примечание к нему.'
     }
   },
   {
@@ -815,7 +823,7 @@ export const addOrderTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Pechat-7"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения изменений технологического процесса.`
     }
   },
   {

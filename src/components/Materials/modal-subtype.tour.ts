@@ -1,12 +1,16 @@
 ﻿import type { TourStep } from '@/stores/onboarding';
 
+/**
+ * @title Подтип материала
+ * @type Modal
+ */
 export const modalSubtypeTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalSubtype-Main"]' },
     content: {
       title: 'Подтип материала',
       description:
-        'В этом модальном окне настраивается подтип материала и его постоянные характеристики.'
+        'В окне настраивается подтип материала и его постоянные характеристики.'
     }
   },
   {

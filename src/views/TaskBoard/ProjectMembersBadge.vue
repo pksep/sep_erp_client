@@ -10,7 +10,7 @@
   >
     <button
       class="project-members-badge__trigger"
-      data-tour-id="ProjectMembersBadge-Button-Uchastnikov-1"
+      data-tour-id="ProjectMembersBadge-Members"
       type="button"
       :aria-describedby="isOpen ? popoverId : undefined"
       :aria-label="`Показать участников проекта: ${props.count}`"

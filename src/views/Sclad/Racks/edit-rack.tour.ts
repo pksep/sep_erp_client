@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -10,7 +11,7 @@ export const editRackTour: TourStep[] = [
     content: {
       title: 'Редактирование стеллажа',
       description:
-        'Измените размеры стеллажа и расположение ячеек, затем сохраните изменения. Здесь также можно напечатать этикетки ячеек.'
+        'Форма редактирования размеров стеллажа и расположения ячеек. Доступна печать этикеток.'
     }
   },
   {
@@ -20,7 +21,7 @@ export const editRackTour: TourStep[] = [
     },
     content: {
       title: 'Глубина',
-      description: 'Глубина стеллажа. Введите значение не меньше 1.'
+      description: 'Глубина стеллажа. Минимальное значение — 1.'
     }
   },
   {
@@ -64,7 +65,7 @@ export const editRackTour: TourStep[] = [
     content: {
       title: 'Ширина ячеек',
       description:
-        'Ширина ячеек в выбранном столбце. Значение применяется ко всем рядам этого столбца. Введите значение не меньше 1.'
+        'Ширина ячеек выбранного столбца. Значение от 1 применяется ко всем рядам столбца.'
     }
   },
   {
@@ -74,7 +75,7 @@ export const editRackTour: TourStep[] = [
     },
     content: {
       title: 'Высота ряда',
-      description: 'Высота выбранного ряда. Введите значение не меньше 1.'
+      description: 'Высота выбранного ряда. Минимальное значение — 1.'
     }
   },
   {
@@ -115,7 +116,7 @@ export const editRackTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Печать этикеток с адресами и QR-кодами ячеек стеллажа.'
+      description: `${tourActionDescriptions.printDirectly} В печатную форму попадут этикетки с адресами и QR-кодами ячеек стеллажа.`
     }
   },
   {

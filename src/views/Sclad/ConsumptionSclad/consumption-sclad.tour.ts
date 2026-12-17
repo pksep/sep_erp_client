@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -65,7 +66,7 @@ export const consumptionScladTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -145,8 +146,7 @@ export const consumptionScladTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ConsumptionSclad-Button-Pechat-1"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -155,8 +155,7 @@ export const consumptionScladTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Выгружает расходы со склада в Excel с выбранными столбцами и фильтрами.'
+      description: `${tourActionDescriptions.exportWithColumns} В файл попадут расходы по текущим фильтрам.`
     }
   }
 ];

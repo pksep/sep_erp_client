@@ -5,16 +5,14 @@ export const inventoryTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseInventary-Main"]' },
     content: {
       title: 'База техники и инвентаря',
-      description:
-        'Раздел для учета компьютерной техники, офисного оборудования и прочего инвентаря предприятия.'
+      description: 'Раздел для учёта непроизводственных сущностей предприятия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Отметка',
-      description:
-        'Фильтр отображает только позиции, отмеченные пользователем как требующие внимания.'
+      description: 'Фильтрует по отмеченным единицам техники и инвентаря.'
     }
   },
   {
@@ -28,7 +26,7 @@ export const inventoryTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseInventary-TableType-Search"]' },
     content: {
       title: 'Поиск по типу',
-      description: 'Поиск по категориям оборудования и инвентаря.'
+      description: 'Поиск по категориям сущностей.'
     }
   },
   {
@@ -58,7 +56,7 @@ export const inventoryTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseInventary-TableEntity-Search"]' },
     content: {
       title: 'Поиск',
-      description: 'Поиск по наименованию оборудования или инвентаря.'
+      description: 'Поиск по наименованию сущности.'
     }
   },
   {
@@ -73,7 +71,7 @@ export const inventoryTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseInventary-CreateBtn"]' },
     content: {
       title: 'Создать',
-      description: 'Добавление новой единицы оборудования или инвентаря.'
+      description: 'Открывает создание сущности.'
     }
   },
   {

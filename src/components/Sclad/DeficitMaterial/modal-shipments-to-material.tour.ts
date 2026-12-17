@@ -8,8 +8,27 @@ export const modalShipmentsToMaterialTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToMaterial-Main"]' },
     content: {
-      title: 'Отгрузки по материалу',
-      description: 'Основные элементы модального окна «Отгрузки по материалу».'
+      title: 'Список заказов',
+      description:
+        'В окне собраны заказы покупателей, для выполнения которых требуется выбранный материал.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipmentsToMaterial-Material"]' },
+    content: {
+      title: 'Материал',
+      description:
+        'Наименование материала, по которому показаны заказы. Значок копирования позволяет скопировать текст.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToMaterial-OrdersTable"]'
+    },
+    content: {
+      title: 'Заказы покупателей',
+      description:
+        'В таблице показаны заказы и даты плановой отгрузки. По нажатию на строку открывается карточка заказа.'
     }
   },
   {
@@ -18,7 +37,7 @@ export const modalShipmentsToMaterialTour: TourStep[] = [
     },
     content: {
       title: '№ Заказа',
-      description: 'Номер заказа.'
+      description: 'Номер заказа покупателя.'
     }
   },
   {
@@ -26,8 +45,8 @@ export const modalShipmentsToMaterialTour: TourStep[] = [
       element: '[data-tour-id="ModalShipmentsToMaterial-Column-DataZakaza-2"]'
     },
     content: {
-      title: 'Дата заказа',
-      description: 'Дата заказа для текущей записи.'
+      title: 'Дата Заказа',
+      description: 'Дата оформления заказа покупателя.'
     }
   },
   {
@@ -37,7 +56,7 @@ export const modalShipmentsToMaterialTour: TourStep[] = [
     },
     content: {
       title: 'Дата план. отгрузки',
-      description: 'Дата план. отгрузки для текущей записи.'
+      description: 'Дата, на которую запланирована отгрузка заказа покупателю.'
     }
   },
   {
@@ -47,7 +66,8 @@ export const modalShipmentsToMaterialTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во Изделий на Заказ',
-      description: 'Необходимое количество сущностей на заказ.'
+      description:
+        'Количество выбранного материала, необходимое для выполнения заказа.'
     }
   }
 ];

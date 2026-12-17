@@ -9,6 +9,7 @@
         v-if="!props.readOnly"
         v-permission-disabled="PROJECTS_PERMISSIONS.create"
         class="task-time__add-btn"
+        data-tour-id="TaskTime-Add"
         size="small"
         type="primary"
         :data-testid="`${props.dataTestid}-AddBtn`"

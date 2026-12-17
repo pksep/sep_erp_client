@@ -70,7 +70,10 @@
         </div>
 
         <div class="modal-need-shipments-to-sclad__block">
-          <YTable class="modal-need-shipments-to-sclad__table">
+          <YTable
+            class="modal-need-shipments-to-sclad__table"
+            data-tour-id="ModalNeedShipmentsToSclad-ParentsTable"
+          >
             <template #head>
               <YHeadTableRow class="modal-need-shipments-to-sclad__head-row">
                 <YTableTh

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -85,14 +86,14 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityPies"]' },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество изделий в задаче на отгрузку.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {
@@ -116,7 +117,7 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Основание',
       description:
-        'Документ, на основании которого создана задача на отгрузку. Нажмите на основание, чтобы открыть документ.'
+        'Документ, на основании которого создана задача на отгрузку. По нажатию на основание открывается документ.'
     }
   },
   {
@@ -133,7 +134,7 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Уровень комплектации',
       description:
-        'Средний процент покрытия потребности в комплектующих и материалах для количества из задачи на отгрузку. Для каждой позиции учитывается свободный остаток в пределах потребности.'
+        'Средний процент покрытия потребности в дочерних сущностях для количества из задачи на отгрузку. Для каждой позиции учитывается свободный остаток в пределах потребности.'
     }
   },
   {
@@ -189,16 +190,14 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

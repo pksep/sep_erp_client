@@ -12,7 +12,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     content: {
       title: 'Техника и инвентарь',
       description:
-        'Выберите позицию из справочника непроизводственной техники и инвентаря, чтобы привязать к ней файл.'
+        'В окне выбирается сущность из справочника для привязки файла.'
     }
   },
   {
@@ -21,7 +21,8 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Выберите тип, чтобы сузить список подтипов и позиций.'
+      description:
+        'Фильтрует по типу сущности. Выбранный тип ограничивает список подтипов.'
     }
   },
   {
@@ -30,7 +31,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типов',
-      description: 'Поиск по наименованию типа техники или инвентаря.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -39,7 +40,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description: 'Выберите подтип, чтобы найти позиции нужной группы.'
+      description: 'Фильтрует позиции по подтипу.'
     }
   },
   {
@@ -48,7 +49,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипов',
-      description: 'Поиск по наименованию подтипа техники или инвентаря.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {
@@ -57,8 +58,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Наименование (Марка/Типоразмер)',
-      description:
-        'Выберите нужную позицию в таблице. Двойной щелчок по строке открывает её карточку.'
+      description: 'Двойной щелчок по строке открывает карточку позиции.'
     }
   },
   {
@@ -66,8 +66,8 @@ export const modalBaseInventaryTour: TourStep[] = [
       element: `${modalSelector} [data-tour-id="BaseInventary-TableEntity-Search"]`
     },
     content: {
-      title: 'Поиск техники и инвентаря',
-      description: 'Поиск по наименованию техники или инвентаря.'
+      title: 'Поиск по наименованию',
+      description: 'Поиск по наименованию сущности.'
     }
   },
   {
@@ -83,8 +83,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Добавить',
-      description:
-        'Выберите одну позицию и нажмите «Добавить», чтобы привязать к ней файл.'
+      description: 'Привязывает файл к одной выбранной позиции.'
     }
   }
 ];
