@@ -510,13 +510,13 @@
                     <YTableTd class="table-yui-kit__td">
                       <div v-if="canEditPrices" class="editor__provider-price">
                         <YInputNumber
-                          :data-testid="`CreatorMaterial-ProviderPrice-${provider.id}`"
-                          :title="`Цена за штуку у поставщика ${provider.name}`"
                           size="small"
+                          :data-testid="`CreatorMaterial-ProviderPrice-${provider.id}`"
                           :max="maxUnitPrice"
                           :model-value="
                             provider.unitPrice ?? state.entity.costPrice
                           "
+                          :title="`Цена за штуку у поставщика ${provider.name}`"
                           @update:model-value="
                             updateCompanyPrice(provider, $event)
                           "

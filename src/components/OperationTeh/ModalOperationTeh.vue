@@ -158,10 +158,10 @@
           <YInputNumber
             class="secondary modal-operation-teh__input"
             data-testid="ModalOperationTeh-HourlyCost"
-            :min="0"
-            :max="MAX_HOURLY_COST"
-            :model-value="state.form.hourlyCost"
             :disabled="!canSave"
+            :max="MAX_HOURLY_COST"
+            :min="0"
+            :model-value="state.form.hourlyCost"
             @update:model-value="state.form.hourlyCost = Number($event)"
           />
         </div>

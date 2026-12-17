@@ -28,8 +28,8 @@
 
       <div
         v-if="isShowEntity"
-        class="recources-represintation__deficit-filter"
         aria-label="Показывать дефицитные"
+        class="recources-represintation__deficit-filter"
         role="group"
       >
         <span>Показывать дефицитные</span>
