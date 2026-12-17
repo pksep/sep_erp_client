@@ -2,8 +2,8 @@
   <BaseModal
     v-model="state.equipments"
     class="modal-base-equipment"
-    standard-footer
     title="Добавление Оборудования"
+    standard-footer
     :box-fields="['remove', 'name']"
     :data-testid="props.dataTestid"
     :data-tour-id="props.open ? 'ModalBaseEquipment-Main' : undefined"

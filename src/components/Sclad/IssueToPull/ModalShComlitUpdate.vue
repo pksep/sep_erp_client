@@ -403,6 +403,11 @@ const getGoodsItem = (
     builder: ModelUser;
   }
 ): IShippedItemGoods => {
+  // Основание хранится как имя документа, прикреплённого к этой строке заказа.
+  const basisDocument = shipment.documents?.find(
+    document => document.name === shipment.base
+  );
+
   return {
     id: shipment.id,
     productId: shipment.productId,
@@ -415,6 +420,7 @@ const getGoodsItem = (
     numberOrder: shipment.number_order,
     nameProduct: shipment?.product?.name || '-',
     nameOrder: shipment?.base || '-',
+    basisDocumentId: basisDocument?.id ?? null,
     remaining: shipment.kol,
     shippedByCurrentShipments: shipment.shippedByShComplit,
     totalShipped: shipment.shipped,
