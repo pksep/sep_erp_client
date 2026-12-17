@@ -234,8 +234,8 @@
                 <YCheckbox
                   id="equipment-is-cnc"
                   v-model="state.entity.isCnc"
-                  data-tour-id="CreatorEquipment-Checkbox-IsCnc"
                   data-testid="CreatorEquipment-IsCnc"
+                  data-tour-id="CreatorEquipment-Checkbox-IsCnc"
                   size="big"
                 />
               </div>
