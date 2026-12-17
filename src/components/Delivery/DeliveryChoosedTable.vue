@@ -140,11 +140,12 @@
           :data-testid="`${props.dataTestid}-Row${idx}-TdSum`"
         >
           <YInputNumber
-            v-model="item.sum"
             class="delivery-choosed-table__input-number minor"
             size="small"
             :data-testid="`${props.dataTestid}-Row${idx}-TdSum-InputNumber`"
-            @update:modelValue="handleChangeItem(item)"
+            :min="0"
+            :model-value="props.getItemSum(item)"
+            @update:model-value="handleChangeSum(item, $event)"
           />
         </YTableTd>
 
@@ -323,6 +324,19 @@ const handleClickDelete = (item: IDeliveryItem): void =>
 const handleChangeItem = (item: IDeliveryItem): void =>
   emit('unmount-change-item', item);
 
+/** Сохраняет ручную сумму и не меняет режим расчёта при потере фокуса. */
+const handleChangeSum = (item: IDeliveryItem, value: string | number): void => {
+  const sum = Number(value);
+
+  // Числовое поле повторяет текущее значение при потере фокуса.
+  if (!Number.isFinite(sum) || sum < 0 || sum === props.getItemSum(item))
+    return;
+
+  item.sum = sum;
+  item.sumOverridden = true;
+  handleChangeItem(item);
+};
+
 const handleChangePlannedDate = (value: Date, item: IDeliveryItem): void => {
   item.plannedDeliveryDate = value;
   emit('unmount-change-item', item);
@@ -391,7 +405,7 @@ const init = (): void => {
     );
 
     if (existingItem) {
-      existingItems.push(existingItem);
+      existingItems.push(item);
     } else {
       item.plannedDeliveryDate =
         item.plannedDeliveryDate || props.defaultPlannedDate || null;
@@ -402,12 +416,7 @@ const init = (): void => {
   state.items = existingItems.concat(newItems);
 };
 
-watch(
-  () => props.items.length,
-  () => {
-    init();
-  }
-);
+watch(() => [...props.items], init);
 
 watch(
   () => props.defaultPlannedDate,

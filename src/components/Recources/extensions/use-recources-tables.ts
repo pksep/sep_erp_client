@@ -9,7 +9,8 @@ import {
   InstansMaterial,
   InstansTypeInstrument
 } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
+import type { IMaterialCatalogCountFilters } from '@/api/interface/material.interface';
 
 /**
  * Composible фунция для подгрузки таблиц ресурсов
@@ -22,6 +23,7 @@ const useRecourcesTables = (
     switches?: EnumEntityDeliveryItem[];
     filters?: {
       selectedTypeId?: number;
+      excludedMaterialIds?: () => number[] | undefined;
     };
   },
   isLoadEntity: boolean = true
@@ -62,11 +64,43 @@ const useRecourcesTables = (
     type: EnumEntityDeliveryItem;
     materialType: InstansMaterial;
     instumentType: InstansTypeInstrument;
+    showDeficitOnly: boolean;
   }>({
     type: EnumEntityDeliveryItem.material,
     materialType: InstansMaterial.all,
-    instumentType: InstansTypeInstrument.all
+    instumentType: InstansTypeInstrument.all,
+    showDeficitOnly: false
   });
+
+  const {
+    state: stateEntity,
+    callPagination: callPaginationEntity,
+    unmountSearch: unmountSearchEntity,
+    fetchRecourceEntity
+  } = useRecourcesEntityTable(
+    {
+      type: () => state.type,
+      instance: () =>
+        state.type === EnumEntityDeliveryItem.material
+          ? state.materialType
+          : state.instumentType,
+      showDeficitOnly: () => state.showDeficitOnly,
+      excludedMaterialIds: options?.filters?.excludedMaterialIds
+    },
+    options,
+    isLoadEntity
+  );
+
+  const materialCounts = computed<IMaterialCatalogCountFilters | undefined>(
+    () =>
+      state.type === EnumEntityDeliveryItem.material
+        ? {
+            includeMaterialCounts: true,
+            materialSearchString: stateEntity.searchString,
+            excludedMaterialIds: options?.filters?.excludedMaterialIds?.()
+          }
+        : undefined
+  );
 
   const {
     state: stateType,
@@ -80,6 +114,7 @@ const useRecourcesTables = (
   } = useRecourcesTypeTable(
     {
       type: () => state.type,
+      materialCounts,
       instance: () => {
         if (state.type === EnumEntityDeliveryItem.material) {
           return state.materialType;
@@ -99,6 +134,7 @@ const useRecourcesTables = (
   } = useRecourcesSubtypeTable(
     {
       type: () => state.type,
+      materialCounts,
       instance: () => {
         if (state.type === EnumEntityDeliveryItem.material) {
           return state.materialType;
@@ -109,26 +145,6 @@ const useRecourcesTables = (
       selectedTypeId: options?.filters?.selectedTypeId
     },
     options
-  );
-
-  const {
-    state: stateEntity,
-    callPagination: callPaginationEntity,
-    unmountSearch: unmountSearchEntity,
-    fetchRecourceEntity
-  } = useRecourcesEntityTable(
-    {
-      type: () => state.type,
-      instance: () => {
-        if (state.type === EnumEntityDeliveryItem.material) {
-          return state.materialType;
-        } else {
-          return state.instumentType;
-        }
-      }
-    },
-    options,
-    isLoadEntity
   );
 
   const fetchTypeItems = async (): Promise<void> => {

@@ -19,12 +19,14 @@ import { useMaterialTable } from '@/extensions/use-material-table';
 import { useInventaryTable } from '@/extensions/use-inventary-table';
 import { useInstrumentTable } from '@/extensions/use-instrument-table';
 import { useEquipmentTable } from '@/extensions/use-equipment-table';
-import { toRefs } from 'vue';
+import { toRefs, type ComputedRef } from 'vue';
+import type { IMaterialCatalogCountFilters } from '@/api/interface/material.interface';
 
 const useRecourcesTypeTable = (
   filters: {
     type: () => EnumEntityDeliveryItem;
     instance?: () => InstansMaterial | InstansTypeInstrument;
+    materialCounts?: ComputedRef<IMaterialCatalogCountFilters | undefined>;
   },
   options?: IExtenstionOptions
 ) => {
@@ -98,12 +100,14 @@ const useRecourcesTypeTable = (
     isFetchError: false,
     loader: false
   });
+  let latestLoad = 0;
 
   watch(
     [
       () => state.searchString,
       () => toValue(filters.type),
-      () => toValue(filters.instance)
+      () => toValue(filters.instance),
+      () => filters.materialCounts?.value
     ],
     async () => {
       clearPagination();
@@ -114,6 +118,7 @@ const useRecourcesTypeTable = (
 
   /** Загружает строки таблицы типов ресурсов. */
   const fetchRecourceType = async (): Promise<void> => {
+    const request = ++latestLoad;
     // Сохраняем последние успешно загруженные строки для восстановления.
     const previousItems = state.items;
     // Сбрасываем ошибку перед основной или повторной загрузкой.
@@ -127,7 +132,8 @@ const useRecourcesTypeTable = (
           await materialTable.fetchAllTypeMaterialPagination({
             instans: toValue(filters.instance),
             page: state.page,
-            searchString: state.searchString
+            searchString: state.searchString,
+            ...filters.materialCounts?.value
           });
 
           res = allTypeMaterials.value;
@@ -170,7 +176,7 @@ const useRecourcesTypeTable = (
           break;
       }
 
-      state.items = getTypeItems(res);
+      if (request === latestLoad) state.items = getTypeItems(res);
     };
 
     try {
@@ -183,6 +189,7 @@ const useRecourcesTypeTable = (
       // Без декоратора выполняем загрузчик напрямую.
       await func();
     } catch (error) {
+      if (request !== latestLoad) return;
       // Восстанавливаем строки после неудачной загрузки.
       state.items = previousItems;
 
@@ -202,7 +209,7 @@ const useRecourcesTypeTable = (
       throw error;
     } finally {
       // Завершаем начальную загрузку при любом результате.
-      state.loader = false;
+      if (request === latestLoad) state.loader = false;
     }
   };
 
@@ -295,7 +302,8 @@ const useRecourcesTypeTable = (
    */
   const getTypeItem = (type: TRecourceType): IRecourceTypeItem => ({
     id: type.id,
-    name: type.name
+    name: type.name,
+    ...('materialCounts' in type ? { materialCounts: type.materialCounts } : {})
   });
 
   return {

@@ -1,4 +1,9 @@
 import { EnumRecourceTable } from '@/components/Recources/enum/enum';
+import type { IMaterialCatalogCounts } from '@/api/interface/material.interface';
+import type {
+  TMaterialSubtypeWithCounts,
+  TMaterialTypeWithCounts
+} from '@/extensions/interface/material-table';
 import {
   ITableEmit,
   ITableLoadProps,
@@ -18,21 +23,19 @@ import {
   ModelNameInstrument,
   ModelPInstrument,
   ModelPInventary,
-  ModelPTInventary,
-  ModelSubtypeMaterial,
-  ModelTypeMaterial
+  ModelPTInventary
 } from '@pksep/zod-shared';
 
 export type TRecourceType =
   | ModelEquipmentType
   | ModelNameInstrument
-  | ModelTypeMaterial
+  | TMaterialTypeWithCounts
   | ModelPInventary;
 
 export type TRecourceSubype =
   | ModelEquipmentPType
   | ModelPInstrument
-  | ModelSubtypeMaterial
+  | TMaterialSubtypeWithCounts
   | ModelPTInventary;
 
 export type TRecourceEntity =
@@ -44,16 +47,19 @@ export type TRecourceEntity =
 export interface IRecourceTypeItem {
   id: number;
   name: string;
+  materialCounts?: IMaterialCatalogCounts;
 }
 
 export interface IRecourceSubtypeItem {
   id: number;
   name: string;
+  materialCounts?: IMaterialCatalogCounts;
 }
 
 export interface IRecourceItem {
   id: number;
   name: string;
+  materialCounts?: IMaterialCatalogCounts;
 }
 
 export interface IRecourcesRepresintationProps extends IDataTestidProp {
@@ -97,6 +103,7 @@ export interface IRecourcesTablesProps extends IDataTestidProp {
   hidenIds?: number[];
   selectedTypeId?: number;
   selectedSubtypeId?: number;
+  selectedEntityId?: number | null;
   // Показывать ли таблицу сущностей
   isShowEntity?: boolean;
 }
@@ -119,7 +126,7 @@ export interface IRecourcesTableProps<T extends { id: number; name: string }>
   hidenIds?: number[];
   searchString?: string;
   searchPlaceholder?: string;
-  selectedId?: number;
+  selectedId?: number | null;
 }
 
 export interface IRecourcesTableEmit<T extends { id: number }>

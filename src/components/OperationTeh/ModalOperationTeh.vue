@@ -150,6 +150,24 @@
 
         <div
           class="modal-operation-teh__block"
+          data-testid="ModalOperationTeh-HourlyCostBlock"
+        >
+          <div class="modal-operation-teh__input-title">
+            Себестоимость часа работы, ₽
+          </div>
+          <YInputNumber
+            class="secondary modal-operation-teh__input"
+            data-testid="ModalOperationTeh-HourlyCost"
+            :min="0"
+            :max="MAX_HOURLY_COST"
+            :model-value="state.form.hourlyCost"
+            :disabled="!canSave"
+            @update:model-value="state.form.hourlyCost = Number($event)"
+          />
+        </div>
+
+        <div
+          class="modal-operation-teh__block"
           data-testid="ModalOperationTeh-Content-Block-3"
         >
           <div
@@ -476,6 +494,7 @@ defineOptions({
 });
 const operationApi = useOperation();
 const permissionsStore = usePermissionsStore();
+const MAX_HOURLY_COST = 9_999_999_999.99;
 
 const props = defineProps<IModalOperationTehProps>();
 const emit = defineEmits<IModalOperationTehEmit>();
@@ -536,6 +555,7 @@ const state = reactive<{
     CNC: false,
     main: false,
     name: '',
+    hourlyCost: 0,
     preparatory: false,
     cut: null,
     usersId: [],
@@ -557,21 +577,6 @@ const isDisabledTypeStartTime = computed<boolean>(
   () =>
     state.form.workStartCalcType === WorkStartCalcType.byDeficitChildren ||
     state.form.workStartCalcType === WorkStartCalcType.byStockOrderDate
-);
-
-watch(
-  () => props.open,
-  () => {
-    if (props.open) setForm();
-    else {
-      state.hashObjet = {};
-      state.form.name = '';
-      state.form.equipmentIds = [];
-      state.form.equipmentSort = [];
-      state.form.subdivisions = [];
-      state.equipments = [];
-    }
-  }
 );
 
 /** Синхронизирует идентификаторы и позиции оборудования с порядком строк. */
@@ -673,6 +678,22 @@ const handleSave = async (): Promise<void> => {
     return;
   }
 
+  // Стоимость хранится в рублях с точностью до копейки.
+  const { hourlyCost } = state.form;
+  if (
+    !Number.isFinite(hourlyCost) ||
+    hourlyCost < 0 ||
+    hourlyCost > MAX_HOURLY_COST ||
+    Math.round(hourlyCost * 100) / 100 !== hourlyCost
+  ) {
+    showMessage(
+      '',
+      'Укажите себестоимость часа с точностью до двух знаков после запятой',
+      'w'
+    );
+    return;
+  }
+
   try {
     const result = await checkNameExistingHandle();
     if (result) {
@@ -715,6 +736,7 @@ const setForm = (): void => {
     CNC: Boolean(props.typeOperation?.cpu),
     main: Boolean(props.typeOperation?.mainTime),
     name: props.typeOperation?.name || '',
+    hourlyCost: props.typeOperation?.hourlyCost ?? 0,
     preparatory: Boolean(props.typeOperation?.preTime),
     cut: props.typeOperation?.list
       ? OperationTehCutType.list
@@ -738,6 +760,23 @@ const setForm = (): void => {
       props.typeOperation?.workStartCalcType || WorkStartCalcType.automatic
   };
 };
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) setForm();
+    else {
+      state.hashObjet = {};
+      state.form.name = '';
+      state.form.hourlyCost = 0;
+      state.form.equipmentIds = [];
+      state.form.equipmentSort = [];
+      state.form.subdivisions = [];
+      state.equipments = [];
+    }
+  },
+  { immediate: true }
+);
 
 const { startThisTour } = useTour(
   'modal-operation-teh-tour',

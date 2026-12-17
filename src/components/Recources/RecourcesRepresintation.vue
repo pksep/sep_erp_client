@@ -11,17 +11,36 @@
       @change="unmountSwitchEntityType"
     />
 
-    <YSwitch
+    <div
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
-      class="recources-represintation__switch"
-      data-tour-id="RecourcesRepresintation-MaterialTypes"
-      :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
-      :default-value="selectedSubtype"
-      :disabled="isDisabledFilter"
-      :items="switchMaterialTypes"
-      :theme="type"
-      @change="unmountSwitchMaterialWithReset"
-    />
+      class="recources-represintation__material-filters"
+    >
+      <YSwitch
+        class="recources-represintation__switch"
+        data-tour-id="RecourcesRepresintation-MaterialTypes"
+        :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
+        :default-value="selectedSubtype"
+        :disabled="isDisabledFilter"
+        :items="switchMaterialTypes"
+        :theme="type"
+        @change="unmountSwitchMaterialWithReset"
+      />
+
+      <div
+        v-if="isShowEntity"
+        class="recources-represintation__deficit-filter"
+        aria-label="Показывать дефицитные"
+        role="group"
+      >
+        <span>Показывать дефицитные</span>
+        <YCheckbox
+          v-model="stateRecourcesTable.showDeficitOnly"
+          :data-testid="`${props.dataTestid}-DeficitOnly`"
+          :disabled="isDisabledFilter || stateEntity.isPaginating"
+          @change="clearSelectedMaterial"
+        />
+      </div>
+    </div>
 
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
@@ -49,6 +68,7 @@
       :is-type-fetch-error="stateType.isFetchError"
       :is-type-loading="stateType.loader"
       :is-type-paginating="stateType.isPaginating"
+      :selected-entity-id="stateEntity.selectedId"
       :selected-subtype-id="selectedSubtypeId"
       :selected-type-id="selectedTypeId"
       :subtype-items="stateSubtype.items"
@@ -124,7 +144,10 @@ const {
 } = useRecourcesTables(
   {
     switches: props.switchesType,
-    filters: { selectedTypeId: props.selectedTypeId }
+    filters: {
+      selectedTypeId: props.selectedTypeId,
+      excludedMaterialIds: () => props.hidenIds
+    }
   },
   props.isShowEntity
 );
@@ -135,6 +158,12 @@ const isDisabledFilter = computed(
     stateSubtype.loader ||
     stateType.loader
 );
+
+/** Сбрасывает выбор материала при смене набора результатов. */
+const clearSelectedMaterial = (): void => {
+  stateEntity.selectedId = null;
+  emit('unmount-select', null);
+};
 
 const unmountScroll = (type: EnumRecourceTable, event: Event): void => {
   switch (type) {
@@ -223,6 +252,7 @@ const unmountSelect = (type: EnumRecourceTable, id: number | null): void => {
       break;
 
     case EnumRecourceTable.entity:
+      stateEntity.selectedId = id;
       if (id) {
         const item = stateEntity.items.find(item => item.id === id);
         emit('unmount-select', item);
@@ -289,5 +319,17 @@ onMounted(async () => {
 }
 .recources-represintation .recources-represintation__switch {
   width: max-content;
+}
+
+.recources-represintation__material-filters,
+.recources-represintation__deficit-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recources-represintation__material-filters {
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 </style>
