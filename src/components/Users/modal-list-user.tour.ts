@@ -21,7 +21,7 @@ export const modalListUserTour: TourStep[] = [
     },
     content: {
       title: 'Поиск по инициалам и табелю',
-      description: 'Поиск по ФИО и табельному номеру сотрудника.'
+      description: 'Поиск по ФИО, табельному номеру и логину сотрудника.'
     }
   },
   {
@@ -102,17 +102,17 @@ export const modalListUserTour: TourStep[] = [
       element: `${modalSelector} [data-tour-id="ModalListUser-Column-TabelnyiNomer-2"]`
     },
     content: {
-      title: 'Табельный номер выбранного сотрудника',
+      title: 'Табельный номер',
       description: 'Табельный номер сотрудника, включённого в список выбранных.'
     }
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="ModalListUser-SelectedLogin"]`
+      element: `${modalSelector} [data-tour-id="ModalListUser-Column-Fio-3"]`
     },
     content: {
-      title: 'Логин выбранного сотрудника',
-      description: 'В этой колонке указан логин сотрудника.'
+      title: 'ФИО',
+      description: 'В списке выбранных сотрудников здесь указан логин.'
     }
   },
   {

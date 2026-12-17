@@ -61,9 +61,10 @@
       <YTable
         v-if="state.list.length > 0"
         class="select-attachment-modal__table"
+        data-tour-id="SelectAttachmentModal-Selected"
       >
         <template #head>
-          <YHeadTableRow data-tour-id="SelectAttachmentModal-Selected">
+          <YHeadTableRow>
             <YTableTh
               class="select-attachment-modal__th"
               data-tour-id="SelectAttachmentModal-Column-Stolbec1-1"
@@ -122,7 +123,10 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
-import { selectAttachmentModalTour } from './select-attachment-modal.tour';
+import {
+  selectAttachmentModalTour,
+  selectedAttachmentNameTourTarget
+} from './select-attachment-modal.tour';
 import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
@@ -257,9 +261,12 @@ watch(
   { immediate: true }
 );
 
-const { startThisTour } = useTour(
-  'select-attachment-modal-tour',
-  selectAttachmentModalTour
+const { startThisTour } = useTour('select-attachment-modal-tour', () =>
+  selectAttachmentModalTour.map(step =>
+    step.attachTo.element === selectedAttachmentNameTourTarget
+      ? { ...step, content: { ...step.content, title: selectTitleLabel.value } }
+      : step
+  )
 );
 </script>
 

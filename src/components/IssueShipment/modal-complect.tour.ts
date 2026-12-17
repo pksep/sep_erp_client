@@ -74,14 +74,14 @@ export const modalComplectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplect-Print"]' },
     content: {
       title: 'Печать',
-      description: tourActionDescriptions.printWithColumns
+      description: `${tourActionDescriptions.printWithColumns} Доступно для сохранённой комплектации в режиме просмотра.`
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalComplect-Excel"]' },
     content: {
       title: 'Экспорт в Excel',
-      description: tourActionDescriptions.exportWithColumns
+      description: `${tourActionDescriptions.exportWithColumns} Доступно для сохранённой комплектации в режиме просмотра.`
     }
   }
 ];

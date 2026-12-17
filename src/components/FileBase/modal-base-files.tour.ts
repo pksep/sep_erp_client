@@ -6,7 +6,7 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalBaseFilesTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalBaseFiles-Title"]' },
+    attachTo: { element: '[data-tour-id="ModalBaseFiles-Main"]' },
     content: {
       title: 'База файлов',
       description:
@@ -69,7 +69,7 @@ export const modalBaseFilesTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalBaseFiles-Library"] [data-tour-id="BaseFile-Table-SelectAll"]'
+        '[data-tour-id="ModalBaseFiles-Library"] [data-tour-id="BaseFile-Table-Checkbox"]'
     },
     content: {
       title: 'Выбор файлов',
@@ -94,7 +94,7 @@ export const modalBaseFilesTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Тип документа, заданный в его карточке.'
+      description: 'Тип документа, указанный в окне сведений о файле.'
     }
   },
   {

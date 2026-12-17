@@ -7,11 +7,10 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalAttachFileComponentTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalAttachFileComponent-Title"]' },
+    attachTo: { element: '[data-tour-id="ModalAttachFileComponent-Main"]' },
     content: {
       title: 'Библиотека документов',
-      description:
-        'Здесь собраны прикреплённые файлы. Можно открыть карточку вложения или распечатать выбранные изображения и PDF.'
+      description: 'В окне собраны прикреплённые файлы.'
     },
     options: {
       popper: {

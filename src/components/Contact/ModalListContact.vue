@@ -26,6 +26,7 @@
       <div class="modal-contacts__selected">
         <YTable
           v-if="state.selectedContacts.length > 0"
+          data-tour-id="ModalListContact-Selected"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #colspan>
@@ -33,10 +34,7 @@
             <col style="width: 50px" />
           </template>
           <template #head>
-            <YHeadTableRow
-              data-tour-id="ModalListContact-Selected"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
-            >
+            <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="colored"
                 data-tour-id="ModalListContact-Column-Naimenovanie-1"

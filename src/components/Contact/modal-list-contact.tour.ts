@@ -31,7 +31,7 @@ export const modalListContactTour: TourStep[] = [
     content: {
       title: 'Фильтровать по отметке',
       description:
-        'Фильтрует по отметке «Выделить в поиске» в карточках контактов.'
+        'Фильтрует по отметке «Выделить в поиске» в окнах контактов. Действует при пустой строке поиска.'
     }
   },
   {
@@ -45,16 +45,16 @@ export const modalListContactTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoiskPoNaimenovaniyu-3"]`
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Available"]`
     },
     content: {
-      title: 'Поиск по наименованию',
-      description: 'Поиск по ФИО контакта.'
+      title: 'Список контактов',
+      description: 'В таблице показаны контакты, доступные для выбора.'
     }
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="SelectContactTable-SelectAll"]`
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Column-Stolbec1-1"]`
     },
     content: {
       title: 'Выбор контактов',
@@ -82,6 +82,15 @@ export const modalListContactTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoiskPoNaimenovaniyu-3"]`
+    },
+    content: {
+      title: 'Поиск по наименованию',
+      description: 'Поиск по ФИО и должности контакта.'
+    }
+  },
+  {
+    attachTo: {
       element: `${modalSelector} [data-tour-id="SelectContactTable-Button-Dobavit-1"]`
     },
     content: {
@@ -98,6 +107,15 @@ export const modalListContactTour: TourStep[] = [
       title: 'Выбранные контакты',
       description:
         'Здесь можно проверить ФИО контактов перед подтверждением выбора.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListContact-Column-Naimenovanie-1"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'ФИО контакта, подготовленного к добавлению.'
     }
   },
   {

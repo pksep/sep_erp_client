@@ -39,7 +39,7 @@ export const modalListBuyerTour: TourStep[] = [
     content: {
       title: 'Фильтровать по отметке',
       description:
-        'Фильтрует по отметке «Выделить в поиске» в карточках покупателей.'
+        'Фильтрует по отметке «Выделить в поиске» в окнах покупателей. Действует при пустой строке поиска.'
     }
   },
   {
@@ -67,7 +67,7 @@ export const modalListBuyerTour: TourStep[] = [
     },
     content: {
       title: 'Тип компании',
-      description: 'Показывает, какие типы указаны в карточке компании.'
+      description: 'Показывает, какие типы указаны в окне компании.'
     }
   },
   {
@@ -76,7 +76,7 @@ export const modalListBuyerTour: TourStep[] = [
     },
     content: {
       title: 'Поиск по наименованию',
-      description: 'Поиск по наименованию компании.'
+      description: 'Поиск по наименованию и ИНН покупателя.'
     }
   },
   {

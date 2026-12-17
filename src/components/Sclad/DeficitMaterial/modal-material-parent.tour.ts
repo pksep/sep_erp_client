@@ -6,7 +6,7 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalMaterialParentTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalMaterialParent-Title"]' },
+    attachTo: { element: '[data-tour-id="ModalMaterialParent-Main"]' },
     content: {
       title: 'Принадлежность материала',
       description:

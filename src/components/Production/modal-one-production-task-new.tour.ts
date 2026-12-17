@@ -389,7 +389,7 @@ export const modalOneProductionTaskNewTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: `${tourActionDescriptions.exportWithColumns} Доступно после сохранения изменений в карточке ПЗ.`
+      description: `${tourActionDescriptions.exportWithColumns} Доступно после сохранения изменений в окне ПЗ.`
     }
   },
   {

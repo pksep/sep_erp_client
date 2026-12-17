@@ -85,7 +85,7 @@ export const modalProjectEditTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalProject-AttributeName"]' },
     content: {
       title: 'Наименование атрибута',
-      description: 'Название дополнительного поля в карточке задачи.'
+      description: 'Название дополнительного поля в окне задачи.'
     }
   },
   {

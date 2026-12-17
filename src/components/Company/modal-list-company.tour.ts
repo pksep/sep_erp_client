@@ -11,8 +11,7 @@ export const modalListCompanyTour: TourStep[] = [
     attachTo: { element: modalSelector },
     content: {
       title: 'Компании',
-      description:
-        'Окно выбора компаний из базы с поиском по наименованию и фильтрами по типу и отметке.'
+      description: 'Окно выбора компаний из базы.'
     }
   },
   {
@@ -31,7 +30,7 @@ export const modalListCompanyTour: TourStep[] = [
     content: {
       title: 'Фильтровать по отметке',
       description:
-        'Фильтрует по отметке «Выделить в поиске» в карточках компаний.'
+        'Фильтрует по отметке «Выделить в поиске» в окнах компаний. Действует при пустой строке поиска.'
     }
   },
   {
@@ -45,16 +44,16 @@ export const modalListCompanyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="SelectCompanyTable-Filter-PoiskPoNaimenovaniyu-3"]`
+      element: `${modalSelector} [data-tour-id="SelectCompanyTable-Available"]`
     },
     content: {
-      title: 'Поиск по наименованию',
-      description: 'Поиск по наименованию компании.'
+      title: 'Список компаний',
+      description: 'В таблице показаны компании, доступные для выбора.'
     }
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="SelectCompanyTable-SelectAll"]`
+      element: `${modalSelector} [data-tour-id="SelectCompanyTable-Column-Stolbec1-1"]`
     },
     content: {
       title: 'Выбор компаний',
@@ -77,7 +76,16 @@ export const modalListCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Тип компании',
-      description: 'Показывает, какие типы указаны в карточке компании.'
+      description: 'Показывает, какие типы указаны в окне компании.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="SelectCompanyTable-Filter-PoiskPoNaimenovaniyu-3"]`
+    },
+    content: {
+      title: 'Поиск по наименованию',
+      description: 'Поиск по наименованию и ИНН компании.'
     }
   },
   {
@@ -98,6 +106,15 @@ export const modalListCompanyTour: TourStep[] = [
       title: 'Выбранные компании',
       description:
         'Здесь можно проверить названия компаний перед подтверждением выбора.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="ModalListCompany-Column-Naimenovanie-1"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование компании, подготовленной к добавлению.'
     }
   },
   {

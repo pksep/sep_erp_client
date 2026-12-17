@@ -1,7 +1,6 @@
 <template>
   <div
     class="right-menu-modal"
-    data-tour-id="ModalShipmentsToMaterial-Main"
     :data-testid="props.dataTestid"
     @unmount-support="startThisTour"
   >
@@ -12,6 +11,7 @@
     ></div>
     <div
       data-testid="ModalShipmentsToMaterial-DestroyModalRight"
+      data-tour-id="ModalShipmentsToMaterial-Main"
       :class="destroyModalRight"
     >
       <div data-testid="ModalShipmentsToMaterial-Hiddens" :style="hiddens">
@@ -38,6 +38,7 @@
           <table
             v-if="shipments.length"
             data-testid="ModalShipmentsToMaterial-Table"
+            data-tour-id="ModalShipmentsToMaterial-OrdersTable"
           >
             <thead data-testid="ModalShipmentsToMaterial-TableHead">
               <tr data-testid="ModalShipmentsToMaterial-TableRow">

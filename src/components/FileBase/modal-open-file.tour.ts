@@ -7,11 +7,10 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalOpenFileTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Title"]' },
+    attachTo: { element: '[data-tour-id="ModalOpenFile-Main"]' },
     content: {
       title: 'Карточка файла',
-      description:
-        'Здесь можно посмотреть, открыть, скачать или распечатать файл, проверить его сведения и узнать, к каким записям он прикреплён.'
+      description: 'В окне показаны файл и сведения о нём.'
     },
     options: {
       popper: {

@@ -1,7 +1,6 @@
 <template>
   <div
     class="right-menu-modal"
-    data-tour-id="ModalMaterialParent-Main"
     :data-testid="props.dataTestid"
     @unmount-support="startThisTour"
   >
@@ -12,6 +11,7 @@
     ></div>
     <div
       data-testid="ModalMaterialParent-RightModalContent"
+      data-tour-id="ModalMaterialParent-Main"
       :class="destroyModalRight"
     >
       <div data-testid="ModalMaterialParent-HiddenContent" :style="hiddens">

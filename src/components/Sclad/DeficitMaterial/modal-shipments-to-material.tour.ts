@@ -6,11 +6,11 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalShipmentsToMaterialTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalShipmentsToMaterial-Title"]' },
+    attachTo: { element: '[data-tour-id="ModalShipmentsToMaterial-Main"]' },
     content: {
       title: 'Список заказов',
       description:
-        'Заказы покупателей, для выполнения которых требуется выбранный материал.'
+        'В окне собраны заказы покупателей, для выполнения которых требуется выбранный материал.'
     }
   },
   {
@@ -23,12 +23,21 @@ export const modalShipmentsToMaterialTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalShipmentsToMaterial-OrdersTable"]'
+    },
+    content: {
+      title: 'Заказы покупателей',
+      description:
+        'В таблице показаны заказы и даты плановой отгрузки. По нажатию на строку открывается карточка заказа.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalShipmentsToMaterial-Column-Zakaza-1"]'
     },
     content: {
       title: '№ Заказа',
-      description:
-        'Номер заказа покупателя. По нажатию на строку открывается карточка заказа.'
+      description: 'Номер заказа покупателя.'
     }
   },
   {

@@ -25,14 +25,12 @@
 
         <YTable
           v-if="state.selectedCompanies.length > 0"
+          data-tour-id="ModalListCompany-Selected"
           class="modal-companies__table"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #head>
-            <YHeadTableRow
-              data-tour-id="ModalListCompany-Selected"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
-            >
+            <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
                 data-tour-id="ModalListCompany-Column-Naimenovanie-1"

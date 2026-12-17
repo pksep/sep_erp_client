@@ -30,6 +30,7 @@
             v-if="state.userListArr.length && !props.getOne"
             class="table-yui-kit modal-list-user__table"
             data-testid="ModalListUser-Table"
+            data-tour-id="ModalListUser-Selected"
           >
             <template #colspan>
               <col style="width: 65px" />
@@ -42,7 +43,6 @@
               <YHeadTableRow
                 class="table-yui-kit__tr"
                 data-testid="ModalListUser-Thead-TableRow"
-                data-tour-id="ModalListUser-Selected"
               >
                 <YTableTh
                   class="table-yui-kit__th colored"
@@ -98,12 +98,7 @@
                   class="table-yui-kit__td"
                   data-testid="ModalListUser-TBody-Login"
                 >
-                  <span
-                    :data-tour-id="
-                      inx === 0 ? 'ModalListUser-SelectedLogin' : undefined
-                    "
-                    >{{ user.login }}</span
-                  >
+                  <span>{{ user.login }}</span>
                 </YTableTd>
 
                 <YTableTd

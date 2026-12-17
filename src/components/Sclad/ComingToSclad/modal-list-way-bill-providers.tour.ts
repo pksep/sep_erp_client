@@ -49,7 +49,7 @@ export const modalListWayBillProvidersTour: TourStep[] = [
     },
     content: {
       title: 'Тип компании',
-      description: 'Типы, указанные в карточке компании.'
+      description: 'Типы, указанные в окне компании.'
     }
   },
   {

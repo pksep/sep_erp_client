@@ -160,32 +160,26 @@
           button-size="medium"
           class="no-print"
           data-testid="ModalKomplect-Button-Print"
-          data-tour-id="ModalComplect-Print"
+          :data-tour-id="canPrintOrExport ? 'ModalComplect-Print' : undefined"
           print-target="#komplect"
           selection-key="components/IssueShipment/ModalComplect:print"
           right-modal
           :column-definitions="excelColumnDefinitions"
-          :disabled="
-            !props.shipmentId ||
-            Boolean(props.change_complect || props.is_change_komplit)
-          "
+          :disabled="!canPrintOrExport"
           :print-action="printComplit"
         />
 
         <TableExcelExportControl
           button-size="medium"
           button-type="outline"
-          data-tour-id="ModalComplect-Excel"
+          :data-tour-id="canPrintOrExport ? 'ModalComplect-Excel' : undefined"
           disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
           selection-key="components/IssueShipment/ModalComplect:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"
           :data-testid="`${props.dataTestid || 'ModalKomplect'}-ExcelExport`"
-          :disabled="
-            !props.shipmentId ||
-            Boolean(props.change_complect || props.is_change_komplit)
-          "
+          :disabled="!canPrintOrExport"
           @selection-change="selectedExcelColumns = $event"
         />
       </div>
@@ -215,7 +209,7 @@ import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintContro
 
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import { reactive, ref, watchEffect } from 'vue';
+import { computed, reactive, ref, watchEffect } from 'vue';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { IzdType, organiseListToFormat } from '@pksep/zod-shared';
@@ -240,6 +234,14 @@ const shipmentStore = useShipmentStore();
 
 const emit = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalKomplectProps>(), {});
+
+/** Разрешает печать и экспорт сохранённой комплектации в режиме просмотра. */
+const canPrintOrExport = computed<boolean>(
+  () =>
+    Boolean(props.shipmentId) &&
+    !props.change_complect &&
+    !props.is_change_komplit
+);
 
 const state = reactive({
   komplect: [],

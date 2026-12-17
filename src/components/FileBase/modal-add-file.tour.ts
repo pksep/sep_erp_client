@@ -6,7 +6,7 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalAddFileTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalAddFile-Title"]' },
+    attachTo: { element: '[data-tour-id="ModalAddFile-Main"]' },
     content: {
       title: 'Добавление документа',
       description:
@@ -95,7 +95,7 @@ export const modalAddFileTour: TourStep[] = [
     content: {
       title: 'Главный',
       description:
-        'Помечает файл как главный для отображения в связанных карточках.'
+        'Помечает файл как главный для отображения в окнах связанных записей.'
     }
   },
   {

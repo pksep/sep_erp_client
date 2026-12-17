@@ -1,6 +1,7 @@
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="SelectAttachmentModal-Main"]';
+export const selectedAttachmentNameTourTarget = `${modalSelector} [data-tour-id="SelectAttachmentModal-Column-Stolbec1-1"]`;
 
 /**
  * @title Выбор вложения/связи компании
@@ -21,7 +22,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отметке в карточке позиции.'
+      description: 'Фильтрует по отметке в окне позиции.'
     }
   },
   {
@@ -156,7 +157,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отметке в карточке позиции.'
+      description: 'Фильтрует по отметке в окне позиции.'
     }
   },
   {
@@ -237,7 +238,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отметке в карточке позиции.'
+      description: 'Фильтрует по отметке в окне позиции.'
     }
   },
   {
@@ -320,6 +321,13 @@ export const selectAttachmentModalTour: TourStep[] = [
       title: 'Выбранные позиции',
       description:
         'В нижней таблице перечислены позиции, которые будут переданы в исходную форму.'
+    }
+  },
+  {
+    attachTo: { element: selectedAttachmentNameTourTarget },
+    content: {
+      title: 'Наименование выбранной позиции',
+      description: 'Наименование позиции, подготовленной к добавлению.'
     }
   },
   {
