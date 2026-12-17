@@ -48,7 +48,7 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции, выбранной для запуска в производство.'
+      description: 'Обозначение позиции.'
     }
   },
   {
@@ -58,7 +58,7 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции, выбранной для запуска в производство.'
+      description: 'Наименование позиции.'
     }
   },
   {
@@ -99,8 +99,7 @@ export const modalStartProductionTour: TourStep[] = [
     },
     content: {
       title: 'Свое кол-во',
-      description:
-        'Количество для запуска в производство. В заказ входят строки с количеством от одной единицы.'
+      description: 'Количество для запуска в производство.'
     }
   },
   {
@@ -130,7 +129,7 @@ export const modalStartProductionTour: TourStep[] = [
     content: {
       title: 'В производство',
       description:
-        'Создаёт заказ склада с указанными количеством и сроками готовности. При изменении потребности список обновляется, для создания заказа требуется повторное нажатие.'
+        'Создаёт заказ склада с указанными количеством и сроками готовности.'
     }
   }
 ];

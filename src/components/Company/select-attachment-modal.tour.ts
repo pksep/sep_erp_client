@@ -22,7 +22,8 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отметке в окне позиции.'
+      description:
+        'Фильтрует по флажку «Выделить в поиске». В списке остаются только отмеченные материалы.'
     }
   },
   {
@@ -157,7 +158,8 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отметке в окне позиции.'
+      description:
+        'Фильтрует по флажку «Выделить в поиске». В списке остаются только отмеченные инструменты и оснастка.'
     }
   },
   {
@@ -238,7 +240,8 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отметке в окне позиции.'
+      description:
+        'Фильтрует по флажку «Выделить в поиске». В списке остаются только отмеченные техника и инвентарь.'
     }
   },
   {

@@ -16,7 +16,7 @@ export const modalListCompanyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="SelectCompanyTable-Filter-PoTipu-1"]`
+      element: `${modalSelector} [data-tour-id="SelectCompanyTable-Filter-PoTipu-1"] [data-tour-id="FilterType-Control"]`
     },
     content: {
       title: 'По типу',
@@ -29,8 +29,7 @@ export const modalListCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description:
-        'Фильтрует по отметке «Выделить в поиске» в окнах компаний. Действует при пустой строке поиска.'
+      description: 'Фильтрует по флажку «Выделить в поиске».'
     }
   },
   {
@@ -57,8 +56,7 @@ export const modalListCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Выбор компаний',
-      description:
-        'Флажок в заголовке отмечает все строки в таблице. Отдельная строка выбирается по нажатию на неё или на её флажок.'
+      description: 'Флажок в заголовке отмечает все строки в таблице.'
     }
   },
   {

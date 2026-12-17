@@ -54,16 +54,6 @@ export const modalContactTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="RequisiteTable-Column-Stolbec1-1"]`
-    },
-    content: {
-      title: 'Тип реквизита',
-      description:
-        'Указывает, какие данные записаны в строке, например телефон, адрес или электронная почта.'
-    }
-  },
-  {
-    attachTo: {
       element: `${modalSelector} [data-tour-id="RequisiteTable-Field-Pole1-1"]`
     },
     content: {

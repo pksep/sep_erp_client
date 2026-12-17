@@ -59,7 +59,8 @@ export const modalComplectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplect-Column-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование сущности. По нажатию открывается карточка.'
+      description:
+        'Наименование сущности. По нажатию открывается краткая информация.'
     }
   },
   {

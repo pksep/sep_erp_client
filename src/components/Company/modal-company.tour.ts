@@ -111,17 +111,6 @@ export const modalCompanyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="RequisiteTable-FirstRow"]`
-    },
-    content: {
-      title: 'Строка реквизита',
-      description:
-        'В строке указаны тип и значение реквизита, например номер телефона или адрес.'
-    },
-    options: { popper: companyPopperOptions }
-  },
-  {
-    attachTo: {
       element: `${modalSelector} [data-tour-id="RequisiteTable-Field-Pole1-1"]`
     },
     content: {
@@ -328,11 +317,29 @@ export const modalCompanyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: `${modalSelector} [data-tour-id="FilterOrders-Supplies"]`
+    },
+    content: {
+      title: 'Поставки компании',
+      description: 'Выбирает режим поставок. Доступно при отметке «Поставщик».'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="FilterOrders-Purchases"]`
+    },
+    content: {
+      title: 'Покупки у компании',
+      description: 'Выбирает режим покупок. Доступно при отметке «Покупатель».'
+    }
+  },
+  {
+    attachTo: {
       element: `${modalSelector} [data-tour-id="CompanyOrders-Filter-Status-2"]`
     },
     content: {
       title: 'Статус',
-      description: 'Фильтрует по статусу поставки.'
+      description: 'Фильтрует по выбранным статусам поставки.'
     }
   },
   {
@@ -350,7 +357,7 @@ export const modalCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Номер заказа',
-      description: 'Номер заказа, по которому оформлена поставка.'
+      description: 'Номер заказа.'
     }
   },
   {
@@ -422,7 +429,8 @@ export const modalCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Поиск по номеру счёта и заказа',
-      description: 'Поиск по номеру счёта и номеру заказа.'
+      description:
+        'Поиск по номеру заказа. Номер счёта проверяется среди найденных поставок.'
     }
   },
   {
@@ -441,8 +449,7 @@ export const modalCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Поставляемые позиции',
-      description:
-        'В раскрытом разделе показаны позиции, которые поставляет компания.'
+      description: 'Разворачивает таблицу позиций, которые поставляет компания.'
     }
   },
   {
@@ -478,7 +485,8 @@ export const modalCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Поиск поставляемых позиций',
-      description: 'Поиск по наименованию поставляемой позиции.'
+      description:
+        'Поиск по наименованию позиции. Для материалов также учитываются альтернативные названия.'
     }
   },
   {

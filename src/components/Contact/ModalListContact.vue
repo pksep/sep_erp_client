@@ -1,15 +1,13 @@
 <template>
-  <YModal
-    class="modal-contacts right-menu-modal"
+  <ModalRight
+    class="modal-contacts"
     data-tour-id="ModalListContact-Main"
-    :data-testid="`${props.dataTestid}`"
+    width="100%"
+    :data-testid="props.dataTestid"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
-    <div
-      class="modal-contacts-content"
-      :data-testid="`${props.dataTestid}-Content`"
-    >
+    <div class="modal-contacts-content">
       <BaseTitle
         :data-testid="`${props.dataTestid}-Content-Title`"
         @unmount-support="startThisTour"
@@ -89,10 +87,10 @@
           </template>
         </YTable>
       </div>
-      <div
-        class="base-modal__footer"
-        :data-testid="`${props.dataTestid}-Footer`"
-      >
+    </div>
+
+    <template #bottom>
+      <div :data-testid="`${props.dataTestid}-Footer`">
         <p
           v-if="props.single && state.selectedContacts.length > 1"
           role="alert"
@@ -100,7 +98,7 @@
           Выберите один контакт.
         </p>
         <div
-          class="base-modal__section-button-return"
+          class="modal-contacts__buttons"
           :data-testid="`${props.dataTestid}-Button-Section`"
         >
           <YButton
@@ -124,12 +122,13 @@
           </YButton>
         </div>
       </div>
-    </div>
-  </YModal>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import { modalListContactTour } from './modal-list-contact.tour';
 /**
  * [TemplateDiscovery]:
@@ -138,7 +137,7 @@ import { modalListContactTour } from './modal-list-contact.tour';
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { onMounted, reactive } from 'vue';
+import { onBeforeUnmount, onMounted, reactive } from 'vue';
 import SelectContactTable from '@/components/Contact/SelectContactTable.vue';
 import { ModelContact } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -180,10 +179,18 @@ const unmountContacts = (): void => {
 
 /** Закрывает окно без изменения справочника. */
 const closeModal = (): void => {
+  // ModalRight также сообщает о закрытии при удалении компонента.
+  if (!state.openModal) return;
+
   state.openModal = false;
 
   emits('unmount');
 };
+
+onBeforeUnmount((): void => {
+  // При удалении окна родителем событие отмены больше не требуется.
+  state.openModal = false;
+});
 
 onMounted(async () => {
   state.selectedContacts = props.defaultContacts;
@@ -199,7 +206,6 @@ const { startThisTour } = useTour(
 <style scoped>
 .modal-contacts {
   width: 1123px;
-  height: 100%;
   overflow-y: scroll;
 
   & .modal-contacts-content {
@@ -233,31 +239,17 @@ const { startThisTour } = useTour(
   }
 }
 
-:deep(.modal-yui-kit__modal-content) {
-  padding: 30px clamp(12px, 4vw, 30px);
+.modal-contacts > :deep(.modal-yui-kit__modal-content > .modal-right__content) {
+  --modal-right-horizontal-padding: clamp(12px, 4vw, 30px);
+
+  height: auto;
+  min-height: 100dvh;
+}
+
+.modal-contacts__buttons {
   display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.base-modal__footer {
-  position: sticky;
-  bottom: 30px;
-  background-color: var(--surface-overlay);
-  width: 100%;
-  z-index: 9;
-}
-
-.base-modal__section-button-return {
-  display: grid;
-  place-content: center;
-  grid-auto-flow: column;
-  background: var(--surface-overlay);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
+  justify-content: center;
   gap: 20px;
-  width: 100%;
-  border-radius: 10px;
 }
 
 .center {

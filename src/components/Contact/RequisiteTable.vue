@@ -15,11 +15,9 @@
           <tr
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Thead-TableRow${i}`"
-            :data-tour-id="i === 0 ? 'RequisiteTable-FirstRow' : undefined"
           >
             <th
               class="table-yui-kit__th"
-              data-tour-id="RequisiteTable-Column-Stolbec1-1"
               width="175"
               :class="{
                 'selected-th':

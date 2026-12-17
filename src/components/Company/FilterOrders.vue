@@ -5,6 +5,7 @@
     </p>
     <Chip
       v-model="state.selected"
+      data-tour-id="FilterOrders-Supplies"
       name="company-items"
       type="radio"
       :class="[`filters__btn`]"
@@ -16,6 +17,7 @@
     </Chip>
     <Chip
       v-model="state.selected"
+      data-tour-id="FilterOrders-Purchases"
       name="company-items"
       type="radio"
       :class="[`filters__btn`]"

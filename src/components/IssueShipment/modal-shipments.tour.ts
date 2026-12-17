@@ -29,7 +29,7 @@ export const modalShipmentsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShipments-OrderNumber"]' },
     content: {
       title: 'Номер заказа',
-      description: 'Номер заказа покупателя в заголовке карточки.'
+      description: 'Номер заказа покупателя.'
     }
   },
   {
@@ -69,7 +69,7 @@ export const modalShipmentsTour: TourStep[] = [
     content: {
       title: 'Дата фактической отгрузки',
       description:
-        'В статусе «Отгружено» показывается сохранённая дата отгрузки. При отсутствии значения отображается прочерк.'
+        'В статусе «Отгружено» показывается сохранённая дата отгрузки.'
     }
   },
   {

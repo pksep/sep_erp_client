@@ -17,7 +17,7 @@ export const modalListContactTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoTipu-1"]`
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoTipu-1"] [data-tour-id="FilterType-Control"]`
     },
     content: {
       title: 'По типу',
@@ -30,8 +30,7 @@ export const modalListContactTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description:
-        'Фильтрует по отметке «Выделить в поиске» в окнах контактов. Действует при пустой строке поиска.'
+      description: 'Фильтрует по флажку «Выделить в поиске».'
     }
   },
   {
@@ -58,8 +57,7 @@ export const modalListContactTour: TourStep[] = [
     },
     content: {
       title: 'Выбор контактов',
-      description:
-        'Флажок в заголовке отмечает все строки в таблице. Отдельная строка выбирается по нажатию на неё или на её флажок.'
+      description: 'Флажок в заголовке отмечает все строки в таблице.'
     }
   },
   {

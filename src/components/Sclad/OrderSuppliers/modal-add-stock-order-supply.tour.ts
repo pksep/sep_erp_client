@@ -84,7 +84,8 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции. По нажатию открывается её карточка.'
+      description:
+        'Наименование позиции. По нажатию открывается краткая информация.'
     }
   },
   {
@@ -156,7 +157,7 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование выбранной позиции. По нажатию открывается её карточка.'
+        'Наименование выбранной позиции. По нажатию открывается краткая информация.'
     }
   },
   {

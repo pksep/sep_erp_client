@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
-    class="right-menu-modal"
+    class="right-menu-modal modal-contact"
     data-tour-id="ModalContact-Main"
     width="587px"
     :data-testid="props.dataTestid"
@@ -148,7 +148,9 @@
           :editable="state.isEdit"
         />
       </div>
+    </div>
 
+    <template v-if="state.entity" #bottom>
       <div
         class="contact-modal__buttons"
         :data-testid="`${props.dataTestid}-Buttons`"
@@ -212,7 +214,7 @@
           >
         </template>
       </div>
-    </div>
+    </template>
     <ModalConfirm
       :open="state.banDialogOpen"
       @unmount-close="state.banDialogOpen = false"
@@ -452,20 +454,25 @@ const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
 <style scoped>
 @import url('@/assets/style/short-information.css');
 
+.modal-contact > :deep(.modal-yui-kit__modal-content > .modal-right__content) {
+  min-height: 100dvh;
+}
+
+.contact-modal__buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
 .right-menu-modal {
   & .contact-modal {
     width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    justify-content: space-between;
 
     & .contact-modal-content {
       width: 100%;
       display: grid;
       align-content: start;
-      min-height: calc(100vh - 161px);
       & .contact-modal-content__inputs {
         & .contact-modal-content__inputs__attention {
           display: inline-grid;
@@ -531,19 +538,6 @@ const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
       & .contact-modal-content__textarea {
         margin-top: 7px;
       }
-    }
-
-    & .contact-modal__buttons {
-      position: sticky;
-      bottom: 30px;
-      box-shadow: 0 0 22px 0 #00000012;
-      padding: 15px;
-      background-color: var(--surface-overlay);
-      border-radius: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
     }
   }
 }

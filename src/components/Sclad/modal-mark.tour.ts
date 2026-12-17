@@ -35,14 +35,16 @@ export const modalMarkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalMark-EntityName"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции. По нажатию открывается карточка.'
+      description:
+        'Наименование позиции. По нажатию открывается страница редактирования в новой вкладке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalMark-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции. По нажатию открывается карточка.'
+      description:
+        'Обозначение позиции. По нажатию открывается страница редактирования в новой вкладке.'
     }
   },
   {
@@ -111,7 +113,7 @@ export const modalMarkTour: TourStep[] = [
     content: {
       title: 'Распределение времени',
       description:
-        'Раздел раскрывает расчётное и фактическое время на одну штуку и на всю партию.'
+        'В разделе показано расчётное и фактическое время операции на одну штуку и на всю партию.'
     }
   },
   {

@@ -89,7 +89,7 @@ export const crmHostTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CrmRecords-Column-Deal"]' },
     content: {
       title: 'Сделка',
-      description: 'Название сделки. По нажатию открывается карточка.'
+      description: 'Название сделки. По нажатию открывается окно сделки.'
     }
   },
   {
@@ -128,7 +128,7 @@ export const crmHostTour: TourStep[] = [
     content: {
       title: 'ФИО',
       description:
-        'Фамилия, имя и отчество обращения. По нажатию открывается карточка.'
+        'Фамилия, имя и отчество обращения. По нажатию открывается окно обращения.'
     }
   },
   {
