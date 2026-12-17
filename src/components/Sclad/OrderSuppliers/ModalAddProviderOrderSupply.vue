@@ -56,15 +56,16 @@
             class="modal-add-provider-order-supply__label-title"
             :data-testid="`${props.dataTestid}-Header-Row-LabelSum-Title`"
           >
-            Сумма счёта, руб:
+            Сумма счёта с НДС, руб:
           </div>
 
-          <YInputNumber
-            v-model="stateForm.sum"
-            class="modal-add-provider-order-supply__input-number"
+          <output
+            aria-label="Сумма счёта с НДС, руб"
+            class="modal-add-provider-order-supply__total"
             data-tour-id="ModalAddProviderOrderSupply-Sum"
             :data-testid="`${props.dataTestid}-Header-Row-LabelSum-Input`"
-          />
+            >{{ formattedTotalAmount }}</output
+          >
         </div>
 
         <div
@@ -79,10 +80,12 @@
           </div>
 
           <YInputNumber
-            v-model="stateForm.nds"
             class="modal-add-provider-order-supply__input-number"
             data-tour-id="ModalAddProviderOrderSupply-Nds"
             :data-testid="`${props.dataTestid}-Header-Row-LabelNds-Input`"
+            :min="0"
+            :model-value="stateForm.nds"
+            @update:model-value="stateForm.nds = Number($event)"
           />
         </div>
       </div>
@@ -180,6 +183,7 @@
           <DeliveryChoosedTable
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
             :default-planned-date="date"
+            :get-item-sum="getItemSum"
             :items="stateDilveryTable.items"
             @unmount-change-item="unmountReplacementDeliveryItem"
             @unmount-delete-item="unmountDeleteDeliver"
@@ -243,7 +247,10 @@ const {
   deleteDeliveryItem: unmountDeleteDeliver,
   resetForm,
   replacementDeliveryItem: unmountReplacementDeliveryItem,
-  createDelivery
+  createDelivery,
+  getItemSum,
+  isLoadingPrices,
+  totalAmount
 } = useDeliverySupplyForm({
   isMaterialDeficitOrder: props.isMaterialDeficitOrder
 });
@@ -251,8 +258,13 @@ const {
 const isCanChoose = computed(() => Boolean(state.selectedItem));
 
 const isCanSave = computed(
-  () => stateForm.company && stateDilveryTable.items.length
+  () =>
+    stateForm.company &&
+    stateDilveryTable.items.length &&
+    !isLoadingPrices.value
 );
+
+const formattedTotalAmount = computed(() => totalAmount.value.toFixed(2));
 
 const selectedItem = computed(() =>
   stateDilveryTable.items.map(item => item.entityId)
@@ -410,6 +422,18 @@ const { startThisTour } = useTour(
 
 .modal-add-provider-order-supply__input-number {
   width: 144px;
+}
+
+.modal-add-provider-order-supply__total {
+  display: flex;
+  min-width: 144px;
+  min-height: 40px;
+  align-items: center;
+  padding-inline: 12px;
+  border: 1px solid var(--border-table);
+  border-radius: 6px;
+  background: var(--surface-input-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 :deep(.modal-add-provider-order-supply__calendar button) {

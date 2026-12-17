@@ -1,5 +1,9 @@
 import { TourStep } from '@/stores/onboarding';
 
+/**
+ * @title Дефицит материалов
+ * @type Страница
+ */
 export const deficitmaterialTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitMaterial"]' },
@@ -34,6 +38,17 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'База материалов',
       description: 'База материалов, используемых в производстве.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="DeficitMaterial-RecourcesRepresintation"] [data-tour-id="RecourcesTable-MaterialCounts"]'
+    },
+    content: {
+      title: 'Количество материалов',
+      description:
+        'Зелёным — всего материалов, красным — с дефицитом на складе.'
     }
   },
   {

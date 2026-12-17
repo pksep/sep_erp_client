@@ -29,6 +29,7 @@ export type TRoleCategory = Record<
 export interface IOperationTehOption {
   id: number;
   name: string;
+  hourlyCost: number;
   preparatory: boolean;
   auxiliary: boolean;
   main: boolean;
@@ -47,6 +48,7 @@ export interface IOperationTehOption {
 
 export interface IOperationTehTableItem extends ModelTypeOperation {
   id: number;
+  hourlyCost?: number;
   subdivisions: EnumSubdivision[];
   metaloworking: boolean;
   assembly: boolean;

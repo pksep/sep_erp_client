@@ -1,4 +1,5 @@
 import useDelivery from '@/api/delivery';
+import type { TCreateDeliveryPosition } from '@/api/interface/delivery.interface';
 import useDeliverChoosedTable from '@/components/Delivery/extensions/use-delivery-choosed-table';
 import { IDeliveryItem } from '@/components/Delivery/interface';
 import type { IUseDeliverySupplyFormOptions } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
@@ -8,20 +9,24 @@ import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { isClientError } from '@pksep/reqi';
 import {
-  CreateDeliveryPositionDtoZodType,
+  calculateByMeasurementRate,
   EnumEntityDeliveryItem,
   ModelCompany,
   ModelDeliveries,
   ModelDocuments
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 
 const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
   const edizmStore = useEdizmStore();
 
   const { allTypeEdizm } = storeToRefs(edizmStore);
-  const { fetchNewDeliveries, fetchNewMaterialDeficitDelivery } = useDelivery();
+  const {
+    fetchNewDeliveries,
+    fetchNewMaterialDeficitDelivery,
+    fetchDeliveryMaterialPrices
+  } = useDelivery();
   const { date, handleChange: handleCalendar } = useCalendar({
     defaultDate: new Date()
   });
@@ -37,14 +42,12 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     description: string;
     documents: ModelDocuments[];
     numberAccount: string;
-    sum: number | string;
     nds: number;
     company: ModelCompany | null;
   }>({
     description: '',
     documents: [],
     numberAccount: '',
-    sum: 0,
     nds: 20,
     company: null
   });
@@ -53,10 +56,87 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     deliveryItems: string;
     company: string;
     numberAccount: string;
+    amounts: string;
   }>({
     company: '',
     deliveryItems: '',
-    numberAccount: ''
+    numberAccount: '',
+    amounts: ''
+  });
+
+  const priceByMaterial = shallowRef(new Map<number, number>());
+  const isLoadingPrices = ref(false);
+  const materialIds = computed(() =>
+    stateDilveryTable.items
+      .filter(
+        item =>
+          item.type === EnumEntityDeliveryItem.material &&
+          (state.company || item.costPrice === undefined)
+      )
+      .map(item => item.entityId)
+      .join(',')
+  );
+
+  watch(
+    [() => state.company?.id, materialIds],
+    async ([companyId, ids], _, onCleanup): Promise<void> => {
+      priceByMaterial.value = new Map();
+      isLoadingPrices.value = Boolean(ids);
+      if (!ids) return;
+
+      let active = true;
+      onCleanup(() => {
+        active = false;
+      });
+
+      try {
+        const prices = await fetchDeliveryMaterialPrices(
+          companyId,
+          ids.split(',').map(Number)
+        );
+        // Первый ответ может прийти уже после смены поставщика или состава заказа.
+        if (active)
+          priceByMaterial.value = new Map(
+            prices.map(price => [price.materialId, price.unitPrice])
+          );
+      } catch {
+        if (active)
+          showMessage('', 'Не удалось загрузить цены материалов', 'w');
+      } finally {
+        if (active) isLoadingPrices.value = false;
+      }
+    }
+  );
+
+  /** Сумма материала считается по цене за штуку с учётом ЕИ позиции. */
+  const getItemSum = (item: IDeliveryItem): number => {
+    if (item.type !== EnumEntityDeliveryItem.material || item.sumOverridden)
+      return item.sum;
+
+    const unitPriceCents = Math.round(
+      (priceByMaterial.value.get(item.entityId) ?? item.costPrice ?? 0) * 100
+    );
+    const rate = calculateByMeasurementRate(
+      item.unitsMeasurement ?? [],
+      item.unitId
+    );
+    const quantityInPieces =
+      rate > 0 ? Math.round(Number(item.quantity) / rate) : 0;
+
+    return (unitPriceCents * quantityInPieces) / 100;
+  };
+
+  const totalAmount = computed(() => {
+    const subtotal = stateDilveryTable.items.reduce(
+      (cents, item) => cents + BigInt(Math.round(getItemSum(item) * 100)),
+      BigInt(0)
+    );
+    // НДС округляется от общей суммы, чтобы копейки совпадали с сохранённым итогом.
+    const ndsCents =
+      (subtotal * BigInt(Math.round(state.nds * 100)) + BigInt(5000)) /
+      BigInt(10000);
+
+    return Number(subtotal + ndsCents) / 100;
   });
 
   const unmountDescription = (description: string): void => {
@@ -99,7 +179,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
         ? fetchNewMaterialDeficitDelivery
         : fetchNewDeliveries;
       const delivery = await createDeliveryRequest({
-        count: Number(state.sum),
+        count: totalAmount.value,
         dateShipments: getUTCDate(date.value).toString(),
         positions,
         description: state.description,
@@ -122,7 +202,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
   const getDeliveryPositionEntityFields = (
     item: IDeliveryItem
   ): Pick<
-    CreateDeliveryPositionDtoZodType,
+    TCreateDeliveryPosition,
     'materialId' | 'equipmentId' | 'instrumentId' | 'inventaryId'
   > => {
     switch (item.type) {
@@ -166,8 +246,8 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
 
   const getDeliveryPositions = (
     items: IDeliveryItem[]
-  ): CreateDeliveryPositionDtoZodType[] =>
-    items.map<CreateDeliveryPositionDtoZodType>(item => {
+  ): TCreateDeliveryPosition[] =>
+    items.map<TCreateDeliveryPosition>(item => {
       const unitMeasurementId = item.unitId || 1;
 
       return {
@@ -178,7 +258,11 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
           ? new Date(getUTCDate(item.plannedDeliveryDate)).toISOString()
           : undefined,
         orderedQuantity: Number(item.quantity),
-        totalAmount: item.sum,
+        // Сервер получает ручную сумму или рассчитывает позицию по актуальной цене.
+        totalAmount:
+          item.type === EnumEntityDeliveryItem.material && !item.sumOverridden
+            ? undefined
+            : item.sum,
         unitMeasurementId
       };
     });
@@ -196,7 +280,8 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     const checks: (() => boolean)[] = [
       checkProvider,
       checkDeliveryItems,
-      checkAccounts
+      checkAccounts,
+      checkAmounts
     ];
 
     // проходимся в массиве по функция и проверяем данные
@@ -213,7 +298,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     if (!state.company) {
       stateErrors.company = 'Необходимо выбрать поставщика';
     }
-    return true;
+    return Boolean(state.company);
   };
 
   const checkDeliveryItems = (): boolean => {
@@ -236,6 +321,30 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     return Boolean(state.numberAccount);
   };
 
+  /** Проверяет денежные поля перед отправкой заказа. */
+  const checkAmounts = (): boolean => {
+    const values = [
+      state.nds,
+      ...stateDilveryTable.items.map(item => getItemSum(item))
+    ];
+
+    if (
+      values.some(
+        value =>
+          !Number.isFinite(value) ||
+          value < 0 ||
+          Math.round(value * 100) / 100 !== value
+      )
+    ) {
+      stateErrors.amounts =
+        'Сумма и НДС должны быть неотрицательными, с точностью до двух знаков';
+    } else if (totalAmount.value > 999_999_999_999.99) {
+      stateErrors.amounts = 'Сумма заказа с НДС превышает допустимую';
+    }
+
+    return !stateErrors.amounts;
+  };
+
   /**
    * Сбрасывает данные формы
    */
@@ -243,7 +352,6 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     state.description = '';
     state.documents = [];
     state.numberAccount = '';
-    state.sum = 0;
     state.nds = 20;
     state.company = null;
     clearErrors();
@@ -261,6 +369,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     stateErrors.deliveryItems = '';
     stateErrors.company = '';
     stateErrors.numberAccount = '';
+    stateErrors.amounts = '';
   };
 
   onMounted(async () => {
@@ -282,7 +391,10 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     deleteDeliveryItem,
     resetForm,
     replacementDeliveryItem,
-    createDelivery
+    createDelivery,
+    getItemSum,
+    isLoadingPrices,
+    totalAmount
   };
 };
 

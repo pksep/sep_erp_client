@@ -409,6 +409,30 @@
                   </template>
                 </template>
               </YTable>
+
+              <div
+                class="editor__label-wrapper editor__cost-price-row"
+                role="group"
+                :aria-labelledby="costPriceLabelId"
+              >
+                <span
+                  :id="costPriceLabelId"
+                  class="editor__label"
+                  data-testid="CreatorMaterial-CostPriceLabel"
+                  >Себестоимость, ₽/шт.</span
+                >
+
+                <YInputNumber
+                  v-if="canEditPrices"
+                  class="editor__cost-price secondary"
+                  data-testid="CreatorMaterial-CostPrice"
+                  size="small"
+                  :max="maxUnitPrice"
+                  :model-value="state.entity.costPrice"
+                  @update:model-value="state.entity.costPrice = Number($event)"
+                />
+                <span v-else>{{ state.entity.costPrice }}</span>
+              </div>
             </div>
 
             <div
@@ -423,7 +447,7 @@
               </h3>
 
               <YTable
-                v-if="state.entity.providers.length > 0"
+                v-if="providers.length > 0"
                 class="table-yui-kit"
                 data-testid="CreatorMaterial-Layout-Left-Providers-Table"
               >
@@ -436,7 +460,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThInn"
                       data-tour-id="CreatorMaterial-Column-Inn-5"
-                      width="36.5%"
+                      width="22%"
                     >
                       ИНН
                     </YTableTh>
@@ -445,9 +469,12 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThName"
                       data-tour-id="CreatorMaterial-Column-Naimenovanie-6"
-                      width="53.5%"
                     >
                       Наименование
+                    </YTableTh>
+
+                    <YTableTh class="table-yui-kit__th" width="29%">
+                      Цена за шт.
                     </YTableTh>
 
                     <YTableTh
@@ -461,7 +488,7 @@
 
                 <template #body>
                   <YTableRow
-                    v-for="provider of state.entity.providers"
+                    v-for="provider of providers"
                     :key="provider.id"
                     class="table-yui-kit__tr"
                     :data-testid="`CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-${provider.id}`"
@@ -478,6 +505,36 @@
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrName"
                     >
                       {{ provider.name }}
+                    </YTableTd>
+
+                    <YTableTd class="table-yui-kit__td">
+                      <div v-if="canEditPrices" class="editor__provider-price">
+                        <YInputNumber
+                          size="small"
+                          :data-testid="`CreatorMaterial-ProviderPrice-${provider.id}`"
+                          :max="maxUnitPrice"
+                          :model-value="
+                            provider.unitPrice ?? state.entity.costPrice
+                          "
+                          :title="`Цена за штуку у поставщика ${provider.name}`"
+                          @update:model-value="
+                            updateCompanyPrice(provider, $event)
+                          "
+                        />
+                        <IconButton
+                          v-if="provider.unitPrice != null"
+                          aria-label="Использовать себестоимость"
+                          name="reset"
+                          title="Использовать себестоимость"
+                          type="button"
+                          :height="16"
+                          :width="16"
+                          @click="provider.unitPrice = null"
+                        />
+                      </div>
+                      <span v-else>{{
+                        provider.unitPrice ?? state.entity.costPrice
+                      }}</span>
                     </YTableTd>
 
                     <YTableTd
@@ -643,11 +700,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, useId, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { getFileReadUrl } from '@/utils/file-source';
 import { sha256 } from 'js-sha256';
 import { useMaterialStore } from '@/stores/material';
+import { usePermissionsStore } from '@/stores/permissions';
 import useMaterials from '@/api/materials';
 
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
@@ -674,7 +732,10 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { IOption } from '@/components/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import useTransate from '@/extensions/use-translate';
-import { IUnitParametr } from '@/views/Materials/interfaces/interfaces';
+import type {
+  IMaterialEditorProvider,
+  IUnitParametr
+} from '@/views/Materials/interfaces/interfaces';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IMaterialAlias } from '@/api/interface/interface';
 import IconButton from '@/UI/Button/IconButton.vue';
@@ -684,6 +745,9 @@ const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
+const permissionsStore = usePermissionsStore();
+const maxUnitPrice = 9_999_999_999.99;
+const costPriceLabelId = useId();
 const {
   fetchActiveDeliveriesInfo,
   fetchMeasurementCoefficientRestrictionsInfo
@@ -794,6 +858,14 @@ const materialSavePermission = computed(() =>
     : CATALOG_MATERIALS_PERMISSIONS.create
 );
 
+const canEditPrices = computed(() =>
+  permissionsStore.canRequirement(materialSavePermission.value)
+);
+
+const providers = computed<IMaterialEditorProvider[]>(
+  () => state.entity?.providers ?? []
+);
+
 // Допустимое кол-во единиц измерений (максимум 3)
 const edizmLength = computed<number>(() =>
   Math.min(state.edizmUnits.filter(edizm => edizm.id !== 1).length, 3)
@@ -852,7 +924,9 @@ watch(
   }
 );
 
-const emits = defineEmits(['save']);
+const emits = defineEmits<{
+  save: [formData: FormData, confirmCompanyPrices: () => void];
+}>();
 
 const entity = defineModel<any>();
 
@@ -983,8 +1057,39 @@ const unmountChangeBaseUnit = (id: number): void => {
   }
 };
 
-const unmountProviderModal = (res): void => {
-  state.entity.providers = res;
+/** Сохраняет введённые цены для поставщиков, оставшихся в списке. */
+const unmountProviderModal = (selected: IMaterialEditorProvider[]): void => {
+  const previous = new Map(
+    providers.value.map(provider => [provider.id, provider])
+  );
+
+  // Справочник возвращает данные компании без цены конкретного материала.
+  state.entity.providers = selected.map(
+    provider => previous.get(provider.id) ?? { ...provider, unitPrice: null }
+  );
+};
+
+/** Изменяет цену поставщика или возвращает её к текущей себестоимости. */
+const updateCompanyPrice = (
+  provider: IMaterialEditorProvider,
+  value: number | string
+): void => {
+  const price = Number(value);
+  const costPrice = state.entity.costPrice;
+
+  // Числовое поле повторяет текущее значение при потере фокуса.
+  if (price === (provider.unitPrice ?? costPrice)) return;
+
+  provider.unitPrice = price === costPrice ? null : price;
+};
+
+/** Проверяет, что цену можно сохранить с точностью до двух знаков. */
+const isValidUnitPrice = (price: number): boolean => {
+  return (
+    price >= 0 &&
+    price <= maxUnitPrice &&
+    Math.round(price * 100) / 100 === price
+  );
 };
 
 /**
@@ -1233,6 +1338,7 @@ const isMaterialAliasesValid = (): boolean => {
   return true;
 };
 
+/** Проверяет форму и отправляет материал вместе с ценами поставщиков. */
 const save = async (): Promise<void> => {
   if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
@@ -1249,6 +1355,21 @@ const save = async (): Promise<void> => {
   if (!isCharactersticsFilled()) return;
   if (!isMaterialAliasesValid()) return;
 
+  // Наследуемые цены проверяются вместе с себестоимостью.
+  if (
+    !isValidUnitPrice(state.entity.costPrice) ||
+    providers.value.some(
+      provider =>
+        provider.unitPrice != null && !isValidUnitPrice(provider.unitPrice)
+    )
+  ) {
+    return showMessage(
+      '',
+      'Укажите цены с точностью до двух знаков после запятой',
+      'w'
+    );
+  }
+
   state.formData = new FormData();
 
   if (props.action === ActionsEnum.update) {
@@ -1257,6 +1378,7 @@ const save = async (): Promise<void> => {
 
   state.formData.append('name', state.entity.name);
   state.formData.append('deliveryTime', state.entity.deliveryTime);
+  state.formData.append('costPrice', String(state.entity.costPrice));
   state.formData.append('mountUsed', state.entity.mountUsed);
   state.formData.append('min_remaining', state.entity.min_remaining);
   state.formData.append('description', state.entity.description);
@@ -1286,7 +1408,29 @@ const save = async (): Promise<void> => {
   state.formData.append('units_measurement', JSON.stringify(units));
   state.formData.append(
     'companyIds',
-    JSON.stringify(state.entity.providers.map(p => p.id))
+    JSON.stringify(providers.value.map(provider => provider.id))
+  );
+  // Отправляем изменённые цены, чтобы обновление себестоимости не затирало чужие правки.
+  const companyPrices = providers.value
+    .filter(provider =>
+      props.action === ActionsEnum.update
+        ? provider.unitPrice !== provider.savedUnitPrice
+        : provider.unitPrice != null
+    )
+    .map(provider => ({
+      provider,
+      companyId: provider.id,
+      unitPrice: provider.unitPrice ?? null
+    }));
+
+  state.formData.append(
+    'companyPrices',
+    JSON.stringify(
+      companyPrices.map(({ companyId, unitPrice }) => ({
+        companyId,
+        unitPrice
+      }))
+    )
   );
   state.formData.append(
     'material_aliases',
@@ -1310,7 +1454,12 @@ const save = async (): Promise<void> => {
       JSON.stringify(deletedDocumentIds)
     );
 
-  emits('save', state.formData);
+  emits('save', state.formData, () => {
+    // Запоминаем только значения, подтверждённые сервером для этого запроса.
+    for (const { provider, unitPrice } of companyPrices) {
+      provider.savedUnitPrice = unitPrice;
+    }
+  });
   state.entity.unitsMeasurement = units;
 
   state.formData = null;
@@ -1602,6 +1751,30 @@ defineExpose({
     & > div {
       display: flex;
     }
+  }
+}
+
+.editor__cost-price {
+  width: min(100%, 210px);
+}
+
+.editor__cost-price-row {
+  flex-wrap: wrap;
+}
+
+.editor__provider-price {
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) 20px;
+  gap: 4px;
+  align-items: center;
+
+  & fieldset {
+    min-width: 0;
+    width: 100%;
+  }
+
+  & .icon-button {
+    color: var(--color-text-secondary, currentColor);
   }
 }
 

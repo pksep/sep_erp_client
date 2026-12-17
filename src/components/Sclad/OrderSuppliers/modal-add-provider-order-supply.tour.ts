@@ -31,8 +31,8 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
         '[data-tour-id="ModalAddProviderOrderSupply-Main"] [data-tour-id="ModalAddProviderOrderSupply-Sum"]'
     },
     content: {
-      title: 'Сумма счёта, руб',
-      description: 'Общая сумма счёта поставщика в рублях.'
+      title: 'Сумма счёта с НДС, руб',
+      description: 'Сумма всех выбранных позиций с учётом НДС.'
     }
   },
   {
@@ -140,6 +140,17 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalAddProviderOrderSupply-Main"] [data-tour-id="RecourcesTable-MaterialCounts"]'
+    },
+    content: {
+      title: 'Количество материалов',
+      description:
+        'Зелёным — всего материалов, красным — с дефицитом на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalAddProviderOrderSupply-Main"] [data-tour-id="RecourcesTables-Entity"] [data-tour-id="RecourcesTable-Filter-Filtr1-1"]'
     },
     content: {
@@ -218,7 +229,8 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Сумма, руб',
-      description: 'Укажите стоимость позиции заказа в рублях.'
+      description:
+        'Для материала подставляется цена поставщика, умноженная на количество. Сумму позиции можно изменить вручную.'
     }
   },
   {

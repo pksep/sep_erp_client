@@ -49,6 +49,7 @@
       :is-loading="isEntityLoading"
       :is-paginating="isEntityPaginating"
       :items="entityItems"
+      :selected-id="props.selectedEntityId"
       :type
       @unmount-doublt-click="unmountDoubleClick"
       @unmount-refresh="unmountRefresh(EnumRecourceTable.entity)"

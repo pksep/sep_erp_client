@@ -21,6 +21,7 @@ import { useMaterialStore } from '@/stores/material';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
+import type { IMaterialEditorProvider } from './interfaces/interfaces';
 import { showMessage } from '@/utils';
 import Loader from '@/UI/Loader.vue';
 
@@ -36,6 +37,7 @@ const state = reactive({
   entity: {
     name: '',
     deliveryTime: 0,
+    costPrice: 0,
     mountUsed: '',
     min_remaining: '',
     description: '',
@@ -45,7 +47,7 @@ const state = reactive({
     responsible: null,
     rootParentId: 0,
     parentId: 0,
-    providers: [],
+    providers: [] as IMaterialEditorProvider[],
     unitsMeasurement: [],
     characteristics: null,
     accessory: {},
@@ -68,11 +70,16 @@ const action = computed<ActionsEnum>(() => {
 
 const materialRef = useTemplateRef('materialRef');
 
-const saveMaterial = async (formData: FormData): Promise<void> => {
+/** Подтверждает сохранённые цены после успешной записи материала. */
+const saveMaterial = async (
+  formData: FormData,
+  confirmCompanyPrices: () => void
+): Promise<void> => {
   try {
     const res = await materialStore.createNewMaterial(formData);
     if (res) {
       if (route.params.copy === 'false') {
+        confirmCompanyPrices();
         showMessage('', `Материал успешно обновлен`, 's');
         materialRef.value?.init();
       } else {
@@ -125,13 +132,19 @@ const checkedUpdate = async (id: number) => {
   state.entity.parentId = state.getOneMaterial.subtypeMaterial.id;
   state.entity.rootParentId = state.getOneMaterial.typeMaterial.id;
   state.entity.deliveryTime = state.getOneMaterial.deliveryTime;
+  state.entity.costPrice = material.costPrice ?? 0;
   state.entity.attention = state.getOneMaterial.attention;
   state.entity.unitsMeasurement = state.getOneMaterial.units_measurement;
   state.entity.characteristics = state.getOneMaterial.characteristics;
   state.entity.typeMaterial = state.getOneMaterial.typeMaterial;
 
   state.entity.documents = includes.documents;
-  state.entity.providers = includes.companies;
+  state.entity.providers = (includes.companies ?? []).map(company => {
+    // У старых связей цена наследуется от материала.
+    const unitPrice = company.CompaniesMaterials?.unitPrice ?? undefined;
+
+    return { ...company, unitPrice, savedUnitPrice: unitPrice };
+  });
   state.entity.accessory = {
     buyers: includes.companies,
     detals: includes.detals,

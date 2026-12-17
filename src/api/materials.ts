@@ -5,15 +5,21 @@ import type {
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
 import type {
   TArchivedMaterial,
-  TMaterialPaginationRequest
+  TMaterialIncludes,
+  TMaterialPaginationRequest,
+  TMaterialWithCost
 } from '@/api/interface/material.interface';
 import serverApi from '@/utils/api/server-api';
+import type {
+  TMaterialSubtypeWithCounts,
+  TMaterialTablePagination,
+  TMaterialTypeWithCounts
+} from '@/extensions/interface/material-table';
 import {
   CheckNameUniqueMaterialDtoZodType,
   CreateMaterialDtoZodType,
   CreateSubtypeMaterialDtoZodType,
   GetMaterialDeficitDtoType,
-  GetMaterialsPaginateDtoZodType,
   IPaginationReturnData,
   IResponseRowsPagination,
   ModelMaterial,
@@ -77,7 +83,7 @@ const useMaterials = () => {
     id: number,
     light: boolean = true,
     signal?: AbortSignal
-  ): Promise<ModelMaterial> => {
+  ): Promise<TMaterialWithCost> => {
     const result = await serverApi.get(
       `/material/material/get/${id}/${light}`,
       {
@@ -95,7 +101,7 @@ const useMaterials = () => {
    */
   const fetchMaterialIncludes = async (
     data: GetMaterialIncludeDtoZodType
-  ): Promise<ModelMaterial> => {
+  ): Promise<TMaterialIncludes> => {
     // Запрашиваем только связанные данные, перечисленные в DTO.
     const result = await serverApi.post('/material/material/include', data, {
       parsed: true
@@ -143,23 +149,8 @@ const useMaterials = () => {
    * @returns
    */
   const fetchAllTypeMaterialPagination = async (
-    data: Omit<
-      GetMaterialsPaginateDtoZodType,
-      | 'filterByTime'
-      | 'filterByAttention'
-      | 'typeMaterialId'
-      | 'subtypeMaterialId'
-      | 'searchString'
-    > & {
-      subTypeId?: number;
-      typeId?: number;
-      searchString?: string | null;
-      filterByTime?: boolean | undefined;
-      filterByAttention?: boolean | undefined;
-      typeMaterialId?: number | null | undefined;
-      subtypeMaterialId?: number | null | undefined;
-    }
-  ): Promise<IPaginationReturnData<ModelTypeMaterial>> => {
+    data: TMaterialTablePagination
+  ): Promise<IPaginationReturnData<TMaterialTypeWithCounts>> => {
     // Нормализуем связанные идентификаторы без изменения исходного объекта таблицы.
     const requestData = {
       ...data,
@@ -185,23 +176,8 @@ const useMaterials = () => {
 
   /** Загружает страницу подтипов материалов. */
   const fetchAllSubtypeMaterialPagination = async (
-    data: Omit<
-      GetMaterialsPaginateDtoZodType,
-      | 'filterByTime'
-      | 'filterByAttention'
-      | 'typeMaterialId'
-      | 'subtypeMaterialId'
-      | 'searchString'
-    > & {
-      subTypeId?: number;
-      typeId?: number;
-      searchString?: string | null;
-      subtypeMaterialId?: number | null;
-      typeMaterialId?: number | null;
-      filterByAttention?: boolean;
-      filterByTime?: boolean;
-    }
-  ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> => {
+    data: TMaterialTablePagination
+  ): Promise<IPaginationReturnData<TMaterialSubtypeWithCounts>> => {
     // Нормализуем связанные идентификаторы без изменения исходного объекта таблицы.
     const requestData = {
       ...data,
