@@ -238,6 +238,7 @@
                       :queue-order="
                         resourceQueue.order.value ??
                         (sortBoardAndProductionByStart &&
+                        !hasSharedQueueTime &&
                         resourceQueue.displayOrder.value
                           ? resourceQueue.displayOrder.value
                           : automaticTable.state.sort.length === 0
@@ -678,7 +679,9 @@ const automaticTable: TaskByUserTable = useTaskByUserTable({
   getQueueCalendar: () => ({ dailyWorkMinutes: resourceQueue.workdays.value }),
   getQueueOrder: () =>
     resourceQueue.order.value ??
-    (automaticTable.sortByStartTime.value && resourceQueue.displayOrder.value
+    (automaticTable.sortByStartTime.value &&
+    !hasSharedQueueTime.value &&
+    resourceQueue.displayOrder.value
       ? resourceQueue.displayOrder.value
       : automaticTable.state.sort.length === 0
         ? resourceQueue.confirmedOrder.value
@@ -717,6 +720,10 @@ const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
 
 /** Подставляет строки Доски в общий порядок начала работ. */
+const hasSharedQueueTime = computed<boolean>(
+  () => automaticTable.state.data.queueRows?.some(row => row.external) === true
+);
+
 const sortBoardAndProductionByStart = automaticTable.sortByStartTime;
 
 let boardPlanningRefreshPending = false;

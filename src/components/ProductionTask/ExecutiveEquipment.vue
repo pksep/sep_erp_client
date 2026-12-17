@@ -451,6 +451,7 @@ import {
 } from './utils/queue-start-boundary';
 import {
   applyResourceQueueOrder,
+  getQueueWindowTarget,
   getQueueCompletionRef,
   getQueueCompletionRefFromOperations,
   isSameResourceQueueRef
@@ -620,7 +621,18 @@ const handleStartTimeCellHover = (
 const getQueueUserId = (row: IExecutiveTableItem): number | undefined =>
   row.isCnc ? undefined : row.responsibleUser?.id;
 
-/** Ограничивает вставку работами того же исполнителя или станка. */
+/** Чужая работа с назначенным началом задаёт границу окна для вставки. */
+const isExternalQueueTarget = (
+  source: IExecutiveTableItem,
+  target: IExecutiveTableItem
+): boolean =>
+  getQueueUserId(source) !== getQueueUserId(target) &&
+  Boolean(
+    target.startTimeValue &&
+      Number.isFinite(new Date(target.startTimeValue).getTime())
+  );
+
+/** Позволяет перенести свою работу рядом с работой из другой очереди. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
   canMoveQueueDrag() &&
   !props.queueBusy &&
@@ -628,9 +640,13 @@ const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
     (canMoveQueuePosition(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
-          getQueueUserId(event.draggedContext.element) ===
-            getQueueUserId(event.relatedContext.element) &&
-          canMoveQueuePosition(event.relatedContext.element)
+          (isExternalQueueTarget(
+            event.draggedContext.element,
+            event.relatedContext.element
+          ) ||
+            (getQueueUserId(event.draggedContext.element) ===
+              getQueueUserId(event.relatedContext.element) &&
+              canMoveQueuePosition(event.relatedContext.element)))
       )));
 
 /** Сохраняет отдельную ссылку для основной операции и каждой её доли. */
@@ -2959,7 +2975,7 @@ const dropEquipmentRowsByKey = computed(
     new Map(displayPositions.value.map(row => [getEquipmentQueueKey(row), row]))
 );
 
-/** Прижимает вставку только к работам той же очереди с прежней проверкой доступа. */
+/** Проверяет доступность строки как цели вставки. */
 function canDropEquipmentRow(sourceKey: string, targetKey: string): boolean {
   const source = dropEquipmentRowsByKey.value.get(sourceKey);
   const target = dropEquipmentRowsByKey.value.get(targetKey);
@@ -3205,13 +3221,15 @@ const handleChangeOrder = (
     const source = val.moved.element;
     if (
       !target ||
-      getQueueUserId(source) !== getQueueUserId(target) ||
-      !canMoveQueuePosition(source) ||
-      !canMoveQueuePosition(target)
+      !canMoveEquipmentRow({
+        draggedContext: { element: source },
+        relatedContext: { element: target }
+      })
     ) {
       pendingEquipmentRows.value = null;
       return;
     }
+    const externalTarget = isExternalQueueTarget(source, target);
     emit('resource-queue-move', {
       source: {
         operationPositionId: source.operationPosId,
@@ -3224,6 +3242,15 @@ const handleChangeOrder = (
       placement:
         selectedDrop?.placement ??
         (val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'),
+      externalTarget,
+      windowTarget: externalTarget
+        ? undefined
+        : getQueueWindowTarget(
+            displayPositions.value,
+            equipmentQueueRef(source),
+            equipmentQueueRef,
+            row => isExternalQueueTarget(source, row)
+          ),
       relativeTarget:
         target.workStartCalcType !== WorkStartCalcType.automatic ||
         target.isManualStartTime,

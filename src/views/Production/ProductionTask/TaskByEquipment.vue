@@ -1579,7 +1579,13 @@ const moveLocalQueueByDrag = async (
       ? null
       : item.responsibleUser?.id ?? null;
     await nextTick();
-    await selectedResourceQueue.value.drag(change);
+    await selectedResourceQueue.value.drag({
+      ...change,
+      ...(personalQueueUserId.value &&
+      (change.externalTarget || change.windowTarget)
+        ? { equipmentId: Number(route.params.equipmentId) }
+        : {})
+    });
   } catch (error) {
     showMessage(
       '',

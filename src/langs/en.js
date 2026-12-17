@@ -360,7 +360,6 @@ export default {
         preparatory: 'Preparatory',
         auxiliary: 'Auxiliary',
         main: 'Main',
-        CHPU: 'With CHPU',
         cutCicrle: 'Profile/round cutting',
         cutList: 'Sheet cutting',
         responsible: 'Responsible persons',

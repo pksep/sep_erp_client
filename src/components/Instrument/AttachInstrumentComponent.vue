@@ -156,9 +156,10 @@ table.table-yui-kit {
 }
 
 .attach-company-component__btn {
+  margin-top: 10px;
+
   &.no-empty {
     justify-self: end;
-    margin-top: 10px;
   }
 }
 

@@ -575,7 +575,6 @@ export default {
         preparatory: 'Подготовительное',
         auxiliary: 'Вспомогательное',
         main: 'Основное',
-        CHPU: 'С ЧПУ',
         cutCicrle: 'Резка круга/профиля',
         cutList: 'Листовая резка',
         responsible: 'Ответственные лица',

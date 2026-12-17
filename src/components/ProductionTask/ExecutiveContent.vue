@@ -446,6 +446,7 @@ import type { IResourceQueueOrderChange } from './interface/resource-production-
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
 import {
   applyResourceQueueOrder,
+  getQueueWindowTarget,
   getQueueCompletionRef,
   getQueueCompletionRefFromOperations,
   getResourceQueueRefKey,
@@ -2800,11 +2801,22 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
       pendingDisplayRows.value = null;
       return;
     }
+    const externalTarget =
+      targetRow.kind === 'production' && targetRow.position.isCnc;
     emit('resource-queue-move', {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
-      externalTarget:
-        targetRow.kind === 'production' && targetRow.position.isCnc,
+      externalTarget,
+      windowTarget: externalTarget
+        ? undefined
+        : getQueueWindowTarget(
+            displayRows.value,
+            queueRowRef(val.moved.element),
+            queueRowRef,
+            row =>
+              row.kind === 'production' &&
+              Boolean(row.position.isCnc && row.position.startTimeValue)
+          ),
       relativeTarget:
         targetRow.kind === 'production'
           ? targetRow.position.workStartCalcType !==

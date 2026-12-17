@@ -45,6 +45,7 @@ const state = reactive({
     id: null,
     documents: [],
     attention: false,
+    isCnc: false,
     responsible: null,
     rootParentId: 0,
     parentId: 0,
@@ -96,6 +97,9 @@ const checkedUpdate = async (): Promise<void> => {
   state.entity.description = state.getOneNameEquipment.description;
   state.entity.documents = state.getOneNameEquipment.documents;
   state.entity.attention = state.getOneNameEquipment.attention;
+  state.entity.isCnc =
+    'isCnc' in state.getOneNameEquipment &&
+    state.getOneNameEquipment.isCnc === true;
   state.entity.responsible = state.getOneNameEquipment.responsibleId;
   state.entity.rootParentId = state.getOneNameEquipment.rootParentId;
   state.entity.parentId = state.getOneNameEquipment.equipmentPTypeId;

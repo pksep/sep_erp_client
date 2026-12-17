@@ -49,11 +49,6 @@
 
             <col
               class="operation-teh-page__col"
-              data-testid="OperationTeh-Content-Table-col-6"
-            />
-
-            <col
-              class="operation-teh-page__col"
               data-testid="OperationTeh-Content-Table-col-7"
             />
 
@@ -113,7 +108,7 @@
 
               <YTableTh
                 class="operation-teh-page__th"
-                colspan="5"
+                colspan="4"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-4"
                 data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersOthers-4"
               >
@@ -153,14 +148,6 @@
                 data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersMain-7"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.main') }}
-              </YTableTh>
-
-              <YTableTh
-                class="operation-teh-page__th"
-                data-testid="OperationTeh-Content-Table-HeadRow-2-th-4"
-                data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersChpu-8"
-              >
-                {{ $tt('technologicalProcessOperations.table.headers.CHPU') }}
               </YTableTh>
 
               <YTableTh
@@ -299,23 +286,6 @@
                       class="operation-teh-page__checkbox"
                       disabled
                       :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5-checkbox`"
-                    />
-                  </div>
-                </YTableTd>
-
-                <YTableTd
-                  class="operation-teh-page__td"
-                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6`"
-                >
-                  <div
-                    class="operation-teh-page__td-wrapper"
-                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-wrapper`"
-                  >
-                    <YCheckbox
-                      v-model="operation.CNC"
-                      class="operation-teh-page__checkbox"
-                      disabled
-                      :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
                     />
                   </div>
                 </YTableTd>
@@ -530,7 +500,7 @@ const {
 const { fetchGetAllUsers } = useUsers();
 
 const SKELETON_ROWS_COUNT = 25;
-const OPERATION_TEH_TABLE_COLUMNS_COUNT = 10;
+const OPERATION_TEH_TABLE_COLUMNS_COUNT = 9;
 
 const state = reactive<IOperationTehPageState>({
   operations: [],
@@ -563,7 +533,6 @@ const computedOptions = computed((): IOperationTehOption[] =>
     return {
       id: operation.id,
       auxiliary: operation.helperTime,
-      CNC: operation.cpu,
       cut: cut,
       main: operation.mainTime,
       name: operation.name,
@@ -730,7 +699,6 @@ const createTypeOperation = async (
 ): Promise<void> => {
   // Отправляем нормализованные данные формы напрямую через API.
   await fetchCreateTypeOperation({
-    cpu: form.CNC,
     helperTime: form.auxiliary,
     mainTime: form.main,
     preTime: form.preparatory,
@@ -761,7 +729,6 @@ const editTypeOperation = async (
   // Отправляем нормализованные данные формы напрямую через API.
   await fetchUpdateTypeOperation({
     id: state.currentOperation.id,
-    cpu: form.CNC,
     helperTime: form.auxiliary,
     mainTime: form.main,
     preTime: form.preparatory,
