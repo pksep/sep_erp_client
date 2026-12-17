@@ -14,7 +14,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Фильтр по отметке',
-      description: 'Фильтр позиций с отметкой выделения.'
+      description: 'Фильтрует по отмеченным изделиям.'
     }
   },
   {

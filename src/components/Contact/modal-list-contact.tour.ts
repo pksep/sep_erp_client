@@ -30,7 +30,7 @@ export const modalListContactTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по флажку «Выделить в поиске».'
+      description: 'Фильтрует по отмеченным контактам.'
     }
   },
   {
@@ -40,6 +40,15 @@ export const modalListContactTour: TourStep[] = [
     content: {
       title: 'Сортировать по дате создания',
       description: 'Сортирует контакты по дате создания карточек.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="SelectContactTable-Filter-PoOsobennostyam-2"] [data-tour-id="Filter-Own"]`
+    },
+    content: {
+      title: 'Показать мои',
+      description: 'Фильтрует по контактам, созданным текущим пользователем.'
     }
   },
   {

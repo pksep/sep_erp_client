@@ -12,8 +12,7 @@ export const inventoryTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Отметка',
-      description:
-        'Фильтр отображает только позиции, отмеченные пользователем как требующие внимания.'
+      description: 'Фильтрует по отмеченным единицам техники и инвентаря.'
     }
   },
   {

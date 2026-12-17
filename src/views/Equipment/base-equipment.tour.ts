@@ -15,8 +15,7 @@ export const baseEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseEquipment-Filter-Attention"]' },
     content: {
       title: 'Фильтр по отметке',
-      description:
-        'Фильтрует по отметке внимания для оборудования, требующего отдельного контроля.'
+      description: 'Фильтрует по отмеченным единицам оборудования.'
     }
   },
   {

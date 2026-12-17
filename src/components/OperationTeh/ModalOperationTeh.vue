@@ -780,6 +780,12 @@ const { startThisTour } = useTour(
   font-size: 18px;
 }
 
+.modal-operation-teh__filter-start-time,
+.modal-operation-teh__filter-subdivisions,
+.modal-operation-teh__filter {
+  --width: fit-content;
+}
+
 .modal-operation-teh__filter-subdivisions {
   align-self: flex-start;
 }

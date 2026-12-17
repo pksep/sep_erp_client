@@ -29,7 +29,7 @@ export const modalListCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по флажку «Выделить в поиске».'
+      description: 'Фильтрует по отмеченным компаниям.'
     }
   },
   {
@@ -39,6 +39,15 @@ export const modalListCompanyTour: TourStep[] = [
     content: {
       title: 'Сортировать по дате создания',
       description: 'Сортирует список компаний по дате создания карточек.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="SelectCompanyTable-Filter-PoOsobennostyam-2"] [data-tour-id="Filter-Own"]`
+    },
+    content: {
+      title: 'Показать мои',
+      description: 'Фильтрует по компаниям, созданным текущим пользователем.'
     }
   },
   {

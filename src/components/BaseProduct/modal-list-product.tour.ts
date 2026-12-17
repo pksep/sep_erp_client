@@ -22,8 +22,7 @@ export const modalListProductTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description:
-        'Фильтрует по флажку «Выделить в поиске». В списке остаются только отмеченные изделия.'
+      description: 'Фильтрует по отмеченным изделиям.'
     }
   },
   {

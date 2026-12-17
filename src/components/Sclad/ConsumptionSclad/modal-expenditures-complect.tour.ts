@@ -40,7 +40,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сборочной единицы по спецификации.'
+      description: 'Обозначение сборочной единицы.'
     }
   },
   {
@@ -49,7 +49,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование сборочной единицы по спецификации.'
+      description: 'Наименование сборочной единицы.'
     }
   },
   {
@@ -77,7 +77,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     content: {
       title: 'Детали',
       description:
-        'В разделе показаны обозначения, наименования и количество деталей по спецификации.'
+        'В разделе показаны обозначения, наименования и количество деталей.'
     }
   },
   {
@@ -95,7 +95,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение детали по спецификации.'
+      description: 'Обозначение детали.'
     }
   },
   {
@@ -104,7 +104,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали по спецификации.'
+      description: 'Наименование детали.'
     }
   },
   {
@@ -132,7 +132,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     content: {
       title: 'Материалы',
       description:
-        'В разделе показаны обозначения, наименования и количество материалов по спецификации.'
+        'В разделе показаны обозначения, наименования и количество материалов.'
     }
   },
   {
@@ -150,7 +150,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение материала по спецификации.'
+      description: 'Обозначение материала.'
     }
   },
   {
@@ -159,7 +159,7 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование материала по спецификации.'
+      description: 'Наименование материала.'
     }
   },
   {

@@ -313,8 +313,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description:
-        'Исполнитель операции или её части. Сотрудники, связанные с типом операции, отмечены зелёным кружком.'
+      description: 'Исполнитель операции или её части.'
     }
   },
   {
@@ -324,8 +323,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Оборудование',
-      description:
-        'Оборудование операции или её части. Оборудование, связанное с типом операции, отмечено зелёным кружком.'
+      description: 'Оборудование операции или её части.'
     }
   },
   {
@@ -611,8 +609,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description:
-        'Исполнитель операции или её части. Сотрудники, связанные с типом операции, отмечены зелёным кружком.'
+      description: 'Исполнитель операции или её части.'
     }
   },
   {
@@ -622,8 +619,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Оборудование',
-      description:
-        'Оборудование операции или её части. Оборудование, связанное с типом операции, отмечено зелёным кружком.'
+      description: 'Оборудование операции или её части.'
     }
   },
   {

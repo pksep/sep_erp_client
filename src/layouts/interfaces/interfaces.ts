@@ -43,6 +43,7 @@ export interface IListType {
 
 export interface IBaseModalProps extends IDataTestidProp {
   openModal?: boolean;
+  standardFooter?: boolean;
   enableDataCheck?: boolean;
   list?: IListType[];
   getOne?: boolean;

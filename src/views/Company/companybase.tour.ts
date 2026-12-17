@@ -45,7 +45,7 @@ export const companyBaseTour: TourStep[] = [
     },
     content: {
       title: 'Фильтр по отметке',
-      description: 'Показать только компании с особыми отметками (внимание).'
+      description: 'Фильтрует по отмеченным компаниям.'
     }
   },
   {

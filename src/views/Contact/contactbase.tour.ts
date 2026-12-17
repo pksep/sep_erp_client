@@ -37,7 +37,7 @@ export const contactBaseTour: TourStep[] = [
     },
     content: {
       title: 'Фильтр по отметке',
-      description: 'Показать только контакты с особыми отметками (внимание).'
+      description: 'Фильтрует по отмеченным контактам.'
     }
   },
   {
