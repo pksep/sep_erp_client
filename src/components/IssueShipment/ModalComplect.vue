@@ -160,11 +160,11 @@
           button-size="medium"
           class="no-print"
           data-testid="ModalKomplect-Button-Print"
-          :data-tour-id="canPrintOrExport ? 'ModalComplect-Print' : undefined"
           print-target="#komplect"
           selection-key="components/IssueShipment/ModalComplect:print"
           right-modal
           :column-definitions="excelColumnDefinitions"
+          :data-tour-id="canPrintOrExport ? 'ModalComplect-Print' : undefined"
           :disabled="!canPrintOrExport"
           :print-action="printComplit"
         />
@@ -172,13 +172,13 @@
         <TableExcelExportControl
           button-size="medium"
           button-type="outline"
-          :data-tour-id="canPrintOrExport ? 'ModalComplect-Excel' : undefined"
           disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
           selection-key="components/IssueShipment/ModalComplect:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"
           :data-testid="`${props.dataTestid || 'ModalKomplect'}-ExcelExport`"
+          :data-tour-id="canPrintOrExport ? 'ModalComplect-Excel' : undefined"
           :disabled="!canPrintOrExport"
           @selection-change="selectedExcelColumns = $event"
         />

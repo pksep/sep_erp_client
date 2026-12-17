@@ -19,8 +19,8 @@
 
     <div class="select_company_table">
       <YTable
-        data-tour-id="SelectCompanyTable-Available"
         class="select-company-table__table"
+        data-tour-id="SelectCompanyTable-Available"
         @unmount-scroll="callPagination"
       >
         <template #head>

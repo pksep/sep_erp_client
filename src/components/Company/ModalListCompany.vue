@@ -25,8 +25,8 @@
 
         <YTable
           v-if="state.selectedCompanies.length > 0"
-          data-tour-id="ModalListCompany-Selected"
           class="modal-companies__table"
+          data-tour-id="ModalListCompany-Selected"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #head>

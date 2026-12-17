@@ -254,7 +254,7 @@ export const baseMaterialAddTour: TourStep[] = [
     },
     content: {
       title: 'Добавить из базы',
-      description: 'При клике открывается модальное окно для выбора поставщика.'
+      description: 'При клике открывается окно для выбора поставщика.'
     }
   },
   {

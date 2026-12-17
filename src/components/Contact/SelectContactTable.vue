@@ -19,9 +19,9 @@
 
     <div class="select_contact_table">
       <YTable
-        data-tour-id="SelectContactTable-Available"
         ref="tableRef"
         class="select_contact_table__table"
+        data-tour-id="SelectContactTable-Available"
         @unmount-scroll="
           (event: Event) => nextTick(() => callPagination(event))
         "
