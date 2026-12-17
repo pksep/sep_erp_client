@@ -2,7 +2,7 @@ import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Комплект отгрузки
+ * @title Комплектация заказа
  * @type Modal
  */
 export const modalComplectTour: TourStep[] = [
@@ -11,7 +11,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Комплектация заказа',
       description:
-        'Здесь можно проверить состав комплекта для выбранной позиции заказа. Сохранённую комплектацию можно распечатать или выгрузить в Excel.'
+        'В окне показан состав комплекта для выбранной позиции заказа.'
     },
     options: {
       popper: {
@@ -30,7 +30,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Состав комплекта',
       description:
-        'В таблице показаны обозначения, наименования и количество сущностей на заказ. По нажатию на обозначение или наименование открывается карточка сущности.'
+        'В таблице перечислены сущности, входящие в комплект, и их количество на весь заказ.'
     }
   },
   {
@@ -52,14 +52,14 @@ export const modalComplectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplect-Column-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности. По нажатию открывается её карточка.'
+      description: 'Обозначение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalComplect-Column-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование сущности.'
+      description: 'Наименование сущности. По нажатию открывается карточка.'
     }
   },
   {

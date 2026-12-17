@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
+    class="order-complectation"
     data-tour-id="ModalComplect-ShipmentWindow"
     width="758px"
     @close="closeModal"
@@ -23,7 +24,10 @@
               <col />
             </template>
             <template #head>
-              <YHeadTableRowNew data-testid="ModalKomplect-TableHead-Row">
+              <YHeadTableRowNew
+                class="order-complectation__table-header"
+                data-testid="ModalKomplect-TableHead-Row"
+              >
                 <YTableTh
                   data-excel-column="number"
                   data-testid="ModalKomplect-TableHead-Number"
@@ -148,7 +152,10 @@
       </div>
     </div>
     <template v-if="state.komplect.length" #bottom>
-      <div class="btn-control" data-testid="ModalKomplect-Button-Control">
+      <div
+        class="order-complectation__actions"
+        data-testid="ModalKomplect-Button-Control"
+      >
         <HtmlTablePrintControl
           button-size="medium"
           class="no-print"
@@ -335,7 +342,24 @@ textarea {
   width: 99%;
 }
 
-.btn-control {
+.order-complectation
+  > :deep(.modal-yui-kit__modal-content > .modal-right__content) {
+  min-height: 100dvh;
+}
+
+.order-complectation__actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 10px;
+}
+
+@media screen {
+  .order-complectation__table-header {
+    height: 44px;
+  }
+
+  .td-row {
+    height: 40px;
+  }
 }
 </style>
