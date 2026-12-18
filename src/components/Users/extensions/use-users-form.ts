@@ -2,6 +2,7 @@ import { IUserForm } from '@/components/Users/interfaces/interfaces';
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { useUsersStore } from '@/stores/users';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
+import { findWorkPhone, formatWorkPhone } from '@/components/Users/work-phone';
 import { EnumRequisitesUserType } from '@pksep/zod-shared';
 import { computed, ref, watch } from 'vue';
 
@@ -179,6 +180,22 @@ const useUsersForm = () => {
     return true;
   };
 
+  /** Проверяет и форматирует рабочий телефон перед отправкой формы. */
+  const checkWorkPhone = (): boolean => {
+    userErrors.value.requisites = undefined;
+    const workPhone = findWorkPhone(user.value.requisites);
+    if (!workPhone) return true;
+
+    const formatted = formatWorkPhone(workPhone.value);
+    if (formatted === null) {
+      userErrors.value.requisites = 'Введите рабочий телефон полностью';
+      return false;
+    }
+
+    workPhone.value = formatted;
+    return true;
+  };
+
   const getIsCorrectForm = async (
     isCreate: boolean = false
   ): Promise<boolean> => {
@@ -192,6 +209,7 @@ const useUsersForm = () => {
       checkLogin,
       checkPrimetch,
       checkRoles,
+      checkWorkPhone,
       checkTabel.bind(null, isCreate),
       checkPassword.bind(null, isCreate)
     ];

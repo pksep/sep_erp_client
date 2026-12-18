@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { contactPermission } from '@/utils/permissions/contact-permissions';
 import { showMessage } from '@/utils';
+import serverApi from '@/utils/api/server-api';
 import ModalContact from './ModalContact.vue';
 import type { IManagerContactEntry } from './interfaces/interface';
 
@@ -29,6 +30,7 @@ const open = ref(false);
 let requestId = '';
 let chatOrigin = '';
 let readyTimer: ReturnType<typeof setInterval> | undefined;
+let handoff = '';
 
 /** Принимает только настроенный адрес чата, а не произвольный адрес из ссылки. */
 function configuredChatOrigin(): string {
@@ -66,8 +68,43 @@ function showContact(data: IManagerContactEntry): void {
 }
 
 /** Считывает входящий переход; повторная загрузка этой вкладки сохраняет выбранный контакт. */
-function prepareEntry(): void {
+async function prepareEntry(): Promise<void> {
   clearInterval(readyTimer);
+  handoff = '';
+  const token = new URLSearchParams(route.hash.slice(1)).get('managerHandoff');
+  if (token && /^[0-9a-f-]{36}$/i.test(token)) {
+    requestId = token;
+    handoff = token;
+    chatOrigin = '';
+    entry.value = null;
+    open.value = false;
+    try {
+      const result: Pick<IManagerContactEntry, 'contactId' | 'draft'> =
+        await serverApi.post(
+          `/contacts/manager-handoff/${token}`,
+          {},
+          { parsed: true }
+        );
+      if (handoff !== token) return;
+      const userId = authStore.getAuth.id;
+      const saved = readStoredEntry(token);
+      showContact({
+        ...result,
+        contactId: result.contactId ?? saved?.contactId,
+        userId
+      });
+    } catch (error) {
+      if (handoff === token)
+        showMessage(
+          '',
+          error instanceof Error
+            ? error.message
+            : 'Не удалось открыть карточку из чата',
+          'e'
+        );
+    }
+    return;
+  }
   const id = route.query.managerContact;
   if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return;
   const origin = configuredChatOrigin();
@@ -79,16 +116,10 @@ function prepareEntry(): void {
   chatOrigin = origin;
   entry.value = null;
   open.value = false;
-  try {
-    const stored = JSON.parse(
-      sessionStorage.getItem(`managerContact:${id}`) || 'null'
-    );
-    if (stored && stored.userId === authStore.getAuth?.id) {
-      showContact(stored);
-      return;
-    }
-  } catch {
-    sessionStorage.removeItem(`managerContact:${id}`);
+  const stored = readStoredEntry(id);
+  if (stored) {
+    showContact(stored);
+    return;
   }
   if (!window.opener) {
     showMessage(
@@ -102,6 +133,15 @@ function prepareEntry(): void {
   readyTimer = setInterval(ready, 1000);
 }
 
+function readStoredEntry(id: string): IManagerContactEntry | undefined {
+  const key = `managerContact:${id}`;
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(key) || 'null');
+    if (stored && stored.userId === authStore.getAuth?.id) return stored;
+  } catch {
+    sessionStorage.removeItem(key);
+  }
+}
 /** Принимает заполнение формы и результат привязки только от исходной вкладки чата. */
 function receiveMessage(event: MessageEvent): void {
   const data = event.data;
@@ -150,7 +190,7 @@ function receiveMessage(event: MessageEvent): void {
 }
 
 /** Передаёт id только после успешного сохранения стандартной формы. */
-function savedContact(contact: { id: number }): void {
+async function savedContact(contact: { id: number }): Promise<void> {
   if (!Number.isSafeInteger(contact.id) || contact.id <= 0 || !entry.value)
     return;
   // Повторная загрузка больше не должна открывать создание того же контакта.
@@ -159,6 +199,35 @@ function savedContact(contact: { id: number }): void {
     `managerContact:${requestId}`,
     JSON.stringify(entry.value)
   );
+  if (handoff) {
+    const token = handoff;
+    try {
+      const result = await serverApi.post(
+        `/contacts/manager-handoff/${token}`,
+        { contactId: contact.id },
+        { parsed: true }
+      );
+      if (handoff === token) {
+        showMessage(
+          '',
+          result?.linked === false
+            ? 'Контакт сохранён'
+            : 'Контакт сохранён. Связь с обращением обновляется.',
+          's'
+        );
+      }
+    } catch (error) {
+      if (handoff === token)
+        showMessage(
+          '',
+          error instanceof Error
+            ? error.message
+            : 'Не удалось связать контакт с обращением',
+          'w'
+        );
+    }
+    return;
+  }
   if (window.opener && !window.opener.closed) {
     window.opener.postMessage(
       { type: 'sep:manager-contact:saved', requestId, contactId: contact.id },
@@ -176,16 +245,20 @@ function savedContact(contact: { id: number }): void {
 /** Закрывает окно, сохраняя обычные фильтры и страницу ЕРП. */
 function closeContact(): void {
   open.value = false;
+  const hadHandoff = Boolean(handoff);
+  handoff = '';
   const query = { ...route.query };
   delete query.managerContact;
   delete query.managerOrigin;
-  void router.replace({ query });
+  void router.replace({ query, hash: hadHandoff ? '' : route.hash });
 }
 
-watch(() => route.query.managerContact, prepareEntry);
+watch([() => route.query.managerContact, () => route.hash], () => {
+  void prepareEntry();
+});
 onMounted(() => {
   window.addEventListener('message', receiveMessage);
-  prepareEntry();
+  void prepareEntry();
 });
 onUnmounted(() => {
   clearInterval(readyTimer);
