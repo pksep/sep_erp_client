@@ -47,8 +47,9 @@
           v-model="workPhone"
           class="requisits-contact-info__row-input secondary"
           data-testid="UsersBlock-WorkPhone-Input"
-          inputmode="tel"
-          placeholder="+7 (___) ___-__-__"
+          :aria-label="$tt('staff.requisites', WORK_PHONE_KEY)"
+          :type="TextFieldEnum.tel"
+          @input.capture="maskWorkPhoneInput($event, workPhone)"
         />
       </template>
     </UserRowInfo>
@@ -218,13 +219,18 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import UserContactInfo from '@/components/Users/UserContactInfo.vue';
 import UserRowInfo from '@/components/Users/UserRowInfo.vue';
-import { findWorkPhone, formatWorkPhone, WORK_PHONE_KEY } from './work-phone';
+import {
+  findWorkPhone,
+  formatWorkPhone,
+  maskWorkPhoneInput,
+  WORK_PHONE_KEY
+} from './work-phone';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import {
   EnumRequisitesUserType,
   RequisiteUserZodType
 } from '@pksep/zod-shared';
-import { OptionsObject } from '@pksep/yui';
+import { TextFieldEnum, type OptionsObject } from '@pksep/yui';
 import {
   ComponentInternalInstance,
   computed,
@@ -251,7 +257,10 @@ const workPhoneRequisite = computed(() => findWorkPhone(props.user.requisites));
 
 const workPhone = computed<string>({
   /** Возвращает текущее значение поля в форме. */
-  get: (): string => workPhoneRequisite.value?.value ?? '',
+  get: (): string => {
+    const saved = workPhoneRequisite.value?.value ?? '';
+    return formatWorkPhone(saved) ?? saved;
+  },
 
   /** Сохраняет поле в составе контактов и удаляет пустую запись. */
   set: (value: string): void => {
