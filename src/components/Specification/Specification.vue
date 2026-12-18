@@ -78,9 +78,9 @@
     </BaseModal>
     <ModalBaseCbed
       :data-testid="`Specification-ModalBaseCbed`"
-      :open="state.show.createCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
+      :open="state.show.createCbed"
       :parent-cbeds="props.izd?.parentCbeds"
       :relative-cbed-id="
         props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
@@ -90,9 +90,9 @@
     />
     <ModalBaseDetal
       :data-testid="`Specification-ModalBaseDetal`"
-      :open="state.show.createDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
+      :open="state.show.createDetal"
       @unmount-close="closeDetalModal"
       @unmount-response-detal="responsDetal"
     />

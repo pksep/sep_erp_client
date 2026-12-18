@@ -102,8 +102,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Флажки отмечают изображения и PDF для печати. Флажок в заголовке отмечает все доступные для печати файлы.'
+      description: 'Флажки отмечают изображения и PDF для печати.'
     }
   },
   {
@@ -158,7 +157,34 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Принадлежность',
       description:
-        'Показывает родительские сущности, в которых используется материал. В раскрытой группе показаны номера строк, обозначения и наименования.'
+        'Показывает родительские сущности, в которых используется материал.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-Number"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер строки в таблице.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-designation"]`
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение родительской сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-name"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование родительской сущности.'
     }
   },
   {

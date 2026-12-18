@@ -92,8 +92,7 @@ export const modalInformationTour: TourStep[] = [
     },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Флажки отмечают изображения и PDF для печати. Флажок в заголовке отмечает все доступные для печати файлы.'
+      description: 'Флажки отмечают изображения и PDF для печати.'
     }
   },
   {

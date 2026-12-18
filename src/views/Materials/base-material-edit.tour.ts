@@ -403,18 +403,33 @@ export const baseMaterialEditTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Element-1"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-Number"]'
+    },
     content: {
       title: '№',
       description: 'Порядковый номер строки в таблице.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Stolbec2-2"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-designation"]'
+    },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Обозначение',
+      description: 'Обозначение родительской сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-name"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование родительской сущности.'
     }
   }
 ];
