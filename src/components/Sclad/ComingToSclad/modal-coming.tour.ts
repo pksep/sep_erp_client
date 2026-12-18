@@ -21,7 +21,8 @@ export const modalComingTour: TourStep[] = [
     },
     content: {
       title: 'Металлообработка',
-      description: 'Открывает создание прихода изготовленных деталей.'
+      description:
+        'Открывает форму создания приходной накладной на изготовленные детали.'
     }
   },
   {
@@ -30,7 +31,8 @@ export const modalComingTour: TourStep[] = [
     },
     content: {
       title: 'Сборка',
-      description: 'Открывает создание прихода собранных сущностей.'
+      description:
+        'Открывает форму создания приходной накладной на собранные позиции.'
     }
   },
   {
@@ -39,8 +41,7 @@ export const modalComingTour: TourStep[] = [
     },
     content: {
       title: 'Поставщик',
-      description:
-        'Открывает создание прихода закупленных позиций от поставщика.'
+      description: 'Открывает форму создания приходной накладной от поставщика.'
     }
   }
 ];

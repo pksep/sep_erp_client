@@ -21,7 +21,7 @@ export const modalChainTour: TourStep[] = [
     },
     content: {
       title: 'Автор события',
-      description: 'Сотрудник, выполнивший исходное действие.'
+      description: 'Логин сотрудника, выполнившего исходное действие.'
     }
   },
   {

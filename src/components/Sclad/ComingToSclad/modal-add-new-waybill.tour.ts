@@ -298,7 +298,8 @@ export const modalAddNewWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Дата требуемой готовности',
-      description: 'Срок готовности количества по производственному заданию.'
+      description:
+        'Дата и время, к которым должно быть готово количество по производственному заданию. По заголовку можно изменить порядок сортировки по этому сроку.'
     }
   },
   {
@@ -309,7 +310,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления',
       description:
-        'Требуемая дата готовности минус расчётная дата изготовления. Разница указана в рабочих часах. Отрицательное значение означает опоздание. <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Справочник формул</a>.'
+        'Требуемая дата готовности минус расчётная дата изготовления. Разница указана в рабочих часах и минутах. Отрицательное значение означает опоздание. <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Справочник формул</a>.'
     }
   },
   {
@@ -391,7 +392,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ComingProviderTable-Column-KolVoDostupn-6"]'
     },
     content: {
-      title: 'Кол-во, доступн...',
+      title: 'Кол-во, доступное на приход',
       description: 'Количество позиции, доступное для оформления прихода.'
     }
   },
@@ -498,7 +499,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности',
       description:
-        'Срок, к которому позиция в количестве по ПЗ должна быть полностью готова.'
+        'Дата и время, к которым должно быть готово количество по производственному заданию.'
     }
   },
   {
@@ -509,7 +510,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления',
       description:
-        'Требуемая дата готовности минус расчётная дата изготовления. Разница указана в рабочих часах. Отрицательное значение означает опоздание. <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Справочник формул</a>.'
+        'Требуемая дата готовности минус расчётная дата изготовления. Разница указана в рабочих часах и минутах. Отрицательное значение означает опоздание. <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Справочник формул</a>.'
     }
   },
   {

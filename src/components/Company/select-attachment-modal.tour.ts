@@ -13,7 +13,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     content: {
       title: 'Выбор поставляемых позиций',
       description:
-        'В карточке выбирают поставляемые позиции по категориям и проверяют список позиций, подготовленных к добавлению.'
+        'В карточке можно выбрать позиции из базы для связи с компанией или для фильтра по связанным позициям.'
     }
   },
   {
@@ -85,7 +85,8 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
+      description:
+        'По нажатию на наименование позиция выделяется для добавления в список.'
     }
   },
   {
@@ -139,7 +140,8 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
+      description:
+        'По нажатию на наименование позиция выделяется для добавления в список.'
     }
   },
   {
@@ -175,7 +177,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Категория',
-      description: 'Фильтрует по категории сущности.'
+      description: 'Фильтрует по категории инструментов и оснастки.'
     }
   },
   {
@@ -184,7 +186,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Фильтрует по типу сущности.'
+      description: 'Фильтрует по типу инструментов и оснастки.'
     }
   },
   {
@@ -193,7 +195,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Поиск по наименованию типа сущности.'
+      description: 'Поиск по наименованию типа инструментов и оснастки.'
     }
   },
   {
@@ -202,7 +204,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description: 'Фильтрует по подтипу сущности.'
+      description: 'Фильтрует по подтипу инструментов и оснастки.'
     }
   },
   {
@@ -211,7 +213,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипа',
-      description: 'Поиск по наименованию подтипа сущности.'
+      description: 'Поиск по наименованию подтипа инструментов и оснастки.'
     }
   },
   {
@@ -220,7 +222,8 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
+      description:
+        'По нажатию на наименование позиция выделяется для добавления в список.'
     }
   },
   {
@@ -229,7 +232,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск позиции',
-      description: 'Поиск по наименованию сущности.'
+      description: 'Поиск по наименованию инструмента или оснастки.'
     }
   },
   {
@@ -256,7 +259,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Фильтрует по типу сущности.'
+      description: 'Фильтрует по типу техники и инвентаря.'
     }
   },
   {
@@ -265,7 +268,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Поиск по наименованию типа сущности.'
+      description: 'Поиск по наименованию типа техники и инвентаря.'
     }
   },
   {
@@ -274,7 +277,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description: 'Фильтрует по подтипу сущности.'
+      description: 'Фильтрует по подтипу техники и инвентаря.'
     }
   },
   {
@@ -283,7 +286,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипа',
-      description: 'Поиск по наименованию подтипа сущности.'
+      description: 'Поиск по наименованию подтипа техники и инвентаря.'
     }
   },
   {
@@ -292,7 +295,8 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: '«Выбрать» подтверждает выделенную в таблице позицию.'
+      description:
+        'По нажатию на наименование позиция выделяется для добавления в список.'
     }
   },
   {
@@ -301,7 +305,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     },
     content: {
       title: 'Поиск позиции',
-      description: 'Поиск по наименованию сущности.'
+      description: 'Поиск по наименованию техники или инвентаря.'
     }
   },
   {
@@ -355,7 +359,7 @@ export const selectAttachmentModalTour: TourStep[] = [
     content: {
       title: 'Добавить',
       description:
-        'Подтверждает список выбранных позиций и возвращает его в форму компании или фильтр.'
+        'Подтверждает выбор позиций для карточки компании или фильтра.'
     }
   }
 ];

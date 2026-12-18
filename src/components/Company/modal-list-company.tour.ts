@@ -29,7 +29,7 @@ export const modalListCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отмеченным компаниям.'
+      description: 'Фильтрует по отмеченным компаниям при пустой строке поиска.'
     }
   },
   {
@@ -47,7 +47,8 @@ export const modalListCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Показать мои',
-      description: 'Фильтрует по компаниям, созданным текущим пользователем.'
+      description:
+        'Фильтр по компаниям текущего пользователя в этой карточке недоступен.'
     }
   },
   {
@@ -83,7 +84,7 @@ export const modalListCompanyTour: TourStep[] = [
     },
     content: {
       title: 'Тип компании',
-      description: 'Показывает, какие типы указаны в окне компании.'
+      description: 'Типы, указанные в карточке компании.'
     }
   },
   {

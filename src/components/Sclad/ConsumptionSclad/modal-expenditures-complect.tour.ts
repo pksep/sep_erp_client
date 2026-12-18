@@ -67,7 +67,8 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Стоимость',
-      description: 'В этой таблице в столбце отображается 0.'
+      description:
+        'Стоимость позиций в этой карточке не рассчитывается, поэтому в столбце указан 0.'
     }
   },
   {
@@ -122,7 +123,8 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Стоимость',
-      description: 'В этой таблице в столбце отображается 0.'
+      description:
+        'Стоимость позиций в этой карточке не рассчитывается, поэтому в столбце указан 0.'
     }
   },
   {
@@ -177,7 +179,8 @@ export const modalExpendituresComplectTour: TourStep[] = [
     },
     content: {
       title: 'Стоимость',
-      description: 'В этой таблице в столбце отображается 0.'
+      description:
+        'Стоимость позиций в этой карточке не рассчитывается, поэтому в столбце указан 0.'
     }
   }
 ];

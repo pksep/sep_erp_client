@@ -30,7 +30,7 @@ export const modalListContactTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отмеченным контактам.'
+      description: 'Фильтрует по отмеченным контактам при пустой строке поиска.'
     }
   },
   {
@@ -48,7 +48,8 @@ export const modalListContactTour: TourStep[] = [
     },
     content: {
       title: 'Показать мои',
-      description: 'Фильтрует по контактам, созданным текущим пользователем.'
+      description:
+        'Фильтр по контактам текущего пользователя в этой карточке недоступен.'
     }
   },
   {

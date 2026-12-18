@@ -10,8 +10,8 @@ export const modalListBuyerTour: TourStep[] = [
   {
     attachTo: { element: modalSelector },
     content: {
-      title: 'Список покупателей',
-      description: 'В карточке выбирают компанию из базы.'
+      title: 'Компании',
+      description: 'В карточке можно выбрать одну компанию из базы.'
     }
   },
   {
@@ -29,7 +29,7 @@ export const modalListBuyerTour: TourStep[] = [
     },
     content: {
       title: 'Сортировать по дате создания',
-      description: 'Сортирует список покупателей по дате создания карточек.'
+      description: 'Сортирует список компаний по дате создания карточек.'
     }
   },
   {
@@ -38,7 +38,7 @@ export const modalListBuyerTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отмеченным покупателям.'
+      description: 'Фильтрует по отмеченным компаниям при пустой строке поиска.'
     }
   },
   {
@@ -66,7 +66,7 @@ export const modalListBuyerTour: TourStep[] = [
     },
     content: {
       title: 'Тип компании',
-      description: 'Показывает, какие типы указаны в окне компании.'
+      description: 'Типы, указанные в карточке компании.'
     }
   },
   {
@@ -75,7 +75,7 @@ export const modalListBuyerTour: TourStep[] = [
     },
     content: {
       title: 'Поиск по наименованию',
-      description: 'Поиск по наименованию и ИНН покупателя.'
+      description: 'Поиск по наименованию и ИНН компании.'
     }
   },
   {

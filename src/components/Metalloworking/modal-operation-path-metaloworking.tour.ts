@@ -154,8 +154,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description:
-        'При клике по троеточию доступно открытие модального окна «Разделить ПЗ».'
+      description: 'В меню по троеточию доступны: «Разделить ПЗ».'
     }
   },
   {
@@ -272,7 +271,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
         '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="Information-Media"]'
     },
     content: {
-      title: 'Медиафайлы',
+      title: 'Медиа',
       description:
         'Изображения, документы и другие вложения, связанные с сущностью.'
     }
@@ -443,7 +442,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'Количество выполненных отметок по текущей операции.'
+      description: 'Количество единиц, изготовленных по операции.'
     }
   },
   {
@@ -528,7 +527,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор исполнителя',
       description:
-        'Открывает список сотрудников для этой операции или её части. Повторное назначение сотрудника на части одной сборочной операции недоступно.'
+        'Открывает список сотрудников для этой операции или её части.'
     }
   },
   {
@@ -539,7 +538,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор оборудования',
       description:
-        'Открывает список оборудования для этой операции или её части. Оборудование, занятое в другой операции металлообработки, недоступно.'
+        'Открывает список оборудования для этой операции или её части. Станок, уже назначенный другой части этой операции, недоступен.'
     }
   },
   {
@@ -643,7 +642,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Сделано по ПЗ',
       description:
-        'Изготовленное количество по этому производственному заданию.'
+        'Количество единиц, изготовленных по этой операции производственного задания.'
     }
   },
   {
@@ -731,7 +730,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор исполнителя',
       description:
-        'Открывает список сотрудников для этой операции или её части. Повторное назначение сотрудника на части одной сборочной операции недоступно.'
+        'Открывает список сотрудников для этой операции или её части.'
     }
   },
   {
@@ -742,7 +741,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор оборудования',
       description:
-        'Открывает список оборудования для этой операции или её части. Оборудование, занятое в другой операции металлообработки, недоступно.'
+        'Открывает список оборудования для этой операции или её части. Станок, уже назначенный другой части этой операции, недоступен.'
     }
   },
   {
@@ -793,7 +792,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование материала.'
+      description:
+        'Наименование материала. При наличии доступа по нажатию открывается краткая информация.'
     }
   },
   {
@@ -823,7 +823,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во на 1 СБ',
-      description: 'Количество компонента на одну сборочную единицу.'
+      description: 'Количество материала по спецификации на одну деталь.'
     }
   },
   {
@@ -833,7 +833,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Свободное кол-во',
-      description: '"Кол-во на складе" - "в наборах"'
+      description:
+        'Количество материала на складе за вычетом количества в наборах.'
     }
   },
   {
@@ -855,7 +856,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Дефицит по ПЗ',
       description:
-        'Недостающее количество компонента для выбранного производственного задания или заказам склада.'
+        'Недостающее количество для выбранного производственного задания, а без него — по заказам склада. Дефицит показан со знаком минус.'
     }
   },
   {
@@ -875,7 +876,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит всего',
-      description: '"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"'
+      description:
+        'Недостающее количество с учётом остатка на складе, минимального запаса и потребности. Дефицит показан со знаком минус.'
     }
   },
   {

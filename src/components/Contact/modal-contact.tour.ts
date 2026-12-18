@@ -177,7 +177,7 @@ export const modalContactTour: TourStep[] = [
     },
     content: {
       title: 'Сохранить',
-      description: 'Сохраняет изменения в окне контакта.'
+      description: 'Сохраняет изменения в карточке контакта.'
     }
   }
 ];
