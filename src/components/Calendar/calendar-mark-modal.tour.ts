@@ -10,7 +10,7 @@ export const calendarMarkModalTour: TourStep[] = [
     content: {
       title: 'Отметка',
       description:
-        'В этой форме оформляются отпуска, больничные и другие отметки о рабочем графике сотрудников.'
+        'В карточке отметки оформляют отпуска, больничные и другие изменения в рабочем графике сотрудников.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },

@@ -6,11 +6,18 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalRevisionTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="ModalRevision-Main"]' },
+    content: {
+      title: 'Ревизия',
+      description:
+        'В карточке ревизии сверяют фактическое количество на складе по выбранной позиции комплектации.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ModalRevision-Switch"]' },
     content: {
       title: 'Тип складской позиции',
-      description:
-        'Окно открывается для позиции, на количество которой нажали. Переключатель меняет тип позиций для ревизии.'
+      description: 'Переключатель меняет тип позиций для ревизии.'
     }
   },
   {

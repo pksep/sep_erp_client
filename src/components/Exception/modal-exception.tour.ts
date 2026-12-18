@@ -9,7 +9,7 @@ export const modalExceptionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalException-Main"]' },
     content: {
       title: 'Форма исключения',
-      description: 'Окно для создания или редактирования исключения.'
+      description: 'В карточке создают или редактируют исключение.'
     }
   },
   {

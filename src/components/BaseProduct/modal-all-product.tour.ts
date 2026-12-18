@@ -12,7 +12,7 @@ export const modalAllProductTour: TourStep[] = [
     attachTo: { element: modalSelector },
     content: {
       title: 'Выбрать изделие',
-      description: 'В окне выбирается изделие для привязки файла.'
+      description: 'В карточке выбирают изделие для привязки файла.'
     }
   },
   {

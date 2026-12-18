@@ -10,7 +10,7 @@ export const modalOpenFileTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalOpenFile-Main"]' },
     content: {
       title: 'Карточка файла',
-      description: 'В окне показаны файл и сведения о нём.'
+      description: 'В карточке файла показаны сам файл и сведения о нём.'
     },
     options: {
       popper: {

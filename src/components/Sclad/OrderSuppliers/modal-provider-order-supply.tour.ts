@@ -6,6 +6,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalProviderOrderSupplyTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="ModalProviderOrderSupply-Main"]' },
+    content: {
+      title: 'Заказ поставщику',
+      description:
+        'В карточке заказа поставщику показаны реквизиты, заказанные материалы, примечание и вложения.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ModalProviderOrderSupply-Details"]' },
     content: {
       title: 'Реквизиты заказа',

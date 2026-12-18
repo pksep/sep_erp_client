@@ -10,7 +10,7 @@ export const calendarMeetingModalTour: TourStep[] = [
     content: {
       title: 'Создание встречи',
       description:
-        'В этой форме задаются дата, время и участники встречи. Для сохранения нужна ссылка на звонок.'
+        'В карточке новой встречи задают дату, время и участников. Для сохранения нужна ссылка на звонок.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },

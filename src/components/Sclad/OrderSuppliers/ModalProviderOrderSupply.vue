@@ -4,6 +4,7 @@
     class="modal-provider-order-supply"
     width="660px"
     display-close-btn
+    :data-tour-id="props.open ? 'ModalProviderOrderSupply-Main' : undefined"
     :is-error="isFetchError"
     :loader="loader"
     @unmount-close="emit('unmount-close')"

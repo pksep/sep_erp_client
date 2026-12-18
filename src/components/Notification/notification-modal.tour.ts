@@ -12,7 +12,7 @@ export const notificationModalTour: TourStep[] = [
     content: {
       title: 'Уведомления',
       description:
-        'В окне собраны уведомления о событиях в ERP и связанных изменениях.'
+        'В карточке собраны уведомления о событиях в ERP и связанных изменениях.'
     }
   },
   {

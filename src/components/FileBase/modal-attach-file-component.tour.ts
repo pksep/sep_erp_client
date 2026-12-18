@@ -10,7 +10,8 @@ export const modalAttachFileComponentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalAttachFileComponent-Main"]' },
     content: {
       title: 'Библиотека документов',
-      description: 'В окне собраны прикреплённые файлы.'
+      description:
+        'В карточке библиотеки документов собраны прикреплённые файлы.'
     },
     options: {
       popper: {

@@ -10,7 +10,7 @@ export const modalBoardTour: TourStep[] = [
     content: {
       title: 'Создание доски',
       description:
-        'В этой форме задаются наименование, участники и период выполнения для новой доски проекта.'
+        'В карточке новой доски задают её наименование, участников и период выполнения.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },

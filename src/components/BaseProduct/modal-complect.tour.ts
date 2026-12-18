@@ -12,7 +12,8 @@ export const modalComplectTour: TourStep[] = [
     attachTo: { element: modalSelector },
     content: {
       title: 'Полная спецификация',
-      description: 'Состав сущности по всем уровням вложенности.'
+      description:
+        'В карточке полной спецификации показан состав выбранной позиции по всем уровням вложенности.'
     }
   },
   {

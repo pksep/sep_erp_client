@@ -11,7 +11,7 @@ export const modalListWayBillProvidersTour: TourStep[] = [
     attachTo: { element: modalSelector },
     content: {
       title: 'Список поставщиков',
-      description: 'В окне выбирается поставщик для приходной накладной.'
+      description: 'В карточке выбирают поставщика для приходной накладной.'
     }
   },
   {

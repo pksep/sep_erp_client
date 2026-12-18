@@ -10,7 +10,7 @@ export const modalTagEditTour: TourStep[] = [
     content: {
       title: 'Редактирование тега',
       description:
-        'В этой форме можно изменить название, цвет и описание тега или убрать его из проекта.'
+        'В карточке тега можно изменить название, цвет и описание или убрать тег из проекта.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },

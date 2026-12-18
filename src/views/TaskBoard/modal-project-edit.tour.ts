@@ -10,7 +10,7 @@ export const modalProjectEditTour: TourStep[] = [
     content: {
       title: 'Редактирование проекта',
       description:
-        'В этом окне можно изменить данные проекта, состав участников и правила работы с задачами.'
+        'В карточке проекта можно изменить его данные, состав участников и правила работы с задачами.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },

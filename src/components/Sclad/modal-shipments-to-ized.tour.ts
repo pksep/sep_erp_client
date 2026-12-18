@@ -33,7 +33,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Список заказов',
       description:
-        'Заказы, потребности и производственные задания по выбранной сущности.'
+        'В карточке показаны заказы, потребности и производственные задания по выбранной позиции.'
     },
     options: { popper: sectionStepPopperOptions }
   },

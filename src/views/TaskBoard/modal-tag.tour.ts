@@ -10,7 +10,7 @@ export const modalTagTour: TourStep[] = [
     content: {
       title: 'Создание тега',
       description:
-        'Здесь создаётся тег, который можно назначать задачам проекта.'
+        'В карточке создают тег, который можно назначать задачам проекта.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },

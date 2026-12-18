@@ -10,7 +10,7 @@ export const modalOperationByPtTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalOperationByPt-Main"]' },
     content: {
       title: 'Операции по ПЗ',
-      description: 'Основные элементы модального окна «Операции по ПЗ».'
+      description: 'В карточке показаны операции производственного задания.'
     }
   },
   {

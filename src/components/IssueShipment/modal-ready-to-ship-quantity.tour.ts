@@ -6,6 +6,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalReadyToShipQuantityTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="ModalReadyToShipQuantity-Main"]' },
+    content: {
+      title: 'Кол-во готовое к отгрузке',
+      description:
+        'В карточке указывают количество готовых изделий для выбранной задачи на отгрузку.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="ModalReadyToShipQuantity-Available"]'
     },

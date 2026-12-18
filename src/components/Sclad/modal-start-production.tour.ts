@@ -10,7 +10,7 @@ export const modalStartProductionTour: TourStep[] = [
     content: {
       title: 'Запустить в производство',
       description:
-        'В этом окне создают заказ склада на изготовление выбранных позиций.'
+        'В карточке создают заказ склада на изготовление выбранных позиций.'
     },
     options: {
       popper: {

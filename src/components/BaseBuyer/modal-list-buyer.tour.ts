@@ -11,7 +11,7 @@ export const modalListBuyerTour: TourStep[] = [
     attachTo: { element: modalSelector },
     content: {
       title: 'Список покупателей',
-      description: 'В окне выбирают компанию из базы.'
+      description: 'В карточке выбирают компанию из базы.'
     }
   },
   {

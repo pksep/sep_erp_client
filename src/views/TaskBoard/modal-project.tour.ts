@@ -10,7 +10,7 @@ export const modalProjectTour: TourStep[] = [
     content: {
       title: 'Создание проекта',
       description:
-        'В этой форме задаются наименование, участники и правила работы с задачами нового проекта.'
+        'В карточке нового проекта задают его наименование, участников и правила работы с задачами.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },

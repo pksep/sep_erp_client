@@ -9,7 +9,7 @@ export const calendarCreateTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CalendarCreate-Main"]' },
     content: {
       title: 'Создание события',
-      description: 'В этом окне определяется тип нового события календаря.'
+      description: 'В карточке выбирают тип нового события календаря.'
     },
     options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
   },
