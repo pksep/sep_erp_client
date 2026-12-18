@@ -438,7 +438,7 @@ import {
 import Draggable from 'vuedraggable';
 import { useProductionQueueDrag } from './composables/use-production-queue-drag';
 import {
-  getQueueStartSlot,
+  getQueueStartBoundary,
   vQueueStartBoundary
 } from './utils/queue-start-boundary';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
@@ -921,12 +921,12 @@ const handleQueueStartChange = (start: Date, index: number): void => {
 };
 
 /** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
-const queueStartSlot = computed<number | null>(() => {
+const queueStartBoundary = computed(() => {
   if (!props.queueStart) return null;
 
   const sort = state.sortThColumns[ProductionTaskResourceSortField.startTime];
 
-  return getQueueStartSlot(
+  return getQueueStartBoundary(
     props.queueStart,
     queueRowStarts.value,
     sort.number === 1 && sort.sortDesc === true,
@@ -939,6 +939,10 @@ const queueStartSlot = computed<number | null>(() => {
     props.queueStartBefore?.fixedPosition
   );
 });
+const queueStartSlot = computed(() => queueStartBoundary.value?.slot ?? null);
+const displayedQueueStart = computed(
+  () => queueStartBoundary.value?.start ?? null
+);
 
 watch([() => props.queueOrder, () => props.additionalRows], (): void => {
   // Подтверждение или откат применяются к свежим данным, без старых копий ячеек.
@@ -3072,7 +3076,12 @@ const excelColumnDefinitions = computed(() =>
   )
 );
 
-defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
+defineExpose({
+  displayedQueueStart,
+  excelColumnDefinitions,
+  init,
+  unmountCloseModal
+});
 </script>
 
 <style scoped>

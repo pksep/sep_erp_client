@@ -128,7 +128,7 @@
                       is-select-time
                       is-small
                       show-today-button
-                      :set-date="date"
+                      :set-date="calendarQueueStart"
                       @change="handleChangeDate"
                     />
 
@@ -1204,6 +1204,11 @@ const settingsState = reactive<{
 
 const automaticExecutiveContent = useTemplateRef('automaticExecutiveContent');
 
+/** Показывает начало связанной с линией работы или дату из рабочего календаря. */
+const calendarQueueStart = computed(
+  () => automaticExecutiveContent.value?.displayedQueueStart ?? date.value
+);
+
 const orderedTaskByUserTour = computed(() =>
   createOrderedTour({
     columnSelectors: taskByUserColumnTourSelectors,
@@ -1525,8 +1530,18 @@ const handleChangeDate = async (
         minutes
       );
 
-  // Повторный выбор той же минуты не требует пересчёта очереди.
-  if (!preserveQueueDates && date.value?.getTime() === formattedDate.getTime())
+  // Пока сохраняется новый выбор, сравниваем с ним, а после ответа — с календарём.
+  const selectedTime = date.value?.getTime();
+  const savedTime = savedQueueStart.value?.getTime();
+  const currentTime =
+    savedTime !== undefined && selectedTime !== savedTime
+      ? selectedTime
+      : calendarQueueStart.value?.getTime();
+  if (
+    !preserveQueueDates &&
+    currentTime !== undefined &&
+    Math.floor(currentTime / 60_000) === formattedDate.getTime() / 60_000
+  )
     return;
 
   // Передаем дату в calendar composable.
