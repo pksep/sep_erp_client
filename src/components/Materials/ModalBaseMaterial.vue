@@ -46,7 +46,7 @@ import { modalBaseMaterialTour } from './modal-base-material.tour';
  * [DiscoveryConditions]:
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
-import { reactive, computed, onMounted, ref } from 'vue';
+import { reactive, computed, onMounted, ref, watch } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import BaseModal from '@/layouts/BaseModal.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
@@ -61,6 +61,7 @@ const materialStore = useMaterialStore();
 const tableMaterial = ref<IMaterialTableListRef | null>(null);
 const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
   light: false,
+  open: true,
   title: 'Добавление материала'
 });
 
@@ -150,37 +151,62 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
-onMounted(async () => {
-  if (props.listMaterial) {
-    for (const item of props.listMaterial) {
-      if (item.entries) {
-        for (const el of item.entries) {
+onMounted((): void => {
+  watch(
+    () => props.open,
+    async (isOpen, _, onCleanup): Promise<void> => {
+      if (!isOpen) {
+        state.openModal = false;
+        return;
+      }
+
+      // Начинаем выбор с материалов, переданных для этого открытия.
+      state.material = null;
+      state.isDisabled = true;
+      state.isDisabledAdd = true;
+      state.materialList = [];
+      state.pokDetList = [];
+
+      let active = true;
+
+      onCleanup((): void => {
+        // Закрытый выбор не должен открываться по завершении загрузки.
+        active = false;
+      });
+
+      for (const item of props.listMaterial ?? []) {
+        if (item.entries) {
           if (item.instan == 2) {
-            state.pokDetList.push(el);
+            state.pokDetList.push(...item.entries);
           } else if (item.instan == 3) {
-            state.materialList.push(el);
+            state.materialList.push(...item.entries);
+          }
+        } else {
+          if (item?.id) {
+            await materialStore.fetchGetOneMaterial({
+              id: item.id,
+              light: true
+            });
+
+            if (!active) return;
+          }
+
+          if (item.instance_type == 2) {
+            state.pokDetList.push(item);
+          } else if (item.instance_type == 3 || item.instance_type == 1) {
+            state.materialList.push(item);
           }
         }
-      } else {
-        if (item?.id) {
-          await materialStore.fetchGetOneMaterial({
-            id: item.id,
-            light: true
-          });
-        }
-        if (item.instance_type == 2) {
-          state.pokDetList.push(item);
-        } else if (item.instance_type == 3 || item.instance_type == 1) {
-          state.materialList.push(item);
-        }
       }
-    }
-  }
-  const selectedIds = [...state.materialList, ...state.pokDetList].map(
-    item => item.id
+
+      const selectedIds = [...state.materialList, ...state.pokDetList].map(
+        item => item.id
+      );
+      setIgnoreIds(selectedIds);
+      state.openModal = true;
+    },
+    { immediate: true }
   );
-  state.idsToIgnore = [...selectedIds].filter(id => id);
-  state.openModal = true;
 });
 
 const { startThisTour } = useTour(

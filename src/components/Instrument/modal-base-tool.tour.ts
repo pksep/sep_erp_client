@@ -36,8 +36,7 @@ export const modalBaseToolTour: TourStep[] = [
     attachTo: { element: `${modalSelector} [data-tour-id="Filter-Own"]` },
     content: {
       title: 'Показать мои',
-      description:
-        'Фильтрует по ответственному за позицию. В этом окне кнопка недоступна.'
+      description: 'Фильтрует по ответственному за позицию.'
     }
   },
   {
@@ -56,8 +55,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Тип (Инструмента или оснастки)',
-      description:
-        'Фильтрует по типу сущности. Выбранный тип ограничивает список подтипов.'
+      description: 'Фильтрует по типу сущности.'
     }
   },
   {

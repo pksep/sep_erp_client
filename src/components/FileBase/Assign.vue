@@ -4,7 +4,7 @@
     position="center"
     :data-testid="props.dataTestid"
     :open="state.openDialog"
-    @close="exitModal"
+    @unmount-close="exitModal()"
   >
     <div class="assign__content">
       <h3 class="assign__heading" data-testid="Assign-Cross-Span">Присвоить</h3>
@@ -27,22 +27,21 @@
       </section>
     </div>
     <ModalBaseDetal
-      v-if="state.show['addingFileToDetal']"
       data-testid="Assign-ModalBaseDetal"
-      @unmount="closeModalInformation('addingFileToDetal')"
+      :open="state.activePicker === 'addingFileToDetal'"
+      @unmount-close="closeModalInformation('addingFileToDetal')"
       @unmount-response-detal="responsDetal"
     />
     <ModalBaseCbed
-      v-if="state.show['addingFileToCbed']"
       data-testid="Assign-ModalBaseCbed"
       :get-one="true"
-      :open="state.show['addingFileToCbed']"
+      :open="state.activePicker === 'addingFileToCbed'"
       @respons-cbed="responsCbed"
-      @unmount="closeModalInformation('addingFileToCbed')"
+      @unmount-close="closeModalInformation('addingFileToCbed')"
     />
     <ModalAllProduct
       data-testid="Assign-ModalAllProduct"
-      :open="state.show['addingFileToProduct']"
+      :open="state.activePicker === 'addingFileToProduct'"
       @close="closeModalInformation('addingFileToProduct')"
       @unmount="responsProduct"
     />
@@ -50,7 +49,7 @@
       class="assign__catalog-modal"
       data-testid="Assign-ModalBaseEquipment"
       :get-one="true"
-      :open="state.show['addingFileToEquipment']"
+      :open="state.activePicker === 'addingFileToEquipment'"
       @unmount-close="closeModalInformation('addingFileToEquipment')"
       @unmount-response="responsEquipment"
     />
@@ -58,22 +57,22 @@
       class="assign__catalog-modal"
       data-testid="Assign-ModalBaseTools"
       get-one
-      :open="state.show['addingFileToTools']"
+      :open="state.activePicker === 'addingFileToTools'"
       :type-instrument="1"
       @unmount-close="closeModalInformation('addingFileToTools')"
       @unmount-response="responsTools"
     />
     <ModalBaseMaterial
-      v-if="state.show['addingFileToMaterial']"
       data-testid="Assign-ModalBaseMaterial"
       :get-one-material="true"
+      :open="state.activePicker === 'addingFileToMaterial'"
       @respons-material="responsMaterials"
       @unmount="closeModalInformation('addingFileToMaterial')"
     />
     <ModalListCompany
-      v-if="state.show['addingFileToCompany']"
       data-testid="Assign-ModalListCompany"
-      :default-companies="state.files['companies']"
+      :default-companies="files?.companies"
+      :open="state.activePicker === 'addingFileToCompany'"
       @change="responsCompany"
       @unmount="closeModalInformation('addingFileToCompany')"
     />
@@ -81,29 +80,21 @@
       class="assign__catalog-modal"
       data-testid="Assign-ModalBaseInventary"
       :get-one="true"
-      :open="state.show['addingFileToInventary']"
+      :open="state.activePicker === 'addingFileToInventary'"
       @unmount-close="closeModalInformation('addingFileToInventary')"
       @unmount-response="responsInventary"
     />
     <ModalUsersList
-      v-if="state.show['addingFileToUser']"
       data-testid="Assign-ModalUsersList"
-      :open-modal="state.show['addingFileToUser']"
-      :users-list="state.files['users']?.map(item => item.id)"
+      :open-modal="state.activePicker === 'addingFileToUser'"
+      :users-list="files?.users?.map(item => item.id)"
       @close="closeModalInformation('addingFileToUser')"
       @unmount="responsUser"
     />
   </BaseModal>
 </template>
 <script setup lang="ts">
-import {
-  defineAsyncComponent,
-  onBeforeMount,
-  onMounted,
-  reactive,
-  watch
-} from 'vue';
-import { random } from 'lodash';
+import { defineAsyncComponent, reactive, watch } from 'vue';
 import { showMessage } from '@/utils/';
 
 import { useAssignButtons } from '@/extensions/items/use-assign';
@@ -160,7 +151,7 @@ const ModalListCompany = defineAsyncComponent(
 
 const { attachFileByIdToEntity: attachFileRequest } = useDocuments();
 
-const props = withDefaults(defineProps<IAssignProps>(), {});
+const props = withDefaults(defineProps<IAssignProps>(), { open: false });
 
 const emits = defineEmits<IAssignEmit>();
 
@@ -183,18 +174,18 @@ type AssignableDocument = ModelDocuments & {
   users: ModelUser[];
 };
 
-const files = defineModel<AssignableDocument>();
+const files = defineModel<AssignableDocument | null>();
 
 const state = reactive({
   openDialog: false,
-  show: {},
-  key: {},
-  files: {} as AssignableDocument
+  activePicker: null as string | null
 });
 
-const addingFileTo = (key: string) => {
-  state.show[key] = true;
-  state.key[key] = random(1, 999);
+let opening = 0;
+
+/** Открывает окно выбора нужного справочника для текущего файла. */
+const addingFileTo = (key: string): void => {
+  state.activePicker = key;
 };
 
 const buttons = useAssignButtons();
@@ -213,6 +204,8 @@ const isEqualItem = (arr1: any[], findItem): boolean => {
 
 const responsDetal = async (detals: ModelDetal[]): Promise<void> => {
   if (!detals || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItems(detals, files.value.detals)) {
     showMessage('', 'Документ уже прикреплен к детали(-ям)', 'i');
     exitModal();
@@ -246,11 +239,13 @@ const responsDetal = async (detals: ModelDetal[]): Promise<void> => {
   }
 
   await Promise.all(promises);
-  exitModal();
+  exitModal(currentOpening);
 };
 
 const responsCbed = async (cbeds: ModelCbed[]): Promise<void> => {
   if (!cbeds || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItems(cbeds, files.value.cbeds)) {
     showMessage('', 'Документ уже прикреплен к сборке(-ам)', 'i');
     exitModal();
@@ -285,13 +280,14 @@ const responsCbed = async (cbeds: ModelCbed[]): Promise<void> => {
   }
 
   await Promise.all(promises);
-  state.show[''] = false;
-  exitModal();
+  exitModal(currentOpening);
 };
 
 const responsProduct = async (product: ModelProduct): Promise<void> => {
-  state.show['addingFileToProduct'] = false;
+  closeModalInformation('addingFileToProduct');
   if (!product || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItem(files.value.products, product)) {
     showMessage('', 'Документ уже прикреплен к изделию(-ям)', 'i');
     exitModal();
@@ -315,11 +311,13 @@ const responsProduct = async (product: ModelProduct): Promise<void> => {
     throw error;
   }
 
-  exitModal();
+  exitModal(currentOpening);
 };
 
 const responsEquipment = async (eq: ModelEquipment[]): Promise<void> => {
   if (!eq || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItem(files.value.equipments, eq[0])) {
     showMessage('', 'Документ уже прикреплен к оборудованию(-ям)', 'i');
     exitModal();
@@ -344,12 +342,16 @@ const responsEquipment = async (eq: ModelEquipment[]): Promise<void> => {
     throw error;
   }
 
-  exitModal();
+  exitModal(currentOpening);
 };
 
 const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
   if (!instruments || !files.value?.id) return;
-  if (isEqualItem(files.value.instrument, instruments[0])) {
+
+  const currentOpening = opening;
+  const document = files.value;
+
+  if (isEqualItem(document.instrument, instruments[0])) {
     showMessage('', 'Документ уже прикреплен к интсрументу', 'i');
     exitModal();
     return;
@@ -362,7 +364,7 @@ const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
       typeEntity: ModuleIncludeForDocumentEnum.instrument
     });
     if (documentInsturment.length && documentInsturment[0]?.id) {
-      files.value.instrument = [
+      document.instrument = [
         { ...documentInsturment[0].instrument, name: instruments[0].name }
       ];
 
@@ -376,12 +378,14 @@ const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
 
     throw error;
   }
-  exitModal();
+  exitModal(currentOpening);
 };
 
 /** Дожидается сохранения связей с материалами перед закрытием формы. */
 const responsMaterials = async (materials: ModelMaterial[]): Promise<void> => {
   if (!materials || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItems(materials, files.value.materials)) {
     exitModal();
     return;
@@ -415,11 +419,13 @@ const responsMaterials = async (materials: ModelMaterial[]): Promise<void> => {
 
   await Promise.all(promises);
 
-  exitModal();
+  exitModal(currentOpening);
 };
 
 const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   if (!companies || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItems(companies, files.value.companies)) {
     showMessage('', 'Документ уже прикреплен к компании(-ям)', 'i');
     exitModal();
@@ -444,11 +450,13 @@ const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   }
 
   await Promise.all(promises);
-  exitModal();
+  exitModal(currentOpening);
 };
 
 const responsInventary = async (inventary: ModelInventary[]): Promise<void> => {
   if (!inventary || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItem(files.value.inventary, inventary[0])) {
     showMessage('', 'Документ уже прикреплен к инвентарю(-ям)', 'i');
     exitModal();
@@ -471,12 +479,14 @@ const responsInventary = async (inventary: ModelInventary[]): Promise<void> => {
 
     throw error;
   }
-  exitModal();
+  exitModal(currentOpening);
 };
 
 /** Завершает форму после подтверждения всех связей с пользователями сервером. */
 const responsUser = async (users: ModelUser[]): Promise<void> => {
   if (!users || !files.value?.id) return;
+
+  const currentOpening = opening;
   if (isEqualItems(users, files.value.users)) {
     showMessage('', 'Документ уже прикреплен к пользователю(-ям)', 'i');
     exitModal();
@@ -511,40 +521,35 @@ const responsUser = async (users: ModelUser[]): Promise<void> => {
   }
 
   await Promise.all(promises);
-  exitModal();
+  exitModal(currentOpening);
 };
 
-const exitModal = () => {
+/** Закрывает только то открытие окна, из которого началось присвоение. */
+const exitModal = (currentOpening = opening): void => {
+  // Ответ на предыдущий запрос может прийти уже после повторного открытия.
+  if (!state.openDialog || currentOpening !== opening) return;
+
+  state.activePicker = null;
   state.openDialog = false;
   emits('close', false);
 };
 
+/** Возвращает пользователя к списку вариантов присвоения. */
 const closeModalInformation = (key: string): void => {
-  state.show[key] = false;
+  // События других окон не должны сбрасывать текущий выбор.
+  if (state.activePicker === key) state.activePicker = null;
 };
 
 watch(
-  () => files.value,
-  () => {
-    state.files = files.value;
-  }
+  [() => props.open, () => files.value?.id],
+  ([isOpen, documentId]): void => {
+    // Каждое открытие или смена файла начинает отдельный выбор.
+    opening += 1;
+    state.activePicker = null;
+    state.openDialog = isOpen && Boolean(documentId);
+  },
+  { immediate: true }
 );
-
-onBeforeMount(() => {
-  buttons.map(button => {
-    state.show[button.testid] = false;
-    state.key[button.testid] = false;
-  });
-});
-
-onMounted(async () => {
-  if (!files.value) {
-    exitModal();
-    return false;
-  }
-  state.files = files.value;
-  state.openDialog = true;
-});
 </script>
 
 <style scoped>

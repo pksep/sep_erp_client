@@ -77,23 +77,23 @@
       </div>
     </BaseModal>
     <ModalBaseCbed
-      v-if="state.show.createCbed"
       :data-testid="`Specification-ModalBaseCbed`"
+      :open="state.show.createCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
-      :parent-cbeds="props.izd.parentCbeds"
+      :parent-cbeds="props.izd?.parentCbeds"
       :relative-cbed-id="
         props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
       "
       @respons-cbed="responsCbed"
-      @unmount="closeCbedModal"
+      @unmount-close="closeCbedModal"
     />
     <ModalBaseDetal
-      v-if="state.show.createDetal"
       :data-testid="`Specification-ModalBaseDetal`"
+      :open="state.show.createDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
-      @unmount="closeDetalModal"
+      @unmount-close="closeDetalModal"
       @unmount-response-detal="responsDetal"
     />
     <ModalBaseMaterial
@@ -160,9 +160,7 @@ const state = reactive({
   listMaterial: [],
   instanMaterial: 0,
   parametrs: {
-    createMaterialKey: random(1, 999),
-    createDetalKey: random(1, 999),
-    createCbedKey: random(1, 999)
+    createMaterialKey: random(1, 999)
   },
   show: {
     createDetal: false,
@@ -230,7 +228,6 @@ const createCbed = (): void => {
 
   // Открываем окно выбора сборочных единиц.
   state.show.createCbed = true;
-  state.parametrs.createCbedKey = random(1, 999);
   state.specificationDialog = false;
 };
 
@@ -244,7 +241,6 @@ const createDetal = (): void => {
 
   // Открываем окно выбора деталей.
   state.show.createDetal = true;
-  state.parametrs.createDetalKey = random(1, 999);
   state.specificationDialog = false;
 };
 
@@ -372,7 +368,7 @@ const closeCbedModal = (): void => {
     }
   }
 
-  // Убираем модалку из DOM.
+  // Закрываем окно через open.
   state.show.createCbed = false;
 };
 
@@ -399,7 +395,7 @@ const closeDetalModal = (): void => {
     }
   }
 
-  // Убираем модалку из DOM.
+  // Закрываем окно через open.
   state.show.createDetal = false;
 };
 

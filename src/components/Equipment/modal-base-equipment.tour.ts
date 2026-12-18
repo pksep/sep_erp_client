@@ -51,8 +51,7 @@ export const modalBaseEquipmentTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description:
-        'Фильтрует по типу оборудования. Выбранный тип ограничивает список подтипов.'
+      description: 'Фильтрует по типу оборудования.'
     }
   },
   {

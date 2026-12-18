@@ -3,11 +3,11 @@
     v-model="stateSelect.selected"
     title="База сборочных единиц"
     :data-testid="props.dataTestid"
-    :data-tour-id="state.openModal ? 'ModalBaseCbed-Main' : undefined"
+    :data-tour-id="props.open ? 'ModalBaseCbed-Main' : undefined"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listCbed"
-    :open-modal="state.openModal"
+    :open-modal="props.open"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
     @response-add="responseAdd"
@@ -70,7 +70,7 @@ import BaseModal from '@/layouts/BaseModal.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import { onMounted, reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
@@ -83,14 +83,15 @@ const {
   setProduct,
   handleModalCbed,
   handleModalProduct,
-  closeModal
+  closeModal,
+  resetSelection
 } = useDetalsSelection([EntityTypes.cbed]);
 
-const emits = defineEmits(['unmount', 'responsCbed']);
+const emits = defineEmits(['unmount-close', 'responsCbed']);
 
 const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
   listCbed: () => [],
-  openModal: false,
+  open: false,
   getOne: false,
   dataTestid: 'ModalBaseCbed',
   parentCbeds: () => [],
@@ -108,7 +109,6 @@ const state = reactive({
   idsToIgnore: [],
   selecteProductId: null,
   cbedList: [],
-  openModal: false,
   isShowProductModal: false,
   isShowCbedModal: false
 });
@@ -127,21 +127,28 @@ const responseAdd = (): void => {
   stateSelect.isDisabled = true;
 };
 
-onMounted(() => {
-  state.openModal = true;
-  const parentCbedIds = props.parentCbeds.map(item => item.id);
-  const selectedIds = props.listCbed.map(item => item.id);
-  state.idsToIgnore = [
-    ...selectedIds,
-    ...parentCbedIds,
-    props.relativeCbedId
-  ].filter(id => id);
-});
+watch(
+  () => props.open,
+  (isOpen): void => {
+    // Сбрасываем промежуточный выбор и открытые вложенные карточки.
+    resetSelection();
+    state.isDisabledAdd = true;
+    if (isOpen) {
+      // В новом окне действуют ограничения текущей спецификации.
+      state.idsToIgnore = [
+        ...props.listCbed.map(item => item.id),
+        ...props.parentCbeds.map(item => item.id),
+        props.relativeCbedId
+      ].filter(Boolean);
+    }
+  },
+  { immediate: true }
+);
 
+/** Сообщает родителю о закрытии окна выбора сборочных единиц. */
 const closeMainModal = (): void => {
-  state.openModal = false;
-
-  emits('unmount');
+  // Родитель сбрасывает open и при необходимости восстанавливает спецификацию.
+  emits('unmount-close');
 };
 
 const { startThisTour } = useTour('modal-base-cbed-tour', modalBaseCbedTour);

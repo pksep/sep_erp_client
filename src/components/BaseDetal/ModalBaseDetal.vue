@@ -3,11 +3,11 @@
     v-model="stateSelect.selected"
     title="База деталей"
     :data-testid="props.dataTestid"
-    :data-tour-id="state.openModal ? 'ModalBaseDetal-Main' : undefined"
+    :data-tour-id="props.open ? 'ModalBaseDetal-Main' : undefined"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
-    :openModal="state.openModal"
+    :open-modal="props.open"
     @response="response"
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
@@ -58,7 +58,7 @@
   <ModalDetal
     :id="stateSelect.parametrs.detal"
     :open="stateSelect.showModal.detal"
-    @unmount-close="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.detal)"
   />
 </template>
 <script setup lang="ts">
@@ -70,7 +70,7 @@ import { modalBaseDetalTour } from './modal-base-detal.tour';
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-import { onMounted, reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
@@ -86,9 +86,10 @@ import { EntityTypes } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
   dataTestid: 'ModalBaseDetal',
+  open: false,
   listDetal: () => []
 });
-const emits = defineEmits(['unmount-response-detal', 'unmount']);
+const emits = defineEmits(['unmount-response-detal', 'unmount-close']);
 
 const {
   state: stateSelect,
@@ -98,13 +99,12 @@ const {
   handleModalCbed,
   handleModalDetal,
   handleModalProduct,
-  closeModal
+  closeModal,
+  resetSelection
 } = useDetalsSelection([EntityTypes.detal]);
 
 const state = reactive({
   isDisabledAdd: false,
-  detalList: [],
-  openModal: false,
   idsToIgnore: []
 });
 
@@ -123,17 +123,23 @@ const responseAdd = (): void => {
   }
 };
 
-onMounted(async () => {
-  if (props.listDetal) state.detalList = props.listDetal;
-  state.openModal = true;
-  const selectedIds = props.listDetal.map(item => item.id);
-  state.idsToIgnore = [...selectedIds].filter(id => id);
-});
+watch(
+  () => props.open,
+  (isOpen): void => {
+    // Сбрасываем промежуточный выбор, включая открытые карточки деталей.
+    resetSelection();
+    state.isDisabledAdd = false;
+    if (isOpen) {
+      state.idsToIgnore = props.listDetal.map(item => item.id).filter(Boolean);
+    }
+  },
+  { immediate: true }
+);
 
+/** Сообщает родителю о закрытии окна выбора деталей. */
 const closeMainModal = (): void => {
-  state.openModal = false;
-
-  emits('unmount');
+  // Родитель сбрасывает open и при необходимости восстанавливает спецификацию.
+  emits('unmount-close');
 };
 
 const { startThisTour } = useTour('modal-base-detal-tour', modalBaseDetalTour);

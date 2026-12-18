@@ -79,7 +79,11 @@ vi.mock('@/components/FileBase/NodeTable.vue', () => ({
   }
 }));
 vi.mock('@/components/FileBase/Assign.vue', () => ({
-  default: { name: 'Assign', props: ['modelValue'], template: '<div />' }
+  default: {
+    name: 'Assign',
+    props: ['modelValue', 'open'],
+    template: '<div />'
+  }
 }));
 vi.mock('@/components/FileBase/ModalOpenFile.vue', () => ({
   __esModule: true,
@@ -1042,6 +1046,7 @@ describe('File library display modes', () => {
       .get('[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]')
       .trigger('click');
     await flushPromises();
+    expect(wrapper.getComponent({ name: 'Assign' }).props('open')).toBe(true);
     expect(
       wrapper.getComponent({ name: 'Assign' }).props('modelValue').id
     ).toBe(2);
@@ -2533,7 +2538,7 @@ describe('File card quick share', (): void => {
     expect(wrapper.find('[data-testid="BaseFile-Accessories"]').exists()).toBe(
       false
     );
-    expect(wrapper.findComponent({ name: 'Assign' }).exists()).toBe(false);
+    expect(wrapper.getComponent({ name: 'Assign' }).props('open')).toBe(false);
     expect(
       wrapper
         .get('[data-testid="BaseFile-ModalOpenFile"]')
@@ -2581,7 +2586,7 @@ describe('File card quick share', (): void => {
       `${window.location.origin}/filebase?fileId=2`
     );
     expect(api.fetchFileById).toHaveBeenCalledTimes(1);
-    expect(wrapper.findComponent({ name: 'Assign' }).exists()).toBe(false);
+    expect(assign.props('open')).toBe(false);
     expect(
       wrapper
         .get('[data-testid="BaseFile-ModalOpenFile"]')
@@ -2602,8 +2607,12 @@ describe('File card quick share', (): void => {
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-MenuAssign"]')
       .trigger('click');
     await flushPromises();
-    wrapper.getComponent({ name: 'Assign' }).vm.$emit('close', false);
+    const assign = wrapper.getComponent({ name: 'Assign' });
+    expect(assign.props('open')).toBe(true);
+
+    assign.vm.$emit('close', false);
     await flushPromises();
+    expect(assign.props('open')).toBe(false);
 
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-QuickShare"]')

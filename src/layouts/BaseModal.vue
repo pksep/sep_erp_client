@@ -257,13 +257,6 @@ const boxFileds = (title: string): boolean =>
   props.boxFields ? props.boxFields.includes(title) : true;
 
 watch(
-  () => props.openModal,
-  () => {
-    state.openModal = props.openModal;
-  }
-);
-
-watch(
   () => props.isDisabled,
   () => {
     state.isDisabled = props.isDisabled;
@@ -462,16 +455,6 @@ const getUnitShorName = (id: number): string => {
   return $tt('unitDefignation', unit);
 };
 
-const initUnits = async (): Promise<void> => {
-  await edizmStore.getAllTypeEdizm();
-
-  const units = allTypeEdizm.value.find(
-    item => item.name === 'Quantitative units'
-  );
-
-  state.units = units?.edizm || [];
-};
-
 const initUnitsExistItems = (): void => {
   state.list.forEach(item => {
     item.availableUnits = state.units
@@ -489,14 +472,33 @@ const initUnitsExistItems = (): void => {
 
 watch(
   () => props.openModal,
-  async () => {
-    if (props.openModal) {
-      await initUnits();
-      state.list = JSON.parse(JSON.stringify(props.list));
-      setIgnoreIdsList();
-      initUnitsExistItems();
-    }
-  }
+  async (isOpen, _, onCleanup): Promise<void> => {
+    state.openModal = isOpen;
+    if (!isOpen) return;
+
+    // Возвращаем список к исходным данным до загрузки единиц измерения.
+    state.list = JSON.parse(JSON.stringify(props.list));
+    state.oldList = JSON.parse(JSON.stringify(props.list));
+    state.isDisabledAdd = true;
+
+    let active = true;
+
+    onCleanup((): void => {
+      // Ответ от предыдущего открытия не должен менять текущий список.
+      active = false;
+    });
+
+    await edizmStore.getAllTypeEdizm();
+
+    if (!active) return;
+
+    state.units =
+      allTypeEdizm.value.find(item => item.name === 'Quantitative units')
+        ?.edizm ?? [];
+    setIgnoreIdsList();
+    initUnitsExistItems();
+  },
+  { immediate: true }
 );
 </script>
 

@@ -21,8 +21,7 @@ export const modalBaseInventaryTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description:
-        'Фильтрует по типу сущности. Выбранный тип ограничивает список подтипов.'
+      description: 'Фильтрует по типу сущности.'
     }
   },
   {
