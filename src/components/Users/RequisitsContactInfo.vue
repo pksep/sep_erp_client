@@ -49,6 +49,7 @@
           data-testid="UsersBlock-WorkPhone-Input"
           :aria-label="$tt('staff.requisites', WORK_PHONE_KEY)"
           :type="TextFieldEnum.tel"
+          placeholder="Введите номер"
           @input.capture="maskWorkPhoneInput($event, workPhone)"
         />
       </template>
