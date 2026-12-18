@@ -71,7 +71,7 @@ export interface IUpdateRolePermissionsPayload {
   permissionIds: number[];
 }
 
-export type TUserFeatureAccess = 'chat.ai' | 'chat.clients';
+export type TUserFeatureAccess = 'chat.ai' | 'chat.clients' | 'chat.calls';
 
 export interface IUserFeatureAccessUser {
   userId: number;
@@ -82,6 +82,7 @@ export interface IUserFeatureAccessUser {
 
 export interface IUserFeatureAccessSnapshot {
   revision: number;
+  callsAvailable?: boolean;
   users: IUserFeatureAccessUser[];
 }
 

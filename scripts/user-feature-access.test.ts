@@ -179,6 +179,23 @@ describe('chat roles standard table and personal permissions', () => {
     expect(page.snapshot.value.users[1].features).toEqual(['chat.clients']);
   });
 
+  it('saves the call permission when supported and keeps the existing permissions', async () => {
+    const { page, reply, savedPayloads } = createPage();
+    page.setUserFeatures(1, ['chat.ai', 'chat.calls']);
+    expect(page.pendingChanges.value).toEqual([]);
+
+    page.applySnapshot({ ...reply.value, callsAvailable: true });
+    page.setUserFeatures(1, ['chat.ai', 'chat.calls']);
+    expect(page.pendingChanges.value).toEqual([
+      { userId: 1, feature: 'chat.calls', allowed: true }
+    ]);
+    expect(page.snapshot.value.users[1].features).toEqual(['chat.clients']);
+    await page.saveChanges();
+    expect(savedPayloads[0].changes).toEqual([
+      { userId: 1, feature: 'chat.calls', allowed: true }
+    ]);
+  });
+
   it('ignores unknown employees, scalar values and unknown or duplicated feature codes', () => {
     const { page } = createPage();
     page.setUserFeatures(999, []);
