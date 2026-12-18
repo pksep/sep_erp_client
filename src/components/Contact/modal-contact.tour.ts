@@ -54,16 +54,6 @@ export const modalContactTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="RequisiteTable-Field-Pole1-1"]`
-    },
-    content: {
-      title: 'Значение реквизита',
-      description:
-        'Значение дополнительного реквизита в соответствии с его типом.'
-    }
-  },
-  {
-    attachTo: {
       element: `${modalSelector} [data-tour-id="RequisiteTable-OptionalType"]`
     },
     content: {

@@ -125,9 +125,10 @@
           />
         </div>
 
-        <h4 data-tour-id="ModalContact-Requisites">Контактные данные</h4>
+        <h4>Контактные данные</h4>
         <RequisiteTable
           v-model="state.entity.requisites"
+          data-tour-id="ModalContact-Requisites"
           :data-testid="`${props.dataTestid}-RequisiteTable`"
           :editable="state.isEdit"
         />

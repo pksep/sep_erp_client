@@ -66,7 +66,6 @@
                 class="contact-modal-content__tooltip"
                 hint="Обязательное поле, удаление невозможно"
                 position="top-right"
-                type="white"
                 :data-testid="`${props.dataTestid}-Tooltip-DeleteNo`"
                 :is-can-show="requisite.disabled"
               >
@@ -365,15 +364,6 @@ table.table-yui-kit
 :deep(.table-yui-kit__button span:first-child) {
   display: flex;
   align-items: center;
-}
-
-:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint) {
-  width: 187px;
-  white-space: normal;
-}
-
-:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint_top-right) {
-  transform: translate(9%);
 }
 
 .contact-modal-content__tooltip {
