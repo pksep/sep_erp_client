@@ -33,6 +33,27 @@
     </UserRowInfo>
 
     <UserRowInfo
+      data-testid="UsersBlock-WorkPhone"
+      :can-edit="!isShow && hasAccess"
+    >
+      <template #title>{{ $tt('staff.requisites', WORK_PHONE_KEY) }}</template>
+
+      <template #default>
+        <template v-if="isShow || !hasAccess">
+          {{ formatWorkPhone(workPhone) ?? workPhone }}
+        </template>
+        <YInput
+          v-else
+          v-model="workPhone"
+          class="requisits-contact-info__row-input secondary"
+          data-testid="UsersBlock-WorkPhone-Input"
+          inputmode="tel"
+          placeholder="+7 (___) ___-__-__"
+        />
+      </template>
+    </UserRowInfo>
+
+    <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
       :can-edit="!isShow && hasAccess"
       :data-tour-id="
@@ -197,6 +218,7 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import UserContactInfo from '@/components/Users/UserContactInfo.vue';
 import UserRowInfo from '@/components/Users/UserRowInfo.vue';
+import { findWorkPhone, formatWorkPhone, WORK_PHONE_KEY } from './work-phone';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import {
   EnumRequisitesUserType,
@@ -225,14 +247,37 @@ const props = withDefaults(defineProps<IRequisitsContactInfoProps>(), {
 
 const emit = defineEmits<IRequisitsContactInfoEmit>();
 
-const optionalRequisited = computed<RequisiteUserZodType[]>(() => {
-  let result = [];
-  if (props.user.requisites && props.user.requisites[5]) {
-    result = props.user.requisites.slice(5);
-  }
+const workPhoneRequisite = computed(() => findWorkPhone(props.user.requisites));
 
-  return result;
+const workPhone = computed<string>({
+  /** Возвращает текущее значение поля в форме. */
+  get: (): string => workPhoneRequisite.value?.value ?? '',
+
+  /** Сохраняет поле в составе контактов и удаляет пустую запись. */
+  set: (value: string): void => {
+    const requisites = props.user.requisites;
+    const existing = workPhoneRequisite.value;
+    if (existing) {
+      if (value.trim()) existing.value = value;
+      else requisites.splice(requisites.indexOf(existing), 1);
+      return;
+    }
+
+    if (value.trim()) {
+      requisites.push({
+        title: { type: EnumRequisitesUserType.phone, value: WORK_PHONE_KEY },
+        value
+      });
+    }
+  }
 });
+
+/** Показывает дополнительные контакты ниже основных полей. */
+const optionalRequisited = computed<RequisiteUserZodType[]>(() =>
+  (props.user.requisites ?? [])
+    .slice(5)
+    .filter(info => info !== workPhoneRequisite.value)
+);
 
 const optionsRequisits = computed<OptionsObject[]>(() => {
   const result: OptionsObject[] = [];

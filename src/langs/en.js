@@ -343,6 +343,7 @@ export default {
         'Address by registration',
       [EnumRequisitesUserType.email]: 'Email',
       [EnumRequisitesUserType.phone]: 'Phone',
+      workphone: 'Work phone',
       [EnumRequisitesUserType.telegram]: 'Telegram',
       [EnumRequisitesUserType.other]: 'Other'
     }
