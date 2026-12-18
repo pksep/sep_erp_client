@@ -27,14 +27,6 @@ export type IWorkloadTaskLocation = Pick<
 > &
   Partial<Pick<ITaskLocation, 'columnId'>>;
 
-export interface IWorkloadBodyState {
-  type: StockOrderType;
-  subdivision: EnumSubdivision | null;
-  typeOperationId: string;
-  loader: boolean;
-  range: IRangeForDatePicker;
-}
-
 /** Страница производственной загрузки с признаком неполноты данных доски. */
 export interface IWorkloadPage {
   items: IWorkloadItem[];
@@ -42,6 +34,8 @@ export interface IWorkloadPage {
 }
 
 export interface IWorkloadTableState extends IWorkloadPage {
+  /** Режим последней успешно загруженной таблицы. */
+  entityType: StockOrderType | null;
   dates: string[];
   pendingDates: string[];
   isFetchError: boolean;
@@ -110,6 +104,8 @@ export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   type: StockOrderType;
   searchValue?: string;
   isFetchError?: boolean;
+  isRefreshing?: boolean;
+  isRefreshFailed?: boolean;
   isPaginationError?: boolean;
   hasMoreDates?: boolean;
 }

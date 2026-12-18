@@ -140,7 +140,7 @@ export const deficitdetalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitDetalTable-CNC"]' },
     content: {
       title: 'ЧПУ',
-      description: 'Есть ли в ТП пометка, что деталь делается с ЧПУ.'
+      description: 'Есть ли в техпроцессе оборудование с ЧПУ.'
     }
   },
   {

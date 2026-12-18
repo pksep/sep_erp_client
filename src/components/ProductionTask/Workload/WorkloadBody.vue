@@ -6,26 +6,25 @@
         data-tour-id="Workload-Switch"
         theme="contrast"
         :data-testid="`${dataTestid}-Switch`"
-        :disabled="state.loader"
+        :default-value="getLabelByValue(type)"
+        :disabled="isLoading"
         :items="types"
         @change="handleSwitch"
       />
 
       <FilterSubdivision
-        v-model="state.subdivision"
+        v-model="subdivision"
         class="workload-body__filter"
         data-tour-id="Workload-Subdivision"
-        :disabled="state.loader"
-        @change="handleChangeSubdivision"
+        :disabled="isLoading"
       />
 
       <FilterTypeOperation
-        v-model="state.typeOperationId"
+        v-model="typeOperationId"
         class="workload-body__filter"
         data-tour-id="Workload-TypeOperation"
         :data-testid="`${dataTestid}-TypeOperation`"
-        :disabled="state.loader"
-        @change="refreshWorkload"
+        :disabled="isLoading"
         @loaded="typeOperations = $event"
       />
 
@@ -34,15 +33,15 @@
         data-tour-id="Workload-Calendar"
         is-range
         :data-testid="`${dataTestid}-Calendar`"
-        :disabled="state.loader"
+        :disabled="isLoading"
         :min-date="today"
-        :range="state.range"
+        :range
         @change="handleChangeRange"
       />
     </div>
 
     <div
-      v-if="stateTable.isBoardUnavailable && !stateTable.isFetchError"
+      v-if="stateTable.isBoardUnavailable"
       class="workload-body__board-warning"
       role="status"
       :data-testid="`${dataTestid}-BoardWarning`"
@@ -52,7 +51,7 @@
       </span>
       <YButton
         :data-testid="`${dataTestid}-RetryBoard`"
-        :disabled="state.loader || stateTable.isPaginating"
+        :disabled="isLoading || isRefreshing || stateTable.isPaginating"
         @click="refreshWorkload"
       >
         Повторить загрузку
@@ -64,14 +63,20 @@
       :data-testid="`${dataTestid}-WorkloadTable`"
       :dates="stateTable.dates"
       :has-more-dates="stateTable.hasMoreDates"
-      :is-fetch-error="stateTable.isFetchError"
-      :is-loading="state.loader"
+      :is-fetch-error="
+        stateTable.entityType === null && stateTable.isFetchError
+      "
+      :is-loading="isLoading"
       :is-paginating="stateTable.isPaginating"
       :is-pagination-error="stateTable.isPaginationError"
-      :items="sortedItems"
+      :is-refresh-failed="
+        stateTable.entityType !== null && stateTable.isFetchError
+      "
+      :is-refreshing="isRefreshing"
+      :items="stateTable.items"
       :pending-dates="stateTable.pendingDates"
       :search-value="searchValue"
-      :type="state.type"
+      :type="stateTable.entityType ?? type"
       :type-operations="typeOperations"
       @unmount-create-task="openTaskModal"
       @unmount-paginate="fetchNextDays"
@@ -101,31 +106,41 @@ import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use
 import { completedProductionRecalculation } from '@/extensions/use-production-recalculation-notification';
 import { normalizeWorkloadRange } from '@/components/ProductionTask/Workload/extension/workload-range';
 import {
+  readWorkloadCalendarDate,
   readWorkloadRange,
   rememberWorkloadRange
 } from '@/components/ProductionTask/Workload/extension/workload-range-storage';
 import useWorkloadTaskCreation from './extension/use-workload-task-creation';
-import {
-  IWorkloadBodyState,
-  IWorkloadItem
-} from '@/components/ProductionTask/Workload/interface';
+import { hasWorkloadQuery } from './extension/workload-query';
 import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryNumber,
+  getQueryString,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
 import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import FilterTypeOperation from '@/UI/Filters/FilterTypeOperation.vue';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+import { getFormatedDate } from '@/utils/date/default-date';
+import {
+  EnumSubdivision,
+  EnumSubdivisionZod,
+  StockOrderType
+} from '@pksep/zod-shared';
 import type { ModelTypeOperation } from '@pksep/zod-shared';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   computed,
   defineAsyncComponent,
   onMounted,
-  reactive,
   ref,
+  shallowRef,
   watch
 } from 'vue';
+import { useRoute } from 'vue-router';
 
 const ModalTask = defineAsyncComponent(
   () => import('@/views/TaskBoard/ModalTask.vue')
@@ -148,7 +163,11 @@ const {
   onlyProductionProjects: true
 });
 
-const { types, handleSwitch: getType } = useSwitch([
+const {
+  types,
+  handleSwitch: getType,
+  getLabelByValue
+} = useSwitch([
   {
     label: 'По оборудованию',
     value: StockOrderType.metall
@@ -163,67 +182,103 @@ const { types, handleSwitch: getType } = useSwitch([
 const today = new Date();
 today.setHours(0, 0, 0, 0);
 
-const state = reactive<IWorkloadBodyState>({
-  type: StockOrderType.metall,
-  loader: true,
-  subdivision: null,
-  typeOperationId: '',
-  range: readWorkloadRange()
+const route = useRoute();
+const { setQueries } = useFilters();
+const isLoading = ref(true);
+const isRefreshing = ref(false);
+
+const hasQueryFilters = computed<boolean>(() => hasWorkloadQuery(route.query));
+
+const emptyRange: IRangeForDatePicker = { start: null, end: null };
+const initialRange = shallowRef(
+  hasQueryFilters.value ? emptyRange : readWorkloadRange()
+);
+
+const type = computed<StockOrderType>(() =>
+  getQueryString(route.query.workloadType) === StockOrderType.ass
+    ? StockOrderType.ass
+    : StockOrderType.metall
+);
+
+const subdivision = computed<EnumSubdivision | null>({
+  get: (): EnumSubdivision | null =>
+    EnumSubdivisionZod.safeParse(
+      getQueryString(route.query.workloadSubdivision)
+    ).data ?? null,
+  set: (value): void => setQueries({ workloadSubdivision: value || undefined })
+});
+
+const typeOperationId = computed<string>({
+  get: (): string => {
+    const id = getQueryNumber(route.query.workloadOperation);
+
+    return Number.isSafeInteger(id) && id > 0 ? String(id) : '';
+  },
+  set: (value): void => setQueries({ workloadOperation: setQueryString(value) })
+});
+
+const searchValue = computed<string>({
+  get: (): string => getQueryString(route.query.workloadSearch),
+  set: (value): void => setQueries({ workloadSearch: setQueryString(value) })
+});
+
+/** Период из ссылки имеет приоритет над сохранённым в этом браузере. */
+const range = computed<IRangeForDatePicker>((): IRangeForDatePicker => {
+  if (!hasQueryFilters.value) return initialRange.value;
+
+  const selected = normalizeWorkloadRange({
+    start: readWorkloadCalendarDate(getQueryString(route.query.workloadFrom)),
+    end: readWorkloadCalendarDate(getQueryString(route.query.workloadTo))
+  });
+
+  return selected.start && selected.end && selected.start > selected.end
+    ? emptyRange
+    : selected;
 });
 
 let loadRevision = 0;
 
-/** Загружает таблицу с выбранными фильтрами и управляет полноэкранным Loader. */
-const loadWorkload = async (preservePosition = false): Promise<void> => {
+/** Сохраняет готовую таблицу на экране до завершения запроса с новыми фильтрами. */
+const loadWorkload = async (includePendingDays = false): Promise<void> => {
   const revision = ++loadRevision;
+  const hasData = stateTable.entityType !== null;
 
-  // При фоновом обновлении готовые строки остаются видимыми до ответа.
-  state.loader = !preservePosition;
+  isLoading.value = !hasData;
+  isRefreshing.value = hasData;
 
   try {
     await fetchWorkload(
-      state.type,
-      state.subdivision,
-      state.typeOperationId === '' ? null : Number(state.typeOperationId),
-      state.range,
-      preservePosition
+      type.value,
+      subdivision.value,
+      typeOperationId.value === '' ? null : Number(typeOperationId.value),
+      range.value,
+      includePendingDays
         ? new Set([...stateTable.dates, ...stateTable.pendingDates]).size
         : undefined,
-      preservePosition
+      hasData
     );
   } finally {
     // Ошибка и устаревший ответ не оставляют экран заблокированным.
-    if (revision === loadRevision) state.loader = false;
+    if (revision === loadRevision) {
+      isLoading.value = false;
+      isRefreshing.value = false;
+    }
   }
 };
 
-const searchValue = ref('');
 const typeOperations = ref<ModelTypeOperation[]>([]);
-
-/** Сортирует оборудование и исполнителей по видимому названию. */
-const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
-  // Копия массива сохраняет исходные данные и порядок операций внутри групп.
-  return [...stateTable.items].sort((left, right): number =>
-    left.executer.label.localeCompare(right.executer.label, 'ru')
-  );
-});
 
 /** Переключает режим загрузки оборудования и исполнителей. */
 const handleSwitch = (value: ISwitchEmitItem<StockOrderType>): void => {
-  // Сброс фильтров и запрос выполняются общим наблюдателем режима.
-  state.type = getType(value);
-};
+  const nextType = getType(value);
+  if (!nextType || nextType === type.value) return;
 
-/** Применяет подразделение вместе с текущим типом операции. */
-const handleChangeSubdivision = async (
-  value: EnumSubdivision | ''
-): Promise<void> => {
-  // Пустой выбор по-прежнему снимает ограничение подразделения на сервере.
-  if (value === '') {
-    state.subdivision = null;
-  }
-
-  await refreshWorkload();
+  // Режим и сброс зависимых фильтров записываются одним изменением адреса.
+  setQueries({
+    workloadType: nextType === StockOrderType.ass ? nextType : undefined,
+    workloadSubdivision: undefined,
+    workloadOperation: undefined
+  });
 };
 
 /**
@@ -251,29 +306,48 @@ const {
   createTask
 } = useWorkloadTaskCreation(refreshWorkloadInBackground);
 
-/** Применяет и запоминает период для следующего открытия таблицы. */
-const handleChangeRange = async (
-  value: Date | IRangeForDatePicker | null
-): Promise<void> => {
+/** Записывает календарные границы без преобразования в UTC. */
+const writeRangeQuery = ({ start, end }: IRangeForDatePicker): void => {
+  setQueries({
+    workloadFrom: start ? getFormatedDate(start).slice(0, 10) : undefined,
+    workloadTo: end ? getFormatedDate(end).slice(0, 10) : undefined
+  });
+};
+
+/** Применяет период и запоминает его для обычного открытия страницы. */
+const handleChangeRange = (value: Date | IRangeForDatePicker | null): void => {
   // Общий календарь имеет также режим одной даты; здесь принимаем только диапазон.
   if (value instanceof Date) return;
 
-  state.range = normalizeWorkloadRange(value ?? { start: null, end: null });
-  rememberWorkloadRange(state.range);
-  await refreshWorkload();
+  const selected = normalizeWorkloadRange(value ?? emptyRange);
+  rememberWorkloadRange(selected);
+  writeRangeQuery(selected);
 };
 
+watch(hasQueryFilters, (hasQuery): void => {
+  // После переноса старого периода в URL пустой адрес снова означает пустой календарь.
+  if (hasQuery) initialRange.value = emptyRange;
+});
+
 watch(
-  () => state.type,
-  () => {
-    // При смене режима начинаем с полной выборки ресурсов нового режима.
-    state.subdivision = null;
-    state.typeOperationId = '';
-    void refreshWorkload();
-  }
+  // Сравниваем значения дат, чтобы запись URL не повторяла запрос за тот же период.
+  [
+    type,
+    subdivision,
+    typeOperationId,
+    () => range.value.start?.getTime(),
+    () => range.value.end?.getTime()
+  ],
+  refreshWorkload
 );
 
-onMounted(refreshWorkload);
+onMounted((): void => {
+  // Сохраняем совместимость с периодом, выбранным до появления фильтров в адресе.
+  if (!hasQueryFilters.value && (range.value.start || range.value.end))
+    writeRangeQuery(range.value);
+
+  void refreshWorkload();
+});
 
 // В том числе после переноса в другой вкладке сохраняем уже открытые дни и фильтры.
 watch(completedProductionRecalculation, async (): Promise<void> => {

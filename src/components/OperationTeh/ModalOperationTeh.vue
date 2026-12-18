@@ -163,24 +163,6 @@
             class="modal-operation-teh__box"
             data-testid="ModalOperationTeh-Content-Block-3-Box"
           >
-            <label
-              class="modal-operation-teh__label"
-              data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-1"
-            >
-              <div
-                class="modal-operation-teh__label-text"
-                data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-text"
-              >
-                С ЧПУ
-              </div>
-
-              <YCheckbox
-                v-model="state.form.CNC"
-                class="modal-operation-teh__checkbox"
-                data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-checkbox"
-              />
-            </label>
-
             <div
               class="modal-operation-teh__row"
               data-testid="ModalOperationTeh-Content-Block-3-Box-row"
@@ -533,7 +515,6 @@ const state = reactive<{
   hashObjet: {},
   form: {
     auxiliary: false,
-    CNC: false,
     main: false,
     name: '',
     preparatory: false,
@@ -712,7 +693,6 @@ const setForm = (): void => {
 
   state.form = {
     auxiliary: Boolean(props.typeOperation?.helperTime),
-    CNC: Boolean(props.typeOperation?.cpu),
     main: Boolean(props.typeOperation?.mainTime),
     name: props.typeOperation?.name || '',
     preparatory: Boolean(props.typeOperation?.preTime),
