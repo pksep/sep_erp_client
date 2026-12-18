@@ -72,6 +72,7 @@ afterEach((): void => {
 const mountTable = (): VueWrapper => {
   // Слот YTable заменяет только оболочку: скелетоны и значения остаются настоящими.
   return mount(WorkloadTable, {
+    attachTo: document.body,
     props: { items, dates: initialDates, type: StockOrderType.metall },
     global: {
       plugins: [
@@ -91,7 +92,7 @@ const mountTable = (): VueWrapper => {
       stubs: {
         YTable: {
           template:
-            '<div class="scroll-wrapper__slot"><table><thead><slot name="head" /></thead><tbody><slot name="body" /></tbody></table></div>'
+            '<div class="scroll-wrapper__slot"><div><slot name="search" /></div><table><thead><slot name="head" /></thead><tbody><slot name="body" /></tbody></table></div>'
         }
       }
     }
@@ -122,6 +123,52 @@ const notifyIntersection = (
 };
 
 describe('Горизонтальная пагинация таблицы загрузки', () => {
+  it('держит DOM строки и положение видимого дня при обновлении таблицы', async (): Promise<void> => {
+    const wrapper = mountTable();
+    const selector = '[data-testid="WorkloadTable-TableRowOperation-1"]';
+    const row = wrapper.get(selector).element;
+    const viewport = wrapper.get('.scroll-wrapper__slot')
+      .element as HTMLElement;
+    const day = wrapper.get(
+      `[data-workload-date="${initialDates[0]}"]`
+    ).element;
+    viewport.scrollLeft = 300;
+    vi.spyOn(day, 'getBoundingClientRect')
+      .mockReturnValueOnce(new DOMRect(700, 0, 125, 66))
+      .mockReturnValueOnce(new DOMRect(700, 0, 125, 66))
+      .mockReturnValue(new DOMRect(735, 0, 125, 66));
+
+    await wrapper.setProps({ isRefreshing: true });
+    expect(wrapper.get(selector).element).toBe(row);
+    expect(viewport.scrollLeft).toBe(300);
+    expect(wrapper.text()).not.toContain('Обновляем…');
+
+    await wrapper.setProps({
+      items: [
+        { ...items[0], executer: { id: 1, label: 'Обновлённый станок' } }
+      ],
+      dates: [...initialDates],
+      isRefreshing: false
+    });
+    await flushPromises();
+    expect(wrapper.get(selector).element).toBe(row);
+    expect(wrapper.text()).toContain('Обновлённый станок');
+    expect(viewport.scrollLeft).toBe(335);
+  });
+
+  it('оставляет значения после сбоя обновления и позволяет повторить запрос', async (): Promise<void> => {
+    const wrapper = mountTable();
+    await wrapper.setProps({ isRefreshFailed: true });
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-TableRowOperation-1"]').exists()
+    ).toBe(true);
+
+    await wrapper
+      .get('[data-testid="WorkloadTable-RetryRefresh"]')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+  });
+
   it('убирает элемент подгрузки после последнего дня выбранного периода', async (): Promise<void> => {
     const wrapper = mountTable();
     await flushPromises();
