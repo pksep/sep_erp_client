@@ -146,7 +146,7 @@
               <!-- Наименование изделия -->
               <col style="width: 180px" />
 
-              <!-- Потребность по заказам покупателя -->
+              <!-- Заказано всего -->
               <col style="width: 80px" />
 
               <!-- Отгруженное кол-во -->
@@ -214,10 +214,10 @@
                   <YTooltip
                     class="modal-sh-comlit__tooltip"
                     data-testid="ModalShComlit-TableHead-Quantity-Tooltip"
-                    hint="Потребность по заказам покупателя"
                     position="top-right"
+                    :hint="shipmentDispatchQuantityLabel"
                   >
-                    Потребность по заказам покупателя
+                    {{ shipmentDispatchQuantityLabel }}
                   </YTooltip>
                 </YTableTh>
 
@@ -769,19 +769,26 @@ const defaultOptionResponsible = ref(null);
 
 const props = withDefaults(defineProps<IModalShComlitProps>(), {});
 
+const shipmentDispatchQuantityLabel = 'Заказано всего';
+
 // Печать использует столбцы формы, сохраняя прежний контракт Excel.
 const shipmentDispatchPrintColumns: HtmlPrintColumns = Object.fromEntries(
-  Object.entries(ShipmentDispatchExcelExportColumnDefinitions).flatMap(
-    ([key, definition]) =>
-      key === 'free'
-        ? [
-            [key, definition],
-            [
-              'readyToShipQuantity',
-              { header: 'Кол-во готовое к отгрузке', width: 25 }
-            ]
+  Object.entries({
+    ...ShipmentDispatchExcelExportColumnDefinitions,
+    quantity: {
+      ...ShipmentDispatchExcelExportColumnDefinitions.quantity,
+      header: shipmentDispatchQuantityLabel
+    }
+  }).flatMap(([key, definition]) =>
+    key === 'free'
+      ? [
+          [key, definition],
+          [
+            'readyToShipQuantity',
+            { header: 'Кол-во готовое к отгрузке', width: 25 }
           ]
-        : [[key, definition]]
+        ]
+      : [[key, definition]]
   )
 );
 

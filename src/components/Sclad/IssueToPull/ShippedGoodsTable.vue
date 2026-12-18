@@ -180,7 +180,7 @@
 
           <!-- Дата фактической отгрузки -->
           <YTableTd class="shipped-goods-table__td center">
-            {{ item.dateFactShipment }}
+            {{ props.actualShipmentDate }}
           </YTableTd>
 
           <!-- ФИО сборщика -->
@@ -252,7 +252,7 @@ import ModalListUser from '@/components/Users/ModalListUser.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableUserCell from '@/UI/Table/TableUserCell.vue';
 import { ModelUser } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { reactive, type PropType } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
@@ -260,7 +260,19 @@ defineOptions({
   name: 'ShippedGoodsTable'
 });
 
-const props = defineProps<IShippedGoodsTableProps>();
+// Явное объявление регистрирует свойство даты при горячем обновлении Vue.
+const props = defineProps({
+  actualShipmentDate: { type: String, required: true },
+  items: {
+    type: Array as PropType<IShippedGoodsTableProps['items']>,
+    required: true
+  },
+  updatePermission: Object as PropType<
+    IShippedGoodsTableProps['updatePermission']
+  >,
+  dataTestid: String
+});
+
 const emit = defineEmits<IShippedGoodsTableEmit>();
 const permissionsStore = usePermissionsStore();
 

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -10,7 +11,7 @@ export const modalShComlitUpdateTour: TourStep[] = [
     content: {
       title: 'Информация об отгрузке',
       description:
-        'В этом окне можно проверить фактическую дату отгрузки и узнать, сколько уже отгружено и сколько осталось по каждой позиции.'
+        'В карточке отгрузки показаны фактическая дата, перевозчик, отгруженные позиции и документы.'
     },
     options: {
       popper: {
@@ -37,7 +38,8 @@ export const modalShComlitUpdateTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShComlitUpdate-ActualDate"]' },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'Фактическая дата отгрузки покупателю. Дату можно изменить.'
+      description:
+        'Фактическая дата отгрузки покупателю. Изменение даты доступно при наличии права на редактирование отгрузки.'
     }
   },
   {
@@ -48,6 +50,14 @@ export const modalShComlitUpdateTour: TourStep[] = [
       title: 'Выбрать транспортную компанию',
       description:
         'Открывает список компаний, чтобы указать перевозчика для этой отгрузки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlitUpdate-Goods"]' },
+    content: {
+      title: 'Информация об отгруженном товаре',
+      description:
+        'В таблице показаны позиции отгрузки, отгруженное количество и остаток к отгрузке по каждой позиции.'
     }
   },
   {
@@ -78,8 +88,7 @@ export const modalShComlitUpdateTour: TourStep[] = [
     },
     content: {
       title: 'Основание заказа / подзаказа',
-      description:
-        'По нажатию на название прикреплённого документа открывается окно файла.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {
@@ -132,7 +141,7 @@ export const modalShComlitUpdateTour: TourStep[] = [
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'В строке отображается дата заказа позиции.'
+      description: 'Фактическая дата этой отгрузки.'
     }
   },
   {

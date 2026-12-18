@@ -52,7 +52,8 @@ export const modalComplectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplect-Column-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности.'
+      description:
+        'Обозначение сущности. По нажатию открывается краткая информация.'
     }
   },
   {

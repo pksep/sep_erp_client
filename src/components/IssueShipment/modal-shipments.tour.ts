@@ -11,7 +11,7 @@ export const modalShipmentsTour: TourStep[] = [
     content: {
       title: 'Заказ',
       description:
-        'В окне заказа покупателя можно посмотреть сроки, состав комплекта, связанные позиции и документы. На складе здесь также выбирают позиции для отгрузки.'
+        'В карточке заказа покупателя показаны сроки, состав комплекта, связанные позиции и документы. На складе в карточке также выбирают позиции для отгрузки.'
     },
     options: {
       popper: {
@@ -43,7 +43,7 @@ export const modalShipmentsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ShipmentsHeader-OrderStatus"]' },
     content: {
       title: 'Статус заказа',
-      description: 'Текущее состояние заказа на отгрузку.'
+      description: tourActionDescriptions.shipmentTaskStatus
     }
   },
   {
@@ -59,7 +59,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Дата, на которую запланирована отгрузка заказа.'
+      description: tourActionDescriptions.shipmentPlannedDate
     }
   },
   {
@@ -68,8 +68,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description:
-        'В статусе «Отгружено» показывается сохранённая дата отгрузки.'
+      description: tourActionDescriptions.shipmentActualDate
     }
   },
   {
@@ -77,23 +76,21 @@ export const modalShipmentsTour: TourStep[] = [
     content: {
       title: 'Изделие',
       description:
-        'Изделие, заказанное покупателем. По нажатию на название открывается краткая информация.'
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalShipments-Buyer"]' },
     content: {
       title: 'Покупатель',
-      description:
-        'Компания, для которой оформлен заказ. По нажатию на наименование открывается её карточка.'
+      description: `${tourActionDescriptions.shipmentTaskBuyer} По нажатию на наименование открывается карточка покупателя.`
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalShipments-Basis"]' },
     content: {
       title: 'Основание',
-      description:
-        'Документ, на основании которого оформлен заказ. По нажатию на ссылку открывается файл.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {
@@ -115,6 +112,13 @@ export const modalShipmentsTour: TourStep[] = [
     content: {
       title: 'История изменений',
       description: 'Открывает журнал действий по этому заказу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Specification"]' },
+    content: {
+      title: 'Комплектация',
+      description: 'Сущности комплектации сгруппированы по типам.'
     }
   },
   {
@@ -144,7 +148,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции.'
+      description: tourActionDescriptions.shipmentSpecificationDesignation
     }
   },
   {
@@ -154,7 +158,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование сущности.'
+      description: tourActionDescriptions.shipmentSpecificationName
     }
   },
   {
@@ -164,7 +168,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения количества сущности.'
+      description: tourActionDescriptions.shipmentSpecificationUnit
     }
   },
   {
@@ -174,7 +178,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description: 'Количество сущности на весь заказ.'
+      description: tourActionDescriptions.shipmentSpecificationQuantity
     }
   },
   {
@@ -214,7 +218,7 @@ export const modalShipmentsTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'В меню по троеточию доступны: «Комплектация», «Примечание», «Накладная на комплектацию».'
+        'В меню по троеточию доступны: «Комплектация», «Примечание» и «Накладная на комплектацию».'
     }
   },
   {
@@ -234,7 +238,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Заказ',
-      description: 'Номер заказа или подзаказа по позиции.'
+      description: 'Номер заказа покупателя.'
     }
   },
   {
@@ -244,7 +248,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Артикул изделия',
-      description: 'Артикул изделия в позиции заказа.'
+      description: tourActionDescriptions.shipmentProductArticle
     }
   },
   {
@@ -275,8 +279,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во дней',
-      description:
-        'Количество дней между датой заказа и датой плановой отгрузки.'
+      description: tourActionDescriptions.shipmentDaysFromOrder
     }
   },
   {
@@ -286,8 +289,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Осталось дней',
-      description:
-        'Количество дней до даты плановой отгрузки. Отрицательное значение означает просрочку.'
+      description: tourActionDescriptions.shipmentDaysRemaining
     }
   },
   {
@@ -297,8 +299,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Основание',
-      description:
-        'Документ, на основании которого оформлена позиция. По нажатию на название открывается прикреплённый файл.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {
@@ -308,7 +309,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Покупатель',
-      description: 'Компания, для которой оформлена позиция.'
+      description: tourActionDescriptions.shipmentTaskBuyer
     }
   },
   {
@@ -318,7 +319,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Уровень комплектации',
-      description: 'Процент готовности позиции к комплектации.'
+      description: tourActionDescriptions.shipmentComplectationLevel
     }
   },
   {
@@ -328,7 +329,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Статус',
-      description: 'Текущий статус позиции заказа.'
+      description: tourActionDescriptions.shipmentTaskStatus
     }
   },
   {
@@ -338,7 +339,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Дата требуемой готовности склада',
-      description: 'Дата и время, к которым склад должен подготовить позицию.'
+      description: tourActionDescriptions.shipmentWarehouseReadinessDate
     }
   },
   {
@@ -348,7 +349,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Дата, на которую запланирована отгрузка позиции.'
+      description: tourActionDescriptions.shipmentPlannedDate
     }
   },
   {
@@ -358,7 +359,7 @@ export const modalShipmentsTour: TourStep[] = [
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'Дата отгрузки позиции со статусом «Отгружено».'
+      description: tourActionDescriptions.shipmentActualDate
     }
   },
   {

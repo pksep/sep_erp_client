@@ -34,7 +34,10 @@
 
           <div class="modal-sh-complit-list__delimitr" />
 
-          <div class="modal-sh-complit-list__label">
+          <div
+            class="modal-sh-complit-list__label"
+            data-tour-id="ModalShComlitUpdate-ActualDate"
+          >
             <div class="modal-sh-complit-list__label-title">
               Дата фактической отгрузки:
             </div>
@@ -45,7 +48,6 @@
                 WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update
               "
               class="modal-sh-complit-list__calendar"
-              data-tour-id="ModalShComlitUpdate-ActualDate"
             />
           </div>
 
@@ -75,14 +77,19 @@
           </div>
         </ContrastBlock>
 
-        <ContrastBlock class="modal-sh-complit-list__block">
+        <ContrastBlock
+          class="modal-sh-complit-list__block"
+          data-tour-id="ModalShComlitUpdate-Goods"
+        >
           <div class="modal-sh-complit-list__block-title">
             Информация об отгруженном товаре
           </div>
 
           <ShippedGoodsTable
             class="modal-sh-complit-list__table"
-            data-tour-id="ModalShComlitUpdate-Goods"
+            :actual-shipment-date="
+              getLocalDate(stateNew.dateShipmentFact ?? undefined, '-')
+            "
             :items="stateNew.goods"
             :update-permission="WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update"
             @unmount-change-user="unmountChooseUser"
@@ -360,9 +367,9 @@ const init = async (): Promise<void> => {
     }
 
     stateNew.shComplit = res;
-    stateNew.dateShipmentFact = new Date(
-      convertUTCToLocal(res.date_shipments_fakt)
-    );
+    stateNew.dateShipmentFact = res.date_shipments_fakt
+      ? new Date(convertUTCToLocal(res.date_shipments_fakt))
+      : null;
 
     if (res.shipments) {
       stateNew.goods = res.shipments.map(getGoodsItem);
@@ -411,7 +418,6 @@ const getGoodsItem = (
   return {
     id: shipment.id,
     productId: shipment.productId,
-    dateFactShipment: getLocalDate(shipment.date_order, '-'),
     designation: shipment?.product?.articl || '-',
     collectorUser: shipment?.builder || null,
     nameController: shipment.controller?.login || null,
@@ -465,8 +471,9 @@ const updateShipmentComplit = async (): Promise<void> => {
 
   // проверяем менялась ли дата, если нет, то отправляем корректную дата (-(минус) локальное время)
   if (
+    stateNew.shComplit.date_shipments_fakt &&
     convertUTCToLocal(stateNew.shComplit.date_shipments_fakt) ===
-    stateNew.dateShipmentFact.toISOString()
+      stateNew.dateShipmentFact.toISOString()
   ) {
     date = stateNew.shComplit.date_shipments_fakt.toString();
   }

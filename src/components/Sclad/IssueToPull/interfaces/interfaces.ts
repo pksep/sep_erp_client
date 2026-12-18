@@ -38,7 +38,6 @@ export interface IShippedItemGoods extends ITableItemState {
   shippedByCurrentShipments: number;
   totalShipped: number;
   remaining: number;
-  dateFactShipment: string;
   collectorUser: ModelUser | null;
   nameCollector: string | null;
   controllerUser: ModelUser | null;
@@ -48,6 +47,7 @@ export interface IShippedItemGoods extends ITableItemState {
 export type TShippedItemUser = 'collector' | 'controller';
 
 export interface IShippedGoodsTableProps extends IDataTestidProp {
+  actualShipmentDate: string;
   items: IShippedItemGoods[];
   /** Разрешение на изменение ответственных за отгруженные товары. */
   updatePermission?: IPermissionDisabledDirectiveValue;

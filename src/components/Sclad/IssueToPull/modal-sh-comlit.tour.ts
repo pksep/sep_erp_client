@@ -117,7 +117,7 @@ export const modalShComlitTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalShComlit-Column-Demand"]' },
     content: {
-      title: 'Потребность по заказам покупателя',
+      title: 'Заказано всего',
       description:
         'Общее количество изделий по позиции заказа покупателя, включая уже отгруженное.'
     }
@@ -159,8 +159,7 @@ export const modalShComlitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalShComlit-Column-Basis"]' },
     content: {
       title: 'Основание',
-      description:
-        'Документ, на основании которого оформлена позиция. По нажатию на название открывается прикреплённый файл.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {

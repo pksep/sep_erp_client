@@ -107,8 +107,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Артикул изделия',
-      description:
-        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем.'
+      description: tourActionDescriptions.shipmentProductArticle
     }
   },
   {
@@ -136,8 +135,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во дней',
-      description:
-        'Количество календарных дней от даты заказа до даты плановой отгрузки.'
+      description: tourActionDescriptions.shipmentDaysFromOrder
     }
   },
   {
@@ -146,8 +144,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Осталось дней',
-      description:
-        'Количество календарных дней от текущей даты до даты плановой отгрузки.'
+      description: tourActionDescriptions.shipmentDaysRemaining
     }
   },
   {
@@ -156,8 +153,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Основание',
-      description:
-        'Документ, на основании которого создана задача на отгрузку. По нажатию на основание открывается документ.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {
@@ -166,7 +162,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Покупатель',
-      description: 'Покупатель, для которого создана задача на отгрузку.'
+      description: tourActionDescriptions.shipmentTaskBuyer
     }
   },
   {
@@ -175,8 +171,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Уровень комплектации',
-      description:
-        'Средний процент покрытия потребности в дочерних сущностях для количества из задачи на отгрузку. Для каждой позиции учитывается свободный остаток в пределах потребности.'
+      description: tourActionDescriptions.shipmentComplectationLevel
     }
   },
   {
@@ -185,8 +180,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Статус',
-      description:
-        'Текущий статус задачи на отгрузку. По нажатию на статус можно установить или снять «Готово к отгрузке». Готовность доступна при наличии свободного количества изделий, не закреплённого за другими задачами.'
+      description: `${tourActionDescriptions.shipmentTaskStatus} По нажатию на статус можно установить или снять «Готово к отгрузке». Готовность доступна при наличии свободного количества изделий, не закреплённого за другими задачами.`
     }
   },
   {
@@ -225,8 +219,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Дата планируемой фактической отгрузки',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#warehouse-readines-date" target="_blank" rel="noopener noreferrer" class="link">Дата</a>, к которой изделие должно быть готово для передачи на склад. По нажатию на дату можно изменить срок.'
+      description: `${tourActionDescriptions.shipmentWarehouseReadinessDate} По нажатию на дату можно изменить срок.`
     }
   },
   {
@@ -255,7 +248,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Плановая дата отгрузки изделий по задаче.'
+      description: tourActionDescriptions.shipmentPlannedDate
     }
   },
   {
@@ -264,7 +257,7 @@ export const issueToPullTour: TourStep[] = [
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'Фактическая дата отгрузки изделий по выполненной задаче.'
+      description: tourActionDescriptions.shipmentActualDate
     }
   },
   {

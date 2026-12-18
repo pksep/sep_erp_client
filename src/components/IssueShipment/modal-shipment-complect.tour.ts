@@ -61,7 +61,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции.'
+      description: tourActionDescriptions.shipmentSpecificationDesignation
     }
   },
   {
@@ -71,7 +71,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование сущности.'
+      description: tourActionDescriptions.shipmentSpecificationName
     }
   },
   {
@@ -81,7 +81,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения количества сущности.'
+      description: tourActionDescriptions.shipmentSpecificationUnit
     }
   },
   {
@@ -91,7 +91,7 @@ export const modalShipmentComplectTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description: 'Количество сущности на весь заказ.'
+      description: `${tourActionDescriptions.shipmentSpecificationQuantity} При нулевой потребности показано количество на одно изделие.`
     }
   },
   {
