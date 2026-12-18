@@ -137,17 +137,10 @@ const searchInput = ref('');
 const search = ref('');
 const loading = ref(false);
 const saving = ref(false);
-/** Добавляет настройку телефонии, когда сервер Чата поддерживает это право. */
-const featureOptions = computed(
-  () =>
-    [
-      { key: 'chat.ai' as const, value: 'AI-ассистент' },
-      { key: 'chat.clients' as const, value: 'Работа с клиентами' },
-      ...(snapshot.value.callsAvailable
-        ? [{ key: 'chat.calls' as const, value: 'Работа со звонками' }]
-        : [])
-    ] satisfies OptionsObject[]
-);
+const featureOptions = [
+  { key: 'chat.ai' as const, value: 'AI-ассистент' },
+  { key: 'chat.clients' as const, value: 'Работа с клиентами' }
+] satisfies OptionsObject[];
 
 const { startThisTour } = useTour(
   'user-feature-access-page-tour',
@@ -189,7 +182,7 @@ const pendingChanges = computed<IUserFeatureAccessChange[]>(() => {
   for (const user of snapshot.value.users) {
     const previous = initialFeatures.value.get(user.userId) ?? new Set();
 
-    for (const { key: feature } of featureOptions.value) {
+    for (const feature of ['chat.ai', 'chat.clients'] as const) {
       const allowed = user.features.includes(feature);
 
       if (previous.has(feature) !== allowed) {
@@ -211,7 +204,6 @@ const applySnapshot = (next: IUserFeatureAccessSnapshot): void => {
   // Копии массивов сохраняют исходный ответ и базу для сравнения независимыми.
   snapshot.value = {
     revision: next.revision,
-    callsAvailable: next.callsAvailable,
     users: next.users.map(user => ({ ...user, features: [...user.features] }))
   };
   initialFeatures.value = new Map(
@@ -247,10 +239,10 @@ const setUserFeatures = (userId: number, values: string | string[]): void => {
 
   if (!user) return;
 
-  // Сохраняем только разрешения, поддерживаемые текущим сервером.
+  // Множественный выбор сохраняет оба разрешения; неизвестные коды исключаются.
   user.features = [...new Set(values)].filter(
     (value): value is TUserFeatureAccess =>
-      featureOptions.value.some(option => option.key === value)
+      value === 'chat.ai' || value === 'chat.clients'
   );
 };
 

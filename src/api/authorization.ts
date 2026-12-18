@@ -13,7 +13,7 @@ import {
   IUserPermissionsResponse
 } from '@/stores/interfaces/permissions/interface';
 
-const USER_FEATURES = ['chat.ai', 'chat.clients', 'chat.calls'] as const;
+const USER_FEATURES = ['chat.ai', 'chat.clients'] as const;
 
 /** Проверяет обычный JSON-объект перед чтением ответа API. */
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -23,7 +23,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isUserFeature = (
   value: unknown
 ): value is (typeof USER_FEATURES)[number] =>
-  USER_FEATURES.some(feature => feature === value);
+  value === USER_FEATURES[0] || value === USER_FEATURES[1];
 
 /** Разбирает снимок персональных доступов без небезопасного приведения типов. */
 const parseUserFeatureAccessSnapshot = (
@@ -57,11 +57,7 @@ const parseUserFeatureAccessSnapshot = (
     };
   });
 
-  return {
-    revision: Number(value.revision),
-    callsAvailable: value.callsAvailable === true,
-    users
-  };
+  return { revision: Number(value.revision), users };
 };
 
 const useAuthorizationApi = () => {
@@ -109,7 +105,7 @@ const useAuthorizationApi = () => {
   const getUserFeatureAccess =
     async (): Promise<IUserFeatureAccessSnapshot> => {
       const response: unknown = await serverApi.get(
-        '/authorization/user-features?includeCalls=1',
+        '/authorization/user-features',
         { parsed: true }
       );
 
@@ -121,7 +117,7 @@ const useAuthorizationApi = () => {
     payload: IUpdateUserFeatureAccessPayload
   ): Promise<IUserFeatureAccessSnapshot> => {
     const response: unknown = await serverApi.put(
-      '/authorization/user-features?includeCalls=1',
+      '/authorization/user-features',
       payload,
       {
         parsed: true,
