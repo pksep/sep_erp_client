@@ -800,9 +800,20 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"]'
     },
     content: {
+      title: 'Процент готовности комплектации',
+      description:
+        'Доля потребности родителя, покрытая доступным остатком и уже собранными для него наборами.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-ProductionCompletion"]'
+    },
+    content: {
       title: 'Процент выполнения',
       description:
-        'Свободный остаток ребёнка / потребность этого родителя по выбранному ПЗ или заказу склада × 100%. Количество в наборах не входит в свободный остаток.'
+        'Доля потребности текущего родителя, покрытая по данным сводной таблицы для выбранного ПЗ. Без выбранного ПЗ рассчитывается по общему дефициту комплектующего по заказам склада этого родителя.'
     }
   },
   {
@@ -953,9 +964,20 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"]'
     },
     content: {
+      title: 'Процент готовности комплектации',
+      description:
+        'Доля потребности родителя, покрытая доступным остатком и уже собранными для него наборами.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-ProductionCompletion"]'
+    },
+    content: {
       title: 'Процент выполнения',
       description:
-        'Свободный остаток ребёнка / потребность этого родителя по выбранному ПЗ или заказу склада × 100%. Количество в наборах не входит в свободный остаток.'
+        'Доля потребности текущего родителя, покрытая по данным сводной таблицы для выбранного ПЗ. Без выбранного ПЗ рассчитывается по общему дефициту комплектующего по заказам склада этого родителя.'
     }
   },
   {

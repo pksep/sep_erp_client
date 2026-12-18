@@ -184,6 +184,9 @@ const useComplectationTable = () => {
       const children = await fetchGetFirstLevelChildren({
         itemId: entity.id,
         itemType: entityType,
+        ...(entityType !== IzdType.detal
+          ? { includeProductionCompletion: true }
+          : {}),
         // Один контекст определяет потребность и расчётные даты дочерних позиций.
         ...(requiredQuantity !== null && requiredQuantity !== undefined
           ? { requiredQuantity }
@@ -246,6 +249,7 @@ const useComplectationTable = () => {
           deficitByPT: Math.min(cbed.deficitByProductionTask, 0),
           freeCount: cbed.freeQuantity,
           percent: cbed.percentCompletion,
+          productionCompletionPercent: cbed.productionCompletionPercent,
           attention: cbed.attention,
           discontinued: cbed.discontinued,
           description: cbed.description
@@ -286,6 +290,7 @@ const useComplectationTable = () => {
           deficitByPT: Math.min(detal.deficitByProductionTask, 0),
           freeCount: detal.freeQuantity,
           percent: detal.percentCompletion,
+          productionCompletionPercent: detal.productionCompletionPercent,
           attention: detal.attention,
           description: detal.description,
           discontinued: detal.discontinued
