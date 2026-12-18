@@ -563,14 +563,16 @@ const emit = defineEmits<IExecutiveEquipmentEmit>();
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
  * @param item - Строка производственного задания.
- * @returns true для существующей позиции детали независимо от типа расчёта.
+ * @returns true для существующей позиции детали или работы на ЧПУ.
  */
 const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
   // Общие потребители таблицы не получают новый управляющий элемент.
   if (!props.manageManualStartTime || !item.operationPosId) return false;
 
-  // Сборки планируются в очереди исполнителя, а не оборудования.
-  return item.productionOperationType !== ProductionOperationType.assembly;
+  return (
+    item.isCnc ||
+    item.productionOperationType !== ProductionOperationType.assembly
+  );
 };
 
 // Стабильная группа сохраняет активный перенос при повторном рендере таблицы.
@@ -581,7 +583,7 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
       : 'tasks'
 );
 
-/** Назначенная работа принадлежит очереди сотрудника, свободная деталь принадлежит станку. */
+/** Переносит работу в очередь ЧПУ, исполнителя или свободных деталей станка. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
   Boolean(
@@ -707,7 +709,8 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
     Boolean(item.isManualStartTime),
     item.assignmentId ?? null,
     item.initialAdditionalHours,
-    item.productionOperationType === ProductionOperationType.metalworking &&
+    (item.isCnc ||
+      item.productionOperationType === ProductionOperationType.metalworking) &&
       item.workStartCalcType === WorkStartCalcType.automatic
   );
 };
@@ -1656,11 +1659,11 @@ const renderWorkpieceParametersCell = (
 const renderStartTimeCell = (
   data: ExecutiveEquipmentRenderData
 ): VNodeChild => {
-  // Сборки и назначенные детали показывают начало из очереди сотрудника.
-  const isAssembly =
+  const isEmployeeAssembly =
+    !data.item.isCnc &&
     data.item.productionOperationType === ProductionOperationType.assembly;
-  const isEmployeeStart = isAssembly || hasEmployeeStartTime(data.item);
-  const planningHint = isAssembly
+  const isEmployeeStart = isEmployeeAssembly || hasEmployeeStartTime(data.item);
+  const planningHint = isEmployeeAssembly
     ? 'Планирование сборки доступно только в ПЗ по исполнителю'
     : isEmployeeStart
       ? 'Начало работ рассчитано по очереди исполнителя'

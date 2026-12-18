@@ -1470,8 +1470,11 @@ const openManualStartTimeModal = async (
       (item.assignmentId ?? null) === assignmentId
   );
 
-  // Сборку нельзя планировать через событие таблицы оборудования.
-  if (!row || row.productionOperationType === ProductionOperationType.assembly)
+  if (
+    !row ||
+    (!row.isCnc &&
+      row.productionOperationType === ProductionOperationType.assembly)
+  )
     return;
 
   personalQueueUserId.value = row.isCnc
@@ -1569,10 +1572,10 @@ const moveLocalQueueByDrag = async (
         row.operationPosId === change.source.operationPositionId &&
         (row.assignmentId ?? null) === change.source.assignmentId
     );
-    // Сборка остаётся в очереди исполнителя даже при прямом вызове события.
     if (
       !item ||
-      item.productionOperationType === ProductionOperationType.assembly
+      (!item.isCnc &&
+        item.productionOperationType === ProductionOperationType.assembly)
     )
       return;
     personalQueueUserId.value = item.isCnc
