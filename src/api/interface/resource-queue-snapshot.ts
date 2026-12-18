@@ -46,6 +46,7 @@ export interface ResourceQueueSnapshot extends ResourceQueueScope {
   tasks?: ResourceQueueTask[];
   dailyWorkMinutes?: Record<string, number>;
   hasResettableChanges?: boolean;
+  hasFormableOperations?: boolean;
   /** С source — её настройки; без source — ручные или неоднозначные настройки очереди. */
   sourceHasResettableChanges?: boolean;
   dateReferences?: ResourceQueueSnapshot['items'];

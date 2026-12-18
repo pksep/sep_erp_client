@@ -209,13 +209,14 @@ describe('локальная производственная очередь', (
     'восстанавливает кнопки по сохранённому порядку очереди %s',
     async (entityType): Promise<void> => {
       // Начальная загрузка и повторные открытия читают полный снимок без фильтров.
-      for (const kind of ['formed', 'reset', 'manual'] as const) {
+      for (const kind of ['formed', 'reset', 'manual', 'relative'] as const) {
         api.fetchResourceQueue.mockResolvedValueOnce(
           parseResourceQueueSnapshot({
             ...snapshot(),
             entityType,
             resourceId: scope.resourceId + 1,
             hasResettableChanges: kind !== 'reset',
+            hasFormableOperations: kind === 'relative',
             sourceHasResettableChanges: kind === 'manual'
           })
         );

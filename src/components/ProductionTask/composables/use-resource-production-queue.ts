@@ -72,7 +72,8 @@ export const useResourceProductionQueue = (
     canReset.value = !result.pending && result.hasResettableChanges === true;
     canForm.value =
       !result.pending &&
-      (result.hasResettableChanges !== true ||
+      (result.hasFormableOperations === true ||
+        result.hasResettableChanges !== true ||
         result.sourceHasResettableChanges !== false);
   };
 

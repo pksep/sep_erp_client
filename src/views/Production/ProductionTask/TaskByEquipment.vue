@@ -239,7 +239,8 @@
                         personalResourceQueue.order.value ??
                         resourceQueue.order.value ??
                         (stateAutomatic.sort.length === 0
-                          ? resourceQueue.confirmedOrder.value
+                          ? resourceQueue.displayOrder.value ??
+                            resourceQueue.confirmedOrder.value
                           : null)
                       "
                       :queue-start="savedQueueStart"
