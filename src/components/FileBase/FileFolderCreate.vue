@@ -12,11 +12,17 @@
   >
     <form
       class="file-folder-create__form"
+      data-tour-id="FileFolderCreate-Main"
       :aria-busy="isSaving"
       @submit.prevent="save"
     >
       <header class="file-folder-create__heading">
-        <strong>Создать новую папку</strong>
+        <BaseTitle
+          :data-testid="`${props.dataTestid}-Title`"
+          @unmount-support="startThisTour"
+        >
+          Создать новую папку
+        </BaseTitle>
         <button
           aria-label="Закрыть окно создания папки"
           class="file-folder-create__close"
@@ -33,7 +39,10 @@
           />
         </button>
       </header>
-      <div class="file-folder-create__field">
+      <div
+        class="file-folder-create__field"
+        data-tour-id="FileFolderCreate-Name"
+      >
         <label
           class="file-folder-create__label"
           :for="`${props.dataTestid}-Name`"
@@ -56,6 +65,7 @@
       <fieldset
         v-if="!inheritsAccess"
         class="file-folder-create__access"
+        data-tour-id="FileFolderCreate-Access"
         :disabled="isSaving || !usersLoaded"
         :inert="isSaving || !usersLoaded || undefined"
       >
@@ -83,6 +93,7 @@
       </span>
       <YButton
         v-if="!usersLoaded && errorMessage"
+        data-tour-id="FileFolderCreate-Retry"
         size="small"
         :data-testid="`${props.dataTestid}-RetryUsers`"
         @click.prevent="loadUsers"
@@ -96,6 +107,7 @@
             action: 'create'
           }"
           class="file-folder-create__save"
+          data-tour-id="FileFolderCreate-Save"
           size="little"
           :data-testid="`${props.dataTestid}-Save`"
           :disabled="isSaving || !usersLoaded || !name.trim()"
@@ -114,11 +126,14 @@ import { isClientError, isForbiddenError } from '@pksep/reqi';
 import { IconNameEnum } from '@pksep/yui';
 import useDocuments from '@/api/documents';
 import useUsers from '@/api/users';
+import { useTour } from '@/extensions/use-tour';
 import { useAuthStore } from '@/stores/auth';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import { showMessage } from '@/utils';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { IFileFolder } from './interfaces/file-folder';
+import { fileFolderCreateTour } from './file-folder-create.tour';
 import type {
   IFileFolderCreateProps,
   IFileFolderCreateEmit
@@ -128,6 +143,7 @@ const props = withDefaults(defineProps<IFileFolderCreateProps>(), {
   dataTestid: 'FileFolderCreate'
 });
 const emit = defineEmits<IFileFolderCreateEmit>();
+const { startThisTour } = useTour('file-folder-create', fileFolderCreateTour);
 const { createFolder } = useDocuments();
 // Переход по папкам во время ввода не меняет выбранное место создания.
 const parentId = props.parentId;

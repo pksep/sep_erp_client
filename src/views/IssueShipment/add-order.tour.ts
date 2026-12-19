@@ -15,6 +15,37 @@ export const addOrderTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="AddOrder-Quantity"]' },
+    content: {
+      title: 'Количество',
+      description:
+        'Количество единиц изделия в позиции заказа. От него зависит потребность в комплектующих.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="AddOrder-HighlightInSearch"]' },
+    content: {
+      title: 'Выделить в поиске',
+      description:
+        'Отметка для выделения заказа в поиске сохраняется вместе с заказом.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="AddOrder-OrderDate"]' },
+    content: {
+      title: 'Дата заказа',
+      description: 'Дата оформления заказа. По нажатию открывается календарь.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="AddOrder-PlannedShipmentDate"]' },
+    content: {
+      title: 'Дата плановой отгрузки',
+      description:
+        'Дата, на которую запланирована отгрузка позиции. По нажатию открывается календарь.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="AddOrder-Button-Vybrat-1"]' },
     content: {
       title: 'Выбрать',
@@ -204,152 +235,6 @@ export const addOrderTour: TourStep[] = [
     content: {
       title: 'Сохранить',
       description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ShipmentsTable-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Check"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Number"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер строки в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Order"]' },
-    content: {
-      title: 'Заказ',
-      description: 'Идентификатор заказа на отгрузку.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Article"]'
-    },
-    content: {
-      title: 'Артикул изделия',
-      description: 'Артикул изделия для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Name"]'
-    },
-    content: {
-      title: 'Наименование изделия',
-      description:
-        'Наименование изделия. По нажатию открывается краткая информация.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-QuanityPies"]'
-    },
-    content: {
-      title: 'Потребность по заказам покупателя',
-      description: tourActionDescriptions.customerOrderRemainingQuantity
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityDays"]' },
-    content: {
-      title: 'Кол-во дней',
-      description:
-        'Дневная разница между `Дата заказа` и `"Дата плановой отгрузки"`.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-RemainDays"]'
-    },
-    content: {
-      title: 'Осталось дней',
-      description:
-        'Дневная разница между текущей датой и `"Дата плановой отгрузки"`.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Main"]'
-    },
-    content: {
-      title: 'Основание',
-      description: 'Документ, являющийся основанием для создания задачи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Buyer"]'
-    },
-    content: {
-      title: 'Покупатель',
-      description: 'Отбор задач по выбранному покупателю.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-LevelComplectation"]'
-    },
-    content: {
-      title: 'Уровень комплектации',
-      description:
-        'Среднее покрытие непосредственных детей изделия с равными весами, округлённое до целого процента. Для каждого ребёнка: покрытие = min(свободный остаток / потребность, 1) × 100%; потребность = норма на изделие × количество задачи отгрузки. Свободный остаток = max(0, на складе − в наборах). Избыток одного ребёнка не покрывает нехватку другого. Один полностью обеспеченный ребёнок из восьми даёт 13%, независимо от норм. Дети с нулевой потребностью не участвуют в среднем.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Status"]' },
-    content: {
-      title: 'Статус',
-      description: 'Фильтрация списка изделий по статусу.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
-    },
-    content: {
-      title: 'Дата плановой готовности склада',
-      description:
-        'Необходимая дата производства сущности для отгрузки на склад.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-DatePlannedLoad"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-DateFactShipments"]'
-    },
-    content: {
-      title: 'Дата фактической отгрузки',
-      description: 'Дата фактической отгрузки для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Search"]' },
-    content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
     }
   },
   {

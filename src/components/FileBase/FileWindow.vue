@@ -108,6 +108,7 @@
     >
       <div class="file-window__selection-actions">
         <YButton
+          data-tour-id="BaseFile-Selection-Download"
           size="medium"
           :data-testid="`${props.dataTestid}-Selection-Download`"
           :disabled="props.selectionBusy"
@@ -124,6 +125,7 @@
             resource: 'files.library',
             action: 'archive'
           }"
+          data-tour-id="BaseFile-Selection-Archive"
           size="medium"
           :data-testid="`${props.dataTestid}-Selection-Archive`"
           :disabled="props.selectionBusy"
@@ -146,6 +148,7 @@
         <YButton
           aria-label="Сбросить выбор файлов"
           class="file-window__selection-clear"
+          data-tour-id="BaseFile-Selection-Clear"
           size="little"
           type="ghost"
           :data-testid="`${props.dataTestid}-Selection-Clear`"

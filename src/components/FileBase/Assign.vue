@@ -6,10 +6,22 @@
     :open="state.openDialog"
     @unmount-close="exitModal()"
   >
-    <div class="assign__content">
-      <h3 class="assign__heading" data-testid="Assign-Cross-Span">Присвоить</h3>
+    <div
+      class="assign__content"
+      :data-tour-id="state.openDialog ? 'FileAssign-Main' : undefined"
+    >
+      <BaseTitle
+        class="assign__heading"
+        data-testid="Assign-Cross-Span"
+        @unmount-support="startThisTour"
+      >
+        Присвоить
+      </BaseTitle>
 
-      <section class="assign__section">
+      <section
+        class="assign__section"
+        :data-tour-id="state.openDialog ? 'FileAssign-ObjectTypes' : undefined"
+      >
         <template v-for="buttonItem of buttons" :key="buttonItem?.testid">
           <button
             v-permission-disabled="{
@@ -98,6 +110,7 @@ import { defineAsyncComponent, reactive, watch } from 'vue';
 import { showMessage } from '@/utils/';
 
 import { useAssignButtons } from '@/extensions/items/use-assign';
+import { useTour } from '@/extensions/use-tour';
 
 import {
   type ModelCbed,
@@ -120,6 +133,8 @@ import type {
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import { fileAssignTour } from './assign.tour';
 
 const ModalBaseDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalBaseDetal.vue')
@@ -154,6 +169,7 @@ const { attachFileByIdToEntity: attachFileRequest } = useDocuments();
 const props = withDefaults(defineProps<IAssignProps>(), { open: false });
 
 const emits = defineEmits<IAssignEmit>();
+const { startThisTour } = useTour('file-assign', fileAssignTour);
 
 /** Сообщает карточке о принадлежности только после успешного серверного присвоения. */
 const attachFileByIdToEntity = async (
@@ -554,13 +570,8 @@ watch(
 
 <style scoped>
 .assign__heading {
-  font-size: 20px;
-  text-align: center;
-  color: var(--text-primary);
-}
-
-h3 {
-  margin: 0;
+  --base-title-font-size: 20px;
+  justify-content: center;
 }
 
 .assign {

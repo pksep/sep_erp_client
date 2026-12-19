@@ -57,6 +57,14 @@ export const assemblyScladAdditionalTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]' },
+    content: {
+      title: 'Заказано по ПЗ',
+      description:
+        'Количество, заказанное по производственным заданиям для этой позиции. Кнопка в заголовке переключает сортировку по количеству.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]' },
     content: {
       title: 'Потребность...',

@@ -1,4 +1,5 @@
-import { TourStep } from '@/stores/onboarding';
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
+import type { TourStep } from '@/stores/onboarding';
 
 export const deficitmaterialTour: TourStep[] = [
   {
@@ -139,15 +140,6 @@ export const deficitmaterialTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="DeficitMaterialTable-TakingAccountEntity"]'
-    },
-    content: {
-      title: 'С учетом прихода',
-      description: ''
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Status"]' },
     content: {
       title: 'Статус',
@@ -210,6 +202,13 @@ export const deficitmaterialTour: TourStep[] = [
     }
   },
 
+  {
+    attachTo: { element: '[data-tour-id="DeficitMaterial-ExcelExport"]' },
+    content: {
+      title: 'Экспорт в EXCEL',
+      description: tourActionDescriptions.exportWithColumns
+    }
+  },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterial-StartButton"]' },
     content: {

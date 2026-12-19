@@ -99,6 +99,21 @@ export const settingsTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-ChatAccess"]' },
+    content: {
+      title: 'Роли чата',
+      description:
+        'Открывает настройки персональных разрешений сотрудников для разделов чата.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-Apps"]' },
+    content: {
+      title: 'Приложения',
+      description: 'Открывает каталог приложений ERP, доступных по правам.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Dolznuser"]' },
     content: {
       title: 'Должности сотрудников',
@@ -124,6 +139,22 @@ export const settingsTour: TourStep[] = [
     content: {
       title: 'История изменений',
       description: 'Просмотр журнала изменений в системе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-Notifications"]' },
+    content: {
+      title: 'Настройки уведомлений',
+      description:
+        'Открывает выбор событий ERP, по которым учётная запись получает уведомления.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-Exceptions"]' },
+    content: {
+      title: 'Исключения',
+      description:
+        'Открывает настройки исключений для проверки обозначений и артикулов.'
     }
   }
 ];
