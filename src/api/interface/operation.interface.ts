@@ -5,12 +5,16 @@ import {
   UpdateTypeOperationDto
 } from '@pksep/zod-shared';
 
-/** Новое поле API до обновления установленной версии общих контрактов. */
-export type ICreateTypeOperationRequest = CreateTypeOperationDto & {
+/** Поля запроса справочника до обновления установленной версии общих контрактов. */
+export type ICreateTypeOperationRequest = Omit<
+  CreateTypeOperationDto,
+  'cpu'
+> & {
   subdivisions?: EnumSubdivision[];
 };
 
-export interface IUpdateTypeOperationRequest extends UpdateTypeOperationDto {
+export interface IUpdateTypeOperationRequest
+  extends Omit<UpdateTypeOperationDto, 'cpu'> {
   equipmentSort?: IEquipmentSortItem[];
   subdivisions?: EnumSubdivision[];
 }

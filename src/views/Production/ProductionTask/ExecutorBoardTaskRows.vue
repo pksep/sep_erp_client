@@ -29,7 +29,6 @@
           center: centeredColumns.has(column) || !row.cells[column],
           'executor-board-task__start-time-cell':
             column === tablesEnumConfig.startTime,
-          'operation-path-work-start': column === tablesEnumConfig.startTime,
           'executor-board-task__finish-time-cell':
             column === tablesEnumConfig.calculateNeedsTime,
           'executive-table__td_name': column === tablesEnumConfig.name

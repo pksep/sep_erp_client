@@ -8,8 +8,11 @@ import {
 import { createMemoryHistory, createRouter } from 'vue-router';
 import TaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useUsersStore } from '@/stores/users';
 import {
+  IzdType,
   StockOrderType,
+  WorkStartCalcType,
   tablesEnumConfig,
   type ResourceQueueSnapshot
 } from '@pksep/zod-shared';
@@ -103,12 +106,17 @@ beforeEach(async (): Promise<void> => {
     _available: true,
     _permissionKeys: ['production.tasks:view', 'production.tasks:update']
   });
+});
+
+/** Монтирует страницу с реальным календарём и таблицей для проверки линии. */
+const mountPage = async (renderQueue = false): Promise<VueWrapper> => {
+  // Остальные сценарии проверяют обновления страницы через стабы.
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/user/:userId', component: { render: (): null => null } }]
   });
   await router.push('/user/47');
-  page = shallowMount(TaskByUser, {
+  const wrapper = shallowMount(TaskByUser, {
     props: { userId: '47', taskId: null },
     global: {
       plugins: [router],
@@ -118,7 +126,22 @@ beforeEach(async (): Promise<void> => {
         Accordion: {
           template: '<section><slot name="title"/><slot/></section>'
         },
-        YCalendar: { props: ['setDate'], template: '<div/>' },
+        ...(renderQueue
+          ? {
+              Calendar: false,
+              DateTimePicker: false,
+              PopoverWrapper: {
+                template: '<div><slot name="trigger"/><slot/></div>'
+              },
+              ExecutiveContent: false,
+              Draggable: false,
+              YTable: {
+                template: '<table><slot name="body-group"/></table>'
+              },
+              YTableRow: { template: '<tr><slot/></tr>' },
+              YTableTd: { template: '<td><slot/></td>' }
+            }
+          : { YCalendar: { props: ['setDate'], template: '<div/>' } }),
         YButton: {
           props: ['disabled'],
           template: '<button :disabled="disabled"><slot/></button>'
@@ -131,9 +154,83 @@ beforeEach(async (): Promise<void> => {
   api.production.mockClear();
   api.workload.mockClear();
   api.start.mockClear();
+
+  return wrapper;
+};
+
+it('показывает в календаре начало первой работы за линией среди операций ЧПУ', async (): Promise<void> => {
+  const requestedStart = new Date('2026-12-09T10:00:00+01:00');
+  const firstWorkStart = new Date('2026-12-10T13:51:00+01:00');
+  const positions = [
+    { startTime: '2026-12-09T14:01:00+01:00', isCnc: true },
+    { startTime: '2026-12-10T08:51:00+01:00', isCnc: true },
+    { startTime: '2026-12-10T13:21:00+01:00', isCnc: true },
+    { startTime: firstWorkStart.toISOString(), isCnc: false }
+  ].map((position, index) => ({
+    ...position,
+    productionItemId: 100 + index,
+    operationPositionId: 23865 + index,
+    productionTaskId: 981,
+    entity: { id: 1, designation: '040.2.3-01.000 СБ', name: 'Гидроцилиндр' },
+    entityType: IzdType.cbed,
+    operationPosType: StockOrderType.ass,
+    workStartCalcType: WorkStartCalcType.automatic,
+    myQuantity: 1,
+    remainingByProductionTask: 1
+  }));
+  vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
+  board.state.tasks = [];
+  api.start.mockResolvedValue({ id: 1, time: requestedStart.toISOString() });
+  api.production.mockResolvedValue({
+    positions,
+    count: positions.length,
+    user: { id: 47, login: 'Исполнитель' },
+    totalData: {}
+  });
+  const wrapper = await mountPage(true);
+  const table = wrapper.getComponent({ name: 'ExecutiveContent' });
+  const calendar = wrapper.getComponent({ name: 'Calendar' });
+
+  // Проверяем реальную линию, выбранную дату календаря и исходную опору очереди.
+  expect(table.get('[data-queue-start-edge]').attributes('data-row-key')).toBe(
+    'production:23868:primary'
+  );
+  expect(table.findAll('[data-before-queue-start]')).toHaveLength(3);
+  expect(table.props('queueStart')).toEqual(requestedStart);
+  expect(calendar.props('setDate')).toEqual(firstWorkStart);
+  expect(calendar.get('button[aria-label="Установка времени"]').text()).toBe(
+    firstWorkStart.toLocaleTimeString('ru-RU', {
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  );
+  expect(api.saveStart).not.toHaveBeenCalled();
+
+  // Подтверждение уже показанного времени не передвигает работы.
+  calendar.vm.$emit('change', firstWorkStart);
+  await flushPromises();
+  expect(api.saveStart).not.toHaveBeenCalled();
+
+  // Пользователь по-прежнему может явно выбрать 9 декабря, 10:00.
+  api.saveStart.mockResolvedValue({
+    id: 1,
+    time: requestedStart.toISOString()
+  });
+  calendar.vm.$emit('change', requestedStart);
+  await flushPromises();
+  expect(api.saveStart).toHaveBeenCalledOnce();
+  expect(api.saveStart).toHaveBeenCalledWith({
+    userId: 47,
+    time: requestedStart.toISOString()
+  });
+  expect(calendar.props('setDate')).toEqual(firstWorkStart);
 });
 
 describe('обновление общей ёлочки после изменений Board', (): void => {
+  beforeEach(async (): Promise<void> => {
+    page = await mountPage();
+  });
+
   it('переносит линию с точными секундами без сдвига работ, а календарь сохраняет прежний режим', async (): Promise<void> => {
     const boundary = new Date('2026-12-02T07:35:36.123Z');
     api.saveStart.mockResolvedValue({ id: 1, time: boundary.toISOString() });

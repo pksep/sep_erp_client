@@ -109,7 +109,9 @@
             class="production__accordion"
             data-tour-id="Production-Accordion-Workload"
             title="Загрузка оборудования"
+            :open="isWorkloadOpen"
             :type="AccordionTypeEnum.white"
+            @unmount-toggle="isWorkloadOpen = $event"
           >
             <WorkloadBody
               class="production__workload"
@@ -183,6 +185,7 @@
 
 <script setup lang="ts">
 import { reactive, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { EnumSubdivision } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -193,6 +196,7 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTour } from '@/views/Production/production.tour';
 import WorkloadBody from '@/components/ProductionTask/Workload/WorkloadBody.vue';
+import { hasWorkloadQuery } from '@/components/ProductionTask/Workload/extension/workload-query';
 import {
   PRODUCTION_ASSEMBLY_PERMISSIONS,
   PRODUCTION_BOARD_METALWORKING_VIEW_PERMISSION,
@@ -203,7 +207,9 @@ import {
 } from '@/utils/permissions/permission-policies';
 
 const onboardingStore = useOnboardingStore();
+const route = useRoute();
 
+const isWorkloadOpen = ref(hasWorkloadQuery(route.query));
 const isProductionLoaded = ref(false);
 const isEquipmentLoaded = ref(false);
 
@@ -220,6 +226,14 @@ const state = reactive({
   isResultOpen: true,
   isEquipmentsOpen: false
 });
+
+// Ссылка с фильтрами открывает блок. Очистка фильтров оставляет его открытым.
+watch(
+  () => hasWorkloadQuery(route.query),
+  (hasFilters): void => {
+    if (hasFilters) isWorkloadOpen.value = true;
+  }
+);
 
 watch(
   () => [state.isProductionOpen, state.isEquipmentsOpen],

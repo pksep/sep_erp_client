@@ -461,7 +461,7 @@ it.each(['user', 'equipment'])(
   }
 );
 
-it('показывает крестик на начале задачи выше линии и снимает его при переносе границы', async (): Promise<void> => {
+it('показывает крестик выше линии только на производственных операциях', async (): Promise<void> => {
   const task = {
     id: 99,
     startTimeValue: '2026-11-25T07:30:00',
@@ -507,12 +507,14 @@ it('показывает крестик на начале задачи выше 
   const row = wrapper.get('tr[data-row-key="additional:99"]');
   const crossSelector =
     'tr[data-before-queue-start] > td.operation-path-work-start';
-  expect(row.findAll('td.operation-path-work-start')).toHaveLength(1);
+  expect(row.findAll('td.operation-path-work-start')).toHaveLength(0);
   expect(
-    row.get('td.operation-path-work-start').attributes('data-excel-column')
+    row
+      .get('.executor-board-task__start-time-cell')
+      .attributes('data-excel-column')
   ).toBe(tablesEnumConfig.startTime);
   expect(row.attributes('data-before-queue-start')).toBeDefined();
-  expect(wrapper.findAll(crossSelector)).toHaveLength(2);
+  expect(wrapper.findAll(crossSelector)).toHaveLength(1);
 
   await wrapper.setProps({ queueStart: new Date('2026-11-25T07:00:00') });
   expect(row.attributes('data-before-queue-start')).toBeUndefined();
@@ -520,7 +522,7 @@ it('показывает крестик на начале задачи выше 
 
   await wrapper.setProps({ queueStart: new Date('2026-11-25T10:00:00') });
   expect(row.attributes('data-before-queue-start')).toBeDefined();
-  expect(wrapper.findAll(crossSelector)).toHaveLength(3);
+  expect(wrapper.findAll(crossSelector)).toHaveLength(2);
 });
 
 it.each(['user', 'user-detail', 'equipment'])(

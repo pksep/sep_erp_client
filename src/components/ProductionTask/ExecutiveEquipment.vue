@@ -451,6 +451,7 @@ import {
 } from './utils/queue-start-boundary';
 import {
   applyResourceQueueOrder,
+  getQueueWindowTarget,
   getQueueCompletionRef,
   getQueueCompletionRefFromOperations,
   isSameResourceQueueRef
@@ -562,14 +563,16 @@ const emit = defineEmits<IExecutiveEquipmentEmit>();
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
  * @param item - Строка производственного задания.
- * @returns true для существующей позиции детали независимо от типа расчёта.
+ * @returns true для существующей позиции детали или работы на ЧПУ.
  */
 const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
   // Общие потребители таблицы не получают новый управляющий элемент.
   if (!props.manageManualStartTime || !item.operationPosId) return false;
 
-  // Сборки планируются в очереди исполнителя, а не оборудования.
-  return item.productionOperationType !== ProductionOperationType.assembly;
+  return (
+    item.isCnc ||
+    item.productionOperationType !== ProductionOperationType.assembly
+  );
 };
 
 // Стабильная группа сохраняет активный перенос при повторном рендере таблицы.
@@ -580,7 +583,7 @@ const productionQueueDragGroup = computed<IProductionQueueDragGroup | string>(
       : 'tasks'
 );
 
-/** Назначенная работа принадлежит очереди сотрудника, свободная деталь принадлежит станку. */
+/** Переносит работу в очередь ЧПУ, исполнителя или свободных деталей станка. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
   canManageManualStartTime(item) &&
   Boolean(
@@ -620,7 +623,18 @@ const handleStartTimeCellHover = (
 const getQueueUserId = (row: IExecutiveTableItem): number | undefined =>
   row.isCnc ? undefined : row.responsibleUser?.id;
 
-/** Ограничивает вставку работами того же исполнителя или станка. */
+/** Чужая работа с назначенным началом задаёт границу окна для вставки. */
+const isExternalQueueTarget = (
+  source: IExecutiveTableItem,
+  target: IExecutiveTableItem
+): boolean =>
+  getQueueUserId(source) !== getQueueUserId(target) &&
+  Boolean(
+    target.startTimeValue &&
+      Number.isFinite(new Date(target.startTimeValue).getTime())
+  );
+
+/** Позволяет перенести свою работу рядом с работой из другой очереди. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
   canMoveQueueDrag() &&
   !props.queueBusy &&
@@ -628,9 +642,13 @@ const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
     (canMoveQueuePosition(event.draggedContext.element) &&
       Boolean(
         event.relatedContext.element &&
-          getQueueUserId(event.draggedContext.element) ===
-            getQueueUserId(event.relatedContext.element) &&
-          canMoveQueuePosition(event.relatedContext.element)
+          (isExternalQueueTarget(
+            event.draggedContext.element,
+            event.relatedContext.element
+          ) ||
+            (getQueueUserId(event.draggedContext.element) ===
+              getQueueUserId(event.relatedContext.element) &&
+              canMoveQueuePosition(event.relatedContext.element)))
       )));
 
 /** Сохраняет отдельную ссылку для основной операции и каждой её доли. */
@@ -691,7 +709,8 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
     Boolean(item.isManualStartTime),
     item.assignmentId ?? null,
     item.initialAdditionalHours,
-    item.productionOperationType === ProductionOperationType.metalworking &&
+    (item.isCnc ||
+      item.productionOperationType === ProductionOperationType.metalworking) &&
       item.workStartCalcType === WorkStartCalcType.automatic
   );
 };
@@ -1640,11 +1659,11 @@ const renderWorkpieceParametersCell = (
 const renderStartTimeCell = (
   data: ExecutiveEquipmentRenderData
 ): VNodeChild => {
-  // Сборки и назначенные детали показывают начало из очереди сотрудника.
-  const isAssembly =
+  const isEmployeeAssembly =
+    !data.item.isCnc &&
     data.item.productionOperationType === ProductionOperationType.assembly;
-  const isEmployeeStart = isAssembly || hasEmployeeStartTime(data.item);
-  const planningHint = isAssembly
+  const isEmployeeStart = isEmployeeAssembly || hasEmployeeStartTime(data.item);
+  const planningHint = isEmployeeAssembly
     ? 'Планирование сборки доступно только в ПЗ по исполнителю'
     : isEmployeeStart
       ? 'Начало работ рассчитано по очереди исполнителя'
@@ -2959,7 +2978,7 @@ const dropEquipmentRowsByKey = computed(
     new Map(displayPositions.value.map(row => [getEquipmentQueueKey(row), row]))
 );
 
-/** Прижимает вставку только к работам той же очереди с прежней проверкой доступа. */
+/** Проверяет доступность строки как цели вставки. */
 function canDropEquipmentRow(sourceKey: string, targetKey: string): boolean {
   const source = dropEquipmentRowsByKey.value.get(sourceKey);
   const target = dropEquipmentRowsByKey.value.get(targetKey);
@@ -3205,13 +3224,15 @@ const handleChangeOrder = (
     const source = val.moved.element;
     if (
       !target ||
-      getQueueUserId(source) !== getQueueUserId(target) ||
-      !canMoveQueuePosition(source) ||
-      !canMoveQueuePosition(target)
+      !canMoveEquipmentRow({
+        draggedContext: { element: source },
+        relatedContext: { element: target }
+      })
     ) {
       pendingEquipmentRows.value = null;
       return;
     }
+    const externalTarget = isExternalQueueTarget(source, target);
     emit('resource-queue-move', {
       source: {
         operationPositionId: source.operationPosId,
@@ -3224,6 +3245,15 @@ const handleChangeOrder = (
       placement:
         selectedDrop?.placement ??
         (val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'),
+      externalTarget,
+      windowTarget: externalTarget
+        ? undefined
+        : getQueueWindowTarget(
+            displayPositions.value,
+            equipmentQueueRef(source),
+            equipmentQueueRef,
+            row => isExternalQueueTarget(source, row)
+          ),
       relativeTarget:
         target.workStartCalcType !== WorkStartCalcType.automatic ||
         target.isManualStartTime,

@@ -44,6 +44,7 @@ export const resourceQueueSnapshotSchema = ResourceQueueSnapshotSchema.extend({
   tasks: z.array(resourceQueueTaskSchema).optional(),
   dailyWorkMinutes: z.record(z.number()).optional(),
   hasResettableChanges: z.boolean().optional(),
+  hasFormableOperations: z.boolean().optional(),
   sourceHasResettableChanges: z.boolean().optional()
 });
 

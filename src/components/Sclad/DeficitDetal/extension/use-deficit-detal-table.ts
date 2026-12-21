@@ -353,7 +353,8 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
     let statusColor: TDetalDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
 
-    const cnc = isCnc(originDetal) ? 'yes' : 'no';
+    const cnc =
+      'hasCnc' in originDetal && originDetal.hasCnc === true ? 'yes' : 'no';
 
     const normalTime = getTimeFromHour(+getNormalTime(originDetal));
 
@@ -406,19 +407,6 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
         '-'
       )
     };
-  };
-
-  const isCnc = (detal: ModelDetalDeficit): boolean => {
-    if (!detal?.techProcesses?.operations?.length) return false;
-    const op = detal.techProcesses.operations;
-    for (const item of op) {
-      const typeOperation = (
-        item as typeof item & { typeOperation?: { cpu?: boolean } }
-      ).typeOperation;
-
-      if (typeOperation?.cpu) return true;
-    }
-    return false;
   };
 
   const getNormalTime = (detal: ModelDetalDeficit): string => {

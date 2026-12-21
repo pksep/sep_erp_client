@@ -6,7 +6,7 @@ import {
   type VueWrapper
 } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { createMemoryHistory, createRouter } from 'vue-router';
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { StockOrderType } from '@pksep/zod-shared';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import { getWorkloadExecuters } from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
@@ -119,7 +119,9 @@ const payload: ITaskSavePayload = {
 
 enableAutoUnmount(afterEach);
 
-beforeEach((): void => {
+let overviewRouter: Router;
+
+beforeEach(async (): Promise<void> => {
   vi.clearAllMocks();
   localStorage.clear();
   mocks.auth.getAuth.id = 17;
@@ -135,6 +137,17 @@ beforeEach((): void => {
     message: '',
     data: boardUsers
   });
+  overviewRouter = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/production',
+        name: 'production',
+        component: { template: '<div />' }
+      }
+    ]
+  });
+  await overviewRouter.push('/production');
 });
 
 afterEach((): void => {
@@ -152,6 +165,7 @@ describe.each(['overview', 'executer'] as const)(
         return mount(WorkloadBody, {
           attachTo: document.body,
           global: {
+            plugins: [overviewRouter],
             stubs: {
               ModalTask: false,
               WorkloadTable: true,
