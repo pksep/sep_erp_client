@@ -1,115 +1,92 @@
 <template>
-  <div class="table-content" :data-testid="`${props.dataTestid}-TableContent`">
-    <div
-      class="table-yui-kit__border table-yui-kit-with-scroll"
-      :data-testid="`${props.dataTestid}-Table-Border`"
-    >
-      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-        <thead
-          class="table-yui-kit__thead table-file-head"
-          :data-testid="`${props.dataTestid}-Table-Thead`"
-        >
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
-          >
-            <th
-              class="table-yui-kit__th colored center"
+  <div
+    ref="tableContent"
+    class="table-content"
+    :data-testid="`${props.dataTestid}-TableContent`"
+  >
+    <div :data-testid="`${props.dataTestid}-Table-Border`">
+      <YTable
+        class="buyers-table"
+        :column-count="3"
+        :data-testid="`${props.dataTestid}-Table`"
+        @unmount-scroll="handleScrollEvent"
+      >
+        <template #head>
+          <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
+            <YTableTh
+              class="buyers-table__heading buyers-table__checkbox-heading"
               data-tour-id="BuyersTable-Column-Stolbec1-1"
-              width="52"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <YCheckbox
-                size="small"
-                disabled
-                :data-testid="`${props.dataTestid}-Checkbox`"
-              />
-            </th>
+              <div class="buyers-table__checkbox">
+                <YCheckbox
+                  size="small"
+                  disabled
+                  :data-testid="`${props.dataTestid}-Checkbox`"
+                />
+              </div>
+            </YTableTh>
 
-            <th
-              class="table-yui-kit__th colored"
+            <YTableTh
+              class="buyers-table__heading"
               data-tour-id="BuyersTable-Column-Naimenovanie-2"
-              width="677"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               Наименование
-            </th>
+            </YTableTh>
 
-            <th
-              class="table-yui-kit__th colored"
+            <YTableTh
+              class="buyers-table__heading buyers-table__type-heading"
               data-tour-id="BuyersTable-Column-TipKompanii-3"
-              width="302"
               :data-testid="`${props.dataTestid}-Thead-Type`"
             >
               Тип компании
-            </th>
-          </tr>
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
 
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRowSearch`"
-          >
-            <td
-              class="table-yui-kit__td table-yui-kit__td-search"
-              colspan="3"
-              :data-testid="`${props.dataTestid}-TableRowSearch-Search`"
-            >
-              <YSearch
-                v-model="localSearch"
-                data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"
-                placeholder="Поиск по наименованию"
-                show-history
-                :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"
-                @enter="onSearch"
-              />
-            </td>
-          </tr>
-        </thead>
+        <template #search>
+          <YSearch
+            v-model="localSearch"
+            data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"
+            placeholder="Поиск по наименованию"
+            show-history
+            :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"
+            @enter="onSearch"
+          />
+        </template>
 
-        <tbody
-          ref="tbodyRef"
-          class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-          :data-testid="`${props.dataTestid}-Tbody`"
-          @scroll="handleScrollEvent"
-        >
-          <tr
+        <template #body>
+          <YTableRow
             v-for="buyer in buyers"
             :key="buyer.id"
-            class="table-yui-kit__tr"
+            class="buyers-table__row"
             :data-testid="`${props.dataTestid}-Tbody-TableRow`"
             @click="selectRow(buyer)"
           >
-            <td
-              class="table-yui-kit__td center"
-              width="52"
+            <YTableTd
               :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
               @click.stop
             >
-              <YCheckbox
-                size="small"
-                :data-testid="`${props.dataTestid}-Checkbox`"
-                :model-value="selectedBuyer?.id === buyer.id"
-                @update:model-value="selectRow(buyer)"
-              />
-            </td>
+              <div class="buyers-table__checkbox">
+                <YCheckbox
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Checkbox`"
+                  :model-value="selectedBuyer?.id === buyer.id"
+                  @update:model-value="selectRow(buyer)"
+                />
+              </div>
+            </YTableTd>
 
-            <td
-              class="table-yui-kit__td"
-              width="677"
-              :data-testid="`${props.dataTestid}-Tbody-Name`"
-            >
+            <YTableTd :data-testid="`${props.dataTestid}-Tbody-Name`">
               {{ buyer.name }}
               <AlertTriangle
                 v-if="buyer?.attention"
                 :text="buyer?.description"
               />
-            </td>
+            </YTableTd>
 
-            <td
-              class="table-yui-kit__td"
-              width="302"
-              :data-testid="`${props.dataTestid}-Tbody-Type`"
-            >
+            <YTableTd :data-testid="`${props.dataTestid}-Tbody-Type`">
               <div
                 class="badges"
                 :data-testid="`${props.dataTestid}-TbodyType-Badges`"
@@ -149,21 +126,16 @@
                   :data-testid="`${props.dataTestid}-TbodyTypeBadges-NotSelected`"
                 />
               </div>
-            </td>
-          </tr>
-
-          <tr
-            class="table-yui-kit__empty"
-            :data-testid="`${props.dataTestid}-Tbody-Empty`"
-          ></tr>
-        </tbody>
-      </table>
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, useTemplateRef, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { EnumCompanyType, ModelCompany } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -188,6 +160,7 @@ const emit = defineEmits<{
   (e: 'load-more'): void;
 }>();
 
+const tableContent = useTemplateRef<HTMLElement>('tableContent');
 const localSearch = ref(props.searchValue);
 
 watch(
@@ -208,110 +181,50 @@ const onSearch = () => {
   emit('search', localSearch.value);
 };
 
-const handleScrollEvent = (event: Event) => {
-  handleScroll({
+/** Подгружает следующую страницу при прокрутке списка покупателей. */
+const handleScrollEvent = (event: Event): void => {
+  // При нескольких таблицах прокрутка восстанавливается в списке покупателей.
+  void handleScroll({
     event,
     fetchFunction: async () => emit('load-more'),
     itemsCount: props.totalCount,
     itemsLength: props.buyers.length,
     state: props.scrollState,
-    scrollElement: '.table-yui-kit__tbody-with-scroll'
+    scrollElement: '.scroll-wrapper__slot',
+    doc: tableContent.value ?? undefined
   });
 };
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .table-content {
   padding: 12px;
   background-color: var(--table-surface);
   border-radius: 5px;
 }
 
-table.table-yui-kit {
-  overflow: visible;
-  background-color: var(--surface-overlay);
+.buyers-table {
+  --td-vertical-padding: 10px;
+  --td-horizontal-padding: 8px;
 
-  & td.table-yui-kit__td {
-    padding: 3px 8px;
-
-    &.table-yui-kit__td-left {
-      text-align: left;
-    }
-
-    & button.button-yui-kit {
-      padding: 2px;
-
-      & .icon-yui-kit {
-        color: var(--color, var(--status-error));
-      }
-    }
-  }
+  height: calc(100dvh - 380px);
 }
 
-.center {
+.buyers-table__heading {
+  height: 66px;
+}
+
+.buyers-table__checkbox-heading {
+  width: 52px;
+}
+
+.buyers-table__type-heading {
+  width: clamp(104px, 30%, 302px);
+}
+
+.buyers-table__checkbox {
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 0;
-}
-
-.table-yui-kit {
-  overflow: hidden;
-}
-
-.table-yui-kit__border {
-  overflow: visible;
-}
-
-table.table-yui-kit {
-  border-radius: 15px;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  cursor: pointer;
-}
-
-table.table-yui-kit thead.table-yui-kit__thead {
-  border-radius: 15px;
-  overflow: hidden;
-  display: contents;
-}
-
-table.table-yui-kit tbody.table-yui-kit__tbody.table-file-body {
-  height: calc(100vh - 489px);
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  height: 40px;
-}
-
-table.table-yui-kit td.table-yui-kit__td {
-  padding: 10px 5px 10px 8px;
-  height: 100%;
-
-  & .badges {
-    display: flex;
-    margin: 0;
-    gap: 8px;
-    flex-wrap: wrap;
-
-    & > div {
-      margin: 0;
-    }
-  }
-}
-
-.center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-:deep(.table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 1032px;
 }
 
 :deep(.checkbox-yui-kit_small) {
@@ -319,9 +232,18 @@ table.table-yui-kit td.table-yui-kit__td {
   padding: 0;
 }
 
-:deep(
-    table.table-yui-kit thead.table-yui-kit__thead tr.table-yui-kit__tr:hover
-  ) {
-  background-color: transparent;
+.buyers-table__row {
+  height: 40px;
+  cursor: pointer;
+}
+
+.badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badges > :deep(div) {
+  margin: 0;
 }
 </style>

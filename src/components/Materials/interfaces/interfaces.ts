@@ -97,6 +97,7 @@ export interface IModalAddEditMatProps extends IDataTestidProp {
 }
 
 export interface IModalBaseMaterialProps extends IDataTestidProp {
+  open?: boolean;
   getOneMaterial?: boolean;
   instanMaterial?: InstansMaterial;
   listMaterial?: any[];

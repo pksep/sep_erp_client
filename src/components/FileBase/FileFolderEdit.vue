@@ -8,9 +8,19 @@
     @cancel.prevent="close"
     @close="close"
   >
-    <form class="file-folder-edit" :aria-busy="isSaving" @submit.prevent="save">
+    <form
+      class="file-folder-edit"
+      data-tour-id="FileFolderEdit-Main"
+      :aria-busy="isSaving"
+      @submit.prevent="save"
+    >
       <header class="file-folder-edit__heading">
-        <strong>Редактирование</strong>
+        <BaseTitle
+          data-testid="FileFolderEdit-Title"
+          @unmount-support="startThisTour"
+        >
+          Редактирование
+        </BaseTitle>
         <button
           aria-label="Закрыть"
           class="file-folder-edit__close"
@@ -27,7 +37,7 @@
           />
         </button>
       </header>
-      <div class="file-folder-edit__field">
+      <div class="file-folder-edit__field" data-tour-id="FileFolderEdit-Name">
         <label class="file-folder-edit__label" for="FileFolderEdit-Name">
           Название:
         </label>
@@ -45,6 +55,7 @@
       <fieldset
         v-if="!inheritsAccess"
         class="file-folder-edit__access"
+        data-tour-id="FileFolderEdit-Access"
         :disabled="isSaving || !usersLoaded"
         :inert="isSaving || !usersLoaded || undefined"
       >
@@ -63,6 +74,7 @@
       }}</span>
       <YButton
         v-if="!usersLoaded && errorMessage"
+        data-tour-id="FileFolderEdit-Retry"
         size="small"
         @click.prevent="loadUsers"
         >Повторить загрузку</YButton
@@ -75,6 +87,7 @@
           }"
           class="file-folder-edit__save"
           data-testid="FileFolderEdit-Save"
+          data-tour-id="FileFolderEdit-Save"
           size="little"
           :disabled="isSaving || !usersLoaded || !name.trim()"
           @click.prevent="save"
@@ -91,9 +104,12 @@ import { isClientError } from '@pksep/reqi';
 import { IconNameEnum } from '@pksep/yui';
 import useDocuments from '@/api/documents';
 import useUsers from '@/api/users';
+import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import { showMessage } from '@/utils';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
+import { fileFolderEditTour } from './file-folder-edit.tour';
 import type {
   IFileFolderProps,
   IFileFolderEditEmit
@@ -101,6 +117,7 @@ import type {
 
 const props = defineProps<IFileFolderProps>();
 const emit = defineEmits<IFileFolderEditEmit>();
+const { startThisTour } = useTour('file-folder-edit', fileFolderEditTour);
 const { updateFolder } = useDocuments();
 const { fetchGetAllUsers } = useUsers();
 const name = ref(props.folder.name);

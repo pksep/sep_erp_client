@@ -11,7 +11,7 @@
     @unmount-close="closeModal"
     @unmount-refresh="updateCbedForModal"
   >
-    <template #title> Краткая информация о Cборочной единице </template>
+    <template #title> Краткая информация о сборочной единице </template>
 
     <template #default>
       <section

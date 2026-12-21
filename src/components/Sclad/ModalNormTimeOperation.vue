@@ -1,10 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-tour-id="ModalNormTimeOperation-Main"
-    :data-testid="props.dataTestid"
-    @unmount-support="startThisTour"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       data-testid="ModalNormTimeOperation-DestroyModalLeft"
       :class="destroyModalLeft"
@@ -12,6 +7,7 @@
     ></div>
     <div
       data-testid="ModalNormTimeOperation-DestroyModalRight"
+      data-tour-id="ModalNormTimeOperation-Main"
       :class="destroyModalRight"
     >
       <div data-testid="ModalNormTimeOperation-Hiddens" :style="hiddens">
@@ -25,6 +21,7 @@
           <table
             v-if="state.operations.length"
             data-testid="ModalNormTimeOperation-Table"
+            data-tour-id="ModalNormTimeOperation-OperationsTable"
           >
             <thead data-testid="ModalNormTimeOperation-Thead">
               <tr data-testid="ModalNormTimeOperation-Thead-TableRow">

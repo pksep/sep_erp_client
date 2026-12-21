@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -49,7 +50,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -119,7 +120,8 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия.'
+      description:
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
@@ -128,7 +130,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Печать списка отгруженных заказов.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -137,7 +139,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: 'Выгрузка списка отгруженных заказов в Excel.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

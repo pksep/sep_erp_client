@@ -5,12 +5,16 @@
     :open
     @close="closeModal"
     @end-animation="unmountEndAnimation"
-    @unmount-support="startThisTour"
   >
     <section class="base-modal__section">
-      <h3 class="base-modal__section-heading">
-        {{ titles[props.typeRecource] }}
-      </h3>
+      <BaseTitle
+        class="base-modal__section-heading"
+        @unmount-support="startThisTour"
+      >
+        <span data-tour-id="SelectAttachmentModal-Title">{{
+          titles[props.typeRecource]
+        }}</span>
+      </BaseTitle>
       <div
         :class="[
           'base-modal__section__tables',
@@ -57,6 +61,7 @@
       <YTable
         v-if="state.list.length > 0"
         class="select-attachment-modal__table"
+        data-tour-id="SelectAttachmentModal-Selected"
       >
         <template #head>
           <YHeadTableRow>
@@ -84,7 +89,14 @@
 
             <YTableTd class="select-attachment-modal__td">
               <div class="select-attachment-modal__wrapper">
-                <IconButton @click="deleteItem(item.id)" />
+                <IconButton
+                  :data-tour-id="
+                    item.id === state.list[0]?.id
+                      ? 'SelectAttachmentModal-Remove'
+                      : undefined
+                  "
+                  @click="deleteItem(item.id)"
+                />
               </div>
             </YTableTd>
           </YTableRow>
@@ -110,7 +122,11 @@
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
-import { selectAttachmentModalTour } from './select-attachment-modal.tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import {
+  selectAttachmentModalTour,
+  selectedAttachmentNameTourTarget
+} from './select-attachment-modal.tour';
 import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
@@ -245,9 +261,12 @@ watch(
   { immediate: true }
 );
 
-const { startThisTour } = useTour(
-  'select-attachment-modal-tour',
-  selectAttachmentModalTour
+const { startThisTour } = useTour('select-attachment-modal-tour', () =>
+  selectAttachmentModalTour.map(step =>
+    step.attachTo.element === selectedAttachmentNameTourTarget
+      ? { ...step, content: { ...step.content, title: selectTitleLabel.value } }
+      : step
+  )
 );
 </script>
 
@@ -268,7 +287,8 @@ const { startThisTour } = useTour(
 }
 
 .base-modal__section-heading {
-  font-size: 20px;
+  --base-title-font-size: 20px;
+
   font-weight: bold;
   margin-top: 0;
   margin-bottom: 5px;

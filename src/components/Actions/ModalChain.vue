@@ -23,13 +23,19 @@
           :data-testid="`${props.dataTestid}-SectionInformation-Heading`"
         ></h3>
 
-        <div class="modal-history-action__information">
+        <div
+          class="modal-history-action__information"
+          data-tour-id="ModalChain-Author"
+        >
           <span class="modal-chain-action__information-title">
             Автор события:
           </span>
           {{ state.selectedAction?.user?.login }}
         </div>
-        <div class="modal-history-action__information">
+        <div
+          class="modal-history-action__information"
+          data-tour-id="ModalChain-CreatedAt"
+        >
           <span class="modal-chain-action__information-title">
             Дата создания:
           </span>
@@ -38,6 +44,7 @@
 
         <VueFlow
           class="interaction-flow"
+          data-tour-id="ModalChain-Flow"
           fit-view-on-init
           :edges="edges"
           :node-types="nodeTypes"

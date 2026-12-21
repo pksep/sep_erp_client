@@ -1,28 +1,27 @@
 <template>
   <ModalRight
     class="tag-modal short-information__modal"
-    data-tour-id="ModalTag-Main"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.open ? 'ModalTag-Main' : undefined"
     :open="props.open"
     @unmount-close="handleCancel"
     @unmount-support="startThisTour"
   >
+    <template #title>
+      {{ isEditMode ? 'Редактирование тега' : 'Создание тега' }}
+    </template>
+
     <template #default>
       <section
         class="short-information"
         :data-testid="`${props.dataTestid}-Section`"
       >
-        <h3 class="short-information__headings">
-          {{ isEditMode ? 'Редактирование тега' : 'Создание тега' }}
-        </h3>
-
         <!-- Название -->
-        <div class="short-information__category">
+        <div class="short-information__category" data-tour-id="ModalTag-Name">
           <h4 class="short-information__category-title">Название</h4>
           <YInput
             v-model="state.form.label"
             class="minor"
-            data-tour-id="ModalTag-Field-Pole1-1"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите название'"
@@ -30,14 +29,13 @@
         </div>
 
         <!-- Цвет -->
-        <div class="short-information__category">
+        <div class="short-information__category" data-tour-id="ModalTag-Color">
           <h4 class="short-information__category-title">Цвет</h4>
           <div class="tag-modal__colors">
             <button
               v-for="c in TAG_COLORS"
               :key="c.var"
               class="tag-modal__color-btn"
-              data-tour-id="ModalTag-Button-Deistvie1-1"
               :class="{
                 'tag-modal__color-btn--active': state.form.color === c.var
               }"
@@ -56,11 +54,13 @@
         </div>
 
         <!-- Описание -->
-        <div class="short-information__category">
+        <div
+          class="short-information__category"
+          data-tour-id="ModalTag-Description"
+        >
           <h4 class="short-information__category-title">Описание</h4>
           <YTextarea
             v-model="state.form.description"
-            data-tour-id="ModalTag-Field-VvediteOpisanie-2"
             maxlength="300"
             placeholder="Введите описание"
             type="minor"
@@ -74,7 +74,7 @@
       <div class="tag-modal__buttons">
         <div class="tag-modal__buttons-left">
           <YButton
-            data-tour-id="ModalTag-Button-Otmenit-2"
+            data-tour-id="ModalTag-Cancel"
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
@@ -84,7 +84,7 @@
 
           <YButton
             v-permission-disabled="tagSavePermission"
-            data-tour-id="ModalTag-Button-Sohranit-3"
+            data-tour-id="ModalTag-Save"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="state.isSubmitted || !state.form.label.trim()"
             @click="handleSave"
@@ -96,7 +96,7 @@
         <YButton
           v-if="isEditMode"
           v-permission-disabled="PROJECTS_PERMISSIONS.archive"
-          data-tour-id="ModalTag-Button-Udalit-4"
+          data-tour-id="ModalTag-Archive"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           @click="state.isConfirmOpen = true"
@@ -120,8 +120,10 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import type { TourStep } from '@/stores/onboarding';
+import { modalTagEditTour } from './modal-tag-edit.tour';
 import { modalTagTour } from './modal-tag.tour';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, useId, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
@@ -230,7 +232,20 @@ const handleDelete = (): void => {
   }
 };
 
-const { startThisTour } = useTour('modal-tag-tour', modalTagTour);
+/** Подбирает шаги для текущего режима и ограничивает подсветку открытым окном. */
+const tagTourSteps = computed<TourStep[]>(() => {
+  const steps = isEditMode.value ? modalTagEditTour : modalTagTour;
+  const root = '[data-tour-id="ModalTag-Main"]';
+
+  // Закрытый экземпляр формы может ещё присутствовать в DOM во время анимации.
+  return steps.map(step =>
+    step.attachTo.element === root
+      ? step
+      : { ...step, attachTo: { element: `${root} ${step.attachTo.element}` } }
+  );
+});
+
+const { startThisTour } = useTour(`modal-tag-tour-${useId()}`, tagTourSteps);
 </script>
 
 <style scoped>

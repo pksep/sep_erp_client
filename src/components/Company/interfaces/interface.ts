@@ -86,7 +86,8 @@ export interface ISelectAttachmentModal extends IDataTestidProp, IYModal {
 }
 
 export interface IModalListCompanyProps extends IDataTestidProp {
-  defaultCompanies: ModelCompany[];
+  open?: boolean;
+  defaultCompanies?: ModelCompany[];
   single?: boolean;
 }
 

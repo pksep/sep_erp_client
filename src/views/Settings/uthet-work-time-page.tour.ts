@@ -18,7 +18,7 @@ export const uthetWorkTimePageTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

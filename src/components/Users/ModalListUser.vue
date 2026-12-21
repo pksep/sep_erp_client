@@ -10,7 +10,9 @@
     @unmount-refresh="loadUsers"
     @unmount-support="startThisTour"
   >
-    <template #title>Сотрудники</template>
+    <template #title>
+      <span data-tour-id="ModalListUser-Title">Сотрудники</span>
+    </template>
 
     <template #default>
       <div class="modal-list-user__section-content">
@@ -28,6 +30,7 @@
             v-if="state.userListArr.length && !props.getOne"
             class="table-yui-kit modal-list-user__table"
             data-testid="ModalListUser-Table"
+            data-tour-id="ModalListUser-Selected"
           >
             <template #colspan>
               <col style="width: 65px" />
@@ -95,7 +98,7 @@
                   class="table-yui-kit__td"
                   data-testid="ModalListUser-TBody-Login"
                 >
-                  {{ user.login }}
+                  <span>{{ user.login }}</span>
                 </YTableTd>
 
                 <YTableTd
@@ -103,7 +106,12 @@
                   data-testid="ModalListUser-TBody-Remove"
                 >
                   <div class="modal-list-user__wrapper">
-                    <IconButton @click="removeUser(user.id)" />
+                    <IconButton
+                      :data-tour-id="
+                        inx === 0 ? 'ModalListUser-Remove' : undefined
+                      "
+                      @click="removeUser(user.id)"
+                    />
                   </div>
                 </YTableTd>
               </YTableRow>

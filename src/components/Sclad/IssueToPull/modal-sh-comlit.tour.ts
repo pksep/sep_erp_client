@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -8,87 +9,140 @@ export const modalShComlitTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalShComlit-Main"]' },
     content: {
-      title: 'Отгрузка/комплектация',
-      description: 'Основные элементы модального окна «Отгрузка/комплектация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Filter-Ispolnyayuschii-1"]'
+      title: 'Отгрузка',
+      description:
+        'В карточке оформляют полную или частичную отгрузку покупателю. Здесь указаны заказ, фактическая дата, сотрудники, перевозчик, позиции и вложения.'
     },
-    content: {
-      title: 'Исполняющий:',
-      description: 'Фильтрация данных по значению «Исполняющий:».'
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Filter-Otvetstvennyi-2"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-OrderNumber"]' },
     content: {
-      title: 'Ответственный:',
-      description: 'Фильтрация данных по значению «Ответственный:».'
+      title: '№ заказа',
+      description: 'Номер заказа покупателя, для которого открыта форма.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Vybrat-1"]' },
+    attachTo: { element: '[data-tour-id="ModalShComlit-OrderArticle"]' },
     content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
+      title: 'Артикул',
+      description: 'Артикул изделия, указанного в заказе.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Element-1"]' },
+    attachTo: { element: '[data-tour-id="ModalShComlit-OrderDate"]' },
+    content: {
+      title: 'Дата заказа',
+      description: 'Дата оформления заказа покупателя.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-PlannedDate"]' },
+    content: {
+      title: 'Дата плановой отгрузки',
+      description: 'Запланированная дата отгрузки заказа покупателя.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-Executor"]' },
+    content: {
+      title: 'Исполняющий',
+      description: 'Сотрудник, который оформляет отгрузку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-Responsible"]' },
+    content: {
+      title: 'Ответственный',
+      description: 'Сотрудник, ответственный за отгрузку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-ActualDate"]' },
+    content: {
+      title: 'Дата фактической отгрузки',
+      description:
+        'Фактическая дата отгрузки покупателю. При открытии формы подставляется текущая дата.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-Carrier"]' },
+    content: {
+      title: 'Транспортная компания',
+      description:
+        'Перевозчик, выбранный для этой отгрузки. По нажатию на название открывается карточка компании.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-SelectCarrier"]' },
+    content: {
+      title: 'Выбрать транспортную компанию',
+      description:
+        'Открывает список компаний, чтобы указать перевозчика для отгрузки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-Complectation"]' },
+    content: {
+      title: 'Комплектация',
+      description:
+        'В таблице показаны позиции и количество для текущей отгрузки. Двойной щелчок по строке открывает комплект позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-NaimenovanieIzdeliya-2"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-ProductName"]' },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия для текущей записи.'
+      description:
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalShComlit-Column-PotrebnostPoZakazamPokupatelya-3"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Demand"]' },
     content: {
-      title: 'Потребность по заказам покупателя',
-      description: 'Потребность по заказам покупателя для текущей записи.'
+      title: 'Заказано всего',
+      description:
+        'Общее количество изделий по позиции заказа покупателя, включая уже отгруженное.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-OtgruzhennoeKolVo-4"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Shipped"]' },
     content: {
       title: 'Отгруженное кол-во',
-      description: 'Отгруженное кол-во для текущей записи.'
+      description: 'Количество изделий, уже отгруженное по этой позиции.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-KolVoKOtgruzke-5"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-ToShip"]' },
     content: {
       title: 'Кол-во к отгрузке',
-      description: 'Кол-во к отгрузке для текущей записи.'
+      description:
+        'Количество для текущей отгрузки. Оно ограничено свободным количеством и остатком по заказу.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-SvobodnoeKolVo-6"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-FreeQuantity"]' },
     content: {
       title: 'Свободное кол-во',
       description:
-        'Количество на складе за вычетом готового к отгрузке количества, закреплённого за другими заказами этого изделия. Количество текущего заказа остаётся доступным. Ввод к отгрузке дополнительно ограничен потребностью по заказу.'
+        'Количество изделий, доступное для этой позиции с учётом резерва по другим заказам.'
     }
   },
   {
@@ -98,460 +152,186 @@ export const modalShComlitTour: TourStep[] = [
     content: {
       title: 'Кол-во готовое к отгрузке',
       description:
-        'Количество готовых изделий, закреплённых за текущим заказом. Если количество не назначено, отображается 0.'
+        'Количество изделий, отмеченное как готовое к отгрузке по этой позиции.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Osnovanie-7"]' },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Basis"]' },
     content: {
       title: 'Основание',
-      description: 'Документ, являющийся основанием для создания задачи.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Pokupatel-8"]' },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Buyer"]' },
     content: {
       title: 'Покупатель',
-      description: 'Отбор задач по выбранному покупателю.'
+      description:
+        'Компания, для которой оформлен заказ. По нажатию на наименование открывается её карточка.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-PotrebnostKOtgruzke-9"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Readiness"]' },
     content: {
       title: 'Потребность к отгрузке',
-      description: 'Потребность к отгрузке для текущей записи.'
+      description: 'Процент готовности позиции к комплектации.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Artikul-10"]' },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Article"]' },
     content: {
       title: 'Артикул',
-      description:
-        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем'
+      description: 'Артикул изделия в позиции заказа.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-DataPlanovoiOtgruzki-11"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-PlannedDate"]' },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
+      description: 'Дата, на которую запланирована отгрузка этой позиции.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-FioSborschika-12"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Assembler"]' },
     content: {
       title: 'ФИО сборщика',
-      description: 'ФИО сборщика для текущей записи.'
+      description:
+        'Сборщик по позиции. «Выбрать» открывает список сотрудников, текущий выбор можно сбросить.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Column-FioKontrol-13"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Column-Inspector"]' },
     content: {
       title: 'ФИО контроль',
-      description: 'ФИО контроль для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Vybrat-2"]' },
-    content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Deistvie3-3"]' },
-    content: {
-      title: 'Действие 3',
-      description: 'Выполняет действие «Действие 3».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Vybrat-4"]' },
-    content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Deistvie5-5"]' },
-    content: {
-      title: 'Действие 5',
-      description: 'Выполняет действие «Действие 5».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalShComlit-Field-VveditePrimechanie-1"]'
-    },
-    content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Otmenit-6"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Otgruzit-7"]' },
-    content: {
-      title: 'Отгрузить',
-      description: 'Выполняет действие «Отгрузить».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Otgruzit-8"]' },
-    content: {
-      title: 'Отгрузить',
-      description: 'Выполняет действие «Отгрузить».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShComlit-Button-Pechat-9"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-PolnayaInformaciya-1"]'
-    },
-    content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-2"]'
-    },
-    content: {
-      title: 'Технологический процесс ( )',
-      description: 'Выполняет действие «Технологический процесс ( )».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-3"]'
-    },
-    content: {
-      title: 'Технологический процесс',
-      description: 'Выполняет действие «Технологический процесс».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalProduct-Button-Deistvie4-4"]' },
-    content: {
-      title: 'Действие 4',
-      description: 'Выполняет действие «Действие 4».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalProduct-Field-Otsutstvuet-1"]' },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-Sebestoimost-5"]'
-    },
-    content: {
-      title: 'Себестоимость',
-      description: 'Выполняет действие «Себестоимость».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-IstoriyaIzmenenii-6"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalProduct-Button-Komplektaciya-7"]'
-    },
-    content: {
-      title: 'Комплектация',
-      description: 'Выполняет действие «Комплектация».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalProduct-Button-Zakryt-8"]' },
-    content: {
-      title: 'Закрыть',
-      description: 'Закрытие окна.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-Stolbec1-1"]'
-    },
-    content: {
-      title: 'Служебный столбец',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Сотрудник, который проверяет изделие. «Выбрать» открывает список сотрудников, текущий выбор можно сбросить.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Column-Element-2"]' },
+    attachTo: { element: '[data-tour-id="ModalShComlit-MediaFiles"]' },
     content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"]'
-    },
-    content: {
-      title: 'Наименование операции',
-      description: 'Наименование операции для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"]'
-    },
-    content: {
-      title: 'Подготовительное время, н.м.',
-      description: 'Подготовительное время, н.м. для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"]'
-    },
-    content: {
-      title: 'Вспомогательное время, н.м.',
-      description: 'Вспомогательное время, н.м. для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"]'
-    },
-    content: {
-      title: 'Основное время, н.м.',
-      description: 'Основное время, н.м. для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"]'
-    },
-    content: {
-      title: 'Требуемое оборудование',
-      description: 'Требуемое оборудование для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"]'
-    },
-    content: {
-      title: 'Требуемый инструмент',
-      description: 'Требуемый инструмент для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Column-Osnastka-9"]'
-    },
-    content: {
-      title: 'Оснастка',
-      description: 'Оснастка для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"]'
-    },
-    content: {
-      title: 'Мерительный инструмент',
-      description: 'Мерительный инструмент для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-DobavitOperaciyu-1"]'
-    },
-    content: {
-      title: 'Добавить операцию',
-      description: 'Выполняет действие «Добавить операцию».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-Redaktirovat-2"]'
-    },
-    content: {
-      title: 'Редактировать',
+      title: 'Медиа файлы',
       description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Arhiv-3"]' },
-    content: {
-      title: 'Архив',
-      description: 'Перемещение завершенных заданий в архив.'
+        'Изображения, документы и другие вложения, связанные с сущностью.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"]'
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="AttachFileComponent-Preview"]'
     },
     content: {
-      title: 'Введите примечание',
-      description: 'Поле «Введите примечание».'
+      title: 'Предпросмотр вложений',
+      description: 'Показывает выбранное вложение. Стрелки переключают файлы.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-IstoriyaIzmenenii-4"]'
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="TableDocument-Column-Element-1"]'
     },
     content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Otmenit-5"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      title: '№ файла',
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalTechProcess-Button-Sohranit-6"]'
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="TableDocument-Column-Faily-2"]'
     },
     content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Pechat-7"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      title: 'Файлы',
+      description: 'По нажатию на имя файла открывается файл.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="TableDocument-Column-Stolbec3-3"]'
+    },
+    content: {
+      title: 'Выбор вложений',
+      description: 'Флажки отмечают файлы для печати или открепления.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="TableDocument-Button-Pechat-1"]'
+    },
+    content: {
+      title: 'Печать вложений',
+      description: tourActionDescriptions.printSelectedFiles
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="TableDocument-Button-Udalit-2"]'
+    },
+    content: {
+      title: 'В архив',
+      description: 'Исключает отмеченные файлы из списка вложений отгрузки.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="AttachFileComponent-DragAndDrop"]'
+    },
+    content: {
+      title: 'Загрузка файлов',
+      description:
+        'Область загрузки прикрепляет к отгрузке файлы, перетащенные или выбранные на устройстве.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShComlit-MediaFiles"] [data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
     },
     content: {
       title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
+      description:
+        'Открывает базу файлов, чтобы приложить к отгрузке уже загруженные документы.'
     }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalInstrumentInformation-Button-PolnayaInformaciya-1"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Note"]' },
     content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
+      title: 'Описание/Примечание',
+      description:
+        'Описание отгрузки или служебное примечание к ней. Можно ввести до 250 символов.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalInstrumentInformation-Field-Otsutstvuet-1"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Cancel"]' },
     content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
+      title: 'Отменить',
+      description: 'Закрывает окно без оформления отгрузки.'
     }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalInstrumentInformation-Button-IstoriyaIzmenenii-2"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Ship"]' },
     content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      title: 'Отгрузить',
+      description:
+        'Оформляет отгрузку в указанных количествах. Кнопка доступна, когда хотя бы в одной позиции есть количество к отгрузке. При частичной отгрузке остаток сохраняется в заказе.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="Specification-Button-PolnayaSpecifikaciya-1"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Print"]' },
     content: {
-      title: 'Полная спецификация',
-      description: 'Выполняет действие «Полная спецификация».'
+      title: 'Печать',
+      description: `${tourActionDescriptions.printWithColumns} Печать доступна для исходных позиций заказа до изменения таблицы.`
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Specification-Button-Dobavit-2"]' },
+    attachTo: { element: '[data-tour-id="ModalShComlit-Excel"]' },
     content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Element-1"]'
-    },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Oboznachenie-2"]'
-    },
-    content: {
-      title: 'Обозначение',
-      description: '"Обозначение сущности."'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Naimenovanie-3"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableSpecification-Column-Ei-4"]' },
-    content: {
-      title: 'ЕИ',
-      description: 'Единица измерения сущности.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableSpecification-Column-KolVo-5"]' },
-    content: {
-      title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
+      title: 'Экспорт в Excel',
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

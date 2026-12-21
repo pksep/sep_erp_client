@@ -2,6 +2,7 @@
   <div class="task-comments">
     <YSwitch
       class="task-comments__switch"
+      data-tour-id="TaskComments-View"
       theme="contrast"
       :data-testid="`${props.dataTestid}-Switch`"
       :default-value="activeViewLabel"
@@ -27,6 +28,7 @@
         <CommentsPanel
           v-if="state.activeView === 'comments' && isCommentsReady"
           class="task-comments__panel"
+          data-tour-id="TaskComments-Discussion"
           :active="isCurrentTaskComments"
           :data-testid="props.dataTestid"
           :entity-id="props.taskId"
@@ -44,6 +46,7 @@
 
         <slot v-else-if="state.activeView === 'history'" name="history">
           <TaskHistory
+            data-tour-id="TaskComments-History"
             :board-id="props.boardId"
             :data-testid="`${props.dataTestid}-History`"
             :project-id="props.projectId"
@@ -60,6 +63,9 @@
         :key="props.taskId"
         v-model:total-minutes="totalMinutes"
         :data-testid="`${props.dataTestid}-Time`"
+        :data-tour-id="
+          state.activeView === 'time' ? 'TaskComments-Time' : undefined
+        "
         :read-only="props.readOnly"
         :task-id="props.taskId"
         :users="props.users"

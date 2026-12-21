@@ -207,9 +207,9 @@
             </div>
 
             <Assign
-              v-if="state.showMiniModal && state.itemFiles"
               v-model="state.itemFiles"
               data-testid="BaseFile-Assign"
+              :open="state.showMiniModal && Boolean(state.itemFiles)"
               @attached="documentAttached"
               @close="exitModalAttach"
             />

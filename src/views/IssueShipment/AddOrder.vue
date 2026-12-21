@@ -49,6 +49,7 @@
               <YInputNumber
                 v-model="state.kol"
                 class="add-order-component__input secondary"
+                data-tour-id="AddOrder-Quantity"
                 :data-testid="`${props.dataTestid}-Quantity-InputNumber`"
                 :min="1"
               />
@@ -61,6 +62,7 @@
               <YCheckbox
                 id="bron"
                 v-model="state.bron"
+                data-tour-id="AddOrder-HighlightInSearch"
                 :data-testid="`${props.dataTestid}-Quantity-Checkbox`"
               />
             </div>
@@ -70,6 +72,7 @@
                 >Дата заказа:</label
               >
               <YCalendar
+                data-tour-id="AddOrder-OrderDate"
                 :data-testid="`${props.dataTestid}-DateOrder-Calendar`"
                 :set-date="state.date_order"
                 @change="changeDatePicter"
@@ -78,6 +81,7 @@
                 >Дата плановой отгрузки::</label
               >
               <YCalendar
+                data-tour-id="AddOrder-PlannedShipmentDate"
                 :data-testid="`${props.dataTestid}-DateShippingPlan-Calendar`"
                 :set-date="state.date_shipments"
                 @change="changeDateShipments"
@@ -359,6 +363,7 @@
             <HtmlTablePrintControl
               button-size="medium"
               class="editor-buttons__button"
+              data-tour-id="AddOrder-Card-Print"
               print-target="#addOrderComponents"
               selection-key="views/IssueShipment/AddOrder:print"
               type="outline"

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 export const baseProductsTour: TourStep[] = [
@@ -6,14 +7,14 @@ export const baseProductsTour: TourStep[] = [
     content: {
       title: 'База продукции',
       description:
-        'База изделий, сборок и деталей. Здесь смотрят состав сущностей первого уровня и переходят к созданию, редактированию и архивации.'
+        'База производственных сущностей. Здесь показан состав первого уровня и доступны создание, редактирование и архивация.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Фильтр по отметке',
-      description: 'Фильтр позиций с отметкой выделения.'
+      description: 'Фильтрует по отмеченным изделиям.'
     }
   },
   {
@@ -90,7 +91,8 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-TableProduct-Th-Name"]' },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия.'
+      description:
+        'Наименование изделия. По двойному нажатию на строку открывается краткая информация.'
     }
   },
   // --- ТАБЛИЦА СБОРОК ---
@@ -205,9 +207,8 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Create"]' },
     content: {
-      title: 'Кнопка Создать',
-      description:
-        'Создание новой карточки изделия, сборочной единицы или детали.'
+      title: 'Создать',
+      description: 'Открывает создание карточки сущности.'
     }
   },
   {
@@ -220,14 +221,14 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Edit"]' },
     content: {
-      title: 'Кнопка Редактировать',
-      description: 'Открывает страницу редактирования выбранной сущности.'
+      title: 'Редактировать',
+      description: tourActionDescriptions.editSelectedEntityPage
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Archive"]' },
     content: {
-      title: 'Кнопка Архив',
+      title: 'Архив',
       description: 'Перенос выбранной позиции в архив.'
     }
   }

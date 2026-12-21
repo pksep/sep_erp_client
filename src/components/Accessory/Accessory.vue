@@ -15,6 +15,7 @@
       <YAccordion
         v-if="accessory.entries?.length"
         :data-testid="`${props.dataTestid}-Accordion${inx}`"
+        @toggle="updateGroupTourTarget"
       >
         <template v-slot:summary>
           {{ accessory.name }} ({{ accessory.entries?.length }})
@@ -34,7 +35,7 @@
               >
                 <YTableTh
                   class="table-yui-kit__th table-yui-kit__th-number"
-                  data-tour-id="Accessory-Column-Element-1"
+                  data-tour-id="Accessory-Column-Number"
                   :data-testid="`${props.dataTestid}-Thead-Number`"
                 >
                   №
@@ -46,7 +47,7 @@
                   <YTableTh
                     v-if="column.title !== '№'"
                     class="table-yui-kit__th"
-                    data-tour-id="Accessory-Column-Stolbec2-2"
+                    :data-tour-id="`Accessory-Column-${column.data}`"
                     :data-testid="`${props.dataTestid}-Thead-Cell${inx}`"
                   >
                     {{ column.title }}
@@ -219,6 +220,16 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
 const props = withDefaults(defineProps<IAccessoryProps>(), {
   dataTestid: 'Accessory'
 });
+
+/** Добавляет группу в тур, когда её таблица видна. */
+const updateGroupTourTarget = (event: Event): void => {
+  const group = event.currentTarget;
+  if (!(group instanceof HTMLDetailsElement)) return;
+
+  // Закрытая группа остаётся в DOM, поэтому убираем её из целей тура.
+  if (group.open) group.dataset.tourId = 'Accessory-OpenGroup';
+  else group.removeAttribute('data-tour-id');
+};
 
 const state = reactive({
   tr: null,

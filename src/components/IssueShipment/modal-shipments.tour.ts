@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -8,477 +9,430 @@ export const modalShipmentsTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalShipments-Main"]' },
     content: {
-      title: 'Отгрузки',
-      description: 'Основные элементы модального окна «Отгрузки».'
+      title: 'Заказ',
+      description:
+        'В карточке заказа покупателя показаны сроки, состав комплекта, связанные позиции и документы. На складе в карточке также выбирают позиции для отгрузки.'
+    },
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShipments-Field-Otsutsvuet-1"]' },
+    attachTo: { element: '[data-tour-id="ModalShipments-OrderNumber"]' },
     content: {
-      title: 'Отсутсвует',
-      description: 'Поле «Отсутсвует».'
+      title: 'Номер заказа',
+      description: 'Номер заказа покупателя.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ShipmentsHeader-Quantity"]' },
+    content: {
+      title: 'Количество',
+      description: tourActionDescriptions.customerOrderRemainingQuantity
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ShipmentsHeader-OrderStatus"]' },
+    content: {
+      title: 'Статус заказа',
+      description: tourActionDescriptions.shipmentTaskStatus
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ShipmentsHeader-OrderDate"]' },
+    content: {
+      title: 'Дата заказа',
+      description: 'Дата оформления заказа покупателя.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalShipments-Button-IstoriyaIzmenenii-1"]'
+      element: '[data-tour-id="ShipmentsHeader-PlannedShipmentDate"]'
     },
+    content: {
+      title: 'Дата плановой отгрузки',
+      description: tourActionDescriptions.shipmentPlannedDate
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ShipmentsHeader-ActualShipmentDate"]'
+    },
+    content: {
+      title: 'Дата фактической отгрузки',
+      description: tourActionDescriptions.shipmentActualDate
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Product"]' },
+    content: {
+      title: 'Изделие',
+      description:
+        'Наименование изделия. По нажатию открывается краткая информация.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Buyer"]' },
+    content: {
+      title: 'Покупатель',
+      description: `${tourActionDescriptions.shipmentTaskBuyer} По нажатию на наименование открывается карточка покупателя.`
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Basis"]' },
+    content: {
+      title: 'Основание',
+      description: tourActionDescriptions.shipmentTaskBasis
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Manager"]' },
+    content: {
+      title: 'Менеджер',
+      description: 'Менеджер, указанный в заказе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Note"]' },
+    content: {
+      title: 'Примечание',
+      description: 'Описание заказа или служебное примечание к нему.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-History"]' },
     content: {
       title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      description: 'Открывает журнал действий по этому заказу.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalShipments-Button-Dobavit-2"]' },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShipments-Button-Otmenit-3"]' },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShipments-Button-Otgruzit-4"]' },
-    content: {
-      title: 'Отгрузить',
-      description: 'Выполняет действие «Отгрузить».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalShipments-Button-PechatSVybrannymi-5"]'
-    },
-    content: {
-      title: 'Печать с выбранными',
-      description: 'Выполняет действие «Печать с выбранными».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalShipments-Button-Pechat-6"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ShipmentComplect-Button-PolnayaSpecifikaciya-1"]'
-    },
-    content: {
-      title: 'Полная спецификация',
-      description: 'Выполняет действие «Полная спецификация».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ShipmentComplect-Button-Pechat-2"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Element-1"]'
-    },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Oboznachenie-2"]'
-    },
-    content: {
-      title: 'Обозначение',
-      description: '"Обозначение сущности."'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableSpecification-Column-Naimenovanie-3"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableSpecification-Column-Ei-4"]' },
-    content: {
-      title: 'ЕИ',
-      description: 'Единица измерения сущности.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableSpecification-Column-KolVo-5"]' },
-    content: {
-      title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-PolnayaInformaciya-1"]'
-    },
-    content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-2"]'
-    },
-    content: {
-      title: 'Технологический процесс ( )',
-      description: 'Выполняет действие «Технологический процесс ( )».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-3"]'
-    },
-    content: {
-      title: 'Технологический процесс',
-      description: 'Выполняет действие «Технологический процесс».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Deistvie4-4"]' },
-    content: {
-      title: 'Действие 4',
-      description: 'Выполняет действие «Действие 4».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalCbed-Field-Otsutstvuet-1"]' },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Sebestoimost-5"]' },
-    content: {
-      title: 'Себестоимость',
-      description: 'Выполняет действие «Себестоимость».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalCbed-Button-IstoriyaIzmenenii-6"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Komplektaciya-7"]' },
+    attachTo: { element: '[data-tour-id="ModalShipments-Specification"]' },
     content: {
       title: 'Комплектация',
-      description: 'Выполняет действие «Комплектация».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalCbed-Button-Zakryt-8"]' },
-    content: {
-      title: 'Закрыть',
-      description: 'Закрытие окна.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
-    },
-    content: {
-      title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otkryt-1"]' },
-    content: {
-      title: 'Открыть',
-      description: 'Выполняет действие «Открыть».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Skachat-2"]' },
-    content: {
-      title: 'Скачать',
-      description: 'Выполняет действие «Скачать».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Pechat-3"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-IstoriyaIzmenenii-4"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Prinadlezhnost-5"]'
-    },
-    content: {
-      title: 'Принадлежность',
-      description: 'Выполняет действие «Принадлежность».'
+      description: 'Сущности комплектации сгруппированы по типам.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"]'
+        '[data-tour-id="ModalShipments-Specification"] [data-tour-id="ShipmentComplect-Button-PolnayaSpecifikaciya-1"]'
     },
     content: {
-      title: 'Просмотреть другие версии документа',
-      description: 'Выполняет действие «Просмотреть другие версии документа».'
+      title: 'Полная спецификация',
+      description: 'Открывает полную спецификацию изделия из заказа.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Button-Redaktirovat-7"]'
+      element:
+        '[data-tour-id="ModalShipments-Specification"] [data-tour-id="TableSpecification-Column-Element-1"]'
     },
-    content: {
-      title: 'Редактировать',
-      description:
-        'Редактирование выбранного заказа. Требуется выбор позиции в таблице.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Field-Pole1-1"]' },
-    content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"]'
-    },
-    content: {
-      title: 'Ответственный:',
-      description: 'Фильтрация данных по значению «Ответственный:».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"]'
-    },
-    content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Otmena-8"]' },
-    content: {
-      title: 'Отмена',
-      description: 'Выполняет действие «Отмена».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalOpenFile-Button-Sohranit-9"]' },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ShipmentsTable-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Check"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Order"]' },
-    content: {
-      title: 'Заказ',
-      description: 'Идентификатор заказа на отгрузку.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Article"]'
+      element:
+        '[data-tour-id="ModalShipments-Specification"] [data-tour-id="TableSpecification-Column-Oboznachenie-2"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: tourActionDescriptions.shipmentSpecificationDesignation
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-Specification"] [data-tour-id="TableSpecification-Column-Naimenovanie-3"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: tourActionDescriptions.shipmentSpecificationName
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-Specification"] [data-tour-id="TableSpecification-Column-Ei-4"]'
+    },
+    content: {
+      title: 'ЕИ',
+      description: tourActionDescriptions.shipmentSpecificationUnit
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-Specification"] [data-tour-id="TableSpecification-Column-KolVo-5"]'
+    },
+    content: {
+      title: 'Кол-во',
+      description: tourActionDescriptions.shipmentSpecificationQuantity
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-MediaFiles"]' },
+    content: {
+      title: 'Медиа файлы',
+      description:
+        'Изображения, документы и другие вложения, связанные с сущностью.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Search"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по номеру заказа, артикулу или наименованию изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="ShipmentsTable-Column-Stolbec1-1"]'
+    },
+    content: {
+      title: 'Выбор позиций',
+      description:
+        'Флажки отмечают позиции для добавления к отгрузке. Флажок в заголовке отмечает все доступные позиции таблицы.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Check"]'
+    },
+    content: {
+      title: 'Меню действий',
+      description:
+        'В меню по троеточию доступны: «Комплектация», «Примечание» и «Накладная на комплектацию».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Number"]'
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер строки в таблице.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Order"]'
+    },
+    content: {
+      title: 'Заказ',
+      description: 'Номер заказа покупателя.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Article"]'
     },
     content: {
       title: 'Артикул изделия',
-      description: 'Артикул изделия для текущей записи.'
+      description: tourActionDescriptions.shipmentProductArticle
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Name"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Name"]'
     },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия для текущей записи.'
+      description:
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-QuanityPies"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-QuanityPies"]'
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Потребность по заказам покупателя для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityDays"]' },
-    content: {
-      title: 'Кол-во дней',
-      description:
-        'Дневная разница между `Дата заказа` и `"Дата плановой отгрузки"`.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-RemainDays"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-QuanityDays"]'
+    },
+    content: {
+      title: 'Кол-во дней',
+      description: tourActionDescriptions.shipmentDaysFromOrder
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-RemainDays"]'
     },
     content: {
       title: 'Осталось дней',
-      description:
-        'Дневная разница между текущей датой и `"Дата плановой отгрузки"`.'
+      description: tourActionDescriptions.shipmentDaysRemaining
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Main"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Main"]'
     },
     content: {
       title: 'Основание',
-      description: 'Документ, являющийся основанием для создания задачи.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-Buyer"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Buyer"]'
     },
     content: {
       title: 'Покупатель',
-      description: 'Отбор задач по выбранному покупателю.'
+      description: tourActionDescriptions.shipmentTaskBuyer
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-LevelComplectation"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-LevelComplectation"]'
     },
     content: {
       title: 'Уровень комплектации',
-      description:
-        'Среднее покрытие непосредственных детей изделия с равными весами, округлённое до целого процента. Для каждого ребёнка: покрытие = min(свободный остаток / потребность, 1) × 100%; потребность = норма на изделие × количество задачи отгрузки. Свободный остаток = max(0, на складе − в наборах). Избыток одного ребёнка не покрывает нехватку другого. Один полностью обеспеченный ребёнок из восьми даёт 13%, независимо от норм. Дети с нулевой потребностью не участвуют в среднем.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Status"]' },
-    content: {
-      title: 'Статус',
-      description: 'Фильтрация списка изделий по статусу.'
+      description: tourActionDescriptions.shipmentComplectationLevel
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-Status"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
-      description:
-        'Необходимая дата производства сущности для отгрузки на склад.'
+      title: 'Статус',
+      description: tourActionDescriptions.shipmentTaskStatus
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-DatePlannedLoad"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
+    },
+    content: {
+      title: 'Дата требуемой готовности склада',
+      description: tourActionDescriptions.shipmentWarehouseReadinessDate
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-DatePlannedLoad"]'
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
+      description: tourActionDescriptions.shipmentPlannedDate
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-DateFactShipments"]'
+      element:
+        '[data-tour-id="ModalShipments-OrderPositions"] [data-tour-id="IssueShipment-Table-DateFactShipments"]'
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'Дата фактической отгрузки для текущей записи.'
+      description: tourActionDescriptions.shipmentActualDate
     }
   },
   {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-Search"]' },
+    attachTo: { element: '[data-tour-id="ModalShipments-PrintOrder"]' },
     content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Печать позиций заказа',
+      description: tourActionDescriptions.printWithColumns
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-ExcelOrder"]' },
+    content: {
+      title: 'Экспорт позиций заказа в Excel',
+      description: tourActionDescriptions.exportWithColumns
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-AddPositions"]' },
+    content: {
+      title: 'Добавить',
+      description:
+        'Переносит отмеченные позиции в список «Выбранные на отгрузку».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-SelectedPositions"] [data-tour-id="IssueShipment-Table-Search"]'
+    },
+    content: {
+      title: 'Поиск по выбранным позициям',
+      description:
+        'Поиск по номеру заказа, артикулу или наименованию изделия среди выбранных позиций.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipments-SelectedPositions"] [data-tour-id="ShipmentsTable-Column-Stolbec1-1"]'
+    },
+    content: {
+      title: 'Убрать из отгрузки',
+      description:
+        'Значок удаления возвращает позицию в список остальных позиций заказа.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-PrintSelected"]' },
+    content: {
+      title: 'Печать выбранных позиций',
+      description: tourActionDescriptions.printWithColumns
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-ExcelSelected"]' },
+    content: {
+      title: 'Экспорт выбранных позиций в Excel',
+      description: tourActionDescriptions.exportWithColumns
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Cancel"]' },
+    content: {
+      title: 'Отменить',
+      description: 'Закрывает карточку заказа без оформления отгрузки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalShipments-Ship"]' },
+    content: {
+      title: 'Отгрузить',
+      description:
+        'Открывает окно оформления отгрузки для выбранных позиций. В нём можно уточнить количество и оформить отгрузку.'
     }
   }
 ];

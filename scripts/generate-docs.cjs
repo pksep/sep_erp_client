@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const tourActionDescriptions = require('../src/extensions/tour-action-descriptions.json');
 
 const SOURCE_DIR = path.resolve(__dirname, '../src');
 const DOCS_DIR = path.resolve(__dirname, '../docs');
@@ -24,6 +25,16 @@ function findTourFiles(dir, fileList = []) {
   return fileList;
 }
 
+/** Возвращает общий текст подсказки для документации тура. */
+function resolveTourActionDescription(key) {
+  // Опечатка в имени шаблона не должна попадать в сгенерированный текст.
+  if (!Object.hasOwn(tourActionDescriptions, key)) {
+    throw new Error(`Неизвестный шаблон описания тура: ${key}`);
+  }
+
+  return tourActionDescriptions[key];
+}
+
 // Helper to extract tour steps and metadata
 function parseTourFile(content) {
   const steps = [];
@@ -41,13 +52,19 @@ function parseTourFile(content) {
 
   // Regex to capture title and description
   const stepRegex =
-    /content:\s*\{[\s\S]*?title:\s*(['"`])([\s\S]*?)\1,\s*description:\s*(['"`])([\s\S]*?)\3/g;
+    /content:\s*\{[\s\S]*?title:\s*(['"`])([\s\S]*?)\1,\s*description:\s*(?:(['"`])([\s\S]*?)\3|tourActionDescriptions\.(\w+))/g;
 
   let match;
   while ((match = stepRegex.exec(content)) !== null) {
+    const description = match[5]
+      ? resolveTourActionDescription(match[5])
+      : match[4].replace(/\$\{tourActionDescriptions\.(\w+)\}/g, (_, key) =>
+          resolveTourActionDescription(key)
+        );
+
     steps.push({
       title: match[2].trim(),
-      description: match[4].trim().replace(/^\s+/gm, '')
+      description: description.trim().replace(/^\s+/gm, '')
     });
   }
 

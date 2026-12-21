@@ -17,8 +17,7 @@ export const scladTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Sclad-Menu-deficits"]' },
     content: {
       title: 'Дефициты',
-      description:
-        'Разделы для контроля дефицита продукции, сборочных единиц, деталей и материалов.'
+      description: 'Разделы для контроля дефицита сущностей.'
     }
   },
   {
@@ -34,7 +33,7 @@ export const scladTour: TourStep[] = [
     content: {
       title: 'Комплектация',
       description:
-        'Разделы для комплектации металлообработки, сборок и изделий на план, а также работы с наборами.'
+        'Разделы для комплектации сущностей по производственному плану и работы с наборами.'
     }
   },
   {
@@ -199,8 +198,7 @@ export const scladTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Sclad-MenuItem-ostatokprod"]' },
     content: {
       title: 'Остатки продукции, сборок и деталей',
-      description:
-        'Открывает остатки изделий, сборочных единиц и деталей на складе.'
+      description: 'Открывает остатки сущностей на складе.'
     }
   },
   {
@@ -214,8 +212,7 @@ export const scladTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Sclad-MenuItem-movement-object"]' },
     content: {
       title: 'Движение продукции, сборок и деталей',
-      description:
-        'Открывает учёт перемещения продукции, сборочных единиц, деталей и материалов.'
+      description: 'Открывает учёт перемещения сущностей.'
     }
   },
   {

@@ -11,7 +11,10 @@
 
     <div class="modal-content" data-testid="ModalMark-ModalContent">
       <div class="head-block" data-testid="ModalMark-HeadBlock">
-        <div data-testid="ModalMark-HeadBlock-Type">
+        <div
+          data-testid="ModalMark-HeadBlock-Type"
+          data-tour-id="ModalMark-Type"
+        >
           <span class="title" data-testid="ModalMark-TypeLabel">Тип:</span>
           <span data-testid="ModalMark-TypeValue">
             {{
@@ -21,7 +24,10 @@
             }}</span
           >
         </div>
-        <div data-testid="ModalMark-HeadBlock-ObjName">
+        <div
+          data-testid="ModalMark-HeadBlock-ObjName"
+          data-tour-id="ModalMark-EntityName"
+        >
           <span class="title" data-testid="ModalMark-ObjNameLabel"
             >Наименование:</span
           >
@@ -32,7 +38,10 @@
             >{{ state.objName }}</span
           >
         </div>
-        <div data-testid="ModalMark-HeadBlock-Designation">
+        <div
+          data-testid="ModalMark-HeadBlock-Designation"
+          data-tour-id="ModalMark-Designation"
+        >
           <span class="title" data-testid="ModalMark-DesignationLabel"
             >Обозначение:</span
           >
@@ -43,7 +52,10 @@
             >{{ state.objDesignation }}</span
           >
         </div>
-        <div data-testid="ModalMark-HeadBlock-Date">
+        <div
+          data-testid="ModalMark-HeadBlock-Date"
+          data-tour-id="ModalMark-MarkDate"
+        >
           <span class="title" data-testid="ModalMark-DateLabel">
             Дата отметки:</span
           >
@@ -51,7 +63,11 @@
             {{ dateCreatedMark }}
           </span>
         </div>
-        <div class="operations" data-testid="ModalMark-HeadBlock-Operations">
+        <div
+          class="operations"
+          data-testid="ModalMark-HeadBlock-Operations"
+          data-tour-id="ModalMark-Operation"
+        >
           <span class="title" data-testid="ModalMark-OperationLabel"
             >Операция:</span
           >
@@ -84,6 +100,7 @@
         <div
           v-if="!props.isHideComplet"
           data-testid="ModalMark-HeadBlock-Completed"
+          data-tour-id="ModalMark-Completed"
         >
           <span class="title" data-testid="ModalMark-CompletedLabel"
             >Выполнено:
@@ -97,7 +114,10 @@
             }}</span
           >
         </div>
-        <div data-testid="ModalMark-ExecutiveParagraph">
+        <div
+          data-testid="ModalMark-ExecutiveParagraph"
+          data-tour-id="ModalMark-Shipped"
+        >
           <span class="title" data-testid="ModalMark-ExecutiveLabel"
             >Кол-во отгруженных
             {{
@@ -119,6 +139,7 @@
             v-model="state.date"
             class="modal-mark__calendar"
             data-testid="ModalMark-DatePicterCustom"
+            data-tour-id="ModalMark-ExecutionDate"
             is-small
             @change="changeDatePicter"
           />
@@ -127,7 +148,7 @@
           <span data-testid="ModalMark-ExecutiveFieldLabel">Исполнитель:</span>
           <YBaseFilter
             v-model="defaultOptionResponsible"
-            class="editor__information-responsible"
+            class="modal-mark__executor"
             data-testid="ModalMark-ExecutiveSelect"
             data-tour-id="ModalMark-Filter-Ispolniteli-1"
             default-option="Не выбран"
@@ -155,6 +176,7 @@
               v-model="state.actualKol"
               class="minor"
               data-testid="ModalMark-ExecutiveCountInput"
+              data-tour-id="ModalMark-CompletedQuantity"
               style="width: 97px"
               is-integer
               :max="state.objMaxDet"
@@ -170,6 +192,7 @@
                 <YCheckbox
                   v-model="state.brak"
                   data-testid="ModalMark-FlawInput"
+                  data-tour-id="ModalMark-Defect"
                   style="vertical-align: middle; margin-left: 10px"
                   @update:model-value="updateObjMaxKolvo"
                 />
@@ -189,13 +212,18 @@
       <Accordion
         class="accordion"
         data-testid="ModalMark"
+        data-tour-id="ModalMark-TimeDistribution"
         style="margin-top: 20px"
         title="Распределение времени"
         open
         :type="AccordionTypeEnum.minor"
       >
         <div data-testid="ModalMark-FactParagraph">
-          <div class="fields-2" data-testid="ModalMark-Time1Operation">
+          <div
+            class="fields-2"
+            data-testid="ModalMark-Time1Operation"
+            data-tour-id="ModalMark-EstimatedTimeTable"
+          >
             <span data-testid="ModalMark-Time1Operation-Title"
               >Расчетное время (чч:мм)</span
             >
@@ -214,7 +242,6 @@
                 <YHeadTableRow data-testid="ModalMark-Time1Operation-TableRow">
                   <YTableTh
                     data-testid="ModalMark-Time1TableHeader-Popover"
-                    data-tour-id="ModalMark-Column-Stolbec1-1"
                     style="height: 40px"
                   />
                   <YTableTh
@@ -354,6 +381,7 @@
               v-model="state.executionTime"
               class="minor"
               data-testid="ModalMark-FactInput"
+              data-tour-id="ModalMark-ExecutionTime"
               style="width: 97px"
               :min="
                 state.operationExecutionTime.preTime +
@@ -367,6 +395,7 @@
         <div
           class="fields-2"
           data-testid="ModalMark-Time3Operation"
+          data-tour-id="ModalMark-ActualTimeTable"
           style="margin-top: 15px"
         >
           <span>Фактическое время (чч:мм)</span>
@@ -385,7 +414,6 @@
               <YHeadTableRow data-testid="ModalMark-Time3Operation-TableRow">
                 <YTableTh
                   data-testid="ModalMark-Time3TableHeader-popover"
-                  data-tour-id="ModalMark-Column-Stolbec8-8"
                   style="height: 40px"
                 />
                 <YTableTh
@@ -1130,6 +1158,10 @@ span {
   align-items: center;
   gap: 10px;
   margin-top: 20px;
+}
+
+.modal-mark__executor {
+  --width: fit-content;
 }
 
 .fields-2 {

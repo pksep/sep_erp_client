@@ -6,7 +6,10 @@
     :open="sectionPreferences.isOpen(scope)"
     @toggle="handleToggle"
   >
-    <summary class="projects-tasks-section__summary">
+    <summary
+      class="projects-tasks-section__summary"
+      data-tour-id="ProjectsTasksSection-Title"
+    >
       <AccordionButton
         aria-hidden="true"
         :is-open="sectionPreferences.isOpen(scope)"
@@ -24,6 +27,7 @@
           is-search
           is-show-mini-options
           :data-testid="`ProjectsPage-Tasks-${scope}-${filter.testId}`"
+          :data-tour-id="`ProjectsTasksSection-${filter.testId}`"
           :default-option="filter.label"
           :disabled="
             !filter.options.length && !selectedFilters[filter.field].length
@@ -35,8 +39,8 @@
         <CommentCounter
           v-if="sectionComments.loaded && sectionComments.unread > 0"
           class="projects-tasks-section__comments"
+          data-tour-id="ProjectsTasksSection-NewComments"
           unread-only
-          :data-tour-id="`ProjectsPage-Comments-${scope}`"
           :total="sectionComments.total"
           :unread="sectionComments.unread"
         />
@@ -71,7 +75,7 @@
                     : undefined
                 "
                 :data-testid="`ProjectsPage-Tasks-${scope}-Sort-${column.sortField}`"
-                :data-tour-id="`ProjectsPage-Tasks-${scope}-Sort-${column.sortField}`"
+                :data-tour-id="`ProjectsTasksSection-${column.tourId}`"
                 :disabled="state.loading"
                 :model-value="
                   activeSort.field === column.sortField
@@ -82,7 +86,13 @@
               >
                 {{ column.label }}
               </TableThSort>
-              <YTableTh v-else scope="col">{{ column.label }}</YTableTh>
+              <YTableTh
+                v-else
+                scope="col"
+                :data-tour-id="`ProjectsTasksSection-${column.tourId}`"
+              >
+                {{ column.label }}
+              </YTableTh>
             </template>
           </YHeadTableRow>
         </template>
@@ -90,9 +100,9 @@
           <YSearch
             v-model="searchInput"
             class="projects-tasks-section__search"
+            data-tour-id="ProjectsTasksSection-Search"
             placeholder="Поиск по названию задачи"
             :data-testid="`ProjectsPage-Tasks-${scope}-Search`"
-            :data-tour-id="`ProjectsPage-Tasks-${scope}-Search`"
             :show-history="false"
             @choosed="setSearch"
             @enter="setSearch"
@@ -243,23 +253,34 @@ const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
 const sectionPreferences = useProjectsSectionPreferences();
 const dateColumns = [
-  { label: 'Дата начала работ', width: '116px', sortField: 'startDate' },
-  { label: 'Требуемое время готовности', width: '132px', sortField: 'dueDate' }
+  {
+    label: 'Дата начала работ',
+    width: '116px',
+    sortField: 'startDate',
+    tourId: 'StartDate'
+  },
+  {
+    label: 'Требуемое время готовности',
+    width: '132px',
+    sortField: 'dueDate',
+    tourId: 'DueDate'
+  }
 ] as const;
 const tableColumns = [
-  { label: 'Номер', width: '86px' },
-  { label: 'Задача', width: 'auto' },
-  { label: 'Приоритет', width: '124px' },
-  { label: 'Теги', width: '92px' },
+  { label: 'Номер', width: '86px', tourId: 'Number' },
+  { label: 'Задача', width: 'auto', tourId: 'Task' },
+  { label: 'Приоритет', width: '124px', tourId: 'Priority' },
+  { label: 'Теги', width: '92px', tourId: 'Tags' },
   ...dateColumns,
-  { label: 'Норма времени, мин', width: '108px' },
+  { label: 'Норма времени, мин', width: '108px', tourId: 'TimeNorm' },
   {
     label: 'Просрочка изготовления, ч',
     width: '125px',
-    sortField: 'productionDelay'
+    sortField: 'productionDelay',
+    tourId: 'ProductionDelay'
   },
-  { label: 'Исполнители', width: '100px' },
-  { label: 'Колонка', width: '120px' }
+  { label: 'Исполнители', width: '100px', tourId: 'Assignees' },
+  { label: 'Колонка', width: '120px', tourId: 'Column' }
 ] as const;
 const defaultSort: IPersonalTaskSort = {
   field: 'dueDate',

@@ -1,14 +1,13 @@
 <template>
   <ModalRight
     v-bind="props"
-    class="right-menu-modal"
+    class="right-menu-modal modal-contact"
     data-tour-id="ModalContact-Main"
     width="587px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadContact"
-    @unmount-support="startThisTour"
   >
     <div v-if="state.entity" class="contact-modal">
       <div
@@ -19,21 +18,32 @@
           class="contact-modal-content__heading"
           :data-testid="`${props.dataTestid}-Content-Heading`"
         >
-          <h3
-            v-if="!state.isEdit"
-            :data-testid="`${props.dataTestid}-ContentInformation-Title`"
+          <BaseTitle
+            :data-testid="`${props.dataTestid}-Content-Heading-Help`"
+            @unmount-support="startThisTour"
           >
-            Информация о контакте
-          </h3>
-          <h3
-            v-else-if="state.action === ActionsEnum.create"
-            :data-testid="`${props.dataTestid}-ContentCreation-Title`"
-          >
-            Создание нового контакта
-          </h3>
-          <h3 v-else :data-testid="`${props.dataTestid}-ContentEdit-Title`">
-            Редактирование контакта
-          </h3>
+            <span
+              v-if="!state.isEdit"
+              data-tour-id="ModalContact-Title"
+              :data-testid="`${props.dataTestid}-ContentInformation-Title`"
+            >
+              Информация о контакте
+            </span>
+            <span
+              v-else-if="state.action === ActionsEnum.create"
+              data-tour-id="ModalContact-Title"
+              :data-testid="`${props.dataTestid}-ContentCreation-Title`"
+            >
+              Создание нового контакта
+            </span>
+            <span
+              v-else
+              data-tour-id="ModalContact-Title"
+              :data-testid="`${props.dataTestid}-ContentEdit-Title`"
+            >
+              Редактирование контакта
+            </span>
+          </BaseTitle>
         </div>
         <div
           v-if="!state.isEdit"
@@ -42,6 +52,7 @@
         >
           <div
             class="short-information__information"
+            data-tour-id="ModalContact-Field-VvediteFio-1"
             :data-testid="`${props.dataTestid}-ShortInformation-Wrapper`"
           >
             <span
@@ -58,6 +69,7 @@
           </div>
           <div
             class="short-information__information"
+            data-tour-id="ModalContact-Field-VvediteDolzhnost-2"
             :data-testid="`${props.dataTestid}-ShortInformation-Position`"
           >
             <span
@@ -89,6 +101,7 @@
             <YCheckbox
               id="attention"
               v-model="state.entity.attention"
+              data-tour-id="ModalContact-Attention"
               :data-testid="`${props.dataTestid}-Checkbox-Attention`"
             />
           </div>
@@ -115,6 +128,7 @@
         <h4>Контактные данные</h4>
         <RequisiteTable
           v-model="state.entity.requisites"
+          data-tour-id="ModalContact-Requisites"
           :data-testid="`${props.dataTestid}-RequisiteTable`"
           :editable="state.isEdit"
         />
@@ -128,14 +142,16 @@
           :readonly="!state.isEdit"
         />
 
-        <h4>Компании</h4>
+        <h4 data-tour-id="ModalContact-Companies">Компании</h4>
         <AttachCompanyComponent
           v-model="state.entity.companies"
           :data-testid="`${props.dataTestid}-AttachCompany`"
           :editable="state.isEdit"
         />
       </div>
+    </div>
 
+    <template v-if="state.entity" #bottom>
       <div
         class="contact-modal__buttons"
         :data-testid="`${props.dataTestid}-Buttons`"
@@ -186,8 +202,12 @@
                 state.action === ActionsEnum.create ? 'create' : 'update'
               )
             "
-            data-tour-id="ModalContact-Button-Sozdat-5"
             :data-testid="`${props.dataTestid}-Button-Save`"
+            :data-tour-id="
+              state.action === ActionsEnum.create
+                ? 'ModalContact-Create'
+                : 'ModalContact-Save'
+            "
             @click="saveContact"
             >{{
               state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
@@ -195,7 +215,7 @@
           >
         </template>
       </div>
-    </div>
+    </template>
     <ModalConfirm
       :open="state.banDialogOpen"
       @unmount-close="state.banDialogOpen = false"
@@ -211,6 +231,7 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { modalContactTour } from './modal-contact.tour';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import { IModalContact } from '@/components/Contact/interfaces/interface';
@@ -434,20 +455,25 @@ const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
 <style scoped>
 @import url('@/assets/style/short-information.css');
 
+.modal-contact > :deep(.modal-yui-kit__modal-content > .modal-right__content) {
+  min-height: 100dvh;
+}
+
+.contact-modal__buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
 .right-menu-modal {
   & .contact-modal {
     width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    justify-content: space-between;
 
     & .contact-modal-content {
       width: 100%;
       display: grid;
       align-content: start;
-      min-height: calc(100vh - 161px);
       & .contact-modal-content__inputs {
         & .contact-modal-content__inputs__attention {
           display: inline-grid;
@@ -483,7 +509,7 @@ const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
           min-height: 30px;
         }
 
-        & > h3 {
+        & > :deep(.base-title > .base-title__title) {
           margin: 0;
           font-size: 20px;
           font-weight: 700;
@@ -513,19 +539,6 @@ const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
       & .contact-modal-content__textarea {
         margin-top: 7px;
       }
-    }
-
-    & .contact-modal__buttons {
-      position: sticky;
-      bottom: 30px;
-      box-shadow: 0 0 22px 0 #00000012;
-      padding: 15px;
-      background-color: var(--surface-overlay);
-      border-radius: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
     }
   }
 }

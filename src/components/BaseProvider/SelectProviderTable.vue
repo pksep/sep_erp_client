@@ -13,6 +13,7 @@
             >
               <div class="select-provider-table__wrapper">
                 <YCheckbox
+                  data-tour-id="SelectProviderTable-SelectAll"
                   size="small"
                   :model-value="isCheckedAll()"
                   @update:model-value="checked => checkFileAll(checked)"

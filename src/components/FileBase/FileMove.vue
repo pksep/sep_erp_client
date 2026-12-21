@@ -10,9 +10,19 @@
     @cancel.prevent="close"
     @close="close"
   >
-    <form class="file-move__form" :aria-busy="isSaving" @submit.prevent="save">
+    <form
+      class="file-move__form"
+      data-tour-id="FileMove-Main"
+      :aria-busy="isSaving"
+      @submit.prevent="save"
+    >
       <header class="file-move__heading">
-        <strong>Переместить</strong>
+        <BaseTitle
+          :data-testid="`${props.dataTestid}-Title`"
+          @unmount-support="startThisTour"
+        >
+          Переместить
+        </BaseTitle>
         <YButton
           aria-label="Закрыть окно переноса"
           class="file-move__close"
@@ -55,13 +65,19 @@
         <div v-else-if="loadError" class="file-move__message" role="alert">
           <span>{{ loadError }}</span>
           <YButton
+            data-tour-id="FileMove-Retry"
             size="small"
             :data-testid="`${props.dataTestid}-Retry`"
             @click.prevent="loadFolders"
             >Повторить</YButton
           >
         </div>
-        <fieldset v-else class="file-move__folders" :disabled="isSaving">
+        <fieldset
+          v-else
+          class="file-move__folders"
+          data-tour-id="FileMove-Folders"
+          :disabled="isSaving"
+        >
           <legend class="file-move__legend">Папка назначения</legend>
           <label
             v-for="folder in visibleFolders"
@@ -134,6 +150,7 @@
             resource: 'files.library',
             action: 'update'
           }"
+          data-tour-id="FileMove-Submit"
           size="little"
           :data-testid="`${props.dataTestid}-Submit`"
           :disabled="
@@ -156,6 +173,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { IconNameEnum, ScrollWrapper } from '@pksep/yui';
 import { isClientError } from '@pksep/reqi';
 import useDocuments from '@/api/documents';
+import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import { fileMoveTour } from './file-move.tour';
 import type { IFileFolder } from './interfaces/file-folder';
 import type { IFileMoveEmit, IFileMoveProps } from './interfaces/file-move';
 
@@ -163,6 +183,7 @@ const props = withDefaults(defineProps<IFileMoveProps>(), {
   dataTestid: 'FileMove'
 });
 const emit = defineEmits<IFileMoveEmit>();
+const { startThisTour } = useTour('file-move', fileMoveTour);
 const { fetchFolders } = useDocuments();
 const folders = ref<IFileFolder[]>([]);
 const selectedId = ref<number | null>(props.file.folder_id ?? null);

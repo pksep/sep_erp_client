@@ -59,6 +59,7 @@
 
             <UpComingTable
               class="modal-up-coming__table"
+              data-tour-id="ModalUpComing-Table"
               :data-testid="`${props.dataTestid}-Content-Block-Block-Table`"
               :items="state.waybill?.waybill_product || []"
               :selected-columns="selectedExcelColumns"

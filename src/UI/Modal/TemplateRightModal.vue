@@ -41,6 +41,7 @@
           >
             <YButton
               class="template-right-modal__button"
+              data-tour-id="TemplateRightModal-Cancel"
               type="outline"
               :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Cancel`"
               @click="unmountClose"
@@ -51,6 +52,7 @@
             <YButton
               v-permission-disabled="props.actionPermission"
               class="template-right-modal__button"
+              data-tour-id="TemplateRightModal-Save"
               :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Save`"
               :disabled="!isActiveAction"
               @click="unmountAction"

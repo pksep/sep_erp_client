@@ -5,16 +5,25 @@
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="handleClose"
-    @unmount-support="startThisTour"
   >
     <div
       class="modal-files-content"
       :data-testid="`${props.dataTestid}-Files-Content`"
     >
       <div class="modal-files-main">
-        <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
+        <BaseTitle
+          class="modal-base-files__title"
+          data-tour-id="ModalBaseFiles-Title"
+          :data-testid="`${props.dataTestid}-Files-Title`"
+          @unmount-support="startThisTour"
+        >
+          База файлов
+        </BaseTitle>
 
-        <div v-permission-disabled="FILE_LIBRARY_VIEW_PERMISSION">
+        <div
+          v-permission-disabled="FILE_LIBRARY_VIEW_PERMISSION"
+          data-tour-id="ModalBaseFiles-Library"
+        >
           <FileWindow
             in-modal
             :data-testid="`${props.dataTestid}-FileWindow`"
@@ -31,6 +40,7 @@
         >
           <thead
             class="table-yui-kit__thead"
+            data-tour-id="ModalBaseFiles-SelectedTable"
             :data-testid="`${props.dataTestid}-Table-Thead`"
           >
             <YHeadTableRow
@@ -66,7 +76,6 @@
 
               <YTableTh
                 class="table-yui-kit__th"
-                data-tour-id="ModalBaseFiles-Column-Stolbec4-4"
                 width="34px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
               />
@@ -110,10 +119,12 @@
                 <div class="modal-base-files__wrapper">
                   <YButton
                     v-permission-disabled="detachPermission"
-                    data-tour-id="ModalBaseFiles-Button-Deistvie1-1"
                     size="small"
                     type="ghost"
                     :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
+                    :data-tour-id="
+                      i === 0 ? 'ModalBaseFiles-RemoveSelected' : undefined
+                    "
                     @click="deleteFile(file.id)"
                   >
                     <YIcon
@@ -178,6 +189,7 @@ import { modalBaseFilesTour } from './modal-base-files.tour';
 
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
 import useDocuments from '@/api/documents';
@@ -270,11 +282,15 @@ const { startThisTour } = useTour('modal-base-files-tour', modalBaseFilesTour);
 </script>
 
 <style scoped>
-.modal-files h3 {
-  margin: 0;
+.modal-base-files__title {
+  --base-title-font-size: 20px;
+  width: fit-content;
   margin-bottom: 15px;
-  font-weight: bold;
-  font-size: 20px;
+
+  :deep(.base-title__title) {
+    font-weight: bold;
+    line-height: normal;
+  }
 }
 
 .modal-files {

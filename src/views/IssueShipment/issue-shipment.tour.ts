@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -76,8 +77,7 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Article"]' },
     content: {
       title: 'Артикул изделия',
-      description:
-        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем.'
+      description: tourActionDescriptions.shipmentProductArticle
     }
   },
   {
@@ -85,45 +85,42 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Наименование изделия',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование изделия. По нажатию открывается краткая информация.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityPies"]' },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество изделий в задаче на отгрузку.'
+      description: tourActionDescriptions.customerOrderRemainingQuantity
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityDays"]' },
     content: {
       title: 'Кол-во дней',
-      description:
-        'Количество календарных дней от даты заказа до даты плановой отгрузки.'
+      description: tourActionDescriptions.shipmentDaysFromOrder
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-RemainDays"]' },
     content: {
       title: 'Осталось дней',
-      description:
-        'Количество календарных дней от текущей даты до даты плановой отгрузки.'
+      description: tourActionDescriptions.shipmentDaysRemaining
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Main"]' },
     content: {
       title: 'Основание',
-      description:
-        'Документ, на основании которого создана задача на отгрузку. Нажмите на основание, чтобы открыть документ.'
+      description: tourActionDescriptions.shipmentTaskBasis
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Buyer"]' },
     content: {
       title: 'Покупатель',
-      description: 'Покупатель, для которого создана задача на отгрузку.'
+      description: tourActionDescriptions.shipmentTaskBuyer
     }
   },
   {
@@ -132,15 +129,14 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Уровень комплектации',
-      description:
-        'Средний процент покрытия потребности в комплектующих и материалах для количества из задачи на отгрузку. Для каждой позиции учитывается свободный остаток в пределах потребности.'
+      description: tourActionDescriptions.shipmentComplectationLevel
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-Status"]' },
     content: {
       title: 'Статус',
-      description: 'Текущий статус задачи на отгрузку.'
+      description: tourActionDescriptions.shipmentTaskStatus
     }
   },
   {
@@ -149,8 +145,7 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Дата требуемой готовности склада',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#warehouse-readines-date" target="_blank" rel="noopener noreferrer" class="link">Дата</a>, к которой изделие должно быть готово для передачи на склад.'
+      description: tourActionDescriptions.shipmentWarehouseReadinessDate
     }
   },
   {
@@ -159,7 +154,7 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Плановая дата отгрузки изделий по задаче.'
+      description: tourActionDescriptions.shipmentPlannedDate
     }
   },
   {
@@ -168,7 +163,7 @@ export const issueShipmentTour: TourStep[] = [
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'Фактическая дата отгрузки изделий по выполненной задаче.'
+      description: tourActionDescriptions.shipmentActualDate
     }
   },
   {
@@ -189,16 +184,14 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

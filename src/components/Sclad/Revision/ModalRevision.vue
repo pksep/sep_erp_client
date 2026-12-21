@@ -3,6 +3,7 @@
     v-bind="props"
     class="modal-revision"
     display-close-btn
+    :data-tour-id="props.open ? 'ModalRevision-Main' : undefined"
     @unmount-close="closeModal"
     @unmount-support="startThisTour"
   >

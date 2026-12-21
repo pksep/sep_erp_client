@@ -2,7 +2,6 @@
   <BasePage
     v-if="!props.modalOnly"
     data-testid="ProjectPage"
-    data-tour-id="ProjectPage-Main"
     :style="{
       '--task-board-sidebar-width': state.isBoardsPanelCollapsed
         ? '64px'
@@ -58,7 +57,7 @@
         v-model:tag-ids="filterState.tagIds"
         v-model:view="taskView"
         class="project-page__filters"
-        data-tour-id="ProjectPage-Filter-Filtr1-1"
+        view-tour-id="TaskBoardViewSwitch-Mode"
         :archived-boards="taskBoardStore.boardArchiveMode === 'archived'"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
@@ -84,7 +83,7 @@
           <button
             aria-label="Свернуть или развернуть панель досок"
             class="project-page__collapse-button"
-            data-tour-id="ProjectPage-Button-SvernutIliRazvernutPanelDosok-1"
+            data-tour-id="ProjectPage-ToggleBoardsPanel"
             type="button"
             @click="toggleBoardsPanel"
           >
@@ -114,7 +113,7 @@
                 v-permission-disabled="PROJECTS_PERMISSIONS.create"
                 class="project-page__add-board-button"
                 data-testid="ProjectPage-AddBoardBtn"
-                data-tour-id="ProjectPage-Button-DobavitDosku-2"
+                data-tour-id="ProjectPage-AddBoard"
                 size="small"
                 type="primary"
                 :class="{
@@ -135,6 +134,9 @@
               ref="boardsListRef"
               class="project-page__boards"
               data-testid="ProjectPage-Boards"
+              :data-tour-id="
+                boards.length ? 'ProjectPage-BoardList' : undefined
+              "
               @scroll.passive="handleBoardsScroll"
             >
               <button
@@ -142,6 +144,7 @@
                 aria-label="Все архивные задачи"
                 class="board-item board-item--overview"
                 data-testid="ProjectPage-ArchiveOverview"
+                data-tour-id="ProjectPage-ArchiveOverview"
                 title="Все архивные задачи"
                 type="button"
                 :aria-pressed="isArchiveOverview"
@@ -172,6 +175,11 @@
                   'board-item--active': selectedBoardId === board.id,
                   'board-item--drag-over': state.boardDropIndex === idx
                 }"
+                :data-tour-id="
+                  selectedBoardId === board.id && !state.isBoardsPanelCollapsed
+                    ? 'ProjectPage-SelectedBoard'
+                    : undefined
+                "
                 :draggable="
                   !state.isBoardsPanelCollapsed &&
                   canUpdateProjects &&
@@ -194,7 +202,6 @@
                       v-permission-disabled="PROJECTS_PERMISSIONS.update"
                       class="board-item__menu-btn"
                       data-testid="ProjectPage-BoardEdit"
-                      data-tour-id="ProjectPage-Button-Deistvie3-3"
                       @click.stop="openEditBoard(board)"
                     >
                       <YIcon
@@ -231,6 +238,7 @@
             <YButton
               class="project-page__archive-boards"
               data-testid="ProjectPage-ArchiveBoardsBtn"
+              data-tour-id="ProjectPage-BoardArchive"
               size="small"
               type="secondary"
               :aria-pressed="taskBoardStore.boardArchiveMode === 'archived'"
@@ -319,7 +327,7 @@
               v-if="!isArchiveOverview"
               class="project-page__empty-description"
             >
-              Создайте первую доску через кнопку «Добавить доску».
+              Кнопка «Добавить доску» открывает форму создания первой доски.
             </p>
           </div>
 
@@ -352,6 +360,9 @@
             <KanbanColumnHeader
               class="board-column__header"
               :count="getColumnDisplayCount(col.id)"
+              :data-tour-id="
+                state.isBoardLoading ? undefined : 'ProjectPage-ColumnHeader'
+              "
               :draggable="taskView === 'list' && canUpdateProjects"
               :editing="state.editingColumnId === col.id"
               :style="
@@ -379,12 +390,16 @@
                 <button
                   v-if="taskView === 'list'"
                   class="board-column__collapse"
-                  data-tour-id="ProjectPage-Button-Deistvie4-4"
                   type="button"
                   :aria-controls="`task-column-${col.id}`"
                   :aria-expanded="!collapsedColumnIds.has(col.id)"
                   :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
                   :data-testid="`ProjectPage-ColumnToggle-${col.id}`"
+                  :data-tour-id="
+                    state.isBoardLoading
+                      ? undefined
+                      : 'ProjectPage-ToggleColumn'
+                  "
                   @click.stop="toggleTaskColumn(col.id)"
                 >
                   <YIcon name="chevron-right" :height="16" :width="16" />
@@ -404,7 +419,6 @@
                 <input
                   ref="editColumnInput"
                   class="board-column__title-input"
-                  data-tour-id="ProjectPage-Field-Pole1-1"
                   :value="col.title"
                   @blur="
                     saveColumnTitle(
@@ -443,7 +457,11 @@
                   <button
                     class="board-column__action-btn"
                     data-testid="ProjectPage-ColumnMenu"
-                    data-tour-id="ProjectPage-Button-Deistvie5-5"
+                    :data-tour-id="
+                      state.isBoardLoading
+                        ? undefined
+                        : 'ProjectPage-ColumnMenu'
+                    "
                     @click.stop="toggleColumnMenu(col.id, $event)"
                   >
                     <YIcon name="more-vertical" :height="16" :width="16" />
@@ -451,7 +469,9 @@
                   <button
                     class="board-column__action-btn"
                     data-testid="ProjectPage-ColumnAdd"
-                    data-tour-id="ProjectPage-Button-Deistvie6-6"
+                    :data-tour-id="
+                      state.isBoardLoading ? undefined : 'ProjectPage-AddTask'
+                    "
                     :disabled="!canCreateInColumn(col.id)"
                     @click.stop="openCreateTask(col.id)"
                   >
@@ -464,7 +484,6 @@
             <!-- Popover настройки колонки -->
             <KanbanColumnSettings
               v-if="state.columnMenuId === col.id"
-              color-tour-id="ProjectPage-Button-DobavitKolonku-7"
               data-testid="ProjectPage-ColumnPopover"
               :color="col.color"
               :disabled="!canUpdateProjects"
@@ -527,6 +546,12 @@
                 <TaskCard
                   draggable="false"
                   :comment-counter="commentCounters.taskCounter(task.id)"
+                  :data-tour-id="
+                    state.isBoardLoading ||
+                    (taskView === 'list' && collapsedColumnIds.has(col.id))
+                      ? undefined
+                      : 'TaskCard-Preview'
+                  "
                   :prefix="projectPrefix"
                   :read-only="filterState.archive === 'archived'"
                   :subtask-counter="subtaskCounters[task.id]"
@@ -586,7 +611,6 @@
               v-model="state.newColumnTitle"
               class="board-column__add-input"
               data-testid="ProjectPage-AddColumnInput"
-              data-tour-id="ProjectPage-Field-NazvanieKolonki-2"
               placeholder="Название колонки"
               @blur="cancelAddColumn"
               @keydown.enter.prevent="confirmAddColumn"
@@ -598,6 +622,7 @@
               v-permission-disabled="PROJECTS_PERMISSIONS.create"
               class="board-column__add-btn"
               data-testid="ProjectPage-AddColumn"
+              data-tour-id="ProjectPage-AddColumn"
               @click="openAddColumn"
             >
               <YIcon
@@ -622,8 +647,7 @@
     @unmount-confirm="confirmDeleteColumn"
   >
     <template #title>Архивирование колонки</template>
-    Вы уверены, что хотите перенести колонку «{{ state.deletingColumnTitle }}» в
-    архив?
+    Перенести колонку «{{ state.deletingColumnTitle }}» в архив?
   </ModalConfirm>
 
   <!-- ModalConfirm удаления задачи -->
@@ -634,8 +658,7 @@
     @unmount-confirm="confirmDeleteTask"
   >
     <template #title>Архивирование задачи</template>
-    Вы уверены, что хотите перенести задачу №{{ state.deletingTaskNumber }} в
-    архив?
+    Перенести задачу №{{ state.deletingTaskNumber }} в архив?
   </ModalConfirm>
 
   <ModalConfirm
@@ -645,8 +668,8 @@
     @unmount-confirm="confirmDetachTask"
   >
     <template #title>Открепить Задачу</template>
-    Вы уверены, что хотите открепить задачу от родительской? После открепления
-    эта подзадача станет самостоятельной задачей
+    Открепить задачу от родительской? После открепления подзадача станет
+    самостоятельной задачей.
   </ModalConfirm>
   <ModalBoard
     data-testid="ProjectPage-CreateBoardModal"
@@ -3221,7 +3244,7 @@ const onTaskDrop = async (columnId: number) => {
   const draggedTask = state.draggedTask;
   if (!canMoveWithinBoard(draggedTask, columnId)) {
     onTaskDragEnd();
-    showWarning('У вас нет права переноса задачи между этими колонками');
+    showWarning('Недостаточно прав для переноса задачи между этими колонками.');
     return;
   }
   const columnTasks = getColumnTasks(columnId);

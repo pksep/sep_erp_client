@@ -25,6 +25,7 @@
         >
           <div
             class="modal-workers-for-izd__label"
+            data-tour-id="ModalWorkersForIzd-Designation"
             :data-testid="`${props.dataTestid}-Content-Info-Designation`"
           >
             <div
@@ -49,6 +50,7 @@
 
           <div
             class="modal-workers-for-izd__label"
+            data-tour-id="ModalWorkersForIzd-Name"
             :data-testid="`${props.dataTestid}-Content-Info-Name`"
           >
             <div
@@ -73,6 +75,7 @@
 
           <div
             class="modal-workers-for-izd__label"
+            data-tour-id="ModalWorkersForIzd-Ordered"
             :data-testid="`${props.dataTestid}-Content-Info-ShipmentCount`"
           >
             <div
@@ -92,6 +95,7 @@
 
           <div
             class="modal-workers-for-izd__label"
+            data-tour-id="ModalWorkersForIzd-Shipped"
             :data-testid="`${props.dataTestid}-Content-Info-CreateCount`"
           >
             <div
@@ -112,6 +116,7 @@
 
         <WorkersForIzdTable
           class="modal-workers-for-izd__table"
+          data-tour-id="ModalWorkersForIzd-OrdersTable"
           :archive-permission="archivePermission"
           :data-testid="`${props.dataTestid}-Content-Block-Table`"
           :orders="stateTable.items"

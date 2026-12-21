@@ -2,7 +2,6 @@
   <ModalRight
     class="calendar-meeting-modal"
     data-testid="CalendarPage-MeetingModal"
-    data-tour-id="CalendarMeetingModal-Main"
     :class="{
       'calendar-meeting-modal--date-empty': !form.date,
       'calendar-meeting-modal--time-empty': !form.startAt && !form.endAt,
@@ -11,9 +10,15 @@
       'calendar-meeting-modal--participants-single':
         form.participantKeys.length === 1
     }"
+    :data-tour-id="
+      open
+        ? event
+          ? 'CalendarMeetingModal-Edit'
+          : 'CalendarMeetingModal-Main'
+        : undefined
+    "
     :open="open"
     @unmount-close="emit('close')"
-    @unmount-support="startThisTour"
   >
     <form
       id="calendar-meeting-form"
@@ -22,13 +27,13 @@
       @submit.prevent
     >
       <div class="calendar-meeting-form__header">
-        <span
-          v-if="!event"
+        <BaseTitle
           class="calendar-meeting-form__header-title"
           data-testid="CalendarPage-MeetingModal-Header-Title"
+          @unmount-support="startThisTour"
         >
-          Создание встречи
-        </span>
+          {{ event ? 'Встреча' : 'Создание встречи' }}
+        </BaseTitle>
 
         <div v-if="event" class="calendar-meeting-form__header-actions">
           <YTooltip
@@ -40,7 +45,7 @@
               aria-label="Копировать ссылку на встречу"
               class="calendar-meeting-form__header-button"
               data-testid="CalendarPage-MeetingModal-EventLink-Copy"
-              data-tour-id="CalendarMeetingModal-Button-KopirovatSsylkuNaVstrechu-1"
+              data-tour-id="CalendarMeetingModal-CopyMeetingLink"
               type="button"
               @click="copyMeetingLink"
             >
@@ -75,8 +80,12 @@
             aria-label="Архивировать встречу"
             class="calendar-meeting-form__header-button"
             data-testid="CalendarPage-MeetingModal-Delete"
-            data-tour-id="CalendarMeetingModal-Button-UdalitVstrechu-2"
             type="button"
+            :data-tour-id="
+              permissionsStore.canRequirement(CALENDAR_PERMISSIONS.archive)
+                ? 'CalendarMeetingModal-Archive'
+                : undefined
+            "
             @click="deleteMeeting"
           >
             <svg
@@ -123,7 +132,7 @@
         v-model="form.title"
         class="calendar-meeting-form__title"
         data-testid="CalendarPage-MeetingModal-Title"
-        data-tour-id="CalendarMeetingModal-Field-NaimenovanieVstrechi-1"
+        data-tour-id="CalendarMeetingModal-Name"
         placeholder="Наименование встречи"
         :maxlength="MEETING_TITLE_MAX_LENGTH"
         @beforeinput="onMeetingTitleBeforeInput"
@@ -131,7 +140,10 @@
       />
 
       <div class="calendar-meeting-form__attributes">
-        <div class="calendar-meeting-form__attribute">
+        <div
+          class="calendar-meeting-form__attribute"
+          data-tour-id="CalendarMeetingModal-Date"
+        >
           <div class="calendar-meeting-form__label">
             <YIcon
               color="var(--text-secondary)"
@@ -150,7 +162,10 @@
           />
         </div>
 
-        <div class="calendar-meeting-form__attribute">
+        <div
+          class="calendar-meeting-form__attribute"
+          data-tour-id="CalendarMeetingModal-Time"
+        >
           <div class="calendar-meeting-form__label">
             <YIcon
               color="var(--text-secondary)"
@@ -185,7 +200,7 @@
               aria-label="Очистить время"
               class="calendar-meeting-form__time-clear"
               data-testid="CalendarPage-MeetingModal-Time-Clear"
-              data-tour-id="CalendarMeetingModal-Button-OchistitVremya-3"
+              data-tour-id="CalendarMeetingModal-ClearTime"
               :size="SizesEnum.little"
               :type="ButtonTypeEnum.ghost"
               @click="clearMeetingTime"
@@ -195,7 +210,10 @@
           </div>
         </div>
 
-        <div class="calendar-meeting-form__attribute">
+        <div
+          class="calendar-meeting-form__attribute"
+          data-tour-id="CalendarMeetingModal-Participants"
+        >
           <div class="calendar-meeting-form__label">
             <YIcon
               color="var(--text-secondary)"
@@ -216,7 +234,6 @@
             <YBaseFilter
               v-model="form.participantKeys"
               class="calendar-meeting-form__participants"
-              data-tour-id="CalendarMeetingModal-Filter-Filtr1-1"
               default-option="Не выбран"
               is-posible-to-clear
               is-search
@@ -240,7 +257,7 @@
               aria-label="Копировать ссылку на звонок"
               class="calendar-meeting-form__call-copy"
               data-testid="CalendarPage-MeetingModal-CallUrl-Copy"
-              data-tour-id="CalendarMeetingModal-Button-KopirovatSsylkuNaZvonok-4"
+              data-tour-id="CalendarMeetingModal-CopyCallLink"
               type="button"
               @click="copyMeetingCallUrl"
             >
@@ -268,7 +285,7 @@
           v-model="form.callUrl"
           class="calendar-meeting-form__call-input minor"
           data-testid="CalendarPage-MeetingModal-CallUrl"
-          data-tour-id="CalendarMeetingModal-Field-VstavteSsylku-2"
+          data-tour-id="CalendarMeetingModal-CallLink"
           placeholder="Вставьте ссылку"
         />
         <button
@@ -276,6 +293,7 @@
           aria-label="Сгенерировать ссылку на звонок"
           class="calendar-meeting-form__call-generate"
           data-testid="CalendarPage-MeetingModal-CallUrl-Generate"
+          data-tour-id="CalendarMeetingModal-GenerateCallLink"
           type="button"
           :aria-busy="isCallLinkGenerating"
           :disabled="isCallLinkGenerating"
@@ -315,7 +333,7 @@
           v-model="form.description"
           class="calendar-meeting-form__description-textarea"
           data-testid="CalendarPage-MeetingModal-Description"
-          data-tour-id="CalendarMeetingModal-Field-OpisanieVstrechi-3"
+          data-tour-id="CalendarMeetingModal-Description"
           placeholder="Описание встречи"
           type="minor"
         />
@@ -327,7 +345,7 @@
         <div class="calendar-meeting-form__actions-main">
           <YButton
             class="calendar-meeting-form__cancel-button"
-            data-tour-id="CalendarMeetingModal-Button-Otmenit-5"
+            data-tour-id="CalendarMeetingModal-Cancel"
             :size="SizesEnum.medium"
             :type="ButtonTypeEnum.outline"
             @click="emit('close')"
@@ -337,7 +355,7 @@
           <YButton
             v-permission-disabled="meetingSavePermission"
             class="calendar-meeting-form__submit-button"
-            data-tour-id="CalendarMeetingModal-Button-Sohranit-6"
+            :data-tour-id="submitTourId"
             :disabled="!isMeetingFormValid"
             :size="SizesEnum.medium"
             :type="ButtonTypeEnum.primary"
@@ -356,6 +374,7 @@ import { calendarMeetingModalTour } from './calendar-meeting-modal.tour';
 import { computed, reactive, ref, toRef, watch } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import type {
   CalendarMeetingTimeField,
   ICalendarMeetingForm,
@@ -398,6 +417,16 @@ const meetingParticipantsTooltip = computed(getMeetingParticipantsTooltip);
 const meetingSavePermission = computed(() =>
   props.event ? CALENDAR_PERMISSIONS.update : CALENDAR_PERMISSIONS.create
 );
+
+/** Подбирает шаг сохранения для доступного действия и режима формы. */
+const submitTourId = computed((): string | undefined => {
+  if (!permissionsStore.canRequirement(meetingSavePermission.value))
+    return undefined;
+
+  return props.event
+    ? 'CalendarMeetingModal-Save'
+    : 'CalendarMeetingModal-Create';
+});
 
 watch(toRef(props, 'open'), syncFormWhenOpened, { immediate: true });
 watch(toRef(props, 'event'), syncFormWhenEventChanges);
@@ -1399,12 +1428,17 @@ const { startThisTour } = useTour(
   margin-top: 15px;
 }
 
-.calendar-meeting-form__header-title {
+.calendar-meeting-form__header-title :deep(.base-title__title) {
   color: var(--text-secondary);
   font-family: var(--font-family);
   font-size: 16px;
   font-weight: 400;
   line-height: 20px;
+}
+
+.calendar-meeting-form__header-title :deep(.base-title__icon) {
+  width: 20px;
+  height: 20px;
 }
 
 .calendar-meeting-form__header-actions {

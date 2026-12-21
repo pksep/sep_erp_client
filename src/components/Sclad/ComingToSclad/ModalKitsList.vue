@@ -16,6 +16,7 @@
       <div class="modal-kits-list__main" :data-testid="`${dataTestid}-Main`">
         <KitsListTable
           class="modal-kits-list__table"
+          data-tour-id="ModalKitsList-Table"
           :data-testid="`${dataTestid}-Main-Table`"
           :kits="state.kits"
           :max-create-quantity

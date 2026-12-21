@@ -1,7 +1,7 @@
 <template>
   <BaseModal
     v-model="state.instrumentList"
-    title="Добавление Инструмента"
+    title="Добавление инструмента"
     :data-testid="props.dataTestid"
     :data-tour-id="props.open ? 'ModalBaseTool-Main' : undefined"
     :get-one="props.getOne"

@@ -9,7 +9,7 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Header"]' },
     content: {
       title: 'Настройки',
-      description: 'На этой странице вы можете изменить настройки приложения.'
+      description: 'Настройки приложения ERP.'
     }
   },
   {
@@ -60,7 +60,7 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Instrosn"]' },
     content: {
       title: 'База инструмента и оснастки',
-      description: 'Настройки типа и подтипа для инструментов и оснастки.'
+      description: 'Настройка типов и подтипов сущностей справочника.'
     }
   },
   {
@@ -74,8 +74,7 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Basetech"]' },
     content: {
       title: 'База непроизводственной техники и инвентаря',
-      description:
-        'Настройки типа и подтипа непроизводственной техники и инвентаря.'
+      description: 'Настройка типов и подтипов сущностей справочника.'
     }
   },
   {
@@ -97,6 +96,21 @@ export const settingsTour: TourStep[] = [
     content: {
       title: 'Роли пользователей',
       description: 'Настройка прав доступа для ролей пользователей в системе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-ChatAccess"]' },
+    content: {
+      title: 'Роли чата',
+      description:
+        'Открывает настройки персональных разрешений сотрудников для разделов чата.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-Apps"]' },
+    content: {
+      title: 'Приложения',
+      description: 'Открывает каталог приложений ERP, доступных по правам.'
     }
   },
   {
@@ -125,6 +139,22 @@ export const settingsTour: TourStep[] = [
     content: {
       title: 'История изменений',
       description: 'Просмотр журнала изменений в системе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-Notifications"]' },
+    content: {
+      title: 'Настройки уведомлений',
+      description:
+        'Открывает выбор событий ERP, по которым учётная запись получает уведомления.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SettingsPage-Link-Exceptions"]' },
+    content: {
+      title: 'Исключения',
+      description:
+        'Открывает настройки исключений для проверки обозначений и артикулов.'
     }
   }
 ];

@@ -1,69 +1,89 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Комплект отгрузки
+ * @title Комплектация заказа
  * @type Modal
  */
 export const modalComplectTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Main"]' },
+    attachTo: { element: '[data-tour-id="ModalComplect-ShipmentWindow"]' },
     content: {
-      title: 'Комплект отгрузки',
-      description: 'Основные элементы модального окна «Комплект отгрузки».'
+      title: 'Комплектация заказа',
+      description:
+        'В карточке комплектации показан состав комплекта для выбранной позиции заказа.'
+    },
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Element-1"]' },
+    attachTo: { element: '[data-tour-id="ModalComplect-ShipmentTable"]' },
+    content: {
+      title: 'Состав комплекта',
+      description:
+        'В таблице перечислены сущности, входящие в комплект, и их количество на весь заказ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalComplect-Column-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-Stolbec2-2"]' },
+    attachTo: { element: '[data-tour-id="ModalComplect-Column-Remove"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Удаление сущности',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Значок удаления в строке предназначен для исключения сущности из комплекта при редактировании.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Oboznachenie-3"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalComplect-Column-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности.'
+      description:
+        'Обозначение сущности. По нажатию открывается краткая информация.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalComplect-Column-Naimenovanie-4"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalComplect-Column-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Название текущей сущности.'
+      description:
+        'Наименование сущности. По нажатию открывается краткая информация.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Column-KolVo-5"]' },
+    attachTo: { element: '[data-tour-id="ModalComplect-Column-Quantity"]' },
     content: {
       title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
+      description:
+        'Количество сущности на весь заказ. В режиме редактирования здесь доступно поле ввода.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalComplect-Field-Pole1-1"]' },
-    content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalComplect-Button-Pechat-1"]' },
+    attachTo: { element: '[data-tour-id="ModalComplect-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printWithColumns
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalComplect-Excel"]' },
+    content: {
+      title: 'Экспорт в Excel',
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

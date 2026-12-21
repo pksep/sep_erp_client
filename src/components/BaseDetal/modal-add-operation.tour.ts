@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalAddOperation-Main"]';
@@ -14,7 +15,7 @@ export const modalAddOperationTour: TourStep[] = [
     content: {
       title: 'Операция технологического процесса',
       description:
-        'В этом окне можно добавить или изменить операцию, указать время и подобрать оборудование, инструмент и оснастку.'
+        'В карточке можно добавить или изменить операцию, указать время и подобрать позиции, необходимые для её выполнения.'
     }
   },
   {
@@ -24,7 +25,7 @@ export const modalAddOperationTour: TourStep[] = [
     content: {
       title: 'Тип операции',
       description:
-        'Выберите тип операции из справочника. По нему заполняются подготовительное и вспомогательное время и определяется способ расчёта начала работ.'
+        'Тип операции из справочника определяет подготовительное и вспомогательное время и способ расчёта начала работ.'
     }
   },
   {
@@ -63,7 +64,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Основное время, н.м.',
-      description: 'Укажите время выполнения основной работы по операции.'
+      description: 'Время выполнения основной работы по операции.'
     }
   },
   {
@@ -92,7 +93,7 @@ export const modalAddOperationTour: TourStep[] = [
     content: {
       title: 'Добавить оборудование',
       description:
-        'Открывает базу оборудования. Выберите нужное оборудование и подтвердите выбор.'
+        'Открывает базу оборудования для выбора оборудования операции.'
     }
   },
   {
@@ -184,8 +185,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Открывает выбор полей карточки для печати. Перед печатью сохраните операцию и её изменения.'
+      description: `${tourActionDescriptions.printWithColumns} Доступно после сохранения операции и её изменений.`
     }
   },
   {
@@ -194,8 +194,7 @@ export const modalAddOperationTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Открывает выбор полей для выгрузки карточки в Excel. Перед экспортом сохраните операцию и её изменения.'
+      description: `${tourActionDescriptions.exportWithColumns} Доступно после сохранения операции и её изменений.`
     }
   }
 ];

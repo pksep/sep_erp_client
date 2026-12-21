@@ -9,7 +9,8 @@ export const modalComplectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalComplectKit-Main"]' },
     content: {
       title: 'Передача на сборку',
-      description: 'Основные элементы модального окна «Передача на сборку».'
+      description:
+        'В карточке выбирают наборы для передачи на сборку и указывают получателя.'
     }
   },
   {

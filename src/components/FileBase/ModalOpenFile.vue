@@ -9,19 +9,20 @@
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-refresh="setState"
-    @unmount-support="startThisTour"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <section
       class="file-modal__content"
       :data-testid="`${props.dataTestid}-Content`"
     >
-      <h3
+      <BaseTitle
         class="file-modal__content__title"
+        data-tour-id="ModalOpenFile-Title"
         :data-testid="`${props.dataTestid}-Content-Title`"
+        @unmount-support="startThisTour"
       >
         Карточка файла
-      </h3>
+      </BaseTitle>
 
       <div
         class="file-modal__content__btns"
@@ -64,6 +65,7 @@
 
       <YPicture
         class="file-modal__content__picture"
+        data-tour-id="ModalOpenFile-Preview"
         :alt="state.name"
         :caption="
           state.typeFile?.get != 'img' ? `.${state.typeFile?.name}` : null
@@ -85,6 +87,7 @@
         </span>
         <span
           class="file-modal__content__file-name__content"
+          data-tour-id="ModalOpenFile-FileName"
           :data-testid="`${props.dataTestid}-FileContent-Content`"
         >
           {{ state.name + '.' + (state?.typeFile?.name || '') }}
@@ -112,7 +115,6 @@
           >Принадлежность</YButton
         >
         <YButton
-          data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"
           size="small"
           type="outline"
           disabled
@@ -127,6 +129,7 @@
       >
         <h4
           class="file-modal__info__title"
+          data-tour-id="ModalOpenFile-Details"
           :data-testid="`${props.dataTestid}-FileInfo-Title`"
         >
           Детальная информация
@@ -203,6 +206,8 @@
             </label>
             <span
               v-if="!state.isEdit"
+              class="file-modal__parameter-value"
+              data-tour-id="ModalOpenFile-Type"
               :data-testid="`${props.dataTestid}-ParametersBlock-TypeDocument`"
               >{{ state.typeDocument || '-' }}</span
             >
@@ -210,6 +215,7 @@
               v-else
               id="type"
               class="file-modal__info__block__select-type"
+              data-tour-id="ModalOpenFile-Type"
               :data-testid="`${props.dataTestid}-ParametersBlock-Dropdown`"
               :default-option="state.typeDocument"
               :options="Object.values(state.fileTypeMap)"
@@ -228,6 +234,8 @@
             </label>
             <span
               v-if="!state.isEdit"
+              class="file-modal__parameter-value"
+              data-tour-id="ModalOpenFile-Version"
               :data-testid="`${props.dataTestid}-Edit-Version`"
               >{{ state.version || '-' }}</span
             >
@@ -236,6 +244,7 @@
               id="version"
               v-model="state.version"
               class="minor basefile__modal-inputs__number"
+              data-tour-id="ModalOpenFile-Version"
               :data-testid="`${props.dataTestid}-InputNumber`"
               :min="props.parametrs.version"
             />
@@ -253,7 +262,8 @@
             </label>
             <span
               v-if="!state.isEdit"
-              class="file-modal__info__block__parameters__span"
+              class="file-modal__info__block__parameters__span file-modal__parameter-value"
+              data-tour-id="ModalOpenFile-Primary"
               :data-testid="`${props.dataTestid}-Parameters-Ava`"
               >{{ state.ava ? 'Да' : 'Нет' }}
             </span>
@@ -261,6 +271,7 @@
               v-else
               id="ava"
               v-model="state.ava"
+              data-tour-id="ModalOpenFile-Primary"
               size="big"
               :data-testid="`${props.dataTestid}-Parameters-CheckboxAva`"
             />
@@ -277,7 +288,8 @@
             </label>
             <span
               v-if="!state.isEdit"
-              class="file-modal__info__block__parameters__span"
+              class="file-modal__info__block__parameters__span file-modal__parameter-value"
+              data-tour-id="ModalOpenFile-Responsible"
               :data-testid="`${props.dataTestid}-ParametersResponsible-Name`"
               >{{ state.responsibleName || '-' }}</span
             >
@@ -285,7 +297,7 @@
               v-else
               v-model="defaultOptionResponsible"
               class="file-modal__info__block__parameters__responsible"
-              data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"
+              data-tour-id="ModalOpenFile-Responsible"
               default-option="Не выбран"
               title="Ответственный:"
               is-search
@@ -310,7 +322,7 @@
               v-model="state.description"
               class="minor file-modal__textarea"
               cols="30"
-              data-tour-id="ModalOpenFile-Field-Pole1-1"
+              data-tour-id="ModalOpenFile-Note"
               maxlength="250"
               rows="10"
               :data-testid="`${props.dataTestid}-Note-Textarea`"
@@ -403,6 +415,7 @@ import { watch } from 'vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import useFile from '@/extensions/file/use-file';
 import ModalRight from '@/UI/ModalRight.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import useDocuments from '@/api/documents';
 import { FILE_LIBRARY_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -762,11 +775,15 @@ const { startThisTour } = useTour('modal-open-file-tour', modalOpenFileTour);
 section.file-modal__content {
   display: grid;
   gap: 15px;
+}
 
-  & h3.file-modal__content__title {
-    margin: 0;
-    font-size: 20px;
+.file-modal__content__title {
+  --base-title-font-size: 20px;
+  width: fit-content;
+
+  :deep(.base-title__title) {
     font-weight: bold;
+    line-height: normal;
   }
 }
 
@@ -793,7 +810,8 @@ section.file-modal__content {
 
   & .file-modal__content__file-name__content {
     color: var(--text-primary);
-    width: 630px;
+    min-width: 0;
+    max-width: 630px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -802,6 +820,7 @@ section.file-modal__content {
 
 .file-modal__info {
   & .file-modal__info__title {
+    width: fit-content;
     font-size: 20px;
     margin: 5px 0 15px;
     font-weight: normal;
@@ -835,6 +854,14 @@ section.file-modal__content {
   & .file-modal__info__editing {
     justify-self: end;
   }
+}
+
+.file-modal__parameter-value {
+  justify-self: start;
+}
+
+.file-modal__info__block__parameters__responsible {
+  --width: fit-content;
 }
 
 .file-modal__info__block__select-type {
