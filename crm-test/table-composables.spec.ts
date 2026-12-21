@@ -189,19 +189,29 @@ describe('локальные данные таблиц без Pinia', () => {
     const first = useConsumptionScladTable();
     const second = useConsumptionScladTable();
     responses.push(
-      Response.json({ rows: [{ id: 1, waybill_id: 20 }], count: 2 }),
-      Response.json({ rows: [{ id: 2, waybill_id: 21 }], count: 2 }),
+      Response.json({ rows: [{ id: 1, waybill_id: 20 }], count: 81 }),
+      Response.json({ rows: [{ id: 2, waybill_id: 21 }], count: 81 }),
       Response.json({ message: 'Ошибка' }, { status: 503 })
     );
+    const viewport = document.createElement('div');
+    Object.defineProperties(viewport, {
+      clientHeight: { value: 100 },
+      scrollHeight: { value: 200 }
+    });
+    const scroll = (top: number): Promise<void> => {
+      viewport.scrollTop = top;
+      const event = new Event('scroll');
+      Object.defineProperty(event, 'target', { value: viewport });
+      return first.callPagination(event);
+    };
     await first.fetchConsumptions();
-    first.state.page = 1;
-    await first.fetchConsumptions();
+    await scroll(100);
     expect(first.state.items.map(row => row.id)).toEqual([1, 2]);
     expect(second.state.items).toEqual([]);
-    expect(await first.fetchConsumptions()).toBeNull();
+    await scroll(50);
+    await scroll(100);
     expect(first.state.items.map(row => row.id)).toEqual([1, 2]);
     expect(first.state.isErrorFetch).toBe(true);
-    first.clearPagination();
     responses.push(
       Response.json({ rows: [{ id: 3, waybill_id: 22 }], count: 1 })
     );

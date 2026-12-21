@@ -148,10 +148,11 @@
 
       <template v-else>
         <YTableRow
-          v-for="(mark, idx) of stateNew.items"
+          v-for="(mark, idx) of items"
           :key="mark.id"
           class="result-work__tr"
           data-testid="ResultWork-TbodyRow"
+          :data-table-page-row="mark.id"
         >
           <!-- popover -->
           <YTableTd
@@ -172,7 +173,7 @@
 
           <!-- № -->
           <YTableTd class="center" data-testid="ResultWork-TbodyRow-Number">
-            <span>{{ idx + 1 }}</span>
+            <span>{{ props.rowOffset + idx + 1 }}</span>
           </YTableTd>
 
           <!-- Табельный номер -->
@@ -207,6 +208,7 @@
               data-testid="ResultWork-TbodyRow-Image"
               :ava-alt="mark.entity?.name || 'Enitity Image'"
               :ava-path="mark.entity?.ava?.path"
+              :thumbnail-path="props.forPrint ? null : undefined"
             />
           </YTableTd>
 
@@ -361,7 +363,7 @@
         </YTableRow>
 
         <YTableRow
-          v-if="stateNew.items?.length"
+          v-if="items.length"
           class="result-work__tr result-work__tr_result"
           data-testid="ResultWork-TbodyRowTotal"
         >
@@ -384,7 +386,7 @@
         </YTableRow>
       </template>
 
-      <Teleport to="body">
+      <Teleport v-if="!props.forPrint" to="body">
         <ModalDescription
           :data-testid="`ResultWork-ModalDescription`"
           :open="stateNew.isShowDescriptionModal"
@@ -424,7 +426,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, reactive, watch } from 'vue';
+import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { toPascalCase } from '@/utils';
 import { $tt } from '@/utils/translate';
 
@@ -433,6 +435,7 @@ import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 import { ActionEntityTypes, ModelMarks } from '@pksep/zod-shared';
 import type {
   IResultWorkTableEmit,
+  IResultWorkTableItem,
   IResultWorkTableProps
 } from './interfaces/interfaces';
 import { getTimeFromMinute } from '@/utils/time';
@@ -440,7 +443,6 @@ import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { resultWorkItems } from '@/components/ResultWork/result-work-items';
-import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { ProductTypeEnum } from '@/utils/enums';
 import {
@@ -466,6 +468,7 @@ const ModalUserInfo = defineAsyncComponent(
 
 const props = withDefaults(defineProps<IResultWorkTableProps>(), {
   isErrorFetch: false,
+  rowOffset: 0,
   selectedColumns: () => new Set()
 });
 const emit = defineEmits<IResultWorkTableEmit>();
@@ -517,21 +520,6 @@ const isResultWorkSubHeaderSelected = (index: number): boolean => {
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const stateNew = reactive<{
-  items: (ModelMarks & {
-    entity?: {
-      id: number;
-      name: string;
-      designation: string;
-      articl: string;
-      attention: boolean;
-      description: string;
-      discontinued: boolean;
-      ava: {
-        path: string;
-      };
-    };
-    entityType?: string;
-  } & ITableItemPopover)[];
   searchValue: string;
   description: string;
   selectedUserId: number | null;
@@ -542,7 +530,6 @@ const stateNew = reactive<{
   isShowDetalModal: boolean;
   isShowDescriptionModal: boolean;
 }>({
-  items: [],
   searchValue: props.searchValue,
   description: '',
   selectedUserId: null,
@@ -558,44 +545,23 @@ const unmountPaginate = (value: boolean): void => {
   emit('unmount-paginate', value);
 };
 
-/** Добавляет действия строки без сериализации всех накопленных данных. */
-const initItems = (): void => {
-  if (!props.items || !Array.isArray(props.items)) return;
-
-  // Вложенные данные здесь только читаются; отдельная копия всей таблицы не нужна.
-  stateNew.items = props.items.map(item => {
-    const popover: ITableItemPopover = {
-      popover: [
-        {
-          value: 'Примечание',
-          function: () => {
-            openDescription(item.description);
-          }
-        }
-      ]
-    };
-    return {
-      ...item,
-      ...popover
-    };
-  });
-};
+/** Добавляет действие примечания только для текущих строк таблицы. */
+const items = computed<IResultWorkTableItem[]>(() =>
+  props.items.map(item => ({
+    ...item,
+    popover: [
+      {
+        value: 'Примечание',
+        function: (): void => openDescription(item.description)
+      }
+    ]
+  }))
+);
 
 watch(
   () => props.searchValue,
   () => {
     stateNew.searchValue = props.searchValue;
-  }
-);
-
-watch(
-  () => props.items,
-  () => {
-    initItems();
-  },
-  {
-    deep: true,
-    immediate: true
   }
 );
 

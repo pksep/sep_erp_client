@@ -235,9 +235,12 @@ const createExcelExportRequest = (
 const printPage = async (
   columnSelection: ReadonlySet<string>
 ): Promise<void> => {
+  const printable = await shipmentTableBlockRef.value?.prepareShipmentPrint();
+  if (!printable) return;
+
   await printTableSafely({
     columnSelection,
-    printable: 'issue-shipment',
+    printable,
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Задачи на отгрузку',

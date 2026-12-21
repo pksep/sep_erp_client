@@ -11,7 +11,8 @@ import type {
 export const useVirtualFileGrid = (
   files: Readonly<Ref<IFileImageCardFile[]>>,
   gridElement: Readonly<Ref<HTMLElement | null>>,
-  columnCount: Readonly<Ref<number>>
+  columnCount: Readonly<Ref<number>>,
+  rowOffset: Readonly<Ref<number>>
 ): IVirtualFileGrid => {
   // До первого измерения используем высоту существующей заглушки карточки.
   const rowHeight = ref(190);
@@ -21,6 +22,11 @@ export const useVirtualFileGrid = (
     end: Math.ceil((window.innerHeight * 2) / 200)
   });
   const pinnedIds = shallowRef<number[]>([]);
+  const viewportRows = shallowRef({ start: 0, end: 0 });
+  const visibleRange = computed(() => ({
+    start: viewportRows.value.start * columnCount.value,
+    end: viewportRows.value.end * columnCount.value
+  }));
   let frame: number | null = null;
   let stopGridResize: (() => void) | undefined;
   let stopCardResize: (() => void) | undefined;
@@ -34,7 +40,7 @@ export const useVirtualFileGrid = (
   let nextSlot = 0;
 
   const rowCount = computed((): number =>
-    Math.ceil(files.value.length / columnCount.value)
+    Math.ceil((rowOffset.value + files.value.length) / columnCount.value)
   );
 
   /** При удалении соседнего файла удерживаем тот же документ, а не старый индекс. */
@@ -53,11 +59,11 @@ export const useVirtualFileGrid = (
   const items = computed((): IVirtualFileGridItem[] => {
     const start = Math.min(
       files.value.length,
-      range.value.start * columnCount.value
+      Math.max(0, range.value.start * columnCount.value - rowOffset.value)
     );
     const end = Math.min(
       files.value.length,
-      range.value.end * columnCount.value
+      Math.max(0, range.value.end * columnCount.value - rowOffset.value)
     );
     const indices: number[] = [];
 
@@ -83,8 +89,10 @@ export const useVirtualFileGrid = (
     }
 
     const nextItems = new Map<number | string, IVirtualFileGridItem>();
-    const result = indices.map((index): IVirtualFileGridItem => {
-      const file = files.value[index];
+    const result = indices.map((localIndex): IVirtualFileGridItem => {
+      const file = files.value[localIndex];
+      // Индекс относительно всей выдачи сохраняет колонку и высоту после вытеснения.
+      const index = localIndex + rowOffset.value;
       const key = file.id ?? file.path;
       const previous = previousItems.get(key);
       const gridColumn = `${(index % columnCount.value) + 1} / ${(index % columnCount.value) + 2}`;
@@ -140,7 +148,8 @@ export const useVirtualFileGrid = (
     ]) {
       const index = getCardIndex(element);
 
-      const id = index !== null ? files.value[index]?.id : undefined;
+      const id =
+        index !== null ? files.value[index - rowOffset.value]?.id : undefined;
 
       if (id != null) pins.add(id);
     }
@@ -158,6 +167,17 @@ export const useVirtualFileGrid = (
     const screenHeight = window.innerHeight;
     const top = window.scrollY - gridTop;
     const step = rowHeight.value + rowGap.value;
+    const visibleStart = Math.max(0, Math.floor(top / step));
+    const visibleEnd = Math.max(
+      visibleStart,
+      Math.ceil((top + screenHeight) / step)
+    );
+
+    if (
+      viewportRows.value.start !== visibleStart ||
+      viewportRows.value.end !== visibleEnd
+    )
+      viewportRows.value = { start: visibleStart, end: visibleEnd };
 
     // Постоянное число строк покрывает три экрана с округлением наружу до целой строки.
     const bufferedStart = Math.floor((top - screenHeight) / step);
@@ -268,7 +288,7 @@ export const useVirtualFileGrid = (
     { flush: 'post' }
   );
 
-  watch([columnCount, () => files.value.length], measureGrid, {
+  watch([columnCount, rowOffset, () => files.value.length], measureGrid, {
     flush: 'post'
   });
 
@@ -300,5 +320,5 @@ export const useVirtualFileGrid = (
     stopBodyResize?.();
   });
 
-  return { items, gridStyle, restoreScrollPosition };
+  return { items, gridStyle, visibleRange, restoreScrollPosition };
 };
