@@ -5,7 +5,7 @@ import { normalizeWorkloadRange } from './workload-range';
 const STORAGE_KEY = 'production-workload-range';
 
 /** Восстанавливает календарный день без смещения часового пояса. */
-function readCalendarDate(value: unknown): Date | null {
+export function readWorkloadCalendarDate(value: unknown): Date | null {
   // Проверяем и формат, и существование дня, исключая нормализацию вроде 31 февраля.
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value))
     return null;
@@ -33,8 +33,8 @@ export function readWorkloadRange(): IRangeForDatePicker {
     )
       return emptyRange;
 
-    const start = readCalendarDate(stored.start);
-    const end = readCalendarDate(stored.end);
+    const start = readWorkloadCalendarDate(stored.start);
+    const end = readWorkloadCalendarDate(stored.end);
 
     if ((stored.start !== null && !start) || (stored.end !== null && !end))
       return emptyRange;

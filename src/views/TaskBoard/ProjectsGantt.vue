@@ -7,6 +7,7 @@
     <div class="projects-gantt__toolbar">
       <YButton
         data-testid="ProjectsGantt-Today"
+        data-tour-id="ProjectsGantt-Today"
         type="outline"
         @click="scrollToToday"
         >Сегодня</YButton
@@ -15,6 +16,7 @@
         v-model="selectedProjectId"
         class="projects-gantt__filter"
         data-testid="ProjectsGantt-ProjectFilter"
+        data-tour-id="ProjectsGantt-ProjectFilter"
         default-option="Все"
         title="Проект:"
         is-search
@@ -24,6 +26,7 @@
         v-model="selectedAssignees"
         class="projects-gantt__filter"
         data-testid="ProjectsGantt-AssigneeFilter"
+        data-tour-id="ProjectsGantt-AssigneeFilter"
         default-option="Все"
         title="Исполнители:"
         fixed-options
@@ -53,6 +56,7 @@
             <div
               v-if="item.row.kind === 'project'"
               class="projects-gantt__project"
+              data-tour-id="ProjectsGantt-Project"
               :class="{
                 'projects-gantt__project--first': item.index === 0,
                 'projects-gantt__project--last-rounded':
@@ -165,6 +169,7 @@
         ref="timelineRef"
         aria-label="Календарь задач"
         class="projects-gantt__timeline"
+        data-tour-id="ProjectsGantt-Timeline"
         tabindex="0"
         :class="{ 'projects-gantt__timeline--panning': isPanning }"
         @click.capture="suppressPanClick"

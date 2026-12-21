@@ -186,6 +186,7 @@
             action: 'view'
           }"
           data-testid="SettingsPage-Link-ChatAccess"
+          data-tour-id="SettingsPage-Link-ChatAccess"
           :to="{ name: 'chat-access' }"
         >
           <Card class="setting-card">
@@ -195,6 +196,7 @@
 
         <router-link
           data-testid="SettingsPage-Link-Apps"
+          data-tour-id="SettingsPage-Link-Apps"
           :to="{ name: 'settings-apps' }"
         >
           <Card class="setting-card">Приложения</Card>

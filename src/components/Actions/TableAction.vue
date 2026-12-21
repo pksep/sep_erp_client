@@ -89,6 +89,7 @@
             v-for="(action, idx) in props.actions"
             :key="action.id"
             class="table-action__row"
+            :data-table-page-row="action.id"
             :data-testid="`TableAction-${state.id}-row-${idx}`"
           >
             <!-- popover -->

@@ -1,6 +1,7 @@
 <template>
   <YModal
     class="base-modal"
+    :class="{ 'base-modal_standard-footer': props.standardFooter }"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
@@ -46,7 +47,7 @@
       <template v-else>
         <div
           v-if="state.list.length > 0 && !props.getOne"
-          class="table-yui-kit__border"
+          class="base-modal__selected-table table-yui-kit__border"
           data-tour-id="BaseModal-SelectedList"
           :class="{ 'production-queue-drag-enabled': canReorderSelectedRows }"
           :data-testid="`${props.dataTestid}-Table-Box`"
@@ -227,6 +228,7 @@
     </section>
     <div
       class="base-modal__section-button-return"
+      :class="{ 'modal-footer': props.standardFooter }"
       :data-testid="`${props.dataTestid}-Buttons-Return`"
     >
       <YButton
@@ -335,13 +337,6 @@ const enableSelectedRowsConfirmation = (): void => {
 
 const boxFileds = (title: string): boolean =>
   props.boxFields ? props.boxFields.includes(title) : true;
-
-watch(
-  () => props.openModal,
-  () => {
-    state.openModal = props.openModal;
-  }
-);
 
 watch(
   () => props.isDisabled,
@@ -548,16 +543,6 @@ const getUnitShorName = (id: number): string => {
   return $tt('unitDefignation', unit);
 };
 
-const initUnits = async (): Promise<void> => {
-  await edizmStore.getAllTypeEdizm();
-
-  const units = allTypeEdizm.value.find(
-    item => item.name === 'Quantitative units'
-  );
-
-  state.units = units?.edizm || [];
-};
-
 const initUnitsExistItems = (): void => {
   state.list.forEach(item => {
     item.availableUnits = state.units
@@ -575,21 +560,39 @@ const initUnitsExistItems = (): void => {
 
 watch(
   () => props.openModal,
-  async () => {
-    if (props.openModal) {
-      await initUnits();
-      // Окна спецификации получают свежую копию при создании. Не затираем локальные правки после загрузки единиц.
-      if (props.selectedRowOffset === undefined) {
-        state.list = JSON.parse(JSON.stringify(props.list));
-      }
-      setIgnoreIdsList();
-      initUnitsExistItems();
-    }
-  }
+  async (isOpen, _, onCleanup): Promise<void> => {
+    state.openModal = isOpen;
+    if (!isOpen) return;
+
+    // Возвращаем список к исходным данным до загрузки единиц измерения.
+    state.list = JSON.parse(JSON.stringify(props.list));
+    state.oldList = JSON.parse(JSON.stringify(props.list));
+    state.isDisabledAdd = true;
+
+    let active = true;
+
+    onCleanup((): void => {
+      // Ответ от предыдущего открытия не должен менять текущий список.
+      active = false;
+    });
+
+    await edizmStore.getAllTypeEdizm();
+
+    if (!active) return;
+
+    state.units =
+      allTypeEdizm.value.find(item => item.name === 'Quantitative units')
+        ?.edizm ?? [];
+    setIgnoreIdsList();
+    initUnitsExistItems();
+  },
+  { immediate: true }
 );
 </script>
 
 <style scoped>
+@import url('@/assets/style/modal-footer.css');
+
 .base-modal {
   min-height: 100vh;
   overflow-y: scroll;
@@ -669,21 +672,29 @@ table {
 }
 
 .base-modal__section-button-return {
-  position: sticky;
-  bottom: 30px;
   display: grid;
   place-content: center;
-  z-index: 5;
   grid-auto-flow: column;
+  gap: 20px;
+}
+
+.base-modal__section-button-return:not(.modal-footer) {
+  position: sticky;
+  bottom: 30px;
+  z-index: 5;
   background: var(--surface-overlay);
   box-shadow: 0px 0px 22px 0px #00000012;
   border-radius: 10px;
   padding: 15px;
-  gap: 20px;
 }
 
-:is([data-theme='dark'], .theme-dark) .base-modal__section-button-return {
+:is([data-theme='dark'], .theme-dark)
+  .base-modal__section-button-return:not(.modal-footer) {
   border: 0.5px solid var(--border-table);
+}
+
+.base-modal_standard-footer > :deep(.modal-yui-kit__modal-content) {
+  min-height: 100dvh;
 }
 
 .table-yui-kit__border {

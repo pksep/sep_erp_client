@@ -17,7 +17,7 @@ export const operationTehPageTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTehPage-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер операции в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -28,7 +28,7 @@ export const operationTehPageTour: TourStep[] = [
     content: {
       title: 'Наименование операции',
       description:
-        'Наименование типа операции. Нажмите на строку, чтобы выбрать операцию для редактирования или архивации.'
+        'Наименование типа операции. Нажатие на строку выбирает операцию для редактирования или архивации.'
     }
   },
   {
@@ -83,18 +83,7 @@ export const operationTehPageTour: TourStep[] = [
     content: {
       title: 'Прочие параметры',
       description:
-        'В этой группе указаны признаки ЧПУ и резки, ответственные лица и метод расчёта начала работ.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersChpu-8"]'
-    },
-    content: {
-      title: 'С ЧПУ',
-      description:
-        'Флажок обозначает операции на оборудовании с числовым программным управлением.'
+        'В этой группе указаны признаки резки, ответственные лица и метод расчёта начала работ.'
     }
   },
   {
@@ -144,7 +133,7 @@ export const operationTehPageTour: TourStep[] = [
     content: {
       title: 'Создать',
       description:
-        'Открывает форму создания нового типа операции. Укажите наименование, настройте параметры и нажмите «Сохранить».'
+        'Открывает форму создания типа операции с полями наименования и параметров.'
     }
   },
   {
@@ -154,7 +143,7 @@ export const operationTehPageTour: TourStep[] = [
     content: {
       title: 'Редактировать',
       description:
-        'Выберите операцию в таблице и откройте форму редактирования. Измените параметры и нажмите «Сохранить».'
+        'Открывает форму редактирования параметров выбранной операции.'
     }
   },
   {

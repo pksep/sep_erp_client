@@ -1,51 +1,71 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Доска проекта
+ * @title Создание доски
  * @type Modal
  */
 export const modalBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalBoard-Main"]' },
     content: {
-      title: 'Доска проекта',
-      description: 'Основные элементы модального окна «Доска проекта».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalBoard-Field-Pole1-1"]' },
-    content: {
-      title: 'Поле 1',
-      description: 'Поле «Поле 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalBoard-MembersFilter"]' },
-    content: {
-      title: 'Участники доски',
+      title: 'Создание доски',
       description:
-        'Выберите участников из состава проекта. Для новой доски по умолчанию выбраны все участники проекта.'
+        'В карточке новой доски задают её наименование, участников и период выполнения.'
+    },
+    options: { overlay: { padding: 0 }, scrollToStep: { enabled: false } }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalBoard-Main"] [data-tour-id="ModalBoard-Name"]'
+    },
+    content: {
+      title: 'Наименование',
+      description:
+        'Обязательное название, под которым доска отображается в списке досок проекта.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalBoard-Button-Otmenit-1"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="ModalBoard-Main"] [data-tour-id="ModalBoard-Members"]'
+    },
+    content: {
+      title: 'Участники',
+      description:
+        'Состав участников доски можно изменить. По умолчанию выбраны все участники проекта.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalBoard-Main"] [data-tour-id="ModalBoard-Period"]'
+    },
+    content: {
+      title: 'Период выполнения',
+      description:
+        'Дата начала и дата окончания работы по доске. По умолчанию указана текущая дата начала, дату окончания можно оставить пустой.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalBoard-Main"] [data-tour-id="ModalBoard-Cancel"]'
+    },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает форму без создания доски.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ModalBoard-Button-Sohranit-2"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="ModalBoard-Main"] [data-tour-id="ModalBoard-Create"]'
+    },
     content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ModalBoard-Button-Udalit-3"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
+      title: 'Создать',
+      description:
+        'Создаёт доску в текущем проекте и открывает её. Если уже выбрана доска, её колонки копируются в новую.'
     }
   }
 ];

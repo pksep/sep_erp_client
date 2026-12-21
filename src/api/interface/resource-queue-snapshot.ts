@@ -10,6 +10,7 @@ export interface ResourceQueueRef {
 
 /** Только исходные даты строк; остальная таблица по-прежнему загружается постранично. */
 export interface ResourceQueueTableRow extends ResourceQueueRef {
+  external?: true;
   startTime?: Date | string | null;
   calculatedCreateTime?: Date | string | null;
   calendar?: HolidayConfig;
@@ -45,6 +46,7 @@ export interface ResourceQueueSnapshot extends ResourceQueueScope {
   tasks?: ResourceQueueTask[];
   dailyWorkMinutes?: Record<string, number>;
   hasResettableChanges?: boolean;
+  hasFormableOperations?: boolean;
   /** С source — её настройки; без source — ручные или неоднозначные настройки очереди. */
   sourceHasResettableChanges?: boolean;
   dateReferences?: ResourceQueueSnapshot['items'];
@@ -60,7 +62,12 @@ export interface ResourceQueuePreview extends ResourceQueueScope {
 export interface ResourceQueueMove extends ResourceQueueScope {
   source: ResourceQueueRef;
   after: ResourceQueueRef | null;
-  displayTarget?: { ref: ResourceQueueRef; placement: 'before' | 'after' };
+  displayTarget?: {
+    ref: ResourceQueueRef;
+    placement: 'before' | 'after';
+    placeInWindow?: true;
+    equipmentId?: number;
+  };
   revision: number;
 }
 
@@ -86,8 +93,11 @@ export interface ResourceQueueDrag {
   placement: 'before' | 'after';
   /** При относительном начале соседняя работа задаёт место среди автоматических работ. */
   relativeTarget?: boolean;
-  /** Сосед отображается у пользователя, но планируется на оборудовании. */
+  /** Сосед планируется в другой очереди. */
   externalTarget?: boolean;
+  /** Правая граница окна, если видимая цель находится внутри него. */
+  windowTarget?: ResourceQueueRef;
+  equipmentId?: number;
   /** Видимые строки после переноса задают место вставки и сразу отображаются в таблице. */
   order?: ResourceQueueRef[];
 }

@@ -6,23 +6,30 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalNeedShipmentsToScladTour: TourStep[] = [
   {
-    attachTo: {
-      element: '[data-tour-id="ModalNeedShipmentsToSclad-Main"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalNeedShipmentsToSclad-Main"]' },
     content: {
       title: 'Принадлежность',
       description:
-        'Показывает, в какие сущности входит выбранная позиция и сколько её требуется по заказам склада.'
+        'В карточке показаны родительские позиции и количество выбранной позиции, необходимое для заказов склада.'
+    },
+    options: {
+      popper: {
+        placement: 'bottom-start',
+        modifiers: [
+          {
+            name: 'preventOverflow',
+            options: { altAxis: true, padding: 16, tether: false }
+          }
+        ]
+      }
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalNeedShipmentsToSclad-Name"]'
-    },
+    attachTo: { element: '[data-tour-id="ModalNeedShipmentsToSclad-Name"]' },
     content: {
       title: 'Выбранная позиция',
       description:
-        'Название позиции, для которой показана принадлежность. Нажмите значок рядом с названием, чтобы скопировать его.'
+        'Наименование позиции. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -32,23 +39,31 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
     content: {
       title: 'Обозначение выбранной позиции',
       description:
-        'Обозначение позиции, для которой открыто окно. Нажмите значок рядом с обозначением, чтобы скопировать его.'
+        'Обозначение выбранной позиции. Значок копирования позволяет скопировать текст.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Element-1"]'
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-ParentsTable"]'
+    },
+    content: {
+      title: 'Потребность по заказам склада',
+      description:
+        'Таблица показывает, какие родительские сущности содержат выбранную сущность и сколько заказано по каждой из них.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-Element-1"]'
     },
     content: {
       title: '№',
-      description: 'Порядковый номер сущности.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Stolbec2-2"]'
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-Stolbec2-2"]'
     },
     content: {
       title: 'Меню действий',
@@ -57,87 +72,84 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Tip-3"]'
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-Tip-3"]'
     },
     content: {
       title: 'Тип',
-      description: 'Тип сущности, в которую входит выбранная позиция.'
+      description:
+        'Тип позиции из строки. ИЗД обозначает изделие, СБ — сборочную единицу, Д — деталь.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Oboznachenie-4"]'
+        '[data-tour-id="ModalNeedShipmentsToSclad-Column-Oboznachenie-4"]'
     },
     content: {
       title: 'Обозначение',
       description:
-        'Обозначение сущности, в которую входит выбранная позиция. Нажмите обозначение, чтобы открыть её карточку.'
+        'Обозначение позиции. По нажатию на обозначение открывается карточка.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Naimenovanie-5"]'
+        '[data-tour-id="ModalNeedShipmentsToSclad-Column-Naimenovanie-5"]'
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование сущности, в которую входит выбранная позиция.'
+      description: 'Наименование позиции.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-KolVo-6"]'
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-KolVo-6"]'
     },
     content: {
       title: 'Кол-во',
       description:
-        'Количество сущностей по заказам покупателей и заказам склада. Значения приведены отдельно в столбцах «ЗП» и «ЗС».'
+        'Группа столбцов с количеством по заказам покупателей («ЗП») и заказам склада («ЗС»).'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Zp-9"]'
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-Zp-9"]'
     },
     content: {
       title: 'ЗП',
-      description: 'Количество сущности из строки, заказанное покупателями.'
+      description: 'Количество позиции из строки по заказам покупателей.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-Zs-10"]'
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-Zs-10"]'
     },
     content: {
       title: 'ЗС',
       description:
-        'Количество сущности из строки, заказанное складом у производства.'
+        'Количество позиции из строки, заказанное складом у производства.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-PotrebnostNa1Sht-7"]'
+        '[data-tour-id="ModalNeedShipmentsToSclad-Column-PotrebnostNa1Sht-7"]'
     },
     content: {
       title: 'Потребность на 1 шт',
       description:
-        'Сколько выбранной сущности требуется на одну штуку позиции из строки. Для материала потребность показана в его единицах измерения.'
+        'Количество выбранной сущности на одну штуку родительской сущности. Для материала количество показано в его единицах измерения.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalNeedShipmentsToSclad-Main"] [data-tour-id="ModalNeedShipmentsToSclad-Column-ItogoPoZakazamSklada-8"]'
+        '[data-tour-id="ModalNeedShipmentsToSclad-Column-ItogoPoZakazamSklada-8"]'
     },
     content: {
       title: 'Итого по заказам склада',
       description:
-        'Общая потребность в выбранной сущности: потребность на одну штуку умножается на количество по заказам склада.'
+        'Потребность на одну штуку, умноженная на количество позиции из строки по заказам склада.'
     }
   }
 ];

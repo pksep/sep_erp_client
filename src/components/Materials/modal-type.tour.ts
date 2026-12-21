@@ -1,13 +1,17 @@
 ﻿import type { TourStep } from '@/stores/onboarding';
 import { DOCUMENTATION_URL } from '@/utils/constants/env';
 
+/**
+ * @title Тип материала
+ * @type Modal
+ */
 export const modalTypeTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalType-Main"]' },
     content: {
       title: 'Тип материала',
       description:
-        'В этом модальном окне настраивается тип материала, формула расчета массы и характеристики заготовки.'
+        'В карточке типа материала задают формулу расчёта массы и характеристики заготовки.'
     }
   },
   {

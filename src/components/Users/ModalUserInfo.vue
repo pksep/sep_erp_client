@@ -10,22 +10,31 @@
     @unmount-refresh="loadUser"
     @unmount-support="startThisTour"
   >
-    <template #title> Информация о пользователе </template>
+    <template #title>
+      <span data-tour-id="ModalUserInfo-Title">Информация о пользователе</span>
+    </template>
     <template #default v-if="state.user">
       <div class="modal-user-info-block">
         <AvatarBlock
+          data-tour-id="ModalUserInfo-Avatar"
           :alt="state.user.initial"
           :is-edit="false"
           :url="state.user.image"
           :width="125"
         />
 
-        <div>
-          <div class="modal-user-info-block__inital">
+        <div class="modal-user-info-block__details">
+          <div
+            class="modal-user-info-block__initial"
+            data-tour-id="ModalUserInfo-Name"
+          >
             {{ state.user.initial }}
           </div>
 
-          <div class="modal-user-info-block__online">
+          <div
+            class="modal-user-info-block__online"
+            data-tour-id="ModalUserInfo-LastOnline"
+          >
             Был в сети:
             {{
               getLocalDateAndTime(
@@ -34,7 +43,10 @@
               )
             }}
           </div>
-          <div class="modal-user-info-block__role">
+          <div
+            class="modal-user-info-block__role"
+            data-tour-id="ModalUserInfo-Position"
+          >
             <span>Должность: </span>{{ state.user.role.name }}
           </div>
         </div>
@@ -42,21 +54,24 @@
 
       <h3 class="modal-user-info__contact-label">Контактные данные</h3>
 
-      <UserContactInfo>
-        <UserRowInfo :is-show-delete="false">
+      <UserContactInfo data-tour-id="ModalUserInfo-Contacts">
+        <UserRowInfo
+          data-tour-id="ModalUserInfo-PersonnelNumber"
+          :is-show-delete="false"
+        >
           <template #title>Табельный номер</template>
 
           <template #default>{{ state.user.tabel }}</template>
         </UserRowInfo>
-        <UserRowInfo :is-show-delete="false">
+        <UserRowInfo data-tour-id="ModalUserInfo-Login" :is-show-delete="false">
           <template #title>Логин</template>
 
           <template #default>{{ state.user.login }}</template>
         </UserRowInfo>
-        <UserRowInfo :is-show-delete="false">
+        <UserRowInfo data-tour-id="ModalUserInfo-Phone" :is-show-delete="false">
           <template #title>Телефон</template>
 
-          <template #default>{{ state.user.requisites[0].value }}</template>
+          <template #default>{{ state.user.requisites?.[0]?.value }}</template>
         </UserRowInfo>
         <UserRowInfo :is-show-delete="false">
           <template #title>{{
@@ -67,15 +82,18 @@
             formatWorkPhone(workPhone) ?? workPhone
           }}</template>
         </UserRowInfo>
-        <UserRowInfo :is-show-delete="false">
+        <UserRowInfo data-tour-id="ModalUserInfo-Email" :is-show-delete="false">
           <template #title>Эл. почта</template>
 
-          <template #default>{{ state.user.requisites[1].value }}</template>
+          <template #default>{{ state.user.requisites?.[1]?.value }}</template>
         </UserRowInfo>
-        <UserRowInfo :is-show-delete="false">
+        <UserRowInfo
+          data-tour-id="ModalUserInfo-Telegram"
+          :is-show-delete="false"
+        >
           <template #title>Телеграм</template>
 
-          <template #default>{{ state.user.requisites[2].value }}</template>
+          <template #default>{{ state.user.requisites?.[2]?.value }}</template>
         </UserRowInfo>
       </UserContactInfo>
     </template>
@@ -152,6 +170,7 @@ const loadUser = async (): Promise<void> => {
       id: props.id,
       attributes: [
         'id',
+        'initial',
         'tabel',
         'login',
         'last_online',
@@ -207,31 +226,35 @@ const { startThisTour } = useTour('modal-user-info-tour', modalUserInfoTour);
 .modal-user-info-block {
   display: flex;
   gap: 20px;
+}
 
-  & .modal-user-info-block__inital {
+.modal-user-info-block__details {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.modal-user-info-block__initial {
+  color: var(--text-brand);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal-user-info-block__online {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.modal-user-info-block__role {
+  margin-top: 10px;
+  font-size: 18px;
+  color: var(--text-primary);
+
+  & > span {
     color: var(--text-brand);
-    font-size: 20px;
-    font-weight: 700;
-    height: 20px;
-  }
-
-  & .modal-user-info-block__online {
-    margin-top: 10px;
-    color: var(--text-secondary);
-    font-size: 16px;
-    height: 19px;
-  }
-
-  & .modal-user-info-block__role {
-    margin-top: 10px;
-    font-size: 20px;
-    height: 22px;
-    font-size: 18px;
-    color: var(--text-primary);
-
-    & > span {
-      color: var(--text-brand);
-    }
   }
 }
 

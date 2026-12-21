@@ -73,9 +73,10 @@
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
+            :row-offset="stateTable.rowOffset"
             :search-value="stateTable.searchString"
             :type="IzdType.cbed"
-            @unmount-refresh="unmountRefresh"
+            @unmount-refresh="retryComplects"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
             @unmount-sort="unmountChangeSortTh"
@@ -112,6 +113,7 @@ const initialParentIds = parseInitialParentIds(props.parentIds);
 
 const {
   fetchComplects,
+  retryComplects,
   state: stateTable,
   callPagination,
   unmountParent,
@@ -159,17 +161,6 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
       stateTable.stockIds = ids;
       break;
   }
-};
-
-/**
- * Повторно загружает текущую страницу комплектации сборочных единиц.
- */
-const unmountRefresh = async (): Promise<void> => {
-  // Показываем skeleton до завершения повторного запроса.
-  stateTable.loader = true;
-
-  // Повторяем запрос с сохраненными фильтрами, сортировкой и страницей.
-  await fetchComplects();
 };
 
 onMounted(async () => {

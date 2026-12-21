@@ -1,17 +1,19 @@
 <template>
-  <YModal
-    class="modal-contacts right-menu-modal"
+  <ModalRight
+    class="modal-contacts"
     data-tour-id="ModalListContact-Main"
-    :data-testid="`${props.dataTestid}`"
+    width="100%"
+    :data-testid="props.dataTestid"
     :open="state.openModal"
-    @close="closeModal"
-    @unmount-support="startThisTour"
+    @unmount-close="closeModal"
   >
-    <div
-      class="modal-contacts-content"
-      :data-testid="`${props.dataTestid}-Content`"
-    >
-      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Контакты</h3>
+    <div class="modal-contacts-content">
+      <BaseTitle
+        :data-testid="`${props.dataTestid}-Content-Title`"
+        @unmount-support="startThisTour"
+      >
+        <span data-tour-id="ModalListContact-Title">Контакты</span>
+      </BaseTitle>
 
       <SelectContactTable
         :data-testid="`${props.dataTestid}-SelectContactTable`"
@@ -19,13 +21,14 @@
         @select="selectContact"
       />
 
-      <div style="width: 820px">
+      <div class="modal-contacts__selected">
         <YTable
           v-if="state.selectedContacts.length > 0"
+          data-tour-id="ModalListContact-Selected"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #colspan>
-            <col style="width: 765px" />
+            <col />
             <col style="width: 50px" />
           </template>
           <template #head>
@@ -68,10 +71,14 @@
                 @click="unselect(contact.id)"
               >
                 <YButton
-                  data-tour-id="ModalListContact-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
+                  :data-tour-id="
+                    contact.id === state.selectedContacts[0]?.id
+                      ? 'ModalListContact-Remove'
+                      : undefined
+                  "
                 >
                   <YIcon name="delete-small" style="color: red" />
                 </YButton>
@@ -80,10 +87,10 @@
           </template>
         </YTable>
       </div>
-      <div
-        class="base-modal__footer"
-        :data-testid="`${props.dataTestid}-Footer`"
-      >
+    </div>
+
+    <template #bottom>
+      <div :data-testid="`${props.dataTestid}-Footer`">
         <p
           v-if="props.single && state.selectedContacts.length > 1"
           role="alert"
@@ -91,7 +98,7 @@
           Выберите один контакт.
         </p>
         <div
-          class="base-modal__section-button-return"
+          class="modal-contacts__buttons"
           :data-testid="`${props.dataTestid}-Button-Section`"
         >
           <YButton
@@ -115,11 +122,13 @@
           </YButton>
         </div>
       </div>
-    </div>
-  </YModal>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import { modalListContactTour } from './modal-list-contact.tour';
 /**
  * [TemplateDiscovery]:
@@ -128,7 +137,7 @@ import { modalListContactTour } from './modal-list-contact.tour';
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { onMounted, reactive } from 'vue';
+import { onBeforeUnmount, onMounted, reactive } from 'vue';
 import SelectContactTable from '@/components/Contact/SelectContactTable.vue';
 import { ModelContact } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -170,10 +179,18 @@ const unmountContacts = (): void => {
 
 /** Закрывает окно без изменения справочника. */
 const closeModal = (): void => {
+  // ModalRight также сообщает о закрытии при удалении компонента.
+  if (!state.openModal) return;
+
   state.openModal = false;
 
   emits('unmount');
 };
+
+onBeforeUnmount((): void => {
+  // При удалении окна родителем событие отмены больше не требуется.
+  state.openModal = false;
+});
 
 onMounted(async () => {
   state.selectedContacts = props.defaultContacts;
@@ -189,15 +206,14 @@ const { startThisTour } = useTour(
 <style scoped>
 .modal-contacts {
   width: 1123px;
-  height: 100%;
   overflow-y: scroll;
 
   & .modal-contacts-content {
     display: grid;
-    justify-items: left;
+    grid-template-columns: minmax(0, 1fr);
     gap: 15px;
 
-    & > h3 {
+    & > :deep(.base-title > .base-title__title) {
       margin: 0;
       font-size: 20px;
       font-weight: 700;
@@ -213,31 +229,27 @@ const { startThisTour } = useTour(
   }
 }
 
-:deep(.modal-yui-kit__modal-content) {
-  padding: 30px;
+.modal-contacts__selected {
+  width: min(820px, 100%);
+
+  :deep(.table__table) {
+    width: 100%;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+}
+
+.modal-contacts > :deep(.modal-yui-kit__modal-content > .modal-right__content) {
+  --modal-right-horizontal-padding: clamp(12px, 4vw, 30px);
+
+  height: auto;
+  min-height: 100dvh;
+}
+
+.modal-contacts__buttons {
   display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.base-modal__footer {
-  position: sticky;
-  bottom: 30px;
-  background-color: var(--surface-overlay);
-  width: 100%;
-  z-index: 9;
-}
-
-.base-modal__section-button-return {
-  display: grid;
-  place-content: center;
-  grid-auto-flow: column;
-  background: var(--surface-overlay);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
+  justify-content: center;
   gap: 20px;
-  width: 100%;
-  border-radius: 10px;
 }
 
 .center {

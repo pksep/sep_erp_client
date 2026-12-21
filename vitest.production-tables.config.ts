@@ -44,6 +44,7 @@ export default defineConfig({
           '@pksep/yui',
           'pinia',
           'vue-demi',
+          'vue-router',
           'grid-layout-plus',
           /vue-test-utils/
         ]

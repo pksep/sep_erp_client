@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalEquipmentInformation-Main"]';
@@ -14,7 +15,7 @@ export const modalInformationTour: TourStep[] = [
     content: {
       title: 'Краткая информация об оборудовании',
       description:
-        'В карточке можно посмотреть наименование, тип и подтип оборудования, его файлы и поставщиков.'
+        'В карточке оборудования показаны его наименование, тип, подтип, файлы и поставщики.'
     }
   },
   {
@@ -24,7 +25,7 @@ export const modalInformationTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование оборудования. Нажмите значок рядом с ним, чтобы скопировать название.'
+        'Наименование оборудования. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -34,7 +35,7 @@ export const modalInformationTour: TourStep[] = [
     content: {
       title: 'Тип',
       description:
-        'Тип оборудования. Нажмите значок рядом, чтобы скопировать значение.'
+        'Тип оборудования. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -44,7 +45,7 @@ export const modalInformationTour: TourStep[] = [
     content: {
       title: 'Подтип',
       description:
-        'Подтип оборудования внутри указанного типа. Нажмите значок рядом, чтобы скопировать значение.'
+        'Подтип оборудования внутри указанного типа. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -72,7 +73,7 @@ export const modalInformationTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -82,7 +83,7 @@ export const modalInformationTour: TourStep[] = [
     content: {
       title: 'Файлы',
       description:
-        'Нажмите на имя файла, чтобы открыть его карточку. В карточке можно открыть или скачать файл.'
+        'По нажатию на имя файла открывается карточка, из которой файл можно открыть или скачать.'
     }
   },
   {
@@ -91,8 +92,7 @@ export const modalInformationTour: TourStep[] = [
     },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Отметьте изображения или PDF, которые хотите напечатать. Флажок в заголовке выбирает все файлы, доступные для печати.'
+      description: 'Флажки отмечают изображения и PDF для печати.'
     }
   },
   {
@@ -101,7 +101,7 @@ export const modalInformationTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Отправляет отмеченные файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {

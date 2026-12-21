@@ -1,6 +1,8 @@
 <template>
   <YTable
+    ref="table"
     class="workload-table"
+    :aria-busy="isLoading || isRefreshing"
     :data-testid
     :is-error="props.isFetchError"
     @error-handler="unmountRefresh"
@@ -72,6 +74,7 @@
               ? `WorkloadTable-Th-EquipmentDate-${idx}`
               : `WorkloadTable-Th-ExecuterDate-${idx}`
           "
+          :data-workload-date="date"
         >
           <YSkeleton
             v-if="pendingDateSet.has(date)"
@@ -124,20 +127,32 @@
     </template>
 
     <template #search>
-      <YSearch
-        class="workload-table__search"
-        data-tour-id="WorkloadTable-Search"
-        show-history
-        :data-testid="`${dataTestid}-Search`"
-        :model-value="props.searchValue"
-        :placeholder="
-          type === StockOrderType.metall
-            ? 'Поиск по наименованию оборудования'
-            : 'Поиск по исполнителю'
-        "
-        @choosed="unmountSearch"
-        @enter="unmountSearch"
-      />
+      <div class="workload-table__toolbar">
+        <YSearch
+          class="workload-table__search"
+          data-tour-id="WorkloadTable-Search"
+          show-history
+          :data-testid="`${dataTestid}-Search`"
+          :model-value="props.searchValue"
+          :placeholder="
+            type === StockOrderType.metall
+              ? 'Поиск по наименованию оборудования'
+              : 'Поиск по исполнителю'
+          "
+          @choosed="unmountSearch"
+          @enter="unmountSearch"
+        />
+        <div aria-live="polite" class="workload-table__refresh-status">
+          <YButton
+            v-if="isRefreshFailed"
+            size="small"
+            :data-testid="`${dataTestid}-RetryRefresh`"
+            @click="unmountRefresh"
+          >
+            Не удалось обновить. Повторить
+          </YButton>
+        </div>
+      </div>
     </template>
 
     <template #body>
@@ -160,7 +175,10 @@
       </template>
 
       <template v-else>
-        <template v-for="executer in itemsPrepared" :key="executer.executer.id">
+        <template
+          v-for="executer in itemsPrepared"
+          :key="`${type}:${executer.executer.id}`"
+        >
           <YTableRow
             class="workload-table__row workload-table__row_operation"
             :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}`"
@@ -400,7 +418,15 @@ import {
   StockOrderType,
   WorkStartCalcType
 } from '@pksep/zod-shared';
-import { computed, onUnmounted, ref, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onUnmounted,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
@@ -446,6 +472,7 @@ const operationCalcTypes = computed<Map<number, WorkStartCalcType>>(
 );
 
 const workdayEditor = ref<IWorkloadWorkdayEditorExpose | null>(null);
+const table = useTemplateRef<ComponentPublicInstance>('table');
 const paginationSentinel = ref<HTMLElement | null>(null);
 let paginationObserver: IntersectionObserver | null = null;
 
@@ -530,7 +557,13 @@ const canPaginate = computed<boolean>(
 /** Запрашивает следующую партию либо повторяет её после ошибки. */
 const unmountPaginate = (): void => {
   // Повторные уведомления observer во время запроса игнорируются.
-  if (!canPaginate.value || props.isPaginating) return;
+  if (
+    !canPaginate.value ||
+    props.isPaginating ||
+    props.isRefreshing ||
+    props.isRefreshFailed
+  )
+    return;
 
   emit('unmount-paginate');
 };
@@ -562,7 +595,39 @@ const observePagination = (element: HTMLElement | null): void => {
   paginationObserver.observe(element);
 };
 
-watch(paginationSentinel, observePagination, { flush: 'post' });
+watch(
+  [paginationSentinel, () => props.isRefreshing, () => props.isRefreshFailed],
+  ([sentinel, refreshing, failed]): void =>
+    observePagination(refreshing || failed ? null : sentinel),
+  { flush: 'post' }
+);
+
+watch(
+  () => props.dates,
+  async (): Promise<void> => {
+    const header = (table.value?.$el as HTMLElement | undefined)?.querySelector(
+      'thead'
+    );
+    const viewport = header?.closest<HTMLElement>('.scroll-wrapper__slot');
+    if (!viewport?.scrollLeft) return;
+
+    // Учитываем закреплённые колонки, скрывающие начало горизонтальной шкалы.
+    const start =
+      header.querySelector('.workload-table__th_debt')?.getBoundingClientRect()
+        .right ?? viewport.getBoundingClientRect().left;
+    const anchor = [...header.querySelectorAll('[data-workload-date]')].find(
+      day => day.getBoundingClientRect().right > start
+    );
+    if (!anchor) return;
+
+    const left = anchor.getBoundingClientRect().left;
+    await nextTick();
+
+    // Совпавший день остаётся на прежнем месте даже при изменении ширины ячеек.
+    if (viewport.isConnected && header.contains(anchor))
+      viewport.scrollLeft += anchor.getBoundingClientRect().left - left;
+  }
+);
 
 onUnmounted(() => {
   // Наблюдатель не должен отправлять запросы после закрытия блока.
@@ -668,11 +733,25 @@ const handleClickOnExecuter = (
   table-layout: auto;
 }
 
-.workload-table__search {
-  /* YSearch задаёт position инлайн: закрепляем только поле этой таблицы. */
-  position: sticky !important;
+.workload-table__toolbar {
+  position: sticky;
   left: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 840px;
+}
+
+.workload-table__search {
+  position: relative !important;
+  flex: 1;
+  min-width: 0;
   max-width: 580px;
+}
+
+.workload-table__refresh-status {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .workload-table__td_date {

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { TourStep } from '@/stores/onboarding';
 
 /**
@@ -68,7 +69,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow1-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -113,7 +114,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Type-1"]' },
     content: {
       title: 'Тип',
-      description: 'Тип объекта (Деталь, Сборочная единица, Изделие).'
+      description: 'Тип сущности.'
     }
   },
   {
@@ -214,16 +215,14 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Открывает выбор столбцов для выгрузки результатов работы в файл Excel.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

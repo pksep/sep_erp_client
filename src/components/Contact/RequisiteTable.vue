@@ -18,7 +18,6 @@
           >
             <th
               class="table-yui-kit__th"
-              data-tour-id="RequisiteTable-Column-Stolbec1-1"
               width="175"
               :class="{
                 'selected-th':
@@ -29,6 +28,12 @@
               <YDropdown
                 v-if="!requisite.disabled && editable"
                 :data-testid="`${props.dataTestid}-TypeDropdown`"
+                :data-tour-id="
+                  i ===
+                  state.requisitesWithDisabled.findIndex(item => !item.disabled)
+                    ? 'RequisiteTable-OptionalType'
+                    : undefined
+                "
                 :default-option="requisiteLabel[requisite.title.type]"
                 :options="Object.values(requisiteLabel)"
                 @change="item => selectTypeRequisite(item, i)"
@@ -61,16 +66,22 @@
                 class="contact-modal-content__tooltip"
                 hint="Обязательное поле, удаление невозможно"
                 position="top-right"
-                type="white"
                 :data-testid="`${props.dataTestid}-Tooltip-DeleteNo`"
                 :is-can-show="requisite.disabled"
               >
                 <YButton
                   class="table-yui-kit__td__delete-button"
-                  data-tour-id="RequisiteTable-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-DeleteButton`"
+                  :data-tour-id="
+                    i ===
+                    state.requisitesWithDisabled.findIndex(
+                      item => !item.disabled
+                    )
+                      ? 'RequisiteTable-Remove'
+                      : undefined
+                  "
                   :disabled="requisite.disabled"
                   @click="deleteRequisite(i)"
                 >
@@ -353,15 +364,6 @@ table.table-yui-kit
 :deep(.table-yui-kit__button span:first-child) {
   display: flex;
   align-items: center;
-}
-
-:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint) {
-  width: 187px;
-  white-space: normal;
-}
-
-:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint_top-right) {
-  transform: translate(9%);
 }
 
 .contact-modal-content__tooltip {

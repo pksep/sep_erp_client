@@ -141,7 +141,9 @@ export const findExecutiveQueueViolation = (
     if (
       start === null ||
       finish === null ||
-      (start !== finish && start !== nextWorkStart)
+      (start !== finish &&
+        start !== nextWorkStart &&
+        !(start > finish && (current.external || previous.external)))
     )
       return {
         ...(current.taskId !== undefined

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -12,7 +13,7 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Накладная',
       description:
-        'Состав сохранённого прихода на склад. Здесь можно проверить позиции, изменить вложения и примечание, распечатать накладную или выгрузить её позиции в Excel.'
+        'В карточке приходной накладной показаны её позиции, вложения и примечание.'
     }
   },
   {
@@ -23,7 +24,18 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Поставщик',
       description:
-        'Компания-поставщик либо производственное направление, от которого оформлен приход: сборка или металлообработка.'
+        'Компания или производственное направление, от которого оформлен приход.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalUpComing-Main"] [data-tour-id="ModalUpComing-Table"]'
+    },
+    content: {
+      title: 'Выбранные позиции',
+      description:
+        'В таблице показаны оприходованные позиции и их количество. Для прихода от поставщика также указаны единицы измерения, примечания и суммы.'
     }
   },
   {
@@ -33,7 +45,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение оприходованной сущности.'
+      description: 'Обозначение оприходованной позиции.'
     }
   },
   {
@@ -44,7 +56,7 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование оприходованной сущности. Двойной щелчок по строке открывает краткую информацию.'
+        'Наименование сущности в накладной. По двойному нажатию на строку открывается краткая информация.'
     }
   },
   {
@@ -54,7 +66,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Тип',
-      description: 'Тип оприходованной сущности.'
+      description: 'Тип оприходованной позиции.'
     }
   },
   {
@@ -73,8 +85,8 @@ export const modalUpComingTour: TourStep[] = [
         '[data-tour-id="ModalUpComing-Main"] [data-tour-id="UpComingTable-Column-KolVo-5"]'
     },
     content: {
-      title: 'Количество',
-      description: 'Количество сущности, оприходованное по этой накладной.'
+      title: 'Кол-во',
+      description: 'Количество позиции, принятое на склад по этой накладной.'
     }
   },
   {
@@ -84,7 +96,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Примечание',
-      description: 'Описание позиции, указанное в её карточке.'
+      description: 'Примечание к позиции поставки, сохранённое в накладной.'
     }
   },
   {
@@ -115,8 +127,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Предпросмотр файлов',
-      description:
-        'Позволяет просмотреть прикреплённые файлы. Нажмите строку в таблице, чтобы перейти к её файлу в области просмотра.'
+      description: 'Показывает файл, выбранный в таблице вложений.'
     }
   },
   {
@@ -126,7 +137,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер прикреплённого файла.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -137,7 +148,7 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Файлы',
       description:
-        'Названия прикреплённых документов. Нажмите название или дважды нажмите строку, чтобы открыть карточку файла.'
+        'Названия прикреплённых документов. По названию или двойному нажатию на строку открывается карточка файла.'
     }
   },
   {
@@ -148,7 +159,7 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Выбор файлов',
       description:
-        'Отметьте файлы для печати или открепления. Флажок в заголовке выбирает все доступные файлы.'
+        'Флажки отмечают файлы для печати или открепления. Флажок в заголовке отмечает все доступные файлы.'
     }
   },
   {
@@ -157,9 +168,8 @@ export const modalUpComingTour: TourStep[] = [
         '[data-tour-id="ModalUpComing-Main"] [data-tour-id="TableDocument-Button-Pechat-1"]'
     },
     content: {
-      title: 'Печать файлов',
-      description:
-        'Печатает отмеченные файлы. Для печати доступны изображения и PDF.'
+      title: 'Печать',
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -181,7 +191,7 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Загрузка файлов',
       description:
-        'Перетащите файлы в эту область или выберите их на компьютере, чтобы прикрепить к документу. Доступно при редактировании.'
+        'Прикрепляет файлы, перенесённые в область или выбранные на устройстве.'
     }
   },
   {
@@ -191,8 +201,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Добавить из базы',
-      description:
-        'Открывает библиотеку документов для выбора и прикрепления существующих файлов. Доступно при редактировании.'
+      description: 'Открывает базу файлов для выбора вложений.'
     }
   },
   {
@@ -223,8 +232,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Сохранить',
-      description:
-        'Сохраняет изменения примечания и прикреплённых документов. Количество и состав прихода в этом окне не редактируются.'
+      description: 'Сохраняет изменения примечания и вложений накладной.'
     }
   },
   {
@@ -235,7 +243,7 @@ export const modalUpComingTour: TourStep[] = [
     content: {
       title: 'Печать',
       description:
-        'Открывает печать накладной с её позициями, вложениями и примечанием.'
+        'Открывает окно печати накладной с позициями, вложениями и примечанием.'
     }
   },
   {
@@ -245,8 +253,7 @@ export const modalUpComingTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

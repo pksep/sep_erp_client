@@ -2,7 +2,8 @@
   <BaseModal
     v-model="state.equipments"
     class="modal-base-equipment"
-    title="Добавление Оборудования"
+    title="Добавление оборудования"
+    standard-footer
     :box-fields="['remove', 'name']"
     :data-testid="props.dataTestid"
     :data-tour-id="props.open ? 'ModalBaseEquipment-Main' : undefined"
@@ -63,6 +64,7 @@
     <template #default>
       <TableEquipmentList
         ref="tableEquipment"
+        class="modal-base-equipment__tables"
         :hidden-ids
         :is-sorted-by-attention="state.isAttention"
         :is-sorted-by-date="state.isDate"
@@ -204,6 +206,26 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-base-equipment {
+  width: min(1540px, 100vw);
+}
+
+.modal-base-equipment__tables {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.modal-base-equipment__tables :deep(.base-pagination-table) {
+  min-width: 0;
+  --base-pagination-table-height: max(180px, calc(100dvh - 385px));
+}
+
+.modal-base-equipment :deep(.base-modal__selected-table) {
+  max-width: min(530px, 100%);
+  overflow-wrap: anywhere;
+}
+
 .modal-base-equipment__title {
   --base-title-font-size: 20px;
   margin-bottom: 5px;

@@ -162,7 +162,7 @@
           <YInputNumber
             v-model="order.ordered"
             v-permission-disabled="props.updatePermission"
-            class="workers-for-izd-table__input minor"
+            class="workers-for-izd-table__input secondary"
             size="small"
             is-integer
             :data-testid="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"

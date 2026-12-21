@@ -5,18 +5,20 @@
     data-tour-id="ModalCroppedAvatar-Main"
     :data-testid="`ModalCroppedAvatar-${id}`"
     @unmount-close="closeModal"
-    @unmount-support="startThisTour"
   >
     <div
       class="modal-cropped-avatar__content"
       :data-testid="`ModalCroppedAvatar-${id}-content`"
     >
-      <div
+      <BaseTitle
         class="modal-cropped-avatar__title"
         :data-testid="`ModalCroppedAvatar-${id}-title`"
+        @unmount-support="startThisTour"
       >
-        Изменение фото профиля
-      </div>
+        <span data-tour-id="ModalCroppedAvatar-Title"
+          >Изменение фото профиля</span
+        >
+      </BaseTitle>
       <div
         class="modal-cropped-avatar__main"
         :data-testid="`ModalCroppedAvatar-${id}-content-main`"
@@ -28,6 +30,7 @@
           <BaseCropper
             ref="cropper"
             class="modal-cropped-avatar__cropper"
+            data-tour-id="ModalCroppedAvatar-Cropper"
             :image
             :max="maxScale"
             :min="minScale"
@@ -41,6 +44,7 @@
           >
             <YIcon
               class="modal-cropped-avatar__icon"
+              data-tour-id="ModalCroppedAvatar-ZoomOut"
               name="minus"
               :data-testid="`ModalCroppedAvatar-${id}-content-iconMinus`"
               @click="handleMinusScale"
@@ -48,6 +52,7 @@
 
             <YRange
               v-model="scale"
+              data-tour-id="ModalCroppedAvatar-Scale"
               :data-testid="`ModalCroppedAvatar-${id}-content-Range`"
               :max="maxScale"
               :min="minScale"
@@ -56,6 +61,7 @@
 
             <YIcon
               class="modal-cropped-avatar__icon"
+              data-tour-id="ModalCroppedAvatar-ZoomIn"
               name="plus"
               :data-testid="`ModalCroppedAvatar-${id}-content-IconPlus`"
               @click="handlePlusScale"
@@ -96,6 +102,7 @@ import { useTour } from '@/extensions/use-tour';
 import { modalCroppedAvatarTour } from './modal-cropped-avatar.tour';
 import BaseCropper from '@/components/BaseCropper/BaseCropper.vue';
 import { IModalCropperdAvatar } from '@/components/Users/interfaces/interfaces';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import useRange from '@/extensions/use-range';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
@@ -220,7 +227,7 @@ const { startThisTour } = useTour(
 .modal-cropped-avatar__title {
   align-self: center;
 
-  font-size: 20px;
+  --base-title-font-size: 20px;
   font-weight: 700;
 }
 

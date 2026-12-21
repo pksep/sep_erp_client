@@ -12,19 +12,18 @@
       data-tour-id="BaseCbed-Table"
       title="Сборочная единица (Тип СБ)"
       type="cbed"
-      :is-error-fetch="state.isErrorFetch"
+      :is-error-fetch="state.isErrorFetch || pageWindow.state.isErrorFetch"
       :is-parent-filter-active="props.isParentFilterActive"
       :is-show-responsibleFilter="false"
-      :items-length="state.allCbed?.length || 0"
       :light="props.light"
       :list-cbed="props.listCbed"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
-      :total-items-count="canView ? cbedTable.totalCbedCount : 0"
+      :total-items-count="canView ? pageWindow.state.totalCount : 0"
+      :window-pagination="windowPagination"
       :with-operations-items-count="
         canView ? state.withOperationsCbedCount.length : 0
       "
-      @clear-all-items-mutation="cbedTable.clearAllCbed()"
       @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
@@ -67,8 +66,9 @@
         <template v-else>
           <YTableRow
             v-for="cb in state.allCbed"
-            :key="cb"
+            :key="cb.id"
             :class="['table-yui-kit__tr', activateElement(cb.id)]"
+            :data-table-page-row="cb.id"
             :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
             @click="umountSetElements(cb)"
             @dblclick="unmountDbClick(cb)"
@@ -99,7 +99,7 @@
         </template>
 
         <YTableRow
-          v-if="state.isPaginating"
+          v-if="pageWindow.state.loadingDirection === 'down'"
           class="table-yui-kit__tr"
           data-testid="TableCbed-TableBody-PaginationSkeletonRow"
         >
@@ -130,10 +130,20 @@ import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
-import { useCbedTable } from '@/extensions/use-cbed-table';
+import useCbedApi from '@/api/cbed';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 
 const cbedStore = useCbedStore();
-const cbedTable = useCbedTable();
+const { fetchCbedWithPagination } = useCbedApi();
+const pageWindow = useTablePageWindow({
+  pageSize: 40,
+  maxPages: 3,
+  rowKey: (row: ModelCbed): number => row.id,
+  fetchPage: (
+    page,
+    filters: Omit<Parameters<typeof fetchCbedWithPagination>[0], 'page'>
+  ) => fetchCbedWithPagination({ ...filters, page })
+});
 const permissionsStore = usePermissionsStore();
 
 // Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
@@ -155,7 +165,7 @@ const state = reactive({
   withOperationsCbedCount: [],
   allCbed: computed(() =>
     canView.value
-      ? cbedTable.allCbed.filter(item =>
+      ? pageWindow.state.items.filter(item =>
           props.idsToIgnore.length > 0
             ? !props.idsToIgnore.includes(item.id)
             : item
@@ -164,7 +174,6 @@ const state = reactive({
   ),
   unmountPaginationData: null,
   loader: false,
-  isPaginating: false,
   isErrorFetch: false
 });
 
@@ -188,10 +197,10 @@ watch(
       basePaginationTable.value.clearFilters();
 
       // Возвращаем запрос к первой странице после смены фильтров.
-      state.unmountPaginationData.page = 0;
+      if (state.unmountPaginationData) state.unmountPaginationData.page = 0;
 
       // Загружаем новые данные таблицы с очисткой старых строк.
-      await updateDataFetch(true);
+      await updateDataFetch();
     } catch (error) {
       // Показываем ошибку, сохраняя ранее загруженные сборочные единицы.
       setFetchError(error);
@@ -223,35 +232,17 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   // События внутреннего пагинатора не должны обходить ограничение просмотра.
   if (!canView.value) return;
 
-  // Пагинацией считаем только запросы страниц больше первой.
-  const isPagination = data.page > 0;
-
-  // Сохраняем параметры пагинатора для запроса в стор.
   state.unmountPaginationData = data;
-
-  // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
-
-  // Нижний скелетон показываем только при догрузке следующей страницы.
-  state.isPaginating = isPagination;
-
-  // Для первой страницы показываем полный скелетон вместо строк.
-  if (!isPagination) state.loader = true;
-
+  state.loader = true;
   emits('unmount-search', data.searchString);
 
   try {
-    // Загружаем данные таблицы по текущим параметрам пагинации.
     await updateDataFetch();
   } catch (error) {
-    // Сохраняем строки и разрешаем повторить текущий запрос.
     setFetchError(error);
   } finally {
-    // Снимаем скелетон пагинации после завершения запроса.
-    state.isPaginating = false;
-
-    // Снимаем полный скелетон после завершения запроса первой страницы.
-    if (!isPagination) state.loader = false;
+    state.loader = false;
   }
 };
 
@@ -280,9 +271,8 @@ const filterNoOperationCbedByParent = (items: any[]): any[] => {
 
 /**
  * Загружает актуальную страницу СБ и независимо обновляет счётчик без операций.
- * @param deleteOlds Нужно ли заменить ранее загруженные строки.
  */
-const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+const updateDataFetch = async (): Promise<void> => {
   // Централизованно блокируем все повторные запросы закрытой таблицы.
   if (!canView.value) return;
 
@@ -290,13 +280,13 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   currentFetchId.value = fetchId;
 
   if (!props.refetchData) {
-    cbedTable.clearAllCbed();
+    pageWindow.clear();
     return;
   }
 
   if (props.isParentFilterActive && !props.listCbed?.length) {
     state.withOperationsCbedCount = [];
-    cbedTable.clearAllCbed();
+    pageWindow.clear();
     return;
   }
 
@@ -331,13 +321,23 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
       }
     });
 
-  // Основная страница отправляется сразу при каждом поиске.
-  await cbedTable.fetchAllCbedPagination(
-    parametrs,
-    deleteOlds,
-    // Ответ применим, только пока это последний запрос таблицы СБ.
-    () => fetchId === currentFetchId.value
-  );
+  await pageWindow.reload(parametrs);
+};
+
+/** Использует двустороннюю прокрутку только пока у пользователя есть право просмотра. */
+const windowPagination = {
+  handleScroll: async (event: Event): Promise<void> => {
+    if (canView.value) await pageWindow.handleScroll(event);
+  },
+  retry: async (): Promise<void> => {
+    if (!canView.value) return;
+
+    if (pageWindow.state.isErrorFetch) {
+      await pageWindow.retry();
+    } else if (state.unmountPaginationData) {
+      await unmountPagination(state.unmountPaginationData);
+    }
+  }
 };
 
 onMounted(async () => {

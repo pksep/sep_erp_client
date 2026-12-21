@@ -8,8 +8,16 @@ export const modalMaterialParentTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalMaterialParent-Main"]' },
     content: {
-      title: 'Родитель материала',
-      description: 'Основные элементы модального окна «Родитель материала».'
+      title: 'Принадлежность материала',
+      description:
+        'В карточке показано, в какие изделия, сборки и детали входит выбранный материал и сколько его требуется на единицу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMaterialParent-ProductCount"]' },
+    content: {
+      title: 'Изделие',
+      description: 'Количество изделий, в состав которых входит материал.'
     }
   },
   {
@@ -18,7 +26,7 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Изделие',
-      description: 'Изделие для текущей записи.'
+      description: 'Изделия, в спецификации которых указан выбранный материал.'
     }
   },
   {
@@ -27,8 +35,9 @@ export const modalMaterialParentTour: TourStep[] = [
         '[data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-2"]'
     },
     content: {
-      title: 'Материал Кол-во материала на 1 ед.',
-      description: 'Материал Кол-во материала на 1 ед. для текущей записи.'
+      title: 'Материал',
+      description:
+        'Количество материала на одно изделие в указанной единице измерения.'
     }
   },
   {
@@ -37,7 +46,7 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование изделия, для которого предусмотрен материал.'
     }
   },
   {
@@ -46,7 +55,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит',
-      description: '`"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"`'
+      description:
+        'Потребность в изделиях по заказам покупателей плюс минимальный остаток. Сумма показана со знаком минус.'
     }
   },
   {
@@ -56,7 +66,16 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит по заказам покупателя',
-      description: 'Дефицит по заказам покупателя для текущей записи.'
+      description:
+        'Потребность в изделиях по заказам покупателей. Значение показано со знаком минус.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMaterialParent-AssemblyCount"]' },
+    content: {
+      title: 'Сборка',
+      description:
+        'Количество сборочных единиц, в состав которых входит материал.'
     }
   },
   {
@@ -66,7 +85,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Сборочная единица',
-      description: 'Сборочная единица для текущей записи.'
+      description:
+        'Сборочные единицы, в спецификации которых указан выбранный материал.'
     }
   },
   {
@@ -75,7 +95,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Изделие',
-      description: 'Изделие для текущей записи.'
+      description:
+        'Количество изделий, в которые входит сборочная единица. Их наименования видны при наведении на ячейку.'
     }
   },
   {
@@ -84,8 +105,9 @@ export const modalMaterialParentTour: TourStep[] = [
         '[data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-8"]'
     },
     content: {
-      title: 'Материал Кол-во материала на 1 ед.',
-      description: 'Материал Кол-во материала на 1 ед. для текущей записи.'
+      title: 'Материал',
+      description:
+        'Количество материала на одну сборочную единицу в указанной единице измерения.'
     }
   },
   {
@@ -94,7 +116,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description:
+        'Наименование сборочной единицы, для которой предусмотрен материал.'
     }
   },
   {
@@ -103,7 +126,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит',
-      description: '`"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"`'
+      description:
+        'Потребность в сборочных единицах по заказам покупателей плюс минимальный остаток. Сумма показана со знаком минус.'
     }
   },
   {
@@ -113,7 +137,16 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит по заказам покупателя',
-      description: 'Дефицит по заказам покупателя для текущей записи.'
+      description:
+        'Потребность в сборочных единицах по заказам покупателей. Значение показано со знаком минус.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalMaterialParent-PartCount"]' },
+    content: {
+      title: 'Деталь',
+      description:
+        'Количество деталей, в состав которых входит материал или для которых он используется как заготовка.'
     }
   },
   {
@@ -122,7 +155,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Деталь',
-      description: 'Деталь для текущей записи.'
+      description:
+        'Детали, для изготовления которых предусмотрен выбранный материал.'
     }
   },
   {
@@ -131,7 +165,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Изделие',
-      description: 'Изделие для текущей записи.'
+      description:
+        'Количество изделий, в которые входит деталь. Их наименования видны при наведении на ячейку.'
     }
   },
   {
@@ -140,8 +175,9 @@ export const modalMaterialParentTour: TourStep[] = [
         '[data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-14"]'
     },
     content: {
-      title: 'Материал Кол-во материала на 1 ед.',
-      description: 'Материал Кол-во материала на 1 ед. для текущей записи.'
+      title: 'Материал',
+      description:
+        'Количество материала на одну деталь в указанной единице измерения.'
     }
   },
   {
@@ -150,7 +186,7 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование для текущей записи.'
+      description: 'Наименование детали, для которой предусмотрен материал.'
     }
   },
   {
@@ -159,7 +195,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит',
-      description: 'Дефицит для текущей записи.'
+      description:
+        'Потребность в деталях по заказам покупателей плюс минимальный остаток. Сумма показана со знаком минус.'
     }
   },
   {
@@ -169,7 +206,8 @@ export const modalMaterialParentTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит по заказам покупателя',
-      description: 'Дефицит по заказам покупателя для текущей записи.'
+      description:
+        'Потребность в деталях по заказам покупателей. Значение показано со знаком минус.'
     }
   }
 ];

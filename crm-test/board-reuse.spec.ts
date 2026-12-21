@@ -8,6 +8,7 @@ import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
+import { projectPageTour } from '@/views/TaskBoard/project-page.tour';
 import type { ITask } from '@/views/TaskBoard/interface/task-card';
 
 enableAutoUnmount(afterEach);
@@ -286,6 +287,71 @@ describe('Original project components remain canonical', () => {
         .activeFilters
     ).toEqual([]);
     localStorage.removeItem('task-board-filters:7');
+  });
+
+  it('renders board tour anchors for the search, view and each available filter', async (): Promise<void> => {
+    const wrapper = mount(TaskBoardFilters, {
+      props: {
+        search: '',
+        canEditProject: true,
+        viewTourId: 'TaskBoardViewSwitch-Mode'
+      }
+    });
+    await flushPromises();
+
+    const steps = projectPageTour.filter(({ attachTo }) =>
+      /^\[data-tour-id="TaskBoard(?:Filters|ViewSwitch)-/.test(attachTo.element)
+    );
+
+    /** Возвращает заголовки шагов, цели которых уже появились на панели. */
+    const availableSteps = (): string[] =>
+      steps
+        .filter(({ attachTo }) => wrapper.find(attachTo.element).exists())
+        .map(({ content }) => content.title);
+
+    expect(availableSteps()).toEqual([
+      'Поиск',
+      'Настройки проекта',
+      'Вид задач',
+      'Добавить фильтр',
+      'Проект'
+    ]);
+
+    // Добавляем каждый фильтр штатной кнопкой, чтобы проверить реальные DOM-цели.
+    for (const label of [
+      'Архив',
+      'Исполнитель',
+      'Создатель',
+      'Приоритет',
+      'Тег',
+      'Даты',
+      'Подзадачи'
+    ]) {
+      await wrapper
+        .get('[data-tour-id="TaskBoardFilters-AddFilter"]')
+        .trigger('click');
+      const option = wrapper
+        .findAll('button')
+        .find(button => button.text() === label);
+
+      expect(option).toBeDefined();
+      await option?.trigger('click');
+    }
+
+    expect(availableSteps()).toEqual([
+      'Поиск',
+      'Настройки проекта',
+      'Вид задач',
+      'Добавить фильтр',
+      'Проект',
+      'Исполнители',
+      'Создатели',
+      'Приоритет',
+      'Тег',
+      'Даты',
+      'Архив',
+      'Подзадачи'
+    ]);
   });
 
   it('uses the same add/remove controls for CRM without reading or writing project settings', async (): Promise<void> => {

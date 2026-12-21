@@ -91,6 +91,7 @@
           <div
             class="modal-operation-teh__box"
             data-testid="ModalOperationTeh-Content-Block-2-box"
+            data-tour-id="ModalOperationTeh-WorkHours"
           >
             <label
               class="modal-operation-teh__label"
@@ -163,27 +164,10 @@
             class="modal-operation-teh__box"
             data-testid="ModalOperationTeh-Content-Block-3-Box"
           >
-            <label
-              class="modal-operation-teh__label"
-              data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-1"
-            >
-              <div
-                class="modal-operation-teh__label-text"
-                data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-text"
-              >
-                С ЧПУ
-              </div>
-
-              <YCheckbox
-                v-model="state.form.CNC"
-                class="modal-operation-teh__checkbox"
-                data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-checkbox"
-              />
-            </label>
-
             <div
               class="modal-operation-teh__row"
               data-testid="ModalOperationTeh-Content-Block-3-Box-row"
+              data-tour-id="ModalOperationTeh-Cut"
             >
               <label
                 class="modal-operation-teh__label"
@@ -260,6 +244,7 @@
             <label
               class="modal-operation-teh__label"
               data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-2"
+              data-tour-id="ModalOperationTeh-PreparationTime"
             >
               <div
                 class="modal-operation-teh__label-text"
@@ -279,6 +264,7 @@
             <label
               class="modal-operation-teh__label"
               data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-3"
+              data-tour-id="ModalOperationTeh-AuxiliaryTime"
             >
               <div
                 class="modal-operation-teh__label-text"
@@ -312,18 +298,24 @@
             v-if="state.equipments.length > 0"
             ref="dragTable"
             class="modal-operation-teh__table-list production-queue-drag-enabled"
+            data-tour-id="ModalOperationTeh-EquipmentTable"
           >
             <template #head>
               <YHeadTableRow class="modal-operation-teh__equipment-head-row">
                 <YTableTh
                   aria-label="Порядок оборудования"
                   class="modal-operation-teh__equipment-th modal-operation-teh__equipment-th_drag"
+                  data-tour-id="ModalOperationTeh-EquipmentOrder"
                 />
-                <YTableTh class="modal-operation-teh__equipment-th">
+                <YTableTh
+                  class="modal-operation-teh__equipment-th"
+                  data-tour-id="ModalOperationTeh-EquipmentName"
+                >
                   Наименование
                 </YTableTh>
                 <YTableTh
                   class="modal-operation-teh__equipment-th modal-operation-teh__equipment-th_delete"
+                  data-tour-id="ModalOperationTeh-EquipmentRemove"
                 />
               </YHeadTableRow>
             </template>
@@ -533,7 +525,6 @@ const state = reactive<{
   hashObjet: {},
   form: {
     auxiliary: false,
-    CNC: false,
     main: false,
     name: '',
     preparatory: false,
@@ -712,7 +703,6 @@ const setForm = (): void => {
 
   state.form = {
     auxiliary: Boolean(props.typeOperation?.helperTime),
-    CNC: Boolean(props.typeOperation?.cpu),
     main: Boolean(props.typeOperation?.mainTime),
     name: props.typeOperation?.name || '',
     preparatory: Boolean(props.typeOperation?.preTime),
@@ -767,6 +757,12 @@ const { startThisTour } = useTour(
 
 .modal-operation-teh__block-title {
   font-size: 18px;
+}
+
+.modal-operation-teh__filter-start-time,
+.modal-operation-teh__filter-subdivisions,
+.modal-operation-teh__filter {
+  --width: fit-content;
 }
 
 .modal-operation-teh__filter-subdivisions {

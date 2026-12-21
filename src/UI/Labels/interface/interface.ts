@@ -1,6 +1,7 @@
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface IBaseTitleProps extends IDataTestidProp {
+  titleTourId?: string;
   onUnmountSupport?: () => void;
 }
 

@@ -11,6 +11,7 @@
       <YSwitch
         class="projects-view-switch"
         data-testid="ProjectsPage-ViewSwitch"
+        data-tour-id="ProjectsPage-ViewSwitch"
         theme="contrast"
         :default-value="activeView"
         :items="['Основной вид', 'Диаграмма']"
@@ -40,7 +41,11 @@
               @toggle="sectionPreferences.remember(section.id, $event)"
             >
               <template #summary>
-                <span class="projects-section__title">{{ section.title }}</span>
+                <span
+                  class="projects-section__title"
+                  data-tour-id="ProjectsPage-AllProjects"
+                  >{{ section.title }}</span
+                >
               </template>
               <div class="projects-section__body">
                 <div class="projects-grid">
@@ -52,6 +57,7 @@
                     }"
                     class="project-card project-card--new"
                     data-testid="ProjectsPage-NewCard"
+                    data-tour-id="ProjectsPage-NewProject"
                     @click="openCreateModal"
                   >
                     <div class="project-card__center">
@@ -68,6 +74,7 @@
                     :key="project.id"
                     class="project-card"
                     data-testid="ProjectsPage-ProjectCard"
+                    data-tour-id="ProjectsPage-ProjectCard"
                     draggable="true"
                     :aria-grabbed="state.draggedProjectId === project.id"
                     :class="{
@@ -93,9 +100,7 @@
                         { 'project-card__star--active': project.isFavorite }
                       ]"
                       :data-tour-id="
-                        project.isFavorite
-                          ? 'ProjectsPage-Button-Deistvie1-1'
-                          : 'ProjectsPage-Button-Deistvie3-3'
+                        project.isFavorite ? 'ProjectsPage-Favorite' : undefined
                       "
                       @click.stop="toggleFavorite(project)"
                     >
@@ -119,11 +124,6 @@
                       }"
                       class="project-card__edit"
                       data-testid="ProjectsPage-EditBtn"
-                      :data-tour-id="
-                        project.isFavorite
-                          ? 'ProjectsPage-Button-Deistvie2-2'
-                          : 'ProjectsPage-Button-Deistvie4-4'
-                      "
                       @click.stop="openEditModal(project)"
                     >
                       <YIcon
@@ -163,7 +163,14 @@
                       />
                     </YTooltip>
 
-                    <div class="project-card__center">
+                    <div
+                      class="project-card__center"
+                      :data-tour-id="
+                        canEditProject(project)
+                          ? 'ProjectsPage-EditableProject'
+                          : undefined
+                      "
+                    >
                       <div class="project-card__name">
                         {{ project.title }}
                       </div>
@@ -209,6 +216,7 @@
           <button
             aria-controls="projects-activity-panel"
             class="projects-history__toggle"
+            data-tour-id="ProjectsPage-ActivityToggle"
             type="button"
             :aria-expanded="isActivityOpen"
             :aria-label="
@@ -270,7 +278,11 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { useTour } from '@/extensions/use-tour';
-import { projectsPageTour } from './projects-page.tour';
+import {
+  projectsPageTour,
+  projectsTasksSectionTour
+} from './projects-page.tour';
+import type { TourStep } from '@/stores/onboarding';
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -690,7 +702,41 @@ const handleDeleteProject = async (id: number) => {
   closeModal();
 };
 
-const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
+/** Подставляет одни и те же шаги в обе таблицы и учитывает раскрытие секций. */
+function getProjectsTourSteps(): TourStep[] {
+  const taskSections = [
+    '[data-tour-id="ProjectsPage-Tasks-created"]',
+    '[data-tour-id="ProjectsPage-Tasks-assigned"]'
+  ];
+
+  const steps = projectsPageTour.flatMap(step => {
+    const section = taskSections.find(selector =>
+      step.attachTo.element.startsWith(`${selector} `)
+    );
+
+    return section
+      ? [
+          step,
+          ...projectsTasksSectionTour.map(taskStep => ({
+            ...taskStep,
+            attachTo: { element: `${section} ${taskStep.attachTo.element}` }
+          }))
+        ]
+      : [step];
+  });
+
+  return steps.filter(({ attachTo }) => {
+    const target = document.querySelector(attachTo.element);
+    const collapsed = target?.closest('details:not([open])');
+
+    // Заголовок свёрнутой секции доступен, её таблица или карточки скрыты.
+    return (
+      target && (!collapsed || collapsed.firstElementChild?.contains(target))
+    );
+  });
+}
+
+const { startThisTour } = useTour('projects-page-tour', getProjectsTourSteps);
 </script>
 
 <style scoped>

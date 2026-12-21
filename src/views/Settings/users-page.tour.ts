@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -10,7 +11,7 @@ export const usersPageTour: TourStep[] = [
     content: {
       title: 'Сотрудники',
       description:
-        'Просмотр и ведение списка сотрудников. Нажмите на строку, чтобы открыть карточку сотрудника.'
+        'Просмотр и ведение списка сотрудников. По нажатию на строку открывается карточка сотрудника.'
     }
   },
   {
@@ -73,7 +74,7 @@ export const usersPageTour: TourStep[] = [
     content: {
       title: 'Редактировать',
       description:
-        'Выберите сотрудника в таблице и нажмите «Редактировать», чтобы изменить его данные.'
+        'Открывает форму редактирования данных выбранного сотрудника.'
     }
   },
   {
@@ -187,7 +188,7 @@ export const usersPageTour: TourStep[] = [
     content: {
       title: 'Пароль',
       description:
-        'Задайте пароль при создании сотрудника. При редактировании здесь можно задать новый пароль.'
+        'Пароль нового сотрудника. При редактировании в поле задаётся новый пароль.'
     }
   },
   {
@@ -285,7 +286,7 @@ export const usersPageTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер файла в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -316,7 +317,7 @@ export const usersPageTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Открывает печать выбранных файлов.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -337,7 +338,7 @@ export const usersPageTour: TourStep[] = [
     content: {
       title: 'Загрузить файл',
       description:
-        'Перетащите файл в область загрузки или выберите его на устройстве.'
+        'Область загрузки принимает файл, перетащенный или выбранный на устройстве.'
     }
   },
   {
@@ -383,7 +384,7 @@ export const usersPageTour: TourStep[] = [
     },
     content: {
       title: 'Изделие',
-      description: 'Наименование изделия, сборочной единицы или детали.'
+      description: 'Наименование сущности.'
     }
   },
   {

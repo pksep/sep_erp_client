@@ -8,7 +8,7 @@
     <YBaseFilter
       v-model="projectId"
       class="task-location-picker__segment"
-      data-tour-id="TaskLocationPicker-Filter-Filtr1-1"
+      data-tour-id="TaskLocationPicker-Project"
       default-option="Проект"
       title=""
       is-search
@@ -31,7 +31,7 @@
     <YBaseFilter
       v-model="boardId"
       class="task-location-picker__segment"
-      data-tour-id="TaskLocationPicker-Filter-Filtr2-2"
+      data-tour-id="TaskLocationPicker-Board"
       title=""
       is-search
       :data-testid="`${props.dataTestid}-Board`"
@@ -57,7 +57,7 @@
     <YBaseFilter
       v-model="columnId"
       class="task-location-picker__segment"
-      data-tour-id="TaskLocationPicker-Filter-Filtr3-3"
+      data-tour-id="TaskLocationPicker-Column"
       default-option="Колонка"
       title=""
       is-search

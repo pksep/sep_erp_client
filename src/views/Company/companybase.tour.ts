@@ -6,7 +6,7 @@ export const companyBaseTour: TourStep[] = [
     content: {
       title: 'База компаний',
       description:
-        'Здесь вы можете управлять списком компаний, добавлять новых контрагентов и просматривать информацию о них.'
+        'На странице собраны компании. Доступны просмотр карточек и добавление контрагентов.'
     }
   },
   {
@@ -29,8 +29,7 @@ export const companyBaseTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment"]' },
     content: {
       title: 'Поставка/Покупка',
-      description:
-        'Фильтр по типу продукции: Материалы, Оборудование, Инструменты, Инвентарь.'
+      description: 'Фильтрует компании по типу поставляемых сущностей.'
     }
   },
   {
@@ -46,7 +45,7 @@ export const companyBaseTour: TourStep[] = [
     },
     content: {
       title: 'Фильтр по отметке',
-      description: 'Показать только компании с особыми отметками (внимание).'
+      description: 'Фильтрует по отмеченным компаниям.'
     }
   },
   {

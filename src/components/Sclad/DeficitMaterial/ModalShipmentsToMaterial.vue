@@ -1,7 +1,6 @@
 <template>
   <div
     class="right-menu-modal"
-    data-tour-id="ModalShipmentsToMaterial-Main"
     :data-testid="props.dataTestid"
     @unmount-support="startThisTour"
   >
@@ -12,16 +11,18 @@
     ></div>
     <div
       data-testid="ModalShipmentsToMaterial-DestroyModalRight"
+      data-tour-id="ModalShipmentsToMaterial-Main"
       :class="destroyModalRight"
     >
       <div data-testid="ModalShipmentsToMaterial-Hiddens" :style="hiddens">
         <BaseTitle
           data-testid="ModalShipmentsToMaterial-Title"
+          data-tour-id="ModalShipmentsToMaterial-Title"
           @unmount-support="startThisTour"
         >
           Список заказов
         </BaseTitle>
-        <p v-if="props.izd">
+        <p v-if="props.izd" data-tour-id="ModalShipmentsToMaterial-Material">
           Для
           <strong>Материала:</strong>
           <span data-testid="ModalShipmentsToMaterial-Material-Name" npo-copy>
@@ -37,6 +38,7 @@
           <table
             v-if="shipments.length"
             data-testid="ModalShipmentsToMaterial-Table"
+            data-tour-id="ModalShipmentsToMaterial-OrdersTable"
           >
             <thead data-testid="ModalShipmentsToMaterial-TableHead">
               <tr data-testid="ModalShipmentsToMaterial-TableRow">

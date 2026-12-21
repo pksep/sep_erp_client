@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -11,7 +12,8 @@ export const waybillTemplateModalTour: TourStep[] = [
     },
     content: {
       title: 'Накладная',
-      description: 'Документы и примечание к приходу на склад.'
+      description:
+        'В карточке накладной показаны сведения о приходе на склад, вложения и примечание.'
     }
   },
   {
@@ -32,8 +34,7 @@ export const waybillTemplateModalTour: TourStep[] = [
     },
     content: {
       title: 'Предпросмотр файлов',
-      description:
-        'Позволяет просмотреть прикреплённые файлы. Нажмите строку в таблице, чтобы перейти к её файлу в области просмотра.'
+      description: 'Показывает файл, выбранный в таблице вложений.'
     }
   },
   {
@@ -43,7 +44,7 @@ export const waybillTemplateModalTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер прикреплённого файла.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -54,7 +55,7 @@ export const waybillTemplateModalTour: TourStep[] = [
     content: {
       title: 'Файлы',
       description:
-        'Названия прикреплённых документов. Нажмите название или дважды нажмите строку, чтобы открыть карточку файла.'
+        'Названия прикреплённых документов. По названию или двойному нажатию на строку открывается карточка файла.'
     }
   },
   {
@@ -65,7 +66,7 @@ export const waybillTemplateModalTour: TourStep[] = [
     content: {
       title: 'Выбор файлов',
       description:
-        'Отметьте файлы для печати или открепления. Флажок в заголовке выбирает все доступные файлы.'
+        'Флажки отмечают файлы для печати или открепления. Флажок в заголовке отмечает все доступные файлы.'
     }
   },
   {
@@ -74,9 +75,8 @@ export const waybillTemplateModalTour: TourStep[] = [
         '[data-tour-id="WaybillTemplateModal-Main"] [data-tour-id="TableDocument-Button-Pechat-1"]'
     },
     content: {
-      title: 'Печать файлов',
-      description:
-        'Печатает отмеченные файлы. Для печати доступны изображения и PDF.'
+      title: 'Печать',
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -98,7 +98,7 @@ export const waybillTemplateModalTour: TourStep[] = [
     content: {
       title: 'Загрузка файлов',
       description:
-        'Перетащите файлы в эту область или выберите их на компьютере, чтобы прикрепить к документу. Доступно при редактировании.'
+        'Прикрепляет файлы, перенесённые в область или выбранные на устройстве.'
     }
   },
   {
@@ -108,8 +108,7 @@ export const waybillTemplateModalTour: TourStep[] = [
     },
     content: {
       title: 'Добавить из базы',
-      description:
-        'Открывает библиотеку документов для выбора и прикрепления существующих файлов. Доступно при редактировании.'
+      description: 'Открывает базу файлов для выбора вложений.'
     }
   },
   {

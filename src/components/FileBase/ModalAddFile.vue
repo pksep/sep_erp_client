@@ -1,18 +1,21 @@
 <template>
-  <YModal
+  <ModalRight
     class="basefile__modal"
     data-tour-id="ModalAddFile-Main"
+    width="953px"
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="state.openModal && closeModal()"
     @unmount-support="startThisTour"
   >
-    <h3
-      class="basefile__modal-title"
-      :data-testid="`${props.dataTestid}-Title`"
-    >
-      Добавление документа
-    </h3>
+    <template #title>
+      <span
+        data-tour-id="ModalAddFile-Title"
+        :data-testid="`${props.dataTestid}-Title`"
+      >
+        Добавление документа
+      </span>
+    </template>
     <section
       class="basefile__modal-section"
       :data-testid="`${props.dataTestid}-Section`"
@@ -21,12 +24,16 @@
         <div
           class="basefile__modal-file"
           :data-testid="`${props.dataTestid}-File`"
+          :data-tour-id="index === 0 ? 'ModalAddFile-FirstFile' : undefined"
         >
           <div
             class="basefile__modal-file__header"
             :data-testid="`${props.dataTestid}-FileHeader`"
           >
-            <h4 :data-testid="`${props.dataTestid}-FileNumber`">
+            <h4
+              data-tour-id="ModalAddFile-FileHeading"
+              :data-testid="`${props.dataTestid}-FileNumber`"
+            >
               Файл <span>№</span>{{ index + 1 }}
             </h4>
 
@@ -36,7 +43,7 @@
               position="top-right"
             >
               <YButton
-                data-tour-id="ModalAddFile-Button-Deistvie1-1"
+                data-tour-id="ModalAddFile-Remove"
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-Button-Delete`"
@@ -59,6 +66,7 @@
             <template v-if="file.typename === 'pdf'">
               <YPdfPreview
                 class="basefile__pdf"
+                data-tour-id="ModalAddFile-Preview"
                 :src="file.url"
                 @click="handleClickOnItem(file)"
                 @error="handleErrorPdf(file)"
@@ -73,7 +81,7 @@
 
             <template v-else-if="file.typefile === 'img'">
               <BaseImage
-                class=""
+                data-tour-id="ModalAddFile-Preview"
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
                 :src="file.url"
@@ -109,7 +117,7 @@
                 id="file"
                 v-model="state.arrItemsFile[index].NameDocument"
                 class="minor"
-                data-tour-id="ModalAddFile-Field-VvediteNaimenovanie-2"
+                data-tour-id="ModalAddFile-Name"
                 placeholder="Введите наименование"
                 type="text"
                 required
@@ -142,6 +150,7 @@
               >
               <YDropdown
                 id="type"
+                data-tour-id="ModalAddFile-Type"
                 :data-testid="`${props.dataTestid}-Dropdown-Type`"
                 :options="Object.values(state.fileTypeMap)"
                 @change="
@@ -165,6 +174,7 @@
                 id="version"
                 v-model="state.arrItemsFile[index].VersionDocument"
                 class="minor basefile__modal-inputs__number"
+                data-tour-id="ModalAddFile-Version"
                 min="1"
                 :data-testid="`${props.dataTestid}-InputNumber-Version`"
                 :disabled="
@@ -188,6 +198,7 @@
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].ava"
+                data-tour-id="ModalAddFile-Primary"
                 size="big"
                 :data-testid="`${props.dataTestid}-Checkbox-Main`"
               />
@@ -206,6 +217,7 @@
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].newVersion"
+                data-tour-id="ModalAddFile-NewVersion"
                 size="big"
                 :data-testid="`${props.dataTestid}-Checkbox-NewVersion`"
                 :disabled="state.arrItemsFile[index].isUnique"
@@ -221,7 +233,7 @@
             <YTextarea
               v-model="state.arrItemsFile[index].DescriptionDocument"
               class="minor"
-              data-tour-id="ModalAddFile-Field-VveditePrimechanie-1"
+              data-tour-id="ModalAddFile-Note"
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea-Description`"
             />
@@ -229,38 +241,6 @@
         </div>
       </template>
     </section>
-    <div
-      class="basefile__modal-btns"
-      :data-testid="`${props.dataTestid}-Buttons`"
-    >
-      <YButton
-        class="cancel-btn"
-        data-tour-id="ModalAddFile-Button-Otmenit-2"
-        type="outline"
-        :data-testid="`${props.dataTestid}-Button-Cancel`"
-        @click="closeModal"
-      >
-        Отменить
-      </YButton>
-      <YTooltip
-        position="top-center"
-        :hint="overCountLimitFilesLabel"
-        :is-can-show="isOverCountLimitFiles"
-      >
-        <YButton
-          v-permission-disabled="
-            props.uploadPermission || FILE_LIBRARY_CREATE_PERMISSION
-          "
-          class="upload-btn"
-          data-tour-id="ModalAddFile-Button-ZagruzitVseFaily-3"
-          :data-testid="`${props.dataTestid}-Button-Upload`"
-          :disabled="isOverCountLimitFiles"
-          @click="addFiles"
-        >
-          Загрузить все файлы
-        </YButton>
-      </YTooltip>
-    </div>
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 
     <YSliderModal
@@ -269,7 +249,44 @@
       @close="unmountCloseModal"
       @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
     />
-  </YModal>
+
+    <template #bottom>
+      <div
+        class="basefile__modal-btns"
+        :data-testid="`${props.dataTestid}-Buttons`"
+      >
+        <YButton
+          class="basefile__modal-action"
+          data-tour-id="ModalAddFile-Button-Otmenit-2"
+          size="medium"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Button-Cancel`"
+          @click="closeModal"
+        >
+          Отменить
+        </YButton>
+        <YTooltip
+          position="top-center"
+          :hint="overCountLimitFilesLabel"
+          :is-can-show="isOverCountLimitFiles"
+        >
+          <YButton
+            v-permission-disabled="
+              props.uploadPermission || FILE_LIBRARY_CREATE_PERMISSION
+            "
+            class="basefile__modal-action"
+            data-tour-id="ModalAddFile-Button-ZagruzitVseFaily-3"
+            size="medium"
+            :data-testid="`${props.dataTestid}-Button-Upload`"
+            :disabled="isOverCountLimitFiles"
+            @click="addFiles"
+          >
+            Загрузить все файлы
+          </YButton>
+        </YTooltip>
+      </div>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
@@ -287,6 +304,7 @@ import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 import BaseImage from '@/UI/Files/BaseImage.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 import { FILE_LIBRARY_CREATE_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -585,28 +603,9 @@ const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
 </script>
 
 <style scoped>
-.basefile__modal {
-  width: 953px;
-  min-height: 100vh;
-  overflow-y: scroll;
-  overflow-x: hidden;
-}
-
-.basefile__modal > :deep(.modal-yui-kit__modal-content) {
-  padding: 30px;
-}
-
 .basefile__modal-section {
   display: grid;
-  min-height: calc(100vh - 190px);
   gap: 20px;
-}
-
-.basefile__modal-title {
-  font-size: 20px;
-  font-weight: bold;
-  margin-top: 0;
-  margin-bottom: 20px;
 }
 
 .basefile__modal-file__header {
@@ -615,6 +614,7 @@ const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
   align-items: center;
   grid-area: a;
   h4 {
+    justify-self: start;
     color: var(--text-brand);
     font-size: 20px;
     margin: 0;
@@ -727,29 +727,15 @@ const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
 }
 
 .basefile__modal-btns {
-  position: sticky;
-  bottom: 30px;
-  width: 100%;
-  display: grid;
-  place-content: center;
-  align-self: end;
-  grid-auto-flow: column;
-  background: var(--surface-overlay);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
-  gap: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
 
-  & .cancel-btn {
-    width: 150px;
-    height: 50px;
-    justify-content: center;
-  }
-
-  & .upload-btn {
-    width: 200px;
-    height: 50px;
-    justify-content: center;
-  }
+.basefile__modal-action.button-yui-kit {
+  height: 50px;
+  padding-block: 0;
 }
 
 .select-list-yui-kit {
@@ -776,11 +762,6 @@ const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
 
 :deep(#file) {
   width: 100%;
-}
-
-:deep(.modal-yui-kit__modal-content) {
-  display: grid;
-  gap: 30px;
 }
 
 .basefile__pdf {

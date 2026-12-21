@@ -8,15 +8,17 @@ export const modalRolesTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalRoles-Main"]' },
     content: {
-      title: 'Роли должности',
-      description: 'Основные элементы модального окна «Роли должности».'
+      title: 'Должность',
+      description:
+        'В карточке можно создать должность или изменить её название и описание.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalRoles-Field-NaprimerSlesar-1"]' },
     content: {
-      title: 'Например: Слесарь',
-      description: 'Поле «Например: Слесарь».'
+      title: 'Наименование',
+      description:
+        'Название должности, которое отображается в карточках сотрудников.'
     }
   },
   {
@@ -24,22 +26,22 @@ export const modalRolesTour: TourStep[] = [
       element: '[data-tour-id="ModalRoles-Field-VvediteOpisanie-2"]'
     },
     content: {
-      title: 'Введите описание',
-      description: 'Поле «Введите описание».'
+      title: 'Описание роли',
+      description: 'Описание должности или служебное примечание к ней.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalRoles-Button-Otmenit-1"]' },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно без сохранения изменений.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalRoles-Button-Sohranit-2"]' },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      description: 'Сохраняет должность и возвращает к списку должностей.'
     }
   }
 ];

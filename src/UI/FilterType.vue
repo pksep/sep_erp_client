@@ -3,6 +3,7 @@
     <p v-if="props.label">{{ props.label }}</p>
     <YFilterTag
       class="filter-type__options"
+      data-tour-id="FilterType-Control"
       :max-show-count="props.maxShowCount"
       :options="state.options"
       :selected-values="props.selectedValues"

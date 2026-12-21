@@ -57,9 +57,10 @@
               :is-error-fetch="stateTable.isErrorFetch"
               :is-loading="stateTable.loader"
               :is-paginating="stateTable.isPaginating"
+              :row-offset="stateTable.rowOffset"
               :selected-columns="selectedExcelColumns"
               :waybills="stateTable.waybills"
-              @unmount-refresh="unmountRefresh"
+              @unmount-refresh="retryWaybill"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
@@ -78,7 +79,9 @@
               selection-key="views/Sclad/ComingToSclad/ComingToSclad:print"
               side-panel-target=".coming-to-sclad__table-wrapper"
               :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
-              :disabled="stateTable.loader || stateTable.isErrorFetch"
+              :disabled="
+                stateTable.loader || stateTable.isErrorFetch || isPreparingPrint
+              "
               :print-action="handlePrint"
             />
 
@@ -116,6 +119,11 @@
         @unmount-close="unmountCloseComing"
         @unmount-create="unmountCreateWaybill"
       />
+      <Teleport v-if="printRows" to="body">
+        <div ref="printTable" hidden>
+          <ComingToScladTable for-print :waybills="printRows" />
+        </div>
+      </Teleport>
     </template>
   </BasePage>
 </template>
@@ -128,6 +136,7 @@ import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { useTableWindowPrint } from '@/extensions/use-table-window-print';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import {
   WaybilTypeComingEnums,
@@ -158,6 +167,8 @@ const {
   range,
   handleRange,
   fetchWaybill,
+  retryWaybill,
+  getPrintRows,
   callPagination,
   switchType,
   state: stateTable,
@@ -166,17 +177,6 @@ const {
   unmountSearch,
   unmountCreateWaybill
 } = useComingToSclad({
-  decorators: {
-    fetch: calle => {
-      return async () => {
-        try {
-          return await calle();
-        } finally {
-          stateTable.loader = false;
-        }
-      };
-    }
-  },
   filters: {
     q: props.q,
     rangeStart: props.rangeStart
@@ -192,6 +192,13 @@ const {
     type: props.type
   }
 });
+
+const { printRows, printTable, isPreparingPrint, preparePrint } =
+  useTableWindowPrint(
+    'coming-to-sclad',
+    '.coming-to-sclad-table',
+    getPrintRows
+  );
 
 const state = reactive({
   isShowComingModal: false,
@@ -220,14 +227,20 @@ const unmountCloseComing = (): void => {
 const handlePrint = async (
   columnSelection: ReadonlySet<string>
 ): Promise<void> => {
-  await printFromHtml('#coming-to-sclad', {
-    columnSelection,
-    changesStyles: {
-      '.coming-to-sclad__table': {
-        'max-height': 'none'
+  const printable = await preparePrint();
+  if (!printable) return;
+
+  await printFromHtml(
+    typeof printable === 'string' ? `#${printable}` : printable,
+    {
+      columnSelection,
+      changesStyles: {
+        '.coming-to-sclad__table': {
+          'max-height': 'none'
+        }
       }
     }
-  });
+  );
 };
 
 /** Выгружает приходы выбранного типа с текущими поиском и датами. */
@@ -253,31 +266,7 @@ const handleComing = (): void => {
   state.isShowComingModal = true;
 };
 
-/**
- * Повторно загружает текущую страницу приходов на склад после ошибки.
- */
-const unmountRefresh = async (): Promise<void> => {
-  // Показываем skeleton до завершения повторного запроса.
-  stateTable.loader = true;
-
-  // Повторяем запрос с сохраненными фильтрами и текущей страницей.
-  const rows = await fetchWaybill();
-
-  // Не изменяем текущие строки, если повторный запрос снова завершился ошибкой.
-  if (stateTable.isErrorFetch || !rows) return;
-
-  // Первая страница заменяет список, а следующая дополняет текущие данные.
-  stateTable.waybills =
-    stateTable.page === 0 ? rows : stateTable.waybills.concat(rows);
-};
-
-onMounted(async () => {
-  // Загружаем первую страницу приходов при открытии экрана.
-  const rows = await fetchWaybill();
-
-  // Не заменяем массив данных, если запрос завершился ошибкой.
-  if (rows) stateTable.waybills = rows;
-});
+onMounted(fetchWaybill);
 const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 </script>
 

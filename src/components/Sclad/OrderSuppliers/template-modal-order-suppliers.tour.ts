@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -10,7 +11,7 @@ export const templateModalOrderSuppliersTour: TourStep[] = [
     content: {
       title: 'Шаблон заказа поставщику',
       description:
-        'Основные элементы модального окна «Шаблон заказа поставщику».'
+        'В карточке проверяют позиции заказа склада и передают их в производство.'
     }
   },
   {
@@ -38,7 +39,7 @@ export const templateModalOrderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printUnavailable
     }
   }
 ];

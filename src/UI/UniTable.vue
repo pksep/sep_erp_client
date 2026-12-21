@@ -17,6 +17,9 @@
         <YHeadTableRow
           class="uni-table__head-row"
           :data-testid="`${props.dataTestid}-TableRow`"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Header` : undefined
+          "
         >
           <slot name="header-row" />
           <template v-for="item of props.data.header" :key="item.label">
@@ -35,6 +38,11 @@
                   v-model="allCheckedValue"
                   size="small"
                   :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+                  :data-tour-id="
+                    props.dataTourId
+                      ? `${props.dataTourId}-SelectAll`
+                      : undefined
+                  "
                   :disabled="props.data?.body?.length === 0"
                   @change="handleCheckAll"
                 />
@@ -83,8 +91,11 @@
         <template v-else>
           <YTableRow
             v-for="(item, inx) in props.data.body"
-            :key="inx"
+            :key="props.usePageWindow && 'id' in item ? String(item.id) : inx"
             :class="[`uni-table__row`, item.styleClass]"
+            :data-table-page-row="
+              props.usePageWindow && 'id' in item ? item.id : undefined
+            "
             :data-testid="`${props.dataTestid}-TableRow-${inx}`"
             @click.stop="unmountClick(item)"
             @dblclick.stop="unmountDblClick(item)"

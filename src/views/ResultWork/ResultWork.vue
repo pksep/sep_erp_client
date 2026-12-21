@@ -63,16 +63,21 @@
           </YButton>
         </div>
 
-        <div class="result-work__table-wrapper" data-tour-id="ResultWork-Table">
+        <div
+          class="result-work__table-wrapper"
+          data-tour-id="ResultWork-Table"
+          :aria-busy="stateTable.loader || Boolean(stateTable.loadingDirection)"
+        >
           <TableResultWorkers
             :is-error-fetch="stateTable.isErrorFetch"
             :is-loading="stateTable.loader"
-            :is-paginating="stateTable.isPaginating"
+            :is-paginating="stateTable.loadingDirection === 'down'"
             :items="stateTable.items"
+            :row-offset="stateTable.rowOffset"
             :search-value="stateTable.searchString"
             :selected-columns="selectedExcelColumns"
             :total-time="stateTable.resultTime"
-            @unmount-refresh="unmountRefresh"
+            @unmount-refresh="retryMarks"
             @unmount-scroll="callPagination"
             @unmount-search="handleSearch"
           />
@@ -88,7 +93,7 @@
             selection-key="views/ResultWork/ResultWork:print"
             side-panel-target=".result-work__table-wrapper"
             :column-definitions="ResultWorkExcelExportColumnDefinitions"
-            :disabled="stateTable.loader"
+            :disabled="stateTable.loader || isPreparingPrint"
             :print-action="printPage"
           />
 
@@ -105,6 +110,17 @@
             @selection-change="handleExcelColumnSelection"
           />
         </div>
+
+        <Teleport v-if="printItems" to="body">
+          <div ref="printTable" hidden>
+            <TableResultWorkers
+              for-print
+              :items="printItems"
+              :search-value="stateTable.searchString"
+              :total-time="stateTable.resultTime"
+            />
+          </div>
+        </Teleport>
 
         <ModalUsersList
           :data-testid="`ResultWork-ModalUsersList`"
@@ -127,6 +143,7 @@ import {
   onMounted,
   reactive,
   ref,
+  shallowRef,
   watch
 } from 'vue';
 
@@ -148,6 +165,7 @@ import {
   ResultWorkExcelExportColumn,
   ResultWorkExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
+import type { ModelMarks } from '@pksep/zod-shared';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -156,6 +174,9 @@ const ModalUsersList = defineAsyncComponent(
 const operationStore = useOperationStore();
 const permissionsStore = usePermissionsStore();
 const selectedExcelColumns = ref<Set<string>>(new Set());
+const printItems = shallowRef<ModelMarks[] | null>(null);
+const printTable = ref<HTMLElement | null>(null);
+const isPreparingPrint = ref(false);
 
 const props = defineProps<{
   q?: string;
@@ -167,7 +188,8 @@ const props = defineProps<{
 }>();
 
 const {
-  fetchMarks,
+  reloadMarks,
+  retryMarks,
   state: stateTable,
   callPagination,
   handleRange,
@@ -179,7 +201,8 @@ const {
   clearUserFilter,
   unmountOperation,
   initOperation,
-  getExcelExportFilters
+  getExcelExportFilters,
+  getPrintItems
 } = useResultWorkTable({
   filters: {
     q: props.q,
@@ -271,18 +294,46 @@ const handleExcelColumnSelection = (columns: Set<string>): void => {
   selectedExcelColumns.value = columns;
 };
 
-/** Печатает результаты работы в прежнем формате. */
+/** Печатает весь просмотренный диапазон, в том числе страницы вне текущего окна. */
 const printPage = async (
   columnSelection: ReadonlySet<string>
 ): Promise<void> => {
-  await printTableSafely({
-    columnSelection,
-    printable: 'result-work',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Результаты работы',
-    font_size: '10pt',
-    style: `
+  isPreparingPrint.value = true;
+
+  try {
+    const rows = await getPrintItems();
+    if (rows === null) return;
+
+    let printable: HTMLElement | string = 'result-work';
+    if (rows) {
+      // Подготавливаем отдельное тело таблицы, не меняя прокрутку и окно на экране.
+      printItems.value = rows;
+      await nextTick();
+
+      const source = document.getElementById('result-work');
+      const completeBody = printTable.value?.querySelector(
+        '.result-work-table tbody'
+      );
+      const copy = source?.cloneNode(true);
+      const visibleBody =
+        copy instanceof HTMLElement &&
+        copy.querySelector('.result-work-table tbody');
+      if (!visibleBody || !completeBody || !(copy instanceof HTMLElement))
+        throw new Error('Не найдена таблица результатов работ для печати.');
+
+      visibleBody.replaceWith(completeBody.cloneNode(true));
+      printable = copy;
+      printItems.value = null;
+    }
+
+    await printTableSafely({
+      columnSelection,
+      printable,
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Результаты работы',
+      font_size: '10pt',
+      style: `
       @media print {
         * {
           overflow: visible !important;
@@ -297,7 +348,11 @@ const printPage = async (
         }
       }
     `
-  });
+    });
+  } finally {
+    printItems.value = null;
+    isPreparingPrint.value = false;
+  }
 };
 
 /** Открывает выбор сотрудников только при наличии права на их просмотр. */
@@ -308,24 +363,11 @@ const selectUser = (): void => {
   state.openModal = true;
 };
 
+/** Возвращает фильтры страницы к значениям по умолчанию. */
 const clearResponsibleUser = (): void => {
   reset();
   state.selectTypeOperation = null;
   state.entity.typeOperation = null;
-  nextTick(() => {
-    fetchMarks();
-  });
-};
-
-/**
- * Повторно загружает текущую страницу результатов работ после ошибки запроса.
- */
-const unmountRefresh = async (): Promise<void> => {
-  // Показываем skeleton до завершения повторного запроса.
-  stateTable.loader = true;
-
-  // Composable повторяет запрос с сохраненными фильтрами и текущей страницей.
-  await fetchMarks();
 };
 
 const onboardingStore = useOnboardingStore();
@@ -336,7 +378,7 @@ const startTour = () => {
 
 const init = async (): Promise<void> => {
   onboardingStore.registerTour('result-work', resultWorkTour);
-  await Promise.allSettled([initOperation(), initUsersFilter(), fetchMarks()]);
+  await Promise.allSettled([initOperation(), initUsersFilter(), reloadMarks()]);
 };
 
 onMounted(async () => {

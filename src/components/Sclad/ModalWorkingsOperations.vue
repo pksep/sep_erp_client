@@ -6,19 +6,20 @@
     width="1105px"
     :data-testid="props.dataTestid"
     @unmount-close="handleClose"
-    @unmount-support="startThisTour"
   >
-    <h3
+    <BaseTitle
       class="modal-working-operations__title"
       data-testid="ModalWorkingsOperations-Title"
+      @unmount-support="startThisTour"
     >
       {{ $tt(`modalWorkingOperations.${props.isType}`) }}
       {{ $tt(`modalWorkingOperations.title`) }}
-    </h3>
+    </BaseTitle>
 
     <div
       class="modal-working-operations__cards"
       data-testid="ModalWorkingsOperations-OperationBlock"
+      data-tour-id="ModalWorkingsOperations-OperationCards"
     >
       <Card
         v-for="oper of state.getTypeOperations"
@@ -49,6 +50,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
 import { Card } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 
 import { ModelTypeOperation, ProductionOperationType } from '@pksep/zod-shared';
 import {
@@ -133,11 +135,12 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
-.modal-working-operations {
-  & h3.modal-working-operations__title {
+.modal-working-operations__title {
+  --base-title-font-size: 20px;
+
+  :deep(.base-title__title) {
     font-weight: bold;
-    font-size: 20px;
-    margin: 0;
+    line-height: normal;
   }
 }
 

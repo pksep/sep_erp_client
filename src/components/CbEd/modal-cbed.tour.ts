@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalCbed-Main"]';
@@ -14,7 +15,7 @@ export const modalCbedTour: TourStep[] = [
     content: {
       title: 'Краткая информация о сборочной единице',
       description:
-        'В карточке можно посмотреть данные сборочной единицы, её файлы, спецификацию и трудоёмкость.'
+        'В карточке сборочной единицы показаны её данные, файлы, спецификация и трудоёмкость.'
     }
   },
   {
@@ -22,7 +23,7 @@ export const modalCbedTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование сборочной единицы. Нажмите значок рядом с названием, чтобы скопировать его.'
+        'Наименование сборочной единицы. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -32,7 +33,7 @@ export const modalCbedTour: TourStep[] = [
     content: {
       title: 'Обозначение',
       description:
-        'Обозначение сборочной единицы. Нажмите значок рядом с обозначением, чтобы скопировать его.'
+        'Обозначение сборочной единицы. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -100,7 +101,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений сборочной единицы.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -109,7 +110,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: 'Файлы',
-      description: 'Нажмите на имя файла, чтобы открыть его.'
+      description: 'По нажатию на имя файла открывается файл.'
     }
   },
   {
@@ -118,8 +119,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Отметьте файлы для печати. Флажок в заголовке столбца выбирает все доступные для печати файлы.'
+      description: 'Флажки отмечают файлы для печати.'
     }
   },
   {
@@ -128,7 +128,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Отправляет отмеченные файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -136,7 +136,7 @@ export const modalCbedTour: TourStep[] = [
     content: {
       title: 'Спецификация',
       description:
-        'Состав сборочной единицы. Здесь перечислены дочерние сборки, детали, покупные детали и материалы, необходимые для изготовления.'
+        'Сущности, входящие в состав сборочной единицы и необходимые для её изготовления.'
     }
   },
   {
@@ -154,7 +154,7 @@ export const modalCbedTour: TourStep[] = [
     },
     content: {
       title: '№ позиции',
-      description: 'Номер строки или группы в таблице спецификации.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -285,7 +285,34 @@ export const modalCbedTour: TourStep[] = [
     content: {
       title: 'Принадлежность',
       description:
-        'Изделия и сборочные единицы, в состав которых входит сборочная единица. Раскройте нужную группу, чтобы увидеть номера строк, обозначения и наименования.'
+        'Родительские сущности, в состав которых входит эта сборочная единица.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-Number"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер строки в таблице.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-designation"]`
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение родительской сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-name"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование родительской сущности.'
     }
   },
   {

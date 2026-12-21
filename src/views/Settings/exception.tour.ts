@@ -41,7 +41,7 @@ export const exceptionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Exception-Detal-NumberColumn"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер исключения в текущем списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -86,7 +86,7 @@ export const exceptionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Exception-Cbed-NumberColumn"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер исключения для сборок.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -129,7 +129,7 @@ export const exceptionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Exception-Product-NumberColumn"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер исключения для изделий.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

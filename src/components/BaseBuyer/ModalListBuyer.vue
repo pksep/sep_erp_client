@@ -1,17 +1,19 @@
 <template>
-  <YModal
+  <ModalRight
     class="modal-buyers"
     data-tour-id="ModalListBuyer-Main"
+    width="1124px"
     :data-testid="props.dataTestid"
     :open="state.openModal"
-    @close="closeModal"
-    @unmount-support="startThisTour"
+    @unmount-close="state.openModal && closeModal()"
   >
-    <div
-      class="modal-buyers-content"
-      :data-testid="`${props.dataTestid}-Content`"
-    >
-      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
+    <div class="modal-buyers-content">
+      <BaseTitle
+        :data-testid="`${props.dataTestid}-Content-Title`"
+        @unmount-support="startThisTour"
+      >
+        <span data-tour-id="ModalListBuyer-Title">Компании</span>
+      </BaseTitle>
       <FilterType
         is="companyType"
         data-tour-id="ModalListBuyer-Filter-PoTipu-1"
@@ -44,17 +46,18 @@
         @search="keySearch"
         @update:selectedBuyer="val => (state.selectedBuyer = val)"
       />
+    </div>
 
-      <div
-        class="base-modal__footer"
-        :data-testid="`${props.dataTestid}-Footer`"
-      >
+    <template #bottom>
+      <div :data-testid="`${props.dataTestid}-Footer`">
         <div
-          class="base-modal__section-button-return"
+          class="modal-buyers-actions"
           :data-testid="`${props.dataTestid}-ButtonsReturn`"
         >
           <YButton
+            class="modal-buyers-action"
             data-tour-id="ModalListBuyer-Button-Otmenit-1"
+            size="medium"
             type="outline"
             :data-testid="`${props.dataTestid}-ButtonsReturn-Cancel`"
             @click="closeModal"
@@ -62,7 +65,9 @@
             Отменить
           </YButton>
           <YButton
+            class="modal-buyers-action"
             data-tour-id="ModalListBuyer-Button-Dobavit-2"
+            size="medium"
             :data-testid="`${props.dataTestid}-ButtonsReturn-Add`"
             :disabled="!state.selectedBuyer"
             @click="selectBuyer"
@@ -71,11 +76,13 @@
           </YButton>
         </div>
       </div>
-    </div>
-  </YModal>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import { modalListBuyerTour } from './modal-list-buyer.tour';
 /**
  * [TemplateDiscovery]:
@@ -188,47 +195,34 @@ const { startThisTour } = useTour('modal-list-buyer-tour', modalListBuyerTour);
 @import url('@/assets/style/base-pagination-table-globals.css');
 
 .modal-buyers {
-  width: 1124px;
-  height: 100%;
-  overflow-y: scroll;
+  grid-template-columns: minmax(0, 1fr);
 
-  & .modal-buyers-content {
-    display: grid;
-    gap: 15px;
-    padding: 30px;
-
-    & > h3 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 24.2px;
-    }
-
-    & > h4 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 400;
-      line-height: 21.78px;
-    }
+  & :deep(.modal-yui-kit__modal-content) {
+    max-width: 100%;
   }
 }
 
-.base-modal__footer {
-  position: fixed;
-  bottom: 0;
-  background-color: var(--surface-overlay);
-  padding-bottom: 30px;
+.modal-buyers-content {
+  display: grid;
+  gap: 15px;
+
+  & > :deep(.base-title > .base-title__title) {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 24.2px;
+  }
 }
 
-.base-modal__section-button-return {
-  display: grid;
-  place-content: center;
-  grid-auto-flow: column;
-  background: var(--surface-overlay);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
+.modal-buyers-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 20px;
-  width: 1058px;
-  transform: translateX(-10px);
+}
+
+.modal-buyers-action.button-yui-kit {
+  height: 50px;
+  padding-block: 0;
 }
 </style>

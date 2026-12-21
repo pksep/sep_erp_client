@@ -11,7 +11,8 @@ export const modalDescriptionTour: TourStep[] = [
     },
     content: {
       title: 'Примечание',
-      description: 'Просмотр примечания к выбранной позиции или заказу.'
+      description:
+        'В карточке показано примечание к выбранной позиции или заказу.'
     }
   },
   {

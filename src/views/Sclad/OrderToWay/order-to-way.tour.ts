@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -50,7 +51,7 @@ export const orderToWayTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OrderToWayTable-Column-Element-2"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -163,14 +164,14 @@ export const orderToWayTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OrderToWay-Button-Pechat-1"]' },
     content: {
       title: 'Печать',
-      description: 'Печать списка заказов.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderToWay-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
-      description: 'Выгрузка списка заказов в Excel.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];
