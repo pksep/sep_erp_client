@@ -73,6 +73,15 @@
 
           <template #default>{{ state.user.requisites?.[0]?.value }}</template>
         </UserRowInfo>
+        <UserRowInfo :is-show-delete="false">
+          <template #title>{{
+            $tt('staff.requisites', WORK_PHONE_KEY)
+          }}</template>
+
+          <template #default>{{
+            formatWorkPhone(workPhone) ?? workPhone
+          }}</template>
+        </UserRowInfo>
         <UserRowInfo data-tour-id="ModalUserInfo-Email" :is-show-delete="false">
           <template #title>Эл. почта</template>
 
@@ -102,6 +111,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import AvatarBlock from './AvatarBlock.vue';
 import UserContactInfo from './UserContactInfo.vue';
 import UserRowInfo from './UserRowInfo.vue';
+import { findWorkPhone, formatWorkPhone, WORK_PHONE_KEY } from './work-phone';
 import useUsers from '@/api/users';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -117,6 +127,11 @@ const state = reactive({
   isFetchError: false,
   user: null
 });
+
+/** Читает рабочий телефон из контактных данных карточки. */
+const workPhone = computed<string>(
+  () => findWorkPhone(state.user?.requisites)?.value ?? ''
+);
 
 const { fetchGetUserById } = useUsers();
 const permissionsStore = usePermissionsStore();

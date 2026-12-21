@@ -291,6 +291,17 @@ const loadContact = async (): Promise<void> => {
     // После основной сущности загружаем связанные компании.
     await contactStore.fetchIncludesContact(props.id, ['companies']);
     state.entity = JSON.parse(JSON.stringify(state.contact));
+    if (props.editOnOpen && props.initialData?.phone) {
+      const phone = state.entity.requisites.find(
+        item => item.title.type === 'phone'
+      );
+      if (phone && !phone.value) phone.value = props.initialData.phone;
+      else if (!phone)
+        state.entity.requisites.push({
+          title: { type: 'phone' },
+          value: props.initialData.phone
+        });
+    }
     sortFirstRequisites();
   } catch (error) {
     // Восстанавливаем последние успешно загруженные данные.
