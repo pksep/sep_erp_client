@@ -40,6 +40,15 @@
           data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"
           :data-testid="`${dataTestid}-HeadRow-ThPercent`"
         >
+          Процент готовности комплектации
+        </YTableTh>
+
+        <YTableTh
+          v-if="type !== IzdType.material"
+          class="complectation-table__th complectation-table__th_percent"
+          data-tour-id="ComplectationTableNew-Column-ProductionCompletion"
+          :data-testid="`${dataTestid}-HeadRow-ThProductionCompletion`"
+        >
           Процент выполнения
         </YTableTh>
 
@@ -226,7 +235,7 @@
           </TableNameCell>
         </YTableTd>
 
-        <!-- Процент выполнения -->
+        <!-- Процент готовности комплектации -->
         <YTableTd
           v-if="type !== IzdType.material"
           class="complectation-table__td"
@@ -234,6 +243,22 @@
           <div class="complectation-table__wrapper">
             <TableProgressCell :percent="item.percent" />
           </div>
+        </YTableTd>
+
+        <YTableTd
+          v-if="type !== IzdType.material"
+          class="complectation-table__td center"
+        >
+          <div
+            v-if="item.productionCompletionPercent != null"
+            class="complectation-table__wrapper"
+          >
+            <TableProgressCell
+              :data-testid="`${dataTestid}-ProductionCompletion`"
+              :percent="item.productionCompletionPercent"
+            />
+          </div>
+          <span v-else>—</span>
         </YTableTd>
 
         <!-- ЕИ -->
