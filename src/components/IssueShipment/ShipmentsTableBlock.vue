@@ -62,7 +62,7 @@
       <div class="shipments-table-block__table-wrapper">
         <ShipmentsIssueTable
           v-if="!props.isSclad"
-          ref="shipmentsTableRef"
+          ref="issueTableRef"
           class="shipments-table-block__table"
           :buyer-id="state.selectedBuyer?.id ?? props.buyerId ?? 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
@@ -79,7 +79,7 @@
 
         <ShipmentsIssuePullTable
           v-else
-          ref="shipmentsTableRef"
+          ref="pullTableRef"
           class="shipments-table-block__table"
           :buyer-id="state.selectedBuyer?.id ?? props.buyerId ?? 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
@@ -107,6 +107,19 @@
     />
 
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+
+    <Teleport v-if="printRows" to="body">
+      <div ref="printTable" hidden>
+        <component
+          :is="props.isSclad ? ShipmentsIssuePullTable : ShipmentsIssueTable"
+          for-print
+          :is-sclad="props.isSclad"
+          :is-show-kit-remnants="props.isShowKitRemnants"
+          :shipment-sclad="props.isSclad"
+          :shipments="printRows"
+        />
+      </div>
+    </Teleport>
   </section>
 </template>
 
@@ -118,6 +131,7 @@ import {
 } from '@/components/IssueShipment/interfaces/interfaces';
 import {
   ModelCompany,
+  type ModelShipments,
   statusShipment,
   type CreateShipmentExcelExport,
   type CreateWarehouseShipmentExcelExport
@@ -132,6 +146,7 @@ import ShipmentsIssuePullTable from '@/components/IssueShipment/ShipmentsIssuePu
 import useCompany from '@/api/company';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import { useTableWindowPrint } from '@/extensions/use-table-window-print';
 import Chip from '@/UI/Chips/Chip.vue';
 import {
   getWarehouseReadinessDateFilterByActiveState,
@@ -169,7 +184,41 @@ const state = reactive({
   warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
 });
 
-const shipmentsTableRef = ref(null);
+const issueTableRef = ref<InstanceType<typeof ShipmentsIssueTable> | null>(
+  null
+);
+const pullTableRef = ref<InstanceType<typeof ShipmentsIssuePullTable> | null>(
+  null
+);
+const shipmentsTableRef = computed(
+  () => issueTableRef.value ?? pullTableRef.value
+);
+
+const { printRows, printTable, isPreparingPrint, preparePrint } =
+  useTableWindowPrint<ModelShipments>(
+    props.isSclad ? 'issue-to-pull' : 'issue-shipment',
+    '#tableshipments table',
+    () => shipmentsTableRef.value?.getPrintRows() ?? Promise.resolve(null),
+    props.isSclad
+  );
+
+/** Собирает страницы заказов только после запроса печати. */
+const prepareShipmentPrint = async (): Promise<HTMLElement | string | null> => {
+  if (isPreparingPrint.value) return null;
+
+  try {
+    return await preparePrint();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось подготовить заказы к печати.',
+      'e'
+    );
+    return null;
+  }
+};
 
 const isClearDisabled = computed(
   () =>
@@ -230,7 +279,7 @@ const unmountWarehouseReadinessDateFilter = (isActive: boolean): void => {
 const shipmentComplit = async (result = false) => {
   if (!result) return false;
 
-  shipmentsTableRef.value.updateClearPagination();
+  void shipmentsTableRef.value?.updateClearPagination();
   state.status = [statusShipment.done];
   emit('unmount-shipment-status', state.status);
   state.loader = false;
@@ -270,7 +319,7 @@ const handleSearchUpdate = (value: string): void => {
 };
 
 const deletePosition = (id: number): void => {
-  shipmentsTableRef.value.deletePosition(id);
+  issueTableRef.value?.deletePosition(id);
 };
 
 onMounted(async () => {
@@ -295,7 +344,7 @@ const createExcelExportRequest = (
   columns: CreateWarehouseShipmentExcelExport['columns']
 ): CreateWarehouseShipmentExcelExport => {
   // Используется только складской страницей после монтирования дочерней таблицы.
-  return shipmentsTableRef.value.createExcelExportRequest(columns);
+  return pullTableRef.value!.createExcelExportRequest(columns);
 };
 const isExcelExportDisabled = computed(
   () => shipmentsTableRef.value?.isExcelExportDisabled ?? true
@@ -305,10 +354,11 @@ const isExcelExportDisabled = computed(
 const createShipmentExcelExportRequest = (
   columns: string[]
 ): CreateShipmentExcelExport => {
-  return shipmentsTableRef.value.createExcelExportRequest(columns);
+  return issueTableRef.value!.createExcelExportRequest(columns);
 };
 
 defineExpose({
+  prepareShipmentPrint,
   createShipmentExcelExportRequest,
   createExcelExportRequest,
   isExcelExportDisabled,

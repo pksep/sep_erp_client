@@ -657,7 +657,8 @@ describe('File library view query', (): void => {
           wrapper.getComponent(FileWindow).props('folderId')
         ).toBeUndefined();
         expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-          expect.not.objectContaining({ rootOnly: true })
+          expect.not.objectContaining({ rootOnly: true }),
+          100
         );
       }
     }
@@ -1009,10 +1010,12 @@ describe('File library display modes', () => {
     ).toBe(true);
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(4);
     expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-      expect.objectContaining({ searchString: '' })
+      expect.objectContaining({ searchString: '' }),
+      100
     );
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ rootOnly: true })
+      expect.not.objectContaining({ rootOnly: true }),
+      100
     );
     expect(router.currentRoute.value.query.fileQ).toBe('');
   });
@@ -1098,7 +1101,8 @@ describe('File library display modes', () => {
       expect.objectContaining({
         filterOptions: { category: FileCategory.ban, typeFile: null },
         page: 0
-      })
+      }),
+      100
     );
     expect(
       wrapper.get<HTMLInputElement>(
@@ -1170,10 +1174,12 @@ describe('File library display modes', () => {
     ).toBe(true);
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(4);
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 0 })
+      expect.objectContaining({ page: 0 }),
+      100
     );
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ rootOnly: true })
+      expect.not.objectContaining({ rootOnly: true }),
+      100
     );
     expect(wrapper.getComponent(FileImageList).props('hasMore')).toBe(false);
   });
@@ -1192,7 +1198,8 @@ describe('File library display modes', () => {
     await flushPromises();
 
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1 })
+      expect.objectContaining({ page: 1 }),
+      100
     );
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card2"]').exists()
@@ -1223,7 +1230,8 @@ describe('File library display modes', () => {
       .trigger('click');
     await flushPromises();
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1 })
+      expect.objectContaining({ page: 1 }),
+      100
     );
     expect(
       wrapper.findAll('[data-testid="BaseFile-FileWindow-Grid-Card1"]')
@@ -1348,12 +1356,15 @@ describe('File library search scope', (): void => {
     await flushPromises();
 
     expect(wrapper.findAll(row)).toHaveLength(3);
-    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith({
-      page: 0,
-      searchString: 'Изображение',
-      includeTies: true,
-      filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
-    });
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      {
+        page: 0,
+        searchString: 'Изображение',
+        includeTies: true,
+        filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
+      },
+      100
+    );
   });
 
   it.each(['', 'Изображение'])(
@@ -1406,17 +1417,20 @@ describe('File library search scope', (): void => {
       if (folderId) {
         expect(api.fetchFolderFiles).toHaveBeenCalledWith(
           7,
-          expect.objectContaining({ searchString: fileQ })
+          expect.objectContaining({ searchString: fileQ }),
+          100
         );
         expect(api.fetchFilesByParams).not.toHaveBeenCalled();
       } else {
         expect(api.fetchFilesByParams).toHaveBeenCalledWith(
           expect.objectContaining({
             searchString: fileQ
-          })
+          }),
+          100
         );
         expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-          expect.not.objectContaining({ rootOnly: true })
+          expect.not.objectContaining({ rootOnly: true }),
+          100
         );
       }
     }
@@ -1431,10 +1445,12 @@ describe('File library search scope', (): void => {
     await flushPromises();
     expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(3);
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 0 })
+      expect.objectContaining({ page: 0 }),
+      100
     );
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ rootOnly: true })
+      expect.not.objectContaining({ rootOnly: true }),
+      100
     );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
@@ -1446,7 +1462,8 @@ describe('File library search scope', (): void => {
     await flushPromises();
     expect(wrapper.findAll(row)).toHaveLength(3);
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ rootOnly: true })
+      expect.not.objectContaining({ rootOnly: true }),
+      100
     );
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
@@ -1487,12 +1504,15 @@ describe('File library search scope', (): void => {
     expect(api.fetchFolders).toHaveBeenCalledTimes(1);
     expect(api.fetchFolderById).toHaveBeenCalledTimes(1);
     expect(api.fetchFolderFiles).toHaveBeenCalledTimes(1);
-    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith({
-      page: 0,
-      searchString: '',
-      includeTies: true,
-      filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
-    });
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      {
+        page: 0,
+        searchString: '',
+        includeTies: true,
+        filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
+      },
+      100
+    );
     expect(router.currentRoute.value.query.folderId).toBe('7');
 
     await wrapper
@@ -1509,7 +1529,8 @@ describe('File library search scope', (): void => {
         page: 0,
         searchString: '',
         filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
-      })
+      }),
+      100
     );
   });
 
@@ -1585,12 +1606,15 @@ describe('File library search scope', (): void => {
       await scroll.trigger('scroll');
       await flushPromises();
 
-      expect(api.fetchFilesByParams).toHaveBeenLastCalledWith({
-        page: 1,
-        searchString: fileQ,
-        includeTies: true,
-        filterOptions: { category: null, typeFile: null }
-      });
+      expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+        {
+          page: 1,
+          searchString: fileQ,
+          includeTies: true,
+          filterOptions: { category: null, typeFile: null }
+        },
+        100
+      );
       expect(wrapper.findAll(row)).toHaveLength(3);
     }
   );
@@ -1610,7 +1634,8 @@ describe('File library search scope', (): void => {
       expect(wrapper.findAll(row)).toHaveLength(3);
       expect(api.fetchFolderFiles).not.toHaveBeenCalled();
       expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-        expect.not.objectContaining({ rootOnly: true })
+        expect.not.objectContaining({ rootOnly: true }),
+        100
       );
       expect(router.currentRoute.value.query.fileQ).toBeUndefined();
     }
@@ -2052,7 +2077,8 @@ describe('Root folders', () => {
     expect(api.fetchFolderById).toHaveBeenCalledWith(1);
     expect(api.fetchFolderFiles).toHaveBeenCalledWith(
       1,
-      expect.objectContaining({ page: 0 })
+      expect.objectContaining({ page: 0 }),
+      100
     );
     wrapper
       .getComponent({ name: 'FileLoader' })
@@ -2264,7 +2290,8 @@ describe('Root folders', () => {
     await loadNextPage(wrapper);
     await flushPromises();
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1 })
+      expect.objectContaining({ page: 1 }),
+      100
     );
     await wrapper
       .get('[data-testid="FileFolderList-Card1-Archive"]')
@@ -2279,7 +2306,8 @@ describe('Root folders', () => {
 
     expect(api.archiveFolder).toHaveBeenCalledWith(1, true);
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 0 })
+      expect.objectContaining({ page: 0 }),
+      100
     );
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
@@ -2360,10 +2388,12 @@ describe('Folder name search', (): void => {
         wrapper.find('[data-testid="FileFolderList-Card3"]').exists()
       ).toBe(false);
       expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-        expect.objectContaining({ searchString: fileQ })
+        expect.objectContaining({ searchString: fileQ }),
+        100
       );
       expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-        expect.not.objectContaining({ rootOnly: true })
+        expect.not.objectContaining({ rootOnly: true }),
+        100
       );
       expect(api.fetchFolders).toHaveBeenCalledOnce();
     }
@@ -2395,7 +2425,8 @@ describe('Folder name search', (): void => {
       true
     );
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ searchString: 'фОТо' })
+      expect.objectContaining({ searchString: 'фОТо' }),
+      100
     );
     await wrapper.get(input).setValue('Нет совпадений');
     await wrapper.get(input).trigger('keydown', { key: 'Enter' });
@@ -2438,7 +2469,8 @@ describe('Folder name search', (): void => {
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
       expect.objectContaining({
         filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
-      })
+      }),
+      100
     );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Switch-Item0"]')
@@ -2478,7 +2510,8 @@ describe('Folder name search', (): void => {
     );
     expect(api.fetchFolderFiles).toHaveBeenLastCalledWith(
       1,
-      expect.objectContaining({ searchString: 'фото' })
+      expect.objectContaining({ searchString: 'фото' }),
+      100
     );
   });
 });
@@ -2507,7 +2540,8 @@ describe('File card quick share', (): void => {
     const { wrapper } = await page(undefined, { viewMode: 'grid' });
 
     expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-      expect.objectContaining({ includeTies: true })
+      expect.objectContaining({ includeTies: true }),
+      100
     );
 
     for (const id of [1, 2, 3]) {
@@ -2644,7 +2678,8 @@ describe('File card quick share', (): void => {
 
     expect(api.fetchFolderFiles).toHaveBeenCalledWith(
       5,
-      expect.objectContaining({ includeTies: true })
+      expect.objectContaining({ includeTies: true }),
+      100
     );
     expect(writeText).toHaveBeenCalledOnce();
     expect(writeText).toHaveBeenCalledWith(
@@ -3449,6 +3484,58 @@ describe('Nested folder navigation and dragging', (): void => {
 });
 
 describe('File grid infinite scroll', (): void => {
+  it('keeps 300 file models and restores a selected file from an evicted page', async (): Promise<void> => {
+    api.fetchFilesByParams.mockImplementation(async ({ page }) => ({
+      rows: Array.from({ length: 100 }, (_, index) =>
+        fileDocument(page * 100 + index + 1)
+      ),
+      count: 500
+    }));
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    const grid = wrapper.getComponent(FileImageList);
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
+      .setValue(true);
+
+    const scrollY = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
+    try {
+      // Догрузка идёт от нижней границы, поэтому сетка не должна видеть верх выдачи.
+      Object.defineProperty(window, 'scrollY', {
+        configurable: true,
+        value: 40000
+      });
+      await loadNextPage(wrapper);
+      await loadNextPage(wrapper);
+      await loadNextPage(wrapper);
+
+      expect(grid.props('files')).toHaveLength(300);
+      expect(grid.props('rowOffset')).toBe(100);
+      expect(grid.props('files')[0].id).toBe(101);
+      expect(grid.props('modelValue').has(1)).toBe(true);
+
+      Object.defineProperty(window, 'scrollY', {
+        configurable: true,
+        value: 0
+      });
+      grid.vm.$emit('visibleRange', { start: 0, end: 30 });
+      await flushPromises();
+    } finally {
+      Object.defineProperty(window, 'scrollY', scrollY);
+    }
+
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 0 }),
+      100
+    );
+    expect(grid.props('rowOffset')).toBe(0);
+    expect(grid.props('files')[0].id).toBe(1);
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]'
+      ).element.checked
+    ).toBe(true);
+  });
+
   it('appends more than 250 cards with bottom skeletons and keeps the existing cards and selection', async (): Promise<void> => {
     const documents = Array.from({ length: 250 }, (_, index) =>
       fileDocument(index + 1)
@@ -3545,11 +3632,11 @@ describe('File grid infinite scroll', (): void => {
 
       if (folderId) {
         expect(api.fetchFolderFiles).toHaveBeenCalledTimes(1);
-        expect(api.fetchFolderFiles).toHaveBeenCalledWith(1, query);
+        expect(api.fetchFolderFiles).toHaveBeenCalledWith(1, query, 100);
         expect(api.fetchFilesByParams).not.toHaveBeenCalled();
       } else {
         expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
-        expect(api.fetchFilesByParams).toHaveBeenCalledWith(query);
+        expect(api.fetchFilesByParams).toHaveBeenCalledWith(query, 100);
         expect(api.fetchFolderFiles).not.toHaveBeenCalled();
       }
       expect(router.currentRoute.value.query).toMatchObject({
@@ -3586,7 +3673,8 @@ describe('File grid infinite scroll', (): void => {
         page: 1,
         searchString: 'Изображение',
         filterOptions: { category: FileCategory.noTies, typeFile: null }
-      })
+      }),
+      100
     );
     expect(
       wrapper
@@ -3624,7 +3712,8 @@ describe('File grid infinite scroll', (): void => {
       expect.objectContaining({
         page: 0,
         filterOptions: { category: FileCategory.ban, typeFile: null }
-      })
+      }),
+      100
     );
     expect(
       wrapper
@@ -3781,7 +3870,8 @@ describe('File grid infinite scroll', (): void => {
 
     expect(api.fetchFolderFiles).toHaveBeenLastCalledWith(
       1,
-      expect.objectContaining({ page: 0 })
+      expect.objectContaining({ page: 0 }),
+      100
     );
     expect(
       wrapper
@@ -4777,7 +4867,8 @@ describe('Dragging files into folders', (): void => {
     ).toBe(true);
     expect(api.fetchFolderFiles).toHaveBeenLastCalledWith(
       2,
-      expect.not.objectContaining({ rootOnly: true })
+      expect.not.objectContaining({ rootOnly: true }),
+      100
     );
   });
 

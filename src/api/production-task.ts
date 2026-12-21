@@ -1,4 +1,5 @@
 import type { IProductionTaskOperationResponse } from './interface/production-task-operation-response';
+import type { IResourceQueueStartOptions } from './interface/resource-queue-start-options';
 import { parseResourceQueueSnapshot } from './extensions/parse-resource-queue-snapshot';
 
 import type {
@@ -523,13 +524,15 @@ const useProductionTask = () => {
    */
   const fetchSetStartTimeDetalByEquipmentId = async (
     equipmentId: number,
-    time: string
+    time: string,
+    options: IResourceQueueStartOptions = {}
   ): Promise<ModelStartDetalTime> => {
     const res = await serverApi.post(
       `/production-task/set/start/time/detal`,
       {
         equipmentId,
-        time
+        time,
+        ...options
       },
       {
         parsed: true
@@ -545,7 +548,7 @@ const useProductionTask = () => {
    * @returns
    */
   const fetchSetStartTimeByUserId = async (
-    data: SetStartTimeDtoZodType
+    data: SetStartTimeDtoZodType & IResourceQueueStartOptions
   ): Promise<ModelStartTime> => {
     const res = await serverApi.post(`/production-task/set/start/time`, data, {
       parsed: true

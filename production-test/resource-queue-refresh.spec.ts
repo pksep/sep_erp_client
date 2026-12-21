@@ -5,12 +5,13 @@ import { IzdType, StockOrderType } from '@pksep/zod-shared';
 import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use-task-by-user-table';
 import useTaskByEquipmentTable from '@/views/Production/ProductionTask/extensions/use-task-by-equipment-table';
 
-const api = vi.hoisted(() => ({ read: vi.fn() }));
+const api = vi.hoisted(() => ({ read: vi.fn(), saveEquipment: vi.fn() }));
 
 vi.mock('@/api/production-task', () => ({
   default: (): object => ({
     fetchGetTaskByUser: api.read,
-    fetchGetTaskByEquipment: api.read
+    fetchGetTaskByEquipment: api.read,
+    fetchSetEquipmentToProductionTaskItem: api.saveEquipment
   })
 }));
 
@@ -136,7 +137,8 @@ describe.each(['user', 'equipment'])(
         'positions' in table.state ? table.state.positions : table.state.tasks;
 
       expect(rows[0].initialAdditionalHours).toBe(1.04);
-      expect(rows[0].workStartReadinessDelay).toBe('-1.03');
+      // Столбец подписан «чч:мм»: -62 минуты отображаются как -01:02.
+      expect(rows[0].workStartReadinessDelay).toBe('-01:02');
       for (const delay of [0, 61, null]) {
         api.read.mockResolvedValueOnce({
           ...response(),
@@ -201,6 +203,36 @@ describe.each(['user', 'equipment'])(
       expect(table.state.page).toBe(1);
       expect(table.state.loader).toBe(false);
     });
+
+    if (kind === 'equipment') {
+      it('переназначает оборудование без очистки подгруженных страниц', async (): Promise<void> => {
+        await paginate();
+        api.saveEquipment.mockResolvedValue(undefined);
+        let finish!: () => void;
+        const pending = new Promise<void>(resolve => {
+          finish = resolve;
+        });
+        api.read.mockImplementation(
+          async ({ page }): Promise<typeof fixture> => {
+            await pending;
+
+            return response(page, 'updated');
+          }
+        );
+        const refresh = (
+          table as ReturnType<typeof useTaskByEquipmentTable>
+        ).changeEquipment(1, 99);
+        await flushPromises();
+        expect(api.saveEquipment).toHaveBeenCalledWith(1, 99, undefined);
+        expect(table.state.loader).toBe(false);
+        expect(table.state.page).toBe(1);
+        expect(names()).toEqual(['old-0', 'old-1']);
+        finish();
+        await refresh;
+        expect(names()).toEqual(['updated-0', 'updated-1']);
+        expect(table.state.page).toBe(1);
+      });
+    }
 
     it('не заменяет новый поиск запоздавшим фоновым ответом', async (): Promise<void> => {
       let finish!: (value: typeof fixture) => void;

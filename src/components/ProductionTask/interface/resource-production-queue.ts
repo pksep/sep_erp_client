@@ -23,8 +23,11 @@ export interface IResourceProductionQueue {
   order: Ref<ResourceQueueRef[] | null>;
   /** Полный подтверждённый порядок ресурса, включая задачи доски. */
   confirmedOrder: Ref<ResourceQueueRef[] | null>;
+  /** Видимые места включают детали, запланированные на оборудовании. */
+  displayOrder: Ref<ResourceQueueRef[] | null>;
   /** Версия очереди, для которой сервер уже завершил расчёт дат. */
   confirmedRevision: Ref<number | null>;
+  queueStartBefore: Ref<ResourceQueueRef | null>;
   /** Страница проверяет, готовы ли даты впервые открытой очереди. */
   restoring: Ref<boolean>;
   waitForInitialCalculation: () => Promise<void>;

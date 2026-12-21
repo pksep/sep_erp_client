@@ -5,10 +5,26 @@ export const getQueueStartSlot = (
   queueStart: Date,
   starts: readonly (Date | string | null | undefined)[],
   descending: boolean,
-  hasMore = false
+  hasMore = false,
+  beforeIndex?: number,
+  fixedPosition = false
 ): number | null => {
   const boundary = queueStart.getTime();
   if (!Number.isFinite(boundary)) return null;
+
+  // После правки календаря связанная строка может сохранить собственную дату.
+  // В остальных сценариях привязка учитывается при совпадающем начале.
+  if (
+    beforeIndex !== undefined &&
+    beforeIndex >= 0 &&
+    beforeIndex < starts.length &&
+    (fixedPosition ||
+      (starts[beforeIndex] &&
+        new Date(starts[beforeIndex]).getTime() === boundary))
+  )
+    return beforeIndex;
+
+  if (fixedPosition && hasMore && beforeIndex === -1) return null;
 
   let firstRegular = -1;
   let earliestRegularTime = Infinity;
@@ -56,20 +72,33 @@ const bindBoundary = (
   if (slot === null) return;
 
   let marked: HTMLTableRowElement | undefined;
+  const beforeStart = new Set<HTMLTableRowElement>();
 
   /** Возвращает строке обычный вид перед переносом отметки или размонтированием. */
   const unmark = (): void => {
     marked?.removeAttribute('data-queue-start-edge');
     marked?.removeAttribute('aria-description');
+
+    // Удалённая или перенесённая строка не сохраняет отметку прежней границы.
+    beforeStart.forEach(row => row.removeAttribute('data-before-queue-start'));
+    beforeStart.clear();
   };
 
   /** Рисует границу у следующей строки или под последней, не добавляя строк в Sortable. */
   const paint = (): void => {
+    unmark();
     const next = body.rows[slot];
     const row = next ?? body.rows[slot - 1];
-    if (marked !== row) unmark();
     marked = row;
     if (!row) return;
+
+    // Та же позиция линии определяет крестики независимо от сортировки по датам.
+    Array.from(body.rows)
+      .slice(0, slot)
+      .forEach(row => {
+        row.setAttribute('data-before-queue-start', '');
+        beforeStart.add(row);
+      });
 
     row.dataset.queueStartEdge = next ? 'before' : 'after';
     row.setAttribute('aria-description', 'Начало текущего распределения работ');

@@ -8,13 +8,17 @@ td.operation-path-work-start--other {
 }
 
 /* Крест относится к фону ячейки: дата, время и доступные действия остаются поверх него. */
-td.operation-path-work-start--employee {
+td.operation-path-work-start--employee,
+tr[data-before-queue-start] > td.operation-path-work-start {
   background-image: url('@/assets/img/operation-employee-start-cross.svg');
   background-position: center;
   background-size: 64px 64px;
   background-repeat: no-repeat;
 }
 
-:is([data-theme='dark'], .theme-dark) td.operation-path-work-start--employee {
+:is([data-theme='dark'], .theme-dark) td.operation-path-work-start--employee,
+:is([data-theme='dark'], .theme-dark)
+  tr[data-before-queue-start]
+  > td.operation-path-work-start {
   background-image: url('@/assets/img/operation-employee-start-cross-dark.svg');
 }

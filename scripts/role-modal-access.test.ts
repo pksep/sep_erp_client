@@ -4,10 +4,21 @@ import { parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import { computed, reactive } from 'vue';
 import {
+  BadRequestError,
+  ForbiddenError,
+  InternalServerError,
+  isClientError,
+  isForbiddenError,
+  isHttpError
+} from '@pksep/reqi';
+import {
   getDeficitViewPermission,
   WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS
 } from '../src/utils/permissions/permission-policies';
 import { buildSpecificationGroups, EnumStatusOrder, IzdType } from '@pksep/zod-shared';
+import { getSafeApiErrorMessage } from '../src/utils/api/api-error-message';
+import { API_ERROR_MESSAGES } from '../src/utils/constants/api-error-messages';
+import { isAbortError } from '../src/utils/helpers/is-abort-error';
 
 /** Загружает реальный initializer из SFC для проверки с контролируемыми API. */
 function initializer(path: string, name: string, dependencies: Record<string, unknown>) {
@@ -80,29 +91,76 @@ describe('role restrictions on shared modals', () => {
     expect(button).not.toContain('v-if');
   });
 
-  it('keeps a failed detail editor closed and supports retry without a stuck loader', async () => {
+  it('notifies about a failed detail request and keeps the editor closed until a successful load', async (): Promise<void> => {
     const state = { loader: false, isFetchError: false };
-    const getDetal = mock(async () => {
-      expect(state.loader).toBe(true);
-      throw new Error('Failed to load detail');
-    });
-    const load = initializer('views/Detal/EditDetal.vue', 'loadDetal', {
-      state, getDetal
-    });
-    await load(12);
-    expect(state).toEqual({ loader: false, isFetchError: true });
-    getDetal.mockImplementation(async () => {
+    const showMessage = mock();
+    const getDetal = mock(async (): Promise<void> => {
       expect(state.loader).toBe(true);
       expect(state.isFetchError).toBe(false);
     });
+    const load = initializer('views/Detal/EditDetal.vue', 'loadDetal', {
+      state,
+      getDetal,
+      showMessage,
+      isAbortError,
+      isClientError,
+      isForbiddenError,
+      isHttpError,
+      getSafeApiErrorMessage,
+      ApiFetchError: TypeError,
+      API_ERROR_MESSAGES
+    });
+
+    // Проверяем текст запроса, сетевой сбой и ошибку чтения через POST.
+    const failures = [
+      [
+        new BadRequestError('Не удалось получить деталь'),
+        'Не удалось получить деталь'
+      ],
+      [
+        new InternalServerError(API_ERROR_MESSAGES.SAVE_RESULT_UNKNOWN),
+        API_ERROR_MESSAGES.LOAD_FAILED
+      ],
+      [new TypeError('Failed to fetch'), API_ERROR_MESSAGES.NETWORK_ERROR]
+    ] as const;
+
+    for (const [error, message] of failures) {
+      showMessage.mockClear();
+      getDetal.mockRejectedValueOnce(error);
+
+      await load(12);
+
+      expect(state).toEqual({ loader: false, isFetchError: true });
+      expect(showMessage).toHaveBeenCalledTimes(1);
+      expect(showMessage).toHaveBeenCalledWith('', message, 'e');
+    }
+
+    // Ответ 403 уже показывает общий обработчик, отменённый запрос уведомлений не создаёт.
+    showMessage.mockClear();
+    for (const error of [
+      new ForbiddenError('Forbidden'),
+      new DOMException('Aborted', 'AbortError')
+    ]) {
+      getDetal.mockRejectedValueOnce(error);
+
+      await load(12);
+
+      expect(state).toEqual({ loader: false, isFetchError: true });
+      expect(showMessage).not.toHaveBeenCalled();
+    }
+
     await load(12);
+
     expect(state).toEqual({ loader: false, isFetchError: false });
-    expect(getDetal).toHaveBeenCalledTimes(2);
+    expect(showMessage).not.toHaveBeenCalled();
     expect(getDetal).toHaveBeenLastCalledWith(12);
-    const source = readFileSync(new URL('../src/views/Detal/EditDetal.vue', import.meta.url), 'utf8');
-    expect(source).toMatch(/v-else-if="state.isFetchError"/);
-    expect(source).toMatch(/<Creator[\s\S]*?v-else/);
-    expect(source).toContain('@click="loadDetal(Number(route.params.id))"');
+
+    const source = readFileSync(
+      new URL('../src/views/Detal/EditDetal.vue', import.meta.url),
+      'utf8'
+    );
+    expect(source).toMatch(/<Creator[\s\S]*?v-else-if="!state.isFetchError"/);
+    expect(source).not.toContain('EditDetal-FetchError');
     expect(source).toContain('await loadDetal(Number(to.params?.id))');
   });
 

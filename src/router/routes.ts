@@ -268,7 +268,11 @@ export const routes: RouteRecordRaw[] = [
           responsibleUserIds: route.query.responsibleUserIds,
 
           // тип сущности в фильтре
-          typeEntity: route.query.typeEntity
+          typeEntity: route.query.typeEntity,
+          search:
+            typeof route.query.search === 'string'
+              ? route.query.search
+              : undefined
         })
       },
 

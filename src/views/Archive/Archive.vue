@@ -21,9 +21,19 @@
           class="archive__table"
           data-testid="Archive-Content-Table"
           :data="state.data"
-          :is-error-fetch="state.isErrorFetch"
+          :is-error-fetch="state.isErrorFetch || isDocumentWindowError"
           :is-loading="state.loader"
+          :row-offset="
+            state.chooseOptions === ActionEntityTypes.document
+              ? documentWindow.state.rowOffset
+              : 0
+          "
           :search-value="state.searchString"
+          :total-count="
+            state.chooseOptions === ActionEntityTypes.document
+              ? documentWindow.state.totalCount
+              : undefined
+          "
           @unmount-refresh="unmountRefresh"
           @unmount-scroll="callPagination"
           @unmount-search="handleSearch"
@@ -77,7 +87,8 @@ import { computed, onMounted, reactive, watch } from 'vue';
 
 import { ActionEntityTypes, FileCategory } from '@pksep/zod-shared';
 import { $tt } from '@/utils/translate';
-import { usePagination } from '@/extensions/use-pagination';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
+import type { ModelDocuments } from '@pksep/zod-shared';
 import FilterActionType from '@/UI/Filters/FilterActionType.vue';
 import useFilters from '@/extensions/filters/use-filter';
 import useDocuments from '@/api/documents';
@@ -132,15 +143,63 @@ const state = reactive({
     placeholder: $tt(`archiveTable.placeholders.${props.type}`),
     body: []
   },
-  parametrs: null,
   chooseOptions: props.type,
   searchString: props.q,
-  documentParams: [],
-  documentParamsCount: 0,
   selectedId: null as number | null,
   isRestoreConfirmOpen: false,
   isRestoreLoading: false
 });
+
+const ARCHIVE_DOCUMENT_PAGE_SIZE = 50;
+const documentWindow = useTablePageWindow({
+  pageSize: ARCHIVE_DOCUMENT_PAGE_SIZE,
+  maxPages: 3,
+  rowKey: (document: ModelDocuments): number => document.id,
+  fetchPage: async (page, searchString: string) => {
+    try {
+      const response = await fetchArchiveFiles(
+        {
+          page,
+          searchString,
+          filterOptions: { category: FileCategory.ban, typeFile: null }
+        },
+        ARCHIVE_DOCUMENT_PAGE_SIZE
+      );
+      if (!response)
+        throw new Error('Не удалось загрузить архивные документы.');
+
+      return response;
+    } catch (error) {
+      if (isClientError(error)) showMessage('', error.message, 'e');
+      throw error;
+    }
+  }
+});
+const isDocumentWindowError = computed(
+  () =>
+    state.chooseOptions === ActionEntityTypes.document &&
+    documentWindow.state.isErrorFetch
+);
+
+watch(
+  () => documentWindow.state.items,
+  documents => {
+    if (state.chooseOptions !== ActionEntityTypes.document) return;
+
+    state.data = {
+      type: ActionEntityTypes.document,
+      placeholder: $tt(`archiveTable.placeholders.name`),
+      header: [
+        { label: 'type' },
+        { label: 'name' },
+        { label: 'updatedAt' },
+        { label: 'description' }
+      ],
+      body: documents
+    };
+  },
+  { flush: 'sync' }
+);
 
 /** Собирает шаги тура в порядке колонок выбранной категории архива. */
 const currentArchiveTour = computed<TourStep[]>((): TourStep[] => {
@@ -404,78 +463,14 @@ const loadData = async (): Promise<void> => {
  * @param event событие прокрутки таблицы
  */
 const callPagination = (event: Event | null): void => {
-  // Пагинация нужна только документам и только после инициализации параметров.
-  if (
-    !event ||
-    state.parametrs === null ||
-    state.chooseOptions !== ActionEntityTypes.document
-  )
-    return;
-  state.parametrs.callPagination(event);
+  if (event && state.chooseOptions === ActionEntityTypes.document) {
+    void documentWindow.handleScroll(event);
+  }
 };
 
-/**
- * Загружает архивные документы с серверной пагинацией.
- * @param searchString поисковая строка для фильтрации документов
- */
-const fetchDocuments = async (searchString: string = ''): Promise<void> => {
-  // Новую выборку документов собираем отдельно от отображаемых строк.
-  let loadedDocuments = [];
-  let loadedDocumentsCount = 0;
-
-  state.parametrs = usePagination({
-    type: state.chooseOptions,
-    itemsCount: state.documentParamsCount,
-    itemsLength: state.documentParams.length,
-    paginationFunction: async ({ page }) => {
-      try {
-        const res = await fetchArchiveFiles({
-          searchString,
-          page,
-          filterOptions: {
-            category: FileCategory.ban,
-            typeFile: null
-          }
-        });
-
-        // Добавляем страницу во временную выборку только после успешного ответа.
-        loadedDocuments = loadedDocuments.concat(res.rows);
-        loadedDocumentsCount = res.count;
-
-        // Заменяем отображаемые документы готовой успешной выборкой.
-        state.documentParams = [...loadedDocuments];
-        state.documentParamsCount = loadedDocumentsCount;
-
-        state.data = {
-          type: state.chooseOptions,
-          placeholder: $tt(`archiveTable.placeholders.name`),
-          header: [
-            { label: 'type' },
-            { label: 'name' },
-            { label: 'updatedAt' },
-            { label: 'description' }
-          ],
-          body: state.documentParams
-        };
-      } catch (error) {
-        // Сохраняем предыдущие строки и показываем ошибку таблицы.
-        state.isErrorFetch = true;
-
-        if (isClientError(error)) {
-          showMessage('', error.message, 'e');
-          return;
-        }
-      }
-    }
-  });
-  state.loader = true;
-  await state.parametrs.update();
-  state.parametrs.updateItemsCount({
-    count: state.documentParamsCount,
-    length: state.documentParams.length
-  });
-  state.loader = false;
-};
+/** Загружает первую страницу архивных документов. */
+const fetchDocuments = (searchString = ''): Promise<void> =>
+  documentWindow.reload(searchString);
 
 /**
  * Повторно загружает выбранную категорию архива после ошибки.
@@ -483,6 +478,11 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
 const unmountRefresh = async (): Promise<void> => {
   // Повторяем запрос с текущей категорией и поисковой строкой.
   resetSelectedArchiveItem();
+  if (isDocumentWindowError.value) {
+    await documentWindow.retry();
+    return;
+  }
+
   await loadData();
 };
 
@@ -641,6 +641,7 @@ const handleSearch = (searchString: string): void => {
 watch(
   () => state.chooseOptions,
   async () => {
+    documentWindow.clear();
     resetSelectedArchiveItem();
 
     setQueries({

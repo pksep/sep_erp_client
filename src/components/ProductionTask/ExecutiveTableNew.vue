@@ -152,7 +152,11 @@
                       canDragOperation(position) && !operationQueue.busy.value
                   }"
                 >
-                  <YIcon v-if="canDragOperation(position)" name="move" />
+                  <YIcon
+                    v-if="canDragOperation(position)"
+                    color="var(--text-light-color)"
+                    name="move"
+                  />
                 </YTableTd>
                 <!-- Popopover -->
                 <YTableTd
@@ -447,6 +451,7 @@ import { useRouter } from 'vue-router';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   getVisibleExcelColumnDefinitions,
+  openInNewTab,
   ProductionTaskAssemblyOperationExcelExportColumnDefinitions,
   ProductionTaskMetalOperationExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
@@ -2964,7 +2969,7 @@ const handleClickOnOperation = (position: IExecutiveTableItemNew): void => {
 };
 
 /**
- * Открывает страницу заданий ресурса из выбранного столбца.
+ * Открывает страницу заданий ресурса из выбранного столбца в новой вкладке.
  * @param position - Строка производственного задания.
  * @param executerType - Тип выбранного ресурса: сотрудник или оборудование.
  */
@@ -2979,13 +2984,15 @@ const handleClickOnExecuter = (
   const isEquipment = executerType === ExecutiveTypeEnum.equipment;
 
   // Выбранный столбец определяет маршрут независимо от основного типа таблицы.
-  void router.push({
+  const route = router.resolve({
     name: isEquipment ? 'task-by-equipment' : 'task-by-user',
     params: {
       taskId: 'null',
       [isEquipment ? 'equipmentId' : 'userId']: entity.id
     }
   });
+
+  openInNewTab(route.fullPath);
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItemNew): void => {

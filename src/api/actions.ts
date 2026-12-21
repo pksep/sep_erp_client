@@ -1,7 +1,7 @@
+import type { ActionsHistoryQuery } from '@/extensions/actions/interface';
 import serverApi from '@/utils/api/server-api';
 import type { IActionsApi } from '@/api/interface/actions.interface';
 import {
-  ActionsByParamDtoZodType,
   ActionWithParsedTextType,
   IPaginationReturnData,
   ModelActions
@@ -11,7 +11,7 @@ import {
 const useActions = (): IActionsApi => {
   /** Возвращает страницу действий по фильтрам и смещению. */
   const fetchActionsByObject = async (
-    data: ActionsByParamDtoZodType
+    data: ActionsHistoryQuery
   ): Promise<IPaginationReturnData<ActionWithParsedTextType>> => {
     // Передаём DTO серверному маршруту без ручной сериализации.
     const response = await serverApi.post(`/actions/get-by-params`, data, {

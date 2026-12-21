@@ -35,6 +35,7 @@
             v-model="state.choosenCategory"
             class="actions__select actions__select_type"
             data-tour-id="Actions-Filter-Filtr2-2"
+            :additional-categories="catalogActionTypes"
           />
 
           <YButton
@@ -57,7 +58,20 @@
             :is-paginating="stataActions.isPaginating"
             @unmount-refresh="unmountRefresh"
             @unmount-scroll="formatedCallPagination"
-          />
+          >
+            <template v-if="searchPlaceholder" #search>
+              <YSearch
+                v-model="searchInput"
+                aria-label="Поиск по объекту действия"
+                class="actions__search"
+                data-testid="Actions-Search"
+                data-tour-id="Actions-Search"
+                show-history
+                :placeholder="searchPlaceholder"
+                @enter="applySearch"
+              />
+            </template>
+          </TableAction>
         </div>
       </div>
       <ModalUsersList
@@ -79,6 +93,8 @@ import {
   computed,
   defineAsyncComponent,
   onMounted,
+  onBeforeUnmount,
+  ref,
   reactive,
   watch
 } from 'vue';
@@ -88,7 +104,15 @@ import type { TCroppedUser } from '@/stores/interfaces/users';
 import type { OptionsObject } from '@pksep/yui';
 import { areDatesEqual, showMessage } from '@/utils';
 import FilterActionType from '@/UI/Filters/FilterActionType.vue';
-import { ActionEntityTypes, ModelUser } from '@pksep/zod-shared';
+import { ModelUser } from '@pksep/zod-shared';
+import {
+  actionSearchPlaceholders,
+  catalogActionTypes
+} from '@/extensions/actions/action-search';
+import type {
+  ActionHistoryType,
+  ActionsHistoryQuery
+} from '@/extensions/actions/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useUsers from '@/api/users';
@@ -105,7 +129,8 @@ const props = defineProps<{
   startDate: string | null | undefined;
   endDate: string | null | undefined;
   responsibleUserIds?: string | string[] | null | undefined;
-  typeEntity?: ActionEntityTypes | null | undefined;
+  typeEntity?: ActionHistoryType | null;
+  search?: string;
 }>();
 
 const defaultRange: IRangeForDatePicker = {
@@ -128,7 +153,7 @@ const { range, handleChange } = useCalendar({
 const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
 
 const state = reactive<{
-  choosenCategory: ActionEntityTypes;
+  choosenCategory: ActionHistoryType | null;
   optionsUser: OptionsObject[];
   choosenUser: string[];
   isShowUserChose: boolean;
@@ -151,20 +176,40 @@ const {
   retryLastFetch,
   callPagination,
   state: stataActions
-} = useActionTable();
+} = useActionTable(true);
 
-const changeFilters = async (): Promise<void> => {
-  const type =
-    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
+const searchInput = ref(props.search?.slice(0, 200) ?? '');
+const appliedSearch = ref(searchInput.value.trim());
+
+const searchPlaceholder = computed<string | undefined>(() =>
+  state.choosenCategory
+    ? actionSearchPlaceholders[state.choosenCategory]
+    : 'Название, обозначение или номер'
+);
+
+/** Применяет запрос по Enter или из истории. Крестик передаёт пустую строку. */
+const applySearch = (value: string): void => {
+  appliedSearch.value = value.trim().slice(0, 200);
+};
+
+onBeforeUnmount(clearActions);
+
+/** Собирает одинаковые параметры для первой и следующих страниц. */
+const getFilters = (): ActionsHistoryQuery => {
+  const type = state.choosenCategory || null;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
 
-  await fetchActionsWithSkeleton({
+  return {
     typeObject: type,
+    relativeActionType: null,
     responsibleId: usersIds,
-    rangeDate: range.value
-  });
+    rangeDate: range.value,
+    entitySearch: searchPlaceholder.value
+      ? appliedSearch.value || undefined
+      : undefined
+  };
 };
 
 /**
@@ -197,11 +242,18 @@ watch(
     () => state.choosenUser,
     () => state.choosenCategory,
     () => range.value.start,
-    () => range.value.end
+    () => range.value.end,
+    appliedSearch
   ],
   () => {
+    if (!searchPlaceholder.value) {
+      // Для исключённых типов остаётся обычный просмотр журнала.
+      searchInput.value = '';
+      appliedSearch.value = '';
+    }
+
     checkDefaultFilters();
-    changeFilters();
+    void fetchActionsWithSkeleton(getFilters());
 
     setPath();
   }
@@ -219,22 +271,14 @@ const checkDefaultFilters = (): void => {
       areDatesEqual(new Date(), range.value.start) &&
       areDatesEqual(new Date(), range.value.end);
 
-  if (isDefault) isDefault = state.choosenUser.length === 0;
+  if (isDefault)
+    isDefault = state.choosenUser.length === 0 && !appliedSearch.value;
   state.isDefaultValue = isDefault;
 };
 
+/** Догружает следующую страницу с теми же фильтрами и строкой поиска. */
 const formatedCallPagination = (event: Event): void => {
-  const type =
-    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
-  const usersIds = state.choosenUser.length
-    ? state.choosenUser.map(id => Number(id))
-    : undefined;
-
-  callPagination(event, {
-    typeObject: type,
-    responsibleId: usersIds,
-    rangeDate: range.value
-  });
+  void callPagination(event, getFilters());
 };
 
 const setPath = (): void => {
@@ -242,6 +286,7 @@ const setPath = (): void => {
     startDate: range.value?.start ? range.value?.start.toString() : null,
     endDate: range.value?.end ? range.value?.end.toString() : null,
     typeEntity: state.choosenCategory,
+    search: getFilters().entitySearch,
     responsibleUserIds: state.choosenUser
   });
 };
@@ -254,6 +299,8 @@ const resetFilters = (): void => {
 
   state.choosenUser = [];
   state.choosenCategory = null;
+  searchInput.value = '';
+  appliedSearch.value = '';
   state.isDefaultValue = true;
 };
 
@@ -299,17 +346,13 @@ const setInitialUserOptions = async (): Promise<void> => {
 onMounted(async () => {
   clearActions();
 
-  const usersIds = state.choosenUser.length
-    ? state.choosenUser.map(id => Number(id))
-    : undefined;
+  if (!searchPlaceholder.value) {
+    searchInput.value = '';
+    appliedSearch.value = '';
+  }
 
   await Promise.all([
-    fetchActionsWithSkeleton({
-      rangeDate: range.value,
-      responsibleId: usersIds,
-      typeObject: state.choosenCategory
-    }),
-
+    fetchActionsWithSkeleton(getFilters()),
     setInitialUserOptions()
   ]);
 
@@ -331,7 +374,12 @@ const { startThisTour } = useTour('actions-tour', actionsTour);
 
 .actions__filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.actions__search {
+  max-width: 580px;
 }
 
 .actions__table {

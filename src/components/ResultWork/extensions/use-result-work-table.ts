@@ -1,35 +1,30 @@
 import useMarks from '@/api/marks';
+import type { IMarkResultsPage } from '@/api/interface/marks.interface';
 import useUsers from '@/api/users';
-import { IOption, IOptionWithHint } from '@/components/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import useCalendar from '@/extensions/use-calendar';
-import { TCroppedUser } from '@/stores/interfaces/users';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
+import type { TCroppedUser } from '@/stores/interfaces/users';
 import { useOperationStore } from '@/stores/operation';
 import { getTimeForRequest } from '@/utils/date/default-date';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { IRangeForDatePicker } from '@/utils/interface';
-import { handleScroll } from '@/utils/pagination';
-import {
-  type GetResultWorkingPaginationDto,
-  ModelMarks
-} from '@pksep/zod-shared';
-import { nextTick, onMounted, onUnmounted, reactive, watch } from 'vue';
+import type { IRangeForDatePicker } from '@/utils/interface';
+import type { ModelMarks } from '@pksep/zod-shared';
+import { onUnmounted, reactive, toRefs, watch } from 'vue';
+import type {
+  IResultWorkDetailsState,
+  IResultWorkTable,
+  IResultWorkTableOptions,
+  ResultWorkFilters
+} from '../interfaces/interfaces';
 
+/** Загружает результаты работ и поддерживает ограниченное окно при двусторонней прокрутке. */
 const useResultWorkTable = (
-  options?: IExtenstionOptions & {
-    filters?: {
-      responsibleUserIds?: number[];
-      selectTypeOperation?: number | null;
-      rangeStart?: Date | null;
-      rangeEnd?: Date | null;
-      q?: string;
-    };
-  }
-) => {
+  options?: IResultWorkTableOptions
+): IResultWorkTable => {
   const { fetchResultWorkMarks } = useMarks();
   const operationStore = useOperationStore();
   const { fetchGetUserById } = useUsers();
-
+  const { setQueries } = useFilters();
   const { range, handleChange } = useCalendar({
     defaultRange: {
       start:
@@ -43,344 +38,158 @@ const useResultWorkTable = (
     }
   });
 
-  const { setQueries } = useFilters();
-
-  const state = reactive<{
-    isScrolling: boolean;
-    isPaginating: boolean;
-    isErrorFetch: boolean;
-    loader: boolean;
-    page: number;
-    searchString: string | undefined;
-    responsibleUserIds: number[] | undefined;
-    selectTypeOperation: number | null | undefined;
-    isCanFetch: boolean;
-    resultTime: number;
-    userInitials: IOptionWithHint[];
-    choosenUsers: string[];
-    allTypeOperations: IOption<string>[];
-    items: ModelMarks[];
-    itemsTotalCount: number;
-  }>({
-    isScrolling: false,
-    isPaginating: false,
-    isErrorFetch: false,
-    loader: true,
-    isCanFetch: true,
-    page: 0,
-    searchString: options?.filters?.q || '',
-    responsibleUserIds: options?.filters?.responsibleUserIds || [],
-    selectTypeOperation: options?.filters?.selectTypeOperation || null,
+  const details = reactive<IResultWorkDetailsState>({
+    searchString: options?.filters?.q ?? '',
+    responsibleUserIds: options?.filters?.responsibleUserIds ?? [],
+    selectTypeOperation: options?.filters?.selectTypeOperation ?? null,
     resultTime: 0,
     userInitials: [],
     choosenUsers: [],
-    allTypeOperations: [],
-    items: [],
-    itemsTotalCount: 0
+    allTypeOperations: []
   });
 
-  watch(
-    [() => state.searchString, range, () => state.responsibleUserIds],
-    () => {
-      if (!state.isCanFetch) return;
-      clearPaginationData();
-      fetchMarks();
-    },
-    {
-      deep: true
+  const pageWindow = useTablePageWindow<
+    ModelMarks,
+    ResultWorkFilters,
+    IMarkResultsPage
+  >({
+    pageSize: 50,
+    rowKey: row => row.id,
+    fetchPage: (page, filters) => fetchResultWorkMarks({ ...filters, page }),
+    onPageLoaded: (response, page) => {
+      if (page === 0) details.resultTime = response.resultTime;
     }
-  );
+  });
+  const state = reactive({ ...toRefs(details), ...toRefs(pageWindow.state) });
+  let disposed = false;
 
-  /**
-   * Формирует единый снимок фильтров для экранной выборки и Excel-отчёта.
-   * @returns Фильтры без номера страницы, который каждый потребитель задаёт сам.
-   */
-  const getExcelExportFilters = (): Omit<
-    GetResultWorkingPaginationDto,
-    'page'
-  > => ({
+  /** Снимает фильтры для запроса страницы или подготовки отчёта. */
+  const getExcelExportFilters = (): ResultWorkFilters => ({
     dateRange: getTimeForRequest(range.value),
-    responsibleUserIds: state.responsibleUserIds,
+    responsibleUserIds: [...state.responsibleUserIds],
     searchString: state.searchString,
     selectTypeOperation: state.selectTypeOperation
       ? Number(state.selectTypeOperation)
       : null
   });
 
-  /**
-   * Подгружает данные по результам работ
-   * @returns
-   */
-  const fetchMarks = async (): Promise<ModelMarks[]> => {
-    // Сбрасываем прошлую ошибку перед новым запросом результатов работ.
-    state.isErrorFetch = false;
-
-    // Для пагинации используем отдельный скелетон, поэтому общий loader не включаем.
-    const shouldShowLoader = !state.isPaginating;
-
-    // Показываем скелетон полной загрузки перед обычным запросом таблицы.
-    if (shouldShowLoader) state.loader = true;
-
-    const fetch = async (): Promise<ModelMarks[]> => {
-      // Блокируем автоматические повторные запросы, пока текущий запрос не завершен.
-      state.isCanFetch = false;
-
-      const page = state.page;
-
-      // Получаем строки результата работ с учетом фильтров и текущей страницы.
-      const res = await fetchResultWorkMarks({
-        ...getExcelExportFilters(),
-        page
-      });
-
-      // Добавляем полученную страницу к текущим строкам таблицы.
-      state.items = state.items.concat(res.rows);
-
-      // Сохраняем общее количество строк для проверки возможности пагинации.
-      state.itemsTotalCount = res.count;
-
-      // Общий итог приходит только с первой страницей текущей выборки.
-      if (page === 0) state.resultTime = res.resultTime;
-
-      nextTick(() => {
-        // Возвращаем возможность запускать следующие запросы после обновления реактивного состояния.
-        state.isCanFetch = true;
-      });
-
-      return res.rows;
-    };
-
-    try {
-      if (options?.decorators?.fetch) {
-        const res = await options.decorators.fetch(fetch)();
-
-        return res;
-      }
-
-      return await fetch();
-    } catch {
-      // Переключаем таблицу в состояние ошибки с возможностью повторного запроса.
-      state.isErrorFetch = true;
-
-      // Разрешаем последующие запросы после неуспешной загрузки.
-      state.isCanFetch = true;
-
-      // Сохраняем текущие строки и возвращаем пустой результат запроса.
-      return [];
-    } finally {
-      // Скрываем скелетон полной загрузки после завершения обычного запроса.
-      if (shouldShowLoader) state.loader = false;
-    }
+  /** Перезагружает окно с текущими фильтрами и сбрасывает итог предыдущей выборки. */
+  const reloadMarks = async (): Promise<void> => {
+    details.resultTime = 0;
+    await pageWindow.reload(getExcelExportFilters());
   };
 
-  /**
-   * Вызывает подгрузку следующей страницы данных.
-   */
-  const paginationFetch = async (): Promise<void> => {
-    // Переключаем отдельный флаг пагинации, чтобы таблица показывала нижний скелетон.
-    state.isPaginating = true;
-
-    // Перед запросом увеличиваем номер страницы для получения следующей порции данных.
-    state.page += 1;
-
-    try {
-      // Запрашиваем и добавляем новые строки к уже загруженным результатам работы.
-      await fetchMarks();
-    } finally {
-      // Снимаем флаг пагинации даже при ошибке запроса.
-      state.isPaginating = false;
-    }
-  };
-
-  /** Отслеживает момент скрола и вызывает пагинацию при прокрутки до конца */
-  const callPagination = (event: Event) => {
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      itemsCount: state.itemsTotalCount,
-      itemsLength: state.items.length,
-      state: state,
-      scrollElement: '.scroll-wrapper__slot'
+  /** Сохраняет текущие фильтры в URL. */
+  const setPath = (): void => {
+    setQueries({
+      q: state.searchString || undefined,
+      startDate: range.value?.start?.toString() ?? null,
+      endDate: range.value?.end?.toString() ?? null,
+      typeOperation: state.selectTypeOperation
+        ? state.selectTypeOperation.toString()
+        : undefined,
+      responsibleUserIds: state.responsibleUserIds.map(String)
     });
   };
 
-  /**
-   * Меняет значение поиска для фильтра
-   */
-  const handleSearch = async (newValue: string): Promise<void> => {
+  /** Применяет поиск и сохраняет его в URL. */
+  const handleSearch = (newValue: string): void => {
     state.searchString = newValue;
     setPath();
   };
 
-  /**
-   * Сбрасывает пагинацию
-   */
-  const clearPaginationData = () => {
-    state.page = 0;
-    state.items = [];
-    state.itemsTotalCount = 0;
-    state.resultTime = 0;
-  };
-
-  /**
-   * Обновляет range и устанавливает новые query
-   * @param range
-   */
-  const handleRange = (range?: IRangeForDatePicker | null): void => {
-    handleChange(range);
+  /** Применяет выбранный диапазон дат. */
+  const handleRange = (value?: IRangeForDatePicker | null): void => {
+    handleChange(value);
     setPath();
   };
 
-  /**
-   * Устанавливает переданных пользователей в фильтр
-   * @param user
-   */
-  const unmountUser = (user: TCroppedUser[]): void => {
-    state.userInitials = user.map(value => ({
-      key: String(value.id),
-      value: value.login,
-      hint: value.initial
+  /** Применяет список сотрудников, выбранный пользователем. */
+  const unmountUser = (users: TCroppedUser[]): void => {
+    state.userInitials = users.map(user => ({
+      key: String(user.id),
+      value: user.login,
+      hint: user.initial
     }));
-
-    state.responsibleUserIds = user.map(item => item.id);
-
-    state.choosenUsers = user.map(item => String(item.id));
-
+    state.responsibleUserIds = users.map(user => user.id);
+    state.choosenUsers = users.map(user => String(user.id));
     setPath();
   };
 
-  /**
-   * Инициализация пользователей
-   *
-   * Получает из query id пользователей. Подгружает пользователей с сервера и устанавливает их в фильтер
-   * @returns
-   */
+  /** Загружает подписи сотрудников из URL, сохраняя исходный порядок фильтра. */
   const initUsersFilter = async (): Promise<void> => {
-    if (state.responsibleUserIds.length === 0) return;
-    const promises = [];
+    const ids = state.responsibleUserIds;
+    if (!ids.length) return;
 
-    const users: TCroppedUser[] = [];
-
-    state.responsibleUserIds.forEach(id => {
-      promises.push(
-        (async () => {
-          const user = await fetchGetUserById({
-            id: +id,
-            attributes: ['login', 'initial', 'id'],
-            includes: []
-          });
-
-          if (user) users.push(user);
-        })()
-      );
-    });
-
-    await Promise.all(promises);
-
-    unmountUser(users);
-  };
-
-  /**
-   * Очищает значения в фильтре по пользователям
-   */
-  const clearUserFilter = (): void => {
-    state.responsibleUserIds = [];
-    state.choosenUsers = [];
-    state.userInitials = [];
-    setPath();
-  };
-
-  /**
-   * Устанавливает операции в значение для запроса и обновляет query в путях
-   * @param val
-   */
-  const unmountOperation = (val: string): void => {
-    const operation = state.allTypeOperations.find(
-      operation => operation.key === val
+    const users = await Promise.all(
+      ids.map(id =>
+        fetchGetUserById({
+          id,
+          attributes: ['login', 'initial', 'id'],
+          includes: []
+        })
+      )
     );
+    if (disposed || state.responsibleUserIds !== ids) return;
 
-    state.selectTypeOperation = Number(operation?.key);
+    unmountUser(users.filter(user => user != null));
+  };
 
-    clearPaginationData();
-    fetchMarks();
+  /** Очищает фильтр по сотрудникам. */
+  const clearUserFilter = (): void => {
+    unmountUser([]);
+  };
 
+  /** Применяет тип операции и сохраняет фильтры в URL. */
+  const unmountOperation = (value: string): void => {
+    const operation = state.allTypeOperations.find(item => item.key === value);
+    state.selectTypeOperation = operation ? Number(operation.key) : null;
     setPath();
   };
 
-  /**
-   * Получает с сервера все типы операций и устанавливает их в фильтр по операция для выбора
-   */
+  /** Загружает варианты фильтра по типу операции. */
   const initOperation = async (): Promise<void> => {
-    const typeOperations = await operationStore.getAllTypeOperations(true);
-
-    state.allTypeOperations = typeOperations.map(operation => ({
+    const operations = await operationStore.getAllTypeOperations(true);
+    state.allTypeOperations = operations.map(operation => ({
       key: String(operation.id),
       value: operation.name
     }));
   };
 
-  /**
-   * Устанавливает query в путь
-   */
-  const setPath = (): void => {
-    const usersStringIds = state.responsibleUserIds
-      ? state.responsibleUserIds.map(String)
-      : undefined;
-
-    setQueries({
-      q: state.searchString || undefined,
-
-      startDate: range.value?.start ? range.value?.start.toString() : null,
-
-      endDate: range.value?.end ? range.value?.end.toString() : null,
-
-      typeOperation: state.selectTypeOperation
-        ? state.selectTypeOperation.toString()
-        : undefined,
-
-      responsibleUserIds: usersStringIds
-    });
-  };
-
-  /**
-   * Сбрасывает фильтры
-   */
+  /** Возвращает экран к фильтрам за текущий день. */
   const reset = (): void => {
-    state.isCanFetch = false;
-    state.page = 0;
     state.searchString = '';
     state.responsibleUserIds = [];
     state.choosenUsers = [];
     state.userInitials = [];
     state.selectTypeOperation = null;
-    range.value = {
-      start: new Date(),
-      end: new Date()
-    };
-    clearPaginationData();
-
-    nextTick(() => {
-      state.isCanFetch = true;
-      setPath();
-    });
+    range.value = { start: new Date(), end: new Date() };
+    setPath();
   };
 
-  onMounted(() => {
-    clearPaginationData();
-  });
+  // Все изменения фильтров используют один путь сброса, включая смену типа операции.
+  watch(
+    [
+      () => state.searchString,
+      range,
+      () => state.responsibleUserIds.join(','),
+      () => Number(state.selectTypeOperation) || null
+    ],
+    reloadMarks,
+    { deep: true }
+  );
 
   onUnmounted(() => {
-    reset();
-    clearPaginationData();
+    disposed = true;
   });
 
   return {
     state,
     range,
     handleRange,
-    fetchMarks,
-    callPagination,
-    clearPaginationData,
+    reloadMarks,
+    retryMarks: pageWindow.retry,
+    callPagination: pageWindow.handleScroll,
     handleSearch,
     reset,
     unmountUser,
@@ -388,7 +197,8 @@ const useResultWorkTable = (
     clearUserFilter,
     initOperation,
     unmountOperation,
-    getExcelExportFilters
+    getExcelExportFilters,
+    getPrintItems: pageWindow.getVisitedRows
   };
 };
 

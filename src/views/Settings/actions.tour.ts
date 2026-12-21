@@ -36,6 +36,14 @@ export const actionsTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="Actions-Search"]' },
+    content: {
+      title: 'Поиск по объекту',
+      description:
+        'Поиск по названию, обозначению или номеру объекта за выбранный период. Нажмите Enter или выберите запрос из истории. Крестик снимает поисковый фильтр.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="Actions-Button-Sbrosit-1"]' },
     content: {
       title: 'Сбросить',

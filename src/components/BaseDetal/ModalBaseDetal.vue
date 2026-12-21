@@ -8,6 +8,7 @@
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
     :open-modal="props.open"
+    :selected-row-offset="props.selectedRowOffset"
     @response="response"
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"

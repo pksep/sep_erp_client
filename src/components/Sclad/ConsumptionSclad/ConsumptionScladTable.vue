@@ -211,6 +211,8 @@
           <!-- Накладные -->
           <YTableRow
             class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
+            data-table-page-anchor="document"
+            :data-table-page-row="order.id"
             :data-testid="`${props.dataTestid}-RowWaybill${order.id}`"
             @dblclick="handleDblClickWaybill(order)"
           >
@@ -220,7 +222,7 @@
               :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdNumber`"
               :rowspan="order.items.length + 1 || 1"
             >
-              {{ idx + 1 }}
+              {{ (props.rowOffset ?? 0) + idx + 1 }}
             </YTableTd>
 
             <!-- Дата -->
@@ -256,9 +258,11 @@
 
           <!-- Информация о заказе -->
           <YTableRow
-            v-for="item in order.items"
-            :key="item.entityId"
+            v-for="(item, positionIndex) in order.items"
+            :key="`${item.entityType}:${item.entityId}:${positionIndex}`"
             class="consumption-sclad-table__row consumption-sclad-table__row_item"
+            :data-table-page-anchor="`${item.entityType}:${item.entityId}:${positionIndex}`"
+            :data-table-page-row="order.id"
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}`"
             @dblclick="handleDblClickItem(order.type, item)"
           >
@@ -359,7 +363,7 @@
         </YTableTd>
       </YTableRow>
 
-      <Teleport to="body">
+      <Teleport v-if="!props.forPrint" to="body">
         <ModalDetal
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalDetal`"

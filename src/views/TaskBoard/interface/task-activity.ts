@@ -4,6 +4,7 @@ import type { BoardNotificationKind } from '@/types/notification';
 
 export interface ITaskActivityEvent extends ITaskHistoryEvent {
   readAt: string | null;
+  erpActorId?: string | null;
   isRecipient?: boolean;
   notificationKind?: BoardNotificationKind | null;
   taskId: number;
@@ -16,6 +17,7 @@ export interface ITaskActivityEvent extends ITaskHistoryEvent {
 export interface ITaskActivityPage {
   items: ITaskActivityEvent[];
   nextCursor: number | null;
+  history?: true;
   accessibleProjectIds?: number[];
   notificationSince?: Partial<Record<BoardNotificationKind, string>>;
 }

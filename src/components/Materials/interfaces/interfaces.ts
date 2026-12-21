@@ -103,6 +103,7 @@ export interface IModalBaseMaterialProps extends IDataTestidProp {
   listMaterial?: any[];
   light?: boolean;
   title?: string;
+  selectedRowOffset?: number;
 }
 
 export interface IModalMaterialInformationProps

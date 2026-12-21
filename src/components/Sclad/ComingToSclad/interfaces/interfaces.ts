@@ -78,6 +78,8 @@ export interface IModalUpComingEmit {
 export interface IComingToScladTable extends IDataTestidProp, ITableLoadProps {
   selectedColumns?: ReadonlySet<string>;
   waybills: ModelWaybill[];
+  rowOffset?: number;
+  forPrint?: boolean;
   isErrorFetch?: boolean;
 }
 

@@ -797,9 +797,20 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"]'
     },
     content: {
+      title: 'Процент готовности комплектации',
+      description:
+        'Доля потребности родителя, покрытая доступным остатком и уже собранными для него наборами.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-ProductionCompletion"]'
+    },
+    content: {
       title: 'Процент выполнения',
       description:
-        'Доля потребности в позиции, покрытая свободным остатком и количеством в уже собранных наборах родительской сборки. При дефиците значение ниже 100%.'
+        'Доля потребности текущего родителя, покрытая по данным сводной таблицы для выбранного ПЗ. Без выбранного ПЗ рассчитывается по общему дефициту комплектующего по заказам склада этого родителя.'
     }
   },
   {
@@ -953,9 +964,20 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"]'
     },
     content: {
+      title: 'Процент готовности комплектации',
+      description:
+        'Доля потребности родителя, покрытая доступным остатком и уже собранными для него наборами.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-ProductionCompletion"]'
+    },
+    content: {
       title: 'Процент выполнения',
       description:
-        'Доля потребности в позиции, покрытая свободным остатком и количеством в уже собранных наборах родительской сборки. При дефиците значение ниже 100%.'
+        'Доля потребности текущего родителя, покрытая по данным сводной таблицы для выбранного ПЗ. Без выбранного ПЗ рассчитывается по общему дефициту комплектующего по заказам склада этого родителя.'
     }
   },
   {

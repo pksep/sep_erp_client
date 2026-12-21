@@ -1,3 +1,10 @@
+## [1.7.1](https://github.com/pksep/sep_erp_client/compare/v1.7.0...v1.7.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **erp-1106:** refresh complectation waybill in place ([d637007](https://github.com/pksep/sep_erp_client/commit/d637007ba50755d801d91c76e06f19d1eeda370c))
+
 # [1.7.0](https://github.com/pksep/sep_erp_client/compare/v1.6.0...v1.7.0) (2026-12-11)
 
 
