@@ -56,16 +56,6 @@ export const modalOperationTehTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: `${modalSelector} [data-tour-id="ModalOperationTeh-Cnc"]`
-    },
-    content: {
-      title: 'С ЧПУ',
-      description:
-        'Отметка обозначает операции с числовым программным управлением.'
-    }
-  },
-  {
-    attachTo: {
       element: `${modalSelector} [data-tour-id="ModalOperationTeh-Cut"]`
     },
     content: {

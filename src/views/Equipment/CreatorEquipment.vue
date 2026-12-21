@@ -228,6 +228,18 @@
                 />
               </div>
 
+              <div>
+                <label for="equipment-is-cnc">С ЧПУ</label>
+
+                <YCheckbox
+                  id="equipment-is-cnc"
+                  v-model="state.entity.isCnc"
+                  data-testid="CreatorEquipment-IsCnc"
+                  data-tour-id="CreatorEquipment-Checkbox-IsCnc"
+                  size="big"
+                />
+              </div>
+
               <div
                 class="editor__parameters__input"
                 :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime`"
@@ -240,7 +252,7 @@
 
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
-                  class="editor__parameters__input minor"
+                  class="editor__parameter-number secondary"
                   data-tour-id="CreatorEquipment-Field-SrokPostavki-3"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime-Input`"
                   :min="0"
@@ -259,7 +271,7 @@
 
                 <YInputNumber
                   v-model="state.entity.invNymber"
-                  class="editor__parameters__input minor"
+                  class="editor__parameter-number secondary"
                   data-tour-id="CreatorEquipment-Field-InventarnyiNomer-4"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-InvNymber-Input`"
                   :min="0"
@@ -434,6 +446,7 @@ const state = reactive({
     min_remaining: '',
     description: '',
     attention: false,
+    isCnc: false,
     documents: [],
     designation: '',
     responsible: 0,
@@ -648,6 +661,7 @@ const save = async (): Promise<void> => {
   state.formData.append('min_remaining', state.entity.min_remaining);
   state.formData.append('description', state.entity.description);
   state.formData.append('attention', state.entity.attention);
+  state.formData.append('isCnc', String(state.entity.isCnc));
   state.formData.append('parentId', state.entity.parentId);
   state.formData.append('rootParentId', state.entity.rootParentId);
   if (state.entity.typeOperationId && state.entity.typeOperationId.length) {
@@ -746,15 +760,15 @@ onMounted(async () => {
       align-items: center;
       gap: 10px;
 
-      & > span {
-        width: 100%;
+      & > :is(span, label) {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
         color: var(--text-secondary);
       }
 
-      & .editor__parameters__input {
+      & .editor__parameter-number {
+        flex: 0 0 132px;
         width: 132px;
       }
     }
@@ -984,8 +998,16 @@ onMounted(async () => {
   margin: 0;
 }
 
-:deep(fieldset.editor__parameters__input .input-yui-kit__input) {
-  font-size: 16px;
+.editor__parameter-number {
+  box-shadow: inset 0 0 0 1px var(--border-table);
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 1px var(--border-hover);
+  }
+
+  & :deep(.input-yui-kit__input) {
+    font-size: 16px;
+  }
 }
 
 @media (width <= 1662px) {

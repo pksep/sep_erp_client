@@ -104,6 +104,23 @@ export const getVisibleQueuePredecessor = (
   return undefined;
 };
 
+/** Возвращает правую границу окна вокруг перемещённой работы в видимой таблице. */
+export const getQueueWindowTarget = <T>(
+  rows: T[],
+  source: ResourceQueueRef,
+  getRef: (row: T) => ResourceQueueRef,
+  isExternal: (row: T) => boolean
+): ResourceQueueRef | undefined => {
+  const index = rows.findIndex(row =>
+    isSameResourceQueueRef(getRef(row), source)
+  );
+  if (index < 0 || !rows.slice(0, index).some(isExternal)) return undefined;
+
+  const next = rows.slice(index + 1).find(isExternal);
+
+  return next ? getRef(next) : undefined;
+};
+
 /** Показывает выбранный порядок независимо от ещё не пересчитанных дат строк. */
 export const applyResourceQueueOrder = <T>(
   rows: T[],

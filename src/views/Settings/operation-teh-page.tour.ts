@@ -83,18 +83,7 @@ export const operationTehPageTour: TourStep[] = [
     content: {
       title: 'Прочие параметры',
       description:
-        'В этой группе указаны признаки ЧПУ и резки, ответственные лица и метод расчёта начала работ.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersChpu-8"]'
-    },
-    content: {
-      title: 'С ЧПУ',
-      description:
-        'Флажок обозначает операции на оборудовании с числовым программным управлением.'
+        'В этой группе указаны признаки резки, ответственные лица и метод расчёта начала работ.'
     }
   },
   {

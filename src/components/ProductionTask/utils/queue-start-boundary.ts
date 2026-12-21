@@ -1,14 +1,14 @@
 import type { ObjectDirective } from 'vue';
 
-/** Возвращает промежуток между видимыми строками, соответствующий началу очереди. */
-export const getQueueStartSlot = (
+/** Возвращает место линии и дату работы, к которой она привязана. */
+export const getQueueStartBoundary = (
   queueStart: Date,
   starts: readonly (Date | string | null | undefined)[],
   descending: boolean,
   hasMore = false,
   beforeIndex?: number,
   fixedPosition = false
-): number | null => {
+): { slot: number; start: Date | null } | null => {
   const boundary = queueStart.getTime();
   if (!Number.isFinite(boundary)) return null;
 
@@ -21,8 +21,15 @@ export const getQueueStartSlot = (
     (fixedPosition ||
       (starts[beforeIndex] &&
         new Date(starts[beforeIndex]).getTime() === boundary))
-  )
-    return beforeIndex;
+  ) {
+    const rowStart = starts[beforeIndex]
+      ? new Date(starts[beforeIndex]).getTime()
+      : NaN;
+    return {
+      slot: beforeIndex,
+      start: Number.isFinite(rowStart) ? new Date(rowStart) : null
+    };
+  }
 
   if (fixedPosition && hasMore && beforeIndex === -1) return null;
 
@@ -56,10 +63,21 @@ export const getQueueStartSlot = (
 
   // Край загруженной страницы ещё не означает конец соответствующей части очереди.
   if (hasMore && (descending ? lastEarly < 0 : firstRegular < 0)) return null;
-  if (firstRegular >= 0) return descending ? firstRegular + 1 : firstRegular;
+  if (firstRegular >= 0)
+    return {
+      slot: firstRegular + (descending ? 1 : 0),
+      start: new Date(earliestRegularTime)
+    };
 
-  return lastEarly < 0 ? null : lastEarly + (descending ? 0 : 1);
+  return lastEarly < 0
+    ? null
+    : { slot: lastEarly + (descending ? 0 : 1), start: null };
 };
+
+/** Возвращает промежуток между строками для отрисовки линии. */
+export const getQueueStartSlot = (
+  ...args: Parameters<typeof getQueueStartBoundary>
+): number | null => getQueueStartBoundary(...args)?.slot ?? null;
 
 const cleanups = new WeakMap<HTMLTableSectionElement, () => void>();
 

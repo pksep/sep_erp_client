@@ -94,7 +94,7 @@ export const baseEquipmentEditTour: TourStep[] = [
     content: {
       title: 'Параметры',
       description:
-        'Блок для выбора ответственного, типов операций, срока поставки и инвентарного номера.'
+        'Здесь можно выбрать ответственного и типы операций, указать наличие ЧПУ, срок поставки и инвентарный номер.'
     }
   },
   {
@@ -115,6 +115,15 @@ export const baseEquipmentEditTour: TourStep[] = [
       title: 'Типы операций',
       description:
         'Типы производственных операций, для которых подходит оборудование.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreatorEquipment-Checkbox-IsCnc"]'
+    },
+    content: {
+      title: 'С ЧПУ',
+      description: 'Работы на этом оборудовании планируются в очереди станка.'
     }
   },
   {
