@@ -34,9 +34,10 @@ let handoff = '';
 
 /** Принимает только настроенный адрес чата, а не произвольный адрес из ссылки. */
 function configuredChatOrigin(): string {
+  const url = import.meta.env.VITE_CHAT_URL;
+  if (!url) return '';
   try {
-    return new URL(import.meta.env.VITE_CHAT_URL, window.location.origin)
-      .origin;
+    return new URL(url, window.location.origin).origin;
   } catch {
     return '';
   }
@@ -70,14 +71,15 @@ function showContact(data: IManagerContactEntry): void {
 /** Считывает входящий переход; повторная загрузка этой вкладки сохраняет выбранный контакт. */
 async function prepareEntry(): Promise<void> {
   clearInterval(readyTimer);
+  requestId = '';
+  chatOrigin = '';
   handoff = '';
+  entry.value = null;
+  open.value = false;
   const token = new URLSearchParams(route.hash.slice(1)).get('managerHandoff');
   if (token && /^[0-9a-f-]{36}$/i.test(token)) {
     requestId = token;
     handoff = token;
-    chatOrigin = '';
-    entry.value = null;
-    open.value = false;
     try {
       const result: Pick<IManagerContactEntry, 'contactId' | 'draft'> =
         await serverApi.post(
@@ -114,8 +116,6 @@ async function prepareEntry(): Promise<void> {
   }
   requestId = id;
   chatOrigin = origin;
-  entry.value = null;
-  open.value = false;
   const stored = readStoredEntry(id);
   if (stored) {
     showContact(stored);
