@@ -2,17 +2,19 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit"
+    data-tour-id="ModalShComlit-Main"
     width="1420px"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @close="closeModal"
     @unmount-refresh="loadShipment"
+    @unmount-support="startThisTour"
   >
     <template #title>Отгрузка</template>
     <div id="modal-shComplit" class="modal-content">
       <div class="block" data-testid="ModalShComlit-HeadBlock">
         <div class="row1">
-          <div>
+          <div data-tour-id="ModalShComlit-OrderNumber">
             <span
               class="info-title"
               data-testid="ModalShComlit-Label-OrderNumber"
@@ -22,21 +24,21 @@
             <span>{{ toShortText(state.numberOrder || '-', 40) }}</span>
           </div>
 
-          <div>
+          <div data-tour-id="ModalShComlit-OrderArticle">
             <span class="info-title" data-testid="ModalShComlit-Label-articl"
               >Артикул:
             </span>
             <span>{{ toShortText(state.articl || '-', 40) }}</span>
           </div>
 
-          <div>
+          <div data-tour-id="ModalShComlit-OrderDate">
             <span class="info-title" data-testid="ModalShComlit-Label-OrderDate"
               >Дата заказа:
             </span>
             <span>{{ getLocalDate(state.dateOrder, '-') }}</span>
           </div>
 
-          <div>
+          <div data-tour-id="ModalShComlit-PlannedDate">
             <span
               class="info-title"
               data-testid="ModalShComlit-Label-ActualShipmentDate"
@@ -51,6 +53,7 @@
             <YBaseFilter
               v-model="defaultOptionResponsible"
               class="editor__information-responsible"
+              data-tour-id="ModalShComlit-Executor"
               default-option="Не выбран"
               title="Исполняющий:"
               is-search
@@ -64,6 +67,7 @@
             <YBaseFilter
               v-model="defaultOptionResponsible"
               class="editor__information-responsible"
+              data-tour-id="ModalShComlit-Responsible"
               default-option="Не выбран"
               title="Ответственный:"
               is-search
@@ -80,6 +84,7 @@
 
             <YCalendar
               data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
+              data-tour-id="ModalShComlit-ActualDate"
               is-small
               :set-date="state.dateShipmentsFakt"
               @change="val => (state.dateShipmentsFakt = val)"
@@ -97,6 +102,7 @@
               v-if="state.selectedCompany"
               class="link"
               data-testid="ModalShComlit-Label-TransportCompanyName"
+              data-tour-id="ModalShComlit-Carrier"
               @click="state.openModalCompany = true"
               >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
@@ -104,6 +110,7 @@
             <YButton
               class="select-company-button"
               data-testid="ModalShComlit-Label-SelectCompanyButton"
+              data-tour-id="ModalShComlit-SelectCarrier"
               size="small"
               @click="state.showCompanyModal = true"
               >Выбрать</YButton
@@ -116,6 +123,7 @@
         <h3
           class="shCompit-title"
           data-testid="ModalShComlit-Title-Complectation"
+          data-tour-id="ModalShComlit-Complectation"
         >
           Комплектация
         </h3>
@@ -138,7 +146,7 @@
               <!-- Наименование изделия -->
               <col style="width: 180px" />
 
-              <!-- Потребность по заказам покупателя -->
+              <!-- Заказано всего -->
               <col style="width: 80px" />
 
               <!-- Отгруженное кол-во -->
@@ -180,6 +188,7 @@
                 <YTableTh
                   data-excel-column="number"
                   data-testid="ModalShComlit-TableHead-number"
+                  data-tour-id="ModalShComlit-Column-Number"
                   :class="{ 'selected-th': selectedExcelColumns.has('number') }"
                 >
                   №
@@ -188,6 +197,7 @@
                 <YTableTh
                   data-excel-column="name"
                   data-testid="ModalShComlit-TableHead-ProductName"
+                  data-tour-id="ModalShComlit-Column-ProductName"
                   :class="{ 'selected-th': selectedExcelColumns.has('name') }"
                 >
                   Наименование изделия
@@ -196,6 +206,7 @@
                 <YTableTh
                   data-excel-column="quantity"
                   data-testid="ModalShComlit-TableHead-Quantity"
+                  data-tour-id="ModalShComlit-Column-Demand"
                   :class="{
                     'selected-th': selectedExcelColumns.has('quantity')
                   }"
@@ -203,16 +214,17 @@
                   <YTooltip
                     class="modal-sh-comlit__tooltip"
                     data-testid="ModalShComlit-TableHead-Quantity-Tooltip"
-                    hint="Потребность по заказам покупателя"
                     position="top-right"
+                    :hint="shipmentDispatchQuantityLabel"
                   >
-                    Потребность по заказам покупателя
+                    {{ shipmentDispatchQuantityLabel }}
                   </YTooltip>
                 </YTableTh>
 
                 <YTableTh
                   data-excel-column="shipped"
                   data-testid="ModalShComlit-TableHead-Shipped"
+                  data-tour-id="ModalShComlit-Column-Shipped"
                   :class="{
                     'selected-th': selectedExcelColumns.has('shipped')
                   }"
@@ -223,6 +235,7 @@
                 <YTableTh
                   data-excel-column="toShip"
                   data-testid="ModalShComlit-TableHead-Need-By-Shipment"
+                  data-tour-id="ModalShComlit-Column-ToShip"
                   :class="{ 'selected-th': selectedExcelColumns.has('toShip') }"
                 >
                   Кол-во к отгрузке
@@ -231,6 +244,7 @@
                 <YTableTh
                   data-excel-column="free"
                   data-testid="ModalShComlit-TableHead-FreeQuantity"
+                  data-tour-id="ModalShComlit-Column-FreeQuantity"
                   :class="{ 'selected-th': selectedExcelColumns.has('free') }"
                 >
                   Свободное кол-во
@@ -247,6 +261,7 @@
                 <YTableTh
                   data-excel-column="base"
                   data-testid="ModalShComlit-TableHead-Base"
+                  data-tour-id="ModalShComlit-Column-Basis"
                   :class="{ 'selected-th': selectedExcelColumns.has('base') }"
                 >
                   Основание
@@ -255,6 +270,7 @@
                 <YTableTh
                   data-excel-column="buyer"
                   data-testid="ModalShComlit-TableHead-Buyer"
+                  data-tour-id="ModalShComlit-Column-Buyer"
                   :class="{ 'selected-th': selectedExcelColumns.has('buyer') }"
                 >
                   Покупатель
@@ -263,6 +279,7 @@
                 <YTableTh
                   data-excel-column="readiness"
                   data-testid="ModalShComlit-TableHead-NeedForShipment"
+                  data-tour-id="ModalShComlit-Column-Readiness"
                   :class="{
                     'selected-th': selectedExcelColumns.has('readiness')
                   }"
@@ -273,6 +290,7 @@
                 <YTableTh
                   data-excel-column="article"
                   data-testid="ModalShComlit-TableHead-FabricNumber"
+                  data-tour-id="ModalShComlit-Column-Article"
                   :class="{
                     'selected-th': selectedExcelColumns.has('article')
                   }"
@@ -283,6 +301,7 @@
                 <YTableTh
                   data-excel-column="shipmentDate"
                   data-testid="ModalShComlit-TableHead-ShipmentDate"
+                  data-tour-id="ModalShComlit-Column-PlannedDate"
                   :class="{
                     'selected-th': selectedExcelColumns.has('shipmentDate')
                   }"
@@ -293,6 +312,7 @@
                 <YTableTh
                   data-excel-column="builder"
                   data-testid="ModalShComlit-TableHead-Executor"
+                  data-tour-id="ModalShComlit-Column-Assembler"
                   :class="{
                     'selected-th': selectedExcelColumns.has('builder')
                   }"
@@ -303,6 +323,7 @@
                 <YTableTh
                   data-excel-column="controller"
                   data-testid="ModalShComlit-TableHead-Controller"
+                  data-tour-id="ModalShComlit-Column-Inspector"
                   :class="{
                     'selected-th': selectedExcelColumns.has('controller')
                   }"
@@ -538,7 +559,7 @@
       </div>
 
       <div class="flex">
-        <div class="block">
+        <div class="block" data-tour-id="ModalShComlit-MediaFiles">
           <h3 class="shCompit-title">Медиа файлы</h3>
 
           <AttachFileComponent
@@ -561,6 +582,7 @@
             v-model="state.description"
             class="minor shCompit-textarea"
             data-testid="ModalShComlit-Input-Note"
+            data-tour-id="ModalShComlit-Note"
             maxlength="250"
             placeholder="Введите примечание"
           />
@@ -571,6 +593,7 @@
     <div class="action-btns" data-testid="ModalShComlit-ButtonControl">
       <YButton
         data-testid="ModalShComlit-Button-Cancel"
+        data-tour-id="ModalShComlit-Cancel"
         type="outline"
         @click="closeModal(false)"
       >
@@ -586,6 +609,7 @@
         <YButton
           v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
           data-testid="ModalShComlit-Button-Ship"
+          data-tour-id="ModalShComlit-Ship"
           :disabled="!state.isReadyForShipping"
           @click="save"
         >
@@ -596,6 +620,7 @@
       <HtmlTablePrintControl
         button-size="medium"
         class="print-button"
+        data-tour-id="ModalShComlit-Print"
         print-target="#modal-shComplit"
         selection-key="components/Sclad/IssueToPull/ModalShComlit:print"
         type="outline"
@@ -610,6 +635,7 @@
         v-if="props.open"
         button-size="medium"
         button-type="outline"
+        data-tour-id="ModalShComlit-Excel"
         selection-key="components/Sclad/IssueToPull/ModalShComlit:excel"
         right-modal
         :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"
@@ -679,6 +705,8 @@
 
 <script setup lang="ts">
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalShComlitTour } from './modal-sh-comlit.tour';
 /**
  * [TemplateDiscovery]:
  * Склад Задачи на отгрузку
@@ -728,6 +756,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
+const { startThisTour } = useTour('modal-sh-comlit-tour', modalShComlitTour);
 const shipmentsStore = useShipmentStore();
 const { fetchReadyToShipQuantityAvailability } = useShipments();
 const permissionsStore = usePermissionsStore();
@@ -740,19 +769,26 @@ const defaultOptionResponsible = ref(null);
 
 const props = withDefaults(defineProps<IModalShComlitProps>(), {});
 
+const shipmentDispatchQuantityLabel = 'Заказано всего';
+
 // Печать использует столбцы формы, сохраняя прежний контракт Excel.
 const shipmentDispatchPrintColumns: HtmlPrintColumns = Object.fromEntries(
-  Object.entries(ShipmentDispatchExcelExportColumnDefinitions).flatMap(
-    ([key, definition]) =>
-      key === 'free'
-        ? [
-            [key, definition],
-            [
-              'readyToShipQuantity',
-              { header: 'Кол-во готовое к отгрузке', width: 25 }
-            ]
+  Object.entries({
+    ...ShipmentDispatchExcelExportColumnDefinitions,
+    quantity: {
+      ...ShipmentDispatchExcelExportColumnDefinitions.quantity,
+      header: shipmentDispatchQuantityLabel
+    }
+  }).flatMap(([key, definition]) =>
+    key === 'free'
+      ? [
+          [key, definition],
+          [
+            'readyToShipQuantity',
+            { header: 'Кол-во готовое к отгрузке', width: 25 }
           ]
-        : [[key, definition]]
+        ]
+      : [[key, definition]]
   )
 );
 

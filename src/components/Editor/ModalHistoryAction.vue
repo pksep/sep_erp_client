@@ -49,6 +49,7 @@
         <div v-if="isExtensionType" class="modal-history-action__filters">
           <YCalendar
             class="modal-history-action__calendar"
+            data-tour-id="ModalHistoryAction-DateRange"
             is-range
             last-date
             :range
@@ -83,6 +84,7 @@
         <YTable
           v-if="stateActions.actions.length || stateActions.isErrorFetch"
           class="modal-history-action__table table-action__table"
+          data-tour-id="ModalHistoryAction-Table"
           :data-testid="`${props.dataTestid}-Table`"
           :is-error="stateActions.isErrorFetch"
           @error-handler="retryFetchActions"

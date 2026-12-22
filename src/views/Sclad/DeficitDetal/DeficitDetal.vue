@@ -98,6 +98,7 @@
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
           <TableExcelExportControl
             data-testid="DeficitDetal-ExcelExport"
+            data-tour-id="DeficitDetal-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
             selection-key="views/Sclad/DeficitDetal/DeficitDetal:excel"
             side-panel-target=".deficit-detal__table"

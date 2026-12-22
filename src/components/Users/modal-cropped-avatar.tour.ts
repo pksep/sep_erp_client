@@ -8,8 +8,38 @@ export const modalCroppedAvatarTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalCroppedAvatar-Main"]' },
     content: {
-      title: 'Обрезка аватара',
-      description: 'Основные элементы модального окна «Обрезка аватара».'
+      title: 'Изменение фото профиля',
+      description:
+        'В карточке выбирают часть загруженного изображения, которая будет видна на фото профиля.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalCroppedAvatar-Cropper"]' },
+    content: {
+      title: 'Область обрезки',
+      description:
+        'Перетаскивание меняет положение изображения в области обрезки. Колесо мыши меняет масштаб.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalCroppedAvatar-Scale"]' },
+    content: {
+      title: 'Масштаб',
+      description: 'Ползунок меняет масштаб изображения.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalCroppedAvatar-ZoomOut"]' },
+    content: {
+      title: 'Уменьшить',
+      description: 'Уменьшает масштаб изображения.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalCroppedAvatar-ZoomIn"]' },
+    content: {
+      title: 'Увеличить',
+      description: 'Увеличивает масштаб изображения.'
     }
   },
   {
@@ -18,7 +48,7 @@ export const modalCroppedAvatarTour: TourStep[] = [
     },
     content: {
       title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
+      description: 'Закрывает окно и отменяет выбор нового фото.'
     }
   },
   {
@@ -27,7 +57,7 @@ export const modalCroppedAvatarTour: TourStep[] = [
     },
     content: {
       title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
+      description: 'Применяет обрезку к фото в форме.'
     }
   }
 ];

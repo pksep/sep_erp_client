@@ -1,10 +1,10 @@
 import serverApi from '@/utils/api/server-api';
 import type {
   IGetFirstLevelChildrenDto,
-  ISpecificationApi
+  ISpecificationApi,
+  TFirstLevelChildrenResponse
 } from '@/api/interface/specification.interface';
 import type {
-  FirstLevelChildrenResponse,
   GetAttributesFromIdsDto,
   ModelSpecificationAttributes
 } from '@pksep/zod-shared';
@@ -14,7 +14,7 @@ const useSpecification = (): ISpecificationApi => {
   /** Получает непосредственных потомков изделия. */
   const fetchGetFirstLevelChildren = async (
     dto: IGetFirstLevelChildrenDto
-  ): Promise<FirstLevelChildrenResponse> => {
+  ): Promise<TFirstLevelChildrenResponse> => {
     // Передаём идентификатор и вид изделия серверному маршруту.
     const response = await serverApi.post(
       `/specification/first-level-children`,

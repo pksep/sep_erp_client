@@ -21,6 +21,7 @@
       <YTable
         ref="tableRef"
         class="select_contact_table__table"
+        data-tour-id="SelectContactTable-Available"
         @unmount-scroll="
           (event: Event) => nextTick(() => callPagination(event))
         "
@@ -28,17 +29,20 @@
         <template #head>
           <YHeadTableRow>
             <YTableTh
-              class="select_contact_table__th select_contact_table__th-checkbox center"
+              class="select_contact_table__th select_contact_table__th-checkbox select_contact_table__checkbox-cell"
               data-tour-id="SelectContactTable-Column-Stolbec1-1"
             >
-              <YCheckbox
-                size="small"
-                :model-value="isCheckedAll()"
-                @update:model-value="checked => checkFileAll(checked)"
-              />
+              <div class="select_contact_table__checkbox">
+                <YCheckbox
+                  data-tour-id="SelectContactTable-SelectAll"
+                  size="small"
+                  :model-value="isCheckedAll()"
+                  @update:model-value="checked => checkFileAll(checked)"
+                />
+              </div>
             </YTableTh>
             <YTableTh
-              class="select_contact_table__th select_contact_table__th-name"
+              class="select_contact_table__th"
               data-tour-id="SelectContactTable-Column-Naimenovanie-2"
             >
               Наименование
@@ -66,12 +70,14 @@
             :key="contact.id"
             @click="checkContact(contact)"
           >
-            <YTableTd class="center" @click.stop>
-              <YCheckbox
-                size="small"
-                :model-value="isChecked(contact.id)"
-                @update:model-value="checkContact(contact)"
-              />
+            <YTableTd class="select_contact_table__checkbox-cell" @click.stop>
+              <div class="select_contact_table__checkbox">
+                <YCheckbox
+                  size="small"
+                  :model-value="isChecked(contact.id)"
+                  @update:model-value="checkContact(contact)"
+                />
+              </div>
             </YTableTd>
             <YTableTd>
               {{ contact.initial }}
@@ -302,23 +308,40 @@ watch(
   --th-vertical-padding: 11.25px;
   --td-vertical-padding: 10px;
   --td-horizontal-padding: 8px;
+
+  :deep(.table__table) {
+    width: 100%;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+
+  :deep(.yui-spellcheck-mirror) {
+    max-width: 100%;
+  }
+
   & td.table-td {
     line-height: 100%;
   }
   & th.select_contact_table__th-checkbox {
     width: 52px;
   }
-  & .select_contact_table__th-name {
-    width: 677px;
-  }
   & .select_contact_table__th-type {
-    width: 302px;
+    width: clamp(104px, 30%, 302px);
   }
 }
 
 :deep(.checkbox-yui-kit_small) {
   margin: 0;
   padding: 0;
+}
+
+.select_contact_table__checkbox-cell {
+  vertical-align: middle;
+}
+
+.select_contact_table__checkbox {
+  display: flex;
+  justify-content: center;
 }
 
 :deep(table tr.table-row:hover, table tr.active) {

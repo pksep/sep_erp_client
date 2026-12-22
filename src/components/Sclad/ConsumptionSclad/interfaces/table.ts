@@ -5,7 +5,6 @@ import type {
   ModelCompany,
   ModelExpenditureConsumption
 } from '@pksep/zod-shared';
-import type { IExtenstionOptions } from '@/utils/extensions/interface';
 import type { IFilterTypeOption } from '@/UI/Filters/interface';
 import type {
   IConsumptionOrder,
@@ -13,7 +12,7 @@ import type {
 } from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
 
 /** Восстанавливаемые фильтры и декораторы таблицы расхода. */
-export type TConsumptionTableOptions = IExtenstionOptions & {
+export type TConsumptionTableOptions = {
   filters?: {
     q?: string;
     range?: IRangeForDatePicker;
@@ -23,8 +22,7 @@ export type TConsumptionTableOptions = IExtenstionOptions & {
 
 /** Состояния загрузки и отображаемые строки таблицы расхода. */
 export interface IConsumptionTableState {
-  isScrolling: boolean;
-  page: number;
+  rowOffset: number;
   searchString: string;
   consumer: ModelCompany | null;
   items: IConsumptionOrder[];
@@ -40,10 +38,11 @@ export interface IConsumptionTable {
   state: IConsumptionTableState;
   range: Ref<IRangeForDatePicker>;
   handleRange(range: IRangeForDatePicker | Date | null): void;
-  fetchConsumptions(): Promise<ModelExpenditureConsumption[] | null>;
-  callPagination(event: Event): void;
+  fetchConsumptions(): Promise<void>;
+  retryConsumptions(): Promise<void>;
+  getPrintRows(): Promise<IConsumptionOrder[] | undefined | null>;
+  callPagination(event: Event): Promise<void>;
   resetFilters(): void;
-  clearPagination(): void;
   getOneConsumptionOrder(order: ModelExpenditureConsumption): IConsumptionOrder;
   unmountChangeWaybill(data: IUnmountSaveExpenditureWaybill): void;
   unmountSearch(value: string): void;

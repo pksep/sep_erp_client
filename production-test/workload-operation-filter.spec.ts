@@ -6,6 +6,7 @@ import {
   VueWrapper
 } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
 import type {
   IWorkloadByEntityResponse,
@@ -16,6 +17,7 @@ import WorkloadBody from '@/components/ProductionTask/Workload/WorkloadBody.vue'
 import type { IWorkloadItem } from '@/components/ProductionTask/Workload/interface';
 import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import FilterTypeOperation from '@/UI/Filters/FilterTypeOperation.vue';
+import Production from '@/views/Production/Production.vue';
 
 const api = vi.hoisted(() => ({
   fetchWorkloadByEntity: vi.fn(),
@@ -37,11 +39,31 @@ vi.mock('@/utils/helpers/show-message', () => ({
 
 enableAutoUnmount(afterEach);
 
+let router: Router;
+
+/** Создаёт новую историю для первого перехода и повторного открытия ссылки. */
+const createWorkloadRouter = async (url = '/production'): Promise<Router> => {
+  const instance = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/production',
+        name: 'production',
+        component: { template: '<div />' }
+      }
+    ]
+  });
+  await instance.push(url);
+
+  return instance;
+};
+
 /** Монтирует настоящий сценарий фильтров без отрисовки тяжёлой таблицы. */
 const mountWorkload = (): VueWrapper => {
   // События базового фильтра сохраняют контракт YUI с обновлением модели.
   return shallowMount(WorkloadBody, {
     global: {
+      plugins: [router],
       stubs: {
         FilterTypeOperation: false,
         FilterSubdivision: false,
@@ -68,7 +90,7 @@ const selectFilter = async (
   await flushPromises();
 };
 
-beforeEach((): void => {
+beforeEach(async (): Promise<void> => {
   vi.resetAllMocks();
   localStorage.clear();
   api.fetchWorkloadByEntity.mockResolvedValue([]);
@@ -76,10 +98,29 @@ beforeEach((): void => {
     { id: 7, name: 'Токарная' },
     { id: 8, name: 'Сборка' }
   ]);
+  router = await createWorkloadRouter();
 });
 
 afterEach((): void => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+it('открывает блок загрузки по ссылке и оставляет открытым после очистки', async (): Promise<void> => {
+  await router.replace('/production?workloadSearch=станок');
+  const wrapper = shallowMount(Production, {
+    global: {
+      plugins: [router],
+      stubs: { BasePage: { template: '<main><slot /></main>' } }
+    }
+  });
+  const accordion = wrapper.getComponent(
+    '[data-tour-id="Production-Accordion-Workload"]'
+  );
+  expect(accordion.props('open')).toBe(true);
+
+  await router.replace('/production');
+  expect(accordion.props('open')).toBe(true);
 });
 
 describe('Фильтр типа операции в загрузке', () => {
@@ -166,7 +207,8 @@ describe('Фильтр типа операции в загрузке', () => {
       await selectFilter(subdivisionFilter, EnumSubdivision.Assemble);
 
       const table = wrapper.getComponent({ name: 'WorkloadTable' });
-      expect(table.props('isFetchError')).toBe(true);
+      expect(table.props('isFetchError')).toBe(false);
+      expect(table.props('isRefreshFailed')).toBe(true);
       table.vm.$emit('unmount-refresh');
       await flushPromises();
 
@@ -178,6 +220,7 @@ describe('Фильтр типа операции в загрузке', () => {
         })
       );
       expect(table.props('isFetchError')).toBe(false);
+      expect(table.props('isRefreshFailed')).toBe(false);
 
       await selectFilter(subdivisionFilter, '');
       expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
@@ -240,6 +283,11 @@ describe('Фильтр типа операции в загрузке', () => {
   });
 
   it('сохраняет сортировку ресурсов и полную сумму часов по их операциям', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 30, 12));
+    await router.replace(
+      '/production?workloadFrom=2026-10-30&workloadTo=2026-10-30'
+    );
     api.fetchWorkloadByEntity.mockResolvedValue([
       {
         responsibleInfo: { id: 1, name: 'Якорный станок' },
@@ -380,6 +428,236 @@ describe('Пагинация дней загрузки', () => {
     vi.useRealTimers();
   });
 
+  it('обновляет отфильтрованные строки целиком, сохраняя загруженные дни и места ресурсов', async (): Promise<void> => {
+    api.fetchWorkloadByEntity.mockImplementationOnce(async dto => {
+      const [resource] = getPageResponse(dto);
+
+      return [
+        { ...resource, responsibleInfo: { id: 2, name: 'Фрезерный' } },
+        { ...resource, responsibleInfo: { id: 1, name: 'Токарный' } }
+      ];
+    });
+    const wrapper = mountWorkload();
+    await flushPromises();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    table.vm.$emit('unmount-paginate');
+    await flushPromises();
+    const oldDates = [...table.props('dates')];
+    const oldItems = table.props('items');
+    expect(oldDates).toHaveLength(28);
+
+    let respond: (rows: IWorkloadByEntityResponse[]) => void;
+    api.fetchWorkloadByEntity.mockImplementationOnce(
+      () =>
+        new Promise<IWorkloadByEntityResponse[]>(resolve => {
+          respond = resolve;
+        })
+    );
+    await selectFilter(
+      wrapper
+        .getComponent(FilterTypeOperation)
+        .getComponent({ name: 'YBaseFilter' }),
+      '7'
+    );
+
+    expect(table.props('isLoading')).toBe(false);
+    expect(table.props('isRefreshing')).toBe(true);
+    expect(table.props('items')).toEqual(oldItems);
+    expect(table.props('dates')).toEqual(oldDates);
+    expect(table.props('pendingDates')).toEqual([]);
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        typeOperationId: 7,
+        range: { start: '2026-10-30 00:00:00', end: '2026-11-26 23:59:59' }
+      })
+    );
+
+    const [resource] = getPageResponse(
+      api.fetchWorkloadByEntity.mock.lastCall[0]
+    );
+    respond([
+      { ...resource, responsibleInfo: { id: 3, name: 'Автомат' } },
+      { ...resource, responsibleInfo: { id: 2, name: 'Агрегат' } },
+      { ...resource, responsibleInfo: { id: 1, name: 'Токарный' } }
+    ]);
+    await flushPromises();
+
+    expect(table.props('isRefreshing')).toBe(false);
+    expect(table.props('dates')).toEqual(oldDates);
+    expect(
+      table.props('items').map((item: IWorkloadItem) => item.executer.label)
+    ).toEqual(['Токарный', 'Агрегат', 'Автомат']);
+  });
+
+  it('оставляет режим и данные таблицы до успешного ответа, даже если первая попытка не удалась', async (): Promise<void> => {
+    const wrapper = mountWorkload();
+    await flushPromises();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    const oldItems = table.props('items');
+    const oldDates = [...table.props('dates')];
+    api.fetchWorkloadByEntity.mockRejectedValueOnce(new Error('Сбой сети'));
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      value: 'По исполнителю'
+    });
+    await flushPromises();
+
+    expect(table.props('type')).toBe(StockOrderType.metall);
+    expect(table.props('items')).toEqual(oldItems);
+    expect(table.props('dates')).toEqual(oldDates);
+    expect(table.props('isFetchError')).toBe(false);
+    expect(table.props('isRefreshFailed')).toBe(true);
+
+    table.vm.$emit('unmount-refresh');
+    await flushPromises();
+
+    expect(table.props('type')).toBe(StockOrderType.ass);
+    expect(table.props('isRefreshFailed')).toBe(false);
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ entityType: StockOrderType.ass })
+    );
+  });
+
+  it('восстанавливает все фильтры из ссылки перед первым запросом', async (): Promise<void> => {
+    localStorage.setItem(
+      'production-workload-range',
+      JSON.stringify({ start: '2026-11-08', end: '2026-11-09' })
+    );
+    await router.replace({
+      name: 'production',
+      query: {
+        workloadType: 'ass',
+        workloadSubdivision: EnumSubdivision.Assemble,
+        workloadOperation: '7',
+        workloadFrom: '2026-11-01',
+        workloadTo: '2026-11-02',
+        workloadSearch: 'Иванов'
+      }
+    });
+
+    const wrapper = mountWorkload();
+    await flushPromises();
+
+    expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(1);
+    expect(api.fetchWorkloadByEntity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entityType: StockOrderType.ass,
+        subdivision: EnumSubdivision.Assemble,
+        typeOperationId: 7,
+        range: { start: '2026-11-01 00:00:00', end: '2026-11-02 23:59:59' }
+      })
+    );
+    expect(
+      wrapper.getComponent({ name: 'YSwitch' }).props('defaultValue')
+    ).toBe('По исполнителю');
+    expect(wrapper.getComponent(FilterTypeOperation).props('modelValue')).toBe(
+      '7'
+    );
+    expect(wrapper.getComponent(FilterSubdivision).props('modelValue')).toBe(
+      EnumSubdivision.Assemble
+    );
+    expect(
+      wrapper.getComponent({ name: 'WorkloadTable' }).props('searchValue')
+    ).toBe('Иванов');
+  });
+
+  it('записывает фильтры в URL и очищает только соответствующие параметры', async (): Promise<void> => {
+    await router.replace({
+      name: 'production',
+      query: { resultsSearch: 'результат' }
+    });
+    const wrapper = mountWorkload();
+    await flushPromises();
+
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      value: 'По исполнителю'
+    });
+    await flushPromises();
+    await selectFilter(
+      wrapper
+        .getComponent(FilterSubdivision)
+        .getComponent({ name: 'YBaseFilter' }),
+      EnumSubdivision.Sclad
+    );
+    await selectFilter(
+      wrapper
+        .getComponent(FilterTypeOperation)
+        .getComponent({ name: 'YBaseFilter' }),
+      '8'
+    );
+    const calendar = wrapper.getComponent({ name: 'YCalendar' });
+    calendar.vm.$emit('change', { start: new Date(2026, 10, 4), end: null });
+    await flushPromises();
+
+    const fetches = api.fetchWorkloadByEntity.mock.calls.length;
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    table.vm.$emit('unmount-search', 'Иванов');
+    await flushPromises();
+    expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(fetches);
+    expect(router.currentRoute.value.query).toEqual({
+      resultsSearch: 'результат',
+      workloadType: 'ass',
+      workloadSubdivision: EnumSubdivision.Sclad,
+      workloadOperation: '8',
+      workloadFrom: '2026-11-04',
+      workloadSearch: 'Иванов'
+    });
+
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      value: 'По оборудованию'
+    });
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({
+      resultsSearch: 'результат',
+      workloadFrom: '2026-11-04',
+      workloadSearch: 'Иванов'
+    });
+
+    calendar.vm.$emit('change', null);
+    table.vm.$emit('unmount-search', '');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({
+      resultsSearch: 'результат'
+    });
+    expect(calendar.props('range')).toEqual({ start: null, end: null });
+  });
+
+  it('отбрасывает некорректные параметры и восстанавливает фильтры при смене адреса', async (): Promise<void> => {
+    await router.replace({
+      name: 'production',
+      query: {
+        workloadType: 'unknown',
+        workloadSubdivision: 'unknown',
+        workloadOperation: '0',
+        workloadFrom: '2026-11-31',
+        workloadTo: '2026-11-02'
+      }
+    });
+    const wrapper = mountWorkload();
+    await flushPromises();
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entityType: StockOrderType.metall,
+        subdivision: null,
+        typeOperationId: null,
+        range: { start: '2026-10-30 00:00:00', end: '2026-11-02 23:59:59' }
+      })
+    );
+
+    api.fetchWorkloadByEntity.mockClear();
+    await router.push('/production?workloadType=ass&workloadOperation=7');
+    await flushPromises();
+    expect(
+      wrapper.getComponent({ name: 'YSwitch' }).props('defaultValue')
+    ).toBe('По исполнителю');
+    expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(1);
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entityType: StockOrderType.ass,
+        typeOperationId: 7
+      })
+    );
+  });
+
   it('запрашивает первые 14 дней и добавляет непересекающиеся партии с сохранением часов и задолженности', async (): Promise<void> => {
     const wrapper = mountWorkload();
     await flushPromises();
@@ -464,7 +742,7 @@ describe('Пагинация дней загрузки', () => {
       table.vm.$emit('unmount-search', 'станок');
       table.vm.$emit('unmount-paginate');
       table.vm.$emit('unmount-paginate');
-      await nextTick();
+      await flushPromises();
 
       expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(1);
       expect(table.props('isLoading')).toBe(false);
@@ -649,7 +927,9 @@ describe('Пагинация дней загрузки', () => {
       start: '2026-11-01',
       end: '2026-11-02'
     });
+    const url = router.currentRoute.value.fullPath;
     wrapper.unmount();
+    router = await createWorkloadRouter(url);
     api.fetchWorkloadByEntity.mockClear();
 
     const reopened = mountWorkload();
@@ -698,6 +978,7 @@ describe('Пагинация дней загрузки', () => {
         wrapper.getComponent({ name: 'WorkloadTable' }).props('hasMoreDates')
       ).toBe(true);
       wrapper.unmount();
+      router = await createWorkloadRouter();
 
       const reopened = mountWorkload();
       await flushPromises();

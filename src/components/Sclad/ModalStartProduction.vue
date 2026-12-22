@@ -52,6 +52,7 @@
           <YTable
             class="modal-start-production__table"
             data-testid="ModalStartProduction-ComplectationTable"
+            data-tour-id="ModalStartProduction-Complectation"
           >
             <template #head>
               <YHeadTableRow

@@ -8,7 +8,9 @@
     @unmount-close="closeModal"
     @unmount-support="startThisTour"
   >
-    <template #title>Компании</template>
+    <template #title>
+      <span data-tour-id="ModalListCompany-Title">Компании</span>
+    </template>
 
     <template #default>
       <div
@@ -24,6 +26,7 @@
         <YTable
           v-if="state.selectedCompanies.length > 0"
           class="modal-companies__table"
+          data-tour-id="ModalListCompany-Selected"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #head>
@@ -75,6 +78,11 @@
                     height="24"
                     name="trash-small"
                     width="24"
+                    :data-tour-id="
+                      company.id === state.selectedCompanies[0]?.id
+                        ? 'ModalListCompany-Remove'
+                        : undefined
+                    "
                   />
                 </div>
               </YTableTd>
@@ -122,7 +130,7 @@ import { modalListCompanyTour } from './modal-list-company.tour';
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { onMounted, reactive, watch } from 'vue';
+import { reactive, watch } from 'vue';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
 import type {
   IModalListCompanyProps,
@@ -135,6 +143,7 @@ import { ModelCompany } from '@pksep/zod-shared';
 const props = withDefaults(defineProps<IModalListCompanyProps>(), {
   defaultCompanies: () => [],
   dataTestid: 'ModalListCompany',
+  open: true,
   single: false
 });
 
@@ -171,15 +180,24 @@ const unmountCompanies = (): void => {
 
 /** Отмена закрывает окно без записи данных ERP. */
 const closeModal = (): void => {
+  // ModalRight также отправляет событие закрытия при удалении компонента.
+  if (!state.openModal) return;
+
   state.openModal = false;
 
   emits('unmount');
 };
 
-onMounted(async () => {
-  state.selectedCompanies = props.defaultCompanies;
-  state.openModal = true;
-});
+watch(
+  () => props.open,
+  (isOpen): void => {
+    // Каждое открытие восстанавливает входной выбор компаний.
+    if (isOpen) state.selectedCompanies = props.defaultCompanies;
+
+    state.openModal = isOpen;
+  },
+  { immediate: true }
+);
 
 const { startThisTour } = useTour(
   'modal-list-company-tour',

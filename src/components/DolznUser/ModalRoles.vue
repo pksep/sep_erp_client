@@ -7,7 +7,9 @@
     @unmount-close="handleCancel"
     @unmount-support="startThisTour"
   >
-    <template #title>{{ titleLabel }} должности</template>
+    <template #title>
+      <span data-tour-id="ModalRoles-Title">{{ titleLabel }} должности</span>
+    </template>
 
     <template #default>
       <div class="modal-roles__label-wrapper">

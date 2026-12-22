@@ -33,7 +33,6 @@ export interface IOperationTehOption {
   preparatory: boolean;
   auxiliary: boolean;
   main: boolean;
-  CNC: boolean;
   cut: OperationTehCutType | null;
   usersId: number[];
   metaloworking: boolean;

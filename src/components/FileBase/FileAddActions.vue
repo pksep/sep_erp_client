@@ -12,7 +12,7 @@
         aria-haspopup="menu"
         aria-label="Добавить файл или папку"
         class="file-add-actions__trigger"
-        data-tour-id="BaseFile-AddFile"
+        data-tour-id="BaseFile-AddMenu"
         size="small"
         title="Добавить файл или папку"
         :aria-expanded="isMenuOpen"

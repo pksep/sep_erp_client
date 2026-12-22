@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalMaterialInformation-Main"]';
@@ -14,7 +15,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Краткая информация о материале',
       description:
-        'В карточке можно посмотреть данные материала, его файлы, поставщиков и позиции, в которых он используется.'
+        'В карточке материала показаны его данные, файлы, поставщики и позиции, в которых он используется.'
     }
   },
   {
@@ -24,7 +25,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование материала. Нажмите значок рядом с ним, чтобы скопировать название.'
+        'Наименование материала. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -34,7 +35,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Алиасы',
       description:
-        'Дополнительные наименования материала, по которым его можно найти в справочнике. Нажмите на строку, чтобы раскрыть список. Значок рядом с алиасом копирует его.'
+        'Дополнительные наименования материала, по которым его можно найти в справочнике. По нажатию на строку раскрывается список. Значок рядом с алиасом копирует его.'
     }
   },
   {
@@ -44,7 +45,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Тип',
       description:
-        'Тип материала, например тип профиля заготовки. Нажмите значок рядом, чтобы скопировать значение.'
+        'Тип материала, например тип профиля заготовки. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -54,7 +55,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Подтип',
       description:
-        'Подтип материала внутри выбранного типа. Нажмите значок рядом, чтобы скопировать значение.'
+        'Подтип материала внутри выбранного типа. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -82,7 +83,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     },
     content: {
       title: '№ файла',
-      description: 'Порядковый номер файла в списке вложений материала.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -92,7 +93,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Файлы',
       description:
-        'Нажмите на имя файла, чтобы открыть его карточку. В карточке можно открыть или скачать файл.'
+        'По нажатию на имя файла открывается карточка, из которой файл можно открыть или скачать.'
     }
   },
   {
@@ -101,8 +102,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Отметьте изображения или PDF, которые хотите напечатать. Флажок в заголовке выбирает все файлы, доступные для печати.'
+      description: 'Флажки отмечают изображения и PDF для печати.'
     }
   },
   {
@@ -111,7 +111,7 @@ export const modalMaterialInformationTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Отправляет отмеченные файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -157,7 +157,34 @@ export const modalMaterialInformationTour: TourStep[] = [
     content: {
       title: 'Принадлежность',
       description:
-        'Показывает детали, сборочные единицы и изделия, в которых используется материал. Раскройте группу, чтобы увидеть номера строк, обозначения и наименования связанных позиций.'
+        'Показывает родительские сущности, в которых используется материал.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-Number"]`
+    },
+    content: {
+      title: '№',
+      description: 'Порядковый номер строки в таблице.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-designation"]`
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение родительской сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: `${modalSelector} [data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-name"]`
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование родительской сущности.'
     }
   },
   {

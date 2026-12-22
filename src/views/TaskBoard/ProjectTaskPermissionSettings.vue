@@ -13,6 +13,7 @@
         v-for="direction in directions"
         :key="direction.key"
         class="project-task-permissions__field"
+        :data-tour-id="direction.tourId"
       >
         <span>{{ direction.label }}</span>
         <YBaseFilter
@@ -33,7 +34,10 @@
         />
       </div>
 
-      <div class="project-task-permissions__field">
+      <div
+        class="project-task-permissions__field"
+        data-tour-id="ProjectTaskPermissionSettings-EditAttributes"
+      >
         <span>Можно менять атрибуты</span>
         <YBaseFilter
           aria-label="Можно менять атрибуты"
@@ -60,7 +64,10 @@
       role="group"
     >
       <h4 class="short-information__category-title">Создание задач</h4>
-      <div class="project-task-permissions__field">
+      <div
+        class="project-task-permissions__field"
+        data-tour-id="ProjectTaskPermissionSettings-CreateTasks"
+      >
         <span>Кто может создавать задачи</span>
         <YBaseFilter
           aria-label="Кто может создавать задачи"
@@ -113,8 +120,16 @@ const roles = [
   { key: 'otherMember', label: 'Остальные участники проекта' }
 ] as const;
 const directions = [
-  { key: 'moveToColumnIds', label: 'Может переносить в колонки' },
-  { key: 'moveFromColumnIds', label: 'Может переносить из колонок' }
+  {
+    key: 'moveToColumnIds',
+    label: 'Может переносить в колонки',
+    tourId: 'ProjectTaskPermissionSettings-MoveTo'
+  },
+  {
+    key: 'moveFromColumnIds',
+    label: 'Может переносить из колонок',
+    tourId: 'ProjectTaskPermissionSettings-MoveFrom'
+  }
 ] as const;
 const yesNo = [
   { key: 'yes', value: 'Да' },

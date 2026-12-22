@@ -22,6 +22,11 @@ const eventLabels = {
   commented: 'Добавил комментарий к задаче'
 };
 
+/** Определяет режимы, для которых ERP-журнал дополняется курсорной выдачей Board. */
+export const needsBoardHistory = (query: ActionsHistoryQuery): boolean =>
+  query.typeObject === ActionEntityTypes.issue ||
+  (!query.typeObject && Boolean(query.entitySearch));
+
 /** Преобразует событие Board в строку журнала, сохраняя отдельный идентификатор. */
 function toHistoryRow(event: ITaskActivityEvent): ActionHistoryRow {
   const title = event.projectPrefix
@@ -91,10 +96,7 @@ export function createActionHistoryReader(): (
 
   return async query => {
     const isBoardOnly = query.typeObject === ActionEntityTypes.issue;
-    const includeBoard =
-      isBoardOnly || (!query.typeObject && !!query.entitySearch);
-
-    if (!includeBoard) return fetchActionsByObject(query);
+    if (!needsBoardHistory(query)) return fetchActionsByObject(query);
 
     // Коммитим обе страницы вместе, чтобы повтор запроса не пропустил строки.
     const [erpPage, boardPage] = await Promise.all([

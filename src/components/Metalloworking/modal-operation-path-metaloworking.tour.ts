@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -12,7 +13,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Производственный путь',
       description:
-        'Здесь показаны сведения о детали, её операции, отметки и комплектация.'
+        'В карточке производственного пути показан ход металлообработки детали. Здесь собраны заказы, операции, отметки о выполнении и сведения о материалах.'
     }
   },
   {
@@ -23,7 +24,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Операция',
       description:
-        'Операция, из которой открыт производственный путь; при открытии без указания операции показана первая операция технологического процесса. Если операция отсутствует, показан прочерк.'
+        'Операция, из которой открыт производственный путь. При открытии без указания операции показана первая операция технологического процесса. Если операций нет, отображается прочерк.'
     }
   },
   {
@@ -45,7 +46,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор оборудования',
       description:
-        'Выберите оборудование для отображаемой операции. Кнопка рядом с названием открывает список замены; если оборудование не назначено, нажмите «Выбрать».'
+        'Открывает список оборудования для назначения или замены оборудования отображаемой операции.'
     }
   },
   {
@@ -67,7 +68,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Заказано по ПЗ',
       description:
-        'Количество по выбранному производственному заданию. Без выбранного ПЗ показано общее количество по связанным ПЗ. Если данные отсутствуют, показано «—».'
+        'Количество по выбранному производственному заданию. Без выбранного ПЗ показано общее количество по связанным ПЗ. Если данные отсутствуют, показан прочерк.'
     }
   },
   {
@@ -88,7 +89,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование детали. Нажмите на название, чтобы открыть карточку детали.'
+        'Наименование детали. По нажатию открывается краткая информация.'
     }
   },
   {
@@ -110,7 +111,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Уровень готовности к комплектации по ПЗ',
       description:
-        'Для каждой детали, сборки и материала считаем, на сколько процентов свободный остаток закрывает потребность по ПЗ, максимум 100%. Складываем проценты и делим на количество детей. Доля каждого ребёнка одинакова.'
+        'Для каждой дочерней сущности определяется процент покрытия потребности по ПЗ свободным остатком, максимум 100%. Показатель равен среднему значению этих процентов.'
     }
   },
   {
@@ -121,7 +122,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Таблица заказов',
       description:
-        'ПЗ, заказы склада и заказы покупателей текущей детали. Выбор ПЗ определяет количество и отметки в производственном пути; флажок в заголовке «Заказы склада» отображает общий производственный путь.'
+        'ПЗ, заказы склада и заказы покупателей текущей детали. Выбор ПЗ определяет количество и отметки в производственном пути. Флажок в заголовке «Заказы склада» возвращает общий производственный путь.'
     }
   },
   {
@@ -143,7 +144,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Перетаскивание',
       description:
-        'Перетащите ПЗ за значок в этой колонке, чтобы изменить порядок в общей производственной очереди. После изменения порядка даты пересчитываются. Заказы склада, заказы покупателей перемещать нельзя.'
+        'Перемещение производственного задания за значок меняет его место в очереди и пересчитывает даты. Заказы склада и покупателей остаются на своих местах.'
     }
   },
   {
@@ -153,8 +154,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description:
-        'При клике по троеточию доступно открытие модального окна «Разделить ПЗ».'
+      description: 'В меню по троеточию доступны: «Разделить ПЗ».'
     }
   },
   {
@@ -165,7 +165,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: '№ заказа',
       description:
-        'Номер производственного задания или заказа. Нажмите на номер, чтобы открыть карточку ПЗ, заказа склада или заказа покупателя.'
+        'Номер производственного задания или заказа. По номеру открывается соответствующая карточка.'
     }
   },
   {
@@ -219,7 +219,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Производственные задания',
       description:
-        'Выберите ПЗ, чтобы увидеть его количество, готовность и отметки. При открытии из ПЗ задание выбирается автоматически.'
+        'Выбор ПЗ показывает его количество, готовность и отметки. При открытии из ПЗ задание выбирается автоматически.'
     }
   },
   {
@@ -230,7 +230,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Заказы склада',
       description:
-        'Флажок в заголовке выбирает общий производственный путь по заказам склада; в скобках показана сумма заказанного количества видимых заказов склада.'
+        'Флажок в заголовке возвращает общий производственный путь по заказам склада. В скобках показано общее количество по видимым заказам склада.'
     }
   },
   {
@@ -241,7 +241,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Заказы покупателей',
       description:
-        'Заказы покупателей, в которых используется текущая деталь. Нажмите на номер, чтобы открыть карточку заказа. Выбор, перемещение и разделение этих строк недоступны.'
+        'Заказы покупателей, в которых используется текущая деталь. По номеру открывается карточка заказа. Выбор, перемещение и разделение этих строк недоступны.'
     }
   },
   {
@@ -272,18 +272,19 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Медиа',
-      description: 'Изображения, документы и другие вложения детали.'
+      description:
+        'Изображения, документы и другие вложения, связанные с сущностью.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathInfo-OperationsGroup"]'
+        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathInfo-Table"]'
     },
     content: {
       title: 'Производственный путь',
       description:
-        'Таблица операций активного технологического процесса и отметок; выбранное ПЗ определяет количество и состав отметок.'
+        'В таблице показаны операции активного технологического процесса и отметки выполнения. Выбранное ПЗ определяет количество и состав отметок.'
     }
   },
   {
@@ -293,7 +294,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -313,30 +314,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description:
-        'Исполнитель операции или её части. Можно выбрать любого сотрудника; привязанные к типу операции отмечены зелёным кружком.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathResource-Split"]'
-    },
-    content: {
-      title: 'Разделить операцию',
-      description:
-        'Кнопка «+» открывает разделение выбранной операции между исполнителями и оборудованием. После сохранения данные производственного пути обновляются.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathResource-UserFilter"]'
-    },
-    content: {
-      title: 'Выбор исполнителя',
-      description:
-        'Выберите сотрудника для этой операции или части. Повторный сотрудник в частях одной сборочной операции недоступен.'
+      description: 'Исполнитель операции или её части.'
     }
   },
   {
@@ -346,19 +324,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Оборудование',
-      description:
-        'Оборудование операции или её части. Можно выбрать любое оборудование; привязанное к типу операции отмечено зелёным кружком.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathResource-EquipmentFilter"]'
-    },
-    content: {
-      title: 'Выбор оборудования',
-      description:
-        'Выберите оборудование для этой операции или части. Занятое в другой операции МО оборудование недоступно.'
+      description: 'Оборудование операции или её части.'
     }
   },
   {
@@ -369,18 +335,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Дата и время</a> начала текущей операции. Нажмите значок календаря, чтобы изменить начало работ.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathInfo-Table"] [data-tour-id="OperationPathStartTimeControl-Edit"]'
-    },
-    content: {
-      title: 'Изменить начало работ',
-      description:
-        'Календарь открывает выбор даты и времени для автоматического типа расчёта.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Дата и время</a> начала текущей операции.'
     }
   },
   {
@@ -391,7 +346,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью необходимых сущностей или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -487,7 +442,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'Количество выполненных отметок по текущей операции.'
+      description: 'Количество единиц, изготовленных по операции.'
     }
   },
   {
@@ -508,7 +463,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Отметки',
-      description: 'Здесь показаны дата, количество и исполнитель отметок.'
+      description:
+        'В блоке показаны дата исполнения, выполненное количество и исполнитель каждой отметки.'
     }
   },
   {
@@ -519,7 +475,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Действия с отметкой',
       description:
-        'В строке отметки доступны действия по её состоянию и правам пользователя.'
+        'В меню по троеточию доступны: «Примечание» и, при наличии разрешения, «Перенести в архив».'
     }
   },
   {
@@ -550,6 +506,50 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description: 'ФИО исполнителя.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathResource-Split"]'
+    },
+    content: {
+      title: 'Разделить операцию',
+      description:
+        'Кнопка «+» открывает разделение выбранной операции между исполнителями и оборудованием. После сохранения данные производственного пути обновляются.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathResource-UserFilter"]'
+    },
+    content: {
+      title: 'Выбор исполнителя',
+      description:
+        'Открывает список сотрудников для этой операции или её части.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathResource-EquipmentFilter"]'
+    },
+    content: {
+      title: 'Выбор оборудования',
+      description:
+        'Открывает список оборудования для этой операции или её части. Станок, уже назначенный другой части этой операции, недоступен.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPathMetaloworking-Main"] [data-tour-id="OperationPathInfo-Table"] [data-tour-id="OperationPathStartTimeControl-Edit"]'
+    },
+    content: {
+      title: 'Изменить начало работ',
+      description:
+        'Календарь открывает выбор даты и времени для автоматического типа расчёта.'
     }
   },
   {
@@ -611,8 +611,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description:
-        'Исполнитель операции или её части. Можно выбрать любого сотрудника; привязанные к типу операции отмечены зелёным кружком.'
+      description: 'Исполнитель операции или её части.'
     }
   },
   {
@@ -622,8 +621,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Оборудование',
-      description:
-        'Оборудование операции или её части. Можно выбрать любое оборудование; привязанное к типу операции отмечено зелёным кружком.'
+      description: 'Оборудование операции или её части.'
     }
   },
   {
@@ -644,7 +642,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Сделано по ПЗ',
       description:
-        'Изготовленное количество по этому производственному заданию.'
+        'Количество единиц, изготовленных по этой операции производственного задания.'
     }
   },
   {
@@ -666,18 +664,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Дата и время</a> начала текущей операции. Нажмите значок календаря, чтобы изменить начало работ.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalOperationPathMetaloworking-AdditionalProcess"] [data-tour-id="OperationPathStartTimeControl-Edit"]'
-    },
-    content: {
-      title: 'Изменить начало работ',
-      description:
-        'Календарь открывает выбор даты и времени для автоматического типа расчёта.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Дата и время</a> начала текущей операции.'
     }
   },
   {
@@ -688,7 +675,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью комплектующих, материалов или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" class="link">Разница</a> между началом текущей операции и готовностью необходимых сущностей или предыдущей операции, в рабочих часах. Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -743,7 +730,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор исполнителя',
       description:
-        'Выберите сотрудника для этой операции или части. Повторный сотрудник в частях одной сборочной операции недоступен.'
+        'Открывает список сотрудников для этой операции или её части.'
     }
   },
   {
@@ -754,7 +741,18 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Выбор оборудования',
       description:
-        'Выберите оборудование для этой операции или части. Занятое в другой операции МО оборудование недоступно.'
+        'Открывает список оборудования для этой операции или её части. Станок, уже назначенный другой части этой операции, недоступен.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPathMetaloworking-AdditionalProcess"] [data-tour-id="OperationPathStartTimeControl-Edit"]'
+    },
+    content: {
+      title: 'Изменить начало работ',
+      description:
+        'Календарь открывает выбор даты и времени для автоматического типа расчёта.'
     }
   },
   {
@@ -764,7 +762,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Материалы',
       description:
-        'Материалы детали. Раскройте раздел, чтобы посмотреть таблицу.'
+        'Раздел содержит таблицу материалов детали с остатками, потребностью и дефицитом.'
     }
   },
   {
@@ -794,7 +792,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование материала.'
+      description:
+        'Наименование материала. При наличии доступа по нажатию открывается краткая информация.'
     }
   },
   {
@@ -824,7 +823,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во на 1 СБ',
-      description: 'Количество компонента на одну сборочную единицу.'
+      description: 'Количество материала по спецификации на одну деталь.'
     }
   },
   {
@@ -834,7 +833,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Свободное кол-во',
-      description: '"Кол-во на складе" - "в наборах"'
+      description:
+        'Количество материала на складе за вычетом количества в наборах.'
     }
   },
   {
@@ -856,7 +856,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Дефицит по ПЗ',
       description:
-        'Недостающее количество компонента для выбранного производственного задания или заказам склада.'
+        'Недостающее количество для выбранного производственного задания, а без него — по заказам склада. Дефицит показан со знаком минус.'
     }
   },
   {
@@ -876,7 +876,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит всего',
-      description: '"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"'
+      description:
+        'Недостающее количество с учётом остатка на складе, минимального запаса и потребности. Дефицит показан со знаком минус.'
     }
   },
   {
@@ -886,7 +887,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Количество компонента, необходимое по заказам покупателей.'
+      description: tourActionDescriptions.customerOrdersDemand
     }
   },
   {
@@ -895,7 +896,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Отменить',
-      description: 'Закрытие окна.'
+      description: 'Закрывает окно производственного пути.'
     }
   },
   {
@@ -904,7 +905,8 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Обновить',
-      description: 'Выполняет действие «Обновить».'
+      description:
+        'Обновляет сведения производственного пути и сохраняет текущее выбранное ПЗ.'
     }
   },
   {
@@ -913,8 +915,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -923,8 +924,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в EXCEL',
-      description:
-        'Кнопка предназначена для выгрузки списка операций в Excel, когда действие доступно.'
+      description: tourActionDescriptions.exportDirectly
     }
   },
   {
@@ -933,7 +933,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     },
     content: {
       title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      description: 'Открывает историю изменений производственной позиции.'
     }
   },
   {
@@ -943,7 +943,7 @@ export const modalOperationPathMetaloworkingTour: TourStep[] = [
     content: {
       title: 'Добавить отметку',
       description:
-        'Создаёт отметку для выбранной операции, когда действие доступно.'
+        'Открывает окно создания отметки о выполнении выбранной операции.'
     }
   }
 ];

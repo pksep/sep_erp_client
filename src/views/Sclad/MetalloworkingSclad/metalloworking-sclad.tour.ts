@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -44,7 +45,7 @@ export const metalloworkingScladTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Фильтрует по выбранным <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">родительским изделиям, сборкам или деталям</a>, для которых нужны комплектующие.'
+        'Фильтрует по выбранным <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">родительским сущностям</a>, для которых нужны комплектующие.'
     }
   },
   {
@@ -119,7 +120,7 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -271,7 +272,7 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: 'Столбцы для печати',
-      description: 'Печать списка заказов склада на металлообработку.'
+      description: tourActionDescriptions.printFromColumnSettings
     }
   },
   {
@@ -280,7 +281,7 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description: 'Выгрузка списка заказов склада на металлообработку в Excel.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

@@ -49,9 +49,10 @@
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :orders="stateTable.items"
+            :row-offset="stateTable.rowOffset"
             :search-value="stateTable.searchString"
             :selected-columns="selectedExcelColumns"
-            @unmount-refresh="unmountRefresh"
+            @unmount-refresh="retryConsumptions"
             @unmount-save-waybill="unmountChangeWaybill"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
@@ -70,7 +71,9 @@
             :column-definitions="
               WarehouseConsumptionExcelExportColumnDefinitions
             "
-            :disabled="stateTable.loader || stateTable.isErrorFetch"
+            :disabled="
+              stateTable.loader || stateTable.isErrorFetch || isPreparingPrint
+            "
             :print-action="printPage"
           />
 
@@ -90,6 +93,11 @@
           />
         </div>
       </div>
+      <Teleport v-if="printRows" to="body">
+        <div ref="printTable" hidden>
+          <ConsumptionScladTable for-print :orders="printRows" />
+        </div>
+      </Teleport>
     </template>
   </BasePage>
 </template>
@@ -103,6 +111,7 @@ import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { useTableWindowPrint } from '@/extensions/use-table-window-print';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ExpenditureTypeEnum,
@@ -114,15 +123,58 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
 
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  type?: ExpenditureTypeEnum | ExpenditureTypeEnum[];
+}>();
+
+const {
+  state: stateTable,
+  range,
+  handleRange,
+  callPagination,
+  fetchConsumptions,
+  retryConsumptions,
+  getPrintRows,
+  unmountChangeWaybill,
+  unmountSearch,
+  resetFilters
+} = useConsumptionScladTable({
+  filters: {
+    q: props.q,
+    range: {
+      start: props.rangeStart ? new Date(props.rangeStart) : null,
+      end: props.rangeEnd ? new Date(props.rangeEnd) : null
+    },
+    type: props.type
+      ? Array.isArray(props.type)
+        ? props.type
+        : [props.type]
+      : undefined
+  }
+});
+
+const { printRows, printTable, isPreparingPrint, preparePrint } =
+  useTableWindowPrint(
+    'consumption-sclad',
+    '.consumption-sclad-table',
+    getPrintRows
+  );
+
 /**
  * Печатает прежнее представление журнала расходов.
  */
 const printPage = async (
   columnSelection: ReadonlySet<string>
 ): Promise<void> => {
+  const printable = await preparePrint();
+  if (!printable) return;
+
   await printTableSafely({
     columnSelection,
-    printable: 'consumption-sclad',
+    printable,
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Расход со склада',
@@ -142,44 +194,6 @@ const printPage = async (
   });
 };
 
-const props = defineProps<{
-  q?: string;
-  rangeStart?: string | null;
-  rangeEnd?: string | null;
-  type?: ExpenditureTypeEnum | ExpenditureTypeEnum[];
-}>();
-
-const {
-  state: stateTable,
-  range,
-  handleRange,
-  callPagination,
-  fetchConsumptions,
-  unmountChangeWaybill,
-  unmountSearch,
-  resetFilters
-} = useConsumptionScladTable({
-  decorators: {
-    fetch: calle => {
-      return async () => {
-        return await calle();
-      };
-    }
-  },
-  filters: {
-    q: props.q,
-    range: {
-      start: props.rangeStart ? new Date(props.rangeStart) : null,
-      end: props.rangeEnd ? new Date(props.rangeEnd) : null
-    },
-    type: props.type
-      ? Array.isArray(props.type)
-        ? props.type
-        : [props.type]
-      : undefined
-  }
-});
-
 /** Сохраняет в выгрузке поиск, заказчика и период основной таблицы. */
 const createExcelExportRequest = (
   columns: string[]
@@ -196,21 +210,7 @@ const createExcelExportRequest = (
   };
 };
 
-/**
- * Повторно загружает текущую страницу расходов после ошибки.
- */
-const unmountRefresh = async (): Promise<void> => {
-  // Показываем skeleton до завершения повторного запроса.
-  stateTable.loader = true;
-
-  // Повторяем запрос с сохраненными фильтрами и текущей страницей.
-  await fetchConsumptions();
-};
-
-onMounted(async () => {
-  stateTable.loader = true;
-  await fetchConsumptions();
-});
+onMounted(fetchConsumptions);
 
 onUnmounted(() => {
   resetFilters();

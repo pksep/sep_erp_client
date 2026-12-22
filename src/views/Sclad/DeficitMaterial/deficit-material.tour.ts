@@ -1,4 +1,5 @@
-import { TourStep } from '@/stores/onboarding';
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
+import type { TourStep } from '@/stores/onboarding';
 
 /**
  * @title Дефицит материалов
@@ -92,7 +93,7 @@ export const deficitmaterialTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitMaterial-HeadRow-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер строки.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -151,15 +152,6 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Остаток',
       description: 'Количество материала на складе.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="DeficitMaterialTable-TakingAccountEntity"]'
-    },
-    content: {
-      title: 'С учетом прихода',
-      description: ''
     }
   },
   {
@@ -225,6 +217,13 @@ export const deficitmaterialTour: TourStep[] = [
     }
   },
 
+  {
+    attachTo: { element: '[data-tour-id="DeficitMaterial-ExcelExport"]' },
+    content: {
+      title: 'Экспорт в EXCEL',
+      description: tourActionDescriptions.exportWithColumns
+    }
+  },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterial-StartButton"]' },
     content: {

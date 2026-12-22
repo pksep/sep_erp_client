@@ -20,6 +20,7 @@
     <div class="select_company_table">
       <YTable
         class="select-company-table__table"
+        data-tour-id="SelectCompanyTable-Available"
         @unmount-scroll="callPagination"
       >
         <template #head>
@@ -31,6 +32,7 @@
             >
               <div class="select-company-table__wrapper">
                 <YCheckbox
+                  data-tour-id="SelectCompanyTable-SelectAll"
                   size="small"
                   :disabled="isDisabledTotalCheckbox"
                   :modelValue="isCheckedAll()"

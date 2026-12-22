@@ -1,29 +1,34 @@
 <template>
   <ModalRight
     class="board-modal short-information__modal"
-    data-tour-id="ModalBoard-Main"
     :data-testid="props.dataTestid"
+    :data-tour-id="
+      props.open
+        ? isEditMode
+          ? 'ModalBoard-Edit'
+          : 'ModalBoard-Main'
+        : undefined
+    "
     :open="props.open"
     @unmount-close="handleCancel"
     @unmount-support="startThisTour"
   >
+    <template #title>
+      {{ isEditMode ? 'Редактирование доски' : 'Создание доски' }}
+    </template>
+
     <template #default>
       <section
         class="short-information"
         :data-testid="`${props.dataTestid}-Section`"
         :inert="props.board?.isArchived || undefined"
       >
-        <h3 class="short-information__headings">
-          {{ isEditMode ? 'Редактирование доски' : 'Создание доски' }}
-        </h3>
-
         <!-- Наименование -->
-        <div class="short-information__category">
+        <div class="short-information__category" data-tour-id="ModalBoard-Name">
           <h4 class="short-information__category-title">Наименование:</h4>
           <YInput
             v-model="boardName"
             class="minor"
-            data-tour-id="ModalBoard-Field-Pole1-1"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите наименование'"
@@ -34,7 +39,7 @@
           <BoardUserFilter
             v-model="boardMembers"
             class="board-modal__filter"
-            data-tour-id="ModalBoard-MembersFilter"
+            data-tour-id="ModalBoard-Members"
             default-option="Не выбран"
             title="Участники:"
             :data-testid="`${props.dataTestid}-MembersFilter`"
@@ -43,7 +48,10 @@
         </div>
 
         <!-- Период выполнения -->
-        <div class="short-information__category">
+        <div
+          class="short-information__category"
+          data-tour-id="ModalBoard-Period"
+        >
           <h4 class="short-information__category-title">Период выполнения:</h4>
           <YCalendar
             is-range
@@ -59,7 +67,7 @@
       <div class="board-modal__buttons">
         <div class="board-modal__buttons-left">
           <YButton
-            data-tour-id="ModalBoard-Button-Otmenit-1"
+            data-tour-id="ModalBoard-Cancel"
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
@@ -70,8 +78,8 @@
           <YButton
             v-if="!props.board?.isArchived"
             v-permission-disabled="boardSavePermission"
-            data-tour-id="ModalBoard-Button-Sohranit-2"
             :data-testid="`${props.dataTestid}-SaveBtn`"
+            :data-tour-id="isEditMode ? 'ModalBoard-Save' : 'ModalBoard-Create'"
             :disabled="props.isSaving || !state.form.name.trim()"
             @click="handleSave"
           >
@@ -82,7 +90,7 @@
         <YButton
           v-if="isEditMode && !props.board?.isArchived"
           v-permission-disabled="PROJECTS_PERMISSIONS.archive"
-          data-tour-id="ModalBoard-Button-Udalit-3"
+          data-tour-id="ModalBoard-Archive"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           :disabled="props.isSaving"
@@ -93,6 +101,7 @@
         <YButton
           v-else-if="props.board?.isArchived"
           v-permission-disabled="PROJECTS_PERMISSIONS.update"
+          data-tour-id="ModalBoard-Restore"
           type="outline"
           :data-testid="`${props.dataTestid}-RestoreBtn`"
           :disabled="props.isSaving"
@@ -116,8 +125,9 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import { modalBoardEditTour } from './modal-board-edit.tour';
 import { modalBoardTour } from './modal-board.tour';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, useId, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
@@ -255,7 +265,10 @@ const handleRestore = (): void => {
   emit('unmount-restore', props.board.id);
 };
 
-const { startThisTour } = useTour('modal-board-tour', modalBoardTour);
+const { startThisTour } = useTour(
+  `modal-board-tour-${useId()}`,
+  computed(() => (isEditMode.value ? modalBoardEditTour : modalBoardTour))
+);
 </script>
 
 <style scoped>

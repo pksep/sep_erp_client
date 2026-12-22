@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -10,7 +11,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     content: {
       title: 'Создание инструмента и оснастки',
       description:
-        'Страница для заполнения основных данных инструмента и оснастки, выбора типа и подтипа, параметров, поставщиков, описания и файлов.'
+        'Страница для заполнения данных сущности, выбора типа и подтипа, параметров, поставщиков, описания и файлов.'
     }
   },
   {
@@ -19,7 +20,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование инструмента или оснастки.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -29,7 +30,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     content: {
       title: 'Принадлежность',
       description:
-        'Станет доступна после создания и откроет перечень объектов, в которых используется инструмент или оснастка.'
+        'После создания сущности открывает список объектов, в которых она используется.'
     }
   },
   {
@@ -39,7 +40,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     content: {
       title: 'История изменений',
       description:
-        'История станет доступна после создания инструмента или оснастки и покажет изменения его данных.'
+        'История показывает изменения данных после создания сущности.'
     }
   },
   {
@@ -48,8 +49,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Выделить в поиске',
-      description:
-        'Признак, который визуально выделяет инструмент или оснастку в списках и поисковых результатах.'
+      description: 'Отметка выделяет сущность в списках и результатах поиска.'
     }
   },
   {
@@ -57,9 +57,9 @@ export const baseInstrumentAddTour: TourStep[] = [
       element: '[data-tour-id="CreatorInstrument-Type-Column-Naimenovanie-1"]'
     },
     content: {
-      title: 'Тип инструмента или оснастки',
+      title: 'Тип сущности',
       description:
-        'Выберите тип, к которому относится создаваемая позиция. После выбора список подтипов будет отфильтрован.'
+        'Тип создаваемой позиции определяет доступный список подтипов.'
     }
   },
   {
@@ -69,7 +69,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Найдите тип инструмента или оснастки по его наименованию.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -78,9 +78,8 @@ export const baseInstrumentAddTour: TourStep[] = [
         '[data-tour-id="CreatorInstrument-Subtype-Column-Naimenovanie-1"]'
     },
     content: {
-      title: 'Подтип инструмента или оснастки',
-      description:
-        'Выберите подтип инструмента или оснастки. Без выбранного подтипа сохранить запись нельзя.'
+      title: 'Подтип сущности',
+      description: 'Подтип сущности. Обязательное поле для сохранения.'
     }
   },
   {
@@ -90,7 +89,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипа',
-      description: 'Найдите подходящий подтип по его наименованию.'
+      description: 'Поиск по наименованию подтипа.'
     }
   },
   {
@@ -99,8 +98,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Изменить тип и подтип',
-      description:
-        'Дает возможность изменить выбранный тип и подтип для инструмента или оснастки.'
+      description: 'Позволяет изменить выбранный тип и подтип сущности.'
     }
   },
   {
@@ -118,7 +116,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     content: {
       title: 'Ответственный',
       description:
-        'Выберите сотрудника, ответственного за инструмент или оснастку, или оставьте значение «Не выбран».'
+        'Сотрудник, ответственный за сущность. Поле можно оставить без выбранного сотрудника.'
     }
   },
   {
@@ -127,7 +125,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Срок поставки',
-      description: 'Укажите срок поставки инструмента или оснастки в днях.'
+      description: 'Срок поставки сущности в днях.'
     }
   },
   {
@@ -137,8 +135,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Среднемесячное потребление',
-      description:
-        'Укажите среднемесячное потребление инструмента или оснастки.'
+      description: 'Среднемесячное потребление сущности.'
     }
   },
   {
@@ -147,8 +144,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Минимальный остаток на складе',
-      description:
-        'Укажите минимальный остаток инструмента или оснастки на складе.'
+      description: 'Минимальный остаток сущности на складе.'
     }
   },
   {
@@ -177,8 +173,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Удаление поставщика',
-      description:
-        'В этом столбце можно удалить поставщика из списка привязанных к инструменту или оснастке.'
+      description: 'Убирает поставщика из списка связанных с сущностью.'
     }
   },
   {
@@ -188,8 +183,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Добавить поставщика',
-      description:
-        'Откройте базу поставщиков и выберите компании, которые поставляют инструмент или оснастку.'
+      description: 'Открывает базу компаний для выбора поставщиков сущности.'
     }
   },
   {
@@ -199,8 +193,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Описание и примечание',
-      description:
-        'Описание инструмента или оснастки либо служебное примечание к нему.'
+      description: 'Описание сущности или служебное примечание к ней.'
     }
   },
   {
@@ -215,37 +208,35 @@ export const baseInstrumentAddTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
     content: {
       title: 'Номер файла',
-      description: 'Порядковый номер файла в списке вложений.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
     content: {
       title: 'Файлы',
-      description:
-        'Наименования файлов, прикреплённых к инструменту или оснастке.'
+      description: 'Наименования файлов, прикреплённых к сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Отметьте все файлы или отдельные вложения для печати либо удаления.'
+      description: 'Флажки отмечают вложения для печати или открепления.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
     content: {
       title: 'Печать файлов',
-      description: 'Отправьте выбранные изображения или PDF-файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
     content: {
       title: 'В архив',
-      description: 'Исключите выбранные вложения из создаваемой записи.'
+      description: 'Открепляет выбранные файлы от создаваемой записи.'
     }
   },
   {
@@ -272,8 +263,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     },
     content: {
       title: 'Отменить',
-      description:
-        'Вернитесь к базе инструмента и оснастки без сохранения введённых данных.'
+      description: 'Возвращает в справочник без сохранения введённых данных.'
     }
   },
   {
@@ -283,7 +273,7 @@ export const baseInstrumentAddTour: TourStep[] = [
     content: {
       title: 'Сохранить',
       description:
-        'Проверьте обязательные поля и создайте инструмент или оснастку. После сохранения откроется страница его редактирования.'
+        'Создаёт сущность после заполнения обязательных полей и открывает страницу редактирования.'
     }
   }
 ];

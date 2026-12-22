@@ -89,6 +89,9 @@
                 heigth="24"
                 name="trash-small"
                 width="24"
+                :data-tour-id="
+                  i === 0 ? 'AttachContactComponent-Remove' : undefined
+                "
                 @click="deleteContact(i)"
               />
             </div>

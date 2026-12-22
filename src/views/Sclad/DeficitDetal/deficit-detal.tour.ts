@@ -1,4 +1,5 @@
-import { TourStep } from '@/stores/onboarding';
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
+import type { TourStep } from '@/stores/onboarding';
 
 export const deficitdetalTour: TourStep[] = [
   {
@@ -63,7 +64,7 @@ export const deficitdetalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitDetal-HeadRow-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -140,7 +141,7 @@ export const deficitdetalTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitDetalTable-CNC"]' },
     content: {
       title: 'ЧПУ',
-      description: 'Есть ли в ТП пометка, что деталь делается с ЧПУ.'
+      description: 'Есть ли в техпроцессе оборудование с ЧПУ.'
     }
   },
   {
@@ -187,6 +188,13 @@ export const deficitdetalTour: TourStep[] = [
     }
   },
 
+  {
+    attachTo: { element: '[data-tour-id="DeficitDetal-ExcelExport"]' },
+    content: {
+      title: 'Экспорт в EXCEL',
+      description: tourActionDescriptions.exportWithColumns
+    }
+  },
   {
     attachTo: { element: '[data-tour-id="DeficitDetal-StartButton"]' },
     content: {

@@ -61,7 +61,7 @@
 
       <div
         v-if="$slots['bottom']"
-        class="modal-right__bottom"
+        class="modal-right__bottom modal-footer"
         :data-testid="`${props.dataTestid}-Bottom`"
       >
         <slot name="bottom"></slot>
@@ -168,6 +168,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
+@import url('@/assets/style/modal-footer.css');
+
 .modal-right {
   --modal-right-vertical-padding: 30px;
   --modal-right-horizontal-padding: 30px;
@@ -218,20 +220,6 @@ onMounted(() => {
   margin: 0;
   font-weight: 700;
   --base-title-font-size: 20px;
-}
-
-.modal-right__bottom {
-  position: sticky;
-  z-index: 10;
-  padding: 15px;
-  width: 100%;
-  bottom: var(--modal-right-vertical-padding);
-
-  background-color: var(--surface-input-primary);
-  border: 0.5px solid var(--border-table);
-
-  border-radius: 10px;
-  box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
 }
 
 .modal-right__loader-wrapper {

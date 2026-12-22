@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
@@ -35,7 +36,7 @@ export const metalloworkingBaseTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
+        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими выбранных родительских сущностей.'
     }
   },
   {
@@ -95,7 +96,7 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   [tablesEnumConfig.image]: {
@@ -119,7 +120,7 @@ export const metalloworkingColumnTourByField: Partial<
     content: {
       title: 'Наименование',
       description:
-        'Наименование детали. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование детали. По нажатию открывается краткая информация.'
     }
   },
   [tablesEnumConfig.startTime]: {
@@ -162,7 +163,7 @@ export const metalloworkingColumnTourByField: Partial<
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время, к которым должна быть завершена последняя операция изготовления детали. Нажмите на дату, чтобы открыть «Список заказов».'
+        'Дата и время, к которым должна быть завершена последняя операция изготовления детали. По нажатию на дату открывается «Список заказов».'
     }
   },
   [tablesEnumConfig.calculateNeedsTime]: {
@@ -247,16 +248,14 @@ export const metalloworkingFooterTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Metalloworking-ColumnButton"]' },
     content: {
       title: 'Столбцы для печати',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printFromColumnSettings
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ExcelExportButton"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

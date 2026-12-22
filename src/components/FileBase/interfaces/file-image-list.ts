@@ -21,6 +21,7 @@ export interface IFileImageListProps extends IDataTestidProp {
   isFiltered?: boolean;
   hasMore?: boolean;
   canMoveFiles?: boolean;
+  rowOffset?: number;
 }
 
 export interface IFileImageListEmit {
@@ -30,4 +31,5 @@ export interface IFileImageListEmit {
     file: IFileImageCardFile
   ): void;
   (event: 'refresh' | 'loadMore'): void;
+  (event: 'visibleRange', range: { start: number; end: number }): void;
 }

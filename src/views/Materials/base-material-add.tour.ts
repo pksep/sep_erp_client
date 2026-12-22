@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -83,7 +84,7 @@ export const baseMaterialAddTour: TourStep[] = [
         '[data-tour-id="MaterialAliasesTable-Field-VvediteNaimenovanie-1"]'
     },
     content: {
-      title: 'Введите наименование',
+      title: 'Наименование',
       description: 'Поле для ввода наименования/алиаса.'
     }
   },
@@ -253,7 +254,7 @@ export const baseMaterialAddTour: TourStep[] = [
     },
     content: {
       title: 'Добавить из базы',
-      description: 'При клике открывается модальное окно для выбора поставщика.'
+      description: 'При клике открывается окно для выбора поставщика.'
     }
   },
   {
@@ -294,7 +295,7 @@ export const baseMaterialAddTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -316,7 +317,7 @@ export const baseMaterialAddTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -350,7 +351,7 @@ export const baseMaterialAddTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description: tourActionDescriptions.printUnavailable
     }
   },
   {
@@ -402,18 +403,33 @@ export const baseMaterialAddTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Element-1"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-Number"]'
+    },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Stolbec2-2"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-designation"]'
+    },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Обозначение',
+      description: 'Обозначение родительской сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="Accessory-OpenGroup"] [data-tour-id="Accessory-Column-name"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование родительской сущности.'
     }
   }
 ];

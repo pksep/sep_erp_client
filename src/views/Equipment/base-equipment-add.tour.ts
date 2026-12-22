@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -49,7 +50,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Тип оборудования',
       description:
-        'Выберите тип, к которому относится создаваемое оборудование. После выбора список подтипов будет отфильтрован.'
+        'Тип создаваемого оборудования определяет доступный список подтипов.'
     }
   },
   {
@@ -59,7 +60,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типа',
-      description: 'Найдите тип оборудования по его наименованию.'
+      description: 'Поиск по наименованию типа оборудования.'
     }
   },
   {
@@ -68,8 +69,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     },
     content: {
       title: 'Подтип оборудования',
-      description:
-        'Выберите подтип оборудования. Без выбранного подтипа сохранить запись нельзя.'
+      description: 'Подтип оборудования. Обязательное поле для сохранения.'
     }
   },
   {
@@ -79,7 +79,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипа',
-      description: 'Найдите подходящий подтип по его наименованию.'
+      description: 'Поиск по наименованию подтипа.'
     }
   },
   {
@@ -95,7 +95,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Параметры',
       description:
-        'Блок для выбора ответственного, типов операций, срока поставки и инвентарного номера.'
+        'Здесь можно выбрать ответственного и типы операций, указать наличие ЧПУ, срок поставки и инвентарный номер.'
     }
   },
   {
@@ -105,7 +105,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Ответственный',
       description:
-        'Выберите сотрудника, ответственного за оборудование, или оставьте значение «Не выбран».'
+        'Сотрудник, ответственный за оборудование. Поле можно оставить без выбранного сотрудника.'
     }
   },
   {
@@ -115,7 +115,16 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Типы операций',
       description:
-        'Укажите типы производственных операций, для которых может использоваться оборудование.'
+        'Типы производственных операций, для которых подходит оборудование.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreatorEquipment-Checkbox-IsCnc"]'
+    },
+    content: {
+      title: 'С ЧПУ',
+      description: 'Работы на этом оборудовании планируются в очереди станка.'
     }
   },
   {
@@ -124,7 +133,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     },
     content: {
       title: 'Срок поставки',
-      description: 'Укажите срок поставки оборудования в днях.'
+      description: 'Срок поставки оборудования в днях.'
     }
   },
   {
@@ -133,7 +142,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     },
     content: {
       title: 'Инвентарный номер',
-      description: 'Укажите внутренний инвентарный номер оборудования.'
+      description: 'Внутренний инвентарный номер оборудования.'
     }
   },
   {
@@ -173,7 +182,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Добавить поставщика',
       description:
-        'Откройте базу поставщиков и выберите компании, которые поставляют оборудование.'
+        'Открывает базу компаний для выбора поставщиков оборудования.'
     }
   },
   {
@@ -183,8 +192,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     },
     content: {
       title: 'Привязанный инструмент или оснастка',
-      description:
-        'В таблице отображаются инструменты и оснастка, связанные с оборудованием.'
+      description: 'В таблице показаны сущности, связанные с оборудованием.'
     }
   },
   {
@@ -195,7 +203,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Добавить инструмент или оснастку',
       description:
-        'Откройте базу и выберите инструмент или оснастку, которые нужно связать с оборудованием.'
+        'Открывает базу для выбора сущностей, связанных с оборудованием.'
     }
   },
   {
@@ -220,7 +228,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
     content: {
       title: 'Номер файла',
-      description: 'Порядковый номер файла в списке вложений.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -234,22 +242,21 @@ export const baseEquipmentAddTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
     content: {
       title: 'Выбор файлов',
-      description:
-        'Отметьте все файлы или отдельные вложения для печати либо удаления.'
+      description: 'Флажки отмечают вложения для печати или открепления.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
     content: {
       title: 'Печать файлов',
-      description: 'Отправьте выбранные изображения или PDF-файлы на печать.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
     content: {
       title: 'В архив',
-      description: 'Исключите выбранные вложения из создаваемой записи.'
+      description: 'Открепляет выбранные файлы от создаваемой записи.'
     }
   },
   {
@@ -275,7 +282,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Отменить',
       description:
-        'Вернитесь к базе оборудования без сохранения введённых данных.'
+        'Возвращает в базу оборудования без сохранения введённых данных.'
     }
   },
   {
@@ -285,7 +292,7 @@ export const baseEquipmentAddTour: TourStep[] = [
     content: {
       title: 'Сохранить',
       description:
-        'Проверьте обязательные поля и создайте оборудование. После сохранения откроется страница его редактирования.'
+        'Создаёт оборудование после заполнения обязательных полей и открывает страницу редактирования.'
     }
   }
 ];

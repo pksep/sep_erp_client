@@ -27,6 +27,7 @@
               >
                 <YCheckbox
                   v-if="!props.deleteIcon"
+                  class="shipments-table__checkbox"
                   size="small"
                   :disabled="isDisableCheckedAll()"
                   :model-value="isCheckedAll()"
@@ -277,6 +278,7 @@
                   />
                   <YCheckbox
                     v-else
+                    class="shipments-table__checkbox"
                     size="small"
                     type="checkbox"
                     :disabled="isDisabledStatus(shipments.status)"
@@ -1135,6 +1137,10 @@ defineExpose({
   -webkit-box-orient: vertical;
   overflow-wrap: anywhere;
   overflow: hidden;
+}
+
+.shipments-table__checkbox {
+  margin-inline: auto;
 }
 
 .shipments-content__th_warehouse-readiness-date {

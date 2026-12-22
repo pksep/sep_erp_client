@@ -1,3 +1,20 @@
+# [1.8.0](https://github.com/pksep/sep_erp_client/compare/v1.7.1...v1.8.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* **contacts:** reset stale chat handoff state (CHAT-580) ([82c87b6](https://github.com/pksep/sep_erp_client/commit/82c87b6a403d2214d837550582f6fb7586faca9b))
+* **erp:** add work phone input placeholder (CHAT-580) ([33c8ca2](https://github.com/pksep/sep_erp_client/commit/33c8ca21783a446c5e149fbb76fddeaf7014d245))
+* **erp:** mask employee work phone as it is entered (CHAT-580) ([2b466c6](https://github.com/pksep/sep_erp_client/commit/2b466c6dd0d291fe36976d45fb6e0369caba9f0c))
+* **erp:** use client access for work calls (CHAT-580) ([e7fdf32](https://github.com/pksep/sep_erp_client/commit/e7fdf32e22e329dfba294990189082cb996b96db))
+
+
+### Features
+
+* **contacts:** prefill the contact form from a work call (CHAT-580) ([39124ed](https://github.com/pksep/sep_erp_client/commit/39124edd17b68f15261f2c33f971a8884ca2f400))
+* **erp:** add and format employee work phone (CHAT-580) ([a793f4b](https://github.com/pksep/sep_erp_client/commit/a793f4bd935cd466622b4f2c4e255434047002cf))
+* **erp:** manage employee call access in chat roles (CHAT-580) ([e18ed3f](https://github.com/pksep/sep_erp_client/commit/e18ed3fc7eda826b65c3b7bbd56f6d08969f0af6))
+
 ## [1.7.1](https://github.com/pksep/sep_erp_client/compare/v1.7.0...v1.7.1) (2026-12-14)
 
 

@@ -1,6 +1,11 @@
 <template>
   <div class="company_orders" :data-testid="props.dataTestid">
-    <h4 :data-testid="`${props.dataTestid}-Title`">Поставки/покупки</h4>
+    <h4
+      data-tour-id="CompanyOrders-Title"
+      :data-testid="`${props.dataTestid}-Title`"
+    >
+      Поставки/покупки
+    </h4>
     <FilterOrders
       data-tour-id="CompanyOrders-Filter-Filtr1-1"
       :data-testid="`${props.dataTestid}-FilterOrders`"

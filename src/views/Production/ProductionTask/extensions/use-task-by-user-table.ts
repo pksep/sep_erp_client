@@ -388,6 +388,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                   {
                     operationPositionId: row.operationPositionId,
                     assignmentId: row.assignmentId,
+
+                    external: row.external,
                     startTimeValue: row.startTime,
                     calculatedCreateTime: row.calculatedCreateTime,
                     calendar: row.calendar ?? state.data.queueCalendar,
@@ -425,6 +427,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
             : {
                 operationPositionId: row.position.operationPositionId,
                 assignmentId: row.position.assignmentId ?? null,
+                external: row.position.external,
                 startTime: row.position.startTimeValue,
                 calculatedCreateTime: row.position.calculatedCreateTime,
                 calendar: row.position.calendar

@@ -12,7 +12,7 @@ export const modalBaseToolTour: TourStep[] = [
     content: {
       title: 'Инструмент/оснастка',
       description:
-        'Выберите позицию из справочника, чтобы привязать к ней файл. Найти нужную позицию можно по категории, типу, подтипу или наименованию.'
+        'В карточке выбирают инструмент или оснастку для привязки файла. Позиции доступны по категории, типу, подтипу и наименованию.'
     }
   },
   {
@@ -21,7 +21,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Фильтровать по отметке',
-      description: 'Фильтрует по отметке «Выделить в поиске».'
+      description: 'Фильтрует по отмеченным инструментам и оснастке.'
     }
   },
   {
@@ -36,8 +36,7 @@ export const modalBaseToolTour: TourStep[] = [
     attachTo: { element: `${modalSelector} [data-tour-id="Filter-Own"]` },
     content: {
       title: 'Показать мои',
-      description:
-        'Фильтрует по ответственному за позицию. В этом окне кнопка недоступна.'
+      description: 'Фильтрует по ответственному за позицию.'
     }
   },
   {
@@ -47,7 +46,7 @@ export const modalBaseToolTour: TourStep[] = [
     content: {
       title: 'Категория',
       description:
-        'Фильтрует по категории. Выберите «Инструмент», «Оснастка» или «Мерительный инструмент». Вкладка «Все» показывает позиции из всех категорий.'
+        'Фильтрует по категории «Инструмент», «Оснастка» или «Мерительный инструмент». Вкладка «Все» показывает позиции из всех категорий.'
     }
   },
   {
@@ -56,8 +55,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Тип (Инструмента или оснастки)',
-      description:
-        'Выберите тип, чтобы сузить список подтипов и позиций справочника.'
+      description: 'Фильтрует по типу сущности.'
     }
   },
   {
@@ -66,7 +64,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Поиск типов',
-      description: 'Поиск по наименованию типа инструмента или оснастки.'
+      description: 'Поиск по наименованию типа сущности.'
     }
   },
   {
@@ -75,7 +73,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Подтип',
-      description: 'Выберите подтип, чтобы найти позиции нужной группы.'
+      description: 'Фильтрует позиции по подтипу.'
     }
   },
   {
@@ -84,7 +82,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Поиск подтипов',
-      description: 'Поиск по наименованию подтипа инструмента или оснастки.'
+      description: 'Поиск по наименованию подтипа сущности.'
     }
   },
   {
@@ -93,8 +91,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Наименование (Марка/Типоразмер)',
-      description:
-        'Выберите нужную позицию в таблице. Двойной щелчок по строке открывает её карточку.'
+      description: 'Двойной щелчок по строке открывает карточку позиции.'
     }
   },
   {
@@ -102,8 +99,8 @@ export const modalBaseToolTour: TourStep[] = [
       element: `${modalSelector} [data-tour-id="BaseTools-TableInstrument-Search"]`
     },
     content: {
-      title: 'Поиск инструмента и оснастки',
-      description: 'Поиск по наименованию инструмента или оснастки.'
+      title: 'Поиск по наименованию',
+      description: 'Поиск по наименованию сущности.'
     }
   },
   {
@@ -119,8 +116,7 @@ export const modalBaseToolTour: TourStep[] = [
     },
     content: {
       title: 'Добавить',
-      description:
-        'Выберите одну позицию и нажмите «Добавить», чтобы привязать к ней файл.'
+      description: 'Привязывает файл к одной выбранной позиции.'
     }
   }
 ];

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
@@ -12,7 +13,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Создание заказа поставщика',
       description:
-        'Позволяет создать заказ поставщика на закупку выбранных сущностей с указанием количества, стоимости и планируемых сроков поставки.'
+        'В карточке создают заказ поставщику на закупку выбранных позиций. Для них указывают количество, стоимость и планируемые сроки поставки.'
     }
   },
   {
@@ -53,7 +54,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Планируемая дата прихода',
       description:
-        'Укажите ожидаемую дату поставки. Она используется как начальная дата прихода при добавлении позиций.'
+        'Ожидаемая дата поставки. Она подставляется как начальная дата прихода при добавлении позиций.'
     }
   },
   {
@@ -166,7 +167,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Список доступных позиций выбранного типа и подтипа. Нажмите строку и затем «Выбрать», чтобы добавить позицию в заказ.'
+        'В таблице показаны доступные позиции выбранного типа и подтипа. «Выбрать» добавляет выделенную позицию в заказ.'
     }
   },
   {
@@ -207,8 +208,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description:
-        'Единица измерения, в которой заказывается позиция. Выберите подходящую единицу из доступных.'
+      description: 'Единица измерения, в которой заказывается позиция.'
     }
   },
   {
@@ -218,8 +218,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description:
-        'Укажите заказываемое количество в выбранной единице измерения.'
+      description: 'Заказываемое количество в выбранной единице измерения.'
     }
   },
   {
@@ -251,7 +250,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Примечание',
-      description: 'Добавьте пояснения к поставке этой позиции.'
+      description: 'Примечание к поставке этой позиции.'
     }
   },
   {
@@ -282,8 +281,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Предпросмотр файлов',
-      description:
-        'Позволяет просмотреть прикреплённые файлы. Нажмите строку в таблице, чтобы перейти к её файлу в области просмотра.'
+      description: 'Показывает прикреплённый файл, выделенный в таблице.'
     }
   },
   {
@@ -293,7 +291,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер прикреплённого файла.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -304,7 +302,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Файлы',
       description:
-        'Названия прикреплённых документов. Нажмите название или дважды нажмите строку, чтобы открыть карточку файла.'
+        'Названия прикреплённых документов. По нажатию на название или двойному нажатию на строку открывается карточка файла.'
     }
   },
   {
@@ -315,7 +313,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Выбор файлов',
       description:
-        'Отметьте файлы для печати или открепления. Флажок в заголовке выбирает все доступные файлы.'
+        'Флажки отмечают файлы для печати или открепления. Флажок в заголовке отмечает все доступные файлы.'
     }
   },
   {
@@ -325,8 +323,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Печать файлов',
-      description:
-        'Печатает отмеченные файлы. Для печати доступны изображения и PDF.'
+      description: tourActionDescriptions.printSelectedFiles
     }
   },
   {
@@ -348,7 +345,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     content: {
       title: 'Загрузка файлов',
       description:
-        'Перетащите файлы в эту область или выберите их на компьютере, чтобы прикрепить к документу. Доступно при редактировании.'
+        'Область загрузки прикрепляет к документу файлы, перетащенные или выбранные на устройстве. Доступно при редактировании.'
     }
   },
   {
@@ -400,7 +397,7 @@ export const modalAddProviderOrderSupplyTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description: 'Печать в этой форме пока недоступна.'
+      description: tourActionDescriptions.printUnavailable
     }
   }
 ];

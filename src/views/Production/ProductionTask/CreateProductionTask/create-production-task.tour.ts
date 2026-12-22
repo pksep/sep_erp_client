@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 import { StockOrderType } from '@pksep/zod-shared';
 
@@ -11,7 +12,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Создание производственного задания',
       description:
-        'Выберите позиции для металлообработки, задайте количество и назначьте исполнителей операций.'
+        'В таблице выбираются позиции для металлообработки, их количество и исполнители операций.'
     }
   },
   {
@@ -53,7 +54,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Фильтрует по <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">родительским изделиям, сборкам или деталям</a> и показывает дочерние ПЗ на их комплектующие.'
+        'Фильтрует по <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">родительским сущностям</a> и показывает дочерние ПЗ на их комплектующие.'
     }
   },
   {
@@ -99,8 +100,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CommonTable-Column-Stolbec1-1"]' },
     content: {
       title: 'Порядок позиций',
-      description:
-        'Перетащите строку, чтобы изменить порядок выбранных позиций.'
+      description: 'Перетаскивание строки меняет порядок выбранных позиций.'
     }
   },
   {
@@ -108,7 +108,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Выбор позиций',
       description:
-        'Отметьте позиции для добавления в ПЗ. На втором этапе здесь можно удалить выбранные позиции.'
+        'Флажки отмечают позиции для добавления в ПЗ. На втором этапе выбранные позиции можно удалить из списка.'
     }
   },
   {
@@ -123,7 +123,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CommonTable-Column-Element-4"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -146,7 +146,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CommonTable-Column-Tip-7"]' },
     content: {
       title: 'Тип',
-      description: 'Тип сущности — сборочная единица или изделие.'
+      description: 'Тип сущности в выбранной позиции.'
     }
   },
   {
@@ -181,7 +181,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому деталь должна быть полностью готова для заказа склада или следующего этапа производства.<br /><br />Это требуемый срок завершения металлообработки.<br /><br />Нажмите на дату, чтобы открыть «Список заказов».'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time" target="_blank" rel="noopener noreferrer" class="link">Срок</a>, к которому деталь должна быть полностью готова для заказа склада или следующего этапа производства.<br /><br />Это требуемый срок завершения металлообработки.<br /><br />По нажатию на дату открывается «Список заказов».'
     }
   },
   {
@@ -264,8 +264,8 @@ export const createProductionTaskTour: TourStep[] = [
       element: '[data-tour-id="CommonTable-Column-PotrebnostPoZo-20"]'
     },
     content: {
-      title: 'Потребность по ЗО',
-      description: 'Общая потребность в позиции по заказам на складе.'
+      title: 'Потребность по заказам покупателя',
+      description: `${tourActionDescriptions.customerOrdersDemand} При фильтрации по задачам на отгрузку учитываются выбранные задачи.`
     }
   },
   {
@@ -282,7 +282,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'СВОЕ кол-во',
       description:
-        'Введите количество для нового ПЗ. Значение ограничено доступным к планированию количеством.'
+        'Количество для нового ПЗ в пределах доступного к планированию количества.'
     }
   },
   {
@@ -311,7 +311,7 @@ export const createProductionTaskTour: TourStep[] = [
     content: {
       title: 'Выбранные позиции и количество',
       description:
-        'Проверьте состав ПЗ, задайте своё количество для каждой позиции и при необходимости удалите лишние строки.'
+        'В таблице показан состав ПЗ. Количество можно изменить, отдельные позиции можно удалить.'
     }
   },
   {
@@ -337,7 +337,7 @@ export const createProductionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CreateProductionTask-DueDate"]' },
     content: {
       title: 'Дата выполнения ПЗ',
-      description: 'Укажите плановую дату выполнения производственного задания.'
+      description: 'Плановая дата выполнения производственного задания.'
     }
   },
   {
@@ -434,7 +434,7 @@ export const getCreateProductionTaskTour = (
         content: {
           ...step.content,
           description:
-            'Выберите позиции для сборки, задайте количество и назначьте исполнителей операций.'
+            'В таблице выбираются позиции для сборки, их количество и исполнители операций.'
         }
       };
     }

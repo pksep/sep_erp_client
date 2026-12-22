@@ -231,8 +231,7 @@ export const profileTour: TourStep[] = [
     },
     content: {
       title: 'Период работ',
-      description:
-        'Выберите период, за который нужно показать выполненные сотрудником работы.'
+      description: 'Фильтрует по периоду выполнения работ сотрудником.'
     }
   },
   {
@@ -267,7 +266,7 @@ export const profileTour: TourStep[] = [
     },
     content: {
       title: 'Изделие',
-      description: 'Наименование изделия, сборочной единицы или детали.'
+      description: 'Наименование сущности.'
     }
   },
   {

@@ -6,9 +6,9 @@
           id="tableshipments"
           class="shipments-table"
           :data-testid="`${props.dataTestid}-Table`"
-          :is-error="state.isErrorFetch"
+          :is-error="hasFetchError"
           @error-handler="unmountRefresh"
-          @unmount-scroll="e => nextTick(() => callPagination(e))"
+          @unmount-scroll="callPagination"
         >
           <template #head>
             <YHeadTableRow
@@ -226,7 +226,7 @@
                   )
                 }"
                 :data-testid="`${props.dataTestid}-Thead-CalculatedStartTimeDelay`"
-                :disabled="state.loader"
+                :disabled="isLoading"
                 @unmount-change="handleChangeSortTh"
               >
                 Просрочка расчётного начала работ, чч:мм
@@ -246,7 +246,7 @@
                     props.selectedColumns?.has('warehouseDate')
                 }"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
-                :disabled="state.loader"
+                :disabled="isLoading"
                 @unmount-change="handleChangeSortTh"
               >
                 Дата планируемой фактической отгрузки
@@ -267,7 +267,7 @@
                     props.selectedColumns?.has('calculatedTime')
                 }"
                 :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
-                :disabled="state.loader"
+                :disabled="isLoading"
                 @unmount-change="handleChangeSortTh"
               >
                 Расчётная дата изготовления
@@ -398,7 +398,7 @@
           </template>
 
           <template #body>
-            <template v-if="state.loader">
+            <template v-if="isLoading">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
                 <YTableTd
                   v-for="i in props.isSclad ? 24 : 23"
@@ -421,6 +421,7 @@
                       state.activedShipment?.id === shipments.id
                   }
                 ]"
+                :data-table-page-row="shipments.id"
                 :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
                 @click="() => handleActiveShipment(shipments)"
                 @dblclick="() => openShipmentModal(shipments)"
@@ -481,7 +482,7 @@
                   width="64"
                   :data-testid="`${props.dataTestid}-Tbody-Number${shipments.id}`"
                 >
-                  {{ index + 1 }}
+                  {{ rowOffset + index + 1 }}
                 </YTableTd>
 
                 <!-- Номер заказа -->
@@ -832,7 +833,7 @@
               </YTableRow>
             </template>
 
-            <YTableRow v-if="state.isPaginating" class="shipments-table__row">
+            <YTableRow v-if="isLoadingNextPage" class="shipments-table__row">
               <YTableTd
                 v-for="i in props.isSclad ? 24 : 23"
                 :key="i"
@@ -1008,7 +1009,12 @@ import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useShipments from '@/api/shipments';
+import type {
+  IShipmentPagination,
+  IShipmentProductionTotals
+} from '@/api/interface/shipment-pagination';
 import useSignal from '@/extensions/use-signal';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import type { IFilterTypeOption } from '@/UI/Filters/interface';
@@ -1082,6 +1088,14 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   warehouseReadinessDateFilter: WarehouseReadinessDateFilterEnum.all
 });
 
+const usesPageWindow = computed(
+  () =>
+    !props.shipments &&
+    !props.inModal &&
+    !props.enableSelecting &&
+    !props.deleteIcon
+);
+
 const state = reactive({
   selectedShipment: null,
   activedShipment: null,
@@ -1123,7 +1137,16 @@ const state = reactive({
   showWaybill: false,
   selectedAss: null,
   getShipmentsCount: 0,
-  getShipments: computed(() => rawShipments.value),
+  getShipments: computed<
+    (TShipmentWithReadyToShipQuantity &
+      Pick<ICalculatedStartTimeDelay, 'calculatedStartTimeDelay'>)[]
+  >(() =>
+    props.forPrint
+      ? props.shipments ?? []
+      : usesPageWindow.value
+        ? shipmentWindow.state.items
+        : rawShipments.value
+  ),
   selectedProductId: null,
   modalBuyerId: null,
   showModalBuyer: false,
@@ -1266,7 +1289,8 @@ const handleChangeSortTh = async (): Promise<void> => {
 
 const unmount_shpment = async () => {
   emit('unmount');
-  shipmentsStore.pushAddShipments(state.arrShipmentsState);
+  if (!usesPageWindow.value)
+    shipmentsStore.pushAddShipments(state.arrShipmentsState);
 };
 
 /** Загружает актуальную первую страницу после изменения задач на сервере. */
@@ -1357,7 +1381,7 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
   if (props.enableSelecting) {
     checkShipments(shipment);
   } else {
-    if (state.activedShipment === shipment) {
+    if (state.activedShipment?.id === shipment.id) {
       state.activedShipment = null;
       emit('unmount', null);
     } else {
@@ -1371,7 +1395,7 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
 const refreshReadyToShipAvailability = async (
   productId: number
 ): Promise<void> => {
-  const rows = rawShipments.value.filter(
+  const rows = state.getShipments.filter(
     row =>
       row.productId === productId &&
       !row.ban &&
@@ -1503,7 +1527,7 @@ const applyReadyToShipQuantity = async (quantity: number): Promise<void> => {
 
     // При обновлении таблицы во время запроса выбранный объект может смениться.
     shipment.ready_to_ship_quantity = saved.ready_to_ship_quantity;
-    const currentShipment = rawShipments.value.find(row => row.id === saved.id);
+    const currentShipment = state.getShipments.find(row => row.id === saved.id);
     if (currentShipment) {
       currentShipment.ready_to_ship_quantity = saved.ready_to_ship_quantity;
     }
@@ -1617,7 +1641,7 @@ const openShipmentModal = (shipment: ModelShipments): void => {
       return;
     }
     state.selectedShipment = shipment;
-    state.arrShipmentsState = state.getShipments;
+    if (!usesPageWindow.value) state.arrShipmentsState = state.getShipments;
     state.showModalShipments = true;
   }
 };
@@ -1713,9 +1737,9 @@ const getTableFilters = (): CreateWarehouseShipmentExcelExport['filters'] => {
     companyId: state.buyerIdFromProps,
     searchStr: state.searchString,
     warehouseReadinessDateFilter: props.warehouseReadinessDateFilter,
-    sort: Object.values(state.sortedThColumns).filter(
-      column => column.sortDesc !== undefined
-    )
+    sort: Object.values(state.sortedThColumns)
+      .filter(column => column.sortDesc !== undefined)
+      .map(column => ({ ...column }))
   };
 };
 
@@ -1727,15 +1751,82 @@ const createExcelExportRequest = (
   columns,
   filters: getTableFilters()
 });
-const isExcelExportDisabled = computed(
-  () => state.loader || state.isErrorFetch
+/** Сохраняет серверные итоги по всей выборке. */
+const applyProductionTotals = ({
+  assembleTime,
+  metaloworkingTime,
+  totalTime
+}: IShipmentProductionTotals): void => {
+  state.totalTime = getTimeFromMinute(totalTime);
+  state.totalAssemblyTime = getTimeFromMinute(assembleTime);
+  state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
+};
+
+const shipmentWindow = useTablePageWindow({
+  pageSize: 25,
+  maxPages: 4,
+  rowKey: (order: ModelShipments): number => order.id,
+  onPageLoaded: (result: IShipmentPagination, page) => {
+    if (page === 0) applyProductionTotals(result.resultProductionTime);
+  },
+  fetchPage: async (
+    page,
+    {
+      filters,
+      signal
+    }: {
+      filters: ReturnType<typeof getTableFilters>;
+      signal: AbortSignal;
+    }
+  ): Promise<IShipmentPagination> => {
+    const result = await fetchShipmentsPagination(
+      { ...filters, offset: page },
+      signal
+    );
+
+    // Количество и статус видимой строки обновляются после сохранения заказа.
+    return { ...result, rows: result.rows.map(row => reactive(row)) };
+  }
+});
+
+const rowOffset = computed(() =>
+  usesPageWindow.value ? shipmentWindow.state.rowOffset : 0
 );
+const isLoading = computed(() =>
+  usesPageWindow.value ? shipmentWindow.state.loader : state.loader
+);
+const hasFetchError = computed(() =>
+  usesPageWindow.value ? shipmentWindow.state.isErrorFetch : state.isErrorFetch
+);
+const isLoadingNextPage = computed(() =>
+  usesPageWindow.value
+    ? shipmentWindow.state.loadingDirection === 'down'
+    : state.isPaginating
+);
+const isExcelExportDisabled = computed(
+  () => isLoading.value || hasFetchError.value
+);
+
+/** Перечитывает вытесненные заказы для печати просмотренного диапазона. */
+const getPrintRows = (): Promise<ModelShipments[] | undefined | null> =>
+  usesPageWindow.value
+    ? shipmentWindow.getVisitedRows()
+    : Promise.resolve(undefined);
 
 /** Загружает задачи на отгрузку с текущими фильтрами и сортировкой. */
 const updateData = async (): Promise<void> => {
   // Создаем отдельный signal, чтобы корректно проверить именно этот запрос.
   const currentSignal = createUpdateDataSignal();
   signal.value = currentSignal;
+
+  if (usesPageWindow.value) {
+    state.activedShipment = null;
+    emit('unmount', null);
+    const filters = getTableFilters();
+    filters.status = filters.status?.slice();
+    await shipmentWindow.reload({ filters, signal: currentSignal });
+    return;
+  }
 
   // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
@@ -1761,12 +1852,7 @@ const updateData = async (): Promise<void> => {
       emit('unmount-set-props', shipmentsStore.getShipments.slice(0));
     }
 
-    const { assembleTime, metaloworkingTime, totalTime } =
-      res.resultProductionTime;
-
-    state.totalTime = getTimeFromMinute(totalTime);
-    state.totalAssemblyTime = getTimeFromMinute(assembleTime);
-    state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
+    applyProductionTotals(res.resultProductionTime);
   } catch (error) {
     // Отмененный запрос не является ошибкой загрузки данных.
     if (currentSignal.aborted) return;
@@ -1787,6 +1873,11 @@ const updateData = async (): Promise<void> => {
  * Повторно загружает текущую страницу задач на отгрузку после ошибки.
  */
 const unmountRefresh = async (): Promise<void> => {
+  if (usesPageWindow.value) {
+    await shipmentWindow.retry();
+    return;
+  }
+
   // Показываем skeleton до завершения повторного запроса.
   state.loader = true;
 
@@ -1823,15 +1914,25 @@ const paginationFetch = async () => {
   }
 };
 
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getShipmentsCount,
-    itemsLength: state.getShipments.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
+/** Подгружает соседнюю страницу в направлении прокрутки. */
+const callPagination = (event: Event): void => {
+  if (props.forPrint) return;
+
+  if (usesPageWindow.value) {
+    void shipmentWindow.handleScroll(event);
+    return;
+  }
+
+  void nextTick(() =>
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      itemsCount: state.getShipmentsCount,
+      itemsLength: state.getShipments.length,
+      state: state,
+      scrollElement: '.scroll-wrapper__slot'
+    })
+  );
 };
 
 const shortText = (str: string) => {
@@ -1910,6 +2011,8 @@ const checkShipments = (shipment: ModelShipments) => {
 };
 
 onMounted(async () => {
+  if (props.forPrint) return;
+
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
         sh =>
@@ -1933,6 +2036,7 @@ onMounted(async () => {
 });
 
 defineExpose({
+  getPrintRows,
   createExcelExportRequest,
   isExcelExportDisabled,
   clearAllFilters,

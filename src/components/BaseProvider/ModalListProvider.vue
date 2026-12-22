@@ -4,11 +4,12 @@
     data-tour-id="ModalListProvider-Main"
     :open="state.openModal"
     @close="closeModal"
-    @unmount-support="startThisTour"
   >
     <div class="modal-providers-content">
-      <h3>Добавить поставщика</h3>
-      <h4>База поставщиков</h4>
+      <BaseTitle @unmount-support="startThisTour">
+        <span data-tour-id="ModalListProvider-Title">Добавить поставщика</span>
+      </BaseTitle>
+      <h4 data-tour-id="ModalListProvider-Available">База поставщиков</h4>
       <SelectProviderTable
         :selected-providers="state.selectedProviders"
         @select="selectProvider"
@@ -23,7 +24,7 @@
         </template>
 
         <template #head>
-          <YHeadTableRow>
+          <YHeadTableRow data-tour-id="ModalListProvider-Selected">
             <YTableTh
               class="modal-list-provider__th"
               data-tour-id="ModalListProvider-Column-Element-1"
@@ -73,6 +74,11 @@
               <YIcon
                 class="modal-list-provider__icon_error"
                 name="delete-small"
+                :data-tour-id="
+                  provider.id === state.selectedProviders[0]?.id
+                    ? 'ModalListProvider-Remove'
+                    : undefined
+                "
               />
             </YTableTd>
           </YTableRow>
@@ -104,6 +110,7 @@
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { modalListProviderTour } from './modal-list-provider.tour';
 /**
  * [TemplateDiscovery]:
@@ -170,7 +177,7 @@ const { startThisTour } = useTour(
     display: grid;
     gap: 15px;
 
-    & > h3 {
+    & > :deep(.base-title > .base-title__title) {
       margin: 0;
       font-size: 20px;
       font-weight: 700;

@@ -28,7 +28,7 @@
               height="40px"
               show-history
               :data-testid="`${props.dataTestid}-Search`"
-              :model-value="state.data.searchString"
+              :model-value="state.searchData"
               :placeholder="state.data.placeholder"
               @enter="keySearch"
             />
@@ -78,9 +78,9 @@
       data-tour-id="BaseFile-Grid"
       :can-move-files="props.canMoveFiles"
       :data-testid="`${props.dataTestid}-Grid`"
-      :files="state.filesByParams"
-      :has-more="state.filesByParams.length < state.filesByParamsCount"
-      :is-error-fetch="state.isErrorFetch"
+      :files="visibleFiles"
+      :has-more="fileWindow.state.endOffset < fileWindow.state.totalCount"
+      :is-error-fetch="fileWindow.state.isErrorFetch"
       :is-filtered="
         Boolean(
           state.searchData.trim() ||
@@ -88,13 +88,15 @@
             state.filterOptions.typeFile
         )
       "
-      :is-loading="state.isLoading"
-      :is-paginating="state.isPaginating"
+      :is-loading="fileWindow.state.loader"
+      :is-paginating="Boolean(fileWindow.state.loadingDirection)"
       :model-value="state.checkedDocuments"
+      :row-offset="fileWindow.state.rowOffset"
       @action="(action, file) => emits('fileAction', action, file)"
-      @load-more="paginationFetch"
+      @load-more="fileWindow.loadAdjacent('down')"
       @refresh="unmountRefresh()"
       @update:model-value="setChecked"
+      @visible-range="handleGridRange"
     />
 
     <div
@@ -108,6 +110,7 @@
     >
       <div class="file-window__selection-actions">
         <YButton
+          data-tour-id="BaseFile-Selection-Download"
           size="medium"
           :data-testid="`${props.dataTestid}-Selection-Download`"
           :disabled="props.selectionBusy"
@@ -124,6 +127,7 @@
             resource: 'files.library',
             action: 'archive'
           }"
+          data-tour-id="BaseFile-Selection-Archive"
           size="medium"
           :data-testid="`${props.dataTestid}-Selection-Archive`"
           :disabled="props.selectionBusy"
@@ -146,6 +150,7 @@
         <YButton
           aria-label="Сбросить выбор файлов"
           class="file-window__selection-clear"
+          data-tour-id="BaseFile-Selection-Clear"
           size="little"
           type="ghost"
           :data-testid="`${props.dataTestid}-Selection-Clear`"
@@ -165,10 +170,17 @@
       :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
       :data="state.data"
       :data-testid="`${props.dataTestid}-Table`"
-      :is-error-fetch="state.isErrorFetch"
-      :is-loading="state.isLoading"
-      :is-paginating="state.isPaginating"
+      :is-error-fetch="
+        props.inModal ? state.isErrorFetch : fileWindow.state.isErrorFetch
+      "
+      :is-loading="props.inModal ? state.isLoading : fileWindow.state.loader"
+      :is-paginating="
+        props.inModal
+          ? state.isPaginating
+          : fileWindow.state.loadingDirection === 'down'
+      "
       :show-search="!props.searchInToolbar"
+      :use-page-window="!props.inModal"
       @unmount-click="getFilesToClick"
       @unmount-dbl-click="dbPushFile"
       @unmount-refresh="unmountRefresh"
@@ -193,6 +205,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 import {
   computed,
   onBeforeUnmount,
@@ -208,7 +221,9 @@ import {
   FileType,
   FileCategory,
   ActionEntityTypes,
-  ModelDocuments
+  ModelDocuments,
+  type IPaginationReturnData,
+  type QueryPaginationDtoType
 } from '@pksep/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
 import FileImageList from './FileImageList.vue';
@@ -395,12 +410,93 @@ const isGlobalList = computed(
   (): boolean => !props.inModal && props.viewMode === 'list'
 );
 
+const FILE_PAGE_SIZE = 100;
+const FILE_WINDOW_PAGES = 3;
+const removedFiles = reactive(new Set<number>());
+const recentUploads = ref<ModelDocuments[]>([]);
+const fileWindow = useTablePageWindow({
+  pageSize: FILE_PAGE_SIZE,
+  maxPages: FILE_WINDOW_PAGES,
+  rowKey: (file: ModelDocuments): number => file.id,
+  fetchPage: async (
+    page,
+    {
+      folderId,
+      query
+    }: { folderId?: number; query: Omit<QueryPaginationDtoType, 'page'> }
+  ): Promise<IPaginationReturnData<ModelDocuments>> => {
+    try {
+      const request = { ...query, page };
+      const response =
+        folderId === undefined
+          ? await fetchFilesByParams(request, FILE_PAGE_SIZE)
+          : await fetchFolderFiles(folderId, request, FILE_PAGE_SIZE);
+      if (!response) throw new Error('Не удалось получить файлы.');
+
+      return { ...response, rows: response.rows.map(file => reactive(file)) };
+    } catch (error) {
+      if (isClientError(error)) showMessage('', error.message, 'e');
+      throw error;
+    }
+  }
+});
+
+const visibleFiles = computed((): ModelDocuments[] => {
+  if (props.inModal) return state.filesByParams;
+  const active = fileWindow.state.items.filter(
+    file => !removedFiles.has(file.id)
+  );
+  if (!recentUploads.value.length) return active;
+
+  const shown = new Map(active.map(file => [file.id, file]));
+  for (const file of recentUploads.value)
+    if (!shown.has(file.id)) shown.set(file.id, file);
+
+  return [...shown.values()].slice(0, FILE_PAGE_SIZE * FILE_WINDOW_PAGES);
+});
+
+/** Запрашивает соседние страницы по положению в виртуальной сетке. */
+const handleGridRange = async ({
+  start,
+  end
+}: {
+  start: number;
+  end: number;
+}): Promise<void> => {
+  const { rowOffset, endOffset } = fileWindow.state;
+  if (!endOffset) return;
+
+  if (end <= rowOffset) {
+    // Быстрый переход по полосе прокрутки может перескочить сразу несколько страниц.
+    await fileWindow.showIndex(start);
+  } else if (start - rowOffset < 20 && rowOffset > 0) {
+    await fileWindow.loadAdjacent('up');
+  }
+};
+
+/** Начинает выдачу для текущей папки, выбранного вида и снимка фильтров. */
+const reloadLibrary = (preserveChanges = false): Promise<void> => {
+  if (!preserveChanges) {
+    removedFiles.clear();
+    recentUploads.value = [];
+  }
+
+  return fileWindow.reload({
+    folderId: isGlobalList.value ? undefined : props.folderId,
+    query: {
+      searchString: state.searchData,
+      filterOptions: { ...state.filterOptions },
+      includeTies: true
+    }
+  });
+};
+
 /** В действие входят выбранные документы всех просмотренных страниц, каждый один раз. */
 const checkedFiles = computed((): IFileImageCardFile[] => {
   const files = new Map(state.selectedFileSnapshots);
 
   // Повторная загрузка страницы пагинации не должна дублировать скачивание файла.
-  for (const file of state.filesByParams) {
+  for (const file of visibleFiles.value) {
     if (file.id != null && state.checkedDocuments.has(file.id))
       files.set(file.id, file);
   }
@@ -446,7 +542,16 @@ const dbPushFile = file => {
 };
 
 const updateFilesParams = (): void => {
-  const { returnData } = useFileTable(state);
+  if (isGridView.value) {
+    state.data.body = [];
+    return;
+  }
+
+  const { returnData } = useFileTable({
+    searchData: state.searchData,
+    filesByParams: visibleFiles.value,
+    rowOffset: props.inModal ? 0 : fileWindow.state.rowOffset
+  });
   state.data = { ...state.data, ...returnData };
   if (props.inModal) {
     ensureModalCheckboxHeader();
@@ -459,6 +564,8 @@ const updateFilesParams = (): void => {
     }
   }
 };
+
+watch(visibleFiles, updateFilesParams);
 
 /**
  * Добавляет колонку checkbox для модального режима до отрисовки body и skeleton.
@@ -484,6 +591,11 @@ const fetchFiles = async (
   },
   page = state.currentPage
 ): Promise<boolean> => {
+  if (!props.inModal) {
+    await reloadLibrary();
+    return !fileWindow.state.isErrorFetch;
+  }
+
   const request = ++filesRequest;
   // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
@@ -498,7 +610,7 @@ const fetchFiles = async (
       ...(!props.inModal ? { includeTies: true } : {})
     };
     const res =
-      props.folderId === undefined || isGlobalList.value
+      props.folderId === undefined
         ? await fetchFilesByParams(query)
         : await fetchFolderFiles(props.folderId, query);
 
@@ -508,12 +620,6 @@ const fetchFiles = async (
     // Новая выборка заменяет список, следующая порция дополняет уже видимые файлы.
     state.filesByParams =
       page === 0 ? [...res.rows] : state.filesByParams.concat(res.rows);
-
-    // Изменения сортировки после загрузки файлов не должны дублировать карточки.
-    if (isGridView.value)
-      state.filesByParams = [
-        ...new Map(state.filesByParams.map(file => [file.id, file])).values()
-      ];
 
     state.currentPage = page;
     state.filesByParamsCount = res.count;
@@ -658,6 +764,12 @@ const paginationFetch = async (): Promise<void> => {
  * Повторно загружает текущую страницу файлов после ошибки.
  */
 const unmountRefresh = async (fromStart = false): Promise<void> => {
+  if (!props.inModal) {
+    if (fileWindow.state.isErrorFetch && !fromStart) await fileWindow.retry();
+    else await reloadLibrary();
+    return;
+  }
+
   // После ошибки догрузки повторяем только следующую порцию, не скрывая готовые карточки.
   if (state.isPaginationError && fromStart !== true) {
     state.isErrorFetch = false;
@@ -681,6 +793,11 @@ const unmountRefresh = async (fromStart = false): Promise<void> => {
  * @param event Событие прокрутки таблицы.
  */
 const callPagination = async (event: Event): Promise<void> => {
+  if (!props.inModal) {
+    await fileWindow.handleScroll(event);
+    return;
+  }
+
   // handleScroll сам проверяет, нужно ли догружать следующую страницу.
   await handleScroll({
     event,
@@ -692,8 +809,36 @@ const callPagination = async (event: Event): Promise<void> => {
   });
 };
 
+let refreshScheduled = false;
+let refreshAfterSelection = false;
+
+/** Обновляет сдвинувшиеся страницы один раз после группы добавлений и удалений. */
+const refreshAfterMutation = (): void => {
+  if (refreshScheduled) return;
+  refreshScheduled = true;
+
+  queueMicrotask((): void => {
+    if (!refreshScheduled) return;
+    refreshScheduled = false;
+    void reloadLibrary(true);
+  });
+};
+
 /** Удаляет документ из обоих представлений и из набора группового выбора. */
 const deleteDocument = (id: number): void => {
+  if (!props.inModal) {
+    removedFiles.add(id);
+    clearSelection([id]);
+    const { rowOffset, endOffset, totalCount } = fileWindow.state;
+    // У полностью просмотренной выдачи нет границ страниц, которые нужно обновить.
+    if (rowOffset || endOffset < totalCount) {
+      if (props.selectionBusy) refreshAfterSelection = true;
+      else refreshAfterMutation();
+    }
+
+    return;
+  }
+
   const isLoaded =
     state.filesByParams.some(item => item.id === id) ||
     state.selectedFileSnapshots.has(id);
@@ -720,7 +865,7 @@ const applyArchivedDocument = (document: ModelDocuments): void => {
 
 /** Убирает файл только из исходной папки, сохраняя его в корне и общей таблице. */
 const applyFileMove = (result: IFileFolderMoveResult): void => {
-  const isLoaded = state.filesByParams.some(
+  const isLoaded = visibleFiles.value.some(
     file => file.id === result.document_id
   );
 
@@ -733,20 +878,35 @@ const applyFileMove = (result: IFileFolderMoveResult): void => {
     props.folderId !== result.folder_id
   ) {
     // В открытой папке остаются только принадлежащие ей файлы.
-    if (isLoaded) deleteDocument(result.document_id);
-    state.checkedDocuments.delete(result.document_id);
+    if (isLoaded || !props.inModal) deleteDocument(result.document_id);
+    else state.checkedDocuments.delete(result.document_id);
     return;
   }
 
-  state.filesByParams = state.filesByParams.map(file =>
-    file.id === result.document_id
-      ? { ...file, folder_id: result.folder_id }
-      : file
+  const visible = visibleFiles.value.find(
+    file => file.id === result.document_id
   );
+  if (visible) visible.folder_id = result.folder_id;
 };
 
 /** Добавляет загруженные файлы в общий набор и синхронизирует оба вида. */
 const addedDocument = (files: ModelDocuments[]): void => {
+  if (!props.inModal) {
+    if (!files.length) return;
+    const { totalCount, endOffset } = fileWindow.state;
+    if (
+      totalCount > endOffset ||
+      visibleFiles.value.length + files.length >
+        FILE_PAGE_SIZE * FILE_WINDOW_PAGES
+    ) {
+      refreshAfterMutation();
+    } else {
+      recentUploads.value = [...recentUploads.value, ...files];
+    }
+
+    return;
+  }
+
   state.filesByParams = state.filesByParams.concat(files);
   state.filesByParamsCount = state.filesByParamsCount + files.length;
 
@@ -762,9 +922,8 @@ const updateDocument = (document: IFileDocumentUpdate): void => {
   if (document.id == null) return;
 
   // Сохраняем текущие данные строки, которые не входят в ответ обновления.
-  state.filesByParams = state.filesByParams.map(file =>
-    file.id === document.id ? { ...file, ...document } : file
-  );
+  const visible = visibleFiles.value.find(file => file.id === document.id);
+  if (visible) Object.assign(visible, document);
   const selected = state.selectedFileSnapshots.get(document.id);
   if (selected)
     state.selectedFileSnapshots.set(document.id, { ...selected, ...document });
@@ -780,7 +939,7 @@ const updateDocument = (document: IFileDocumentUpdate): void => {
 /** Сохраняет данные выбранных файлов для групповых действий между страницами. */
 const setChecked = (files: Set<number>): void => {
   // После смены страницы серверные строки заменяются, но выбранные документы остаются доступны.
-  for (const file of state.filesByParams) {
+  for (const file of visibleFiles.value) {
     if (file.id != null && files.has(file.id))
       state.selectedFileSnapshots.set(file.id, file);
   }
@@ -821,6 +980,17 @@ watch(
   }
 );
 
+/** После массового архивирования перечитывает выдачу один раз. */
+watch(
+  () => props.selectionBusy,
+  (busy): void => {
+    if (busy || !refreshAfterSelection) return;
+
+    refreshAfterSelection = false;
+    refreshAfterMutation();
+  }
+);
+
 watch(
   () => props.selectedDocuments,
   () => {
@@ -851,6 +1021,7 @@ onMounted(async (): Promise<void> => {
 /** Поздний ответ закрытой папки не должен менять текущую выборку. */
 onBeforeUnmount((): void => {
   filesRequest++;
+  refreshScheduled = false;
 });
 
 defineExpose({

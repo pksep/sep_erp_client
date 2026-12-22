@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import type { TourStep } from '@/stores/onboarding';
 
 const modalSelector = '[data-tour-id="ModalComplect-Main"]';
@@ -12,7 +13,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Полная спецификация',
       description:
-        'Состав сущности со всеми вложенными сборками, деталями и материалами.'
+        'В карточке полной спецификации показан состав выбранной позиции по всем уровням вложенности.'
     }
   },
   {
@@ -31,7 +32,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование сущности. Нажмите значок рядом с названием, чтобы скопировать его.'
+        'Наименование сущности. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -41,7 +42,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Обозначение',
       description:
-        'Обозначение сущности. Нажмите значок рядом с обозначением, чтобы скопировать его.'
+        'Обозначение сущности. Значок копирования позволяет скопировать текст.'
     }
   },
   {
@@ -50,8 +51,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: 'Печать',
-      description:
-        'Открывает выбор столбцов для печати. Отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
@@ -60,8 +60,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Открывает выбор столбцов для файла Excel. Отметьте нужные столбцы и нажмите «Экспортировать».'
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {
@@ -71,7 +70,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Сборочные единицы',
       description:
-        'Вложенные сборочные единицы и их потребность в спецификации. Нажмите на строку, чтобы открыть карточку сборочной единицы.'
+        'Вложенные сборочные единицы и их потребность в спецификации. По нажатию на строку открывается карточка сборочной единицы.'
     }
   },
   {
@@ -80,7 +79,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер сборочной единицы в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -167,7 +166,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Детали',
       description:
-        'Детали всех уровней спецификации с их заготовками и потребностью. Нажмите на строку, чтобы открыть карточку детали.'
+        'Детали всех уровней спецификации с их заготовками и потребностью. По нажатию на строку открывается карточка детали.'
     }
   },
   {
@@ -176,7 +175,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер детали в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -261,7 +260,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Размер заготовки',
       description:
-        'Размеры и другие характеристики заготовки детали. Если есть стрелка, нажмите её, чтобы раскрыть все параметры.'
+        'Размеры и другие характеристики заготовки детали. Стрелка раскрывает дополнительные параметры.'
     }
   },
   {
@@ -281,7 +280,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Покупные материалы',
       description:
-        'Покупные материалы и их количество в спецификации. Нажмите на строку, чтобы открыть карточку материала.'
+        'Покупные материалы и их количество в спецификации. По нажатию на строку открывается карточка материала.'
     }
   },
   {
@@ -290,7 +289,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер покупного материала в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -318,7 +317,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Материалы для деталей',
       description:
-        'Материалы заготовок для деталей из спецификации. Нажмите на строку, чтобы открыть карточку материала.'
+        'Материалы заготовок для деталей из спецификации. По нажатию на строку открывается карточка материала.'
     }
   },
   {
@@ -327,7 +326,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер материала для деталей в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -356,7 +355,7 @@ export const modalComplectTour: TourStep[] = [
     content: {
       title: 'Расходные материалы',
       description:
-        'Расходные материалы, входящие в спецификацию. Нажмите на строку, чтобы открыть карточку материала.'
+        'Расходные материалы, входящие в спецификацию. По нажатию на строку открывается карточка материала.'
     }
   },
   {
@@ -365,7 +364,7 @@ export const modalComplectTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер расходного материала в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

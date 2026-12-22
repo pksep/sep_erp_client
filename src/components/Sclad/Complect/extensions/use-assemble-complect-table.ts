@@ -11,7 +11,7 @@ import useSignal from '@/extensions/use-signal';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { handleScroll } from '@/utils/pagination';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 import {
   compareShipmentWorkingDate,
   EntityTypes,
@@ -53,36 +53,38 @@ const useAssembleComplectTable = (
   const { setQueries } = useFilters();
   const { createUpdateDataSignal, signal } = useSignal();
 
-  const state = reactive<{
-    items: ITableComplectItem[];
-    totalItemsCount: number;
-    isScrolling: boolean;
-    page: number;
-    searchString: string;
-    users: ModelUser[];
-    type: 'all' | 'changed';
-    typeEntity: OrderTypeEnum;
-    shipmentsIds: number[];
-    stockIds: number[];
-    isShowDeactivate: boolean;
-    countDisactiveKit: number;
-    byParents: IFiltersByParents;
-    isFetch: boolean;
-    isPaginating: boolean;
-    isErrorFetch: boolean;
-    loader: boolean;
-    sortThColumns: ITableSortThItem<TableComplectSortField>[];
-  }>({
-    items: [],
-    users: [],
-    totalItemsCount: 0,
-    isScrolling: false,
-    isPaginating: false,
-    isErrorFetch: false,
+  const pageWindow = useTablePageWindow({
+    pageSize: 50,
+    maxPages: 2,
+    rowKey: (item: ITableComplectItem): string => item.rowKey,
+    fetchPage: async (
+      page,
+      filters: Omit<Parameters<typeof fetchAssemblePlan>[0], 'page'>
+    ) => {
+      const currentSignal = createUpdateDataSignal();
+      signal.value = currentSignal;
+      const response = await fetchAssemblePlan(
+        { ...filters, page },
+        currentSignal
+      );
+      currentSignal.throwIfAborted();
+
+      return {
+        count: response.count,
+        rows: response.rows.map(getTableComplectItem)
+      };
+    }
+  });
+
+  const state = reactive({
+    items: computed(() => pageWindow.state.items),
+    rowOffset: computed(() => pageWindow.state.rowOffset),
+    users: [] as ModelUser[],
+    isPaginating: computed(() => pageWindow.state.loadingDirection === 'down'),
+    isErrorFetch: computed(() => pageWindow.state.isErrorFetch),
     loader: false,
-    page: 0,
     searchString: options?.filters?.q || '',
-    type: options?.filters?.type || 'all',
+    type: options?.filters?.type ?? ('all' as 'all' | 'changed'),
     isShowDeactivate: options?.filters?.type === 'changed' || false,
     countDisactiveKit: 0,
     typeEntity: options?.filters?.typeEntity || OrderTypeEnum.buyer,
@@ -100,7 +102,7 @@ const useAssembleComplectTable = (
       detalIds: []
     },
     isFetch: true,
-    sortThColumns: [
+    sortThColumns: <ITableSortThItem<TableComplectSortField>[]>[
       // Начало работ имеет приоритет перед требуемой и расчётной готовностью.
       {
         sortField: tablesEnumConfig.startTime,
@@ -176,78 +178,41 @@ const useAssembleComplectTable = (
     }
   );
 
+  /** Загружает окно комплектации после изменения заказов, поиска или сортировки. */
   const fetchComplects = async (): Promise<void> => {
-    // Сбрасываем прошлую ошибку перед новым запросом комплектации.
-    state.isErrorFetch = false;
-
-    const func = async (): Promise<void> => {
-      // Создаем signal текущего запроса до try для проверки отмены в catch.
-      const currentSignal = createUpdateDataSignal();
-
-      // Сохраняем signal для отмены при запуске следующего запроса.
-      signal.value = currentSignal;
-
-      try {
-        let orderIds = [];
-
-        if (state.typeEntity === OrderTypeEnum.buyer) {
-          orderIds = state.shipmentsIds;
-        } else if (state.typeEntity === OrderTypeEnum.sclad) {
-          orderIds = state.stockIds;
-        }
-
-        let byOrder: IFiltersByByOrder | undefined;
-        if (orderIds.length) {
-          byOrder = {
-            orderId: orderIds,
-            customer: state.typeEntity
-          };
-        }
-
-        const res = await fetchAssemblePlan(
-          {
-            type: toValue(assembleType),
-            isShowDeactivate: state.isShowDeactivate,
-            page: state.page,
-            searchString: state.searchString,
-            byParents: state.byParents,
-            byOrder,
-            sort: state.sortThColumns.filter(
-              column => column.sortDesc !== undefined
-            )
-          },
-          currentSignal
-        );
-
-        // Не применяем результат отмененного запроса.
-        if (currentSignal.aborted) return;
-
-        state.items = state.items.concat(res.rows.map(getTableComplectItem));
-        state.totalItemsCount = res.count;
-      } catch {
-        // Отмененный предыдущим запуском запрос не считается ошибкой загрузки.
-        if (currentSignal.aborted) return;
-
-        // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
-        state.isErrorFetch = true;
-      } finally {
-        // Снимаем общий skeleton после завершения запроса.
-        state.loader = false;
-      }
+    const orderIds =
+      state.typeEntity === OrderTypeEnum.buyer
+        ? state.shipmentsIds
+        : state.stockIds;
+    const byOrder: IFiltersByByOrder | undefined = orderIds?.length
+      ? { orderId: [...orderIds], customer: state.typeEntity }
+      : undefined;
+    const filters = {
+      type: toValue(assembleType),
+      isShowDeactivate: state.isShowDeactivate,
+      searchString: state.searchString,
+      byParents: {
+        cbedIds: [...state.byParents.cbedIds],
+        productIds: [...state.byParents.productIds],
+        detalIds: [...state.byParents.detalIds]
+      },
+      byOrder,
+      sort: state.sortThColumns
+        .filter(column => column.sortDesc !== undefined)
+        .map(column => ({ ...column }))
     };
+    const load = (): Promise<void> => pageWindow.reload(filters);
 
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
-
-      return res;
+    try {
+      if (options?.decorators?.fetch) await options.decorators.fetch(load)();
+      else await load();
+    } finally {
+      state.loader = false;
     }
-
-    return await func();
   };
 
   const clearPagination = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      state.page = 0;
       clearAssemble();
     };
 
@@ -258,29 +223,6 @@ const useAssembleComplectTable = (
     }
 
     return await func();
-  };
-
-  const paginationFetch = async (): Promise<void> => {
-    try {
-      state.page = state.page + 1;
-      state.isPaginating = true;
-      await fetchComplects();
-    } catch {
-      state.page--;
-    } finally {
-      state.isPaginating = false;
-    }
-  };
-
-  const callPagination = (event: Event) => {
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      itemsCount: state.totalItemsCount,
-      itemsLength: state.items.length,
-      state: state,
-      scrollElement: '.scroll-wrapper__slot'
-    });
   };
 
   const resetTable = (): void => {
@@ -298,6 +240,7 @@ const useAssembleComplectTable = (
         quantityToComplect: number;
         deficitByProductionTask: number;
         productionTaskId?: number;
+        actualProductionOperationPos?: { id: number } | null;
         assemblyKits?: ModelAssembleKit[];
         calculatedCreateTime: string;
         calculateNeedsTime: string;
@@ -323,6 +266,8 @@ const useAssembleComplectTable = (
     }
 
     return {
+      // Одна сборка может присутствовать в плане несколькими позициями.
+      rowKey: `${assemble.id}-${assemble.actualProductionOperationPos?.id ?? assemble.productionTaskId ?? 'remaining'}`,
       image: assemble?.cbed?.ava_path || '',
       designation: assemble.cbed?.designation,
       description: assemble.cbed?.description,
@@ -451,8 +396,7 @@ const useAssembleComplectTable = (
   };
 
   const clearAssemble = (): void => {
-    state.items = [];
-    state.totalItemsCount = 0;
+    pageWindow.clear();
   };
 
   onMounted(async () => {
@@ -477,8 +421,8 @@ const useAssembleComplectTable = (
     state,
     fetchComplects,
     clearPagination,
-    paginationFetch,
-    callPagination,
+    retryComplects: pageWindow.retry,
+    callPagination: pageWindow.handleScroll,
     resetTable,
     unmountParent,
     setPath,

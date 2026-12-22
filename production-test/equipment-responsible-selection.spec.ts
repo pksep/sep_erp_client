@@ -79,6 +79,15 @@ describe('Оборудование: назначение исполнителя 
       { assignmentId: null, isShowCbed: false, format: 'current' },
       { assignmentId: 82, isShowCbed: false, format: 'current', isCnc: true },
       { assignmentId: 82, isShowCbed: true, format: 'current' },
+      { assignmentId: null, isShowCbed: true, format: 'current', isCnc: true },
+      { assignmentId: 82, isShowCbed: true, format: 'current', isCnc: true },
+      {
+        assignmentId: null,
+        isShowCbed: true,
+        format: 'current',
+        isCnc: true,
+        workStartCalcType: WorkStartCalcType.prevOperationReadinessDate
+      },
       {
         assignmentId: null,
         isShowCbed: false,
@@ -109,17 +118,19 @@ describe('Оборудование: назначение исполнителя 
       initialUserId: 18,
       initialStartTime: '2026-11-16T09:00:00Z',
       isCnc: false,
+      workStartCalcType: WorkStartCalcType.automatic,
       ...testCase
     }))
   )(
-    'сохраняет и показывает сотрудника: $format, cbed=$isShowCbed, доля=$assignmentId, прежний=$initialUserId',
+    'сохраняет и показывает сотрудника: $format, cbed=$isShowCbed, ЧПУ=$isCnc, расчёт=$workStartCalcType, доля=$assignmentId, прежний=$initialUserId',
     async ({
       assignmentId,
       isShowCbed,
       format,
       initialUserId,
       initialStartTime,
-      isCnc
+      isCnc,
+      workStartCalcType
     }): Promise<void> => {
       const assignedUsers = new Map<number | null, number | null>([
         [assignmentId, initialUserId],
@@ -129,6 +140,9 @@ describe('Оборудование: назначение исполнителя 
       const readRequests: string[] = [];
       const queueRequests: ResourceQueuePreview[] = [];
       const startRequests: unknown[] = [];
+      const manualStartRequests: unknown[] = [];
+      const isEmployeeAssembly = isShowCbed && !isCnc;
+      const isAutomatic = workStartCalcType === WorkStartCalcType.automatic;
       usePermissionsStore().$patch({
         _available: true,
         _permissionKeys: ['production.tasks:update']
@@ -191,6 +205,15 @@ describe('Оборудование: назначение исполнителя 
             return Response.json({ id: 1, time: '2026-10-29T05:00:00Z' });
           }
 
+          if (
+            url.pathname ===
+            '/api/production-task/operation-position/start-time'
+          ) {
+            expect(request.method).toBe('PUT');
+            manualStartRequests.push(await request.json());
+            return Response.json({});
+          }
+
           if (url.pathname === '/api/production-task/set/responsible/71/19') {
             expect(request.method).toBe('PUT');
             const target = url.searchParams.has('assignmentId')
@@ -220,10 +243,11 @@ describe('Оборудование: назначение исполнителя 
                       productionTaskId: 11,
                       operationPostionsId: 71,
                       assignmentId: shareId,
-                      workStartCalcType: WorkStartCalcType.automatic,
-                      isManualStartTime: false,
+                      workStartCalcType,
+                      isManualStartTime: !isAutomatic,
                       isCnc,
-                      isManualQueuePosition: !isShowCbed && shareId !== 83,
+                      isManualQueuePosition:
+                        isAutomatic && !isEmployeeAssembly && shareId !== 83,
                       startTime: initialStartTime,
                       userId: assignedUsers.get(shareId),
                       ...(format === 'current'
@@ -355,7 +379,7 @@ describe('Оборудование: назначение исполнителя 
       expect(
         table.findAll('td.operation-path-work-start--employee')
       ).toHaveLength(
-        isShowCbed
+        isEmployeeAssembly
           ? table.props('items').length
           : isCnc || !initialStartTime
             ? 0
@@ -380,9 +404,9 @@ describe('Оборудование: назначение исполнителя 
       }
       // Отметка доходит из API через модель до реальной ячейки и подсказки.
       expect(table.findAll('td.operation-path-work-start--other')).toHaveLength(
-        isShowCbed ? 0 : 1
+        isEmployeeAssembly ? 0 : 1
       );
-      if (!isShowCbed) {
+      if (!isEmployeeAssembly && isAutomatic) {
         expect(
           table
             .find(
@@ -435,7 +459,7 @@ describe('Оборудование: назначение исполнителя 
       expect(
         table.findAll('td.operation-path-work-start--employee')
       ).toHaveLength(
-        isShowCbed
+        isEmployeeAssembly
           ? table.props('items').length
           : isCnc || !initialStartTime
             ? 0
@@ -447,8 +471,8 @@ describe('Оборудование: назначение исполнителя 
       const previewCount = queueRequests.length;
       const [calendar] = table.findAll('[data-testid$="-EditStartTime"]');
 
-      if (isShowCbed) {
-        // Сборке недоступны календарь, меню даты и захват строки даже после назначения.
+      if (isEmployeeAssembly) {
+        // Сборка без ЧПУ по-прежнему планируется в очереди исполнителя.
         expect(calendar).toBeUndefined();
         expect(table.find('.drag-handle_active').exists()).toBe(false);
         for (const popover of table.findAllComponents({
@@ -487,14 +511,13 @@ describe('Оборудование: назначение исполнителя 
         await flushPromises();
         expect(readRequests).toHaveLength(requestCount);
       } else {
-        // Детали сохраняют прежний сценарий открытия календаря.
         await calendar.trigger('click');
       }
 
       await flushPromises();
       const crossed = !isCnc && !isShowCbed && Boolean(initialStartTime);
       expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
-        !isShowCbed && !crossed
+        !isEmployeeAssembly && !crossed
       );
       if (crossed) {
         expect(queueRequests).toHaveLength(previewCount);
@@ -505,7 +528,7 @@ describe('Оборудование: назначение исполнителя 
               'Дату начала этой операции можно изменить только в ПЗ по исполнителю.'
           })
         );
-      } else if (!isShowCbed) {
+      } else if (!isEmployeeAssembly && isAutomatic) {
         expect(queueRequests.slice(previewCount)).toContainEqual(
           expect.objectContaining({
             entityType: isCnc ? StockOrderType.metall : StockOrderType.ass,
@@ -513,6 +536,23 @@ describe('Оборудование: назначение исполнителя 
             source: { operationPositionId: 71, assignmentId }
           })
         );
+      }
+
+      if (isShowCbed && isCnc) {
+        expect(table.find('.drag-handle_active').exists()).toBe(true);
+        const modal = wrapper.getComponent(ManualStartTimeModal);
+        expect(modal.props('queueEnabled')).toBe(isAutomatic);
+        if (!isAutomatic) expect(queueRequests).toHaveLength(previewCount);
+        modal.vm.$emit('unmount-submit', new Date('2026-11-16T10:00:00Z'));
+        await flushPromises();
+        expect(manualStartRequests).toEqual([
+          {
+            equipmentId: 25,
+            operationPositionId: 71,
+            ...(assignmentId === null ? {} : { assignmentId }),
+            time: '2026-11-16T10:00:00.000Z'
+          }
+        ]);
       }
 
       if (assignmentId !== null) {
@@ -534,7 +574,7 @@ describe('Оборудование: назначение исполнителя 
       expect(refreshedTable.props('items')[0].responsibleUser?.id).toBe(19);
       expect(refreshedTable.text()).toContain('Новый исполнитель');
       expect(savedRequests).toHaveLength(1);
-      if (isShowCbed) {
+      if (isEmployeeAssembly) {
         // Повторная загрузка не возвращает доступ к планированию сборки.
         expect(refreshedTable.find('.drag-handle_active').exists()).toBe(false);
         expect(

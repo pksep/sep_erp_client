@@ -1,9 +1,12 @@
 <template>
   <aside class="projects-activity" data-testid="ProjectsPage-Activity">
-    <h3 class="projects-activity__title">История изменений</h3>
+    <h3 class="projects-activity__title" data-tour-id="ProjectsActivity-Title">
+      История изменений
+    </h3>
     <YSwitch
       class="projects-activity__switch"
       data-testid="ProjectsActivity-Scope"
+      data-tour-id="ProjectsActivity-Scope"
       theme="contrast"
       :default-value="activity.scope === 'all' ? 'Общие' : 'Мои'"
       :items="['Мои', 'Общие']"
@@ -52,6 +55,7 @@
       <YButton
         v-if="activity.nextCursor && !activity.error"
         class="projects-activity__more"
+        data-tour-id="ProjectsActivity-More"
         size="small"
         type="outline"
         :disabled="activity.loadingMore"

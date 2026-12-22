@@ -8,7 +8,10 @@
         class="shipments_header_component__content__info"
         :data-testid="`${props.dataTestid}-Content-Info`"
       >
-        <div :data-testid="`${props.dataTestid}-ContentInfo-Wrapper`">
+        <div
+          data-tour-id="ShipmentsHeader-Quantity"
+          :data-testid="`${props.dataTestid}-ContentInfo-Wrapper`"
+        >
           <span
             class="shipments_header_component__content__info__title"
             :data-testid="`${props.dataTestid}-ContentInfo-Title`"
@@ -18,7 +21,10 @@
             state.getOneShipments.kol
           }}</span>
         </div>
-        <div :data-testid="`${props.dataTestid}-StatusOrder`">
+        <div
+          data-tour-id="ShipmentsHeader-OrderStatus"
+          :data-testid="`${props.dataTestid}-StatusOrder`"
+        >
           <span
             class="shipments_header_component__content__info__title"
             :data-testid="`${props.dataTestid}-StatusOrder-Title`"
@@ -54,7 +60,10 @@
         class="shipments_header_component__content__additional"
         :data-testid="`${props.dataTestid}-Content-Additional`"
       >
-        <div :data-testid="`${props.dataTestid}-ContentAdditional-Wrapper`">
+        <div
+          data-tour-id="ShipmentsHeader-OrderDate"
+          :data-testid="`${props.dataTestid}-ContentAdditional-Wrapper`"
+        >
           <span
             class="shipments_header_component__content__additional__title"
             :data-testid="`${props.dataTestid}-ContentAdditional-Title`"
@@ -64,7 +73,10 @@
             getLocalDate(state.getOneShipments?.date_order)
           }}</span>
         </div>
-        <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
+        <div
+          data-tour-id="ShipmentsHeader-PlannedShipmentDate"
+          :data-testid="`${props.dataTestid}-DateShipments-Wrapper`"
+        >
           <span
             class="shipments_header_component__content__additional__title"
             :data-testid="`${props.dataTestid}-DateShipments-Title`"
@@ -74,7 +86,10 @@
             getLocalDate(state.getOneShipments?.date_shipments)
           }}</span>
         </div>
-        <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
+        <div
+          data-tour-id="ShipmentsHeader-ActualShipmentDate"
+          :data-testid="`${props.dataTestid}-DateShipments-Wrapper`"
+        >
           <span
             class="shipments_header_component__content__additional__title"
             :data-testid="`${props.dataTestid}-DateShipments-DateComplits`"

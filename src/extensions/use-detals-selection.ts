@@ -63,6 +63,21 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
     }
   });
 
+  let selectionCycle = 0;
+
+  /** Сбрасывает выбор и отменяет применение ответов из предыдущего открытия. */
+  const resetSelection = (): void => {
+    selectionCycle += 1;
+    // Возвращаем таблицы и вложенные окна к исходному состоянию.
+    state.status = { product: null, cbed: null, detal: null };
+    state.parametrs = { product: null, cbed: null, detal: null };
+    state.showModal = { product: false, cbed: false, detal: false };
+    state.selected = null;
+    state.isDisabled = true;
+    state.oneProductListDetal = [];
+    state.oneProductListCbed = [];
+  };
+
   const setDetals = async (detal: ModelDetal): Promise<void> => {
     if (state.selected && state.selected?.id === detal.id) {
       if (
@@ -80,11 +95,12 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       return;
     }
 
+    const cycle = selectionCycle;
     const res = await detalStore.getOneDetal({
       id: detal.id,
       modelsInclude: [ModuleInclude.material, ModuleInclude.document]
     });
-    if (!res) return;
+    if (!res || cycle !== selectionCycle) return;
 
     detalStore.addOneSelectDetal(res);
     state.selected = { ...detal, type: EntityTypes.detal };
@@ -113,8 +129,9 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       return;
     }
 
+    const cycle = selectionCycle;
     const res = await cbedStore.getOneCbEdById({ id: cbed.id });
-    if (!res) return false;
+    if (!res || cycle !== selectionCycle) return false;
 
     cbedStore.setOneCbed(res);
     state.oneProductListDetal = res.listDetal;
@@ -158,8 +175,9 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       return;
     }
 
+    const cycle = selectionCycle;
     const res = await productStore.getAllProductById({ id: product.id });
-    if (!res) return false;
+    if (!res || cycle !== selectionCycle) return false;
 
     productStore.setOneProduct(res);
     state.oneProductListCbed = res.listCbed;
@@ -216,6 +234,7 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
 
   return {
     state,
+    resetSelection,
     setDetals,
     setCbed,
     setProduct,

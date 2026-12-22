@@ -5,16 +5,14 @@ export const baseMaterialsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseMaterials-Main"]' },
     content: {
       title: 'База материалов',
-      description:
-        'Раздел для ведения базы материалов, покупных изделий и расходных позиций.'
+      description: 'Раздел для ведения справочника сущностей и их категорий.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Отметка',
-      description:
-        'Фильтр отображает только позиции, отмеченные пользователем как требующие внимания.'
+      description: 'Фильтрует по отмеченным материалам.'
     }
   },
   {
@@ -29,8 +27,7 @@ export const baseMaterialsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseMaterials-InstanceSwitch"]' },
     content: {
       title: 'Категория',
-      description:
-        'Переключение между основными материалами, покупными изделиями и расходными материалами.'
+      description: 'Переключает категории сущностей справочника.'
     }
   },
   {

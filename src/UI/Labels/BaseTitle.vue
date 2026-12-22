@@ -1,6 +1,10 @@
 <template>
   <div class="base-title" :data-testid>
-    <h3 class="base-title__title" :data-testid="`${dataTestid}-Name`">
+    <h3
+      class="base-title__title"
+      :data-testid="`${dataTestid}-Name`"
+      :data-tour-id="props.titleTourId"
+    >
       <slot />
     </h3>
 

@@ -42,6 +42,7 @@ export interface IModalTechProcessEmit extends IYModalEmit {
 }
 
 export interface IModalBaseDetalProps extends IDataTestidProp {
+  open?: boolean;
   getListDetal?: boolean;
   listDetal?: IListDetalType[];
   get_one?: boolean;

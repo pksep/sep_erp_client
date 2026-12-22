@@ -9,8 +9,7 @@ export const createRackTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CreateRack-Main"]' },
     content: {
       title: 'Создать стеллаж',
-      description:
-        'Задайте размеры стеллажа и расположение ячеек, затем сохраните стеллаж.'
+      description: 'Форма создания стеллажа с размерами и расположением ячеек.'
     }
   },
   {
@@ -20,7 +19,7 @@ export const createRackTour: TourStep[] = [
     },
     content: {
       title: 'Глубина',
-      description: 'Глубина стеллажа. Введите значение не меньше 1.'
+      description: 'Глубина стеллажа. Минимальное значение — 1.'
     }
   },
   {
@@ -64,7 +63,7 @@ export const createRackTour: TourStep[] = [
     content: {
       title: 'Ширина ячеек',
       description:
-        'Ширина ячеек в выбранном столбце. Значение применяется ко всем рядам этого столбца. Введите значение не меньше 1.'
+        'Ширина ячеек выбранного столбца. Значение от 1 применяется ко всем рядам столбца.'
     }
   },
   {
@@ -74,7 +73,7 @@ export const createRackTour: TourStep[] = [
     },
     content: {
       title: 'Высота ряда',
-      description: 'Высота выбранного ряда. Введите значение не меньше 1.'
+      description: 'Высота выбранного ряда. Минимальное значение — 1.'
     }
   },
   {

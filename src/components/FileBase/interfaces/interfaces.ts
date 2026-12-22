@@ -7,7 +7,8 @@ import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import type { TFileDisplayMode } from './file-image-list';
 
 export interface IAssignProps extends IDataTestidProp {
-  modelValue: ModelDocuments;
+  modelValue: ModelDocuments | null;
+  open?: boolean;
 }
 
 export interface IAssignEmit {

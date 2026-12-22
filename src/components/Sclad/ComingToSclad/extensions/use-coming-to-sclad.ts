@@ -4,8 +4,7 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { handleScroll } from '@/utils/pagination';
+import { useTablePageWindow } from '@/extensions/use-table-page-window';
 import {
   ModelWaybill,
   StockOrderType,
@@ -24,16 +23,14 @@ import useWaybill from '@/api/waybill';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 
-const useComingToSclad = (
-  options?: IExtenstionOptions & {
-    filters?: {
-      q?: string;
-      rangeStart?: Date | null;
-      rangeEnd?: Date | null;
-      type?: WaybilTypeComingEnums;
-    };
-  }
-) => {
+const useComingToSclad = (options?: {
+  filters?: {
+    q?: string;
+    rangeStart?: Date | null;
+    rangeEnd?: Date | null;
+    type?: WaybilTypeComingEnums;
+  };
+}) => {
   const { fetchWaybills } = useWaybill();
   const { $tt } = useTransate();
   const { range, handleChange } = useCalendar({
@@ -74,157 +71,51 @@ const useComingToSclad = (
     }
   ]);
 
-  const state = reactive<{
-    isScrolling: boolean;
-    isPaginating: boolean;
-    isErrorFetch: boolean;
-    loader: boolean;
-    searchString: string;
-    page: number;
-    typeComing: WaybilTypeComingEnums;
-    waybills: ModelWaybill[];
-    totalCount: number;
-  }>({
-    isScrolling: false,
-    page: 0,
-    isPaginating: false,
-    isErrorFetch: false,
-    loader: false,
+  const pageWindow = useTablePageWindow({
+    pageSize: 50,
+    maxPages: 3,
+    rowKey: (row: ModelWaybill): number => row.id,
+    fetchPage: async (
+      page,
+      filters: Omit<Parameters<typeof fetchWaybills>[0], 'page'>
+    ) => {
+      try {
+        return await fetchWaybills({ ...filters, page });
+      } catch (error) {
+        if (isClientError(error)) showMessage('', error.message, 'e');
+        throw error;
+      }
+    }
+  });
+  const state = reactive({
     searchString: options?.filters?.q || '',
     typeComing: options?.filters?.type || WaybilTypeComingEnums.cbed,
-    waybills: [],
-    totalCount: 0
+    waybills: computed(() => pageWindow.state.items),
+    rowOffset: computed(() => pageWindow.state.rowOffset),
+    loader: computed(() => pageWindow.state.loader),
+    isErrorFetch: computed(() => pageWindow.state.isErrorFetch),
+    isPaginating: computed(() => pageWindow.state.loadingDirection === 'down')
   });
-
   const selecteSwitchLabel = computed(() => getLabelByValue(state.typeComing));
 
-  watch([() => state.searchString, () => state.typeComing], async () => {
-    clearPagination();
-    state.loader = true;
-    const rows = await fetchWaybill();
-
-    // Не очищаем таблицу, если запрос завершился ошибкой.
-    if (rows) state.waybills = rows;
-  });
+  /** Загружает первую страницу по текущему типу накладной, периоду и поиску. */
+  const fetchWaybill = (): Promise<void> =>
+    pageWindow.reload({
+      searchString: state.searchString,
+      dateRange: getTimeForRequest(range.value),
+      typeComing: state.typeComing
+    });
 
   watch(
-    range,
-    async () => {
-      clearPagination();
-      state.loader = true;
-      const rows = await fetchWaybill();
-
-      // Не очищаем таблицу, если запрос завершился ошибкой.
-      if (rows) state.waybills = rows;
-    },
-    {
-      deep: true
-    }
+    [() => state.searchString, () => state.typeComing, range],
+    fetchWaybill,
+    { deep: true }
   );
 
-  const fetchWaybill = async (): Promise<ModelWaybill[] | null> => {
-    // Сбрасываем прошлую ошибку перед новым запросом приходов.
-    state.isErrorFetch = false;
-
-    const func = async (): Promise<ModelWaybill[] | null> => {
-      try {
-        const date = getTimeForRequest(range.value);
-        const res = await fetchWaybills({
-          searchString: state.searchString,
-          page: state.page,
-          dateRange: date,
-          typeComing: state.typeComing
-        });
-
-        state.totalCount = res.count;
-
-        return res.rows;
-      } catch (error) {
-        // Переключаем таблицу в состояние ошибки и сохраняем текущие строки.
-        state.isErrorFetch = true;
-
-        if (isClientError(error)) {
-          showMessage('', error.message, 'e');
-        }
-
-        return null;
-      }
-    };
-
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
-
-      return res;
-    }
-
-    return await func();
-  };
-
-  const paginationFetch = async (): Promise<void> => {
-    try {
-      state.page++;
-      state.isPaginating = true;
-      const rows = await fetchWaybill();
-
-      // Добавляем страницу только после успешного запроса.
-      if (rows) state.waybills = state.waybills.concat(rows);
-    } catch {
-      state.page--;
-    } finally {
-      state.isPaginating = false;
-    }
-  };
-
-  const callPagination = (event: Event): void => {
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      itemsCount: state.totalCount,
-      itemsLength: state.waybills.length,
-      state: state,
-      scrollElement: '.scroll-wrapper__slot',
-      doc: document
-    });
-  };
-
+  /** Возвращает исходный период и поиск. */
   const resetFilter = (): void => {
     state.searchString = '';
-    range.value = {
-      start: new Date(),
-      end: new Date()
-    };
-    clearPagination();
-  };
-
-  const clearPagination = (): void => {
-    const func = () => {
-      state.page = 0;
-      state.totalCount = 0;
-      state.waybills = [];
-    };
-
-    // если передан декоратор, то оборачиваем функию запрос в нее
-    // в основном для сброса других данных
-    if (options?.decorators?.clearPagination) {
-      return options?.decorators?.clearPagination(func)();
-    }
-
-    return func();
-  };
-
-  /**
-   * Обрабатывает создание нового прихода.
-   *
-   * После создания перезагружаем таблицу с текущими фильтрами,
-   * чтобы новая запись пришла в том же формате, что и в пагинации.
-   */
-  const unmountCreateWaybill = async (): Promise<void> => {
-    clearPagination();
-    state.loader = true;
-    const rows = await fetchWaybill();
-
-    // Обновляем таблицу только после успешного запроса.
-    if (rows) state.waybills = rows;
+    range.value = { start: new Date(), end: new Date() };
   };
 
   // Получаем все накладные в форматированном виде
@@ -356,8 +247,9 @@ const useComingToSclad = (
     state,
     range,
     handleRange,
-    callPagination,
-    clearPagination,
+    callPagination: pageWindow.handleScroll,
+    retryWaybill: pageWindow.retry,
+    getPrintRows: pageWindow.getVisitedRows,
     fetchWaybill,
     resetFilter,
     getWaybills,
@@ -365,7 +257,7 @@ const useComingToSclad = (
     switchType,
     unmountSwitch,
     selecteSwitchLabel,
-    unmountCreateWaybill
+    unmountCreateWaybill: fetchWaybill
   };
 };
 

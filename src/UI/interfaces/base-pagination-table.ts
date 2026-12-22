@@ -10,7 +10,7 @@ type listItem = {
   name: string;
   designation: string;
   quantity: number;
-  units: number;
+  units?: number;
 };
 
 export interface IBasePaginationTableProps {
@@ -30,4 +30,8 @@ export interface IBasePaginationTableProps {
   isParentFilterActive?: boolean;
   searchString?: string;
   isErrorFetch?: boolean;
+  windowPagination?: {
+    handleScroll(event: Event): void | Promise<void>;
+    retry(): void | Promise<void>;
+  };
 }

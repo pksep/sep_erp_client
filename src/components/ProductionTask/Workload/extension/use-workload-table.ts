@@ -40,6 +40,7 @@ const useWorkloadTable = (
   const permissions = usePermissionsStore();
 
   const state = reactive<IWorkloadTableState>({
+    entityType: null,
     items: [],
     dates: [],
     pendingDates: [],
@@ -54,6 +55,24 @@ const useWorkloadTable = (
   let requestRevision = 0;
   let isFetching = false;
   let lastAllowedDate: string | null = null;
+
+  /** Сохраняет места знакомых ресурсов и добавляет новые в алфавитном порядке. */
+  const orderResources = (
+    items: IWorkloadItem[],
+    previous: IWorkloadItem[]
+  ): IWorkloadItem[] => {
+    const positions = new Map(
+      previous.map((item, index) => [item.executer.id, index])
+    );
+    const end = previous.length;
+
+    return [...items].sort(
+      (left, right) =>
+        (positions.get(left.executer.id) ?? end) -
+          (positions.get(right.executer.id) ?? end) ||
+        left.executer.label.localeCompare(right.executer.label, 'ru')
+    );
+  };
 
   /** Формирует до двух недель, не выходя за выбранный последний день. */
   const getPageDates = (
@@ -175,12 +194,10 @@ const useWorkloadTable = (
     filters = null;
     isFetching = true;
     state.isFetchError = false;
-    state.isBoardUnavailable = false;
-    state.isPaginationError = false;
     state.isPaginating = false;
-    state.hasMoreDates = false;
-    // Фоновое обновление сохраняет готовые ячейки до единой замены ответа.
-    state.pendingDates = preservePosition ? [] : dates;
+
+    // Предыдущая шапка остаётся видимой вместе со строками до применения ответа.
+    if (state.entityType === null) state.pendingDates = dates;
 
     const func = async (): Promise<void> => {
       // Некорректные границы не превращаются в запрос с неопределёнными датами.
@@ -198,8 +215,13 @@ const useWorkloadTable = (
         return;
       }
 
-      state.items = res.items;
+      state.items = orderResources(
+        res.items,
+        state.entityType === type ? state.items : []
+      );
+      state.entityType = type;
       state.isBoardUnavailable = res.isBoardUnavailable;
+      state.isPaginationError = false;
       state.dates = dates;
       filters = pageFilters;
       lastAllowedDate = end;
@@ -272,10 +294,13 @@ const useWorkloadTable = (
 
       // Сохраняем прежние строки и добавляем сотрудников с задачами на новой странице.
       const previousIds = new Set(state.items.map(item => item.executer.id));
-      const combinedItems = [
-        ...state.items,
-        ...pageItems.filter(item => !previousIds.has(item.executer.id))
-      ];
+      const combinedItems = orderResources(
+        [
+          ...state.items,
+          ...pageItems.filter(item => !previousIds.has(item.executer.id))
+        ],
+        state.items
+      );
       state.items = combinedItems.map(item => {
         const nextItem = itemsById.get(item.executer.id);
         const days = new Map(item.days.map(day => [day.workDate, day]));

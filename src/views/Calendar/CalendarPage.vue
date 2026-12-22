@@ -7,11 +7,11 @@
     <template #title>{{ $tt('leftMenu.calendar') }}</template>
 
     <template #default>
-      <div class="calendar-page">
+      <div class="calendar-page" data-tour-id="Calendar-Workspace">
         <section
           class="calendar-workspace"
-          data-tour-id="Calendar-Workspace"
           :class="`calendar-workspace--${currentViewMode}`"
+          :data-tour-id="CALENDAR_SCROLLABLE_GRID_TOUR_IDS[currentViewMode]"
           @wheel.ctrl.prevent="onCalendarZoomWheel"
         >
           <CalendarToolbar
@@ -36,7 +36,7 @@
           <CalendarTimeGrid
             v-if="currentViewMode === 'day' || currentViewMode === 'week'"
             ref="calendarGridRef"
-            data-tour-id="Calendar-Grid"
+            data-tour-id="Calendar-TimeGrid"
             :current-time-style="currentTimeStyle"
             :event-layouts-for-day="eventLayoutsForDay"
             :format-event-time="formatEventTime"
@@ -55,7 +55,6 @@
 
           <CalendarMonthGrid
             v-else-if="currentViewMode === 'month'"
-            data-tour-id="Calendar-Grid"
             :events-for-day="monthEventsForDay"
             :format-event-time="formatEventTime"
             :is-loading="calendar.loading"
@@ -70,7 +69,6 @@
 
           <CalendarYearGrid
             v-else
-            data-tour-id="Calendar-Grid"
             :active-popover-date-key="state.yearPopoverDateKey"
             :format-event-time="formatEventTime"
             :is-loading="calendar.loading"
@@ -90,15 +88,27 @@
       <BaseModal
         class="calendar-create-dialog"
         height="260px"
+        :data-tour-id="
+          state.createModalOpen ? 'CalendarCreate-Main' : undefined
+        "
         :open="state.createModalOpen"
         :width="isBoardTaskCreationEnabled ? '760px' : '540px'"
         @close="closeCreateModal"
       >
+        <BaseTitle
+          class="calendar-create-dialog__title"
+          data-testid="CalendarCreate-Title"
+          @unmount-support="startCreateTour"
+        >
+          Создание события
+        </BaseTitle>
+
         <div class="calendar-create-options">
           <YCard
             v-if="isBoardTaskCreationEnabled"
             v-permission-disabled="CALENDAR_BOARD_TASK_CREATE_POLICY"
             class="calendar-create-option"
+            data-tour-id="CalendarCreate-Task"
             role="button"
             tabindex="0"
             @click="openProjectsForTask"
@@ -147,6 +157,7 @@
           <YCard
             v-permission-disabled="CALENDAR_PERMISSIONS.create"
             class="calendar-create-option"
+            data-tour-id="CalendarCreate-Meeting"
             role="button"
             tabindex="0"
             @click="startCreateMeeting"
@@ -186,6 +197,7 @@
           <YCard
             v-permission-disabled="CALENDAR_MARK_ADMIN_POLICY"
             class="calendar-create-option"
+            data-tour-id="CalendarCreate-Mark"
             role="button"
             tabindex="0"
             @click="startCreateMark"
@@ -293,7 +305,9 @@ import ModalTask, {
 } from '@/views/TaskBoard/ModalTask.vue';
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { useTour } from '@/extensions/use-tour';
+import type { TourStep } from '@/stores/onboarding';
 import { calendarTour } from '@/views/Calendar/calendar.tour';
+import { calendarCreateTour } from './calendar-create.tour';
 import { layoutCalendarEventColumns } from '@/components/Calendar/utils/calendar-time-grid-layout';
 import { floatingCalendarDateFromIso } from '@/utils/date/floating-calendar-date';
 import {
@@ -303,6 +317,14 @@ import {
   PROJECTS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+
+const CALENDAR_SCROLLABLE_GRID_TOUR_IDS: Partial<
+  Record<CalendarViewMode, string>
+> = {
+  month: 'Calendar-MonthGrid',
+  year: 'Calendar-YearGrid'
+};
 
 const DAY_START_HOUR = 0;
 const DAY_END_HOUR = 24;
@@ -330,7 +352,20 @@ const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const permissionsStore = usePermissionsStore();
 const notificationsStore = useNotificationsStore();
 const calendarSocket = useCalendarSocket();
-const { startThisTour } = useTour('calendar-tour', calendarTour);
+const { startThisTour } = useTour('calendar-tour', getVisibleCalendarTour);
+const { startThisTour: startCreateTour } = useTour(
+  'calendar-create-tour',
+  calendarCreateTour
+);
+
+/** Исключает из тура календаря цели, скрытые стилями интерфейса. */
+function getVisibleCalendarTour(): TourStep[] {
+  return calendarTour.filter(({ attachTo }) => {
+    const target = document.querySelector(attachTo.element);
+    // Скрытый стилями фильтр остаётся в DOM, но не имеет видимой области.
+    return Boolean(target?.getClientRects().length);
+  });
+}
 
 const viewModeOptions = [
   { key: 'day', value: 'День' },
@@ -1890,6 +1925,12 @@ function isSameDay(left: Date, right: Date): boolean {
 
 .calendar-create-dialog {
   background-color: var(--table-surface-header);
+}
+
+.calendar-create-dialog__title {
+  position: absolute;
+  top: 18px;
+  left: 24px;
 }
 
 .calendar-create-options {

@@ -1,3 +1,4 @@
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
 import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 import type { ColumnTourSelectors } from '@/extensions/tour/interface/interface';
@@ -134,7 +135,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTableProduction-thNumber"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -194,7 +195,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование детали. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование детали. По нажатию открывается краткая информация.'
     },
     options: { forType: StockOrderType.metall }
   },
@@ -203,7 +204,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование сущности. Нажмите на название, чтобы открыть краткую информацию.'
+        'Наименование сущности. По нажатию открывается краткая информация.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -244,7 +245,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время, к которым должна быть завершена последняя операция изготовления детали по ПЗ текущей строки. Нажмите на дату, чтобы открыть «Список заказов».'
+        'Дата и время, к которым должна быть завершена последняя операция изготовления детали по ПЗ текущей строки. По нажатию на дату открывается «Список заказов».'
     },
     options: { forType: StockOrderType.metall }
   },
@@ -255,7 +256,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Дата и время, к которым должна быть завершена последняя операция изготовления сущности по ПЗ текущей строки. Нажмите на дату, чтобы открыть «Список заказов».'
+        'Дата и время, к которым должна быть завершена последняя операция изготовления сущности по ПЗ текущей строки. По нажатию на дату открывается «Список заказов».'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -289,7 +290,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, чч:мм',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции по текущему ПЗ и готовностью комплектующих или материалов, в рабочих часах и минутах (чч:мм). Плюс — запас времени, минус — опоздание.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-work-start-readiness" target="_blank" rel="noopener noreferrer">Разница</a> между началом первой операции по текущему ПЗ и готовностью необходимых сущностей, в рабочих часах и минутах (чч:мм). Плюс — запас времени, минус — опоздание.'
     }
   },
   {
@@ -485,16 +486,14 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
     content: {
       title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Печать».'
+      description: tourActionDescriptions.printWithColumns
     }
   },
   {
     attachTo: { element: '[data-tour-id="OnlineBoardProduction-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
-      description:
-        'Экспортирует данные таблицы в Excel. Откройте «Выбор столбцов», отметьте нужные столбцы и нажмите «Экспортировать». Файл появится в загрузках.'
+      description: tourActionDescriptions.exportWithColumns
     }
   }
 ];

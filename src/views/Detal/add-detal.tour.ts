@@ -89,7 +89,7 @@ export const addDetalTour: TourStep[] = [
     },
     content: {
       title: 'Номер',
-      description: 'Номер строки или группы в таблице спецификации.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {

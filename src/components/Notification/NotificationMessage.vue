@@ -139,6 +139,7 @@
           ><YIcon
             v-if="isOverflowing"
             class="modal-notification-chevron-btn"
+            data-tour-id="NotificationMessage-Expand"
             :class="{
               'modal-notification-chevron-btn--expanded': isExpanded
             }"
@@ -156,6 +157,7 @@
       <slot name="read-action"
         ><button
           class="modal-notification-action-button"
+          data-tour-id="NotificationMessage-MarkRead"
           :data-testid="`NotificationMessage-${notification.uuid}-ReadButton`"
           @click.stop="$emit('read')"
         >

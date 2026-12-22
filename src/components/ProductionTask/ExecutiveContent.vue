@@ -438,7 +438,7 @@ import {
 import Draggable from 'vuedraggable';
 import { useProductionQueueDrag } from './composables/use-production-queue-drag';
 import {
-  getQueueStartSlot,
+  getQueueStartBoundary,
   vQueueStartBoundary
 } from './utils/queue-start-boundary';
 import type { IProductionQueueDragGroup } from './interface/production-queue-drag';
@@ -446,6 +446,7 @@ import type { IResourceQueueOrderChange } from './interface/resource-production-
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
 import {
   applyResourceQueueOrder,
+  getQueueWindowTarget,
   getQueueCompletionRef,
   getQueueCompletionRefFromOperations,
   getResourceQueueRefKey,
@@ -920,12 +921,12 @@ const handleQueueStartChange = (start: Date, index: number): void => {
 };
 
 /** Сопоставляет начало очереди с датами строк в фактическом порядке таблицы. */
-const queueStartSlot = computed<number | null>(() => {
+const queueStartBoundary = computed(() => {
   if (!props.queueStart) return null;
 
   const sort = state.sortThColumns[ProductionTaskResourceSortField.startTime];
 
-  return getQueueStartSlot(
+  return getQueueStartBoundary(
     props.queueStart,
     queueRowStarts.value,
     sort.number === 1 && sort.sortDesc === true,
@@ -938,6 +939,10 @@ const queueStartSlot = computed<number | null>(() => {
     props.queueStartBefore?.fixedPosition
   );
 });
+const queueStartSlot = computed(() => queueStartBoundary.value?.slot ?? null);
+const displayedQueueStart = computed(
+  () => queueStartBoundary.value?.start ?? null
+);
 
 watch([() => props.queueOrder, () => props.additionalRows], (): void => {
   // Подтверждение или откат применяются к свежим данным, без старых копий ячеек.
@@ -2800,11 +2805,22 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
       pendingDisplayRows.value = null;
       return;
     }
+    const externalTarget =
+      targetRow.kind === 'production' && targetRow.position.isCnc;
     emit('resource-queue-move', {
       source: queueRowRef(val.moved.element),
       target: queueRowRef(targetRow),
-      externalTarget:
-        targetRow.kind === 'production' && targetRow.position.isCnc,
+      externalTarget,
+      windowTarget: externalTarget
+        ? undefined
+        : getQueueWindowTarget(
+            displayRows.value,
+            queueRowRef(val.moved.element),
+            queueRowRef,
+            row =>
+              row.kind === 'production' &&
+              Boolean(row.position.isCnc && row.position.startTimeValue)
+          ),
       relativeTarget:
         targetRow.kind === 'production'
           ? targetRow.position.workStartCalcType !==
@@ -3060,7 +3076,12 @@ const excelColumnDefinitions = computed(() =>
   )
 );
 
-defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
+defineExpose({
+  displayedQueueStart,
+  excelColumnDefinitions,
+  init,
+  unmountCloseModal
+});
 </script>
 
 <style scoped>

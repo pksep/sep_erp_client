@@ -1,4 +1,5 @@
-import { TourStep } from '@/stores/onboarding';
+import tourActionDescriptions from '@/extensions/tour-action-descriptions.json';
+import type { TourStep } from '@/stores/onboarding';
 
 export const deficitСbedTour: TourStep[] = [
   {
@@ -63,7 +64,7 @@ export const deficitСbedTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitCbed-HeadRow-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер в списке.'
+      description: 'Порядковый номер строки в таблице.'
     }
   },
   {
@@ -168,6 +169,13 @@ export const deficitСbedTour: TourStep[] = [
     content: {
       title: 'Реальный остаток',
       description: '"Заказано на складе" + "Кол-во" - "Потребность по ЗС"'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="DeficitCbed-ExcelExport"]' },
+    content: {
+      title: 'Экспорт в EXCEL',
+      description: tourActionDescriptions.exportWithColumns
     }
   },
   {

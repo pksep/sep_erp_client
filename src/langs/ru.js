@@ -558,6 +558,7 @@ export default {
       [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
       [EnumRequisitesUserType.email]: 'Эл. почта',
       [EnumRequisitesUserType.phone]: 'Телефон',
+      workphone: 'Рабочий телефон',
       [EnumRequisitesUserType.telegram]: 'Телеграм',
       [EnumRequisitesUserType.other]: 'Остальное'
     }
@@ -575,7 +576,6 @@ export default {
         preparatory: 'Подготовительное',
         auxiliary: 'Вспомогательное',
         main: 'Основное',
-        CHPU: 'С ЧПУ',
         cutCicrle: 'Резка круга/профиля',
         cutList: 'Листовая резка',
         responsible: 'Ответственные лица',

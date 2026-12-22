@@ -72,7 +72,8 @@ export const useResourceProductionQueue = (
     canReset.value = !result.pending && result.hasResettableChanges === true;
     canForm.value =
       !result.pending &&
-      (result.hasResettableChanges !== true ||
+      (result.hasFormableOperations === true ||
+        result.hasResettableChanges !== true ||
         result.sourceHasResettableChanges !== false);
   };
 
@@ -416,14 +417,26 @@ export const useResourceProductionQueue = (
             predecessor = current.sourceAfter;
         }
       }
+      const placeInWindow = Boolean(
+        change.externalTarget || change.windowTarget
+      );
       const result = await fetchMoveResourceQueue({
         ...scope,
         revision: current.revision,
         source: change.source,
-        ...(scope.entityType === 'ass' &&
-        (change.externalTarget || displayOrder.value?.length)
+        ...(placeInWindow ||
+        (scope.entityType === 'ass' && displayOrder.value?.length)
           ? {
-              displayTarget: { ref: change.target, placement: change.placement }
+              displayTarget: {
+                ref: change.windowTarget ?? change.target,
+                placement: change.windowTarget ? 'before' : change.placement,
+                ...(placeInWindow && change.source.operationPositionId
+                  ? {
+                      placeInWindow: true as const,
+                      equipmentId: change.equipmentId
+                    }
+                  : {})
+              }
             }
           : {}),
         after: predecessor
