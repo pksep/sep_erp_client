@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, onScopeDispose, ref } from 'vue';
 import { defineStore } from 'pinia';
 import useNotificationApi from '@/api/notification-api';
 import type { INotification } from '@/types/notification';
@@ -336,40 +336,48 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   };
 
-  /**
-   * Настройка синхронизации непрочитанных уведомлений между вкладками.
-   */
-  const initCrossTabSync = (): void => {
-    bc.onmessage = event => {
-      if (!event.data) return;
+  /** Применяет сообщения синхронизации из другой вкладки. */
+  const handleCrossTabMessage = (event: MessageEvent): void => {
+    if (!event.data) return;
 
-      if (event.data.type === 'UNREAD_UPDATED') {
-        setUnreadCount(event.data.count);
-      }
+    if (event.data.type === 'UNREAD_UPDATED') {
+      setUnreadCount(event.data.count);
+    }
 
-      if (event.data.type === 'SYNC_UNREAD') {
-        void loadUnreadCount(true);
-      }
+    if (event.data.type === 'SYNC_UNREAD') {
+      void loadUnreadCount(true);
+    }
 
-      if (event.data.type === 'MARK_READ') {
-        applyReadStateLocally(event.data.notificationUuid);
-      }
+    if (event.data.type === 'MARK_READ') {
+      applyReadStateLocally(event.data.notificationUuid);
+    }
 
-      if (event.data.type === 'MARK_ALL_READ') {
-        applyAllReadLocally(event.data.readBefore);
-      }
+    if (event.data.type === 'MARK_ALL_READ') {
+      applyAllReadLocally(event.data.readBefore);
+    }
 
-      if (event.data.type === 'SYNC_NOTIFICATIONS') {
-        void loadNotifications();
-      }
-    };
-
-    window.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        void loadUnreadCount(true);
-      }
-    });
+    if (event.data.type === 'SYNC_NOTIFICATIONS') {
+      void loadNotifications();
+    }
   };
+
+  /** Обновляет бейдж при возвращении во вкладку. */
+  const refreshUnreadWhenVisible = (): void => {
+    if (document.visibilityState === 'visible') {
+      void loadUnreadCount(true);
+    }
+  };
+
+  /** Подключает синхронизацию один раз на экземпляр хранилища. */
+  const initCrossTabSync = (): void => {
+    bc.onmessage = handleCrossTabMessage;
+    window.addEventListener('visibilitychange', refreshUnreadWhenVisible);
+  };
+
+  onScopeDispose(() => {
+    window.removeEventListener('visibilitychange', refreshUnreadWhenVisible);
+    if (bc.onmessage === handleCrossTabMessage) bc.onmessage = null;
+  });
 
   const setUnreadCount = (count: number): void => {
     unreadCount.value = count;
