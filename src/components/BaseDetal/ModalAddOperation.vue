@@ -933,7 +933,7 @@ const init = async (): Promise<void> => {
 
     const promiseFunctGetOperation = async (): Promise<void> => {
       if (props.operation?.id) {
-        const op = await fetchOneOperationById(props.operation.id);
+        const op = await fetchOneOperationById(props.operation.id, 'card');
 
         state.id = op.id;
         state.name = op.name;

@@ -88,10 +88,15 @@ const useOperation = () => {
   /**
    * Возвращает операцию по id
    * @param id
+   * @param view Состав ответа для карточки операции
    * @returns
    */
-  const fetchOneOperationById = async (id: number): Promise<ModelOperation> => {
-    const res = await serverApi.get(`/operation/operation/get/${id}`, {
+  const fetchOneOperationById = async (
+    id: number,
+    view?: 'card'
+  ): Promise<ModelOperation> => {
+    const suffix = view === 'card' ? '?view=card' : '';
+    const res = await serverApi.get(`/operation/operation/get/${id}${suffix}`, {
       parsed: true
     });
 
