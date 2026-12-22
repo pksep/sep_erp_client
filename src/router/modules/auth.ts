@@ -2,7 +2,7 @@ import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import permissionAccess from './permission-access';
-import { assessGeoVpnForUser } from '@/telemetry/geo-vpn';
+import { requestClientGeolocation } from '@/telemetry/client-geolocation';
 
 export async function isAuth(
   to: RouteLocationNormalized,
@@ -38,12 +38,12 @@ export async function isAuth(
         return next({ name: 'mobile-apps', replace: true });
       await permissionAccess(to, from, next);
 
-      // После подтверждения сессии проверка не задерживает переход по маршруту.
+      // Запрос геопозиции после подтверждения сессии выполняется в фоне.
       if (typeof auth.id === 'number') {
         const activeAuthStore = useAuthStore();
         const sessionRevision = activeAuthStore._sessionRevision;
 
-        void assessGeoVpnForUser(
+        void requestClientGeolocation(
           auth.id,
           () =>
             activeAuthStore.getAuth?.id === auth.id &&
