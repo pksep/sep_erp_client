@@ -1,11 +1,12 @@
 import serverApi from '@/utils/api/server-api';
 import type {
   IDeliveryByCompany,
-  IModelDeliveriesExtended
+  IDeliveryMaterialPrice,
+  IModelDeliveriesExtended,
+  TCreateDeliveryOrder
 } from '@/api/interface/delivery.interface';
 import {
   AllDeliveryPaginationDtoZodType,
-  CreateDeliveriesByPositionsDtoZodType,
   EnumStatusOrder,
   IPaginationReturnData
 } from '@pksep/zod-shared';
@@ -15,7 +16,7 @@ const useDelivery = () => {
    * Создает новый заказ у поставщика и возвращает ее данные
    */
   const fetchNewDeliveries = async (
-    data: CreateDeliveriesByPositionsDtoZodType
+    data: TCreateDeliveryOrder
   ): Promise<IModelDeliveriesExtended | null> => {
     const res = await serverApi.post('/deliveries', data, {
       parsed: true,
@@ -32,7 +33,7 @@ const useDelivery = () => {
 
   /** Создаёт заказ поставщику из раздела дефицита материалов. */
   const fetchNewMaterialDeficitDelivery = async (
-    data: CreateDeliveriesByPositionsDtoZodType
+    data: TCreateDeliveryOrder
   ): Promise<IModelDeliveriesExtended | null> => {
     return serverApi.post('/deliveries/deficit/material', data, {
       parsed: true,
@@ -43,6 +44,18 @@ const useDelivery = () => {
         }
       }
     });
+  };
+
+  /** Получает стоимость выбранных материалов с учётом поставщика, если он указан. */
+  const fetchDeliveryMaterialPrices = async (
+    companyId: number | undefined,
+    materialIds: number[]
+  ): Promise<IDeliveryMaterialPrice[]> => {
+    return serverApi.post(
+      '/deliveries/material-prices',
+      { companyId, materialIds },
+      { parsed: true }
+    );
   };
 
   /**
@@ -141,6 +154,7 @@ const useDelivery = () => {
   return {
     fetchNewDeliveries,
     fetchNewMaterialDeficitDelivery,
+    fetchDeliveryMaterialPrices,
     fetchGetDeliveriesPagination,
     getOneDelivery,
     fetchDeliveryOrdersByCompany,

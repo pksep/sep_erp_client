@@ -60,8 +60,42 @@
             class="resources-table__td resources-table__td_content"
             :data-testid="`${props.dataTestid}-Row-${item.id}-Name`"
           >
-            <div class="resources-table__name">
-              {{ item.name }}
+            <div :class="{ 'resources-table__row-title': item.materialCounts }">
+              <span class="resources-table__name">{{ item.name }}</span>
+
+              <YTooltip
+                v-if="item.materialCounts"
+                class="resources-table__counts"
+                position="top-center"
+                :data-testid="`${props.dataTestid}-Row-${item.id}-MaterialCountsTooltip`"
+                :hint="`Всего материалов: ${item.materialCounts.total}\nС дефицитом на складе: ${item.materialCounts.deficit}`"
+                :is-show="focusedMaterialCountsId === item.id"
+              >
+                <div
+                  class="resources-table__count-values"
+                  data-tour-id="RecourcesTable-MaterialCounts"
+                  role="group"
+                  tabindex="0"
+                  :aria-label="`Всего материалов ${item.materialCounts.total}, с дефицитом на складе ${item.materialCounts.deficit}`"
+                  :data-testid="`${props.dataTestid}-Row-${item.id}-MaterialCounts`"
+                  @blur="focusedMaterialCountsId = null"
+                  @focus="focusedMaterialCountsId = item.id"
+                >
+                  <YBadges
+                    class="resources-table__count-total"
+                    type="green"
+                    disabled
+                    :text="String(item.materialCounts.total)"
+                  />
+                  <span>/</span>
+                  <YBadges
+                    class="resources-table__count-deficit"
+                    type="red"
+                    disabled
+                    :text="String(item.materialCounts.deficit)"
+                  />
+                </div>
+              </YTooltip>
             </div>
             <div
               v-if="getResourceAliases(item).length"
@@ -88,14 +122,15 @@
   </YTable>
 </template>
 
-<script setup lang="ts" generic="T extends { id: number; name: string }">
+<script setup lang="ts" generic="T extends IRecourceItem">
 import {
+  IRecourceItem,
   IRecourcesTableEmit,
   IRecourcesTableProps
 } from '@/components/Recources/interface/interface';
 import { AliasItem, getAliases } from '@/utils/helpers/alias.utils';
 import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 
 defineOptions({
   name: 'RecourcesTable'
@@ -110,6 +145,7 @@ const props = withDefaults(defineProps<IRecourcesTableProps<T>>(), {
 });
 
 const emit = defineEmits<IRecourcesTableEmit<T>>();
+const focusedMaterialCountsId = ref<number | null>(null);
 
 const state = reactive<{
   selectedId: number | null;
@@ -188,7 +224,28 @@ th.resources-table__th {
 }
 
 .resources-table__name {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.resources-table__row-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.resources-table__counts {
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.resources-table__count-values {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .resources-table__aliases {

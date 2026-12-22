@@ -22,6 +22,8 @@ const useRecourcesEntityTable = (
   filters: {
     type: () => EnumEntityDeliveryItem;
     instance?: () => InstansMaterial | InstansTypeInstrument;
+    showDeficitOnly?: () => boolean;
+    excludedMaterialIds?: () => number[] | undefined;
   },
   options?: IExtenstionOptions,
   isLoadEntity: boolean = true
@@ -88,6 +90,7 @@ const useRecourcesEntityTable = (
     items: TRecourceEntity[];
     selectedTypeId: number | null;
     selectedSubtypeId: number | null;
+    selectedId: number | null;
     isFetchError: boolean;
   }>({
     isScrolling: false,
@@ -98,14 +101,22 @@ const useRecourcesEntityTable = (
     items: [],
     isFetchError: false,
     selectedTypeId: null,
-    selectedSubtypeId: null
+    selectedSubtypeId: null,
+    selectedId: null
   });
+  let latestLoad = 0;
 
   watch(
     [
       () => state.searchString,
       () => state.selectedTypeId,
-      () => state.selectedSubtypeId
+      () => state.selectedSubtypeId,
+      () =>
+        filters.type() === EnumEntityDeliveryItem.material &&
+        filters.showDeficitOnly?.(),
+      () =>
+        filters.type() === EnumEntityDeliveryItem.material &&
+        filters.excludedMaterialIds?.()
     ],
     async () => {
       clearPagination();
@@ -134,6 +145,7 @@ const useRecourcesEntityTable = (
   const fetchRecourceEntity = async (): Promise<void> => {
     if (!isLoadEntity) return;
 
+    const request = ++latestLoad;
     // Сохраняем последние успешно загруженные строки для восстановления.
     const previousItems = state.items;
     // Сбрасываем ошибку перед основной или повторной загрузкой.
@@ -148,6 +160,8 @@ const useRecourcesEntityTable = (
             instans: toValue(filters.instance),
             page: state.page,
             searchString: state.searchString,
+            filterByDeficit: filters.showDeficitOnly?.(),
+            excludedMaterialIds: filters.excludedMaterialIds?.(),
             typeId: state.selectedTypeId,
             subTypeId: state.selectedSubtypeId
           });
@@ -198,7 +212,7 @@ const useRecourcesEntityTable = (
           break;
       }
 
-      state.items = res;
+      if (request === latestLoad) state.items = res;
     };
 
     try {
@@ -211,6 +225,7 @@ const useRecourcesEntityTable = (
       // Без декоратора выполняем загрузчик напрямую.
       await func();
     } catch (error) {
+      if (request !== latestLoad) return;
       // Восстанавливаем строки после неудачной загрузки.
       state.items = previousItems;
 
@@ -230,7 +245,7 @@ const useRecourcesEntityTable = (
       throw error;
     } finally {
       // Завершаем начальную загрузку при любом результате.
-      state.loader = false;
+      if (request === latestLoad) state.loader = false;
     }
   };
 

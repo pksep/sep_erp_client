@@ -1,14 +1,11 @@
 import useMaterials from '@/api/materials';
-import {
-  IPaginationReturnData,
-  ModelMaterial,
-  ModelSubtypeMaterial,
-  ModelTypeMaterial
-} from '@pksep/zod-shared';
+import { IPaginationReturnData, ModelMaterial } from '@pksep/zod-shared';
 import { ref, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import type {
   IMaterialTable,
+  TMaterialSubtypeWithCounts,
+  TMaterialTypeWithCounts,
   TMaterialTablePagination
 } from './interface/material-table';
 
@@ -16,24 +13,28 @@ import type {
 export function useMaterialTable(): IMaterialTable {
   const store = useMaterialStore();
   const materialsApi = useMaterials();
-  const allTypeMaterials = ref<ModelTypeMaterial[]>([]);
-  const allSubTypeMaterial = ref<ModelSubtypeMaterial[]>([]);
+  const allTypeMaterials = ref<TMaterialTypeWithCounts[]>([]);
+  const allSubTypeMaterial = ref<TMaterialSubtypeWithCounts[]>([]);
   const getAllMaterials = ref<ModelMaterial[]>([]);
   const getMaterialTypesCount = ref(0);
   const getSubtypeMaterialsCount = ref(0);
   const getMaterialCount = ref(0);
+  let typeRequest = 0;
+  let subtypeRequest = 0;
+  let materialRequest = 0;
 
   /** Загружает страницу только текущей таблицы. */
   async function fetchAllTypeMaterialPagination(
     data: TMaterialTablePagination
-  ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
+  ): Promise<IPaginationReturnData<TMaterialTypeWithCounts>> {
+    const request = ++typeRequest;
     data.subtypeMaterialId = data.subTypeId;
     data.typeMaterialId = data.typeId;
     delete data.subTypeId;
     delete data.typeId;
     // Сохраняем мутацию DTO и прежний порядок обновления страниц.
     const res = await materialsApi.fetchAllTypeMaterialPagination(data);
-    if (!res) return null;
+    if (!res || request !== typeRequest) return null;
 
     if (data.page === 0) {
       await setAllMaterialsTypePagination(res);
@@ -46,14 +47,15 @@ export function useMaterialTable(): IMaterialTable {
   /** Загружает страницу только текущей таблицы. */
   async function fetchAllSubtypeMaterialPagination(
     data: TMaterialTablePagination
-  ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
+  ): Promise<IPaginationReturnData<TMaterialSubtypeWithCounts>> {
+    const request = ++subtypeRequest;
     data.subtypeMaterialId = data.subTypeId;
     data.typeMaterialId = data.typeId;
     delete data.subTypeId;
     delete data.typeId;
     // Сохраняем подготовленный DTO и прежнюю логику страниц.
     const res = await materialsApi.fetchAllSubtypeMaterialPagination(data);
-    if (!res) return null;
+    if (!res || request !== subtypeRequest) return null;
 
     if (data.page === 0) {
       await setAllMaterialsSubtypePagination(res);
@@ -67,6 +69,7 @@ export function useMaterialTable(): IMaterialTable {
   async function fetchGetAllMaterialsPagination(
     data: TMaterialTablePagination
   ): Promise<IPaginationReturnData<ModelMaterial>> {
+    const request = ++materialRequest;
     data.subtypeMaterialId = data.subTypeId;
     data.typeMaterialId = data.typeId;
     delete data.subTypeId;
@@ -74,7 +77,7 @@ export function useMaterialTable(): IMaterialTable {
     // Передаём прежний изменённый DTO серверной пагинации.
     const res = await materialsApi.fetchMaterialPagination(data);
 
-    if (!res) return null;
+    if (!res || request !== materialRequest) return null;
 
     if (data.page === 0) {
       setAllMaterialsPagination(res);
@@ -87,7 +90,7 @@ export function useMaterialTable(): IMaterialTable {
 
   /** Обновляет локальные строки по прежним правилам. */
   function setAllMaterialsTypePagination(
-    data: IPaginationReturnData<ModelTypeMaterial>
+    data: IPaginationReturnData<TMaterialTypeWithCounts>
   ): void {
     allTypeMaterials.value = data.rows;
     getMaterialTypesCount.value = data.count;
@@ -95,14 +98,14 @@ export function useMaterialTable(): IMaterialTable {
 
   /** Обновляет локальные строки по прежним правилам. */
   function pushAllMaterialsTypePagination(
-    data: IPaginationReturnData<ModelTypeMaterial>
+    data: IPaginationReturnData<TMaterialTypeWithCounts>
   ): void {
     allTypeMaterials.value = allTypeMaterials.value.concat(data.rows);
   }
 
   /** Обновляет локальные строки по прежним правилам. */
   function setAllMaterialsSubtypePagination(
-    data: IPaginationReturnData<ModelSubtypeMaterial>
+    data: IPaginationReturnData<TMaterialSubtypeWithCounts>
   ): void {
     allSubTypeMaterial.value = data.rows;
     getSubtypeMaterialsCount.value =
@@ -111,7 +114,7 @@ export function useMaterialTable(): IMaterialTable {
 
   /** Обновляет локальные строки по прежним правилам. */
   function pushAllMaterialsSubtypePagination(
-    data: IPaginationReturnData<ModelSubtypeMaterial>
+    data: IPaginationReturnData<TMaterialSubtypeWithCounts>
   ): void {
     allSubTypeMaterial.value = allSubTypeMaterial.value.concat(data.rows);
   }

@@ -233,10 +233,19 @@
                 </YTableTd>
 
                 <YTableTd
-                  class="operation-teh-page__td"
+                  class="operation-teh-page__td operation-teh-page__td-name"
                   :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-2`"
                 >
                   {{ operation.name }}
+                  <span
+                    class="operation-teh-page__hourly-cost"
+                    title="Себестоимость часа работы"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-HourlyCost`"
+                    >{{
+                      hourlyCostFormatter.format(operation.hourlyCost)
+                    }}
+                    ₽/ч</span
+                  >
                 </YTableTd>
 
                 <YTableTd
@@ -501,6 +510,9 @@ const { fetchGetAllUsers } = useUsers();
 
 const SKELETON_ROWS_COUNT = 25;
 const OPERATION_TEH_TABLE_COLUMNS_COUNT = 9;
+const hourlyCostFormatter = new Intl.NumberFormat('ru-RU', {
+  maximumFractionDigits: 2
+});
 
 const state = reactive<IOperationTehPageState>({
   operations: [],
@@ -536,6 +548,7 @@ const computedOptions = computed((): IOperationTehOption[] =>
       cut: cut,
       main: operation.mainTime,
       name: operation.name,
+      hourlyCost: operation.hourlyCost ?? 0,
       preparatory: operation.preTime,
       usersId: operation?.users?.map(user => user.id) || [],
       metaloworking: operation.metaloworking,
@@ -705,6 +718,7 @@ const createTypeOperation = async (
     list: form.cut === OperationTehCutType.list,
     square: form.cut === OperationTehCutType.square,
     name: form.name,
+    hourlyCost: form.hourlyCost,
     users: form.usersId.map(id => Number(id)),
     subdivisions: form.subdivisions,
     metaloworking: form.metaloworking,
@@ -735,6 +749,7 @@ const editTypeOperation = async (
     list: form.cut === OperationTehCutType.list,
     square: form.cut === OperationTehCutType.square,
     name: form.name,
+    hourlyCost: form.hourlyCost,
     users: form.usersId.map(id => Number(id)),
     subdivisions: form.subdivisions,
     metaloworking: form.metaloworking,
@@ -900,6 +915,23 @@ const { startThisTour } = useTour(
 .operation-teh-page__td {
   line-height: 1em;
   --td-vertical-padding: 10px;
+}
+
+.operation-teh-page__td-name {
+  position: relative;
+  padding-block-end: 22px;
+  overflow-wrap: anywhere;
+}
+
+.operation-teh-page__hourly-cost {
+  position: absolute;
+  inset-inline-end: 6px;
+  inset-block-end: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .operation-teh-page__content {

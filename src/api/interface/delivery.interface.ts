@@ -1,8 +1,29 @@
 import {
+  CreateDeliveriesByPositionsDtoZodType,
+  CreateDeliveryPositionDtoZodType,
   EnumStatusOrder,
   InstansMaterial,
   ModelDeliveries
 } from '@pksep/zod-shared';
+
+export type TCreateDeliveryPosition = Omit<
+  CreateDeliveryPositionDtoZodType,
+  'totalAmount'
+> & {
+  totalAmount?: number;
+};
+
+export type TCreateDeliveryOrder = Omit<
+  CreateDeliveriesByPositionsDtoZodType,
+  'positions'
+> & {
+  positions: TCreateDeliveryPosition[];
+};
+
+export interface IDeliveryMaterialPrice {
+  materialId: number;
+  unitPrice: number;
+}
 
 export interface IModelDeliveriesExtended extends ModelDeliveries {
   status_computed?: EnumStatusOrder | null;

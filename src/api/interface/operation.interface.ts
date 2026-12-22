@@ -11,10 +11,12 @@ export type ICreateTypeOperationRequest = Omit<
   'cpu'
 > & {
   subdivisions?: EnumSubdivision[];
+  hourlyCost?: number;
 };
 
 export interface IUpdateTypeOperationRequest
   extends Omit<UpdateTypeOperationDto, 'cpu'> {
   equipmentSort?: IEquipmentSortItem[];
   subdivisions?: EnumSubdivision[];
+  hourlyCost?: number;
 }

@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia';
 import useMaterials from '@/api/materials';
-import type { TArchivedMaterial } from '@/api/interface/material.interface';
+import type {
+  TArchivedMaterial,
+  TMaterialIncludes,
+  TMaterialWithCost
+} from '@/api/interface/material.interface';
 import type { IMaterialAlias } from '@/api/interface/interface';
 import {
   CreateMaterialDtoZodType,
@@ -218,7 +222,7 @@ export const useMaterialStore = defineStore('material', {
         light: boolean;
       },
       options?: Pick<RequestInit, 'signal'>
-    ): Promise<ModelMaterial> {
+    ): Promise<TMaterialWithCost> {
       // Передаём сигнал отмены в GET-запрос карточки.
       const result = await materialsApi.fetchMaterialById(
         data.id,
@@ -336,7 +340,7 @@ export const useMaterialStore = defineStore('material', {
      */
     async getIncludeForMaterial(
       data: GetMaterialIncludeDtoZodType
-    ): Promise<ModelMaterial> {
+    ): Promise<TMaterialIncludes> {
       // Существующий API сохраняет серверный список включений.
       return await materialsApi.fetchMaterialIncludes(data);
     },

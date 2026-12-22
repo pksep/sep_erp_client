@@ -62,6 +62,16 @@ const useDeliverChoosedTable = (defaultPlannedDate?: Ref<Date | null>) => {
         availableUnits.find(unit => unit.key === unitId)?.value || UnitsEnum.pc;
     }
 
+    // Список дефицита возвращает имя колонки БД, каталог — поле модели.
+    const rawCostPrice =
+      ('costPrice' in item ? item.costPrice : undefined) ??
+      ('cost_price' in item ? item.cost_price : undefined);
+    const costPrice =
+      typeof rawCostPrice === 'number' ||
+      (typeof rawCostPrice === 'string' && rawCostPrice.trim() !== '')
+        ? Number(rawCostPrice)
+        : Number.NaN;
+
     return {
       entityId: item.id,
       name: item.name,
@@ -69,6 +79,14 @@ const useDeliverChoosedTable = (defaultPlannedDate?: Ref<Date | null>) => {
       unitId,
       quantity: item.myQuantity || 0,
       sum: 0,
+      costPrice:
+        type === EnumEntityDeliveryItem.material &&
+        Number.isFinite(costPrice) &&
+        costPrice >= 0
+          ? costPrice
+          : undefined,
+      unitsMeasurement:
+        'units_measurement' in item ? item.units_measurement : undefined,
       type,
       plannedDeliveryDate: defaultPlannedDate?.value || null,
       description: '',

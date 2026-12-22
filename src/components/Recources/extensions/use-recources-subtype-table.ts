@@ -18,13 +18,15 @@ import { useMaterialTable } from '@/extensions/use-material-table';
 import { useInventaryTable } from '@/extensions/use-inventary-table';
 import { useInstrumentTable } from '@/extensions/use-instrument-table';
 import { useEquipmentTable } from '@/extensions/use-equipment-table';
-import { toRefs } from 'vue';
+import { toRefs, type ComputedRef } from 'vue';
+import type { IMaterialCatalogCountFilters } from '@/api/interface/material.interface';
 
 const useRecourcesSubtypeTable = (
   filters: {
     type: () => EnumEntityDeliveryItem;
     instance?: () => InstansMaterial | InstansTypeInstrument;
     selectedTypeId?: number;
+    materialCounts?: ComputedRef<IMaterialCatalogCountFilters | undefined>;
   },
   options?: IExtenstionOptions
 ) => {
@@ -64,12 +66,20 @@ const useRecourcesSubtypeTable = (
     isFetchError: false,
     selectedTypeId: filters.selectedTypeId || null
   });
+  let latestLoad = 0;
 
-  watch([() => state.searchString, () => state.selectedTypeId], async () => {
-    clearPagination();
-    state.loader = true;
-    await fetchRecourceSubtype();
-  });
+  watch(
+    [
+      () => state.searchString,
+      () => state.selectedTypeId,
+      () => filters.materialCounts?.value
+    ],
+    async () => {
+      clearPagination();
+      state.loader = true;
+      await fetchRecourceSubtype();
+    }
+  );
 
   watch([() => toValue(filters.type)], async () => {
     state.selectedTypeId = null;
@@ -91,6 +101,7 @@ const useRecourcesSubtypeTable = (
 
   /** Загружает строки таблицы подтипов ресурсов. */
   const fetchRecourceSubtype = async (): Promise<void> => {
+    const request = ++latestLoad;
     // Сохраняем последние успешно загруженные строки для восстановления.
     const previousItems = state.items;
     // Сбрасываем ошибку перед основной или повторной загрузкой.
@@ -105,7 +116,8 @@ const useRecourcesSubtypeTable = (
             page: state.page,
             instans: toValue(filters.instance),
             searchString: state.searchString,
-            typeId: state.selectedTypeId
+            typeId: state.selectedTypeId,
+            ...filters.materialCounts?.value
           });
 
           res = allSubTypeMaterial.value;
@@ -154,7 +166,7 @@ const useRecourcesSubtypeTable = (
           break;
       }
 
-      state.items = getTypeItems(res);
+      if (request === latestLoad) state.items = getTypeItems(res);
     };
 
     try {
@@ -167,6 +179,7 @@ const useRecourcesSubtypeTable = (
       // Без декоратора выполняем загрузчик напрямую.
       await func();
     } catch (error) {
+      if (request !== latestLoad) return;
       // Восстанавливаем строки после неудачной загрузки.
       state.items = previousItems;
 
@@ -186,7 +199,7 @@ const useRecourcesSubtypeTable = (
       throw error;
     } finally {
       // Завершаем начальную загрузку при любом результате.
-      state.loader = false;
+      if (request === latestLoad) state.loader = false;
     }
   };
 
@@ -279,7 +292,8 @@ const useRecourcesSubtypeTable = (
    */
   const getTypeItem = (type: TRecourceSubype): IRecourceSubtypeItem => ({
     id: type.id,
-    name: type.name
+    name: type.name,
+    ...('materialCounts' in type ? { materialCounts: type.materialCounts } : {})
   });
 
   return {

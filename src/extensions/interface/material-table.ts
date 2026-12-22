@@ -1,42 +1,41 @@
 import {
-  GetMaterialsPaginateDtoZodType,
   IPaginationReturnData,
   ModelMaterial,
   ModelSubtypeMaterial,
   ModelTypeMaterial
 } from '@pksep/zod-shared';
+import type {
+  IMaterialCatalogCounts,
+  TMaterialPaginationRequest
+} from '@/api/interface/material.interface';
 
 /** UI-фильтры материалов до прежней нормализации полей для API. */
-export type TMaterialTablePagination = Omit<
-  GetMaterialsPaginateDtoZodType,
-  | 'filterByTime'
-  | 'filterByAttention'
-  | 'typeMaterialId'
-  | 'subtypeMaterialId'
-  | 'searchString'
-> & {
+export type TMaterialTablePagination = TMaterialPaginationRequest & {
   subTypeId?: number;
   typeId?: number;
-  searchString?: string | null | undefined;
-  subtypeMaterialId?: number | null | undefined;
-  typeMaterialId?: number | null | undefined;
-  filterByAttention?: boolean | undefined;
-  filterByTime?: boolean | undefined;
+};
+
+export type TMaterialTypeWithCounts = ModelTypeMaterial & {
+  materialCounts?: IMaterialCatalogCounts;
+};
+
+export type TMaterialSubtypeWithCounts = ModelSubtypeMaterial & {
+  materialCounts?: IMaterialCatalogCounts;
 };
 
 export interface IMaterialTable {
-  allTypeMaterials: ModelTypeMaterial[];
-  allSubTypeMaterial: ModelSubtypeMaterial[];
+  allTypeMaterials: TMaterialTypeWithCounts[];
+  allSubTypeMaterial: TMaterialSubtypeWithCounts[];
   getAllMaterials: ModelMaterial[];
   getMaterialTypesCount: number;
   getSubtypeMaterialsCount: number;
   getMaterialCount: number;
   fetchAllTypeMaterialPagination(
     data: TMaterialTablePagination
-  ): Promise<IPaginationReturnData<ModelTypeMaterial>>;
+  ): Promise<IPaginationReturnData<TMaterialTypeWithCounts>>;
   fetchAllSubtypeMaterialPagination(
     data: TMaterialTablePagination
-  ): Promise<IPaginationReturnData<ModelSubtypeMaterial>>;
+  ): Promise<IPaginationReturnData<TMaterialSubtypeWithCounts>>;
   fetchGetAllMaterialsPagination(
     data: TMaterialTablePagination
   ): Promise<IPaginationReturnData<ModelMaterial>>;

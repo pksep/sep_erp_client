@@ -1,7 +1,28 @@
 import type {
   GetMaterialsPaginateDtoZodType,
-  ModelMaterial
+  ModelMaterial,
+  ModelProviders
 } from '@pksep/zod-shared';
+
+export type TMaterialWithCost = ModelMaterial & { costPrice?: number };
+
+export interface IMaterialCatalogCounts {
+  total: number;
+  deficit: number;
+}
+
+export interface IMaterialCatalogCountFilters {
+  includeMaterialCounts?: boolean;
+  materialSearchString?: string;
+  excludedMaterialIds?: number[];
+}
+
+export type TMaterialIncludes = ModelMaterial & {
+  companies?: (ModelProviders & {
+    id: number;
+    CompaniesMaterials?: { unitPrice?: number | null };
+  })[];
+};
 
 /** Короткая запись материала, которую возвращает архивный маршрут. */
 export interface TArchivedMaterial
@@ -12,13 +33,12 @@ export interface TArchivedMaterial
 }
 
 /** Параметры страницы материалов до серверной проверки и установки значений по умолчанию. */
-export type TMaterialPaginationRequest = Pick<
-  GetMaterialsPaginateDtoZodType,
-  'page' | 'instans'
-> & {
-  searchString?: string | null;
-  subtypeMaterialId?: number | null;
-  typeMaterialId?: number | null;
-  filterByAttention?: boolean;
-  filterByTime?: boolean;
-};
+export type TMaterialPaginationRequest = IMaterialCatalogCountFilters &
+  Pick<GetMaterialsPaginateDtoZodType, 'page' | 'instans'> & {
+    searchString?: string | null;
+    subtypeMaterialId?: number | null;
+    typeMaterialId?: number | null;
+    filterByAttention?: boolean;
+    filterByTime?: boolean;
+    filterByDeficit?: boolean;
+  };

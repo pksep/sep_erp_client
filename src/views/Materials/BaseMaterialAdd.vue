@@ -29,6 +29,7 @@ const state = reactive({
   entity: {
     name: '',
     deliveryTime: 0,
+    costPrice: 0,
     mountUsed: '',
     min_remaining: '',
     description: '',
