@@ -18,6 +18,7 @@ export type TCreateDeliveryOrder = Omit<
   'positions'
 > & {
   positions: TCreateDeliveryPosition[];
+  materialPurchaseRequestId?: number;
 };
 
 export interface IDeliveryMaterialPrice {

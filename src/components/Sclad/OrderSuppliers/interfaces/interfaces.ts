@@ -1,4 +1,5 @@
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
+import type { IMaterialPurchaseDeliverySeed } from '@/api/interface/material-purchase-request.interface';
 import {
   IOrderTooltip,
   TOrderTypeTooltip
@@ -74,7 +75,6 @@ export interface IOrderSuppliersItem {
 
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {
   (e: 'unmount-create-stock-order', stockOrder: ModelStockOrder): void;
-  (e: 'unmount-create-delivery', stockOrder: ModelDeliveries): void;
 }
 
 export interface IModalProviderOrderSupplyProps
@@ -158,9 +158,11 @@ export interface IModalAddProviderOrderSupplyProps
   switchesType?: EnumEntityDeliveryItem[];
   selectedItems?: (TRecourceEntity & { myQuantity?: number })[];
   isMaterialDeficitOrder?: boolean;
+  purchaseSeed?: IMaterialPurchaseDeliverySeed | null;
   actionPermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface IUseDeliverySupplyFormOptions {
   isMaterialDeficitOrder?: boolean;
+  getMaterialPurchaseRequestId?: () => number | undefined;
 }

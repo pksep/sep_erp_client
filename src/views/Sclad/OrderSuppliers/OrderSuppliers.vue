@@ -99,33 +99,42 @@
           />
         </div>
 
-        <YButton
-          v-permission-disabled="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
-          class="order-suppliers__button"
-          data-testid="OrderSuppliers-Main-Button"
-          data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"
-          size="small"
-          @click="handleOpenModalCreate"
-        >
-          <template #left-icon>
-            <YIcon
-              class="order-suppliers__icon"
-              data-testid="OrderSuppliers-Main-Button-Icon"
-              height="16"
-              name="plus16"
-              width="16"
-            />
-          </template>
+        <div class="order-suppliers__actions">
+          <YButton
+            v-permission-disabled="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
+            data-testid="OrderSuppliers-PurchaseRequests"
+            size="small"
+            @click="handleOpenPurchaseRequests"
+          >
+            {{ $t('sclad.materialPurchaseRequests') }}
+          </YButton>
 
-          <template #default> Создать заказ </template>
-        </YButton>
+          <YButton
+            v-permission-disabled="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
+            data-testid="OrderSuppliers-Main-Button"
+            data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"
+            size="small"
+            @click="handleOpenModalCreate"
+          >
+            <template #left-icon>
+              <YIcon
+                class="order-suppliers__icon"
+                data-testid="OrderSuppliers-Main-Button-Icon"
+                height="16"
+                name="plus16"
+                width="16"
+              />
+            </template>
+
+            <template #default> Создать заказ </template>
+          </YButton>
+        </div>
       </div>
 
       <ModalAddOrder
         data-testid="OrderSuppliers-Modal-AddOrder"
         :open="state.isShowModalCreate"
         @unmount-close="unmountCloseModal"
-        @unmount-create-delivery="unmountCreateDelivery"
         @unmount-create-stock-order="unmountCreateStockOrder"
       />
     </template>
@@ -135,11 +144,11 @@
 import { useTour } from '@/extensions/use-tour';
 import { orderSuppliersTour } from './order-suppliers.tour';
 import {
-  ModelDeliveries,
   ModelStockOrder,
   WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
+import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useOrderSuppliersTable from '@/components/Sclad/OrderSuppliers/extensions/use-order-suppliers-table';
 import OrderSuppliersTable from '@/components/Sclad/OrderSuppliers/OrderSuppliersTable.vue';
@@ -154,6 +163,7 @@ const ModalAddOrder = defineAsyncComponent(
 );
 
 const props = defineProps<IOrderSuppliersRouteProps>();
+const router = useRouter();
 
 const {
   state: stateOrderSuppliersTable,
@@ -165,7 +175,6 @@ const {
   fetchOrderSuppliers,
   callPagination: callPaginationOrderSuppliers,
   addOrderSupplyByStockOrder,
-  addOrderSupplyByDelivery,
   unmountArchiveStockOrder,
   unmountSearch,
   unmountChangeStatus,
@@ -273,14 +282,13 @@ const unmountCreateStockOrder = async (
   addOrderSupplyByStockOrder(stockOrder);
 };
 
-const unmountCreateDelivery = async (
-  deliver: ModelDeliveries
-): Promise<void> => {
-  addOrderSupplyByDelivery(deliver);
-};
-
 const handleOpenModalCreate = (): void => {
   state.isShowModalCreate = true;
+};
+
+/** Открывает список заявок напрямую со страницы заказов. */
+const handleOpenPurchaseRequests = (): void => {
+  void router.push({ name: 'material-purchase-requests' });
 };
 
 const handleSwitch = (choosed: ISwitchEmitItem<number>): void => {
@@ -358,7 +366,10 @@ const { startThisTour } = useTour('order-suppliers-tour', orderSuppliersTour);
   min-width: 0;
 }
 
-.order-suppliers__button {
-  align-self: flex-end;
+.order-suppliers__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
 }
 </style>

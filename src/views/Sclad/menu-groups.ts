@@ -67,6 +67,13 @@ export const SCLAD_MENU_GROUPS: IScladMenuGroup[] = [
     dataTestid: 'Sclad-Menu-Orders',
     items: [
       {
+        key: 'material-purchase-requests',
+        statusKey: 'materialPurchaseRequests',
+        labelKey: 'sclad.materialPurchaseRequests',
+        dataTestid: 'Sclad-PurchaseRequests',
+        to: { name: 'material-purchase-requests' }
+      },
+      {
         key: 'ordersuppliers',
         statusKey: 'suppliers',
         labelKey: 'sclad.suppliers',

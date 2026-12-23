@@ -179,6 +179,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
         ? fetchNewMaterialDeficitDelivery
         : fetchNewDeliveries;
       const delivery = await createDeliveryRequest({
+        materialPurchaseRequestId: options.getMaterialPurchaseRequestId?.(),
         count: totalAmount.value,
         dateShipments: getUTCDate(date.value).toString(),
         positions,

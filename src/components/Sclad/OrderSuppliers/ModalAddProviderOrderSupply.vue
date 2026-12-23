@@ -19,7 +19,12 @@
     @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
-    <template #title> Создание заказа поставщика </template>
+    <template #title>
+      Создание заказа поставщика
+      <template v-if="props.purchaseSeed">
+        по заявке №{{ props.purchaseSeed.requestId }}</template
+      >
+    </template>
 
     <div
       class="modal-add-provider-order-supply__header"
@@ -149,6 +154,7 @@
           :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block`"
         >
           <RecourcesRepresintation
+            :key="props.purchaseSeed ? 'purchase-request' : 'regular-order'"
             class="modal-add-provider-order-supply__recources"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
             :hiden-ids="selectedItem"
@@ -218,8 +224,10 @@ import {
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
+import { useEdizmStore } from '@/stores/edizm';
 import { usePermissionsStore } from '@/stores/permissions';
 import { COMPANIES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { showMessage } from '@/utils';
 import { EnumCompanyType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -233,6 +241,7 @@ const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
 });
 const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
 const permissionsStore = usePermissionsStore();
+const edizmStore = useEdizmStore();
 
 const {
   state: stateForm,
@@ -252,7 +261,8 @@ const {
   isLoadingPrices,
   totalAmount
 } = useDeliverySupplyForm({
-  isMaterialDeficitOrder: props.isMaterialDeficitOrder
+  isMaterialDeficitOrder: props.isMaterialDeficitOrder,
+  getMaterialPurchaseRequestId: () => props.purchaseSeed?.requestId
 });
 
 const isCanChoose = computed(() => Boolean(state.selectedItem));
@@ -354,10 +364,43 @@ const initParentSelectedItems = (): void => {
 
 watch(
   () => props.open,
-  () => {
+  async (open, _, onCleanup): Promise<void> => {
     state.isShowProvidersModal = false;
     state.selectedItem = null;
+    state.loader = false;
     resetForm();
+
+    if (open && !props.selectedItems?.length) stateDilveryTable.items = [];
+
+    if (open && props.purchaseSeed) {
+      const { company, materials } = props.purchaseSeed;
+      let active = true;
+      onCleanup(() => {
+        active = false;
+      });
+
+      // Общая таблица позиций использует ЕИ из справочника при добавлении.
+      try {
+        if (!edizmStore.allTypeEdizm.length) {
+          state.loader = true;
+          await edizmStore.getAllTypeEdizm();
+        }
+
+        if (!active) return;
+
+        if (company) unmountChangeProvider(company);
+        materials.forEach(item => addDeliveryItem({ ...item, myQuantity: 1 }));
+      } catch {
+        if (active) {
+          stateDilveryTable.items = [];
+          showMessage('', 'Не удалось перенести материалы заявки', 'w');
+        }
+      } finally {
+        if (active) state.loader = false;
+      }
+
+      return;
+    }
 
     if (props?.selectedItems?.length) {
       stateDilveryTable.items = stateDilveryTable.items.filter(item =>
