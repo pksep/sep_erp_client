@@ -1294,29 +1294,45 @@ describe('File library display modes', () => {
     ).toContain('вернуть из архива');
   });
 
-  it('keeps the table and checkbox column in the existing modal picker', async (): Promise<void> => {
-    const { router } = await page();
-    const window = mount(FileWindow, {
-      props: { inModal: true, viewMode: 'grid' },
-      global: {
-        plugins: [permissions(), router],
-        directives: { permissionDisabled: vPermissionDisabled },
-        mocks: { $tt: (key: string): string => key },
-        stubs: { teleport: true }
+  it.each([undefined, 7])(
+    'keeps the modal table and sends its page size for folder %s',
+    async (folderId): Promise<void> => {
+      const { router } = await page();
+      const window = mount(FileWindow, {
+        props: { inModal: true, viewMode: 'grid', folderId },
+        global: {
+          plugins: [permissions(), router],
+          directives: { permissionDisabled: vPermissionDisabled },
+          mocks: { $tt: (key: string): string => key },
+          stubs: { teleport: true }
+        }
+      });
+      await flushPromises();
+      expect(window.findComponent(FileImageList).exists()).toBe(false);
+      expect(
+        window.get('[data-testid="FileWindow-Table-Wrapper"]').isVisible()
+      ).toBe(true);
+      expect(
+        window.find('[data-testid="FileWindow-Table-Thead-Checkbox"]').exists()
+      ).toBe(true);
+
+      const query = {
+        page: 0,
+        searchString: '',
+        filterOptions: { category: null, typeFile: null }
+      };
+
+      if (folderId === undefined) {
+        expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(query, 250);
+      } else {
+        expect(api.fetchFolderFiles).toHaveBeenLastCalledWith(
+          folderId,
+          query,
+          250
+        );
       }
-    });
-    await flushPromises();
-    expect(window.findComponent(FileImageList).exists()).toBe(false);
-    expect(
-      window.get('[data-testid="FileWindow-Table-Wrapper"]').isVisible()
-    ).toBe(true);
-    expect(
-      window.find('[data-testid="FileWindow-Table-Thead-Checkbox"]').exists()
-    ).toBe(true);
-    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ rootOnly: true })
-    );
-  });
+    }
+  );
 });
 
 describe('File library search scope', (): void => {
