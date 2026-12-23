@@ -5,7 +5,6 @@ import { ExportResultCode, type ExportResult } from '@opentelemetry/core';
 import type { ReadableLogRecord } from '@opentelemetry/sdk-logs';
 import { ErpLogExporter } from '../src/telemetry/erp-log-exporter';
 import {
-  hideUnstableConnectionWarning,
   isUnstableConnectionWarningVisible,
   resetUnstableConnectionWarningForTests
 } from '../src/telemetry/unstable-connection-warning';
@@ -16,8 +15,8 @@ const originalLocalStorage = Object.getOwnPropertyDescriptor(
   'localStorage'
 );
 
-/** Создаёт запись результата проверки VPN для экспортёра. */
-const vpnRecord = (vpnUsed: boolean): ReadableLogRecord => ({
+/** Создаёт запись геопозиции с прежним атрибутом определения VPN. */
+const geolocationRecord = (): ReadableLogRecord => ({
   hrTime: [0, 0],
   hrTimeObserved: [0, 0],
   resource: resourceFromAttributes({}),
@@ -25,7 +24,7 @@ const vpnRecord = (vpnUsed: boolean): ReadableLogRecord => ({
   attributes: {
     'event.name': 'client.vpn_assessment',
     'geo.status': 'granted',
-    'vpn.used': vpnUsed
+    'vpn.used': true
   },
   droppedAttributesCount: 0,
   severityNumber: SeverityNumber.INFO,
@@ -33,12 +32,9 @@ const vpnRecord = (vpnUsed: boolean): ReadableLogRecord => ({
 });
 
 /** Дожидается завершения отправки записи. */
-const exportVpnAssessment = (
-  exporter: ErpLogExporter,
-  vpnUsed: boolean
-): Promise<ExportResult> =>
+const exportGeolocation = (exporter: ErpLogExporter): Promise<ExportResult> =>
   new Promise(resolve => {
-    exporter.export([vpnRecord(vpnUsed)], resolve);
+    exporter.export([geolocationRecord()], resolve);
   });
 
 afterEach((): void => {
@@ -52,7 +48,7 @@ afterEach((): void => {
   resetUnstableConnectionWarningForTests();
 });
 
-test('shows the warning once for accepted vpnUsed=true even when notRussia=false', async (): Promise<void> => {
+test('does not show the warning for the legacy VPN flag with notRussia=false', async (): Promise<void> => {
   globalThis.fetch = async (): Promise<Response> =>
     new Response(JSON.stringify({ events: [{ notRussia: false }] }), {
       status: 200
@@ -60,63 +56,49 @@ test('shows the warning once for accepted vpnUsed=true even when notRussia=false
 
   const exporter = new ErpLogExporter('/api/telemetry/events');
 
-  expect((await exportVpnAssessment(exporter, false)).code).toBe(
+  expect((await exportGeolocation(exporter)).code).toBe(
     ExportResultCode.SUCCESS
   );
-  expect(isUnstableConnectionWarningVisible.value).toBe(false);
-
-  expect((await exportVpnAssessment(exporter, true)).code).toBe(
-    ExportResultCode.SUCCESS
-  );
-  expect(isUnstableConnectionWarningVisible.value).toBe(true);
-
-  hideUnstableConnectionWarning();
-  await exportVpnAssessment(exporter, true);
   expect(isUnstableConnectionWarningVisible.value).toBe(false);
 });
 
-test.each([true, false])(
-  'honors the console flag for vpnUsed=%s without stopping telemetry',
-  async (vpnUsed): Promise<void> => {
-    let storedValue: string | null = 'true';
-    let requests = 0;
+test('honors the console flag for notRussia=true without stopping telemetry', async (): Promise<void> => {
+  let storedValue: string | null = 'true';
+  let requests = 0;
 
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      value: {
-        /** Читает только документированный ключ отключения плашки. */
-        getItem(key: string): string | null {
-          expect(key).toBe('hideUnstableConnectionWarning');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      /** Читает только документированный ключ отключения плашки. */
+      getItem(key: string): string | null {
+        expect(key).toBe('hideUnstableConnectionWarning');
 
-          return storedValue;
-        }
+        return storedValue;
       }
-    });
-    globalThis.fetch = async (): Promise<Response> => {
-      requests += 1;
-
-      // Проверяем оба независимых повода для показа общей плашки.
-      return new Response(
-        JSON.stringify({ events: [{ notRussia: !vpnUsed }] }),
-        { status: 200 }
-      );
-    };
-
-    const exporter = new ErpLogExporter('/api/telemetry/events');
-
-    // Отключение скрывает плашку, но сохраняет успешную отправку события.
-    expect((await exportVpnAssessment(exporter, vpnUsed)).code).toBe(
-      ExportResultCode.SUCCESS
-    );
-    expect(isUnstableConnectionWarningVisible.value).toBe(false);
-    expect(requests).toBe(1);
-
-    for (storedValue of ['false', null, 'TRUE', '1']) {
-      resetUnstableConnectionWarningForTests();
-      await exportVpnAssessment(exporter, vpnUsed);
-      expect(isUnstableConnectionWarningVisible.value).toBe(true);
     }
+  });
+  globalThis.fetch = async (): Promise<Response> => {
+    requests += 1;
 
-    expect(requests).toBe(5);
+    return new Response(JSON.stringify({ events: [{ notRussia: true }] }), {
+      status: 200
+    });
+  };
+
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+
+  // Отключение скрывает плашку, но сохраняет успешную отправку события.
+  expect((await exportGeolocation(exporter)).code).toBe(
+    ExportResultCode.SUCCESS
+  );
+  expect(isUnstableConnectionWarningVisible.value).toBe(false);
+  expect(requests).toBe(1);
+
+  for (storedValue of ['false', null, 'TRUE', '1']) {
+    resetUnstableConnectionWarningForTests();
+    await exportGeolocation(exporter);
+    expect(isUnstableConnectionWarningVisible.value).toBe(true);
   }
-);
+
+  expect(requests).toBe(5);
+});

@@ -132,7 +132,6 @@ export const toClientTelemetryEvent = (
   const socketService = attributes['socket.service'];
   const geoTimeZone = attributes['geo.time_zone'];
   const geoStatus = attributes['geo.status'];
-  const vpnUsed = attributes['vpn.used'];
   const latitude = attributes['geo.latitude'];
   const longitude = attributes['geo.longitude'];
   const traceId = record.spanContext?.traceId;
@@ -271,7 +270,6 @@ export const toClientTelemetryEvent = (
     ) {
       event.geoStatus = geoStatus;
     }
-    if (typeof vpnUsed === 'boolean') event.vpnUsed = vpnUsed;
     if (
       geoStatus === 'granted' &&
       typeof latitude === 'number' &&
@@ -488,13 +486,6 @@ export class ErpLogExporter implements LogRecordExporter {
 
       // Ответ старого запроса после нового входа не меняет состояние баннера.
       if (sessionGeneration === this.sessionGeneration) {
-        const hasVpn = events.some(
-          event =>
-            event.name === 'client.vpn_assessment' && event.vpnUsed === true
-        );
-
-        if (hasVpn) showUnstableConnectionWarningOnce();
-
         try {
           const result: unknown = await response.json();
 

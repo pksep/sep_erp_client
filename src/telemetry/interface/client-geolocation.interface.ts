@@ -1,6 +1,6 @@
 export type IsActiveTelemetrySession = () => boolean;
 
-export type GeoVpnStatus =
+export type GeolocationStatus =
   | 'granted'
   | 'denied'
   | 'unavailable'

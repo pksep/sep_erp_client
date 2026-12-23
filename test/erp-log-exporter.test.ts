@@ -469,6 +469,7 @@ test('exports structured failure rate without private attributes', async (): Pro
 test('exports coordinates only for a granted geolocation assessment', (): void => {
   const assessment = {
     'event.name': 'client.vpn_assessment',
+    'geo.time_zone': 'Europe/Moscow',
     'geo.latitude': 55.75,
     'geo.longitude': 37.62
   };
@@ -477,6 +478,7 @@ test('exports coordinates only for a granted geolocation assessment', (): void =
     toClientTelemetryEvent(record({ ...assessment, 'geo.status': 'granted' }))
   ).toMatchObject({
     geoStatus: 'granted',
+    geoTimeZone: 'Europe/Moscow',
     latitude: 55.75,
     longitude: 37.62
   });
@@ -486,6 +488,19 @@ test('exports coordinates only for a granted geolocation assessment', (): void =
   expect(
     toClientTelemetryEvent(record({ ...assessment, 'geo.status': 'denied' }))
   ).not.toHaveProperty('longitude');
+});
+
+test('omits the legacy VPN flag from geolocation telemetry', (): void => {
+  const event = toClientTelemetryEvent(
+    record({
+      'event.name': 'client.vpn_assessment',
+      'geo.status': 'granted',
+      'vpn.used': true
+    })
+  );
+
+  expect(event).toMatchObject({ geoStatus: 'granted' });
+  expect(event).not.toHaveProperty('vpnUsed');
 });
 
 test('rejects unrelated loggers, event names and URL values', (): void => {

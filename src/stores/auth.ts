@@ -12,9 +12,9 @@ import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
 import { withBrowserLoginAttempts } from '@/utils/api/browser-login-attempts';
 import { resumeTelemetryAfterLogin } from '@/telemetry/otel-logs';
 import {
-  assessGeoVpnForUser,
-  resetGeoVpnAssessment
-} from '@/telemetry/geo-vpn';
+  requestClientGeolocation,
+  resetClientGeolocation
+} from '@/telemetry/client-geolocation';
 import {
   isLocalDevelopmentLoginEnabled,
   requestLocalDevelopmentLogin
@@ -82,7 +82,7 @@ export const useAuthStore = defineStore('auth', {
         // Вход на текущем URL может не вызвать router guard.
         const sessionRevision = this._sessionRevision;
 
-        void assessGeoVpnForUser(
+        void requestClientGeolocation(
           auth.id,
           () =>
             this.getAuth?.id === auth.id &&
@@ -116,7 +116,7 @@ export const useAuthStore = defineStore('auth', {
       const sameAccount = (auth.id ?? this._auth?.id) === this._auth?.id;
       if (newSession || !sameAccount) {
         this.clearAccountState();
-        resetGeoVpnAssessment();
+        resetClientGeolocation();
       }
 
       // Частичное обновление сохраняет служебные поля только своего аккаунта.
@@ -233,7 +233,7 @@ export const useAuthStore = defineStore('auth', {
     /** Очищает авторизацию вместе с данными и незавершёнными ответами её сессии. */
     unAuth(): void {
       this._auth = null;
-      resetGeoVpnAssessment();
+      resetClientGeolocation();
       localStorage.removeItem('auth');
       this.clearAccountState();
 
