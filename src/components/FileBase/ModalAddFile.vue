@@ -405,19 +405,15 @@ const checkUniqueName = debounce(async (): Promise<void> => {
 
     await Promise.all(pormises);
 
-    state.arrItemsFile = state.arrItemsFile.map(file => {
+    state.arrItemsFile.forEach(file => {
       const fileName = file.NameDocument + '.' + file.extension;
 
       const indices = fileMap.get(fileName) || [];
       const hasDuplicates = indices.length > 1;
       const id = resultsMap.get(fileName);
 
-      return {
-        ...file,
-        isUnique: Boolean(!id) && !hasDuplicates,
-        isLoad: false,
-        isError: false
-      };
+      // Проверка имени не меняет PDF: состояние превью обновляют его события.
+      file.isUnique = Boolean(!id) && !hasDuplicates;
     });
   } catch (error) {
     if (isClientError(error)) {

@@ -411,6 +411,7 @@ const isGlobalList = computed(
 );
 
 const FILE_PAGE_SIZE = 100;
+const MODAL_FILE_PAGE_SIZE = 250;
 const FILE_WINDOW_PAGES = 3;
 const removedFiles = reactive(new Set<number>());
 const recentUploads = ref<ModelDocuments[]>([]);
@@ -611,8 +612,8 @@ const fetchFiles = async (
     };
     const res =
       props.folderId === undefined
-        ? await fetchFilesByParams(query)
-        : await fetchFolderFiles(props.folderId, query);
+        ? await fetchFilesByParams(query, MODAL_FILE_PAGE_SIZE)
+        : await fetchFolderFiles(props.folderId, query, MODAL_FILE_PAGE_SIZE);
 
     // Смена вида или поисковой строки могла запустить запрос в другой области.
     if (request !== filesRequest) return true;

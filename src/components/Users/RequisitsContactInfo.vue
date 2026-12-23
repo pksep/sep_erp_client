@@ -47,9 +47,9 @@
           v-model="workPhone"
           class="requisits-contact-info__row-input secondary"
           data-testid="UsersBlock-WorkPhone-Input"
+          placeholder="Введите номер"
           :aria-label="$tt('staff.requisites', WORK_PHONE_KEY)"
           :type="TextFieldEnum.tel"
-          placeholder="Введите номер"
           @input.capture="maskWorkPhoneInput($event, workPhone)"
         />
       </template>

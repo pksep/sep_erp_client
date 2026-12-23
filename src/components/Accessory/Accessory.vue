@@ -47,8 +47,8 @@
                   <YTableTh
                     v-if="column.title !== '№'"
                     class="table-yui-kit__th"
-                    :data-tour-id="`Accessory-Column-${column.data}`"
                     :data-testid="`${props.dataTestid}-Thead-Cell${inx}`"
+                    :data-tour-id="`Accessory-Column-${column.data}`"
                   >
                     {{ column.title }}
                   </YTableTh>

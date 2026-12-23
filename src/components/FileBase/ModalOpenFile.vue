@@ -32,6 +32,7 @@
           data-tour-id="ModalOpenFile-Button-Otkryt-1"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-OpenButton`"
+          :disabled="!canOpen"
           @click="handleOpen(state.urlImg)"
         >
           Открыть
@@ -41,6 +42,7 @@
           data-tour-id="ModalOpenFile-Button-Skachat-2"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
+          :disabled="!isFileReady"
           @click="handleDownload(state.fileName)"
         >
           <template v-slot:left-icon>
@@ -53,7 +55,7 @@
           data-tour-id="ModalOpenFile-Button-Pechat-3"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
-          :disabled="isCanPrint"
+          :disabled="!canPrint"
           @click="printDocument(state.urlImg)"
         >
           <template v-slot:left-icon>
@@ -64,17 +66,34 @@
       </div>
 
       <YPicture
+        v-if="!state.isFetchError"
         class="file-modal__content__picture"
         data-tour-id="ModalOpenFile-Preview"
         :alt="state.name"
         :caption="
-          state.typeFile?.get != 'img' ? `.${state.typeFile?.name}` : null
+          state.typeFile && state.typeFile.get !== 'img'
+            ? `.${state.typeFile.name}`
+            : null
         "
         :data-testid="`${props.dataTestid}-Buttons-Pictire`"
         :type="state.typeFile?.get"
         :url="state.urlImg"
         @click="handleClickOnItem"
       />
+      <div
+        v-else
+        class="file-modal__content__picture file-modal__content__picture_error"
+        :data-testid="`${props.dataTestid}-PreviewError`"
+      >
+        <span>{{ FILE_LOAD_ERROR_MESSAGE }}</span>
+        <YButton
+          size="small"
+          :data-testid="`${props.dataTestid}-RetryLoadButton`"
+          @click="setState"
+        >
+          Повторить загрузку
+        </YButton>
+      </div>
 
       <div
         class="file-modal__content__file-name"
@@ -90,7 +109,7 @@
           data-tour-id="ModalOpenFile-FileName"
           :data-testid="`${props.dataTestid}-FileContent-Content`"
         >
-          {{ state.name + '.' + (state?.typeFile?.name || '') }}
+          {{ fullName || '—' }}
         </span>
       </div>
 
@@ -173,7 +192,7 @@
               v-if="!state.isEdit"
               :data-testid="`${props.dataTestid}-ParametersFile-Name`"
             >
-              {{ state.name + '.' + state.typeFile?.name || '' }}
+              {{ fullName || '—' }}
             </span>
             <YInput
               v-else
@@ -398,9 +417,10 @@ import { modalOpenFileTour } from './modal-open-file.tour';
  */
 
 import print from 'print-js';
-import { computed, nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
+import type { ModelDocuments } from '@pksep/zod-shared';
 import {
   IModalOpenFileEmit,
   IModalOpenFileProps
@@ -408,10 +428,9 @@ import {
 import { photoPreloadUrl } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
-import { isAbortError, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
-import { watch } from 'vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import useFile from '@/extensions/file/use-file';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -432,9 +451,11 @@ const props = withDefaults(defineProps<IModalOpenFileProps>(), {
 });
 
 const printableFormats = ['jpg', 'png', 'jpeg', 'webp', 'svg', 'pdf'];
+const FILE_LOAD_ERROR_MESSAGE = 'Не удалось загрузить файл.';
 const emit = defineEmits<IModalOpenFileEmit>();
 
 const defaultOptionResponsible = ref(null);
+let fileLoadRequest = 0;
 
 const state = reactive({
   loader: false,
@@ -448,7 +469,6 @@ const state = reactive({
     [FileType.SD]: 'Сопутствующие документы (тип СД)'
   },
   urlImg: '',
-  requestUrl: '',
   typeFile: null,
   fileIncrement: 0,
   isEdit: false,
@@ -476,11 +496,16 @@ const state = reactive({
   fileName: ''
 });
 
-const isCanPrint = computed(
-  () => state.typeFile?.name && !printableFormats.includes(state.typeFile.name)
+const isFileReady = computed(() => Boolean(props.open && state.urlImg));
+
+const canPrint = computed(
+  () =>
+    isFileReady.value && printableFormats.includes(state.typeFile?.name ?? '')
 );
 
-const fullName = computed(() => state.name + '.' + state.typeFile.name);
+const fullName = computed(() =>
+  state.typeFile?.name ? `${state.name}.${state.typeFile.name}` : state.name
+);
 
 const checkUniqueName = debounce(async (): Promise<void> => {
   const id = Number(await checkNameUniq(fullName.value));
@@ -493,7 +518,7 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickOnItem = (): void => {
-  state.isShowSliderModal = true;
+  if (isFileReady.value) state.isShowSliderModal = true;
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
@@ -504,8 +529,8 @@ const selectUser = (val: string): void => {
     state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
-const showDocs = file => {
-  if (!file) return 0;
+/** Подготавливает тип файла для предпросмотра и скачивания. */
+const showDocs = (file: Pick<ModelDocuments, 'name' | 'path'>): void => {
   photoPreloadUrl(
     file,
     res => {
@@ -515,15 +540,10 @@ const showDocs = file => {
   );
 
   state.fileName = file.path;
-
-  state.requestUrl = file.path;
 };
 
 const handleOpen = (url: string): void => {
-  if (!url) {
-    showMessage('', 'Нет ссылки на документ', 'w');
-    return;
-  }
+  if (!canOpen.value) return;
 
   if (state.typeFile?.get !== 'img') {
     window.open(url, '_blank');
@@ -549,6 +569,8 @@ const handleOpen = (url: string): void => {
 };
 
 const handleDownload = async (fileName: string): Promise<void> => {
+  if (!isFileReady.value) return;
+
   try {
     await downloadFile(fileName, fullName.value);
   } catch (error) {
@@ -563,6 +585,7 @@ const handleCancelEdit = () => {
 };
 
 const closeModal = (): void => {
+  fileLoadRequest++;
   state.isShowSliderModal = false;
 
   nextTick(() => {
@@ -648,18 +671,9 @@ const getExpectedFileType = (): 'img' | 'pdf' | undefined => {
   return undefined;
 };
 
-const loadFile = async (): Promise<void> => {
-  if (!state.requestUrl) return;
-
-  // Проверяем, что backend вернул ожидаемый контент для превью.
-  const response = await getLoadFile(state.requestUrl, getExpectedFileType());
-
-  if (response === null) {
-    state.urlImg = '';
-  } else {
-    state.urlImg = response;
-  }
-};
+const canOpen = computed(
+  () => isFileReady.value && getExpectedFileType() !== undefined
+);
 
 /**
  * Возвращает id документа из пропса `parametrs`.
@@ -679,9 +693,11 @@ const getDocumentId = (): number | null => {
 };
 
 /**
- * Заполняет состояние карточки файла данными документа.
+ * Заполняет карточку и открывает действия после проверки доступности файла.
  */
 const setState = async (): Promise<void> => {
+  reset();
+  const request = fileLoadRequest;
   const id = getDocumentId();
 
   if (!id) {
@@ -689,17 +705,15 @@ const setState = async (): Promise<void> => {
     return;
   }
 
-  // Сбрасываем ошибку перед повторной загрузкой.
-  state.isFetchError = false;
   try {
-    let file;
-
     // В режиме редактирования используем уже загруженную модель без повторного запроса.
-    if (props.parametrs.type_open_modal == 'edit') {
-      file = props.parametrs;
-    } else {
-      file = await fetchFileById(id);
-    }
+    const file =
+      props.parametrs?.type_open_modal === 'edit'
+        ? props.parametrs
+        : await fetchFileById(id);
+
+    if (request !== fileLoadRequest) return;
+    if (!file?.name || !file.path) throw new Error(FILE_LOAD_ERROR_MESSAGE);
 
     state.typeDocument = state.fileTypeMap[file.type];
     state.description = file.description;
@@ -721,39 +735,42 @@ const setState = async (): Promise<void> => {
 
     state.accessory = file;
     await usersStore.getAllUsers({ light: true, checkedCache: false });
+    if (request !== fileLoadRequest) return;
+
     defaultOptionResponsible.value = state.getUsers.find(
       val => val.id === state.responsibleUserId
     )?.login;
 
-    if (!Array.isArray(file)) {
-      showDocs(file);
-    } else {
-      showDocs(file[0]);
-    }
+    showDocs(file);
+    const url = await getLoadFile(file.path, getExpectedFileType());
+    if (request !== fileLoadRequest) return;
+    if (!url) throw new Error(FILE_LOAD_ERROR_MESSAGE);
 
-    await loadFile();
+    state.urlImg = url;
   } catch (error) {
-    // Отменённый запрос не отображаем как ошибку.
-    if (isAbortError(error)) return;
+    // Поздний результат предыдущего открытия не влияет на текущую карточку.
+    if (request !== fileLoadRequest) return;
+
     state.isFetchError = true;
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-    throw error;
+    const message = isClientError(error) ? error.message : '';
+    showMessage('', message || FILE_LOAD_ERROR_MESSAGE, 'e');
   }
 };
 
+/** Сбрасывает готовность и отменяет применение ответов предыдущей загрузки. */
 const reset = (): void => {
-  // Сбрасываем ошибку основной загрузки файла.
+  fileLoadRequest++;
   state.isFetchError = false;
   state.urlImg = '';
-  state.requestUrl = '';
   state.name = '';
   state.typeFile = null;
   state.fileName = '';
   state.id = null;
 };
+
+onBeforeUnmount((): void => {
+  fileLoadRequest++;
+});
 
 watch(
   () => props.open,
@@ -933,6 +950,14 @@ section.file-modal__content {
   display: flex;
   justify-content: center;
   margin: 0;
+}
+
+.file-modal__content__picture_error {
+  align-items: center;
+  flex-direction: column;
+  gap: 15px;
+  background-color: var(--surface-overlay);
+  border-radius: 15px;
 }
 
 :deep(fieldset.input-yui-kit) {

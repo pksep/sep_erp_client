@@ -142,10 +142,9 @@ const useDocuments = () => {
   const fetchFolderFiles = async (
     id: number,
     data: QueryPaginationDtoType,
-    pageSize?: number
+    pageSize: number
   ): Promise<IPaginationReturnData<ModelDocuments>> => {
-    const path = `/documents/folders/${id}/files`;
-    const url = pageSize === undefined ? path : `${path}?pageSize=${pageSize}`;
+    const url = `/documents/folders/${id}/files?pageSize=${pageSize}`;
     const response = await serverApi.post<
       IPaginationReturnData<ModelDocuments>
     >(url, data, {
@@ -258,16 +257,14 @@ const useDocuments = () => {
   /**
    * Получает список документов по параметрам пагинации и фильтрации.
    * @param data параметры пагинации и фильтрации документов
+   * @param pageSize количество документов на странице
    */
   const fetchFilesByParams = async (
     data: QueryPaginationDtoType,
-    pageSize?: number
+    pageSize: number
   ): Promise<IPaginationReturnData<ModelDocuments> | null> => {
     // Запрашиваем документы по параметрам через общий API-клиент проекта.
-    const url =
-      pageSize === undefined
-        ? '/documents/param'
-        : `/documents/param?pageSize=${pageSize}`;
+    const url = `/documents/param?pageSize=${pageSize}`;
     const res = await serverApi.post(url, data, {
       parsed: true
     });
@@ -279,12 +276,9 @@ const useDocuments = () => {
   /** Получает документы из общего архива без доступа к обычной базе файлов. */
   const fetchArchiveFiles = async (
     data: QueryPaginationDtoType,
-    pageSize?: number
+    pageSize: number
   ): Promise<IPaginationReturnData<ModelDocuments> | null> => {
-    const path =
-      pageSize === undefined
-        ? '/documents/archive'
-        : `/documents/archive?pageSize=${pageSize}`;
+    const path = `/documents/archive?pageSize=${pageSize}`;
 
     return serverApi.post(path, data, {
       parsed: true

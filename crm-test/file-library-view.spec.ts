@@ -1294,29 +1294,45 @@ describe('File library display modes', () => {
     ).toContain('вернуть из архива');
   });
 
-  it('keeps the table and checkbox column in the existing modal picker', async (): Promise<void> => {
-    const { router } = await page();
-    const window = mount(FileWindow, {
-      props: { inModal: true, viewMode: 'grid' },
-      global: {
-        plugins: [permissions(), router],
-        directives: { permissionDisabled: vPermissionDisabled },
-        mocks: { $tt: (key: string): string => key },
-        stubs: { teleport: true }
+  it.each([undefined, 7])(
+    'keeps the modal table and sends its page size for folder %s',
+    async (folderId): Promise<void> => {
+      const { router } = await page();
+      const window = mount(FileWindow, {
+        props: { inModal: true, viewMode: 'grid', folderId },
+        global: {
+          plugins: [permissions(), router],
+          directives: { permissionDisabled: vPermissionDisabled },
+          mocks: { $tt: (key: string): string => key },
+          stubs: { teleport: true }
+        }
+      });
+      await flushPromises();
+      expect(window.findComponent(FileImageList).exists()).toBe(false);
+      expect(
+        window.get('[data-testid="FileWindow-Table-Wrapper"]').isVisible()
+      ).toBe(true);
+      expect(
+        window.find('[data-testid="FileWindow-Table-Thead-Checkbox"]').exists()
+      ).toBe(true);
+
+      const query = {
+        page: 0,
+        searchString: '',
+        filterOptions: { category: null, typeFile: null }
+      };
+
+      if (folderId === undefined) {
+        expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(query, 250);
+      } else {
+        expect(api.fetchFolderFiles).toHaveBeenLastCalledWith(
+          folderId,
+          query,
+          250
+        );
       }
-    });
-    await flushPromises();
-    expect(window.findComponent(FileImageList).exists()).toBe(false);
-    expect(
-      window.get('[data-testid="FileWindow-Table-Wrapper"]').isVisible()
-    ).toBe(true);
-    expect(
-      window.find('[data-testid="FileWindow-Table-Thead-Checkbox"]').exists()
-    ).toBe(true);
-    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ rootOnly: true })
-    );
-  });
+    }
+  );
 });
 
 describe('File library search scope', (): void => {
@@ -2691,6 +2707,46 @@ describe('File card quick share', (): void => {
 });
 
 describe('File upload destination', (): void => {
+  it.each(['load', 'error'])(
+    'keeps the settled PDF preview after name validation (%s)',
+    async (previewEvent): Promise<void> => {
+      const nameCheck = Promise.withResolvers<number>();
+      api.checkNameUniq
+        .mockResolvedValueOnce(0)
+        .mockReturnValueOnce(nameCheck.promise);
+      const wrapper = mount(ModalAddFile, {
+        props: {
+          open: true,
+          parametrs: [
+            new File(['pdf'], 'Чертёж.pdf', { type: 'application/pdf' })
+          ]
+        },
+        global: {
+          directives: { permissionDisabled: vPermissionDisabled },
+          stubs: { YPdfPreview: true, YSliderModal: true }
+        }
+      });
+      await flushPromises();
+
+      const previewSelector = '[data-tour-id="ModalAddFile-Preview"]';
+      const preview = wrapper.getComponent(previewSelector);
+      expect(wrapper.find('.basefile__loader').exists()).toBe(true);
+      preview.vm.$emit(previewEvent);
+      await flushPromises();
+      expect(wrapper.find('.basefile__loader').exists()).toBe(false);
+
+      await vi.waitFor((): void => {
+        expect(api.checkNameUniq).toHaveBeenCalledTimes(2);
+      });
+      nameCheck.resolve(0);
+      await flushPromises();
+
+      expect(wrapper.text()).not.toContain('Такое наименование уже существует');
+      expect(wrapper.getComponent(previewSelector).vm).toBe(preview.vm);
+      expect(wrapper.find('.basefile__loader').exists()).toBe(false);
+    }
+  );
+
   /** Выбирает изображение через настоящий загрузчик и ждёт подготовки формы. */
   async function selectImage(wrapper: ReturnType<typeof mount>): Promise<void> {
     const picker = wrapper.get('[data-testid$="-FilePicker"]');
