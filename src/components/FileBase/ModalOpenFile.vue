@@ -32,7 +32,7 @@
           data-tour-id="ModalOpenFile-Button-Otkryt-1"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-OpenButton`"
-          :disabled="!isFileReady"
+          :disabled="!canOpen"
           @click="handleOpen(state.urlImg)"
         >
           Открыть
@@ -543,10 +543,7 @@ const showDocs = (file: Pick<ModelDocuments, 'name' | 'path'>): void => {
 };
 
 const handleOpen = (url: string): void => {
-  if (!url) {
-    showMessage('', 'Нет ссылки на документ', 'w');
-    return;
-  }
+  if (!canOpen.value) return;
 
   if (state.typeFile?.get !== 'img') {
     window.open(url, '_blank');
@@ -673,6 +670,10 @@ const getExpectedFileType = (): 'img' | 'pdf' | undefined => {
 
   return undefined;
 };
+
+const canOpen = computed(
+  () => isFileReady.value && getExpectedFileType() !== undefined
+);
 
 /**
  * Возвращает id документа из пропса `parametrs`.

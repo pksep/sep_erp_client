@@ -101,25 +101,40 @@ describe('File card actions', (): void => {
     expect(mocks.showMessage).not.toHaveBeenCalled();
   });
 
-  it('keeps printing disabled for unsupported formats', async (): Promise<void> => {
-    mocks.fetchFileById.mockResolvedValueOnce({
-      ...file,
-      name: 'Чертёж.dxf',
-      path: 'drawing.dxf'
-    });
-    const wrapper = openCard();
+  it.each(['dxf', 'mp4'])(
+    'allows downloading %s while opening and printing are disabled',
+    async (extension): Promise<void> => {
+      mocks.fetchFileById.mockResolvedValueOnce({
+        ...file,
+        name: `Чертёж.${extension}`,
+        path: `drawing.${extension}`
+      });
+      const wrapper = openCard();
+      await flushPromises();
 
+      expect(
+        fileActions.map(
+          action =>
+            wrapper.get<HTMLButtonElement>(
+              `[data-testid="ModalOpenFile-Buttons-${action}"]`
+            ).element.disabled
+        )
+      ).toEqual([true, false, true]);
+    }
+  );
+
+  it('enables opening a verified image', async (): Promise<void> => {
+    const image = { ...file, name: 'Чертёж.PNG', path: 'drawing.png' };
+    mocks.fetchFileById.mockResolvedValueOnce(image);
+    const wrapper = openCard();
     await flushPromises();
+
+    expect(mocks.getLoadFile).toHaveBeenCalledWith(image.path, 'img');
     expect(
       wrapper.get<HTMLButtonElement>(
         '[data-testid="ModalOpenFile-Buttons-OpenButton"]'
       ).element.disabled
     ).toBe(false);
-    expect(
-      wrapper.get<HTMLButtonElement>(
-        '[data-testid="ModalOpenFile-Buttons-PrintButton"]'
-      ).element.disabled
-    ).toBe(true);
   });
 
   it.each([
