@@ -34,6 +34,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
   const {
     state: stateDilveryTable,
     addDeliveryItem,
+    getDeliveryItem,
     deleteDeliveryItem,
     replacementDeliveryItem
   } = useDeliverChoosedTable(date);
@@ -179,7 +180,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
         ? fetchNewMaterialDeficitDelivery
         : fetchNewDeliveries;
       const delivery = await createDeliveryRequest({
-        materialPurchaseRequestId: options.getMaterialPurchaseRequestId?.(),
+        materialPurchaseRequestIds: options.getMaterialPurchaseRequestIds?.(),
         count: totalAmount.value,
         dateShipments: getUTCDate(date.value).toString(),
         positions,
@@ -389,6 +390,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     unmountClearProvider,
     unmountChangeProvider,
     addDeliveryItem,
+    getDeliveryItem,
     deleteDeliveryItem,
     resetForm,
     replacementDeliveryItem,

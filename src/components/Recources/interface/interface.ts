@@ -68,6 +68,7 @@ export interface IRecourcesRepresintationProps extends IDataTestidProp {
   isShowEntity?: boolean;
   type?: 'default' | 'contrast';
   switchesType?: EnumEntityDeliveryItem[];
+  hideEntityTypeSwitch?: boolean;
   selectedType?: string;
   selectedSubtype?: string;
   selectedTypeId?: number;

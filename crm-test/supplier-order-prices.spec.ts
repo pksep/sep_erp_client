@@ -4,7 +4,9 @@ import { defineComponent, h } from 'vue';
 import { EnumEntityDeliveryItem, type ModelMaterial } from '@pksep/zod-shared';
 import type { IDeliveryItem } from '@/components/Delivery/interface';
 import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
+import { getMaterialPurchaseAttachment } from '@/api/material-purchase-requests';
 
 const requests = vi.hoisted(() => ({
   fetchNewDeliveries: vi.fn().mockResolvedValue({ id: 33 }),
@@ -19,6 +21,13 @@ const requests = vi.hoisted(() => ({
 }));
 
 vi.mock('@/api/delivery', () => ({ default: () => requests }));
+vi.mock('@/api/material-purchase-requests', () => ({
+  getMaterialPurchaseAttachment: vi.fn(),
+  listMaterialPurchaseRequests: vi.fn()
+}));
+vi.mock('@/stores/permissions', () => ({
+  usePermissionsStore: () => ({ canRequirement: () => true })
+}));
 
 vi.mock('@/stores/edizm', async () => {
   const { ref } = await import('vue');
@@ -30,7 +39,8 @@ vi.mock('@/stores/edizm', async () => {
           name: 'Quantitative units',
           edizm: [{ id: 1, short_name: 'pcs' }]
         }
-      ])
+      ]),
+      getAllTypeEdizm: vi.fn()
     })
   };
 });
@@ -63,6 +73,124 @@ const mountOptions = {
     directives: { 'permission-disabled': () => {} }
   }
 };
+
+it('прикрепляет заявки при открытии и из формы заказа, добавляя их количества', async (): Promise<void> => {
+  const material = {
+    id: 21,
+    name: 'Монитор',
+    ban: false,
+    units_measurement: [{ unitTypeId: 1, convertRate: 1, isBase: true }]
+  };
+  const summary = (id: number) => ({
+    id,
+    name: `Заявка №${id}`,
+    createdAt: '2026-12-22T09:00:00Z',
+    updatedAt: '2026-12-22T09:00:00Z'
+  });
+  const firstAttachment = {
+    requests: [summary(1)],
+    materials: [{ ...material, quantity: 3 }]
+  };
+  let releaseAttachment: (() => void) | undefined;
+  vi.mocked(getMaterialPurchaseAttachment)
+    .mockImplementationOnce(() =>
+      new Promise<void>(resolve => {
+        releaseAttachment = resolve;
+      }).then(() => firstAttachment)
+    )
+    .mockRejectedValueOnce(new Error('Не удалось загрузить заявку'))
+    .mockResolvedValueOnce({
+      requests: [summary(2)],
+      materials: [{ ...material, quantity: 4 }]
+    })
+    .mockResolvedValueOnce(firstAttachment);
+
+  const wrapper = mount(ModalAddProviderOrderSupply, {
+    props: { open: true },
+    global: {
+      directives: mountOptions.global.directives,
+      stubs: {
+        TemplateItemModal: {
+          name: 'TemplateItemModal',
+          props: ['loader'],
+          template: '<main><slot name="title"/><slot/></main>'
+        },
+        BaseModal: {
+          props: ['open'],
+          template: '<section v-if="open"><slot/></section>'
+        },
+        FilterSelect: true,
+        RecourcesRepresintation: true,
+        DeliveryChoosedTable: true,
+        MaterialPurchaseRequestPicker: true,
+        YCalendar: true,
+        YInput: true,
+        YInputNumber: true,
+        YButton: { template: '<button><slot/></button>' }
+      }
+    }
+  });
+
+  const catalog = wrapper.getComponent({ name: 'RecourcesRepresintation' }).vm.$
+    .uid;
+  const attach = wrapper
+    .findAll('button')
+    .find(button => button.text() === 'Прикрепить заявку');
+  await attach?.trigger('click');
+  const picker = wrapper.getComponent({
+    name: 'MaterialPurchaseRequestPicker'
+  });
+  picker.vm.$emit('attach', [1]);
+  await wrapper.vm.$nextTick();
+  expect(picker.props('busy')).toBe(true);
+  expect(
+    wrapper.getComponent({ name: 'TemplateItemModal' }).props('loader')
+  ).toBe(false);
+  releaseAttachment?.();
+  await flushPromises();
+
+  expect(
+    wrapper.getComponent({ name: 'RecourcesRepresintation' }).vm.$.uid
+  ).toBe(catalog);
+  expect(
+    wrapper.findComponent({ name: 'MaterialPurchaseRequestPicker' }).exists()
+  ).toBe(false);
+  const table = wrapper.getComponent(DeliveryChoosedTable);
+  expect(table.props('items')).toMatchObject([{ entityId: 21, quantity: 3 }]);
+  expect(
+    wrapper.get('[data-testid="SupplierOrder-AttachedRequests"]').text()
+  ).toContain('№1 · Заявка №1');
+  await attach?.trigger('click');
+  wrapper
+    .getComponent({ name: 'MaterialPurchaseRequestPicker' })
+    .vm.$emit('attach', [1, 2]);
+  await flushPromises();
+  const retryPicker = wrapper.getComponent({
+    name: 'MaterialPurchaseRequestPicker'
+  });
+  expect(retryPicker.props('attachmentError')).toBe(
+    'Не удалось загрузить заявку'
+  );
+  expect(table.props('items')).toMatchObject([{ entityId: 21, quantity: 3 }]);
+  retryPicker.vm.$emit('attach', [1, 2]);
+  await flushPromises();
+
+  expect(getMaterialPurchaseAttachment).toHaveBeenNthCalledWith(3, [2]);
+  expect(table.props('items')).toMatchObject([{ entityId: 21, quantity: 7 }]);
+  expect(
+    wrapper
+      .findAll('[data-testid="SupplierOrder-AttachedRequests"] li')
+      .map(item => item.text())
+  ).toEqual(['№1 · Заявка №1', '№2 · Заявка №2']);
+
+  await wrapper.setProps({ open: false, purchaseRequestIds: [1] });
+  await wrapper.setProps({ open: true });
+  await flushPromises();
+  expect(getMaterialPurchaseAttachment).toHaveBeenNthCalledWith(4, [1]);
+  expect(
+    wrapper.getComponent(DeliveryChoosedTable).props('items')
+  ).toMatchObject([{ entityId: 21, quantity: 3 }]);
+});
 
 describe('Суммы при создании заказа поставщика', () => {
   it('подставляет сохранённую себестоимость из каталога и списка дефицита', async (): Promise<void> => {

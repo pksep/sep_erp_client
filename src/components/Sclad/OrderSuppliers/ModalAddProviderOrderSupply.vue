@@ -19,12 +19,7 @@
     @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
-    <template #title>
-      Создание заказа поставщика
-      <template v-if="props.purchaseSeed">
-        по заявке №{{ props.purchaseSeed.requestId }}</template
-      >
-    </template>
+    <template #title>Создание заказа поставщика</template>
 
     <div
       class="modal-add-provider-order-supply__header"
@@ -135,6 +130,44 @@
     </div>
 
     <div
+      v-if="canAttachRequests"
+      class="modal-add-provider-order-supply__requests-bar"
+    >
+      <div class="modal-add-provider-order-supply__request-actions">
+        <YButton
+          size="small"
+          type="outline"
+          :disabled="state.loader || isAttachingRequests"
+          @click="openRequestPicker"
+        >
+          Прикрепить заявку
+        </YButton>
+        <YButton
+          v-if="pendingRequestIds.length"
+          size="small"
+          type="outline"
+          :disabled="state.loader || isAttachingRequests"
+          @click="attachRequests(pendingRequestIds)"
+        >
+          Повторить загрузку выбранных заявок
+        </YButton>
+      </div>
+      <div v-if="attachedRequests.length">
+        <h3 class="modal-add-provider-order-supply__requests-title">
+          Прикреплённые заявки
+        </h3>
+        <ul
+          class="modal-add-provider-order-supply__requests"
+          data-testid="SupplierOrder-AttachedRequests"
+        >
+          <li v-for="request in attachedRequests" :key="request.id">
+            №{{ request.id }} · {{ request.name }}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
       class="modal-add-provider-order-supply__block"
       :data-testid="`${props.dataTestid}-BaseEntity`"
     >
@@ -154,11 +187,10 @@
           :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block`"
         >
           <RecourcesRepresintation
-            :key="props.purchaseSeed ? 'purchase-request' : 'regular-order'"
             class="modal-add-provider-order-supply__recources"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
             :hiden-ids="selectedItem"
-            :switches-type
+            :switches-type="attachedIds.length ? materialTypes : switchesType"
             @unmount-select="unmountSelectItem"
           />
 
@@ -206,11 +238,31 @@
       @change="unmountChangeProvider"
       @unmount="unmountCloseModal"
     />
+
+    <BaseModal
+      data-testid="SupplierOrder-PurchaseRequestPicker"
+      width="560px"
+      :no-close="isAttachingRequests"
+      :open="showRequestPicker"
+      @unmount-close="showRequestPicker = false"
+    >
+      <MaterialPurchaseRequestPicker
+        v-if="showRequestPicker"
+        :attached-ids="attachedIds"
+        :attachment-error="attachmentError"
+        :busy="isAttachingRequests"
+        @attach="attachRequests"
+        @cancel="showRequestPicker = false"
+      />
+    </BaseModal>
   </TemplateItemModal>
 </template>
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import { getMaterialPurchaseAttachment } from '@/api/material-purchase-requests';
+import type { IMaterialPurchaseRequestSummary } from '@/api/interface/material-purchase-request.interface';
+import MaterialPurchaseRequestPicker from '@/components/Sclad/MaterialPurchaseRequests/MaterialPurchaseRequestPicker.vue';
 import { modalAddProviderOrderSupplyTour } from './modal-add-provider-order-supply.tour';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue';
@@ -223,13 +275,21 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
 import { useEdizmStore } from '@/stores/edizm';
 import { usePermissionsStore } from '@/stores/permissions';
-import { COMPANIES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { showMessage } from '@/utils';
-import { EnumCompanyType } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import {
+  calculateByMeasurementRate,
+  EnumCompanyType,
+  EnumEntityDeliveryItem
+} from '@pksep/zod-shared';
+import { computed, reactive, ref, watch } from 'vue';
 
 defineOptions({
   name: 'ModalAddProviderOrderSupply'
@@ -242,6 +302,23 @@ const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
 const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
 const permissionsStore = usePermissionsStore();
 const edizmStore = useEdizmStore();
+const attachedRequests = ref<IMaterialPurchaseRequestSummary[]>([]);
+const attachedIds = computed(() => attachedRequests.value.map(item => item.id));
+const pendingRequestIds = computed(() =>
+  (props.purchaseRequestIds ?? []).filter(id => !attachedIds.value.includes(id))
+);
+const showRequestPicker = ref(false);
+const isAttachingRequests = ref(false);
+const attachmentError = ref('');
+const materialTypes = [EnumEntityDeliveryItem.material];
+const canAttachRequests = computed(
+  () =>
+    !props.isMaterialDeficitOrder &&
+    permissionsStore.canRequirement(
+      WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create
+    )
+);
+let openingRevision = 0;
 
 const {
   state: stateForm,
@@ -253,6 +330,7 @@ const {
   unmountClearProvider,
   unmountChangeProvider,
   addDeliveryItem,
+  getDeliveryItem,
   deleteDeliveryItem: unmountDeleteDeliver,
   resetForm,
   replacementDeliveryItem: unmountReplacementDeliveryItem,
@@ -262,23 +340,36 @@ const {
   totalAmount
 } = useDeliverySupplyForm({
   isMaterialDeficitOrder: props.isMaterialDeficitOrder,
-  getMaterialPurchaseRequestId: () => props.purchaseSeed?.requestId
+  getMaterialPurchaseRequestIds: () =>
+    attachedIds.value.length ? attachedIds.value : undefined
 });
 
-const isCanChoose = computed(() => Boolean(state.selectedItem));
+const isCanChoose = computed(
+  () =>
+    Boolean(state.selectedItem) && !state.loader && !isAttachingRequests.value
+);
 
 const isCanSave = computed(
   () =>
     stateForm.company &&
     stateDilveryTable.items.length &&
+    !state.loader &&
+    !isAttachingRequests.value &&
+    !pendingRequestIds.value.length &&
     !isLoadingPrices.value
 );
 
 const formattedTotalAmount = computed(() => totalAmount.value.toFixed(2));
 
-const selectedItem = computed(() =>
-  stateDilveryTable.items.map(item => item.entityId)
-);
+const selectedItem = computed<number[]>(previous => {
+  const ids = stateDilveryTable.items.map(item => item.entityId);
+
+  // Изменение количества не меняет состав исключённых позиций каталога.
+  return previous?.length === ids.length &&
+    ids.every((id, index) => id === previous[index])
+    ? previous
+    : ids;
+});
 
 const state = reactive<{
   isShowProvidersModal: boolean;
@@ -321,6 +412,8 @@ watch(
 );
 
 const handleChoose = (): void => {
+  if (!isCanChoose.value) return;
+
   if (state.selectedItem) addDeliveryItem(state.selectedItem);
   state.selectedItem = null;
 };
@@ -335,6 +428,8 @@ const handleClickProviders = (): void => {
 };
 
 const handleCreateSupply = async (): Promise<void> => {
+  if (!isCanSave.value) return;
+
   state.loader = true;
   try {
     const res = await createDelivery();
@@ -362,55 +457,134 @@ const initParentSelectedItems = (): void => {
   }
 };
 
+/** Открывает выбор заявок для новой попытки прикрепления. */
+function openRequestPicker(): void {
+  attachmentError.value = '';
+  showRequestPicker.value = true;
+}
+
+/** Показывает ошибку в том окне, из которого началось прикрепление. */
+function reportAttachmentError(message: string): void {
+  if (showRequestPicker.value) {
+    attachmentError.value = message;
+    return;
+  }
+
+  showMessage('', message, 'w');
+}
+
+/** Добавляет заявки одной операцией и суммирует материалы в единицах строки заказа. */
+async function attachRequests(ids: number[]): Promise<void> {
+  const requestIds = ids.filter(id => !attachedIds.value.includes(id));
+  if (
+    !requestIds.length ||
+    state.loader ||
+    isAttachingRequests.value ||
+    !props.open ||
+    !canAttachRequests.value
+  )
+    return;
+
+  if (attachedIds.value.length + requestIds.length > 200) {
+    reportAttachmentError('К заказу можно прикрепить до 200 заявок');
+    return;
+  }
+
+  if (
+    stateDilveryTable.items.some(
+      item => item.type !== EnumEntityDeliveryItem.material
+    )
+  ) {
+    reportAttachmentError(
+      'Перед прикреплением заявки уберите из заказа позиции, которые не относятся к материалам'
+    );
+    return;
+  }
+
+  const revision = openingRevision;
+  attachmentError.value = '';
+  isAttachingRequests.value = true;
+
+  try {
+    const attachment = await getMaterialPurchaseAttachment(requestIds);
+    if (!edizmStore.allTypeEdizm.length) await edizmStore.getAllTypeEdizm();
+    if (revision !== openingRevision || !props.open) return;
+
+    const existing = new Map(
+      stateDilveryTable.items.map(item => [item.entityId, item])
+    );
+    const lines = attachment.materials.map(material => {
+      const proposed = getDeliveryItem({
+        ...material,
+        myQuantity: material.quantity
+      });
+      const current = existing.get(material.id);
+      if (!current) return proposed;
+
+      const units = current.unitsMeasurement ?? [];
+      const quantity =
+        current.unitId === proposed.unitId
+          ? material.quantity
+          : (material.quantity *
+              calculateByMeasurementRate(units, current.unitId)) /
+            calculateByMeasurementRate(units, proposed.unitId);
+      const total = Number(current.quantity) + quantity;
+      if (!Number.isInteger(total) || total < 1 || total > 2147483647) {
+        throw new Error(
+          `Не удалось сложить количество материала «${material.name}» в выбранной единице измерения`
+        );
+      }
+
+      return { ...current, quantity: total };
+    });
+
+    for (const line of lines) existing.set(line.entityId, line);
+    stateDilveryTable.items = [...existing.values()];
+    if (
+      state.selectedItem &&
+      (!('units_measurement' in state.selectedItem) ||
+        existing.has(state.selectedItem.id))
+    ) {
+      state.selectedItem = null;
+    }
+    attachedRequests.value.push(...attachment.requests);
+    showRequestPicker.value = false;
+  } catch (error) {
+    if (revision === openingRevision && props.open) {
+      reportAttachmentError(
+        error instanceof Error ? error.message : 'Не удалось прикрепить заявки'
+      );
+    }
+  } finally {
+    if (revision === openingRevision) isAttachingRequests.value = false;
+  }
+}
+
 watch(
   () => props.open,
-  async (open, _, onCleanup): Promise<void> => {
+  (open): void => {
+    openingRevision += 1;
     state.isShowProvidersModal = false;
     state.selectedItem = null;
     state.loader = false;
+    isAttachingRequests.value = false;
+    showRequestPicker.value = false;
+    attachedRequests.value = [];
     resetForm();
 
     if (open && !props.selectedItems?.length) stateDilveryTable.items = [];
 
-    if (open && props.purchaseSeed) {
-      const { company, materials } = props.purchaseSeed;
-      let active = true;
-      onCleanup(() => {
-        active = false;
-      });
-
-      // Общая таблица позиций использует ЕИ из справочника при добавлении.
-      try {
-        if (!edizmStore.allTypeEdizm.length) {
-          state.loader = true;
-          await edizmStore.getAllTypeEdizm();
-        }
-
-        if (!active) return;
-
-        if (company) unmountChangeProvider(company);
-        materials.forEach(item => addDeliveryItem({ ...item, myQuantity: 1 }));
-      } catch {
-        if (active) {
-          stateDilveryTable.items = [];
-          showMessage('', 'Не удалось перенести материалы заявки', 'w');
-        }
-      } finally {
-        if (active) state.loader = false;
-      }
-
-      return;
-    }
-
-    if (props?.selectedItems?.length) {
+    if (props.selectedItems?.length) {
       stateDilveryTable.items = stateDilveryTable.items.filter(item =>
         props.selectedItems.find(i => i.id === item.entityId)
       );
     }
+
+    if (open && props.purchaseRequestIds?.length) {
+      void attachRequests(props.purchaseRequestIds);
+    }
   },
-  {
-    immediate: true
-  }
+  { immediate: true }
 );
 
 const { startThisTour } = useTour(
@@ -420,6 +594,38 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-add-provider-order-supply__request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-add-provider-order-supply__requests-bar {
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 15px;
+}
+
+.modal-add-provider-order-supply__requests-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.modal-add-provider-order-supply__requests {
+  display: grid;
+  gap: 4px;
+  max-height: 40px;
+  margin: 4px 0 0;
+  padding: 0;
+  line-height: 18px;
+  overflow: auto;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
 .modal-add-provider-order-supply__block,
 .modal-add-provider-order-supply__base-entity,
 .modal-add-provider-order-supply__header {

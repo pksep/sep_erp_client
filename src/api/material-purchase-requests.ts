@@ -1,7 +1,9 @@
 import type {
   IMaterialPurchaseComparison,
+  IMaterialPurchaseOrderAttachment,
   IMaterialPurchaseRequest,
   IMaterialPurchaseRequestDraft,
+  IMaterialPurchaseRequestFilters,
   IMaterialPurchaseRequestSummary
 } from '@/api/interface/material-purchase-request.interface';
 import serverApi from '@/utils/api/server-api';
@@ -28,13 +30,19 @@ async function readJson<T>(
 
 /** Загружает следующую страницу личных заявок. */
 export function listMaterialPurchaseRequests(
-  beforeId = 0
+  beforeId = 0,
+  filters: IMaterialPurchaseRequestFilters = {}
 ): Promise<IMaterialPurchaseRequestSummary[]> {
+  const query = new URLSearchParams({ beforeId: String(beforeId) });
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) query.set(key, String(value));
+  }
+
   return readJson(
-    serverApi.get<IMaterialPurchaseRequestSummary[]>(
-      `${route}?beforeId=${beforeId}`,
-      { parsed: true }
-    )
+    serverApi.get<IMaterialPurchaseRequestSummary[]>(`${route}?${query}`, {
+      parsed: true
+    })
   );
 }
 
@@ -61,14 +69,41 @@ export function saveMaterialPurchaseRequest(
   );
 }
 
-/** Загружает материалы и фактическую историю одним запросом. */
-export function compareMaterialPurchaseHistory(
+/** Переносит заявку между активным списком и архивом. */
+export function setMaterialPurchaseRequestArchived(
+  id: number,
+  archived: boolean
+): Promise<Pick<IMaterialPurchaseRequest, 'id' | 'archived'>> {
+  return readJson(
+    serverApi.patch<Pick<IMaterialPurchaseRequest, 'id' | 'archived'>>(
+      `${route}/${id}/archive`,
+      { archived },
+      { parsed: true }
+    )
+  );
+}
+
+/** Загружает материалы и связанных с ними поставщиков одним запросом. */
+export function compareMaterialPurchaseSuppliers(
   materialIds: number[]
 ): Promise<IMaterialPurchaseComparison> {
   return readJson(
     serverApi.post<IMaterialPurchaseComparison>(
       `${route}/comparison`,
       { materialIds },
+      { parsed: true }
+    )
+  );
+}
+
+/** Загружает заявки и суммарное количество их материалов для заказа. */
+export function getMaterialPurchaseAttachment(
+  requestIds: number[]
+): Promise<IMaterialPurchaseOrderAttachment> {
+  return readJson(
+    serverApi.post<IMaterialPurchaseOrderAttachment>(
+      `${route}/attachments`,
+      { requestIds },
       { parsed: true }
     )
   );

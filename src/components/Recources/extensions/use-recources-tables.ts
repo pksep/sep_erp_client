@@ -2,14 +2,13 @@ import useRecourcesEntityTable from '@/components/Recources/extensions/use-recou
 import useRecourcesSubtypeTable from '@/components/Recources/extensions/use-recources-subtype-table';
 import useRecourcesTypeTable from '@/components/Recources/extensions/use-recources-type-table';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
-import useSwitch from '@/extensions/use-switch';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument
 } from '@pksep/zod-shared';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import type { IMaterialCatalogCountFilters } from '@/api/interface/material.interface';
 
 /**
@@ -20,7 +19,7 @@ import type { IMaterialCatalogCountFilters } from '@/api/interface/material.inte
  */
 const useRecourcesTables = (
   options?: IExtenstionOptions & {
-    switches?: EnumEntityDeliveryItem[];
+    switches?: () => EnumEntityDeliveryItem[] | undefined;
     filters?: {
       selectedTypeId?: number;
       excludedMaterialIds?: () => number[] | undefined;
@@ -28,7 +27,7 @@ const useRecourcesTables = (
   },
   isLoadEntity: boolean = true
 ) => {
-  let optionsSwitches: ISwtichItem<EnumEntityDeliveryItem>[] = [
+  const defaultSwitches: ISwtichItem<EnumEntityDeliveryItem>[] = [
     {
       label: 'Материалы',
       value: EnumEntityDeliveryItem.material
@@ -47,18 +46,17 @@ const useRecourcesTables = (
     }
   ];
 
-  if (options?.switches) {
-    optionsSwitches = options?.switches.map(switchItem => {
-      const switchOrigin = optionsSwitches.find(
-        item => item.value === switchItem
-      );
-
-      return switchOrigin;
-    });
-  }
-
-  const { types: switchTypesEntity, handleSwitch: handleSwitchEntity } =
-    useSwitch(optionsSwitches);
+  const optionsSwitches = computed(() => {
+    const switches = options?.switches?.();
+    return switches
+      ? switches.flatMap(value =>
+          defaultSwitches.filter(item => item.value === value)
+        )
+      : defaultSwitches;
+  });
+  const switchTypesEntity = computed(() =>
+    optionsSwitches.value.map(item => item.label)
+  );
 
   const state = reactive<{
     type: EnumEntityDeliveryItem;
@@ -66,7 +64,7 @@ const useRecourcesTables = (
     instumentType: InstansTypeInstrument;
     showDeficitOnly: boolean;
   }>({
-    type: EnumEntityDeliveryItem.material,
+    type: optionsSwitches.value[0]?.value ?? EnumEntityDeliveryItem.material,
     materialType: InstansMaterial.all,
     instumentType: InstansTypeInstrument.all,
     showDeficitOnly: false
@@ -155,6 +153,26 @@ const useRecourcesTables = (
     await fetchRecourceSubtype();
   };
 
+  const selectedEntityLabel = computed(
+    () => optionsSwitches.value.find(item => item.value === state.type)?.label
+  );
+
+  /** Сбрасывает фильтры другого типа только при смене категории каталога. */
+  function changeEntityType(newType: EnumEntityDeliveryItem): void {
+    if (state.type === newType) return;
+
+    state.instumentType = InstansTypeInstrument.all;
+    state.materialType = InstansMaterial.all;
+    stateEntity.selectedId = null;
+    state.type = newType;
+  }
+
+  watch(optionsSwitches, switches => {
+    if (!switches.some(item => item.value === state.type)) {
+      changeEntityType(switches[0]?.value ?? EnumEntityDeliveryItem.material);
+    }
+  });
+
   /**
    * Обрабатывает изменения типа сущности в switch
    * @param item
@@ -162,16 +180,12 @@ const useRecourcesTables = (
   const unmountSwitchEntity = (
     item: ISwitchEmitItem<EnumEntityDeliveryItem>
   ): EnumEntityDeliveryItem => {
-    const newType = handleSwitchEntity(item);
+    const newType = optionsSwitches.value.find(
+      option => option.label === item.value
+    )?.value;
+    if (newType !== undefined) changeEntityType(newType);
 
-    // сбрасываем подтипы, если переходим на другой тип сущности
-    if (state.type !== newType) {
-      state.instumentType = InstansTypeInstrument.all;
-      state.materialType = InstansMaterial.all;
-    }
-
-    state.type = newType;
-    return newType;
+    return state.type;
   };
 
   /**
@@ -208,6 +222,7 @@ const useRecourcesTables = (
     switchInstrumentTypes,
     switchMaterialTypes,
     switchTypesEntity,
+    selectedEntityLabel,
     unmountSwitchEntity,
     unmountSwitchMaterial,
     unmountSwitchInstrument,

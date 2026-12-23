@@ -12,13 +12,12 @@ vi.mock('@/api/material-purchase-requests', () => ({
   listMaterialPurchaseRequests: vi.fn(),
   getMaterialPurchaseRequest: vi.fn(),
   saveMaterialPurchaseRequest: vi.fn(),
-  compareMaterialPurchaseHistory: vi.fn()
+  setMaterialPurchaseRequestArchived: vi.fn(),
+  compareMaterialPurchaseSuppliers: vi.fn()
 }));
 
-vi.mock('@/api/company', () => ({
-  default: () => ({
-    fetchOneCompany: async (id: number) => ({ id, name: `Поставщик ${id}` })
-  })
+vi.mock('@/stores/permissions', () => ({
+  usePermissionsStore: () => ({ canRequirement: () => true })
 }));
 
 vi.mock('xlsx', async importOriginal => ({
@@ -44,7 +43,7 @@ it('показывает заявки отдельным первым пункт
   });
 });
 
-it('сохраняет две заявки и передаёт в Excel и поставку материалы выбранного поставщика', async (): Promise<void> => {
+it('сохраняет количества, выгружает поставщиков и формирует заказ по выбранным заявкам', async (): Promise<void> => {
   const firstMaterial = {
     id: 11,
     name: '21.4" Монитор DEXP DF22N1',
@@ -59,32 +58,37 @@ it('сохраняет две заявки и передаёт в Excel и по�
   };
   const firstRequest = {
     id: 1,
+    archived: false,
     name: 'Мониторы',
     materialIds: [11, 12],
+    quantities: { 11: 4, 12: 2 },
+    createdAt: '2026-12-22T09:00:00Z',
     updatedAt: '2026-12-22T09:00:00Z'
   };
   const secondRequest = {
     ...firstRequest,
     id: 2,
     name: firstMaterial.name,
-    materialIds: [11]
+    materialIds: [11],
+    quantities: { 11: 1 }
   };
   vi.mocked(purchaseApi.listMaterialPurchaseRequests)
     .mockResolvedValueOnce([])
     .mockResolvedValueOnce([firstRequest])
-    .mockResolvedValueOnce([secondRequest, firstRequest]);
+    .mockResolvedValue([secondRequest, firstRequest]);
   vi.mocked(purchaseApi.getMaterialPurchaseRequest).mockResolvedValue(
     firstRequest
   );
   vi.mocked(purchaseApi.saveMaterialPurchaseRequest)
     .mockResolvedValueOnce(firstRequest)
-    .mockResolvedValueOnce(secondRequest);
-  vi.mocked(purchaseApi.compareMaterialPurchaseHistory).mockImplementation(
+    .mockResolvedValueOnce(secondRequest)
+    .mockResolvedValueOnce({ ...firstRequest, name: 'Мониторы для склада' });
+  vi.mocked(purchaseApi.compareMaterialPurchaseSuppliers).mockImplementation(
     async ids => ({
       materials: [firstMaterial, secondMaterial].filter(item =>
         ids.includes(item.id)
       ),
-      history: [
+      suppliers: [
         { materialId: 11, companyId: 1, unitPrice: 22 },
         { materialId: 11, companyId: 2, unitPrice: 29 },
         { materialId: 12, companyId: 1, unitPrice: 45 },
@@ -94,18 +98,15 @@ it('сохраняет две заявки и передаёт в Excel и по�
         .filter(offer => ids.includes(offer.materialId))
         .map(offer => ({
           ...offer,
-          companyName: `Поставщик ${offer.companyId}`,
-          companyArchived: false,
-          unitId: 1,
-          unitName: 'шт',
-          lastDeliveryDate: '2026-12-01'
+          companyName: `Поставщик ${offer.companyId}`
         }))
     })
   );
   const catalogStub = defineComponent({
     emits: ['unmount-select'],
+    props: { switchesType: Array, hideEntityTypeSwitch: Boolean },
     template:
-      '<div><button @click="$emit(\'unmount-select\', first)">Монитор 1</button><button @click="$emit(\'unmount-select\', second)">Монитор 2</button></div>',
+      "<div><button @click=\"$emit('unmount-select', first)\">Монитор 1</button><button @click=\"$emit('unmount-select', second)\">Монитор 2</button><button @click=\"$emit('unmount-select', { id: 8, name: 'Оборудование' })\">Оборудование</button></div>",
     setup: () => ({ first: firstMaterial, second: secondMaterial })
   });
   const wrapper = mount(MaterialPurchaseRequests, {
@@ -114,10 +115,30 @@ it('сохраняет две заявки и передаёт в Excel и по�
         BasePage: {
           template: '<main><slot name="title"/><slot/></main>'
         },
+        BaseTitle: { template: '<h2><slot/></h2>' },
+        YModal: {
+          props: ['open'],
+          emits: ['end-animation'],
+          watch: {
+            open(open: boolean): void {
+              if (!open) this.$emit('end-animation');
+            }
+          },
+          template:
+            '<section v-if="open" role="dialog"><slot name="title"/><slot/><slot name="bottom"/></section>'
+        },
+        YCalendar: true,
+        YBadges: { props: ['text'], template: '<span>{{ text }}</span>' },
+        YSearch: {
+          props: ['modelValue'],
+          emits: ['update:modelValue', 'enter'],
+          template:
+            '<input aria-label="Поиск" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keydown.enter="$emit(\'enter\', $event.target.value)">'
+        },
         RouterLink: { props: ['to'], template: '<a><slot/></a>' },
         ModalAddProviderOrderSupply: {
           name: 'ModalAddProviderOrderSupply',
-          props: ['open', 'purchaseSeed', 'switchesType'],
+          props: ['open', 'purchaseRequestIds', 'switchesType'],
           emits: ['unmount-close', 'unmount-create'],
           template: '<div v-if="open" />'
         },
@@ -128,9 +149,21 @@ it('сохраняет две заявки и передаёт в Excel и по�
           template:
             '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">'
         },
+        YInputNumber: {
+          props: ['modelValue', 'size'],
+          emits: ['update:modelValue'],
+          template:
+            '<input type="number" :value="modelValue" @input="$emit(\'update:modelValue\', Number($event.target.value))">'
+        },
+        YCheckbox: {
+          props: ['modelValue', 'size'],
+          emits: ['update:modelValue'],
+          template:
+            '<input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)">'
+        },
         YTable: {
           template:
-            '<table><thead><slot name="head"/></thead><tbody><slot name="body"/></tbody></table>'
+            '<div><slot name="search"/><table><thead><slot name="head"/></thead><tbody><slot name="body"/></tbody></table></div>'
         },
         YHeadTableRow: { template: '<tr><slot/></tr>' },
         YTableRow: { template: '<tr><slot/></tr>' },
@@ -150,38 +183,125 @@ it('сохраняет две заявки и передаёт в Excel и по�
   };
 
   await flushPromises();
+  expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+  const editorModalId = wrapper.getComponent({ name: 'ModalRight' }).vm.$.uid;
   await click('Создать заявку');
-  await wrapper.get('input').setValue('Мониторы');
+  expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true);
+  expect(wrapper.getComponent(catalogStub).props('switchesType')).toEqual([
+    'material'
+  ]);
+  expect(wrapper.getComponent(catalogStub).props('hideEntityTypeSwitch')).toBe(
+    true
+  );
+  await click('Оборудование');
+  expect(
+    wrapper
+      .findAll('button')
+      .find(item => item.text() === 'Добавить в заявку')
+      ?.attributes()
+  ).toHaveProperty('disabled');
+  await wrapper.get('[role="dialog"] input').setValue('Мониторы');
   await click('Монитор 1');
   await click('Добавить в заявку');
   await click('Монитор 2');
   await click('Добавить в заявку');
-  await click('Сохранить заявку');
-  expect(purchaseApi.saveMaterialPurchaseRequest).toHaveBeenNthCalledWith(
-    1,
-    { name: 'Мониторы', materialIds: [11, 12] },
-    undefined
+  const quantities = wrapper.findAll('[role="dialog"] input[type="number"]');
+  await quantities[0].setValue(4);
+  await quantities[1].setValue(2);
+  expect(wrapper.get('[role="dialog"] thead').text()).toContain('Цена за шт.');
+  expect(wrapper.get('[role="dialog"] thead').text()).not.toContain('Приход');
+  expect(wrapper.get('[role="dialog"] tbody').text()).toContain('Поставщик 3');
+  expect(wrapper.get('[role="dialog"]').text()).not.toContain(
+    'Создать поставку'
   );
   expect(wrapper.findAll('.purchase-request__best')).toHaveLength(2);
+  const bestPrice = wrapper.get(
+    '[data-testid="MaterialPurchaseRequest-BestPrice"]'
+  );
+  const bestPriceHint =
+    '.tooltip-yui-kit__hint[data-testid="MaterialPurchaseRequest-BestPrice"]';
+  await bestPrice.trigger('mouseenter');
+  expect(document.body.querySelector(bestPriceHint)?.textContent?.trim()).toBe(
+    'Самая выгодная цена'
+  );
+  await bestPrice.trigger('mouseleave');
+  expect(document.body.querySelector(bestPriceHint)).toBeNull();
   await click('Скачать Excel');
   const allBook: WorkBook = vi.mocked(writeFile).mock.calls[0][0];
   const allRows = utils.sheet_to_json(allBook.Sheets.Материалы, { header: 1 });
-  expect(allRows).toHaveLength(3);
-
-  await click('К списку заявок');
+  expect(allRows).toEqual([
+    ['Материал', 'Поставщик 1', 'Поставщик 2', 'Поставщик 3'],
+    [firstMaterial.name, 'Поставщик 1 — 22 ₽/шт.', 'Поставщик 2 — 29 ₽/шт.'],
+    [
+      secondMaterial.name,
+      'Поставщик 1 — 45 ₽/шт.',
+      'Поставщик 2 — 47 ₽/шт.',
+      'Поставщик 3 — 44 ₽/шт.'
+    ]
+  ]);
+  await click('Сохранить заявку');
+  expect(purchaseApi.saveMaterialPurchaseRequest).toHaveBeenNthCalledWith(
+    1,
+    { name: 'Мониторы', materialIds: [11, 12], quantities: { 11: 4, 12: 2 } },
+    undefined
+  );
+  expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+  expect(wrapper.get('.material-purchase-requests__table').text()).toContain(
+    'Мониторы'
+  );
   await click('Создать заявку');
+  expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true);
+  expect(wrapper.getComponent({ name: 'ModalRight' }).vm.$.uid).toBe(
+    editorModalId
+  );
+  expect(wrapper.get('[role="dialog"] input').element.value).toBe('');
   await click('Монитор 1');
   await click('Добавить в заявку');
-  expect(wrapper.get('input').element.value).toBe(firstMaterial.name);
+  expect(wrapper.get('[role="dialog"] input').element.value).toBe(
+    firstMaterial.name
+  );
   await click('Сохранить заявку');
-  await click('К списку заявок');
+  expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
   expect(wrapper.text()).toContain(firstMaterial.name);
+  const search = wrapper.get('input[aria-label="Поиск"]');
+  const listCalls = vi.mocked(purchaseApi.listMaterialPurchaseRequests).mock
+    .calls.length;
+  await search.setValue('Мониторы');
+  expect(purchaseApi.listMaterialPurchaseRequests).toHaveBeenCalledTimes(
+    listCalls
+  );
+  await search.trigger('keydown.enter');
+  await flushPromises();
+  expect(purchaseApi.listMaterialPurchaseRequests).toHaveBeenLastCalledWith(
+    undefined,
+    expect.objectContaining({ q: 'Мониторы' })
+  );
   await click('Мониторы');
-  expect(wrapper.findAll('tbody tr')).toHaveLength(2);
+  expect(wrapper.findAll('[role="dialog"] tbody tr')).toHaveLength(2);
+  await wrapper.get('[role="dialog"] input').setValue('Мониторы для склада');
+  await click('Сохранить заявку');
+  expect(purchaseApi.saveMaterialPurchaseRequest).toHaveBeenLastCalledWith(
+    {
+      name: 'Мониторы для склада',
+      materialIds: [11, 12],
+      quantities: { 11: 4, 12: 2 }
+    },
+    1
+  );
 
-  await wrapper.get('select').setValue('3');
-  expect(wrapper.findAll('tbody tr')).toHaveLength(1);
-  expect(wrapper.get('tbody').text()).toContain(secondMaterial.name);
+  await wrapper
+    .get('[data-testid="MaterialPurchaseRequest-Supplier-Current"]')
+    .trigger('click');
+  const supplierOption = wrapper
+    .findAll('[data-testid^="MaterialPurchaseRequest-Supplier-Options-"]')
+    .find(item => item.text().trim() === 'Поставщик 3');
+  expect(supplierOption).toBeDefined();
+  await supplierOption?.trigger('click');
+  await flushPromises();
+  expect(wrapper.findAll('[role="dialog"] tbody tr')).toHaveLength(1);
+  expect(wrapper.get('[role="dialog"] tbody').text()).toContain(
+    secondMaterial.name
+  );
   await click('Скачать Excel');
   const supplierBook = vi.mocked(writeFile).mock.calls[1][0];
   const supplierRows = utils.sheet_to_json(supplierBook.Sheets.Материалы, {
@@ -190,29 +310,121 @@ it('сохраняет две заявки и передаёт в Excel и по�
   expect(supplierRows).toHaveLength(2);
   expect(supplierRows[1]).toEqual([
     secondMaterial.name,
-    44,
-    'шт',
-    '2026-12-01'
+    'Поставщик 3 — 44 ₽/шт.'
   ]);
-  await click('Создать поставку');
+  await click('Закрыть');
+  await wrapper.get('input[aria-label="Выбрать заявку №1"]').setValue(true);
+  await wrapper.get('input[aria-label="Выбрать заявку №2"]').setValue(true);
+  expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+  expect(
+    wrapper.get('[data-testid="MaterialPurchaseRequests-CreateOrder"]').text()
+  ).toBe('Сформировать заказ поставщика');
+  await wrapper
+    .get('[data-testid="MaterialPurchaseRequests-CreateOrder"]')
+    .trigger('click');
+  await flushPromises();
   const delivery = wrapper.getComponent({
     name: 'ModalAddProviderOrderSupply'
   });
   expect(delivery.props()).toMatchObject({
     open: true,
-    purchaseSeed: {
-      requestId: 1,
-      materials: [secondMaterial],
-      company: { id: 3, name: 'Поставщик 3' }
-    }
+    purchaseRequestIds: [1, 2],
+    switchesType: ['material']
   });
   delivery.vm.$emit('unmount-close');
   await flushPromises();
   expect(delivery.props('open')).toBe(false);
-  expect(wrapper.get('tbody').text()).toContain(secondMaterial.name);
-  await click('Создать поставку');
+  await wrapper
+    .get('[data-testid="MaterialPurchaseRequests-CreateOrder"]')
+    .trigger('click');
   delivery.vm.$emit('unmount-create', { number_order: '2026-81' });
   delivery.vm.$emit('unmount-close');
   await flushPromises();
   expect(wrapper.get('[role="status"]').text()).toContain('2026-81');
+
+  const archiveButton = wrapper.get(
+    '[data-testid="MaterialPurchaseRequests-Archive"]'
+  );
+  expect(archiveButton.text()).toBe('Архив');
+  await wrapper.get('input[aria-label="Выбрать заявку №1"]').setValue(true);
+  await wrapper.get('input[aria-label="Выбрать заявку №2"]').setValue(true);
+  expect(archiveButton.text()).toBe('В архив');
+  vi.mocked(purchaseApi.setMaterialPurchaseRequestArchived)
+    .mockResolvedValueOnce({ id: 1, archived: true })
+    .mockRejectedValueOnce(new Error('Ошибка сохранения'));
+  vi.mocked(purchaseApi.listMaterialPurchaseRequests).mockResolvedValueOnce([
+    secondRequest
+  ]);
+  await archiveButton.trigger('click');
+  expect(purchaseApi.setMaterialPurchaseRequestArchived).not.toHaveBeenCalled();
+  await wrapper
+    .get(
+      '[data-testid="MaterialPurchaseRequests-ArchiveConfirm-Content-Buttons-Yes"]'
+    )
+    .trigger('click');
+  await flushPromises();
+  expect(
+    purchaseApi.setMaterialPurchaseRequestArchived
+  ).toHaveBeenNthCalledWith(1, 1, true);
+  expect(
+    purchaseApi.setMaterialPurchaseRequestArchived
+  ).toHaveBeenNthCalledWith(2, 2, true);
+  expect(wrapper.get('[role="alert"]').text()).toContain('№2');
+  expect(
+    wrapper.get<HTMLInputElement>('input[aria-label="Выбрать заявку №2"]')
+      .element.checked
+  ).toBe(true);
+  expect(wrapper.find('[aria-label="Выбрать заявку №1"]').exists()).toBe(false);
+  expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+
+  vi.mocked(purchaseApi.listMaterialPurchaseRequests).mockResolvedValueOnce([
+    firstRequest
+  ]);
+  await wrapper.get('input[aria-label="Выбрать заявку №2"]').setValue(false);
+  await click('Архив');
+  await flushPromises();
+  expect(archiveButton.text()).toBe('К заявкам');
+  expect(purchaseApi.listMaterialPurchaseRequests).toHaveBeenLastCalledWith(
+    undefined,
+    expect.objectContaining({ archived: true })
+  );
+  expect(
+    wrapper
+      .find('[data-testid="MaterialPurchaseRequests-CreateOrder"]')
+      .exists()
+  ).toBe(false);
+  vi.mocked(purchaseApi.getMaterialPurchaseRequest).mockResolvedValueOnce({
+    ...firstRequest,
+    archived: true
+  });
+  await click('Мониторы');
+  expect(wrapper.get('[role="dialog"]').text()).toContain('Заявка в архиве');
+  expect(wrapper.get('[role="dialog"]').text()).not.toContain(
+    'Сохранить заявку'
+  );
+  await click('Закрыть');
+
+  vi.mocked(
+    purchaseApi.setMaterialPurchaseRequestArchived
+  ).mockResolvedValueOnce({ id: 1, archived: false });
+  vi.mocked(purchaseApi.listMaterialPurchaseRequests).mockResolvedValueOnce([]);
+  await wrapper.get('input[aria-label="Выбрать заявку №1"]').setValue(true);
+  await click('Восстановить');
+  await wrapper
+    .get(
+      '[data-testid="MaterialPurchaseRequests-ArchiveConfirm-Content-Buttons-Yes"]'
+    )
+    .trigger('click');
+  await flushPromises();
+  expect(
+    purchaseApi.setMaterialPurchaseRequestArchived
+  ).toHaveBeenLastCalledWith(1, false);
+  expect(wrapper.find('input[aria-label="Выбрать заявку №1"]').exists()).toBe(
+    false
+  );
+  await click('К заявкам');
+  expect(purchaseApi.listMaterialPurchaseRequests).toHaveBeenLastCalledWith(
+    undefined,
+    expect.objectContaining({ archived: false })
+  );
 });

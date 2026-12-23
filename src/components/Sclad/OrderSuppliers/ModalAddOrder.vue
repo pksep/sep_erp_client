@@ -100,6 +100,13 @@
       @unmount-create-stock-order="unmountCreateStockOrder"
       @unmount-end-animation="unmountEndAnimation"
     />
+    <ModalAddProviderOrderSupply
+      :data-testid="`${props.dataTestid}-ModalAddProviderOrderSupply`"
+      :open="state.isShowProviderOrder"
+      @unmount-close="unmountCloseModal"
+      @unmount-create="unmountCreateDelivery"
+      @unmount-end-animation="unmountEndAnimation"
+    />
   </BaseModal>
 </template>
 
@@ -109,12 +116,16 @@ import { modalAddOrderTour } from './modal-add-order.tour';
 import { EnumOrderSuppliersItem } from '@/components/Sclad/OrderSuppliers/enum';
 import type { IModalCreateOrderSuppliersEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddStockOrderSupply.vue';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import type { IYModal } from '@/UI/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
-import { EntityTypes, type ModelStockOrder } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  type ModelDeliveries,
+  type ModelStockOrder
+} from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
-import { useRouter } from 'vue-router';
 
 defineOptions({
   name: 'ModalCreateOrderSuppliers'
@@ -124,17 +135,18 @@ const props = withDefaults(defineProps<IYModal>(), {
   dataTestid: 'ModalAddOrder'
 });
 const emit = defineEmits<IModalCreateOrderSuppliersEmit>();
-const router = useRouter();
 
 const state = reactive<{
   typeModal: EntityTypes;
   isShowCard: boolean;
   isShowStockOrder: boolean;
+  isShowProviderOrder: boolean;
   isCreate: boolean;
 }>({
   typeModal: EntityTypes.product,
   isShowCard: true,
   isShowStockOrder: false,
+  isShowProviderOrder: false,
   isCreate: false
 });
 
@@ -148,6 +160,7 @@ const unmountClose = (): void => emit('unmount-close');
  */
 const unmountCloseModal = (): void => {
   state.isShowStockOrder = false;
+  state.isShowProviderOrder = false;
 };
 
 /**
@@ -170,14 +183,20 @@ const unmountCreateStockOrder = (stockOrder: ModelStockOrder): void => {
   state.isCreate = true;
 };
 
+/** Передаёт новый заказ поставщику в таблицу заказов. */
+const unmountCreateDelivery = (delivery: ModelDeliveries): void => {
+  emit('unmount-create-delivery', delivery);
+  state.isCreate = true;
+};
+
 /**
  * Обарбатывает выбор создаваемого закза
  * @param type
  */
 const handleClickCard = (type: EnumOrderSuppliersItem): void => {
   if (type === EnumOrderSuppliersItem.provider) {
-    unmountClose();
-    void router.push({ name: 'material-purchase-requests' });
+    state.isShowCard = false;
+    state.isShowProviderOrder = true;
 
     return;
   }
@@ -205,6 +224,7 @@ const init = (): void => {
   if (props.open) {
     state.isShowCard = true;
     state.isShowStockOrder = false;
+    state.isShowProviderOrder = false;
     state.isCreate = false;
   }
 };

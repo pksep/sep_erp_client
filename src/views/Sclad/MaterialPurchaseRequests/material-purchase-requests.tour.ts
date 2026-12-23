@@ -10,15 +10,38 @@ export const materialPurchaseRequestsTour: TourStep[] = [
     content: {
       title: 'Заявки на закупку',
       description:
-        'На странице создаются и открываются заявки на закупку. В заявке отображаются поставщики, цена за единицу и дата последнего фактического прихода.'
+        'Список сохранённых заявок на закупку материалов. Название заявки открывает окно редактирования.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="MaterialPurchaseRequests-Export"]' },
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequests-CreationDate"]'
+    },
     content: {
-      title: 'Выгрузка в Excel',
+      title: 'Дата создания',
+      description: 'Фильтрует по дате создания заявки за выбранный период.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="MaterialPurchaseRequests-Search"]' },
+    content: {
+      title: 'Поиск по заявкам',
+      description: 'Поиск по названию и номеру заявки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="MaterialPurchaseRequests-Create"]' },
+    content: {
+      title: 'Создать заявку',
+      description: 'Открывает форму новой заявки на закупку материалов.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="MaterialPurchaseRequests-Archive"]' },
+    content: {
+      title: 'Архив и восстановление',
       description:
-        'Выгружает таблицу материалов и поставщиков. При выборе поставщика в файл попадают его материалы и история их поставок.'
+        'Открывает архив. При выборе заявок предлагает перенести их в архив или восстановить.'
     }
   }
 ];

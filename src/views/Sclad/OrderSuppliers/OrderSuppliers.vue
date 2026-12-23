@@ -102,15 +102,6 @@
         <div class="order-suppliers__actions">
           <YButton
             v-permission-disabled="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
-            data-testid="OrderSuppliers-PurchaseRequests"
-            size="small"
-            @click="handleOpenPurchaseRequests"
-          >
-            {{ $t('sclad.materialPurchaseRequests') }}
-          </YButton>
-
-          <YButton
-            v-permission-disabled="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
             data-testid="OrderSuppliers-Main-Button"
             data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"
             size="small"
@@ -135,6 +126,7 @@
         data-testid="OrderSuppliers-Modal-AddOrder"
         :open="state.isShowModalCreate"
         @unmount-close="unmountCloseModal"
+        @unmount-create-delivery="addOrderSupplyByDelivery"
         @unmount-create-stock-order="unmountCreateStockOrder"
       />
     </template>
@@ -148,7 +140,6 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
 import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
-import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useOrderSuppliersTable from '@/components/Sclad/OrderSuppliers/extensions/use-order-suppliers-table';
 import OrderSuppliersTable from '@/components/Sclad/OrderSuppliers/OrderSuppliersTable.vue';
@@ -163,7 +154,6 @@ const ModalAddOrder = defineAsyncComponent(
 );
 
 const props = defineProps<IOrderSuppliersRouteProps>();
-const router = useRouter();
 
 const {
   state: stateOrderSuppliersTable,
@@ -175,6 +165,7 @@ const {
   fetchOrderSuppliers,
   callPagination: callPaginationOrderSuppliers,
   addOrderSupplyByStockOrder,
+  addOrderSupplyByDelivery,
   unmountArchiveStockOrder,
   unmountSearch,
   unmountChangeStatus,
@@ -284,11 +275,6 @@ const unmountCreateStockOrder = async (
 
 const handleOpenModalCreate = (): void => {
   state.isShowModalCreate = true;
-};
-
-/** Открывает список заявок напрямую со страницы заказов. */
-const handleOpenPurchaseRequests = (): void => {
-  void router.push({ name: 'material-purchase-requests' });
 };
 
 const handleSwitch = (choosed: ISwitchEmitItem<number>): void => {

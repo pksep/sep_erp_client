@@ -1,43 +1,49 @@
-import type { ModelCompany, ModelMaterial } from '@pksep/zod-shared';
+import type { ModelMaterial } from '@pksep/zod-shared';
 
 export interface IMaterialPurchaseRequestSummary {
   id: number;
   name: string;
+  createdAt: string;
   updatedAt: string;
+}
+
+export interface IMaterialPurchaseRequestFilters {
+  q?: string;
+  from?: string;
+  until?: string;
+  archived?: boolean;
 }
 
 export interface IMaterialPurchaseRequestDraft {
   name: string;
   materialIds: number[];
+  quantities: Record<number, number>;
 }
 
 export interface IMaterialPurchaseRequest
   extends IMaterialPurchaseRequestSummary,
-    IMaterialPurchaseRequestDraft {}
+    IMaterialPurchaseRequestDraft {
+  archived: boolean;
+}
 
 export type TMaterialPurchaseItem = Pick<
   ModelMaterial,
   'id' | 'name' | 'ban' | 'units_measurement'
 >;
 
-export interface IMaterialPurchaseHistory {
+export interface IMaterialPurchaseSupplier {
   materialId: number;
   companyId: number;
   companyName: string;
-  companyArchived: boolean;
   unitPrice: number | null;
-  unitId: number | null;
-  unitName: string | null;
-  lastDeliveryDate: string;
 }
 
 export interface IMaterialPurchaseComparison {
   materials: TMaterialPurchaseItem[];
-  history: IMaterialPurchaseHistory[];
+  suppliers: IMaterialPurchaseSupplier[];
 }
 
-export interface IMaterialPurchaseDeliverySeed {
-  requestId: number;
-  materials: TMaterialPurchaseItem[];
-  company: ModelCompany | null;
+export interface IMaterialPurchaseOrderAttachment {
+  requests: IMaterialPurchaseRequestSummary[];
+  materials: (TMaterialPurchaseItem & { quantity: number })[];
 }

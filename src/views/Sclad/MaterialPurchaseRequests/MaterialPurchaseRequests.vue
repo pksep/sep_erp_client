@@ -7,234 +7,239 @@
   >
     <template #title>{{ $tt('sclad.materialPurchaseRequests') }}</template>
 
-    <p v-if="createdOrder" role="status">
-      Создан заказ
-      <RouterLink
-        :to="{ name: 'ordersuppliers', query: { type: '2', q: createdOrder } }"
-      >
-        №{{ createdOrder }}
-      </RouterLink>
-    </p>
-
-    <div v-if="!draft" class="purchase-request">
-      <div class="purchase-request__actions">
-        <YButton size="small" :disabled="busy" @click="newRequest">
-          Создать заявку
-        </YButton>
+    <div class="material-purchase-requests__main">
+      <div class="material-purchase-requests__filters">
+        <YTooltip hint="Дата создания" position="top-center">
+          <YCalendar
+            class="material-purchase-requests__calendar"
+            data-tour-id="MaterialPurchaseRequests-CreationDate"
+            is-range
+            :range="range"
+            @change="changeRange"
+          />
+        </YTooltip>
         <YButton
+          class="material-purchase-requests__reset"
+          data-testid="MaterialPurchaseRequests-Reset"
           size="small"
-          type="ghost"
-          :disabled="busy"
-          @click="openDelivery(null)"
+          pill
+          :disabled="!range.start && !range.end && !searchInput"
+          @click="resetFilters"
         >
-          Заказать оборудование, инструмент или инвентарь
+          Сбросить
         </YButton>
       </div>
-      <YLoader v-if="busy" />
-      <p v-else-if="!requests.length && !error">Сохранённых заявок пока нет.</p>
-      <YButton
-        v-if="error && !busy"
-        size="small"
-        type="ghost"
-        @click="loadList()"
-      >
-        Повторить загрузку списка
-      </YButton>
-      <ul v-if="requests.length" class="purchase-request__list">
-        <li v-for="request in requests" :key="request.id">
-          <YButton
-            size="small"
-            type="ghost"
-            :disabled="busy"
-            @click="openRequest(request.id)"
-          >
-            {{ request.name }}
-          </YButton>
-          <span>{{
-            new Date(request.updatedAt).toLocaleDateString('ru-RU')
-          }}</span>
-        </li>
-      </ul>
-      <YButton
-        v-if="hasMore"
-        size="small"
-        type="ghost"
-        :disabled="busy"
-        @click="loadList(true)"
-      >
-        Показать ещё
-      </YButton>
-    </div>
 
-    <div v-else class="purchase-request">
-      <div class="purchase-request__actions">
-        <YButton size="small" type="ghost" :disabled="busy" @click="loadList()">
-          К списку заявок
-        </YButton>
-        <YButton
-          size="small"
-          type="ghost"
-          :disabled="busy"
-          @click="showCatalog = !showCatalog"
+      <p v-if="createdOrder" role="status">
+        Создан заказ
+        <RouterLink
+          :to="{
+            name: 'ordersuppliers',
+            query: { type: '2', q: createdOrder }
+          }"
         >
-          {{ showCatalog ? 'Свернуть каталог' : 'Добавить материалы' }}
-        </YButton>
-      </div>
-      <label class="purchase-request__field">
-        Название заявки
-        <YInput v-model="draft.name" :disabled="busy" :maxlength="160" />
-      </label>
+          №{{ createdOrder }}
+        </RouterLink>
+      </p>
 
-      <template v-if="showCatalog">
-        <RecourcesRepresintation
-          :hiden-ids="draft.materialIds"
-          :switches-type="[EnumEntityDeliveryItem.material]"
-          @unmount-select="selectMaterial"
-        />
-        <YButton
-          size="small"
-          :disabled="
-            busy || !selectedMaterial || draft.materialIds.length >= 200
-          "
-          @click="addMaterial"
+      <p v-if="archiveError" role="alert">{{ archiveError }}</p>
+
+      <div class="material-purchase-requests__table-wrapper">
+        <YTable
+          class="material-purchase-requests__table"
+          data-tour-id="MaterialPurchaseRequests-List"
+          is-show-vertical-scroll
+          :is-error="listError"
+          @error-handler="loadList()"
         >
-          Добавить в заявку
-        </YButton>
-      </template>
-
-      <template v-if="draft.materialIds.length">
-        <label v-if="suppliers.length" class="purchase-request__field">
-          Поставщик
-          <select v-model.number="companyId" :disabled="busy">
-            <option :value="0">Все поставщики</option>
-            <option
-              v-for="supplier in suppliers"
-              :key="supplier.companyId"
-              :value="supplier.companyId"
-            >
-              {{ supplier.companyName
-              }}{{ supplier.companyArchived ? ' (архив)' : '' }}
-            </option>
-          </select>
-        </label>
-        <p v-if="historyLoading" role="status">Загружается история поставок…</p>
-        <div v-else-if="historyError" class="purchase-request__actions">
-          <span role="alert">Не удалось загрузить историю поставок.</span>
-          <YButton size="small" type="ghost" @click="reloadHistory"
-            >Повторить</YButton
-          >
-        </div>
-        <p v-else-if="!suppliers.length">
-          Для выбранных материалов нет фактических поставок.
-        </p>
-
-        <YTable class="purchase-request__table">
           <template #head>
             <YHeadTableRow>
-              <YTableTh>Материал</YTableTh>
               <YTableTh
-                v-for="supplier in visibleSuppliers"
-                :key="supplier.companyId"
+                v-if="showSelection"
+                aria-label="Выбор заявок"
+                class="material-purchase-requests__th material-purchase-requests__th_select"
+              />
+              <YTableTh
+                class="material-purchase-requests__th material-purchase-requests__th_number"
               >
-                {{ supplier.companyName }}
+                № заявки
               </YTableTh>
-              <YTableTh>Действия</YTableTh>
+              <YTableTh class="material-purchase-requests__th"
+                >Название</YTableTh
+              >
+              <YTableTh
+                class="material-purchase-requests__th material-purchase-requests__th_date"
+              >
+                Дата создания
+              </YTableTh>
+              <YTableTh
+                class="material-purchase-requests__th material-purchase-requests__th_date"
+              >
+                Дата изменения
+              </YTableTh>
             </YHeadTableRow>
           </template>
+
+          <template #search>
+            <YSearch
+              v-model="searchInput"
+              class="material-purchase-requests__search"
+              data-tour-id="MaterialPurchaseRequests-Search"
+              placeholder="Поиск по названию и номеру заявки"
+              show-history
+              @choosed="applySearch"
+              @enter="applySearch"
+              @update:model-value="handleSearchInput"
+            />
+          </template>
+
           <template #body>
-            <YTableRow v-for="material in visibleMaterials" :key="material.id">
-              <YTableTd>
-                {{ material.name }}{{ material.ban ? ' (архив)' : '' }}
-              </YTableTd>
-              <YTableTd
-                v-for="supplier in visibleSuppliers"
-                :key="supplier.companyId"
-              >
-                <template
-                  v-if="
-                    historyByMaterial.get(material.id)?.get(supplier.companyId)
-                  "
+            <template v-if="loading && !requests.length">
+              <YTableRow v-for="row in 8" :key="row">
+                <YTableTd
+                  v-for="column in columnCount"
+                  :key="column"
+                  class="material-purchase-requests__td"
                 >
-                  <span
-                    :class="{
-                      'purchase-request__best': bestCompanies
-                        .get(material.id)
-                        ?.has(supplier.companyId)
-                    }"
-                  >
-                    {{
-                      formatPrice(
-                        historyByMaterial
-                          .get(material.id)
-                          ?.get(supplier.companyId)
-                      )
-                    }}
-                  </span>
-                  <small
-                    >Приход
-                    {{
-                      historyByMaterial
-                        .get(material.id)
-                        ?.get(supplier.companyId)?.lastDeliveryDate
-                    }}</small
-                  >
-                </template>
-                <span v-else>—</span>
+                  <YSkeleton class="material-purchase-requests__skeleton" />
+                </YTableTd>
+              </YTableRow>
+            </template>
+            <YTableRow v-else-if="!requests.length && !listError">
+              <YTableTd
+                class="material-purchase-requests__empty"
+                :colspan="columnCount"
+              >
+                {{
+                  query || range.start || range.end
+                    ? 'Заявки по заданным условиям не найдены.'
+                    : archived
+                      ? 'Архивных заявок пока нет.'
+                      : 'Сохранённых заявок пока нет.'
+                }}
               </YTableTd>
-              <YTableTd>
+            </YTableRow>
+            <YTableRow
+              v-for="request in requests"
+              :key="request.id"
+              class="material-purchase-requests__row"
+              @click="openEditor(request.id)"
+            >
+              <YTableTd
+                v-if="showSelection"
+                class="material-purchase-requests__td"
+                @click.stop
+              >
+                <div class="material-purchase-requests__cell-action">
+                  <YCheckbox
+                    size="small"
+                    :aria-label="`Выбрать заявку №${request.id}`"
+                    :disabled="archivePending"
+                    :model-value="selectedIds.includes(request.id)"
+                    @update:model-value="
+                      toggleSelection(request.id, Boolean($event))
+                    "
+                  />
+                </div>
+              </YTableTd>
+              <YTableTd class="material-purchase-requests__td center">{{
+                request.id
+              }}</YTableTd>
+              <YTableTd class="material-purchase-requests__td">
                 <YButton
+                  class="material-purchase-requests__link"
                   size="small"
                   type="ghost"
-                  :aria-label="`Убрать ${material.name}`"
-                  :disabled="busy"
-                  @click="removeMaterial(material.id)"
+                  @click.stop="openEditor(request.id)"
                 >
-                  Убрать
+                  {{ request.name }}
                 </YButton>
               </YTableTd>
+              <YTableTd class="material-purchase-requests__td center">{{
+                getLocalDate(request.createdAt, '—')
+              }}</YTableTd>
+              <YTableTd class="material-purchase-requests__td center">{{
+                getLocalDate(request.updatedAt, '—')
+              }}</YTableTd>
             </YTableRow>
           </template>
         </YTable>
-      </template>
-      <p v-else>Добавьте материалы из каталога.</p>
-      <p v-if="saved && !isSaved" role="status">
-        Есть несохранённые изменения.
-      </p>
+      </div>
+
+      <div class="material-purchase-requests__actions">
+        <YButton
+          v-if="hasMore"
+          size="small"
+          type="ghost"
+          :disabled="loading"
+          @click="loadList(true)"
+        >
+          Показать ещё
+        </YButton>
+        <YButton
+          v-if="!archived"
+          data-testid="MaterialPurchaseRequests-CreateOrder"
+          size="small"
+          :disabled="!selectedIds.length || archivePending"
+          @click="openDelivery"
+        >
+          Сформировать заказ поставщика
+        </YButton>
+        <YButton
+          v-if="!archived"
+          data-testid="MaterialPurchaseRequests-Create"
+          data-tour-id="MaterialPurchaseRequests-Create"
+          size="small"
+          @click="openEditor(null)"
+        >
+          <template #left-icon
+            ><YIcon height="16" name="plus16" width="16"
+          /></template>
+          Создать заявку
+        </YButton>
+        <YButton
+          data-testid="MaterialPurchaseRequests-Archive"
+          data-tour-id="MaterialPurchaseRequests-Archive"
+          size="small"
+          :disabled="archivePending"
+          @click="handleArchiveButton"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="archive" width="16" />
+          </template>
+          {{ archiveButtonLabel }}
+        </YButton>
+      </div>
     </div>
 
-    <p v-if="error" class="purchase-request__error" role="alert">{{ error }}</p>
-
-    <div
-      v-if="draft"
-      class="purchase-request__actions purchase-request__footer"
+    <ModalConfirm
+      data-testid="MaterialPurchaseRequests-ArchiveConfirm"
+      :open="archiveConfirmOpen"
+      @unmount-close="archiveConfirmOpen = false"
+      @unmount-confirm="changeArchive"
     >
-      <YButton size="small" :disabled="busy || !canSave" @click="saveRequest">
-        {{ isSaved ? 'Сохранено' : 'Сохранить заявку' }}
-      </YButton>
-      <YButton
-        data-tour-id="MaterialPurchaseRequests-Export"
-        size="small"
-        type="ghost"
-        :disabled="
-          busy || historyLoading || historyError || !visibleMaterials.length
-        "
-        @click="download"
-      >
-        Скачать Excel
-      </YButton>
-      <YButton
-        size="small"
-        :disabled="!canCreateDelivery"
-        @click="createDelivery"
-      >
-        Создать поставку
-      </YButton>
-    </div>
+      <template #title>{{
+        archived ? 'Восстановить заявки' : 'Архив'
+      }}</template>
+      {{
+        archived
+          ? 'Восстановить выбранные заявки из архива?'
+          : 'Переместить выбранные заявки в архив?'
+      }}
+    </ModalConfirm>
+
+    <ModalMaterialPurchaseRequest
+      :open="editorOpen"
+      :request-id="requestId"
+      :session-id="editorSession"
+      @close="editorOpen = false"
+      @saved="loadList()"
+    />
 
     <ModalAddProviderOrderSupply
       :open="deliveryOpen"
-      :purchase-seed="purchaseSeed"
-      :switches-type="deliveryTypes"
+      :purchase-request-ids="orderRequestIds"
+      :switches-type="materialTypes"
       @unmount-close="deliveryOpen = false"
       @unmount-create="handleDeliveryCreated"
     />
@@ -242,433 +247,347 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   EnumEntityDeliveryItem,
   type ModelDeliveries
 } from '@pksep/zod-shared';
-import useCompany from '@/api/company';
-import type {
-  IMaterialPurchaseDeliverySeed,
-  IMaterialPurchaseHistory,
-  IMaterialPurchaseRequest,
-  IMaterialPurchaseRequestDraft,
-  IMaterialPurchaseRequestSummary,
-  TMaterialPurchaseItem
-} from '@/api/interface/material-purchase-request.interface';
 import {
-  compareMaterialPurchaseHistory,
-  getMaterialPurchaseRequest,
   listMaterialPurchaseRequests,
-  saveMaterialPurchaseRequest
+  setMaterialPurchaseRequestArchived
 } from '@/api/material-purchase-requests';
-import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
-import type { TRecourceEntity } from '@/components/Recources/interface/interface';
+import type { IMaterialPurchaseRequestSummary } from '@/api/interface/material-purchase-request.interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalMaterialPurchaseRequest from '@/components/Sclad/MaterialPurchaseRequests/ModalMaterialPurchaseRequest.vue';
 import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import { useTour } from '@/extensions/use-tour';
+import { usePermissionsStore } from '@/stores/permissions';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { $tt } from '@/utils/translate';
-import { exportMaterialPurchaseRequest } from './extensions/export-material-purchase-request';
 import { materialPurchaseRequestsTour } from './material-purchase-requests.tour';
 
 const { startThisTour } = useTour(
   'material-purchase-requests-tour',
   materialPurchaseRequestsTour
 );
-
-const deliveryOpen = ref(false);
-const purchaseSeed = shallowRef<IMaterialPurchaseDeliverySeed | null>(null);
-const createdOrder = ref('');
-const deliveryTypes = computed<EnumEntityDeliveryItem[] | undefined>(() =>
-  purchaseSeed.value
-    ? undefined
-    : [
-        EnumEntityDeliveryItem.equipment,
-        EnumEntityDeliveryItem.instrument,
-        EnumEntityDeliveryItem.inventary
-      ]
-);
-
 const requests = ref<IMaterialPurchaseRequestSummary[]>([]);
+const searchInput = ref('');
+const query = ref('');
+const range = ref<IRangeForDatePicker>({ start: null, end: null });
+const loading = ref(false);
+const listError = ref(false);
 const hasMore = ref(false);
-const draft = ref<IMaterialPurchaseRequestDraft | null>(null);
-const saved = ref<IMaterialPurchaseRequest | null>(null);
-const materials = ref(new Map<number, TMaterialPurchaseItem>());
-const selectedMaterial = ref<TMaterialPurchaseItem | null>(null);
-const history = ref<IMaterialPurchaseHistory[]>([]);
-const companyId = ref(0);
-const busy = ref(false);
-const historyLoading = ref(false);
-const historyError = ref(false);
-const showCatalog = ref(false);
-const error = ref('');
-const historyRevision = ref(0);
-const priceFormat = new Intl.NumberFormat('ru-RU', {
-  style: 'currency',
-  currency: 'RUB'
+const archived = ref(false);
+const archivePending = ref(false);
+const archiveError = ref('');
+const archiveConfirmOpen = ref(false);
+const permissions = usePermissionsStore();
+const canArchive = computed(() =>
+  permissions.canRequirement(WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive)
+);
+const showSelection = computed(() => !archived.value || canArchive.value);
+const columnCount = computed(() => 4 + Number(showSelection.value));
+let listRevision = 0;
+
+const editorSession = ref(0);
+const editorOpen = ref(false);
+const requestId = ref<number | null>(null);
+const deliveryOpen = ref(false);
+const selectedIds = ref<number[]>([]);
+const canMoveSelection = computed(
+  () => canArchive.value && selectedIds.value.length > 0
+);
+const archiveButtonLabel = computed(() => {
+  if (canMoveSelection.value)
+    return archived.value ? 'Восстановить' : 'В архив';
+
+  return archived.value ? 'К заявкам' : 'Архив';
 });
+const orderRequestIds = ref<number[]>([]);
+const createdOrder = ref('');
+const materialTypes = [EnumEntityDeliveryItem.material];
 
-const materialIds = computed(() => draft.value?.materialIds.join(',') ?? '');
-const isSaved = computed(
-  () =>
-    !!saved.value &&
-    draft.value?.name.trim() === saved.value.name &&
-    materialIds.value === saved.value.materialIds.join(',')
-);
-const canSave = computed(
-  () => !!draft.value?.name.trim() && !!materialIds.value && !isSaved.value
-);
-const historyByMaterial = computed(() => {
-  const result = new Map<number, Map<number, IMaterialPurchaseHistory>>();
+/** Преобразует выбранный день в начало суток с учётом часового пояса. */
+function toDateBoundary(date: Date | null, days: number): string | undefined {
+  if (!date) return undefined;
 
-  for (const offer of history.value) {
-    const offers =
-      result.get(offer.materialId) ??
-      new Map<number, IMaterialPurchaseHistory>();
-    offers.set(offer.companyId, offer);
-    result.set(offer.materialId, offers);
-  }
-
-  return result;
-});
-const suppliers = computed(() =>
-  [...new Map(history.value.map(item => [item.companyId, item])).values()].sort(
-    (left, right) => left.companyName.localeCompare(right.companyName, 'ru')
-  )
-);
-const visibleSuppliers = computed(() =>
-  suppliers.value.filter(
-    item => !companyId.value || item.companyId === companyId.value
-  )
-);
-const visibleMaterials = computed(() =>
-  (draft.value?.materialIds ?? []).flatMap(id => {
-    const material = materials.value.get(id) ?? {
-      id,
-      name: `Материал №${id}`,
-      ban: true,
-      units_measurement: []
-    };
-
-    return !companyId.value ||
-      historyByMaterial.value.get(id)?.has(companyId.value)
-      ? [material]
-      : [];
-  })
-);
-const availableMaterials = computed(() =>
-  visibleMaterials.value.filter(item => !item.ban)
-);
-const canCreateDelivery = computed(
-  () =>
-    isSaved.value &&
-    !busy.value &&
-    !historyLoading.value &&
-    !historyError.value &&
-    availableMaterials.value.length > 0 &&
-    !visibleSuppliers.value.some(
-      item => companyId.value === item.companyId && item.companyArchived
-    )
-);
-const bestCompanies = computed(() => {
-  const result = new Map<number, Set<number>>();
-
-  for (const [materialId, offers] of historyByMaterial.value) {
-    const offerCounts = new Map<number, number>();
-    const prices = new Map<number, number>();
-    const best = new Set<number>();
-
-    // Минимум считается только среди активных поставщиков с одинаковой ЕИ.
-    for (const { unitId, unitPrice, companyArchived } of offers.values()) {
-      if (unitId === null || unitPrice === null || companyArchived) continue;
-
-      offerCounts.set(unitId, (offerCounts.get(unitId) ?? 0) + 1);
-      prices.set(unitId, Math.min(prices.get(unitId) ?? unitPrice, unitPrice));
-    }
-
-    for (const {
-      companyId,
-      unitId,
-      unitPrice,
-      companyArchived
-    } of offers.values()) {
-      if (
-        unitId !== null &&
-        !companyArchived &&
-        (offerCounts.get(unitId) ?? 0) > 1 &&
-        prices.get(unitId) === unitPrice
-      ) {
-        best.add(companyId);
-      }
-    }
-
-    result.set(materialId, best);
-  }
-
-  return result;
-});
-
-/** Показывает цену последнего прихода вместе с единицей измерения. */
-function formatPrice(offer?: IMaterialPurchaseHistory): string {
-  if (!offer || offer.unitPrice === null) return 'Цена не указана';
-
-  return `${priceFormat.format(offer.unitPrice)}${offer.unitName ? ` / ${offer.unitName}` : ''}`;
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + days
+  ).toISOString();
 }
 
-/** Возвращает список заявок и догружает его по идентификатору. */
+/** Загружает заявки с учётом фильтров и игнорирует устаревшие ответы. */
 async function loadList(next = false): Promise<void> {
-  draft.value = null;
-  saved.value = null;
-  busy.value = true;
-  error.value = '';
+  if (next && (loading.value || !hasMore.value)) return;
+
+  const revision = ++listRevision;
+  loading.value = true;
+  listError.value = false;
+
+  if (!next) {
+    requests.value = [];
+    hasMore.value = false;
+  }
 
   try {
     const items = await listMaterialPurchaseRequests(
-      next ? requests.value.at(-1)?.id : undefined
+      next ? requests.value.at(-1)?.id : undefined,
+      {
+        q: query.value,
+        from: toDateBoundary(range.value.start, 0),
+        until: toDateBoundary(range.value.end, 1),
+        archived: archived.value
+      }
     );
+
+    if (revision !== listRevision) return;
+
     requests.value = next ? [...requests.value, ...items] : items;
     hasMore.value = items.length === 30;
   } catch {
-    error.value = 'Не удалось загрузить заявки.';
+    if (revision === listRevision) listError.value = true;
   } finally {
-    busy.value = false;
+    if (revision === listRevision) loading.value = false;
   }
 }
 
-/** Открывает редактор с пустым составом. */
-function newRequest(): void {
-  saved.value = null;
-  draft.value = { name: '', materialIds: [] };
-  error.value = '';
-  companyId.value = 0;
-  showCatalog.value = true;
-  selectedMaterial.value = null;
+/** Выполняет показанное на кнопке действие с архивом. */
+function handleArchiveButton(): void {
+  if (archivePending.value) return;
+  if (canMoveSelection.value) {
+    archiveConfirmOpen.value = true;
+    return;
+  }
+
+  archived.value = !archived.value;
+  selectedIds.value = [];
+  archiveError.value = '';
+  void loadList();
 }
 
-/** Восстанавливает состав и название сохранённой заявки. */
-async function openRequest(id: number): Promise<void> {
-  busy.value = true;
-  error.value = '';
+/** Переносит выбранные заявки и оставляет в выборе строки с ошибками. */
+async function changeArchive(): Promise<void> {
+  if (!canArchive.value || archivePending.value || !selectedIds.value.length)
+    return;
+
+  const ids = [...selectedIds.value];
+  const archive = !archived.value;
+  archivePending.value = true;
+  archiveError.value = '';
 
   try {
-    const request = await getMaterialPurchaseRequest(id);
-    saved.value = request;
-    draft.value = { name: request.name, materialIds: [...request.materialIds] };
-    showCatalog.value = false;
-    companyId.value = 0;
-    selectedMaterial.value = null;
-  } catch {
-    error.value = 'Не удалось открыть заявку.';
+    const results = await Promise.allSettled(
+      ids.map(id => setMaterialPurchaseRequestArchived(id, archive))
+    );
+    const completed = new Set(
+      ids.filter((_, index) => results[index].status === 'fulfilled')
+    );
+    selectedIds.value = selectedIds.value.filter(id => !completed.has(id));
+
+    const failed = ids.filter(id => !completed.has(id));
+    if (failed.length) {
+      const requestNumbers = failed.map(id => `№${id}`).join(', ');
+      archiveError.value = archive
+        ? `Не удалось отправить в архив заявки ${requestNumbers}.`
+        : `Не удалось восстановить заявки ${requestNumbers}.`;
+    }
+
+    await loadList();
   } finally {
-    busy.value = false;
+    archivePending.value = false;
   }
 }
 
-/** Принимает материал из общего каталога ресурсов. */
-function selectMaterial(item: TRecourceEntity | null): void {
-  selectedMaterial.value = item && 'units_measurement' in item ? item : null;
+/** Применяет поиск по Enter или при выборе значения из истории. */
+function applySearch(value: string): void {
+  searchInput.value = value;
+  const nextQuery = value.trim().slice(0, 160);
+  if (query.value === nextQuery) return;
+
+  query.value = nextQuery;
+  selectedIds.value = [];
+  void loadList();
 }
 
-/** Добавляет строку и сразу показывает её название. */
-function addMaterial(): void {
-  const item = selectedMaterial.value;
+/** Сразу сбрасывает применённый поиск, когда строка очищена. */
+function handleSearchInput(value: string): void {
+  if (!value) applySearch('');
+}
+
+/** Обновляет список по дате создания заявки. */
+function changeRange(value: Date | IRangeForDatePicker | null): void {
+  if (value instanceof Date) return;
+
+  range.value = value ?? { start: null, end: null };
+  selectedIds.value = [];
+  void loadList();
+}
+
+/** Сбрасывает поиск и период одним запросом. */
+function resetFilters(): void {
+  searchInput.value = '';
+  query.value = '';
+  range.value = { start: null, end: null };
+  archiveError.value = '';
+  selectedIds.value = [];
+  void loadList();
+}
+
+/** Начинает редактирование заявки, сохраняя экземпляр модального окна. */
+function openEditor(id: number | null): void {
+  if (editorOpen.value || deliveryOpen.value) return;
+
+  requestId.value = id;
+  editorSession.value += 1;
+  editorOpen.value = true;
+}
+
+/** Обновляет выбор заявок для заказа. */
+function toggleSelection(id: number, checked: boolean): void {
+  selectedIds.value = checked
+    ? [...new Set([...selectedIds.value, id])]
+    : selectedIds.value.filter(selected => selected !== id);
+}
+
+/** Открывает заказ с заявками, выбранными в таблице. */
+function openDelivery(): void {
   if (
-    !draft.value ||
-    !item ||
-    draft.value.materialIds.includes(item.id) ||
-    draft.value.materialIds.length >= 200
+    archived.value ||
+    archivePending.value ||
+    editorOpen.value ||
+    deliveryOpen.value ||
+    !selectedIds.value.length
   )
     return;
 
-  materials.value.set(item.id, item);
-  draft.value.materialIds.push(item.id);
-  if (!draft.value.name.trim()) draft.value.name = item.name.slice(0, 160);
-
-  companyId.value = 0;
-  selectedMaterial.value = null;
-}
-
-/** Убирает материал из редактируемого состава. */
-function removeMaterial(id: number): void {
-  if (!draft.value) return;
-
-  draft.value.materialIds = draft.value.materialIds.filter(item => item !== id);
-}
-
-/** Повторяет загрузку истории для текущего набора. */
-function reloadHistory(): void {
-  historyRevision.value += 1;
-}
-
-/** Сохраняет состав и обновляет состояние действий редактора. */
-async function saveRequest(): Promise<void> {
-  if (!draft.value || busy.value || !canSave.value) return;
-
-  const editor = draft.value;
-  busy.value = true;
-  error.value = '';
-
-  try {
-    const request = await saveMaterialPurchaseRequest(editor, saved.value?.id);
-    if (draft.value !== editor) return;
-
-    saved.value = request;
-    editor.name = request.name;
-  } catch {
-    error.value = 'Не удалось сохранить заявку.';
-  } finally {
-    busy.value = false;
-  }
-}
-
-/** Формирует файл из текущих строк и выбранных поставщиков. */
-async function download(): Promise<void> {
-  if (!draft.value || busy.value) return;
-
-  busy.value = true;
-  error.value = '';
-
-  try {
-    await exportMaterialPurchaseRequest(
-      draft.value.name,
-      visibleMaterials.value,
-      visibleSuppliers.value,
-      historyByMaterial.value
-    );
-  } catch {
-    error.value = 'Не удалось выгрузить Excel.';
-  } finally {
-    busy.value = false;
-  }
-}
-
-/** Передаёт состав и выбранного поставщика в штатную форму заказа. */
-async function createDelivery(): Promise<void> {
-  if (!saved.value || !canCreateDelivery.value) return;
-
-  busy.value = true;
-  error.value = '';
-
-  try {
-    const company = companyId.value
-      ? await useCompany().fetchOneCompany(companyId.value)
-      : null;
-
-    openDelivery({
-      requestId: saved.value.id,
-      materials: availableMaterials.value,
-      company
-    });
-  } catch {
-    error.value = 'Не удалось открыть форму поставки.';
-  } finally {
-    busy.value = false;
-  }
-}
-
-/** Открывает штатную форму поставки поверх страницы заявок. */
-function openDelivery(seed: IMaterialPurchaseDeliverySeed | null): void {
-  purchaseSeed.value = seed;
+  orderRequestIds.value = [...selectedIds.value];
   deliveryOpen.value = true;
 }
 
-/** После сохранения даёт перейти к новому заказу, сохраняя открытую заявку. */
+/** Показывает ссылку на созданный заказ. */
 function handleDeliveryCreated(delivery: ModelDeliveries): void {
+  selectedIds.value = [];
   createdOrder.value = delivery.number_order;
 }
 
-watch(
-  [materialIds, historyRevision],
-  async ([ids], _, onCleanup): Promise<void> => {
-    history.value = [];
-    historyError.value = false;
-    historyLoading.value = !!ids;
-    if (!ids) return;
-
-    // Поздний ответ от старого набора материалов не должен заменить новый.
-    let active = true;
-    onCleanup(() => {
-      active = false;
-    });
-
-    try {
-      const result = await compareMaterialPurchaseHistory(
-        ids.split(',').map(Number)
-      );
-      if (!active) return;
-
-      for (const material of result.materials)
-        materials.value.set(material.id, material);
-      history.value = result.history;
-      if (!suppliers.value.some(item => item.companyId === companyId.value))
-        companyId.value = 0;
-    } catch {
-      if (active) historyError.value = true;
-    } finally {
-      if (active) historyLoading.value = false;
-    }
-  }
-);
-
-onMounted(() => {
+onMounted((): void => {
   void loadList();
 });
 </script>
 
 <style scoped>
-.material-purchase-requests {
-  max-width: 1240px;
+.material-purchase-requests__main,
+.material-purchase-requests__table-wrapper {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-.purchase-request {
-  display: grid;
-  gap: 16px;
+.material-purchase-requests__main {
+  gap: 15px;
+  max-width: 1240px;
 }
 
-.purchase-request__footer {
-  margin-top: 16px;
-}
-
-.purchase-request__actions,
-.purchase-request__list li {
+.material-purchase-requests__filters,
+.material-purchase-requests__actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.purchase-request__list {
+.material-purchase-requests__reset {
+  flex: none;
+}
+
+.material-purchase-requests__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.material-purchase-requests__table-wrapper {
+  padding: 10px;
+  border: 0.5px solid var(--border-table);
+  border-radius: 10px;
+  background-color: var(--surface-overlay);
+}
+
+.material-purchase-requests__table-wrapper:has(
+    .scroll-wrapper__track_vertical
+  ) {
+  padding-right: 1px;
+}
+
+.material-purchase-requests__table {
+  height: max(240px, calc(100dvh - 355px));
+}
+
+.material-purchase-requests__table :deep(.scroll-wrapper__horizont-wrapper) {
+  min-width: 0;
+}
+
+:deep(.material-purchase-requests__calendar button button) {
   padding: 0;
-  margin: 0;
-  list-style: none;
+  min-height: auto;
 }
 
-.purchase-request__list li,
-.purchase-request__table tr {
-  border-bottom: 1px solid var(--border-table);
+.material-purchase-requests__search {
+  max-width: 580px;
 }
 
-.purchase-request__field {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
+th.material-purchase-requests__th {
+  --th-horizontal-padding: 2px;
+  height: 66px;
 }
 
-.purchase-request__table small {
-  display: block;
-  margin-top: 4px;
+.material-purchase-requests__th_number {
+  width: 140px;
 }
 
-.purchase-request__best {
-  background: #d6f4df;
-  color: #15552b;
-  border-radius: 4px;
-  padding: 2px 6px;
-  font-weight: 600;
+.material-purchase-requests__th_select {
+  width: 44px;
 }
 
-.purchase-request__error {
-  margin: 12px 0;
+.material-purchase-requests__cell-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.material-purchase-requests__th_date {
+  width: 170px;
+}
+
+.material-purchase-requests__td,
+.material-purchase-requests__empty {
+  height: 40px;
+}
+
+.material-purchase-requests__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.material-purchase-requests__empty {
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.material-purchase-requests__skeleton {
+  min-height: 1lh;
+}
+
+.material-purchase-requests__row {
+  cursor: pointer;
+}
+
+.material-purchase-requests__link {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 </style>
