@@ -342,13 +342,15 @@ it('сохраняет количества, выгружает поставщи
   await flushPromises();
   expect(wrapper.get('[role="status"]').text()).toContain('2026-81');
 
-  const archiveButton = wrapper.get(
+  const archiveButton = wrapper.get<HTMLButtonElement>(
     '[data-testid="MaterialPurchaseRequests-Archive"]'
   );
   expect(archiveButton.text()).toBe('Архив');
+  expect(archiveButton.element.disabled).toBe(true);
   await wrapper.get('input[aria-label="Выбрать заявку №1"]').setValue(true);
   await wrapper.get('input[aria-label="Выбрать заявку №2"]').setValue(true);
-  expect(archiveButton.text()).toBe('В архив');
+  expect(archiveButton.text()).toBe('Архив');
+  expect(archiveButton.element.disabled).toBe(false);
   vi.mocked(purchaseApi.setMaterialPurchaseRequestArchived)
     .mockResolvedValueOnce({ id: 1, archived: true })
     .mockRejectedValueOnce(new Error('Ошибка сохранения'));
@@ -381,9 +383,17 @@ it('сохраняет количества, выгружает поставщи
     firstRequest
   ]);
   await wrapper.get('input[aria-label="Выбрать заявку №2"]').setValue(false);
-  await click('Архив');
+  expect(archiveButton.element.disabled).toBe(true);
+  const archiveFilter = wrapper.get(
+    '[data-testid="MaterialPurchaseRequests-ArchiveFilter"]'
+  );
+  await archiveFilter.setValue(true);
   await flushPromises();
-  expect(archiveButton.text()).toBe('К заявкам');
+  const restoreButton = wrapper.get<HTMLButtonElement>(
+    '[data-testid="MaterialPurchaseRequests-Restore"]'
+  );
+  expect(restoreButton.text()).toBe('Восстановить');
+  expect(restoreButton.element.disabled).toBe(true);
   expect(purchaseApi.listMaterialPurchaseRequests).toHaveBeenLastCalledWith(
     undefined,
     expect.objectContaining({ archived: true })
@@ -409,7 +419,8 @@ it('сохраняет количества, выгружает поставщи
   ).mockResolvedValueOnce({ id: 1, archived: false });
   vi.mocked(purchaseApi.listMaterialPurchaseRequests).mockResolvedValueOnce([]);
   await wrapper.get('input[aria-label="Выбрать заявку №1"]').setValue(true);
-  await click('Восстановить');
+  expect(restoreButton.element.disabled).toBe(false);
+  await restoreButton.trigger('click');
   await wrapper
     .get(
       '[data-testid="MaterialPurchaseRequests-ArchiveConfirm-Content-Buttons-Yes"]'
@@ -422,7 +433,8 @@ it('сохраняет количества, выгружает поставщи
   expect(wrapper.find('input[aria-label="Выбрать заявку №1"]').exists()).toBe(
     false
   );
-  await click('К заявкам');
+  await archiveFilter.setValue(false);
+  await flushPromises();
   expect(purchaseApi.listMaterialPurchaseRequests).toHaveBeenLastCalledWith(
     undefined,
     expect.objectContaining({ archived: false })

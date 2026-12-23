@@ -28,6 +28,20 @@
         >
           Сбросить
         </YButton>
+        <div
+          class="material-purchase-requests__archive-filter"
+          data-tour-id="MaterialPurchaseRequests-ArchiveFilter"
+        >
+          <YCheckbox
+            aria-label="Показать архив"
+            data-testid="MaterialPurchaseRequests-ArchiveFilter"
+            size="small"
+            :disabled="archivePending || archiveConfirmOpen"
+            :model-value="archived"
+            @update:model-value="showArchivedRequests"
+          />
+          <span>Показать архив</span>
+        </div>
       </div>
 
       <p v-if="createdOrder" role="status">
@@ -198,16 +212,30 @@
           Создать заявку
         </YButton>
         <YButton
+          v-if="!archived"
           data-testid="MaterialPurchaseRequests-Archive"
           data-tour-id="MaterialPurchaseRequests-Archive"
           size="small"
-          :disabled="archivePending"
-          @click="handleArchiveButton"
+          :disabled="!canMoveSelection || archivePending"
+          @click="openArchiveConfirmation"
         >
           <template #left-icon>
             <YIcon height="16" name="archive" width="16" />
           </template>
-          {{ archiveButtonLabel }}
+          Архив
+        </YButton>
+        <YButton
+          v-else
+          data-testid="MaterialPurchaseRequests-Restore"
+          data-tour-id="MaterialPurchaseRequests-Restore"
+          size="small"
+          :disabled="!canMoveSelection || archivePending"
+          @click="openArchiveConfirmation"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="archive" width="16" />
+          </template>
+          Восстановить
         </YButton>
       </div>
     </div>
@@ -300,12 +328,6 @@ const selectedIds = ref<number[]>([]);
 const canMoveSelection = computed(
   () => canArchive.value && selectedIds.value.length > 0
 );
-const archiveButtonLabel = computed(() => {
-  if (canMoveSelection.value)
-    return archived.value ? 'Восстановить' : 'В архив';
-
-  return archived.value ? 'К заявкам' : 'Архив';
-});
 const orderRequestIds = ref<number[]>([]);
 const createdOrder = ref('');
 const materialTypes = [EnumEntityDeliveryItem.material];
@@ -356,15 +378,23 @@ async function loadList(next = false): Promise<void> {
   }
 }
 
-/** Выполняет показанное на кнопке действие с архивом. */
-function handleArchiveButton(): void {
-  if (archivePending.value) return;
-  if (canMoveSelection.value) {
-    archiveConfirmOpen.value = true;
-    return;
-  }
+/** Запрашивает подтверждение переноса выбранных заявок. */
+function openArchiveConfirmation(): void {
+  if (!canMoveSelection.value || archivePending.value) return;
 
-  archived.value = !archived.value;
+  archiveConfirmOpen.value = true;
+}
+
+/** Открывает список архивных или активных заявок. */
+function showArchivedRequests(value: boolean): void {
+  if (
+    value === archived.value ||
+    archivePending.value ||
+    archiveConfirmOpen.value
+  )
+    return;
+
+  archived.value = value;
   selectedIds.value = [];
   archiveError.value = '';
   void loadList();
@@ -502,6 +532,12 @@ onMounted((): void => {
 
 .material-purchase-requests__reset {
   flex: none;
+}
+
+.material-purchase-requests__archive-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .material-purchase-requests__actions {

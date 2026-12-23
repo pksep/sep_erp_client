@@ -11,6 +11,7 @@ import type {
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { ISupplierInvoicePosition } from '@/api/interface/waybill.interface';
 import {
   ITableEmit,
   ITableItemSelected,
@@ -202,6 +203,11 @@ export interface IProviderItem {
   note: string;
   type: RecourcesEntityEnum;
   ava_path?: string;
+}
+
+export interface IPendingSupplierInvoicePosition {
+  position: ISupplierInvoicePosition;
+  reason: string;
 }
 
 export type TProviderDirectionType =

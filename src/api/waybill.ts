@@ -8,6 +8,7 @@ import {
   UpdateWaybillDto
 } from '@pksep/zod-shared';
 import type {
+  ISupplierInvoiceRecognition,
   IWaybillApi,
   IWaybillByStockOrder,
   IWaybillPaginationRequest
@@ -100,6 +101,29 @@ const useWaybill = (): IWaybillApi => {
     return result;
   };
 
+  /** Распознаёт один документ для заполнения черновика прихода. */
+  const recognizeSupplierInvoice = async (
+    document: File
+  ): Promise<ISupplierInvoiceRecognition> => {
+    const data = new FormData();
+    data.append('document', document);
+
+    const result = await serverApi.post<ISupplierInvoiceRecognition>(
+      '/waybill/recognize-supplier-invoice',
+      data,
+      { parsed: true }
+    );
+    if (
+      typeof result !== 'object' ||
+      result === null ||
+      !('positions' in result)
+    ) {
+      throw new TypeError('Не удалось получить позиции из документа');
+    }
+
+    return result;
+  };
+
   // Публикуем методы для существующих потребителей API.
   return {
     fetchWaybills,
@@ -107,7 +131,8 @@ const useWaybill = (): IWaybillApi => {
     fetchWaybillById,
     createWaybill,
     updateWaybill,
-    fetchLastWaybill
+    fetchLastWaybill,
+    recognizeSupplierInvoice
   };
 };
 

@@ -440,6 +440,17 @@ export const modalAddNewWaybillTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-Recognize"]'
+    },
+    content: {
+      title: 'Распознать',
+      description:
+        'Заполняет выбранные позиции по документам поставщика. Количество и сумма доступны для проверки перед созданием прихода.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-SelectedPositions"]'
     },
     content: {

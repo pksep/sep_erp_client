@@ -37,11 +37,26 @@ export const materialPurchaseRequestsTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequests-ArchiveFilter"]'
+    },
+    content: {
+      title: 'Показать архив',
+      description: 'Фильтрует список по архивным заявкам.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="MaterialPurchaseRequests-Archive"]' },
     content: {
-      title: 'Архив и восстановление',
-      description:
-        'Открывает архив. При выборе заявок предлагает перенести их в архив или восстановить.'
+      title: 'Архив',
+      description: 'Открывает подтверждение переноса выбранных заявок в архив.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="MaterialPurchaseRequests-Restore"]' },
+    content: {
+      title: 'Восстановить',
+      description: 'Открывает подтверждение восстановления выбранных заявок.'
     }
   }
 ];

@@ -202,6 +202,27 @@
           </ContrastBlock>
 
           <div class="modal-add-new-waybill__actions-buttons">
+            <template v-if="isProvider">
+              <input
+                ref="supplierInvoiceFiles"
+                accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
+                type="file"
+                hidden
+                multiple
+                @change="recognizeSupplierInvoices"
+              />
+              <YButton
+                v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
+                data-testid="SupplierWaybill-Recognize"
+                data-tour-id="ModalAddNewWaybill-Recognize"
+                size="small"
+                type="outline"
+                :disabled="!canRecognizeSupplierInvoices"
+                @click="selectSupplierInvoices"
+              >
+                {{ recognizingInvoices ? 'Распознавание…' : 'Распознать' }}
+              </YButton>
+            </template>
             <YButton
               class="modal-add-new-waybill__button"
               data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
@@ -223,6 +244,52 @@
               <template #default> Добавить </template>
             </YButton>
           </div>
+          <div
+            v-if="
+              isProvider && (recognitionMessage || recognitionIssues.length)
+            "
+            class="modal-add-new-waybill__recognition-result"
+            role="status"
+          >
+            <div v-if="recognitionMessage">{{ recognitionMessage }}</div>
+            <ul v-if="recognitionIssues.length">
+              <li v-for="(issue, index) in recognitionIssues" :key="index">
+                {{ issue }}
+              </li>
+            </ul>
+          </div>
+          <ContrastBlock
+            v-if="isProvider && pendingInvoicePositions.length"
+            class="modal-add-new-waybill__block modal-add-new-waybill__pending"
+            data-testid="SupplierWaybill-PendingPositions"
+          >
+            <div class="modal-add-new-waybill__block-title">
+              Материалы для сопоставления
+            </div>
+            <div
+              v-for="(pending, index) in pendingInvoicePositions"
+              :key="pending.id"
+              class="modal-add-new-waybill__pending-position"
+            >
+              <div>
+                <div>{{ pending.position.name }}</div>
+                <div class="modal-add-new-waybill__recognition-result">
+                  {{ pending.position.quantity }} {{ pending.position.unit }} ·
+                  {{ pending.position.amountWithoutVat }} ₽ без НДС
+                </div>
+                <div class="modal-add-new-waybill__recognition-result">
+                  {{ pending.reason }}
+                </div>
+              </div>
+              <YBaseFilter
+                default-option="Выбрать материал"
+                :data-testid="`SupplierWaybill-Assign-${index}`"
+                :model-value="''"
+                :options="invoiceMaterialOptions"
+                @change="assignInvoicePosition(index, $event)"
+              />
+            </div>
+          </ContrastBlock>
         </div>
 
         <div
@@ -278,7 +345,7 @@
           class="modal-add-new-waybill__button"
           data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
           :data-testid="`${dataTestid}-Buttons-Create`"
-          :disabled="!hasAccess || !isExitsChoosedItems"
+          :disabled="!hasAccess || !isExitsChoosedItems || recognizingInvoices"
           @click="handleCreateWaybill"
         >
           Создать
@@ -331,11 +398,13 @@ import ComingTable from '@/components/Sclad/ComingToSclad/ComingTable.vue';
 import useComingAssembleTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-assemble-table';
 import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
 import useComingProviderTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-provider-table';
+import { matchSupplierInvoice } from '@/components/Sclad/ComingToSclad/extensions/match-supplier-invoice';
 import {
   IComing,
   IKitAssemble,
   IModalAddNewWaybillEmit,
   IModalAddNewWaybillProps,
+  IPendingSupplierInvoicePosition,
   IProviderItem
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
@@ -357,7 +426,8 @@ import {
   UnitsEnum,
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
+import type { ISupplierInvoicePosition } from '@/api/interface/waybill.interface';
 import ModalListWayBillProviders from '@/components/Sclad/ComingToSclad/ModalListWayBillProviders.vue';
 import { WAREHOUSE_RECEIPTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 defineOptions({
@@ -554,12 +624,21 @@ const {
   fetchDeliveryOrdersByCompany,
   fetchDeliveryPositionsById
 } = useDelivery();
-const { createWaybill } = useWaybill();
+const { createWaybill, recognizeSupplierInvoice } = useWaybill();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   dataTestid: 'ModalAddNewWaybill'
 });
 const emit = defineEmits<IModalAddNewWaybillEmit>();
+const invoiceFilesInput = useTemplateRef('supplierInvoiceFiles');
+const recognizingInvoices = ref(false);
+const recognitionMessage = ref('');
+const recognitionIssues = ref<string[]>([]);
+const pendingInvoicePositions = ref<
+  (IPendingSupplierInvoicePosition & { id: number })[]
+>([]);
+let recognitionRevision = 0;
+let deliverySelectionRevision = 0;
 
 const providerDeliveriesDefaultStatuses = [
   EnumStatusOrder.overdue,
@@ -658,6 +737,21 @@ const state = reactive<{
   },
   assembleKits: {}
 });
+
+const canRecognizeSupplierInvoices = computed(
+  () =>
+    props.open &&
+    isProvider.value &&
+    !state.loader &&
+    !recognizingInvoices.value &&
+    permissionsStore.canRequirement(WAREHOUSE_RECEIPTS_PERMISSIONS.create) &&
+    state.allProviderItems.some(
+      item =>
+        item.type === RecourcesEntityEnum.material &&
+        Boolean(item.entityId) &&
+        (item.availableQuantity ?? 0) > 0
+    )
+);
 
 const unmountClose = (): void => {
   emit('unmount-close');
@@ -784,6 +878,8 @@ const unmountSelecteKits = async (assembleId: number): Promise<void> => {
  * Очищает данные таблицы и выбранных позиций поставщика.
  */
 const clearProviderTableData = (): void => {
+  deliverySelectionRevision += 1;
+  clearInvoiceRecognition();
   clearPaginationProvider();
   state.allProviderItems = [];
   state.providerDeliveries = [];
@@ -804,6 +900,7 @@ const resetProviderTableState = (): void => {
 };
 
 const clearProviderItemsData = (): void => {
+  clearInvoiceRecognition();
   state.allProviderItems = [];
   state.selectedProviderComing = [];
   state.choosedProviderComing = [];
@@ -839,17 +936,141 @@ const unmountSelectProviderDelivery = async (
   delivery: IModelDeliveriesExtended | null
 ): Promise<void> => {
   clearProviderItemsData();
+  const revision = ++deliverySelectionRevision;
 
   if (!delivery?.id) {
     return;
   }
 
   const deliveryWithPositions = await fetchDeliveryPositionsById(delivery.id);
+  if (revision !== deliverySelectionRevision) return;
   const providerItems = mapDeliveryToProviderItems(deliveryWithPositions);
 
   state.allProviderItems = providerItems;
   setProviderItems(state.allProviderItems);
 };
+
+/** Убирает результаты старого заказа и игнорирует запоздавшие ответы распознавания. */
+function clearInvoiceRecognition(): void {
+  recognitionRevision += 1;
+  recognizingInvoices.value = false;
+  recognitionMessage.value = '';
+  recognitionIssues.value = [];
+  pendingInvoicePositions.value = [];
+}
+
+const invoiceMaterialOptions = computed<{ key: string; value: string }[]>(
+  () => {
+    const materials = new Map<number, string>();
+    for (const line of state.allProviderItems) {
+      if (line.type !== RecourcesEntityEnum.material || !line.entityId)
+        continue;
+
+      materials.set(line.entityId, `${line.name} (№ ${line.entityId})`);
+    }
+
+    return [...materials].map(([id, name]) => ({
+      key: String(id),
+      value: name
+    }));
+  }
+);
+
+/** После ручного выбора переносит количество и сумму в позиции выбранного заказа. */
+function assignInvoicePosition(index: number, value: string | string[]): void {
+  if (typeof value !== 'string' || !value) return;
+
+  const pending = pendingInvoicePositions.value[index];
+  if (!pending) return;
+
+  const result = matchSupplierInvoice(
+    [pending.position],
+    state.allProviderItems,
+    state.choosedProviderComing,
+    Number(value)
+  );
+  if (!result.additions.length) {
+    pending.reason =
+      result.pending[0]?.reason ?? 'Не удалось добавить материал.';
+    return;
+  }
+
+  state.choosedProviderComing.push(...result.additions);
+  pendingInvoicePositions.value.splice(index, 1);
+  recognitionMessage.value =
+    'Материал добавлен. Проверьте количество и сумму перед созданием прихода.';
+}
+
+/** Открывает выбор документов для позиций уже выбранного заказа. */
+function selectSupplierInvoices(): void {
+  if (!canRecognizeSupplierInvoices.value) return;
+
+  invoiceFilesInput.value?.click();
+}
+
+/** Добавляет совпавшие материалы в редактируемый список позиций прихода. */
+async function recognizeSupplierInvoices(event: Event): Promise<void> {
+  if (!(event.target instanceof HTMLInputElement)) return;
+
+  const files = Array.from(event.target.files ?? []);
+  event.target.value = '';
+  if (!files.length || !canRecognizeSupplierInvoices.value) return;
+
+  clearInvoiceRecognition();
+  if (files.length > 10) {
+    recognitionMessage.value = 'Можно распознать до 10 документов за раз.';
+    return;
+  }
+
+  const revision = recognitionRevision;
+  recognizingInvoices.value = true;
+  const positions: ISupplierInvoicePosition[] = [];
+  const issues: string[] = [];
+
+  try {
+    for (const file of files) {
+      recognitionMessage.value = `Распознаётся ${file.name}…`;
+      try {
+        const result = await recognizeSupplierInvoice(file);
+        positions.push(...result.positions);
+        if (result.skippedRows)
+          issues.push(
+            `${file.name} — строк для проверки: ${result.skippedRows}.`
+          );
+        if (!result.positions.length && !result.skippedRows) {
+          issues.push(`${file.name} — таблица товаров и услуг не найдена.`);
+        }
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Не удалось распознать документ';
+        issues.push(`${file.name} — ${message}.`);
+      }
+
+      if (revision !== recognitionRevision || !props.open) return;
+    }
+
+    const result = matchSupplierInvoice(
+      positions,
+      state.allProviderItems,
+      state.choosedProviderComing
+    );
+    state.choosedProviderComing.push(...result.additions);
+    pendingInvoicePositions.value = result.pending.map((pending, id) => ({
+      ...pending,
+      id
+    }));
+    recognitionIssues.value = [...issues, ...result.issues];
+    recognitionMessage.value = result.additions.length
+      ? `Добавлено позиций: ${result.additions.length}. Проверьте количество и сумму перед созданием прихода.`
+      : result.pending.length
+        ? 'Выберите материалы заказа для распознанных строк.'
+        : 'Позиции из документов не добавлены.';
+  } finally {
+    if (revision === recognitionRevision) recognizingInvoices.value = false;
+  }
+}
 
 /**
  * Обрабатывает очистку поставщика
@@ -887,6 +1108,7 @@ const handleChoseComings = (): void => {
  * Обрабатывает создания накладной
  */
 const handleCreateWaybill = async (): Promise<void> => {
+  if (recognizingInvoices.value) return;
   if (!hasAccess.value) return showMessage('', 'Недостаточно прав', 'w');
 
   state.loader = true;
@@ -1329,6 +1551,29 @@ const { startThisTour } = useTour(
 
 .modal-add-new-waybill__main {
   gap: 15px;
+}
+
+.modal-add-new-waybill__recognition-result {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.modal-add-new-waybill__recognition-result ul {
+  max-height: 120px;
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+  overflow: auto;
+}
+
+.modal-add-new-waybill__pending {
+  gap: 12px;
+}
+
+.modal-add-new-waybill__pending-position {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 40%);
+  align-items: start;
+  gap: 12px;
 }
 
 .modal-add-new-waybill__provider-filter {

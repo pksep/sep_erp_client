@@ -1,5 +1,5 @@
 <template>
-  <YTableN class="coming-provider-selected-table" :data-testid>
+  <YTable class="coming-provider-selected-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="coming-provider-selected-table"
@@ -177,7 +177,7 @@
         </YTableTd>
       </YTableRow>
     </template>
-  </YTableN>
+  </YTable>
 </template>
 
 <script setup lang="ts">
