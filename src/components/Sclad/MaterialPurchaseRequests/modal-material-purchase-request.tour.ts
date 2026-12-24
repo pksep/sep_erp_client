@@ -12,7 +12,65 @@ export const modalMaterialPurchaseRequestTour: TourStep[] = [
     content: {
       title: 'Заявка на закупку',
       description:
-        'Укажите количество для каждого материала. В таблице показаны поставщики из карточки материала и их цены за единицу.'
+        'В карточке составляют заявку на закупку, указывают количество материалов и сравнивают цены поставщиков.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequestEditor-Creator"]'
+    },
+    content: {
+      title: 'Создатель заявки',
+      description: 'Сотрудник, который создал сохранённую заявку.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequestEditor-Name"]'
+    },
+    content: {
+      title: 'Название заявки',
+      description: 'Название, под которым заявку можно найти в списке.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequestEditor-ToggleCatalog"]'
+    },
+    content: {
+      title: 'Добавить материалы',
+      description:
+        'Открывает каталог материалов для дополнения сохранённой заявки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequestEditor-Catalog"]'
+    },
+    content: {
+      title: 'Каталог материалов',
+      description:
+        'Список материалов для добавления в заявку. Материалы можно отобрать по типу, подтипу и дефициту.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequestEditor-ChooseMaterial"]'
+    },
+    content: {
+      title: 'Выбрать',
+      description:
+        'Добавляет отмеченный в каталоге материал в таблицу «Выбранные позиции».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialPurchaseRequestEditor-Positions"]'
+    },
+    content: {
+      title: 'Выбранные позиции',
+      description:
+        'В таблице показаны материалы заявки, их количество, поставщики и цены за единицу.'
     }
   },
   {
@@ -20,7 +78,7 @@ export const modalMaterialPurchaseRequestTour: TourStep[] = [
     content: {
       title: 'Скачать Excel',
       description:
-        'Выгружает таблицу материалов и поставщиков. При выборе поставщика выгружает его материалы и историю их поставок.'
+        'Выгружает материалы заявки, указанное количество и цены поставщиков. При выборе поставщика в файл попадают только его материалы и цены.'
     }
   }
 ];

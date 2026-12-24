@@ -20,6 +20,10 @@ vi.mock('@/stores/permissions', () => ({
   usePermissionsStore: () => ({ canRequirement: () => true })
 }));
 
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: () => ({ getAuth: { id: 17, login: 'Иванов И.И.' } })
+}));
+
 vi.mock('xlsx', async importOriginal => ({
   ...(await importOriginal<typeof import('xlsx')>()),
   writeFile: vi.fn()
@@ -115,6 +119,7 @@ it('сохраняет количества, выгружает поставщи
   });
   const wrapper = mount(MaterialPurchaseRequests, {
     global: {
+      directives: { 'permission-disabled': {} },
       stubs: {
         BasePage: {
           template: '<main><slot name="title"/><slot/></main>'
@@ -147,6 +152,8 @@ it('сохраняет количества, выгружает поставщи
           template: '<div v-if="open" />'
         },
         RecourcesRepresintation: catalogStub,
+        ModalCompany: true,
+        ModalMaterialInformation: true,
         YButton: { template: '<button><slot/></button>' },
         YInput: {
           props: ['modelValue'],
@@ -188,7 +195,7 @@ it('сохраняет количества, выгружает поставщи
 
   await flushPromises();
   expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
-  const editorModalId = wrapper.getComponent({ name: 'ModalRight' }).vm.$.uid;
+  const editorModalId = wrapper.getComponent({ name: 'BaseModal' }).vm.$.uid;
   await click('Создать заявку');
   expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true);
   expect(wrapper.getComponent(catalogStub).props('switchesType')).toEqual([
@@ -204,24 +211,30 @@ it('сохраняет количества, выгружает поставщи
   expect(
     wrapper
       .findAll('button')
-      .find(item => item.text() === 'Добавить в заявку')
+      .find(item => item.text() === 'Выбрать')
       ?.attributes()
   ).toHaveProperty('disabled');
   await wrapper.get('[role="dialog"] input').setValue('Мониторы');
   await click('Монитор 1');
-  await click('Добавить в заявку');
+  await click('Выбрать');
   await click('Монитор 2');
-  await click('Добавить в заявку');
+  await click('Выбрать');
   const quantities = wrapper.findAll('[role="dialog"] input[type="number"]');
   await quantities[0].setValue(4);
   await quantities[1].setValue(2);
-  expect(wrapper.get('[role="dialog"] thead').text()).toContain('Цена за шт.');
+  expect(wrapper.get('[role="dialog"] thead').text()).toContain(
+    'Цена за шт, руб'
+  );
   expect(wrapper.get('[role="dialog"] thead').text()).not.toContain('Приход');
   expect(wrapper.get('[role="dialog"] tbody').text()).toContain('Поставщик 3');
   expect(wrapper.get('[role="dialog"]').text()).not.toContain(
     'Создать поставку'
   );
   expect(wrapper.findAll('.purchase-request__best')).toHaveLength(2);
+  expect(wrapper.get('[role="dialog"] tbody td').attributes('rowspan')).toBe(
+    '2'
+  );
+  expect(wrapper.findAll('[role="dialog"] tbody tr')).toHaveLength(5);
   const bestPrice = wrapper.get(
     '[data-testid="MaterialPurchaseRequest-BestPrice"]'
   );
@@ -237,16 +250,17 @@ it('сохраняет количества, выгружает поставщи
   const allBook: WorkBook = vi.mocked(writeFile).mock.calls[0][0];
   const allRows = utils.sheet_to_json(allBook.Sheets.Материалы, { header: 1 });
   expect(allRows).toEqual([
-    ['Материал', 'Поставщик 1', 'Поставщик 2', 'Поставщик 3'],
-    [firstMaterial.name, 'Поставщик 1 — 22 ₽/шт.', 'Поставщик 2 — 29 ₽/шт.'],
+    ['Материал', 'Количество', 'Поставщик 1', 'Поставщик 2', 'Поставщик 3'],
+    [firstMaterial.name, 4, 'Поставщик 1 — 22 ₽/шт.', 'Поставщик 2 — 29 ₽/шт.'],
     [
       secondMaterial.name,
+      2,
       'Поставщик 1 — 45 ₽/шт.',
       'Поставщик 2 — 47 ₽/шт.',
       'Поставщик 3 — 44 ₽/шт.'
     ]
   ]);
-  await click('Сохранить заявку');
+  await click('Сохранить');
   expect(purchaseApi.saveMaterialPurchaseRequest).toHaveBeenNthCalledWith(
     1,
     { name: 'Мониторы', materialIds: [11, 12], quantities: { 11: 4, 12: 2 } },
@@ -258,16 +272,16 @@ it('сохраняет количества, выгружает поставщи
   );
   await click('Создать заявку');
   expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true);
-  expect(wrapper.getComponent({ name: 'ModalRight' }).vm.$.uid).toBe(
+  expect(wrapper.getComponent({ name: 'BaseModal' }).vm.$.uid).toBe(
     editorModalId
   );
   expect(wrapper.get('[role="dialog"] input').element.value).toBe('');
   await click('Монитор 1');
-  await click('Добавить в заявку');
+  await click('Выбрать');
   expect(wrapper.get('[role="dialog"] input').element.value).toBe(
     firstMaterial.name
   );
-  await click('Сохранить заявку');
+  await click('Сохранить');
   expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
   expect(wrapper.text()).toContain(firstMaterial.name);
   const search = wrapper.get('input[aria-label="Поиск"]');
@@ -284,14 +298,18 @@ it('сохраняет количества, выгружает поставщи
     expect.objectContaining({ q: 'Мониторы' })
   );
   await click('Мониторы');
+  expect(wrapper.get('[role="dialog"]').text()).toContain(
+    'Создатель заявки: Иванов И.И.'
+  );
+  expect(wrapper.findComponent(catalogStub).exists()).toBe(false);
   await click('Добавить материалы');
   expect(wrapper.getComponent(catalogStub).props('showMaterialStock')).toBe(
     true
   );
   await click('Свернуть каталог');
-  expect(wrapper.findAll('[role="dialog"] tbody tr')).toHaveLength(2);
+  expect(wrapper.findAll('[role="dialog"] tbody tr')).toHaveLength(5);
   await wrapper.get('[role="dialog"] input').setValue('Мониторы для склада');
-  await click('Сохранить заявку');
+  await click('Сохранить');
   expect(purchaseApi.saveMaterialPurchaseRequest).toHaveBeenLastCalledWith(
     {
       name: 'Мониторы для склада',
@@ -314,17 +332,37 @@ it('сохраняет количества, выгружает поставщи
   expect(wrapper.get('[role="dialog"] tbody').text()).toContain(
     secondMaterial.name
   );
+  await wrapper.get('[role="dialog"] input[type="number"]').setValue(7);
   await click('Скачать Excel');
   const supplierBook = vi.mocked(writeFile).mock.calls[1][0];
   const supplierRows = utils.sheet_to_json(supplierBook.Sheets.Материалы, {
     header: 1
   });
-  expect(supplierRows).toHaveLength(2);
-  expect(supplierRows[1]).toEqual([
-    secondMaterial.name,
-    'Поставщик 3 — 44 ₽/шт.'
+  expect(supplierRows).toEqual([
+    ['Материал', 'Количество', 'Поставщик'],
+    [secondMaterial.name, 7, 'Поставщик 3 — 44 ₽/шт.']
   ]);
-  await click('Закрыть');
+  expect(supplierBook.Sheets.Материалы.B2.t).toBe('n');
+
+  await wrapper
+    .get('[data-testid="MaterialPurchaseRequest-Supplier-Filter-Cross"]')
+    .trigger('click');
+  await click('Скачать Excel');
+  const resetBook = vi.mocked(writeFile).mock.calls[2][0];
+  expect(
+    utils.sheet_to_json(resetBook.Sheets.Материалы, { header: 1 })
+  ).toEqual([
+    allRows[0],
+    allRows[1],
+    [
+      secondMaterial.name,
+      7,
+      'Поставщик 1 — 45 ₽/шт.',
+      'Поставщик 2 — 47 ₽/шт.',
+      'Поставщик 3 — 44 ₽/шт.'
+    ]
+  ]);
+  await click('Отменить');
   await wrapper.get('input[aria-label="Выбрать заявку №1"]').setValue(true);
   await wrapper.get('input[aria-label="Выбрать заявку №2"]').setValue(true);
   expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
@@ -421,9 +459,7 @@ it('сохраняет количества, выгружает поставщи
   });
   await click('Мониторы');
   expect(wrapper.get('[role="dialog"]').text()).toContain('Заявка в архиве');
-  expect(wrapper.get('[role="dialog"]').text()).not.toContain(
-    'Сохранить заявку'
-  );
+  expect(wrapper.get('[role="dialog"]').text()).not.toContain('Сохранить');
   await click('Закрыть');
 
   vi.mocked(
