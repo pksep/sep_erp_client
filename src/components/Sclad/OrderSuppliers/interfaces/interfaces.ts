@@ -149,6 +149,7 @@ export interface IStockChoosedOrderSupplyTableEmit {
 }
 
 export interface IModelAddProviderOrderSupplyEmit extends IYModalEmit {
+  (e: 'unmount-archive-purchase-request', id: number): void;
   (e: 'unmount-create', delivery: ModelDeliveries): void;
 }
 

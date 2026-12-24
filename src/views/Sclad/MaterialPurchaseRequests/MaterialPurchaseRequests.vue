@@ -294,6 +294,7 @@
       :open="deliveryOpen"
       :purchase-request-ids="orderRequestIds"
       :switches-type="materialTypes"
+      @unmount-archive-purchase-request="handleRequestArchived"
       @unmount-close="deliveryOpen = false"
       @unmount-create="handleDeliveryCreated"
     />
@@ -533,6 +534,12 @@ function openDelivery(): void {
 function handleDeliveryCreated(delivery: ModelDeliveries): void {
   selectedIds.value = [];
   createdOrder.value = delivery.number_order;
+}
+
+/** Обновляет список после архивации из окна прикрепления. */
+function handleRequestArchived(id: number): void {
+  toggleSelection(id, false);
+  void loadList();
 }
 
 onMounted((): void => {
