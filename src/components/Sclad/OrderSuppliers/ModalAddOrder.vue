@@ -17,11 +17,21 @@
         v-if="state.isShowCard"
         class="modal-create-order-supliers__content"
         :data-testid="`${props.dataTestid}-Content`"
+        @keydown.space.prevent
       >
         <YCard
           class="modal-create-order-supliers__card"
+          data-tour-id="ModalAddOrder-Provider"
+          role="button"
+          tabindex="0"
           :data-testid="`${props.dataTestid}-Content-ProviderCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.provider)"
+          @keyup.enter.prevent="
+            handleClickCard(EnumOrderSuppliersItem.provider)
+          "
+          @keyup.space.prevent="
+            handleClickCard(EnumOrderSuppliersItem.provider)
+          "
         >
           <template #left>
             <YIcon
@@ -38,8 +48,43 @@
 
         <YCard
           class="modal-create-order-supliers__card"
+          data-tour-id="ModalAddOrder-MaterialProvider"
+          role="button"
+          tabindex="0"
+          :data-testid="`${props.dataTestid}-Content-MaterialProviderCard`"
+          @click="handleClickCard(EnumOrderSuppliersItem.providerMaterials)"
+          @keyup.enter.prevent="
+            handleClickCard(EnumOrderSuppliersItem.providerMaterials)
+          "
+          @keyup.space.prevent="
+            handleClickCard(EnumOrderSuppliersItem.providerMaterials)
+          "
+        >
+          <template #left>
+            <YIcon
+              aria-hidden="true"
+              class="modal-create-order-supliers__icon"
+              height="40"
+              name="supplier-database"
+              width="40"
+            />
+          </template>
+
+          <template #default>Поставщик<br />(Материалы)</template>
+        </YCard>
+
+        <YCard
+          class="modal-create-order-supliers__card"
+          role="button"
+          tabindex="0"
           :data-testid="`${props.dataTestid}-Content-AssembleCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.assemble)"
+          @keyup.enter.prevent="
+            handleClickCard(EnumOrderSuppliersItem.assemble)
+          "
+          @keyup.space.prevent="
+            handleClickCard(EnumOrderSuppliersItem.assemble)
+          "
         >
           <template #left>
             <YIcon
@@ -56,8 +101,12 @@
 
         <YCard
           class="modal-create-order-supliers__card"
+          role="button"
+          tabindex="0"
           :data-testid="`${props.dataTestid}-Content-ProductCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.product)"
+          @keyup.enter.prevent="handleClickCard(EnumOrderSuppliersItem.product)"
+          @keyup.space.prevent="handleClickCard(EnumOrderSuppliersItem.product)"
         >
           <template #left>
             <YIcon
@@ -74,8 +123,12 @@
 
         <YCard
           class="modal-create-order-supliers__card"
+          role="button"
+          tabindex="0"
           :data-testid="`${props.dataTestid}-Content-DetalCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.detal)"
+          @keyup.enter.prevent="handleClickCard(EnumOrderSuppliersItem.detal)"
+          @keyup.space.prevent="handleClickCard(EnumOrderSuppliersItem.detal)"
         >
           <template #left>
             <YIcon
@@ -103,6 +156,7 @@
     <ModalAddProviderOrderSupply
       :data-testid="`${props.dataTestid}-ModalAddProviderOrderSupply`"
       :open="state.isShowProviderOrder"
+      :switches-type="state.providerCatalogTypes"
       @unmount-close="unmountCloseModal"
       @unmount-create="unmountCreateDelivery"
       @unmount-end-animation="unmountEndAnimation"
@@ -113,7 +167,11 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { modalAddOrderTour } from './modal-add-order.tour';
-import { EnumOrderSuppliersItem } from '@/components/Sclad/OrderSuppliers/enum';
+import {
+  EnumOrderSuppliersItem,
+  supplierOrderMaterialTypes,
+  supplierOrderNonMaterialTypes
+} from '@/components/Sclad/OrderSuppliers/enum';
 import type { IModalCreateOrderSuppliersEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddStockOrderSupply.vue';
 import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
@@ -122,6 +180,7 @@ import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
 import {
   EntityTypes,
+  type EnumEntityDeliveryItem,
   type ModelDeliveries,
   type ModelStockOrder
 } from '@pksep/zod-shared';
@@ -141,12 +200,14 @@ const state = reactive<{
   isShowCard: boolean;
   isShowStockOrder: boolean;
   isShowProviderOrder: boolean;
+  providerCatalogTypes: EnumEntityDeliveryItem[];
   isCreate: boolean;
 }>({
   typeModal: EntityTypes.product,
   isShowCard: true,
   isShowStockOrder: false,
   isShowProviderOrder: false,
+  providerCatalogTypes: supplierOrderNonMaterialTypes,
   isCreate: false
 });
 
@@ -190,11 +251,17 @@ const unmountCreateDelivery = (delivery: ModelDeliveries): void => {
 };
 
 /**
- * Обарбатывает выбор создаваемого закза
- * @param type
+ * Открывает форму выбранного типа заказа.
  */
 const handleClickCard = (type: EnumOrderSuppliersItem): void => {
-  if (type === EnumOrderSuppliersItem.provider) {
+  if (
+    type === EnumOrderSuppliersItem.provider ||
+    type === EnumOrderSuppliersItem.providerMaterials
+  ) {
+    state.providerCatalogTypes =
+      type === EnumOrderSuppliersItem.providerMaterials
+        ? supplierOrderMaterialTypes
+        : supplierOrderNonMaterialTypes;
     state.isShowCard = false;
     state.isShowProviderOrder = true;
 
@@ -244,26 +311,32 @@ const { startThisTour } = useTour('modal-add-order-tour', modalAddOrderTour);
 
 <style scoped>
 .modal-create-order-supliers {
-  width: min(100%, 540px);
+  width: min(100%, 780px);
 }
 
 .modal-create-order-supliers__content {
-  padding: 60px 40px;
+  padding: 60px clamp(16px, 5.2vw, 40px);
 
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
 
   border-radius: 15px;
 
-  background-color: var(--surface-input-secondary);
+  background-color: var(--table-surface-header);
 }
 
 .modal-create-order-supliers__card {
-  max-width: 50%;
+  max-width: 100%;
   height: 140px;
 
-  flex: 1 1 45%;
+  flex: 0 1 220px;
+}
+
+.modal-create-order-supliers__card:focus-visible {
+  outline: 2px solid var(--text-brand);
+  outline-offset: 2px;
 }
 
 dialog.modal-create-order-supliers_hide.modal-yui-kit {

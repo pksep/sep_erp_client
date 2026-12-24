@@ -10,6 +10,7 @@
     :documents="state.documents"
     :loader="state.loader"
     :position="isProvider ? 'right' : props.position"
+    :show-details="showReceiptDetails"
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
@@ -46,7 +47,7 @@
           v-else
           class="modal-add-new-waybill__provider-filter"
           data-tour-id="ModalAddNewWaybill-Filter-Postavschik-1"
-          default-value="Не выбрано"
+          default-value="Не выбран"
           title="Поставщик:"
           :data-testid="`${dataTestid}-Main-ProviderFilter`"
           :is-open-modal="state.isShowProvidersModal"
@@ -56,7 +57,7 @@
         />
 
         <ContrastBlock
-          v-if="isProvider && stateProvider.selectedProvider"
+          v-if="isProvider"
           class="modal-add-new-waybill__block modal-add-new-waybill__orders-block"
           :data-testid="`${dataTestid}-Main-ProviderOrders`"
         >
@@ -75,8 +76,8 @@
           :data-testid="`${dataTestid}-Main-TableWrapper`"
         >
           <ContrastBlock
-            v-if="!isProvider || selectedProviderOrderId !== null"
             class="modal-add-new-waybill__block"
+            :class="{ 'modal-add-new-waybill__potential-block': isProvider }"
             :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock`"
           >
             <div
@@ -191,7 +192,6 @@
               />
 
               <ComingProviderTable
-                class="modal-add-new-waybill__table"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
                 :hide-ids="choosedIdsProviderItems"
                 :items="filteredProviderItems"
@@ -210,9 +210,12 @@
               v-permission-disabled="
                 getCatalogEntityViewPermission(RecourcesEntityEnum.material)
               "
+              background-color="var(--surface-input-secondary)"
+              class="modal-add-new-waybill__button"
               data-testid="SupplierWaybill-AddDraftMaterial"
               data-tour-id="ModalAddNewWaybill-AddDraftMaterial"
               size="small"
+              type="ghost"
               :disabled="!canEditProviderDraft"
               @click="openDraftMaterialPicker()"
             >
@@ -291,7 +294,11 @@
                 aria-hidden="true"
                 class="modal-add-new-waybill__invoice-file-icon"
               >
-                <YLoader v-if="document.state === 'recognizing'" size="16px" />
+                <YLoader
+                  v-if="document.state === 'recognizing'"
+                  class="modal-add-new-waybill__invoice-loader"
+                  title=""
+                />
                 <YIcon v-else height="16" name="file-item" width="16" />
               </span>
               <div>
@@ -362,7 +369,6 @@
             :unmatched="pendingInvoicePositions"
             @bind-draft-row="retryDraftPosition"
             @delete-invoice-row="deleteInvoicePosition"
-            @pick-draft-material="openDraftMaterialPicker"
             @unmount-delete="unmountDeleteChoosed"
           />
         </div>
@@ -385,22 +391,27 @@
           Отменить
         </YButton>
 
-        <YButton
-          class="modal-add-new-waybill__button"
-          data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
-          :data-testid="`${dataTestid}-Buttons-Create`"
-          :disabled="
-            !hasAccess ||
-            !isExitsChoosedItems ||
-            recognizingInvoices ||
-            hasUnmatchedInvoiceRows ||
-            invoiceReviewRows.length > 0 ||
-            (isProvider && selectedProviderOrderId === null)
-          "
-          @click="handleCreateWaybill"
+        <YTooltip
+          hint-class="modal-add-new-waybill__create-hint"
+          position="top-center"
+          :data-testid="`${dataTestid}-Buttons-CreateHint`"
+          :hint="createBlockReason"
+          :is-can-show="Boolean(createBlockReason)"
+          :is-show="createHintFocused"
+          :tabindex="createBlockReason ? 0 : undefined"
+          @blur="createHintFocused = false"
+          @focus="createHintFocused = true"
         >
-          Создать
-        </YButton>
+          <YButton
+            class="modal-add-new-waybill__button"
+            data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
+            :data-testid="`${dataTestid}-Buttons-Create`"
+            :disabled="Boolean(createBlockReason)"
+            @click="handleCreateWaybill"
+          >
+            Создать
+          </YButton>
+        </YTooltip>
       </div>
 
       <ModalKitsList
@@ -476,7 +487,6 @@ import {
 import {
   IComing,
   IInvoiceMaterialChoice,
-  IInvoiceMaterialOption,
   IInvoiceReviewRow,
   IRecognizedSupplierDocument,
   IRecognizedSupplierPosition,
@@ -758,6 +768,7 @@ const createMaterialRow = computed(() =>
 const pendingInvoicePositions = ref<IUnmatchedInvoiceRow[]>([]);
 const confirmedProviderLineIds = new Set<number>();
 const selectedProviderOrderId = ref<number | null>(null);
+const createHintFocused = ref(false);
 const draftMaterialPickerOpen = ref(false);
 const draftMaterialTarget = ref<number | null>(null);
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
@@ -812,6 +823,19 @@ const isProvider = computed(
 );
 const hasUnmatchedInvoiceRows = computed(
   () => isProvider.value && pendingInvoicePositions.value.length > 0
+);
+
+const showReceiptDetails = computed<boolean>(
+  () =>
+    !isProvider.value ||
+    Boolean(
+      stateProvider.selectedProvider ||
+        invoiceDocuments.value.length ||
+        isExitsChoosedItems.value ||
+        hasUnmatchedInvoiceRows.value ||
+        state.documents.length ||
+        state.description
+    )
 );
 
 const state = reactive<{
@@ -1140,7 +1164,7 @@ function appendDraftPosition(
   return row;
 }
 
-/** Открывает каталог для новой строки или для уточнения материала из счёта. */
+/** Открывает каталог для новой позиции или для распознанной строки. */
 function openDraftMaterialPicker(id?: number): void {
   if (!canOpenDraftCatalog.value) return;
 
@@ -1163,22 +1187,13 @@ function addCatalogMaterials(materials: (IListType | ModelMaterial)[]): void {
     const [material] = materials;
     if (!material) return;
 
-    const choice = {
+    confirmInvoiceMaterial(id, {
       id: material.id,
       name: material.name,
       unit: returnEzName(
         'measureId' in material ? material.measureId : getFirstUnits(material)
       )
-    };
-    const target = pendingInvoicePositions.value.find(row => row.id === id);
-    if (target) {
-      target.position.materialId = choice.id;
-      target.position.name = choice.name;
-      target.position.unit ??= choice.unit;
-      bindDraftPositions([target]);
-    } else {
-      confirmInvoiceMaterial(id, choice);
-    }
+    });
 
     return;
   }
@@ -1219,9 +1234,29 @@ const orderMaterials = computed(() => {
 
 const orderMaterialIds = computed(() => new Set(orderMaterials.value.keys()));
 
+const createBlockReason = computed(() => {
+  if (!hasAccess.value) return 'Недостаточно прав для создания прихода.';
+  if (recognizingInvoices.value) return 'Дождитесь окончания распознавания.';
+  if (isProvider.value && selectedProviderOrderId.value === null)
+    return 'Выберите заказ поставщика.';
+  if (invoiceReviewRows.value.length)
+    return 'Подтвердите материалы из документа или удалите лишние строки.';
+  if (hasUnmatchedInvoiceRows.value) {
+    const hasMaterialsOutsideOrder = pendingInvoicePositions.value.some(
+      row => !orderMaterialIds.value.has(row.position.materialId)
+    );
+    return hasMaterialsOutsideOrder
+      ? 'Удалите из прихода позиции, которых нет в выбранном заказе.'
+      : 'Проверьте данные непривязанных позиций и привяжите их к заказу.';
+  }
+  if (!isExitsChoosedItems.value) return 'Выберите позиции для прихода.';
+
+  return '';
+});
+
 const invoiceRowsForReview = computed<ISupplierInvoiceReviewProps['rows']>(() =>
   invoiceReviewRows.value.map(row => {
-    const options = new Map<number, IInvoiceMaterialOption>();
+    const materials = new Map<number, IInvoiceMaterialChoice>();
     const matchingOrderMaterials = [...orderMaterials.value]
       .map(([id, line]) => ({
         id,
@@ -1236,21 +1271,30 @@ const invoiceRowsForReview = computed<ISupplierInvoiceReviewProps['rows']>(() =>
       .sort((left, right) => right.score - left.score);
 
     for (const { id, line } of matchingOrderMaterials) {
-      options.set(id, {
-        label: `${line.name} (№ ${id}, в заказе)`,
-        material: { id, name: line.name, unit: line.unitType }
-      });
+      materials.set(id, { id, name: line.name, unit: line.unitType });
     }
     for (const material of row.suggestions) {
-      if (options.has(material.id)) continue;
-      const source = orderMaterials.value.has(material.id) ? ', в заказе' : '';
-      options.set(material.id, {
-        label: `${material.name} (№ ${material.id}${source})`,
-        material
-      });
+      if (!materials.has(material.id)) materials.set(material.id, material);
     }
 
-    return { ...row, options: [...options.values()] };
+    // Номер помогает различить совпадения с одинаковым названием.
+    const nameCounts = new Map<string, number>();
+    for (const { name } of materials.values()) {
+      nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+    }
+
+    const options = [...materials.values()].map(material => {
+      const { id, name } = material;
+      const inOrder = orderMaterials.value.has(id);
+      const duplicateName = (nameCounts.get(name) ?? 0) > 1;
+      const source = inOrder ? ', в заказе' : '';
+      const label =
+        inOrder || duplicateName ? `${name} (№ ${id}${source})` : name;
+
+      return { label, material };
+    });
+
+    return { ...row, options };
   })
 );
 
@@ -1547,14 +1591,8 @@ const handleChoseComings = (): void => {
  * Обрабатывает создания накладной
  */
 const handleCreateWaybill = async (): Promise<void> => {
-  if (
-    recognizingInvoices.value ||
-    hasUnmatchedInvoiceRows.value ||
-    invoiceReviewRows.value.length > 0 ||
-    (isProvider.value && selectedProviderOrderId.value === null)
-  )
-    return;
-  if (!hasAccess.value) return showMessage('', 'Недостаточно прав', 'w');
+  if (createBlockReason.value)
+    return showMessage('', createBlockReason.value, 'w');
 
   state.loader = true;
 
@@ -1988,6 +2026,13 @@ const { startThisTour } = useTour(
   font-weight: 700;
 }
 
+.modal-add-new-waybill_provider :deep(.modal-right__button.button-yui-kit) {
+  justify-content: center;
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+}
+
 .modal-add-new-waybill_metalloworking {
   width: 1140px;
 }
@@ -2054,6 +2099,28 @@ const { startThisTour } = useTour(
   color: var(--text-brand);
 }
 
+.modal-add-new-waybill__invoice-loader {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.modal-add-new-waybill__invoice-loader :deep(.loader__area) {
+  /* Масштабируем штатную область анимации размером 65 × 65 px. */
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: scale(calc(24 / 65));
+  transform-origin: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-add-new-waybill__invoice-loader :deep(.loader__circle) {
+    animation: none;
+  }
+}
+
 .modal-add-new-waybill__remove-invoice-file {
   border: 0;
   padding: 0;
@@ -2067,14 +2134,6 @@ const { startThisTour } = useTour(
 
 .modal-add-new-waybill__provider-filter {
   height: 44px;
-}
-
-.modal-add-new-waybill__orders-block {
-  gap: 12px;
-}
-
-.modal-add-new-waybill__orders-empty {
-  color: var(--text-secondary-color);
 }
 
 .modal-add-new-waybill__provider-label {
@@ -2095,6 +2154,17 @@ const { startThisTour } = useTour(
 
 .modal-add-new-waybill__block:has(.scroll-wrapper__track_vertical) {
   padding: 15px 6px 15px 15px;
+}
+
+.modal-add-new-waybill__block.modal-add-new-waybill__orders-block {
+  padding: 9px;
+  background-color: var(--surface-main-modal);
+  border-color: var(--border-table);
+}
+
+.modal-add-new-waybill__block.modal-add-new-waybill__potential-block {
+  padding: 15px;
+  border-color: var(--border-table);
 }
 
 .modal-add-new-waybill__block-title {
@@ -2124,6 +2194,15 @@ const { startThisTour } = useTour(
 .modal-add-new-waybill__buttons {
   gap: 20px;
   justify-content: center;
+}
+
+.modal-add-new-waybill__buttons button:disabled {
+  pointer-events: none;
+}
+
+:global(.tooltip-yui-kit__hint.modal-add-new-waybill__create-hint) {
+  max-width: min(280px, 60vw);
+  white-space: normal;
 }
 
 button.modal-add-new-waybill__button {

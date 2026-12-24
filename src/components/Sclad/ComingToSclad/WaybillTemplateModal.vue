@@ -21,7 +21,7 @@
       >
         <slot />
 
-        <div class="waybill-template-modal__row">
+        <div v-if="props.showDetails" class="waybill-template-modal__row">
           <ContrastBlock
             class="waybill-template-modal__content-wrapper"
             data-tour-id="WaybillTemplateModal-Documents"
@@ -100,7 +100,8 @@ const titleLable = computed(() => {
 });
 
 const props = withDefaults(defineProps<IWaybillTemplateModalProps>(), {
-  isEdit: false
+  isEdit: false,
+  showDetails: true
 });
 
 const emit = defineEmits<IWaybillTamplateModalEmit>();

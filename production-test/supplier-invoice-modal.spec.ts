@@ -7,6 +7,7 @@ import {
 } from '@pksep/zod-shared';
 import { afterEach, expect, it, vi } from 'vitest';
 import ModalAddNewWaybill from '@/components/Sclad/ComingToSclad/ModalAddNewWaybill.vue';
+import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { modalAddNewWaybillTour } from '@/components/Sclad/ComingToSclad/modal-add-new-waybill.tour';
 import { RecourcesEntityEnum } from '@/utils/enums';
 
@@ -148,6 +149,7 @@ it('показывает варианты до выбора заказа и пе
       mocks: { $t: (key: string): string => key },
       stubs: {
         WaybillTemplateModal: {
+          props: ['showDetails'],
           template: '<section><slot/><slot name="bottom"/></section>'
         },
         ContrastBlock: { template: '<div><slot/></div>' },
@@ -207,6 +209,26 @@ it('показывает варианты до выбора заказа и пе
   const openFiles = vi.spyOn(input.element as HTMLInputElement, 'click');
   const createButton = wrapper.get<HTMLButtonElement>(
     '[data-testid="ModalAddNewWaybill-Buttons-Create"]'
+  );
+  const createHint = wrapper.get(
+    '[data-testid="ModalAddNewWaybill-Buttons-CreateHint"]'
+  );
+  const template = wrapper.getComponent(WaybillTemplateModal);
+  expect(template.props('showDetails')).toBe(false);
+  expect(
+    wrapper
+      .find('[data-testid="ModalAddNewWaybill-Main-ProviderOrders-Table"]')
+      .exists()
+  ).toBe(true);
+  expect(
+    wrapper
+      .find(
+        '[data-testid="ModalAddNewWaybill-Main-TableWrapper-ContrastBlock-Table"]'
+      )
+      .exists()
+  ).toBe(true);
+  expect(createHint.attributes('aria-label')).toBe(
+    'Выберите заказ поставщика.'
   );
   expect(recognize.element.disabled).toBe(false);
   await recognize.trigger('click');
@@ -283,6 +305,7 @@ it('показывает варианты до выбора заказа и пе
     .get('[data-testid="ModalAddNewWaybill-ModalListBuyer"]')
     .trigger('click');
   await flushPromises();
+  expect(template.props('showDetails')).toBe(true);
   expect(
     wrapper.get('[data-testid="SupplierWaybill-InvoiceRow-4"]').text()
   ).toContain('Втулка');
@@ -320,8 +343,11 @@ it('показывает варианты до выбора заказа и пе
     unmatchedReview
       .get('[data-testid="SupplierWaybill-ReviewMaterial-1-18"]')
       .text()
-  ).toBe('заглушка д. 20мм пластиковая (№ 18)');
+  ).toBe('заглушка д. 20мм пластиковая');
   expect(createButton.element.disabled).toBe(true);
+  expect(createHint.attributes('aria-label')).toBe(
+    'Подтвердите материалы из документа или удалите лишние строки.'
+  );
   await unmatchedReview
     .get('[data-testid="SupplierWaybill-ReviewCatalog-1"]')
     .trigger('click');
@@ -346,7 +372,7 @@ it('показывает варианты до выбора заказа и пе
   expect(
     sheetOptions.findAll('[data-testid^="SupplierWaybill-ReviewMaterial-"]')
   ).toHaveLength(1);
-  expect(sheetOptions.text()).toContain('пример для проверки (№ 15)');
+  expect(sheetOptions.text()).toBe('пример для проверки');
   await sheetOptions
     .get('[data-testid="SupplierWaybill-ReviewChoice-2-15"]')
     .trigger('click');
@@ -366,22 +392,8 @@ it('показывает варианты до выбора заказа и пе
   ).toBe('В выбранном заказе нет этого материала.');
   await materialLink.trigger('blur');
 
-  const replace = sheet.get('[data-testid="SupplierWaybill-PickDraft-6"]');
-  expect(replace.attributes('aria-label')).toBe('Заменить материал');
-  expect(replace.text()).toBe('');
-  await sheet
-    .get('[data-testid="SupplierWaybill-ReplaceHint-6"]')
-    .trigger('mouseenter');
-  expect(
-    document.body
-      .querySelector(
-        '.tooltip-yui-kit__hint[data-testid="SupplierWaybill-ReplaceHint-6"]'
-      )
-      ?.textContent?.trim()
-  ).toBe('Заменить материал');
-  await sheet
-    .get('[data-testid="SupplierWaybill-ReplaceHint-6"]')
-    .trigger('mouseleave');
+  const note = sheet.get('[aria-label="Примечание"]');
+  expect(note.element.closest('td')?.querySelector('button')).toBeNull();
 
   const draftDelete = sheet.get('[aria-label="Удалить строку из черновика"]');
   const orderDelete = recognizedRow.get('[data-testid$="-TdDelete"]');
@@ -401,6 +413,16 @@ it('показывает варианты до выбора заказа и пе
     /^2704[.,]43$/
   );
   expect(createButton.element.disabled).toBe(true);
+  expect(createHint.attributes('tabindex')).toBe('0');
+  await createHint.trigger('focus');
+  expect(
+    document.body
+      .querySelector(
+        '.tooltip-yui-kit__hint.modal-add-new-waybill__create-hint'
+      )
+      ?.textContent?.trim()
+  ).toBe('Удалите из прихода позиции, которых нет в выбранном заказе.');
+  await createHint.trigger('blur');
   await sheet
     .get('[aria-label="Удалить строку из черновика"]')
     .trigger('click');
@@ -408,6 +430,7 @@ it('показывает варианты до выбора заказа и пе
     wrapper.find('[data-testid^="SupplierWaybill-InvoiceRow-"]').exists()
   ).toBe(false);
   expect(createButton.element.disabled).toBe(false);
+  expect(createHint.attributes('tabindex')).toBeUndefined();
   await wrapper
     .get(`[data-testid="${selectedTableId}-Row21-Material"]`)
     .trigger('click');

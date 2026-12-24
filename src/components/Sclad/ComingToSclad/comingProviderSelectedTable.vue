@@ -198,6 +198,7 @@
       >
         <YTableTd class="coming-provider-selected-table__td">
           <YTooltip
+            class="coming-provider-selected-table__material-tooltip"
             position="top-center"
             :data-testid="`SupplierWaybill-DraftReason-${row.id}`"
             :hint="row.reason"
@@ -249,37 +250,13 @@
           />
         </YTableTd>
         <YTableTd>
-          <div class="coming-provider-selected-table__draft-note">
-            <YInput
-              v-model="row.position.note"
-              aria-label="Примечание"
-              class="coming-provider-selected-table__input minor"
-              placeholder="Введите примечание"
-              size="small"
-            />
-            <YTooltip
-              hint="Заменить материал"
-              position="top-center"
-              :data-testid="`SupplierWaybill-ReplaceHint-${row.id}`"
-              :is-show="focusedReplaceId === row.id"
-            >
-              <YButton
-                v-permission-disabled="
-                  getCatalogEntityViewPermission(RecourcesEntityEnum.material)
-                "
-                aria-label="Заменить материал"
-                class="coming-provider-selected-table__action"
-                size="small"
-                type="ghost"
-                :data-testid="`SupplierWaybill-PickDraft-${row.id}`"
-                @blur="focusedReplaceId = null"
-                @click="emit('pick-draft-material', row.id)"
-                @focus="focusedReplaceId = row.id"
-              >
-                <YIcon height="16" name="refresh" width="16" />
-              </YButton>
-            </YTooltip>
-          </div>
+          <YInput
+            v-model="row.position.note"
+            aria-label="Примечание"
+            class="coming-provider-selected-table__input minor"
+            placeholder="Введите примечание"
+            size="small"
+          />
           <YButton
             v-if="orderMaterialIds.has(row.position.materialId)"
             class="coming-provider-selected-table__bind"
@@ -344,7 +321,6 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 const selectedMaterialId = ref<number | null>(null);
 const focusedDraftReasonId = ref<number | null>(null);
-const focusedReplaceId = ref<number | null>(null);
 
 /** Открывает штатную краткую карточку по идентификатору материала. */
 function openMaterial(id: number): void {
@@ -419,6 +395,7 @@ th.coming-provider-selected-table__th {
 .coming-provider-selected-table__material.link {
   height: auto;
   min-height: 0;
+  max-width: 100%;
   padding: 0;
   color: var(--text-link);
   text-align: left;
@@ -426,11 +403,8 @@ th.coming-provider-selected-table__th {
   cursor: pointer;
 }
 
-.coming-provider-selected-table__draft-note {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px;
+.coming-provider-selected-table__material-tooltip {
+  max-width: 100%;
 }
 
 .coming-provider-selected-table__bind {

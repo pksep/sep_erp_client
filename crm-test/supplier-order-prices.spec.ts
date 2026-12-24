@@ -11,6 +11,7 @@ import {
   getMaterialPurchaseAttachment
 } from '@/api/material-purchase-requests';
 import { ClientError } from '@pksep/reqi';
+import { useNotificationsStore } from '@/stores/notifications';
 
 const requests = vi.hoisted(() => ({
   fetchNewDeliveries: vi.fn().mockResolvedValue({ id: 33 }),
@@ -317,6 +318,19 @@ it('сохраняет отдельные заказы с нужными зая�
   distribution.vm.$emit('assign', 21, { id: 7, name: 'Альфа' });
   distribution.vm.$emit('assign', 22, { id: 8, name: 'Бета' });
   distribution.vm.$emit('set-account', 7, 'А-1');
+  await flushPromises();
+
+  form.vm.$emit('unmount-save');
+  await flushPromises();
+  expect(useNotificationsStore().getUserActionNotified).toContainEqual(
+    expect.objectContaining({
+      message: 'Бета — укажите номер счёта.',
+      type: 'w'
+    })
+  );
+  expect(wrapper.text()).not.toContain('укажите номер счёта');
+  expect(requests.fetchNewDeliveries).not.toHaveBeenCalled();
+
   distribution.vm.$emit('set-account', 8, 'Б-2');
   distribution.vm.$emit('set-nds', 8, 10);
   await flushPromises();

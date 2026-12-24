@@ -264,6 +264,7 @@
     />
 
     <MaterialPurchaseRequestPicker
+      v-if="canAttachRequests"
       :attached-ids="attachedIds"
       :attachment-error="attachmentError"
       :busy="isAttachingRequests"
@@ -296,6 +297,10 @@ import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
+import {
+  supplierOrderMaterialTypes,
+  supplierOrderNonMaterialTypes
+} from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IModalAddProviderOrderSupplyProps,
   IModelAddProviderOrderSupplyEmit
@@ -347,12 +352,6 @@ const saveError = ref('');
 const savedOrders = reactive(new Map<number, string>());
 const savedMaterialIds = reactive(new Set<number>());
 const uncertainSave = ref(false);
-const materialTypes = [EnumEntityDeliveryItem.material];
-const nonMaterialTypes = [
-  EnumEntityDeliveryItem.instrument,
-  EnumEntityDeliveryItem.equipment,
-  EnumEntityDeliveryItem.inventary
-];
 const catalogType = ref(
   props.switchesType?.[0] ?? EnumEntityDeliveryItem.material
 );
@@ -431,11 +430,11 @@ const materialDraftLocked = computed(
       uncertainSave.value)
 );
 const catalogTypes = computed(() => {
-  if (props.isMaterialDeficitOrder) return materialTypes;
+  if (props.isMaterialDeficitOrder) return supplierOrderMaterialTypes;
   if (hasOnlyMaterialItems.value) return props.switchesType;
 
   // Инструмент, оборудование и инвентарь можно добавить в один обычный заказ.
-  return (props.switchesType ?? nonMaterialTypes).filter(
+  return (props.switchesType ?? supplierOrderNonMaterialTypes).filter(
     type => type !== EnumEntityDeliveryItem.material
   );
 });
@@ -696,8 +695,7 @@ async function saveSupplierOrders(): Promise<boolean> {
   for (const group of pending) {
     const error = validateGroup(group);
     if (error) {
-      saveError.value = `${group.company.name} — ${error}`;
-      showMessage('', saveError.value, 'w');
+      showMessage('', `${group.company.name} — ${error}`, 'w');
       return false;
     }
   }

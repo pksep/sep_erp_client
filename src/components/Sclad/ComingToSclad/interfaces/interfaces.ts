@@ -58,6 +58,7 @@ export interface IWaybillTemplateModalProps extends IDataTestidProp, IYModal {
   description: string;
   documents: ModelDocuments[];
   isEdit?: boolean;
+  showDetails?: boolean;
 }
 
 export interface IWaybillTamplateModalEmit extends IYModalEmit {
@@ -300,5 +301,4 @@ export interface IComingProviderSelectedTableEmit extends ITableEmit {
   (e: 'unmount-delete', id: number): void;
   (e: 'bind-draft-row', id: number): void;
   (e: 'delete-invoice-row', id: number): void;
-  (e: 'pick-draft-material', id: number): void;
 }

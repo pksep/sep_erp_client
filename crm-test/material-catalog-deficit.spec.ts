@@ -4,8 +4,10 @@ import { reactive } from 'vue';
 import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder.vue';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import { modalAddProviderOrderSupplyTour } from '@/components/Sclad/OrderSuppliers/modal-add-provider-order-supply.tour';
 import { useEdizmStore } from '@/stores/edizm';
+import { usePermissionsStore } from '@/stores/permissions';
 import { deficitmaterialTour } from '@/views/Sclad/DeficitMaterial/deficit-material.tour';
 import type { TMaterialTablePagination } from '@/extensions/interface/material-table';
 
@@ -64,8 +66,12 @@ beforeEach((): void => {
 });
 
 describe('База сущностей в режиме материалов', () => {
-  it('открывает обычный заказ из карточки «Поставщик» с материалами по умолчанию', async (): Promise<void> => {
+  it('открывает разные каталоги из двух карточек заказа поставщику', async (): Promise<void> => {
     vi.spyOn(useEdizmStore(), 'getAllTypeEdizm').mockResolvedValue([]);
+    usePermissionsStore().$patch({
+      _available: true,
+      _permissionKeys: ['warehouse.supplier-orders:create']
+    });
 
     const wrapper = mount(ModalAddOrder, {
       props: { open: true },
@@ -92,6 +98,9 @@ describe('База сущностей в режиме материалов', () 
       '[data-testid="ModalAddOrder-Content-ProviderCard"]'
     );
     expect(card.text()).toBe('Поставщик');
+    expect(wrapper.findAll('.modal-create-order-supliers__card')).toHaveLength(
+      5
+    );
     await card.trigger('click');
     await flushPromises();
 
@@ -99,12 +108,44 @@ describe('База сущностей в режиме материалов', () 
       '[data-tour-id="RecourcesRepresintation-TypesEntity"]'
     );
     expect(switches.findAll('li').map(item => item.text())).toEqual([
-      'Материалы',
       'Инструмент',
       'Оборудование',
       'Техника и инвентарь'
     ]);
-    expect(switches.get('.switch-yui-kit-active').text()).toBe('Материалы');
+    expect(switches.get('.switch-yui-kit-active').text()).toBe('Инструмент');
+    expect(
+      wrapper.find('[data-tour-id="SupplierOrder-Distribution"]').exists()
+    ).toBe(false);
+    expect(
+      wrapper.find('[data-tour-id="SupplierOrder-AttachRequest"]').exists()
+    ).toBe(false);
+    expect(calls.fetchMaterialPagination).not.toHaveBeenCalled();
+
+    const form = wrapper.getComponent(ModalAddProviderOrderSupply);
+    form.vm.$emit('unmount-close');
+    form.vm.$emit('unmount-end-animation');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="ModalAddOrder-Content-MaterialProviderCard"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(
+      wrapper
+        .find('[data-tour-id="RecourcesRepresintation-TypesEntity"]')
+        .exists()
+    ).toBe(false);
+    expect(
+      wrapper
+        .get('[data-tour-id="RecourcesRepresintation-MaterialTypes"]')
+        .findAll('li')
+    ).toHaveLength(4);
+    expect(
+      wrapper.get('[data-tour-id="SupplierOrder-Distribution"]').exists()
+    ).toBe(true);
+    expect(
+      wrapper.get('[data-tour-id="SupplierOrder-AttachRequest"]').exists()
+    ).toBe(true);
     const stock = wrapper.get(
       '[data-testid$="Table-Entity-Row-1-MaterialStock"]'
     );
