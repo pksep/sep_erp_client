@@ -1,6 +1,6 @@
-import type { ISupplierInvoicePosition } from '@/api/interface/waybill.interface';
 import type {
   IPendingSupplierInvoicePosition,
+  IProviderDraftPosition,
   IProviderItem
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
@@ -81,6 +81,42 @@ function hasOneOcrWordDifference(left: string, right: string): boolean {
   return isSingleLetterDifference(leftWords[index], rightWords[index]);
 }
 
+/** Учитывает пропущенное начальное слово при полностью совпадающем остатке названия. */
+function hasMissingInitialWord(
+  recognized: string,
+  catalogName: string
+): boolean {
+  const suffix = catalogName.trim().replace(/^[а-яё]{3,}\s+/i, '');
+  return (
+    /\d/.test(recognized) &&
+    /[а-яё]/i.test(recognized) &&
+    suffix !== catalogName.trim() &&
+    normalizeName(recognized) === normalizeName(suffix)
+  );
+}
+
+/** Учитывает перестановку слов, сохраняя порядок размеров и артикулов. */
+function hasReorderedWords(recognized: string, catalogName: string): boolean {
+  const words = [recognized, catalogName].map(name =>
+    name
+      .trim()
+      .replace(/(\d)\s+(?=(?:мм|mm)(?:[\s.,)]|$))/gi, '$1')
+      .split(/\s+/)
+      .map(normalizeName)
+      .filter(Boolean)
+  );
+  const [recognizedWords, catalogWords] = words;
+  const recognizedCodes = recognizedWords.filter(word => /\d/.test(word));
+  const catalogCodes = catalogWords.filter(word => /\d/.test(word));
+
+  return (
+    recognizedCodes.length > 0 &&
+    recognizedWords.length > recognizedCodes.length &&
+    recognizedCodes.join(' ') === catalogCodes.join(' ') &&
+    recognizedWords.sort().join(' ') === catalogWords.sort().join(' ')
+  );
+}
+
 /** Приводит распространённые обозначения единиц в счетах к обозначениям ERP. */
 function normalizeUnit(unit: string): string {
   const value = unit
@@ -114,18 +150,19 @@ function quantityFactor(
  * Если один материал занимает несколько строк заказа, распределяет количество по их остаткам.
  */
 export function matchSupplierInvoice(
-  positions: ISupplierInvoicePosition[],
+  positions: IProviderDraftPosition[],
   orderItems: IProviderItem[],
   selectedItems: IProviderItem[],
   materialId?: number
 ): {
   additions: IProviderItem[];
+  updates: IProviderItem[];
   issues: string[];
   pending: IPendingSupplierInvoicePosition[];
 } {
   const byName = new Map<string, Map<number, IProviderItem[]>>();
   const byMaterialId = new Map<number, IProviderItem[]>();
-  const alreadySelected = new Set(selectedItems.map(item => item.id));
+  const selectedById = new Map(selectedItems.map(item => [item.id, item]));
   const imported = new Map<number, IProviderItem>();
   const issues: string[] = [];
   const pending: IPendingSupplierInvoicePosition[] = [];
@@ -151,19 +188,35 @@ export function matchSupplierInvoice(
   }
 
   for (const position of positions) {
+    if (
+      !Number.isFinite(position.quantity) ||
+      position.quantity <= 0 ||
+      !Number.isFinite(position.amountWithoutVat) ||
+      position.amountWithoutVat < 0
+    ) {
+      pending.push({ position, reason: 'Проверьте количество и сумму.' });
+      continue;
+    }
+
+    const assignedMaterialId = materialId ?? position.materialId;
     const exact = byName.get(normalizeName(position.name));
     const approximate =
-      !exact && materialId === undefined
+      !exact && assignedMaterialId === undefined
         ? [...byMaterialId.values()].filter(([line]) =>
-            [line.name, ...(line.aliases ?? [])].some(name =>
-              hasOneOcrWordDifference(position.name, name)
+            [line.name, ...(line.aliases ?? [])].some(
+              name =>
+                hasOneOcrWordDifference(position.name, name) ||
+                hasMissingInitialWord(position.name, name) ||
+                hasReorderedWords(position.name, name)
             )
           )
         : [];
     const assigned =
-      materialId === undefined ? undefined : byMaterialId.get(materialId);
+      assignedMaterialId === undefined
+        ? undefined
+        : byMaterialId.get(assignedMaterialId);
     const candidates =
-      materialId !== undefined
+      assignedMaterialId !== undefined
         ? assigned
           ? [assigned]
           : []
@@ -177,9 +230,11 @@ export function matchSupplierInvoice(
       pending.push({
         position,
         reason:
-          approximate.length > 1
-            ? 'В заказе несколько похожих материалов.'
-            : 'Материал не найден по наименованию или алиасам.'
+          assignedMaterialId !== undefined
+            ? 'В выбранном заказе нет этого материала.'
+            : approximate.length > 1
+              ? 'В заказе несколько похожих материалов.'
+              : 'Материал не найден по наименованию или алиасам.'
       });
       continue;
     }
@@ -187,18 +242,18 @@ export function matchSupplierInvoice(
     let added = false;
     let failure = '';
     for (const lines of candidates) {
-      if (lines.some(line => alreadySelected.has(line.id))) {
-        failure = `«${lines[0].name}» уже есть в выбранных позициях.`;
-        continue;
-      }
-
       let remaining = position.quantity;
       const parts: {
         line: IProviderItem;
         quantity: number;
         documentQuantity: number;
       }[] = [];
-      for (const line of lines) {
+      // Сначала заполняем строки, которые уже добавлены вручную.
+      const sortedLines = [...lines].sort(
+        (a, b) =>
+          Number(selectedById.has(b.id)) - Number(selectedById.has(a.id))
+      );
+      for (const line of sortedLines) {
         const factor = quantityFactor(position.unit, line.unitType);
         const available =
           (line.availableQuantity ?? 0) -
@@ -233,7 +288,12 @@ export function matchSupplierInvoice(
             : Math.round((totalCents * processedQuantity) / position.quantity);
         const previous = imported.get(line.id);
         imported.set(line.id, {
-          ...line,
+          ...(selectedById.get(line.id) ?? line),
+          note:
+            previous?.note ??
+            selectedById.get(line.id)?.note ??
+            position.note ??
+            line.note,
           countParish: Number(
             ((previous?.countParish ?? 0) + quantity).toFixed(6)
           ),
@@ -264,5 +324,11 @@ export function matchSupplierInvoice(
     }
   }
 
-  return { additions: [...imported.values()], issues, pending };
+  const rows = [...imported.values()];
+  return {
+    additions: rows.filter(row => !selectedById.has(row.id)),
+    updates: rows.filter(row => selectedById.has(row.id)),
+    issues,
+    pending
+  };
 }

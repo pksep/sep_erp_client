@@ -54,7 +54,7 @@
         />
 
         <ContrastBlock
-          v-if="isProvider"
+          v-if="isProvider && stateProvider.selectedProvider"
           class="modal-add-new-waybill__block modal-add-new-waybill__orders-block"
           :data-testid="`${dataTestid}-Main-ProviderOrders`"
         >
@@ -73,6 +73,7 @@
           :data-testid="`${dataTestid}-Main-TableWrapper`"
         >
           <ContrastBlock
+            v-if="!isProvider || selectedProviderOrderId !== null"
             class="modal-add-new-waybill__block"
             :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock`"
           >
@@ -217,13 +218,27 @@
                 data-tour-id="ModalAddNewWaybill-Recognize"
                 size="small"
                 type="outline"
-                :disabled="!canRecognizeSupplierInvoices"
+                :disabled="!canEditProviderDraft"
                 @click="selectSupplierInvoices"
               >
                 {{ recognizingInvoices ? 'Распознавание…' : 'Распознать' }}
               </YButton>
             </template>
             <YButton
+              v-if="isProvider && selectedProviderOrderId === null"
+              v-permission-disabled="
+                getCatalogEntityViewPermission(RecourcesEntityEnum.material)
+              "
+              data-testid="SupplierWaybill-AddDraftMaterial"
+              data-tour-id="ModalAddNewWaybill-AddDraftMaterial"
+              size="small"
+              :disabled="!canEditProviderDraft"
+              @click="openDraftMaterialPicker()"
+            >
+              Добавить материал
+            </YButton>
+            <YButton
+              v-else
               class="modal-add-new-waybill__button"
               data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
               size="small"
@@ -258,42 +273,10 @@
               </li>
             </ul>
           </div>
-          <ContrastBlock
-            v-if="isProvider && pendingInvoicePositions.length"
-            class="modal-add-new-waybill__block modal-add-new-waybill__pending"
-            data-testid="SupplierWaybill-PendingPositions"
-          >
-            <div class="modal-add-new-waybill__block-title">
-              Материалы для сопоставления
-            </div>
-            <div
-              v-for="(pending, index) in pendingInvoicePositions"
-              :key="pending.id"
-              class="modal-add-new-waybill__pending-position"
-            >
-              <div>
-                <div>{{ pending.position.name }}</div>
-                <div class="modal-add-new-waybill__recognition-result">
-                  {{ pending.position.quantity }} {{ pending.position.unit }} ·
-                  {{ pending.position.amountWithoutVat }} ₽ без НДС
-                </div>
-                <div class="modal-add-new-waybill__recognition-result">
-                  {{ pending.reason }}
-                </div>
-              </div>
-              <YBaseFilter
-                default-option="Выбрать материал"
-                :data-testid="`SupplierWaybill-Assign-${index}`"
-                :model-value="''"
-                :options="invoiceMaterialOptions"
-                @change="assignInvoicePosition(index, $event)"
-              />
-            </div>
-          </ContrastBlock>
         </div>
 
         <div
-          v-if="isExitsChoosedItems"
+          v-if="isExitsChoosedItems || hasUnmatchedInvoiceRows"
           class="modal-add-new-waybill__block"
           data-tour-id="ModalAddNewWaybill-SelectedPositions"
           :data-testid="`${dataTestid}-Main-TableWrapper-Block`"
@@ -319,6 +302,12 @@
             v-else
             :comings="state.choosedProviderComing"
             :data-testid="`${dataTestid}-Main-TableWrapper-Block-SelectedTable`"
+            :has-order="selectedProviderOrderId !== null"
+            :material-options="invoiceMaterialOptions"
+            :unmatched="pendingInvoicePositions"
+            @assign-invoice-row="assignInvoicePosition"
+            @delete-invoice-row="deleteInvoicePosition"
+            @pick-draft-material="openDraftMaterialPicker"
             @unmount-delete="unmountDeleteChoosed"
           />
         </div>
@@ -345,7 +334,13 @@
           class="modal-add-new-waybill__button"
           data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
           :data-testid="`${dataTestid}-Buttons-Create`"
-          :disabled="!hasAccess || !isExitsChoosedItems || recognizingInvoices"
+          :disabled="
+            !hasAccess ||
+            !isExitsChoosedItems ||
+            recognizingInvoices ||
+            hasUnmatchedInvoiceRows ||
+            (isProvider && selectedProviderOrderId === null)
+          "
           @click="handleCreateWaybill"
         >
           Создать
@@ -371,6 +366,15 @@
         @unmount="unmountCloseModal"
       />
 
+      <ModalBaseMaterial
+        v-if="isProvider"
+        data-testid="SupplierWaybill-DraftMaterialPicker"
+        :get-one-material="draftMaterialTarget !== null"
+        :open="draftMaterialPickerOpen"
+        @respons-material="addCatalogMaterials"
+        @unmount="closeDraftMaterialPicker"
+      />
+
       <ModalAttachmentCompanyEntity
         :list="state.providersList"
         :open="state.isShowAttachmentCompanyEntity"
@@ -390,6 +394,7 @@ import type {
 } from '@/api/interface/delivery.interface';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import DeliveriesByCompanyTable from '@/components/Sclad/ComingToSclad/DeliveriesByCompanyTable.vue';
 import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
 import ComingProviderTable from '@/components/Sclad/ComingToSclad/ComingProviderTable.vue';
@@ -404,12 +409,15 @@ import {
   IKitAssemble,
   IModalAddNewWaybillEmit,
   IModalAddNewWaybillProps,
-  IPendingSupplierInvoicePosition,
+  IProviderDraftPosition,
+  IUnmatchedInvoiceRow,
   IProviderItem
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import type { IListType } from '@/layouts/interfaces/interfaces';
 import useWaybill from '@/api/waybill';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import Chip from '@/UI/Chips/Chip.vue';
@@ -422,9 +430,12 @@ import {
   EnumStatusOrder,
   ModelCompany,
   ModelDocuments,
+  ModelMaterial,
   PositionItemType,
   UnitsEnum,
-  WaybilTypeComingEnums
+  WaybilTypeComingEnums,
+  getFirstUnits,
+  returnEzName
 } from '@pksep/zod-shared';
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
 import type { ISupplierInvoicePosition } from '@/api/interface/waybill.interface';
@@ -534,16 +545,24 @@ const loadProviderItems = async (): Promise<void> => {
 };
 
 const loadProviderDeliveries = async (): Promise<void> => {
-  if (!stateProvider.selectedProvider?.id) {
+  const providerId = stateProvider.selectedProvider?.id;
+  const search = state.providerDeliveriesSearchString;
+  if (!providerId) {
     state.providerDeliveries = [];
     return;
   }
 
-  state.providerDeliveries = await fetchDeliveryOrdersByCompany(
-    stateProvider.selectedProvider.id,
-    state.providerDeliveriesSearchString,
+  const deliveries = await fetchDeliveryOrdersByCompany(
+    providerId,
+    search,
     providerDeliveriesDefaultStatuses
   );
+  if (
+    stateProvider.selectedProvider?.id === providerId &&
+    state.providerDeliveriesSearchString === search
+  ) {
+    state.providerDeliveries = deliveries;
+  }
 };
 
 const unmountSearchProviderDeliveries = async (
@@ -634,9 +653,13 @@ const invoiceFilesInput = useTemplateRef('supplierInvoiceFiles');
 const recognizingInvoices = ref(false);
 const recognitionMessage = ref('');
 const recognitionIssues = ref<string[]>([]);
-const pendingInvoicePositions = ref<
-  (IPendingSupplierInvoicePosition & { id: number })[]
->([]);
+const pendingInvoicePositions = ref<IUnmatchedInvoiceRow[]>([]);
+const selectedProviderOrderId = ref<number | null>(null);
+const draftMaterialPickerOpen = ref(false);
+const draftMaterialTarget = ref<number | null>(null);
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
+let nextDraftRowId = 0;
 let recognitionRevision = 0;
 let deliverySelectionRevision = 0;
 
@@ -682,6 +705,9 @@ const hasAccess = computed(() =>
 
 const isProvider = computed(
   () => props.type === WaybilTypeComingEnums.provider
+);
+const hasUnmatchedInvoiceRows = computed(
+  () => isProvider.value && pendingInvoicePositions.value.length > 0
 );
 
 const state = reactive<{
@@ -738,19 +764,13 @@ const state = reactive<{
   assembleKits: {}
 });
 
-const canRecognizeSupplierInvoices = computed(
+const canEditProviderDraft = computed(
   () =>
     props.open &&
     isProvider.value &&
     !state.loader &&
     !recognizingInvoices.value &&
-    permissionsStore.canRequirement(WAREHOUSE_RECEIPTS_PERMISSIONS.create) &&
-    state.allProviderItems.some(
-      item =>
-        item.type === RecourcesEntityEnum.material &&
-        Boolean(item.entityId) &&
-        (item.availableQuantity ?? 0) > 0
-    )
+    permissionsStore.canRequirement(WAREHOUSE_RECEIPTS_PERMISSIONS.create)
 );
 
 const unmountClose = (): void => {
@@ -877,16 +897,12 @@ const unmountSelecteKits = async (assembleId: number): Promise<void> => {
 /**
  * Очищает данные таблицы и выбранных позиций поставщика.
  */
-const clearProviderTableData = (): void => {
+const clearProviderTableData = (keepDraft = false): void => {
   deliverySelectionRevision += 1;
-  clearInvoiceRecognition();
+  clearProviderItemsData(keepDraft);
   clearPaginationProvider();
-  state.allProviderItems = [];
   state.providerDeliveries = [];
   state.providerDeliveriesSearchString = '';
-  state.selectedProviderComing = [];
-  state.choosedProviderComing = [];
-  setProviderItems([]);
 };
 
 /**
@@ -894,13 +910,40 @@ const clearProviderTableData = (): void => {
  * Используется при выборе или смене поставщика, чтобы всегда показывать
  * таблицу в режиме "Материалы" -> "Все".
  */
-const resetProviderTableState = (): void => {
+const resetProviderTableState = (keepDraft = false): void => {
   resetProviderTableFilters();
-  clearProviderTableData();
+  clearProviderTableData(keepDraft);
 };
 
-const clearProviderItemsData = (): void => {
-  clearInvoiceRecognition();
+/** Отвязывает строки прошлого заказа и сохраняет редактируемые данные материалов в черновике. */
+const clearProviderItemsData = (keepDraft: boolean): void => {
+  if (keepDraft) {
+    for (const row of pendingInvoicePositions.value) {
+      row.reason = 'Ожидает выбора заказа.';
+    }
+
+    for (const item of state.choosedProviderComing) {
+      if (item.type !== RecourcesEntityEnum.material || !item.entityId)
+        continue;
+
+      appendDraftPosition(
+        {
+          name: item.name,
+          materialId: item.entityId,
+          unit: item.unitType,
+          quantity: item.countParish,
+          amountWithoutVat: item.sum,
+          note: item.note
+        },
+        'Ожидает выбора заказа.'
+      );
+    }
+  } else {
+    clearInvoiceRecognition();
+    closeDraftMaterialPicker();
+  }
+
+  selectedProviderOrderId.value = null;
   state.allProviderItems = [];
   state.selectedProviderComing = [];
   state.choosedProviderComing = [];
@@ -921,7 +964,7 @@ const unmountSaveKits = (kits: IKitAssemble[]): void => {
  * @param provider
  */
 const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
-  resetProviderTableState();
+  resetProviderTableState(true);
 
   if (!provider?.id) {
     stateProvider.selectedProvider = null;
@@ -935,7 +978,7 @@ const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
 const unmountSelectProviderDelivery = async (
   delivery: IModelDeliveriesExtended | null
 ): Promise<void> => {
-  clearProviderItemsData();
+  clearProviderItemsData(true);
   const revision = ++deliverySelectionRevision;
 
   if (!delivery?.id) {
@@ -943,27 +986,122 @@ const unmountSelectProviderDelivery = async (
   }
 
   const deliveryWithPositions = await fetchDeliveryPositionsById(delivery.id);
-  if (revision !== deliverySelectionRevision) return;
+  if (revision !== deliverySelectionRevision || !deliveryWithPositions) return;
   const providerItems = mapDeliveryToProviderItems(deliveryWithPositions);
 
+  selectedProviderOrderId.value = deliveryWithPositions.id;
   state.allProviderItems = providerItems;
   setProviderItems(state.allProviderItems);
+
+  if (pendingInvoicePositions.value.length) {
+    const draft = pendingInvoicePositions.value
+      .splice(0)
+      .map(row => row.position);
+    // Сначала привязываем выбранные карточки, затем заполняем совпавшие строки из OCR.
+    const selected = bindDraftPositions(
+      draft.filter(position => position.materialId)
+    );
+    const recognized = bindDraftPositions(
+      draft.filter(position => !position.materialId)
+    );
+    recognitionIssues.value.push(...selected.issues, ...recognized.issues);
+    recognitionMessage.value = pendingInvoicePositions.value.length
+      ? 'Сопоставьте оставшиеся строки с материалами заказа.'
+      : 'Позиции черновика привязаны к заказу.';
+  }
 };
 
-/** Убирает результаты старого заказа и игнорирует запоздавшие ответы распознавания. */
+/** Очищает черновик при закрытии формы и игнорирует запоздавшие ответы распознавания. */
 function clearInvoiceRecognition(): void {
   recognitionRevision += 1;
   recognizingInvoices.value = false;
   recognitionMessage.value = '';
   recognitionIssues.value = [];
   pendingInvoicePositions.value = [];
+  nextDraftRowId = 0;
+}
+
+/** Добавляет строку черновика без связи с заказом. */
+function appendDraftPosition(
+  position: IProviderDraftPosition,
+  reason: string
+): void {
+  pendingInvoicePositions.value.push({
+    id: nextDraftRowId++,
+    position,
+    reason
+  });
+}
+
+/** Открывает каталог для новой строки или для уточнения материала из счёта. */
+function openDraftMaterialPicker(id?: number): void {
+  if (
+    !canEditProviderDraft.value ||
+    !canViewCatalogEntity(RecourcesEntityEnum.material)
+  )
+    return;
+
+  draftMaterialTarget.value = id ?? null;
+  draftMaterialPickerOpen.value = true;
+}
+
+/** Закрывает каталог и сбрасывает целевую строку. */
+function closeDraftMaterialPicker(): void {
+  draftMaterialPickerOpen.value = false;
+  draftMaterialTarget.value = null;
+}
+
+/** Переносит выбранные карточки из каталога в черновик прихода. */
+function addCatalogMaterials(materials: (IListType | ModelMaterial)[]): void {
+  const target = pendingInvoicePositions.value.find(
+    row => row.id === draftMaterialTarget.value
+  );
+  if (target) {
+    const [material] = materials;
+    if (material) {
+      target.position.materialId = material.id;
+      target.position.name = material.name;
+      target.position.unit ??= returnEzName(
+        'measureId' in material ? material.measureId : getFirstUnits(material)
+      );
+    }
+  } else {
+    const selected = new Set(
+      pendingInvoicePositions.value.map(row => row.position.materialId)
+    );
+    for (const material of materials) {
+      if (selected.has(material.id)) continue;
+
+      selected.add(material.id);
+      appendDraftPosition(
+        {
+          materialId: material.id,
+          name: material.name,
+          unit: returnEzName(
+            'measureId' in material
+              ? material.measureId
+              : getFirstUnits(material)
+          ),
+          quantity: 'measureId' in material ? material.quantity : 1,
+          amountWithoutVat: 0
+        },
+        'Ожидает выбора заказа.'
+      );
+    }
+  }
+
+  closeDraftMaterialPicker();
 }
 
 const invoiceMaterialOptions = computed<{ key: string; value: string }[]>(
   () => {
     const materials = new Map<number, string>();
     for (const line of state.allProviderItems) {
-      if (line.type !== RecourcesEntityEnum.material || !line.entityId)
+      if (
+        line.type !== RecourcesEntityEnum.material ||
+        !line.entityId ||
+        (line.availableQuantity ?? 0) <= 0
+      )
         continue;
 
       materials.set(line.entityId, `${line.name} (№ ${line.entityId})`);
@@ -976,11 +1114,85 @@ const invoiceMaterialOptions = computed<{ key: string; value: string }[]>(
   }
 );
 
-/** После ручного выбора переносит количество и сумму в позиции выбранного заказа. */
-function assignInvoicePosition(index: number, value: string | string[]): void {
+/** Заполняет строки заказа распознанными числами, сохраняя ручные примечания. */
+function applyMatchedInvoiceRows(
+  result: ReturnType<typeof matchSupplierInvoice>
+): number {
+  for (const updated of result.updates) {
+    const row = state.choosedProviderComing.find(
+      item => item.id === updated.id
+    );
+    if (row) {
+      row.countParish = updated.countParish;
+      row.sum = updated.sum;
+    }
+  }
+
+  state.choosedProviderComing.push(...result.additions);
+  return result.additions.length + result.updates.length;
+}
+
+/** Сопоставляет строки черновика с открытым заказом, оставляя остальные в таблице. */
+function bindDraftPositions(positions: IProviderDraftPosition[]): {
+  filled: number;
+  issues: string[];
+} {
+  const result = matchSupplierInvoice(
+    positions,
+    state.allProviderItems,
+    state.choosedProviderComing
+  );
+  const filled = applyMatchedInvoiceRows(result);
+  for (const pending of result.pending) {
+    appendDraftPosition(pending.position, pending.reason);
+  }
+
+  return { filled, issues: result.issues };
+}
+
+/** Добавляет распознанные строки, даже когда поставщик и заказ ещё не выбраны. */
+function applyInvoicePositions(
+  positions: ISupplierInvoicePosition[],
+  issues: string[]
+): void {
+  if (selectedProviderOrderId.value === null) {
+    for (const position of positions) {
+      appendDraftPosition(position, 'Ожидает выбора заказа.');
+    }
+
+    recognitionIssues.value = issues;
+    recognitionMessage.value = positions.length
+      ? 'Распознанные строки добавлены в черновик.'
+      : 'Позиции из документов не добавлены.';
+    return;
+  }
+
+  const matched = bindDraftPositions(positions);
+  recognitionIssues.value = [...issues, ...matched.issues];
+
+  if (pendingInvoicePositions.value.length) {
+    recognitionMessage.value =
+      'Распознанные строки добавлены. Сопоставьте материалы заказа перед созданием прихода.';
+  } else {
+    recognitionMessage.value = matched.filled
+      ? `Заполнено позиций: ${matched.filled}. Проверьте количество и сумму перед созданием прихода.`
+      : 'Позиции из документов не добавлены.';
+  }
+}
+
+/** Убирает распознанную строку, которую не нужно включать в приход. */
+function deleteInvoicePosition(id: number): void {
+  pendingInvoicePositions.value = pendingInvoicePositions.value.filter(
+    row => row.id !== id
+  );
+  if (!pendingInvoicePositions.value.length) recognitionMessage.value = '';
+}
+
+/** После ручного выбора переносит количество и сумму в позицию выбранного заказа. */
+function assignInvoicePosition(id: number, value: string | string[]): void {
   if (typeof value !== 'string' || !value) return;
 
-  const pending = pendingInvoicePositions.value[index];
+  const pending = pendingInvoicePositions.value.find(row => row.id === id);
   if (!pending) return;
 
   const result = matchSupplierInvoice(
@@ -989,40 +1201,39 @@ function assignInvoicePosition(index: number, value: string | string[]): void {
     state.choosedProviderComing,
     Number(value)
   );
-  if (!result.additions.length) {
+  if (!applyMatchedInvoiceRows(result)) {
     pending.reason =
       result.pending[0]?.reason ?? 'Не удалось добавить материал.';
     return;
   }
 
-  state.choosedProviderComing.push(...result.additions);
-  pendingInvoicePositions.value.splice(index, 1);
+  deleteInvoicePosition(id);
   recognitionMessage.value =
     'Материал добавлен. Проверьте количество и сумму перед созданием прихода.';
 }
 
-/** Открывает выбор документов для позиций уже выбранного заказа. */
+/** Открывает выбор документов для распознавания. */
 function selectSupplierInvoices(): void {
-  if (!canRecognizeSupplierInvoices.value) return;
+  if (!canEditProviderDraft.value) return;
 
   invoiceFilesInput.value?.click();
 }
 
-/** Добавляет совпавшие материалы в редактируемый список позиций прихода. */
+/** Распознаёт документы и добавляет строки в список позиций прихода. */
 async function recognizeSupplierInvoices(event: Event): Promise<void> {
   if (!(event.target instanceof HTMLInputElement)) return;
 
   const files = Array.from(event.target.files ?? []);
   event.target.value = '';
-  if (!files.length || !canRecognizeSupplierInvoices.value) return;
+  if (!files.length || !canEditProviderDraft.value) return;
 
-  clearInvoiceRecognition();
   if (files.length > 10) {
     recognitionMessage.value = 'Можно распознать до 10 документов за раз.';
     return;
   }
 
-  const revision = recognitionRevision;
+  const revision = ++recognitionRevision;
+  recognitionIssues.value = [];
   recognizingInvoices.value = true;
   const positions: ISupplierInvoicePosition[] = [];
   const issues: string[] = [];
@@ -1051,22 +1262,7 @@ async function recognizeSupplierInvoices(event: Event): Promise<void> {
       if (revision !== recognitionRevision || !props.open) return;
     }
 
-    const result = matchSupplierInvoice(
-      positions,
-      state.allProviderItems,
-      state.choosedProviderComing
-    );
-    state.choosedProviderComing.push(...result.additions);
-    pendingInvoicePositions.value = result.pending.map((pending, id) => ({
-      ...pending,
-      id
-    }));
-    recognitionIssues.value = [...issues, ...result.issues];
-    recognitionMessage.value = result.additions.length
-      ? `Добавлено позиций: ${result.additions.length}. Проверьте количество и сумму перед созданием прихода.`
-      : result.pending.length
-        ? 'Выберите материалы заказа для распознанных строк.'
-        : 'Позиции из документов не добавлены.';
+    applyInvoicePositions(positions, issues);
   } finally {
     if (revision === recognitionRevision) recognizingInvoices.value = false;
   }
@@ -1077,7 +1273,7 @@ async function recognizeSupplierInvoices(event: Event): Promise<void> {
  */
 const unmountClearProvider = (): void => {
   stateProvider.selectedProvider = null;
-  clearProviderTableData();
+  clearProviderTableData(true);
   resetFilters();
 };
 
@@ -1108,7 +1304,12 @@ const handleChoseComings = (): void => {
  * Обрабатывает создания накладной
  */
 const handleCreateWaybill = async (): Promise<void> => {
-  if (recognizingInvoices.value) return;
+  if (
+    recognizingInvoices.value ||
+    hasUnmatchedInvoiceRows.value ||
+    (isProvider.value && selectedProviderOrderId.value === null)
+  )
+    return;
   if (!hasAccess.value) return showMessage('', 'Недостаточно прав', 'w');
 
   state.loader = true;
@@ -1563,17 +1764,6 @@ const { startThisTour } = useTour(
   margin: 4px 0 0;
   padding-inline-start: 20px;
   overflow: auto;
-}
-
-.modal-add-new-waybill__pending {
-  gap: 12px;
-}
-
-.modal-add-new-waybill__pending-position {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 40%);
-  align-items: start;
-  gap: 12px;
 }
 
 .modal-add-new-waybill__provider-filter {

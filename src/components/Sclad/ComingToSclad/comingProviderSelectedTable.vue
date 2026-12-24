@@ -81,7 +81,20 @@
           class="coming-provider-selected-table__td"
           :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
         >
-          {{ coming.name }}
+          <YButton
+            v-if="
+              coming.type === RecourcesEntityEnum.material && coming.entityId
+            "
+            v-permission-disabled="getCatalogEntityViewPermission(coming.type)"
+            class="coming-provider-selected-table__material"
+            size="small"
+            type="ghost"
+            :data-testid="`${dataTestid}-Row${coming.id}-Material`"
+            @click="openMaterial(coming.entityId)"
+          >
+            {{ coming.name }}
+          </YButton>
+          <template v-else>{{ coming.name }}</template>
         </YTableTd>
 
         <!-- Тип -->
@@ -176,15 +189,127 @@
           </div>
         </YTableTd>
       </YTableRow>
+      <YTableRow
+        v-for="row in unmatched"
+        :key="`invoice-${row.id}`"
+        :data-testid="`SupplierWaybill-InvoiceRow-${row.id}`"
+      >
+        <YTableTd class="coming-provider-selected-table__td">
+          <YButton
+            v-if="row.position.materialId"
+            v-permission-disabled="
+              getCatalogEntityViewPermission(RecourcesEntityEnum.material)
+            "
+            class="coming-provider-selected-table__material"
+            size="small"
+            type="ghost"
+            @click="openMaterial(row.position.materialId)"
+          >
+            {{ row.position.name }}
+          </YButton>
+          <template v-else>{{ row.position.name }}</template>
+          <div class="coming-provider-selected-table__notice">
+            {{ row.reason }}
+          </div>
+        </YTableTd>
+        <YTableTd>
+          <YBadges
+            type="contrast-blue"
+            disabled
+            :text="$t(`recources.${RecourcesEntityEnum.material}`)"
+          />
+        </YTableTd>
+        <YTableTd class="coming-provider-selected-table__td_center">
+          {{ row.position.unit ?? '-' }}
+        </YTableTd>
+        <YTableTd class="coming-provider-selected-table__td_center">-</YTableTd>
+        <YTableTd>
+          <YInputNumber
+            v-model="row.position.quantity"
+            aria-label="Количество на приход"
+            class="coming-provider-selected-table__number-input minor"
+            size="small"
+            :min="0"
+          />
+        </YTableTd>
+        <YTableTd>
+          <YInputNumber
+            v-model="row.position.amountWithoutVat"
+            aria-label="Сумма без НДС"
+            class="coming-provider-selected-table__number-input minor"
+            size="small"
+            :min="0"
+          />
+        </YTableTd>
+        <YTableTd>
+          <YBaseFilter
+            v-if="hasOrder"
+            default-option="Выбрать материал"
+            :data-testid="`SupplierWaybill-Assign-${row.id}`"
+            :disabled="!materialOptions.length"
+            :model-value="''"
+            :options="materialOptions"
+            @change="emit('assign-invoice-row', row.id, $event)"
+          />
+          <YButton
+            v-else-if="!row.position.materialId"
+            v-permission-disabled="
+              getCatalogEntityViewPermission(RecourcesEntityEnum.material)
+            "
+            size="small"
+            type="outline"
+            :data-testid="`SupplierWaybill-PickDraft-${row.id}`"
+            @click="emit('pick-draft-material', row.id)"
+          >
+            Выбрать материал
+          </YButton>
+          <YInput
+            v-else
+            v-model="row.position.note"
+            aria-label="Примечание"
+            class="coming-provider-selected-table__input minor"
+            placeholder="Введите примечание"
+            size="small"
+          />
+        </YTableTd>
+        <YTableTd class="coming-provider-selected-table__td_center">
+          <YButton
+            aria-label="Удалить строку из черновика"
+            size="small"
+            type="ghost"
+            @click="emit('delete-invoice-row', row.id)"
+          >
+            <YIcon
+              class="coming-provider-selected-table__icon"
+              height="24"
+              name="trashSmall"
+              width="24"
+            />
+          </YButton>
+        </YTableTd>
+      </YTableRow>
     </template>
   </YTable>
+
+  <Teleport to="body">
+    <ModalMaterialInformation
+      :id="selectedMaterialId"
+      :data-testid="`${dataTestid}-MaterialInfo`"
+      :open="selectedMaterialId !== null"
+      @unmount-close="selectedMaterialId = null"
+    />
+  </Teleport>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   IComingProviderSelectedTableEmit,
   IComingProviderSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 defineOptions({
   name: 'ComingProviderSelectedTable'
@@ -194,6 +319,16 @@ withDefaults(defineProps<IComingProviderSelectedTableProps>(), {
   dataTestid: 'ComingProviderSelectedTable'
 });
 const emit = defineEmits<IComingProviderSelectedTableEmit>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
+const selectedMaterialId = ref<number | null>(null);
+
+/** Открывает штатную краткую карточку по идентификатору материала. */
+function openMaterial(id: number): void {
+  if (!canViewCatalogEntity(RecourcesEntityEnum.material)) return;
+
+  selectedMaterialId.value = id;
+}
 
 /**
  * Удаляет строку из таблицы выбранных позиций.
@@ -248,12 +383,23 @@ th.coming-provider-selected-table__th {
   text-align: center;
 }
 
-.coming-provider-selected-table__td_link {
+.coming-provider-selected-table__material {
+  height: auto;
+  min-height: 0;
+  padding: 0;
   color: var(--text-brand);
+  text-align: left;
+  white-space: normal;
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+.coming-provider-selected-table__notice {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .coming-provider-selected-table__wrapper {

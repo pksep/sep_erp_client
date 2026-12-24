@@ -205,9 +205,18 @@ export interface IProviderItem {
   ava_path?: string;
 }
 
+export interface IProviderDraftPosition extends ISupplierInvoicePosition {
+  materialId?: number;
+  note?: string;
+}
+
 export interface IPendingSupplierInvoicePosition {
-  position: ISupplierInvoicePosition;
+  position: IProviderDraftPosition;
   reason: string;
+}
+
+export interface IUnmatchedInvoiceRow extends IPendingSupplierInvoicePosition {
+  id: number;
 }
 
 export type TProviderDirectionType =
@@ -232,8 +241,14 @@ export interface IComingProviderTableEmit extends ITableEmit {
 }
 export interface IComingProviderSelectedTableProps extends IDataTestidProp {
   comings: IProviderItem[];
+  unmatched: IUnmatchedInvoiceRow[];
+  materialOptions: { key: string; value: string }[];
+  hasOrder: boolean;
 }
 
 export interface IComingProviderSelectedTableEmit extends ITableEmit {
   (e: 'unmount-delete', id: number): void;
+  (e: 'assign-invoice-row', id: number, materialId: string | string[]): void;
+  (e: 'delete-invoice-row', id: number): void;
+  (e: 'pick-draft-material', id: number): void;
 }

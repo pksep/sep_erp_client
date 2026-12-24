@@ -73,12 +73,62 @@ describe('matchSupplierInvoice', () => {
     ]);
   });
 
-  it('оставляет ранее выбранную позицию без изменений', () => {
-    const selected = orderLine(1, { countParish: 1, sum: 45 });
+  it('заполняет ранее выбранный материал без дубликата и сохраняет примечание', () => {
+    const selected = orderLine(1, {
+      countParish: 1,
+      sum: 45,
+      note: 'Ручное примечание'
+    });
     const result = matchSupplierInvoice([position], [orderLine(1)], [selected]);
 
     expect(result.additions).toEqual([]);
-    expect(selected).toMatchObject({ countParish: 1, sum: 45 });
+    expect(result.updates).toMatchObject([
+      { id: 1, countParish: 2, sum: 100.01, note: 'Ручное примечание' }
+    ]);
+  });
+
+  it('сопоставляет строки фото при пропуске первого слова и другом порядке в названии', () => {
+    const result = matchSupplierInvoice(
+      [
+        {
+          name: 'холоднокатаный 1,5х1250х2500',
+          quantity: 0.039,
+          unit: 'т',
+          amountWithoutVat: 2704.43
+        },
+        {
+          name: 'Заглушка д. 20MM пластиковая',
+          quantity: 10,
+          unit: 'шт',
+          amountWithoutVat: 40.98
+        }
+      ],
+      [
+        orderLine(1, {
+          name: 'Лист холоднокатаный 1,5х1250х2500',
+          aliases: [],
+          unitType: UnitsEnum.kg,
+          availableQuantity: 50
+        }),
+        orderLine(2, {
+          name: 'Заглушка пластиковая д. 20 мм',
+          aliases: [],
+          availableQuantity: 20
+        }),
+        orderLine(3, {
+          name: 'Заглушка пластиковая д. 25 мм',
+          aliases: [],
+          availableQuantity: 20
+        })
+      ],
+      []
+    );
+
+    expect(result.additions).toMatchObject([
+      { id: 1, countParish: 39, sum: 2704.43 },
+      { id: 2, countParish: 10, sum: 40.98 }
+    ]);
+    expect(result.pending).toEqual([]);
   });
 
   it('сопоставляет искажённое OCR слово при точном артикуле и единственном материале', () => {
@@ -93,6 +143,22 @@ describe('matchSupplierInvoice', () => {
 
     expect(result.additions.map(item => item.id)).toEqual([1]);
     expect(result.pending).toEqual([]);
+  });
+
+  it('привязывает материал черновика по его идентификатору и сохраняет примечание', () => {
+    const draft = { ...position, materialId: 2, note: 'Из черновика' };
+    const result = matchSupplierInvoice(
+      [draft],
+      [orderLine(1), orderLine(2)],
+      []
+    );
+
+    expect(result.additions).toMatchObject([
+      { entityId: 2, countParish: 2, sum: 100.01, note: 'Из черновика' }
+    ]);
+    expect(
+      matchSupplierInvoice([draft], [orderLine(1)], []).pending
+    ).toHaveLength(1);
   });
 
   it('передаёт неоднозначную строку для выбора материала и сохраняет данные при назначении', () => {
