@@ -199,7 +199,8 @@
         <YTableTd class="coming-provider-selected-table__td">
           <YTooltip
             class="coming-provider-selected-table__material-tooltip"
-            position="top-center"
+            hint-class="coming-provider-selected-table__material-hint"
+            position="bottom-left"
             :data-testid="`SupplierWaybill-DraftReason-${row.id}`"
             :hint="row.reason"
             :is-show="focusedDraftReasonId === row.id"
@@ -405,6 +406,21 @@ th.coming-provider-selected-table__th {
 
 .coming-provider-selected-table__material-tooltip {
   max-width: 100%;
+}
+
+:global(
+    .tooltip-yui-kit__hint_bottom-left.coming-provider-selected-table__material-hint
+  ) {
+  top: clamp(
+    8px,
+    calc(
+      var(--hint-top) + var(--tooltip-height) + var(--hint-before-width) +
+        var(--tooltip-hint-gap, 8px)
+    ),
+    calc(100dvh - var(--hint-height) - 8px)
+  );
+  max-width: min(320px, 60vw);
+  white-space: normal;
 }
 
 .coming-provider-selected-table__bind {

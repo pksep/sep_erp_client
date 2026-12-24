@@ -1302,10 +1302,11 @@ const invoiceRowsForReview = computed<ISupplierInvoiceReviewProps['rows']>(() =>
 function applyMatchedInvoiceRows(
   result: ReturnType<typeof matchSupplierInvoice>
 ): void {
+  const rowsById = new Map(
+    state.choosedProviderComing.map(row => [row.id, row])
+  );
   for (const updated of result.updates) {
-    const row = state.choosedProviderComing.find(
-      item => item.id === updated.id
-    );
+    const row = rowsById.get(updated.id);
     if (row) {
       row.countParish = updated.countParish;
       row.sum = updated.sum;
@@ -1436,6 +1437,28 @@ async function loadInvoiceSuggestions(
   rows: IInvoiceReviewRow[]
 ): Promise<void> {
   const lookups = new Map<string, Promise<IInvoiceMaterialChoice[]>>();
+  const pages = new Map<string, Promise<ModelMaterial[]>>();
+
+  /** Переиспользует страницу каталога для общих слов и артикулов в документе. */
+  function fetchCatalogPage(searchString: string): Promise<ModelMaterial[]> {
+    const existing = pages.get(searchString);
+    if (existing) return existing;
+
+    const page = fetchMaterialPagination({
+      page: 0,
+      instans: InstansMaterial.all,
+      searchString
+    })
+      .then(result => result?.rows ?? [])
+      .catch((error: unknown): never => {
+        pages.delete(searchString);
+        throw error;
+      });
+    pages.set(searchString, page);
+
+    return page;
+  }
+
   for (let offset = 0; offset < rows.length; offset += 4) {
     const active = rows
       .slice(offset, offset + 4)
@@ -1446,17 +1469,7 @@ async function loadInvoiceSuggestions(
         try {
           let lookup = lookups.get(name);
           if (!lookup) {
-            lookup = searchInvoiceCatalog(
-              name,
-              async searchString =>
-                (
-                  await fetchMaterialPagination({
-                    page: 0,
-                    instans: InstansMaterial.all,
-                    searchString
-                  })
-                )?.rows ?? []
-            );
+            lookup = searchInvoiceCatalog(name, fetchCatalogPage);
             lookups.set(name, lookup);
           }
           row.suggestions = await lookup;

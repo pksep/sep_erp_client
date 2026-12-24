@@ -247,6 +247,13 @@ export function matchSupplierInvoice(
     byMaterialId.set(item.entityId, materialLines);
   }
 
+  // Сортируем группу один раз, даже если материал встречается в нескольких строках документа.
+  for (const lines of byMaterialId.values()) {
+    lines.sort(
+      (a, b) => Number(selectedById.has(b.id)) - Number(selectedById.has(a.id))
+    );
+  }
+
   for (const position of positions) {
     if (
       !Number.isFinite(position.quantity) ||
@@ -275,10 +282,7 @@ export function matchSupplierInvoice(
       documentQuantity: number;
     }[] = [];
     // Сначала заполняем строки, которые уже добавлены вручную.
-    const sortedLines = [...lines].sort(
-      (a, b) => Number(selectedById.has(b.id)) - Number(selectedById.has(a.id))
-    );
-    for (const line of sortedLines) {
+    for (const line of lines) {
       const factor = quantityFactor(position.unit, line.unitType);
       const previous =
         imported.get(line.id) ??

@@ -13,6 +13,7 @@ vi.mock('@/api/material-purchase-requests', () => ({
   getMaterialPurchaseRequest: vi.fn(),
   saveMaterialPurchaseRequest: vi.fn(),
   setMaterialPurchaseRequestArchived: vi.fn(),
+  archiveMaterialPurchaseRequests: vi.fn(),
   compareMaterialPurchaseSuppliers: vi.fn()
 }));
 
@@ -419,26 +420,25 @@ it('сохраняет количества, выгружает поставщи
   await wrapper.get('input[aria-label="Выбрать заявку №2"]').setValue(true);
   expect(archiveButton.text()).toBe('Архив');
   expect(archiveButton.element.disabled).toBe(false);
-  vi.mocked(purchaseApi.setMaterialPurchaseRequestArchived)
-    .mockResolvedValueOnce({ id: 1, archived: true })
-    .mockRejectedValueOnce(new Error('Ошибка сохранения'));
+  vi.mocked(purchaseApi.archiveMaterialPurchaseRequests).mockResolvedValueOnce([
+    1
+  ]);
   vi.mocked(purchaseApi.listMaterialPurchaseRequests).mockResolvedValueOnce([
     secondRequest
   ]);
   await archiveButton.trigger('click');
-  expect(purchaseApi.setMaterialPurchaseRequestArchived).not.toHaveBeenCalled();
+  expect(purchaseApi.archiveMaterialPurchaseRequests).not.toHaveBeenCalled();
   await wrapper
     .get(
       '[data-testid="MaterialPurchaseRequests-ArchiveConfirm-Content-Buttons-Yes"]'
     )
     .trigger('click');
   await flushPromises();
-  expect(
-    purchaseApi.setMaterialPurchaseRequestArchived
-  ).toHaveBeenNthCalledWith(1, 1, true);
-  expect(
-    purchaseApi.setMaterialPurchaseRequestArchived
-  ).toHaveBeenNthCalledWith(2, 2, true);
+  expect(purchaseApi.archiveMaterialPurchaseRequests).toHaveBeenCalledTimes(1);
+  expect(purchaseApi.archiveMaterialPurchaseRequests).toHaveBeenCalledWith(
+    [1, 2],
+    true
+  );
   expect(wrapper.get('[role="alert"]').text()).toContain('№2');
   expect(
     wrapper.get<HTMLInputElement>('input[aria-label="Выбрать заявку №2"]')
@@ -480,9 +480,9 @@ it('сохраняет количества, выгружает поставщи
   expect(wrapper.get('[role="dialog"]').text()).not.toContain('Сохранить');
   await click('Закрыть');
 
-  vi.mocked(
-    purchaseApi.setMaterialPurchaseRequestArchived
-  ).mockResolvedValueOnce({ id: 1, archived: false });
+  vi.mocked(purchaseApi.archiveMaterialPurchaseRequests).mockResolvedValueOnce([
+    1
+  ]);
   vi.mocked(purchaseApi.listMaterialPurchaseRequests).mockResolvedValueOnce([]);
   await wrapper.get('input[aria-label="Выбрать заявку №1"]').setValue(true);
   expect(restoreButton.element.disabled).toBe(false);
@@ -493,9 +493,10 @@ it('сохраняет количества, выгружает поставщи
     )
     .trigger('click');
   await flushPromises();
-  expect(
-    purchaseApi.setMaterialPurchaseRequestArchived
-  ).toHaveBeenLastCalledWith(1, false);
+  expect(purchaseApi.archiveMaterialPurchaseRequests).toHaveBeenLastCalledWith(
+    [1],
+    false
+  );
   expect(wrapper.find('input[aria-label="Выбрать заявку №1"]').exists()).toBe(
     false
   );

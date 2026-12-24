@@ -313,7 +313,7 @@ import {
 } from '@pksep/zod-shared';
 import {
   listMaterialPurchaseRequests,
-  setMaterialPurchaseRequestArchived
+  archiveMaterialPurchaseRequests
 } from '@/api/material-purchase-requests';
 import type { IMaterialPurchaseRequestSummary } from '@/api/interface/material-purchase-request.interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -445,11 +445,8 @@ async function changeArchive(): Promise<void> {
   archiveError.value = '';
 
   try {
-    const results = await Promise.allSettled(
-      ids.map(id => setMaterialPurchaseRequestArchived(id, archive))
-    );
     const completed = new Set(
-      ids.filter((_, index) => results[index].status === 'fulfilled')
+      await archiveMaterialPurchaseRequests(ids, archive)
     );
     selectedIds.value = selectedIds.value.filter(id => !completed.has(id));
 

@@ -506,6 +506,18 @@ it('показывает варианты до выбора заказа и пе
         quantity: 7,
         unit: 'шт',
         amountWithoutVat: 54.45
+      },
+      {
+        name: 'Уплотнитель А12',
+        quantity: 1,
+        unit: 'шт',
+        amountWithoutVat: 10
+      },
+      {
+        name: 'Уплотнитель Б23',
+        quantity: 1,
+        unit: 'шт',
+        amountWithoutVat: 10
       }
     ],
     skippedRows: 0
@@ -519,6 +531,10 @@ it('показывает варианты до выбора заказа и пе
   });
   await input.trigger('change');
   await flushPromises();
+  const sharedSearchCalls = api.fetchMaterials.mock.calls.filter(
+    ([call]) => call.searchString === 'уплотнитель'
+  );
+  expect(sharedSearchCalls).toHaveLength(1);
   await wrapper
     .get('[data-testid^="SupplierWaybill-ReviewCreate-"]')
     .trigger('click');

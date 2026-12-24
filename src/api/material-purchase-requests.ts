@@ -7,6 +7,7 @@ import type {
   IMaterialPurchaseRequestSummary
 } from '@/api/interface/material-purchase-request.interface';
 import serverApi from '@/utils/api/server-api';
+import { isClientError } from '@pksep/reqi';
 
 const route = '/material-purchase-requests';
 
@@ -81,6 +82,43 @@ export function setMaterialPurchaseRequestArchived(
       { parsed: true }
     )
   );
+}
+
+/** Переносит группу в архив и возвращает идентификаторы обновлённых заявок. */
+export async function archiveMaterialPurchaseRequests(
+  ids: number[],
+  archived: boolean
+): Promise<number[]> {
+  const updatedIds: number[] = [];
+  const batchSize = 200;
+
+  for (let offset = 0; offset < ids.length; offset += batchSize) {
+    const requestIds = ids.slice(offset, offset + batchSize);
+    try {
+      const updated = await readJson(
+        serverApi.patch<number[]>(
+          `${route}/archive`,
+          { requestIds, archived },
+          { parsed: true }
+        )
+      );
+      updatedIds.push(...updated);
+    } catch (error) {
+      // При поэтапном обновлении старый API принимает по одной заявке.
+      if (!isClientError(error) || error.status !== 404) continue;
+
+      for (const id of requestIds) {
+        try {
+          await setMaterialPurchaseRequestArchived(id, archived);
+          updatedIds.push(id);
+        } catch {
+          // Неудачные заявки остаются выделенными для повтора.
+        }
+      }
+    }
+  }
+
+  return updatedIds;
 }
 
 /** Загружает материалы и связанных с ними поставщиков одним запросом. */
