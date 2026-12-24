@@ -72,6 +72,7 @@
       :selected-entity-id="stateEntity.selectedId"
       :selected-subtype-id="selectedSubtypeId"
       :selected-type-id="selectedTypeId"
+      :show-material-stock
       :subtype-items="stateSubtype.items"
       :type="stateRecourcesTable.type"
       :type-items="stateType.items"

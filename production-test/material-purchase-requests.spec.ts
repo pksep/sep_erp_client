@@ -104,7 +104,11 @@ it('сохраняет количества, выгружает поставщи
   );
   const catalogStub = defineComponent({
     emits: ['unmount-select'],
-    props: { switchesType: Array, hideEntityTypeSwitch: Boolean },
+    props: {
+      switchesType: Array,
+      hideEntityTypeSwitch: Boolean,
+      showMaterialStock: Boolean
+    },
     template:
       "<div><button @click=\"$emit('unmount-select', first)\">Монитор 1</button><button @click=\"$emit('unmount-select', second)\">Монитор 2</button><button @click=\"$emit('unmount-select', { id: 8, name: 'Оборудование' })\">Оборудование</button></div>",
     setup: () => ({ first: firstMaterial, second: secondMaterial })
@@ -193,6 +197,9 @@ it('сохраняет количества, выгружает поставщи
   expect(wrapper.getComponent(catalogStub).props('hideEntityTypeSwitch')).toBe(
     true
   );
+  expect(wrapper.getComponent(catalogStub).props('showMaterialStock')).toBe(
+    true
+  );
   await click('Оборудование');
   expect(
     wrapper
@@ -277,6 +284,11 @@ it('сохраняет количества, выгружает поставщи
     expect.objectContaining({ q: 'Мониторы' })
   );
   await click('Мониторы');
+  await click('Добавить материалы');
+  expect(wrapper.getComponent(catalogStub).props('showMaterialStock')).toBe(
+    true
+  );
+  await click('Свернуть каталог');
   expect(wrapper.findAll('[role="dialog"] tbody tr')).toHaveLength(2);
   await wrapper.get('[role="dialog"] input').setValue('Мониторы для склада');
   await click('Сохранить заявку');

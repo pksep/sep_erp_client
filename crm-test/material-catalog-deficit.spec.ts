@@ -26,9 +26,9 @@ const calls = vi.hoisted(() => ({
     .fn()
     .mockImplementation(async (dto: TMaterialTablePagination) => {
       const rows = [
-        { id: 1, name: 'Материал 1' },
-        { id: 2, name: 'Материал 2' },
-        { id: 3, name: 'Материал 3' },
+        { id: 1, name: 'Материал 1', quantity: 12, deficit: -4 },
+        { id: 2, name: 'Материал 2', quantity: 0, deficit: -2 },
+        { id: 3, name: 'Материал 3', quantity: 0, deficit: 0 },
         { id: 70, name: 'Уже выбран' }
       ].filter(
         item =>
@@ -105,7 +105,31 @@ describe('База сущностей в режиме материалов', () 
       'Техника и инвентарь'
     ]);
     expect(switches.get('.switch-yui-kit-active').text()).toBe('Материалы');
-    expect(wrapper.text()).toContain('Материал 1');
+    const stock = wrapper.get(
+      '[data-testid$="Table-Entity-Row-1-MaterialStock"]'
+    );
+    expect(stock.attributes('aria-label')).toBe(
+      'Остаток на складе 12, дефицит -4'
+    );
+    expect(stock.get('.resources-table__count-total').classes()).toContain(
+      'green-yui-kit'
+    );
+    expect(stock.get('.resources-table__count-deficit').classes()).toContain(
+      'red-yui-kit'
+    );
+    expect(
+      wrapper
+        .get('[data-testid$="Table-Entity-Row-3-MaterialStock"]')
+        .text()
+        .replace(/\s/g, '')
+    ).toBe('0/0');
+
+    await stock.trigger('focus');
+    const tooltip = document.body.querySelector(
+      '.tooltip-yui-kit__hint[data-testid$="Table-Entity-Row-1-MaterialStockTooltip"]'
+    );
+    expect(tooltip?.textContent).toBe('Остаток на складе: 12\nДефицит: -4');
+    await stock.trigger('blur');
     expect(calls.fetchMaterialPagination).toHaveBeenCalled();
   });
 
@@ -142,6 +166,9 @@ describe('База сущностей в режиме материалов', () 
     ).toBe('Показывать дефицитные');
     expect(checkbox.element.checked).toBe(false);
     expect(resultRows()).toHaveLength(3);
+    expect(wrapper.find('[data-testid$="-MaterialStock"]').exists()).toBe(
+      false
+    );
     const counts = subtype.get('.resources-table__counts');
     expect(counts.text().replace(/\s/g, '')).toBe('3/2');
     expect(counts.get('.resources-table__count-total').classes()).toContain(

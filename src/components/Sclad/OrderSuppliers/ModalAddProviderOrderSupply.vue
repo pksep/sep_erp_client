@@ -188,6 +188,7 @@
         >
           <RecourcesRepresintation
             class="modal-add-provider-order-supply__recources"
+            show-material-stock
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
             :hiden-ids="selectedItem"
             :switches-type="attachedIds.length ? materialTypes : switchesType"

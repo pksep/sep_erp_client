@@ -48,6 +48,7 @@
           <RecourcesRepresintation
             type="contrast"
             hide-entity-type-switch
+            show-material-stock
             :hiden-ids="draft.materialIds"
             :switches-type="[EnumEntityDeliveryItem.material]"
             @unmount-select="selectMaterial"
