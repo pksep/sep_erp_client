@@ -21,6 +21,7 @@
         <YButton
           class="material-purchase-requests__reset"
           data-testid="MaterialPurchaseRequests-Reset"
+          data-tour-id="MaterialPurchaseRequests-Reset"
           size="small"
           pill
           :disabled="!range.start && !range.end && !searchInput"
@@ -72,22 +73,35 @@
                 v-if="showSelection"
                 aria-label="Выбор заявок"
                 class="material-purchase-requests__th material-purchase-requests__th_select"
+                data-tour-id="MaterialPurchaseRequests-Selection"
               />
               <YTableTh
                 class="material-purchase-requests__th material-purchase-requests__th_number"
+                data-tour-id="MaterialPurchaseRequests-Number"
               >
                 № заявки
               </YTableTh>
-              <YTableTh class="material-purchase-requests__th"
-                >Название</YTableTh
+              <YTableTh
+                class="material-purchase-requests__th"
+                data-tour-id="MaterialPurchaseRequests-Name"
               >
+                Наименование
+              </YTableTh>
+              <YTableTh
+                class="material-purchase-requests__th material-purchase-requests__th_creator"
+                data-tour-id="MaterialPurchaseRequests-Creator"
+              >
+                Создатель заявки
+              </YTableTh>
               <YTableTh
                 class="material-purchase-requests__th material-purchase-requests__th_date"
+                data-tour-id="MaterialPurchaseRequests-CreatedAt"
               >
                 Дата создания
               </YTableTh>
               <YTableTh
                 class="material-purchase-requests__th material-purchase-requests__th_date"
+                data-tour-id="MaterialPurchaseRequests-UpdatedAt"
               >
                 Дата изменения
               </YTableTh>
@@ -159,15 +173,20 @@
               <YTableTd class="material-purchase-requests__td center">{{
                 request.id
               }}</YTableTd>
-              <YTableTd class="material-purchase-requests__td">
+              <YTableTd
+                class="material-purchase-requests__td material-purchase-requests__td_name"
+              >
                 <YButton
-                  class="material-purchase-requests__link"
+                  class="material-purchase-requests__link link"
                   size="small"
-                  type="ghost"
+                  type="link"
                   @click.stop="openEditor(request.id)"
                 >
                   {{ request.name }}
                 </YButton>
+              </YTableTd>
+              <YTableTd class="material-purchase-requests__td">
+                {{ creatorName }}
               </YTableTd>
               <YTableTd class="material-purchase-requests__td center">{{
                 getLocalDate(request.createdAt, '—')
@@ -183,6 +202,7 @@
       <div class="material-purchase-requests__actions">
         <YButton
           v-if="hasMore"
+          data-tour-id="MaterialPurchaseRequests-LoadMore"
           size="small"
           type="ghost"
           :disabled="loading"
@@ -192,15 +212,7 @@
         </YButton>
         <YButton
           v-if="!archived"
-          data-testid="MaterialPurchaseRequests-CreateOrder"
-          size="small"
-          :disabled="!selectedIds.length || archivePending"
-          @click="openDelivery"
-        >
-          Сформировать заказ поставщика
-        </YButton>
-        <YButton
-          v-if="!archived"
+          class="material-purchase-requests__create"
           data-testid="MaterialPurchaseRequests-Create"
           data-tour-id="MaterialPurchaseRequests-Create"
           size="small"
@@ -213,6 +225,18 @@
         </YButton>
         <YButton
           v-if="!archived"
+          class="material-purchase-requests__create-order"
+          data-testid="MaterialPurchaseRequests-CreateOrder"
+          data-tour-id="MaterialPurchaseRequests-CreateOrder"
+          size="small"
+          :disabled="!selectedIds.length || archivePending"
+          @click="openDelivery"
+        >
+          Сформировать заказ поставщика
+        </YButton>
+        <YButton
+          v-if="!archived"
+          class="material-purchase-requests__archive"
           data-testid="MaterialPurchaseRequests-Archive"
           data-tour-id="MaterialPurchaseRequests-Archive"
           size="small"
@@ -290,6 +314,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalMaterialPurchaseRequest from '@/components/Sclad/MaterialPurchaseRequests/ModalMaterialPurchaseRequest.vue';
 import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import { useTour } from '@/extensions/use-tour';
+import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
@@ -313,11 +338,14 @@ const archivePending = ref(false);
 const archiveError = ref('');
 const archiveConfirmOpen = ref(false);
 const permissions = usePermissionsStore();
+const authStore = useAuthStore();
+// Список заявок ограничен владельцем текущей сессии.
+const creatorName = computed(() => authStore.getAuth?.login || '—');
 const canArchive = computed(() =>
   permissions.canRequirement(WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive)
 );
 const showSelection = computed(() => !archived.value || canArchive.value);
-const columnCount = computed(() => 4 + Number(showSelection.value));
+const columnCount = computed(() => 5 + Number(showSelection.value));
 let listRevision = 0;
 
 const editorSession = ref(0);
@@ -511,6 +539,10 @@ onMounted((): void => {
 </script>
 
 <style scoped>
+.material-purchase-requests :deep(.base-page__title) {
+  padding-bottom: 14px;
+}
+
 .material-purchase-requests__main,
 .material-purchase-requests__table-wrapper {
   display: flex;
@@ -520,33 +552,53 @@ onMounted((): void => {
 
 .material-purchase-requests__main {
   gap: 15px;
-  max-width: 1240px;
+  max-width: 1458px;
 }
 
 .material-purchase-requests__filters,
 .material-purchase-requests__actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .material-purchase-requests__reset {
   flex: none;
+  min-width: 93px;
+  height: 40px;
+  border-radius: 5px;
 }
 
 .material-purchase-requests__archive-filter {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
 }
 
 .material-purchase-requests__actions {
-  flex-wrap: wrap;
   justify-content: flex-end;
 }
 
+.material-purchase-requests__actions :deep(.button-yui-kit) {
+  min-height: 40px;
+}
+
+.material-purchase-requests__create {
+  min-width: 159px;
+}
+
+.material-purchase-requests__create-order {
+  min-width: 257px;
+}
+
+.material-purchase-requests__archive {
+  min-width: 94px;
+}
+
 .material-purchase-requests__table-wrapper {
-  padding: 10px;
+  padding: 9px 9px 10px;
   border: 0.5px solid var(--border-table);
   border-radius: 10px;
   background-color: var(--surface-overlay);
@@ -555,15 +607,19 @@ onMounted((): void => {
 .material-purchase-requests__table-wrapper:has(
     .scroll-wrapper__track_vertical
   ) {
-  padding-right: 1px;
+  padding-right: 0;
 }
 
 .material-purchase-requests__table {
-  height: max(240px, calc(100dvh - 355px));
+  height: max(240px, calc(100dvh - 320px));
 }
 
 .material-purchase-requests__table :deep(.scroll-wrapper__horizont-wrapper) {
   min-width: 0;
+}
+
+.material-purchase-requests__table :deep(table) {
+  min-width: 760px;
 }
 
 :deep(.material-purchase-requests__calendar button button) {
@@ -572,7 +628,8 @@ onMounted((): void => {
 }
 
 .material-purchase-requests__search {
-  max-width: 580px;
+  max-width: 470px;
+  height: 40px;
 }
 
 th.material-purchase-requests__th {
@@ -585,7 +642,7 @@ th.material-purchase-requests__th {
 }
 
 .material-purchase-requests__th_select {
-  width: 44px;
+  width: 45px;
 }
 
 .material-purchase-requests__cell-action {
@@ -595,15 +652,21 @@ th.material-purchase-requests__th {
 }
 
 .material-purchase-requests__th_date {
-  width: 170px;
+  width: 13.93%;
+}
+
+.material-purchase-requests__th_creator {
+  width: 15.32%;
 }
 
 .material-purchase-requests__td,
 .material-purchase-requests__empty {
-  height: 40px;
+  height: 46px;
 }
 
 .material-purchase-requests__td {
+  --td-horizontal-padding: 5px;
+
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -621,9 +684,33 @@ th.material-purchase-requests__th {
   cursor: pointer;
 }
 
-.material-purchase-requests__link {
+.material-purchase-requests__row:first-child > td {
+  height: 60px;
+}
+
+.material-purchase-requests__td_name {
+  --td-horizontal-padding: 19px;
+}
+
+.material-purchase-requests__link.link {
+  height: auto;
+  min-height: 0;
+  padding: 0;
   color: var(--text-link);
-  text-decoration: underline;
+  text-align: left;
   text-underline-offset: 3px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .material-purchase-requests__archive-filter {
+    margin-left: 0;
+  }
+
+  .material-purchase-requests__create-order {
+    min-width: 0;
+    white-space: normal;
+  }
 }
 </style>

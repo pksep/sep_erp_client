@@ -270,6 +270,22 @@ it('сохраняет количества, выгружает поставщи
   expect(wrapper.get('.material-purchase-requests__table').text()).toContain(
     'Мониторы'
   );
+  const requestTable = wrapper.get('.material-purchase-requests__table');
+  expect(requestTable.findAll('th').map(header => header.text())).toEqual([
+    '',
+    '№ заявки',
+    'Наименование',
+    'Создатель заявки',
+    'Дата создания',
+    'Дата изменения'
+  ]);
+  expect(requestTable.findAll('tbody td')[3].text()).toBe('Иванов И.И.');
+  expect(
+    wrapper
+      .get('.material-purchase-requests__actions')
+      .findAll('button')
+      .map(button => button.text())
+  ).toEqual(['Создать заявку', 'Сформировать заказ поставщика', 'Архив']);
   await click('Создать заявку');
   expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true);
   expect(wrapper.getComponent({ name: 'BaseModal' }).vm.$.uid).toBe(
