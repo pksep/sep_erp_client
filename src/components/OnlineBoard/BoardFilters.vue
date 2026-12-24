@@ -107,7 +107,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import {
   IStateBoardFilter,
   IBoardFilterProps
@@ -133,6 +140,8 @@ import { BadgesTypeEnum, type IRangeForDatePicker } from '@pksep/yui';
 import { OptionsObject } from '@/utils/types/types';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import useUsers from '@/api/users';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { showMessage } from '@/utils/helpers/show-message';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -204,6 +213,9 @@ const state = reactive<IStateBoardFilter>({
   operations: []
 });
 
+let operationRequestId = 0;
+let isUnmounted = false;
+
 /**
  * Приводит фильтр заказов к массиву id, чтобы компонент OrderFilter
  * смог восстановить выбранные элементы из query.
@@ -273,15 +285,77 @@ const usersOptions = computed<OptionsObject[]>(() => {
   return options;
 });
 
+/** Загружает варианты операций и подписи для сохранённых ID. */
 const fetchOperations = async (): Promise<void> => {
-  const operationResult = await operationStore.getAllTypeOperationsStatic({
-    forWorking: props.workingType
-  });
-  state.operations = operationResult.map(operation => ({
+  const requestId = ++operationRequestId;
+  const operationResult = await operationStore
+    .getAllTypeOperationsStatic({ forWorking: props.workingType })
+    .catch((error: unknown) => (isAbortError(error) ? undefined : null));
+
+  // При смене вида работ подписи должны соответствовать последнему запросу.
+  if (
+    isUnmounted ||
+    requestId !== operationRequestId ||
+    operationResult === undefined
+  ) {
+    return;
+  }
+
+  state.operations = (operationResult ?? []).map(operation => ({
     key: operation.name,
     value: operation.name,
     id: operation.id
   }));
+  state.defaultSelectedOperations = state.operations
+    .filter(operation =>
+      state.filterObject.typeOperationIds?.includes(operation.id)
+    )
+    .map(operation => operation.key);
+
+  if (operationResult === null) {
+    showMessage('', 'Не удалось загрузить типы операций табло', 'e');
+  }
+};
+
+/** Загружает список сотрудников и, при активном фильтре по ПЗ, выбранного сотрудника. */
+const fetchEmployees = async (): Promise<void> => {
+  const { employeIds, userByProductioinTask } = state.filterObject;
+  const [usersResult, selectedUserResult] = await Promise.allSettled([
+    userStore.getAllUsers({ light: true, checkedCache: false }),
+    userByProductioinTask.filterIt
+      ? fetchGetUserById({
+          id: userByProductioinTask.userId,
+          attributes: ['id', 'tabel', 'login'],
+          includes: []
+        })
+      : null
+  ]);
+
+  if (isUnmounted) return;
+
+  // Успешный ответ используем даже при сбое второго запроса.
+  if (
+    [usersResult, selectedUserResult].some(
+      result => result.status === 'rejected' && !isAbortError(result.reason)
+    )
+  ) {
+    showMessage('', 'Не удалось загрузить данные сотрудников табло', 'e');
+  }
+
+  // Самостоятельный выбор пользователя важнее подписей из начальных фильтров.
+  if (employeIds !== state.filterObject.employeIds) return;
+
+  state.userInformation =
+    selectedUserResult.status === 'fulfilled' ? selectedUserResult.value : null;
+  const initialUser = userStore.getUsers.find(
+    user => user.id === state.userInformation?.id
+  );
+
+  state.defaultOption = getInitialEmployeeLogins();
+
+  if (!state.defaultOption.length && initialUser) {
+    state.defaultOption = [initialUser.login];
+  }
 };
 
 /** Обновляет тип позиций и возвращает «Все» при очистке фильтра. */
@@ -298,8 +372,8 @@ const handleAssemblyTypeChange = (values: string[]): void => {
 
 watch(
   () => props.workingType,
-  async () => {
-    fetchOperations();
+  () => {
+    void fetchOperations();
     state.filterObject.isReadnessToComplectation = false;
   }
 );
@@ -390,37 +464,21 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   emit('unmount', state.filterObject);
 };
 
-onMounted(async () => {
-  state.userInformation = state.filterObject.userByProductioinTask.filterIt
-    ? await fetchGetUserById({
-        id: state.filterObject.userByProductioinTask.userId,
-        attributes: ['id', 'tabel', 'login'],
-        includes: []
-      })
-    : null;
-
-  await userStore.getAllUsers({ light: true, checkedCache: false });
-  await fetchOperations();
-
-  const initialUser = userStore.getUsers.find(
-    user => user.id === state.userInformation?.id
-  );
-
-  state.defaultOption = getInitialEmployeeLogins();
-
-  if (!state.defaultOption.length && initialUser) {
-    state.defaultOption = [initialUser.login];
-  }
-
-  state.defaultSelectedOperations = state.operations
-    .filter(operation =>
-      state.filterObject.typeOperationIds?.includes(operation.id)
-    )
-    .map(operation => operation.key);
+onMounted(() => {
+  // Заказы и родительские позиции уже известны из исходных фильтров.
   state.selectedOrderIds = getSelectedOrderIds();
   state.initialParentIds = getInitialParentIds();
 
+  // Таблица может запросить строки сразу по ID, ещё до загрузки подписей.
   emit('unmount', state.filterObject);
+
+  void fetchEmployees();
+  void fetchOperations();
+});
+
+onBeforeUnmount(() => {
+  // Поздние ответы не должны показывать уведомления после закрытия табло.
+  isUnmounted = true;
 });
 </script>
 
