@@ -1,6 +1,5 @@
 <template>
   <ContrastBlock class="purchase-request-picker">
-    <h3 class="purchase-request-picker__title">Прикрепить заявку</h3>
     <YSearch
       v-model="search"
       placeholder="Поиск по названию и номеру заявки"
@@ -144,12 +143,6 @@ onMounted((): void => {
 .purchase-request-picker {
   display: grid;
   gap: 10px;
-}
-
-.purchase-request-picker__title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 18px;
 }
 
 .purchase-request-picker__error {

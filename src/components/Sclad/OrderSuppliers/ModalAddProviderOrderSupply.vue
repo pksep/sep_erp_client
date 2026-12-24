@@ -240,13 +240,15 @@
       @unmount="unmountCloseModal"
     />
 
-    <BaseModal
+    <ModalRight
       data-testid="SupplierOrder-PurchaseRequestPicker"
-      width="560px"
+      position="right"
+      width="min(560px, 100vw)"
       :no-close="isAttachingRequests"
       :open="showRequestPicker"
       @unmount-close="showRequestPicker = false"
     >
+      <template #title>Прикрепить заявку</template>
       <MaterialPurchaseRequestPicker
         v-if="showRequestPicker"
         :attached-ids="attachedIds"
@@ -255,7 +257,7 @@
         @attach="attachRequests"
         @cancel="showRequestPicker = false"
       />
-    </BaseModal>
+    </ModalRight>
   </TemplateItemModal>
 </template>
 
@@ -276,7 +278,7 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
-import BaseModal from '@/UI/Modal/BaseModal.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
 import { useEdizmStore } from '@/stores/edizm';
 import { usePermissionsStore } from '@/stores/permissions';

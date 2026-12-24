@@ -45,6 +45,7 @@
           </BaseTitle>
           <YButton
             v-if="props.displayCloseBtn"
+            aria-label="Закрыть"
             class="modal-right__button"
             data-tour-id="ModalRight-CloseButton"
             size="small"

@@ -266,6 +266,8 @@
 
     <ModalConfirm
       data-testid="MaterialPurchaseRequests-ArchiveConfirm"
+      position="right"
+      width="min(492px, 100vw)"
       :open="archiveConfirmOpen"
       @unmount-close="archiveConfirmOpen = false"
       @unmount-confirm="changeArchive"

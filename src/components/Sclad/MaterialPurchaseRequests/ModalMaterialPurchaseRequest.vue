@@ -1,34 +1,21 @@
 <template>
-  <BaseModal
+  <ModalRight
     class="purchase-request-modal"
     data-testid="MaterialPurchaseRequestEditor"
-    height="auto"
-    position="center"
-    width="min(1255px, calc(100vw - 32px))"
+    position="right"
+    width="min(1255px, 100vw)"
+    display-close-btn
     :data-tour-id="
       props.open ? 'MaterialPurchaseRequestEditor-Main' : undefined
     "
+    :on-unmount-support="startThisTour"
     :open="props.open"
     @unmount-close="emit('close')"
   >
+    <template #title>
+      {{ isCreating ? 'Создание заявки на закупку' : 'Заявка на закупку' }}
+    </template>
     <div class="purchase-request__content">
-      <header class="purchase-request__header">
-        <BaseTitle
-          class="purchase-request__title"
-          @unmount-support="startThisTour"
-        >
-          {{ isCreating ? 'Создание заявки на закупку' : 'Заявка на закупку' }}
-        </BaseTitle>
-        <YButton
-          aria-label="Закрыть"
-          class="purchase-request__close"
-          size="small"
-          type="ghost"
-          @click="emit('close')"
-        >
-          <YIcon name="cross-small" />
-        </YButton>
-      </header>
       <div v-if="draft" :key="props.sessionId" class="purchase-request">
         <div class="purchase-request__details">
           <p
@@ -273,42 +260,42 @@
       <p v-if="error" class="purchase-request__error" role="alert">
         {{ error }}
       </p>
+    </div>
 
-      <div v-if="draft" class="modal-footer">
-        <div class="purchase-request__footer">
-          <div class="purchase-request__footer-actions">
-            <YButton type="outline" :disabled="busy" @click="emit('close')">
-              {{ isArchived ? 'Закрыть' : 'Отменить' }}
-            </YButton>
-            <YButton
-              v-if="!isArchived"
-              :disabled="busy || !canSave"
-              @click="saveRequest"
-            >
-              Сохранить
-            </YButton>
-          </div>
+    <template v-if="draft" #bottom>
+      <div class="purchase-request__footer">
+        <div class="purchase-request__footer-actions">
+          <YButton type="outline" :disabled="busy" @click="emit('close')">
+            {{ isArchived ? 'Закрыть' : 'Отменить' }}
+          </YButton>
           <YButton
-            class="purchase-request__export"
-            data-tour-id="MaterialPurchaseRequests-Export"
-            type="outline"
-            :disabled="
-              busy ||
-              suppliersLoading ||
-              suppliersError ||
-              !visibleMaterials.length
-            "
-            @click="download"
+            v-if="!isArchived"
+            :disabled="busy || !canSave"
+            @click="saveRequest"
           >
-            <template #left-icon
-              ><YIcon height="16" name="download" width="16"
-            /></template>
-            Скачать Excel
+            Сохранить
           </YButton>
         </div>
+        <YButton
+          class="purchase-request__export"
+          data-tour-id="MaterialPurchaseRequests-Export"
+          type="outline"
+          :disabled="
+            busy ||
+            suppliersLoading ||
+            suppliersError ||
+            !visibleMaterials.length
+          "
+          @click="download"
+        >
+          <template #left-icon
+            ><YIcon height="16" name="download" width="16"
+          /></template>
+          Скачать Excel
+        </YButton>
       </div>
-    </div>
-  </BaseModal>
+    </template>
+  </ModalRight>
 
   <Teleport to="body">
     <ModalMaterialInformation
@@ -345,8 +332,7 @@ import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintat
 import type { TRecourceEntity } from '@/components/Recources/interface/interface';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import BaseModal from '@/UI/Modal/BaseModal.vue';
-import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import { useTour } from '@/extensions/use-tour';
 import { useAuthStore } from '@/stores/auth';
@@ -646,35 +632,30 @@ watch(() => props.sessionId, loadRequest);
 </script>
 
 <style scoped>
-@import url('@/assets/style/modal-footer.css');
-
-.purchase-request-modal.modal-yui-kit_center {
-  --purchase-request-padding: 30px;
-
-  margin: auto;
-  border-radius: 15px;
+.purchase-request-modal :deep(.modal-yui-kit__modal-content) {
+  width: 100%;
+  max-width: 100%;
 }
 
-.purchase-request-modal :deep(.modal-yui-kit__modal-content) {
-  max-width: 100%;
+.purchase-request-modal :deep(.modal-right__content) {
+  gap: 20px;
+}
+
+.purchase-request-modal :deep(.modal-right__main_with-bottom) {
+  padding-bottom: 0;
 }
 
 .purchase-request__content {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: var(--purchase-request-padding);
 }
 
-.purchase-request__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.purchase-request-modal :deep(.modal-right__header) {
   min-height: 24px;
-  margin-bottom: -5px;
 }
 
-.purchase-request__close {
+.purchase-request-modal :deep(.modal-right__button) {
   width: 24px;
   min-width: 24px;
   height: 24px;
@@ -682,11 +663,7 @@ watch(() => props.sessionId, loadRequest);
   padding: 0;
 }
 
-.purchase-request__title {
-  --base-title-font-size: 20px;
-}
-
-.purchase-request__title :deep(h3) {
+.purchase-request-modal :deep(.modal-right__title h3) {
   font-weight: 700;
 }
 
@@ -907,8 +884,7 @@ th.purchase-request__th {
   color: var(--status-error);
 }
 
-.purchase-request__content > .modal-footer {
-  bottom: var(--purchase-request-padding);
+.purchase-request-modal :deep(.modal-right__bottom) {
   padding: 14px;
 }
 
@@ -945,8 +921,9 @@ th.purchase-request__th {
 }
 
 @media (max-width: 768px) {
-  .purchase-request-modal.modal-yui-kit_center {
-    --purchase-request-padding: 15px;
+  .purchase-request-modal.modal-yui-kit_right {
+    --modal-right-vertical-padding: 15px;
+    --modal-right-horizontal-padding: 15px;
   }
 
   .purchase-request__footer {

@@ -195,7 +195,9 @@ it('сохраняет количества, выгружает поставщи
 
   await flushPromises();
   expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
-  const editorModalId = wrapper.getComponent({ name: 'BaseModal' }).vm.$.uid;
+  const editor = wrapper.getComponent({ name: 'ModalRight' });
+  const editorModalId = editor.vm.$.uid;
+  expect(editor.props('position')).toBe('right');
   await click('Создать заявку');
   expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true);
   expect(wrapper.getComponent(catalogStub).props('switchesType')).toEqual([
@@ -288,7 +290,7 @@ it('сохраняет количества, выгружает поставщи
   ).toEqual(['Создать заявку', 'Сформировать заказ поставщика', 'Архив']);
   await click('Создать заявку');
   expect(wrapper.get('[role="dialog"]').isVisible()).toBe(true);
-  expect(wrapper.getComponent({ name: 'BaseModal' }).vm.$.uid).toBe(
+  expect(wrapper.getComponent({ name: 'ModalRight' }).vm.$.uid).toBe(
     editorModalId
   );
   expect(wrapper.get('[role="dialog"] input').element.value).toBe('');
