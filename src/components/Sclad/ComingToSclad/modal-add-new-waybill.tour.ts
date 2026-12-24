@@ -445,7 +445,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Распознать',
       description:
-        'Добавляет позиции из документов поставщика, в том числе до выбора заказа. Количество и сумма доступны для проверки перед созданием прихода.'
+        'Извлекает строки из документов поставщика и показывает варианты материалов для каждой строки. Распознавание доступно до выбора заказа.'
     }
   },
   {
@@ -457,6 +457,62 @@ export const modalAddNewWaybillTour: TourStep[] = [
       title: 'Добавить материал',
       description:
         'Открывает каталог материалов. Выбранные материалы добавляются в черновик прихода и сопоставляются с позициями после выбора заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddNewWaybill-RecognizedPositions"]'
+    },
+    content: {
+      title: 'Распознанные позиции',
+      description:
+        'Здесь показаны строки документа для проверки. При выборе материала строка переносится в таблицу «Выбранные позиции».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="SupplierInvoiceReview-DocumentName"]'
+    },
+    content: {
+      title: 'Наименование в документе',
+      description: 'Наименование товара, распознанное в документе поставщика.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Quantity"]' },
+    content: {
+      title: 'Количество',
+      description: 'Количество и единица измерения по документу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Amount"]' },
+    content: {
+      title: 'Сумма без НДС, руб.',
+      description: 'Сумма за всё количество в строке без НДС.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Material"]' },
+    content: {
+      title: 'Материал',
+      description:
+        'Подходящие материалы из заказа и каталога. При выборе переносятся количество и сумма из документа.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Catalog"]' },
+    content: {
+      title: 'Выбрать из каталога',
+      description:
+        'Открывает общий каталог для выбора материала к строке документа.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Skip"]' },
+    content: {
+      title: 'Пропустить',
+      description: 'Убирает строку документа из списка распознанных позиций.'
     }
   },
   {

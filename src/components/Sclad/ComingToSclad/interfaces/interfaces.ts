@@ -206,8 +206,38 @@ export interface IProviderItem {
 }
 
 export interface IProviderDraftPosition extends ISupplierInvoicePosition {
-  materialId?: number;
+  materialId: number;
   note?: string;
+}
+
+export interface IInvoiceMaterialChoice {
+  id: number;
+  name: string;
+  unit: string | null;
+}
+
+export interface IInvoiceReviewRow {
+  id: number;
+  position: ISupplierInvoicePosition;
+  suggestions: IInvoiceMaterialChoice[];
+  searching: boolean;
+  searchFailed: boolean;
+}
+
+export interface IInvoiceMaterialOption {
+  label: string;
+  material: IInvoiceMaterialChoice;
+}
+
+export interface ISupplierInvoiceReviewProps {
+  rows: (IInvoiceReviewRow & { options: IInvoiceMaterialOption[] })[];
+  canOpenCatalog: boolean;
+}
+
+export interface ISupplierInvoiceReviewEmit {
+  (e: 'select-material', id: number, material: IInvoiceMaterialChoice): void;
+  (e: 'open-catalog', id: number): void;
+  (e: 'skip-row', id: number): void;
 }
 
 export interface IPendingSupplierInvoicePosition {
@@ -242,13 +272,12 @@ export interface IComingProviderTableEmit extends ITableEmit {
 export interface IComingProviderSelectedTableProps extends IDataTestidProp {
   comings: IProviderItem[];
   unmatched: IUnmatchedInvoiceRow[];
-  materialOptions: { key: string; value: string }[];
-  hasOrder: boolean;
+  orderMaterialIds: ReadonlySet<number>;
 }
 
 export interface IComingProviderSelectedTableEmit extends ITableEmit {
   (e: 'unmount-delete', id: number): void;
-  (e: 'assign-invoice-row', id: number, materialId: string | string[]): void;
+  (e: 'bind-draft-row', id: number): void;
   (e: 'delete-invoice-row', id: number): void;
   (e: 'pick-draft-material', id: number): void;
 }

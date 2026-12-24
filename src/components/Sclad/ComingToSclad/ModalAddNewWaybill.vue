@@ -276,6 +276,23 @@
         </div>
 
         <div
+          v-if="invoiceReviewRows.length"
+          class="modal-add-new-waybill__block"
+          data-tour-id="ModalAddNewWaybill-RecognizedPositions"
+        >
+          <div class="modal-add-new-waybill__block-title">
+            Распознанные позиции
+          </div>
+          <SupplierInvoiceReviewTable
+            :can-open-catalog="canOpenDraftCatalog"
+            :rows="invoiceRowsForReview"
+            @open-catalog="openDraftMaterialPicker"
+            @select-material="confirmInvoiceMaterial"
+            @skip-row="removeInvoiceReviewRow"
+          />
+        </div>
+
+        <div
           v-if="isExitsChoosedItems || hasUnmatchedInvoiceRows"
           class="modal-add-new-waybill__block"
           data-tour-id="ModalAddNewWaybill-SelectedPositions"
@@ -302,10 +319,9 @@
             v-else
             :comings="state.choosedProviderComing"
             :data-testid="`${dataTestid}-Main-TableWrapper-Block-SelectedTable`"
-            :has-order="selectedProviderOrderId !== null"
-            :material-options="invoiceMaterialOptions"
+            :order-material-ids="orderMaterialIds"
             :unmatched="pendingInvoicePositions"
-            @assign-invoice-row="assignInvoicePosition"
+            @bind-draft-row="retryDraftPosition"
             @delete-invoice-row="deleteInvoicePosition"
             @pick-draft-material="openDraftMaterialPicker"
             @unmount-delete="unmountDeleteChoosed"
@@ -339,6 +355,7 @@
             !isExitsChoosedItems ||
             recognizingInvoices ||
             hasUnmatchedInvoiceRows ||
+            invoiceReviewRows.length > 0 ||
             (isProvider && selectedProviderOrderId === null)
           "
           @click="handleCreateWaybill"
@@ -388,6 +405,7 @@
 import { useTour } from '@/extensions/use-tour';
 import { modalAddNewWaybillTour } from './modal-add-new-waybill.tour';
 import useDelivery from '@/api/delivery';
+import useMaterials from '@/api/materials';
 import type {
   IDeliveryByCompany,
   IModelDeliveriesExtended
@@ -403,17 +421,26 @@ import ComingTable from '@/components/Sclad/ComingToSclad/ComingTable.vue';
 import useComingAssembleTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-assemble-table';
 import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
 import useComingProviderTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-provider-table';
-import { matchSupplierInvoice } from '@/components/Sclad/ComingToSclad/extensions/match-supplier-invoice';
+import {
+  matchSupplierInvoice,
+  scoreInvoiceMaterialName,
+  searchInvoiceCatalog
+} from '@/components/Sclad/ComingToSclad/extensions/match-supplier-invoice';
 import {
   IComing,
+  IInvoiceMaterialChoice,
+  IInvoiceMaterialOption,
+  IInvoiceReviewRow,
   IKitAssemble,
   IModalAddNewWaybillEmit,
   IModalAddNewWaybillProps,
   IProviderDraftPosition,
+  ISupplierInvoiceReviewProps,
   IUnmatchedInvoiceRow,
   IProviderItem
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
+import SupplierInvoiceReviewTable from '@/components/Sclad/ComingToSclad/SupplierInvoiceReviewTable.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
@@ -428,6 +455,7 @@ import {
   CreateWaybillProductDto,
   EnumCompanyType,
   EnumStatusOrder,
+  InstansMaterial,
   ModelCompany,
   ModelDocuments,
   ModelMaterial,
@@ -644,6 +672,7 @@ const {
   fetchDeliveryPositionsById
 } = useDelivery();
 const { createWaybill, recognizeSupplierInvoice } = useWaybill();
+const { fetchMaterialPagination } = useMaterials();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   dataTestid: 'ModalAddNewWaybill'
@@ -653,7 +682,9 @@ const invoiceFilesInput = useTemplateRef('supplierInvoiceFiles');
 const recognizingInvoices = ref(false);
 const recognitionMessage = ref('');
 const recognitionIssues = ref<string[]>([]);
+const invoiceReviewRows = ref<IInvoiceReviewRow[]>([]);
 const pendingInvoicePositions = ref<IUnmatchedInvoiceRow[]>([]);
+const confirmedProviderLineIds = new Set<number>();
 const selectedProviderOrderId = ref<number | null>(null);
 const draftMaterialPickerOpen = ref(false);
 const draftMaterialTarget = ref<number | null>(null);
@@ -772,6 +803,11 @@ const canEditProviderDraft = computed(
     !recognizingInvoices.value &&
     permissionsStore.canRequirement(WAREHOUSE_RECEIPTS_PERMISSIONS.create)
 );
+const canOpenDraftCatalog = computed(
+  () =>
+    canEditProviderDraft.value &&
+    canViewCatalogEntity(RecourcesEntityEnum.material)
+);
 
 const unmountClose = (): void => {
   emit('unmount-close');
@@ -852,6 +888,7 @@ const unmountDeleteChoosed = (id: number): void => {
   switch (props.type) {
     // удаляем из списка поставщиков компаний
     case WaybilTypeComingEnums.provider:
+      confirmedProviderLineIds.delete(id);
       state.choosedProviderComing = state.choosedProviderComing.filter(
         coming => coming.id !== id
       );
@@ -944,6 +981,7 @@ const clearProviderItemsData = (keepDraft: boolean): void => {
   }
 
   selectedProviderOrderId.value = null;
+  confirmedProviderLineIds.clear();
   state.allProviderItems = [];
   state.selectedProviderComing = [];
   state.choosedProviderComing = [];
@@ -993,22 +1031,7 @@ const unmountSelectProviderDelivery = async (
   state.allProviderItems = providerItems;
   setProviderItems(state.allProviderItems);
 
-  if (pendingInvoicePositions.value.length) {
-    const draft = pendingInvoicePositions.value
-      .splice(0)
-      .map(row => row.position);
-    // Сначала привязываем выбранные карточки, затем заполняем совпавшие строки из OCR.
-    const selected = bindDraftPositions(
-      draft.filter(position => position.materialId)
-    );
-    const recognized = bindDraftPositions(
-      draft.filter(position => !position.materialId)
-    );
-    recognitionIssues.value.push(...selected.issues, ...recognized.issues);
-    recognitionMessage.value = pendingInvoicePositions.value.length
-      ? 'Сопоставьте оставшиеся строки с материалами заказа.'
-      : 'Позиции черновика привязаны к заказу.';
-  }
+  bindDraftPositions(pendingInvoicePositions.value);
 };
 
 /** Очищает черновик при закрытии формы и игнорирует запоздавшие ответы распознавания. */
@@ -1017,6 +1040,7 @@ function clearInvoiceRecognition(): void {
   recognizingInvoices.value = false;
   recognitionMessage.value = '';
   recognitionIssues.value = [];
+  invoiceReviewRows.value = [];
   pendingInvoicePositions.value = [];
   nextDraftRowId = 0;
 }
@@ -1024,22 +1048,21 @@ function clearInvoiceRecognition(): void {
 /** Добавляет строку черновика без связи с заказом. */
 function appendDraftPosition(
   position: IProviderDraftPosition,
-  reason: string
-): void {
-  pendingInvoicePositions.value.push({
+  reason = 'Ожидает выбора заказа.'
+): IUnmatchedInvoiceRow {
+  const row = reactive<IUnmatchedInvoiceRow>({
     id: nextDraftRowId++,
     position,
     reason
   });
+  pendingInvoicePositions.value.push(row);
+
+  return row;
 }
 
 /** Открывает каталог для новой строки или для уточнения материала из счёта. */
 function openDraftMaterialPicker(id?: number): void {
-  if (
-    !canEditProviderDraft.value ||
-    !canViewCatalogEntity(RecourcesEntityEnum.material)
-  )
-    return;
+  if (!canOpenDraftCatalog.value) return;
 
   draftMaterialTarget.value = id ?? null;
   draftMaterialPickerOpen.value = true;
@@ -1053,71 +1076,108 @@ function closeDraftMaterialPicker(): void {
 
 /** Переносит выбранные карточки из каталога в черновик прихода. */
 function addCatalogMaterials(materials: (IListType | ModelMaterial)[]): void {
-  const target = pendingInvoicePositions.value.find(
-    row => row.id === draftMaterialTarget.value
-  );
-  if (target) {
-    const [material] = materials;
-    if (material) {
-      target.position.materialId = material.id;
-      target.position.name = material.name;
-      target.position.unit ??= returnEzName(
-        'measureId' in material ? material.measureId : getFirstUnits(material)
-      );
-    }
-  } else {
-    const selected = new Set(
-      pendingInvoicePositions.value.map(row => row.position.materialId)
-    );
-    for (const material of materials) {
-      if (selected.has(material.id)) continue;
+  const id = draftMaterialTarget.value;
+  closeDraftMaterialPicker();
 
-      selected.add(material.id);
-      appendDraftPosition(
-        {
-          materialId: material.id,
-          name: material.name,
-          unit: returnEzName(
-            'measureId' in material
-              ? material.measureId
-              : getFirstUnits(material)
-          ),
-          quantity: 'measureId' in material ? material.quantity : 1,
-          amountWithoutVat: 0
-        },
-        'Ожидает выбора заказа.'
-      );
+  if (id !== null) {
+    const [material] = materials;
+    if (!material) return;
+
+    const choice = {
+      id: material.id,
+      name: material.name,
+      unit: returnEzName(
+        'measureId' in material ? material.measureId : getFirstUnits(material)
+      )
+    };
+    const target = pendingInvoicePositions.value.find(row => row.id === id);
+    if (target) {
+      target.position.materialId = choice.id;
+      target.position.name = choice.name;
+      target.position.unit ??= choice.unit;
+      bindDraftPositions([target]);
+    } else {
+      confirmInvoiceMaterial(id, choice);
     }
+
+    return;
   }
 
-  closeDraftMaterialPicker();
+  const selected = new Set(
+    pendingInvoicePositions.value.map(row => row.position.materialId)
+  );
+  const added: IUnmatchedInvoiceRow[] = [];
+  for (const material of materials) {
+    if (selected.has(material.id)) continue;
+
+    selected.add(material.id);
+    added.push(
+      appendDraftPosition({
+        materialId: material.id,
+        name: material.name,
+        unit: returnEzName(
+          'measureId' in material ? material.measureId : getFirstUnits(material)
+        ),
+        quantity: 'measureId' in material ? material.quantity : 1,
+        amountWithoutVat: 0
+      })
+    );
+  }
+  bindDraftPositions(added);
 }
 
-const invoiceMaterialOptions = computed<{ key: string; value: string }[]>(
-  () => {
-    const materials = new Map<number, string>();
-    for (const line of state.allProviderItems) {
-      if (
-        line.type !== RecourcesEntityEnum.material ||
-        !line.entityId ||
-        (line.availableQuantity ?? 0) <= 0
-      )
-        continue;
+const orderMaterials = computed(() => {
+  const materials = new Map<number, IProviderItem>();
+  for (const line of state.allProviderItems) {
+    if (line.type === RecourcesEntityEnum.material && line.entityId) {
+      materials.set(line.entityId, line);
+    }
+  }
 
-      materials.set(line.entityId, `${line.name} (№ ${line.entityId})`);
+  return materials;
+});
+
+const orderMaterialIds = computed(() => new Set(orderMaterials.value.keys()));
+
+const invoiceRowsForReview = computed<ISupplierInvoiceReviewProps['rows']>(() =>
+  invoiceReviewRows.value.map(row => {
+    const options = new Map<number, IInvoiceMaterialOption>();
+    const matchingOrderMaterials = [...orderMaterials.value]
+      .map(([id, line]) => ({
+        id,
+        line,
+        score: scoreInvoiceMaterialName(
+          row.position.name,
+          line.name,
+          line.aliases ?? []
+        )
+      }))
+      .filter(({ score }) => score)
+      .sort((left, right) => right.score - left.score);
+
+    for (const { id, line } of matchingOrderMaterials) {
+      options.set(id, {
+        label: `${line.name} (№ ${id}, в заказе)`,
+        material: { id, name: line.name, unit: line.unitType }
+      });
+    }
+    for (const material of row.suggestions) {
+      if (options.has(material.id)) continue;
+      const source = orderMaterials.value.has(material.id) ? ', в заказе' : '';
+      options.set(material.id, {
+        label: `${material.name} (№ ${material.id}${source})`,
+        material
+      });
     }
 
-    return [...materials].map(([id, name]) => ({
-      key: String(id),
-      value: name
-    }));
-  }
+    return { ...row, options: [...options.values()] };
+  })
 );
 
 /** Заполняет строки заказа распознанными числами, сохраняя ручные примечания. */
 function applyMatchedInvoiceRows(
   result: ReturnType<typeof matchSupplierInvoice>
-): number {
+): void {
   for (const updated of result.updates) {
     const row = state.choosedProviderComing.find(
       item => item.id === updated.id
@@ -1125,91 +1185,140 @@ function applyMatchedInvoiceRows(
     if (row) {
       row.countParish = updated.countParish;
       row.sum = updated.sum;
+      row.note = updated.note;
+      confirmedProviderLineIds.add(row.id);
     }
   }
 
+  for (const row of result.additions) confirmedProviderLineIds.add(row.id);
   state.choosedProviderComing.push(...result.additions);
-  return result.additions.length + result.updates.length;
 }
 
-/** Сопоставляет строки черновика с открытым заказом, оставляя остальные в таблице. */
-function bindDraftPositions(positions: IProviderDraftPosition[]): {
-  filled: number;
-  issues: string[];
-} {
+/** Привязывает подтверждённые материалы и оставляет непривязанные в выбранных позициях. */
+function bindDraftPositions(rows: IUnmatchedInvoiceRow[]): void {
+  if (selectedProviderOrderId.value === null || !rows.length) return;
+
   const result = matchSupplierInvoice(
-    positions,
+    rows.map(row => row.position),
     state.allProviderItems,
-    state.choosedProviderComing
+    state.choosedProviderComing,
+    confirmedProviderLineIds
   );
-  const filled = applyMatchedInvoiceRows(result);
-  for (const pending of result.pending) {
-    appendDraftPosition(pending.position, pending.reason);
-  }
+  applyMatchedInvoiceRows(result);
 
-  return { filled, issues: result.issues };
+  const reasons = new Map(
+    result.pending.map(row => [row.position, row.reason])
+  );
+  const linkedIds = new Set<number>();
+  for (const row of rows) {
+    const reason = reasons.get(row.position);
+    if (reason) row.reason = reason;
+    else linkedIds.add(row.id);
+  }
+  pendingInvoicePositions.value = pendingInvoicePositions.value.filter(
+    row => !linkedIds.has(row.id)
+  );
 }
 
-/** Добавляет распознанные строки, даже когда поставщик и заказ ещё не выбраны. */
-function applyInvoicePositions(
+/** Повторно проверяет привязку после изменения количества или суммы. */
+function retryDraftPosition(id: number): void {
+  const target = pendingInvoicePositions.value.find(row => row.id === id);
+  if (target) bindDraftPositions([target]);
+}
+
+/** Убирает строку из списка распознанных позиций. */
+function removeInvoiceReviewRow(id: number): void {
+  invoiceReviewRows.value = invoiceReviewRows.value.filter(
+    row => row.id !== id
+  );
+}
+
+/** Переносит распознанные числа только после выбора карточки материала. */
+function confirmInvoiceMaterial(
+  id: number,
+  material: IInvoiceMaterialChoice
+): void {
+  const review = invoiceReviewRows.value.find(row => row.id === id);
+  if (!review) return;
+
+  const draft = appendDraftPosition({
+    ...review.position,
+    materialId: material.id,
+    name: material.name,
+    unit: review.position.unit ?? material.unit
+  });
+  removeInvoiceReviewRow(id);
+  bindDraftPositions([draft]);
+}
+
+/** Показывает распознанные строки до подтверждения материала. */
+function reviewInvoicePositions(
   positions: ISupplierInvoicePosition[],
   issues: string[]
 ): void {
-  if (selectedProviderOrderId.value === null) {
-    for (const position of positions) {
-      appendDraftPosition(position, 'Ожидает выбора заказа.');
-    }
+  const searchCatalog = canViewCatalogEntity(RecourcesEntityEnum.material);
+  const rows = positions.map(position =>
+    reactive<IInvoiceReviewRow>({
+      id: nextDraftRowId++,
+      position,
+      suggestions: [],
+      searching: searchCatalog,
+      searchFailed: false
+    })
+  );
+  invoiceReviewRows.value.push(...rows);
+  recognitionIssues.value = issues;
+  recognitionMessage.value = positions.length
+    ? ''
+    : 'Позиции из документов не найдены.';
 
-    recognitionIssues.value = issues;
-    recognitionMessage.value = positions.length
-      ? 'Распознанные строки добавлены в черновик.'
-      : 'Позиции из документов не добавлены.';
-    return;
-  }
+  if (searchCatalog) void loadInvoiceSuggestions(rows);
+}
 
-  const matched = bindDraftPositions(positions);
-  recognitionIssues.value = [...issues, ...matched.issues];
-
-  if (pendingInvoicePositions.value.length) {
-    recognitionMessage.value =
-      'Распознанные строки добавлены. Сопоставьте материалы заказа перед созданием прихода.';
-  } else {
-    recognitionMessage.value = matched.filled
-      ? `Заполнено позиций: ${matched.filled}. Проверьте количество и сумму перед созданием прихода.`
-      : 'Позиции из документов не добавлены.';
+/** Загружает варианты для документа небольшими группами, объединяя одинаковые запросы. */
+async function loadInvoiceSuggestions(
+  rows: IInvoiceReviewRow[]
+): Promise<void> {
+  const lookups = new Map<string, Promise<IInvoiceMaterialChoice[]>>();
+  for (let offset = 0; offset < rows.length; offset += 4) {
+    const active = rows
+      .slice(offset, offset + 4)
+      .filter(row => invoiceReviewRows.value.includes(row));
+    await Promise.all(
+      active.map(async row => {
+        const name = row.position.name.trim().toLowerCase();
+        try {
+          let lookup = lookups.get(name);
+          if (!lookup) {
+            lookup = searchInvoiceCatalog(
+              name,
+              async searchString =>
+                (
+                  await fetchMaterialPagination({
+                    page: 0,
+                    instans: InstansMaterial.all,
+                    searchString
+                  })
+                )?.rows ?? []
+            );
+            lookups.set(name, lookup);
+          }
+          row.suggestions = await lookup;
+        } catch {
+          row.searchFailed = true;
+        } finally {
+          row.searching = false;
+        }
+      })
+    );
   }
 }
 
-/** Убирает распознанную строку, которую не нужно включать в приход. */
+/** Убирает подтверждённый материал из выбранных позиций черновика. */
 function deleteInvoicePosition(id: number): void {
   pendingInvoicePositions.value = pendingInvoicePositions.value.filter(
     row => row.id !== id
   );
-  if (!pendingInvoicePositions.value.length) recognitionMessage.value = '';
-}
-
-/** После ручного выбора переносит количество и сумму в позицию выбранного заказа. */
-function assignInvoicePosition(id: number, value: string | string[]): void {
-  if (typeof value !== 'string' || !value) return;
-
-  const pending = pendingInvoicePositions.value.find(row => row.id === id);
-  if (!pending) return;
-
-  const result = matchSupplierInvoice(
-    [pending.position],
-    state.allProviderItems,
-    state.choosedProviderComing,
-    Number(value)
-  );
-  if (!applyMatchedInvoiceRows(result)) {
-    pending.reason =
-      result.pending[0]?.reason ?? 'Не удалось добавить материал.';
-    return;
-  }
-
-  deleteInvoicePosition(id);
-  recognitionMessage.value =
-    'Материал добавлен. Проверьте количество и сумму перед созданием прихода.';
 }
 
 /** Открывает выбор документов для распознавания. */
@@ -1262,7 +1371,7 @@ async function recognizeSupplierInvoices(event: Event): Promise<void> {
       if (revision !== recognitionRevision || !props.open) return;
     }
 
-    applyInvoicePositions(positions, issues);
+    reviewInvoicePositions(positions, issues);
   } finally {
     if (revision === recognitionRevision) recognizingInvoices.value = false;
   }
@@ -1307,6 +1416,7 @@ const handleCreateWaybill = async (): Promise<void> => {
   if (
     recognizingInvoices.value ||
     hasUnmatchedInvoiceRows.value ||
+    invoiceReviewRows.value.length > 0 ||
     (isProvider.value && selectedProviderOrderId.value === null)
   )
     return;

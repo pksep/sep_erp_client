@@ -1,6 +1,9 @@
 import { UnitsEnum } from '@pksep/zod-shared';
 import { describe, expect, it } from 'vitest';
-import { matchSupplierInvoice } from '@/components/Sclad/ComingToSclad/extensions/match-supplier-invoice';
+import {
+  matchSupplierInvoice,
+  scoreInvoiceMaterialName
+} from '@/components/Sclad/ComingToSclad/extensions/match-supplier-invoice';
 import type { IProviderItem } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
 
@@ -27,6 +30,7 @@ function orderLine(
 }
 
 const position = {
+  materialId: 1,
   name: 'Лист 1.5×1250×2500',
   quantity: 2,
   unit: 'шт',
@@ -34,14 +38,20 @@ const position = {
 };
 
 describe('matchSupplierInvoice', () => {
-  it('добавляет все совпадающие материалы заказа по наименованию или алиасу', () => {
+  it('оценивает совпадения по названию и алиасу и привязывает только выбранную карточку', () => {
+    const items = [
+      orderLine(1),
+      orderLine(2, { name: position.name, aliases: [] }),
+      orderLine(3, { aliases: ['Лист 2×1250×2500'] })
+    ];
+    expect(
+      items.map(item =>
+        scoreInvoiceMaterialName(position.name, item.name, item.aliases ?? [])
+      )
+    ).toEqual([2, 2, 0]);
     const result = matchSupplierInvoice(
-      [position],
-      [
-        orderLine(1),
-        orderLine(2, { name: position.name, aliases: [] }),
-        orderLine(3, { aliases: ['Лист 2×1250×2500'] })
-      ],
+      [{ ...position, materialId: 2 }],
+      items,
       []
     );
 
@@ -51,11 +61,7 @@ describe('matchSupplierInvoice', () => {
         countParish,
         sum
       }))
-    ).toEqual([
-      { id: 1, countParish: 2, sum: 100.01 },
-      { id: 2, countParish: 2, sum: 100.01 }
-    ]);
-    expect(result.issues).toHaveLength(1);
+    ).toEqual([{ id: 2, countParish: 2, sum: 100.01 }]);
   });
 
   it('распределяет количество одного материала по строкам заказа с сохранением копеек', () => {
@@ -88,16 +94,39 @@ describe('matchSupplierInvoice', () => {
   });
 
   it('сопоставляет строки фото при пропуске первого слова и другом порядке в названии', () => {
+    expect(
+      scoreInvoiceMaterialName(
+        'холоднокатаный 1,5х1250х2500',
+        'Лист холоднокатаный 1,5х1250х2500',
+        []
+      )
+    ).toBe(1);
+    expect(
+      scoreInvoiceMaterialName(
+        'Заглушка д. 20MM пластиковая',
+        'Заглушка пластиковая д. 20 мм',
+        []
+      )
+    ).toBe(1);
+    expect(
+      scoreInvoiceMaterialName(
+        'Заглушка д. 20MM пластиковая',
+        'Заглушка пластиковая д. 25 мм',
+        []
+      )
+    ).toBe(0);
     const result = matchSupplierInvoice(
       [
         {
           name: 'холоднокатаный 1,5х1250х2500',
+          materialId: 1,
           quantity: 0.039,
           unit: 'т',
           amountWithoutVat: 2704.43
         },
         {
           name: 'Заглушка д. 20MM пластиковая',
+          materialId: 2,
           quantity: 10,
           unit: 'шт',
           amountWithoutVat: 40.98
@@ -131,18 +160,13 @@ describe('matchSupplierInvoice', () => {
     expect(result.pending).toEqual([]);
   });
 
-  it('сопоставляет искажённое OCR слово при точном артикуле и единственном материале', () => {
-    const result = matchSupplierInvoice(
-      [{ ...position, name: 'ольцо 009-013- 25' }],
-      [
-        orderLine(1, { name: 'Кольцо 009-013-25' }),
-        orderLine(2, { name: 'Кольцо 009-013-26' })
-      ],
-      []
-    );
-
-    expect(result.additions.map(item => item.id)).toEqual([1]);
-    expect(result.pending).toEqual([]);
+  it('предлагает исправленное OCR слово при точном артикуле', () => {
+    expect(
+      scoreInvoiceMaterialName('ольцо 009-013- 25', 'Кольцо 009-013-25', [])
+    ).toBe(1);
+    expect(
+      scoreInvoiceMaterialName('ольцо 009-013- 25', 'Кольцо 009-013-26', [])
+    ).toBe(0);
   });
 
   it('привязывает материал черновика по его идентификатору и сохраняет примечание', () => {
@@ -161,18 +185,26 @@ describe('matchSupplierInvoice', () => {
     ).toHaveLength(1);
   });
 
-  it('передаёт неоднозначную строку для выбора материала и сохраняет данные при назначении', () => {
-    const items = [
-      orderLine(1, { name: 'Опорное кольцо 009-013-25', aliases: [] }),
-      orderLine(2, { name: 'Опорное больцо 009-013-25', aliases: [] })
-    ];
-    const recognized = { ...position, name: 'Опорное тольцо 009-013-25' };
-    const result = matchSupplierInvoice([recognized], items, []);
+  it('сохраняет количество и сумму предыдущей подтверждённой строки при повторном выборе карточки', () => {
+    const item = orderLine(1);
+    const selected = orderLine(1, { countParish: 1, sum: 10 });
+    const result = matchSupplierInvoice(
+      [position],
+      [item],
+      [selected],
+      new Set([1])
+    );
+    expect(result.updates).toMatchObject([
+      { id: 1, countParish: 3, sum: 110.01 }
+    ]);
 
-    expect(result.additions).toEqual([]);
-    expect(result.pending[0]?.position).toEqual(recognized);
-    expect(
-      matchSupplierInvoice([recognized], items, [], 2).additions
-    ).toMatchObject([{ id: 2, countParish: 2, sum: 100.01 }]);
+    const overCapacity = matchSupplierInvoice(
+      [position],
+      [item],
+      result.updates,
+      new Set([1])
+    );
+    expect(overCapacity.updates).toEqual([]);
+    expect(overCapacity.pending[0]?.position).toEqual(position);
   });
 });

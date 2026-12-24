@@ -1,9 +1,16 @@
+import {
+  getFirstUnits,
+  returnEzName,
+  type ModelMaterial
+} from '@pksep/zod-shared';
 import type {
+  IInvoiceMaterialChoice,
   IPendingSupplierInvoicePosition,
   IProviderDraftPosition,
   IProviderItem
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import { getAliases } from '@/utils/helpers/alias.utils';
 
 const cyrillicLookalikes: Record<string, string> = {
   а: 'a',
@@ -117,6 +124,74 @@ function hasReorderedWords(recognized: string, catalogName: string): boolean {
   );
 }
 
+/** Ранжирует совпадения OCR по точности названия или алиаса. */
+export function scoreInvoiceMaterialName(
+  recognized: string,
+  name: string,
+  aliases: string[]
+): number {
+  const exact = normalizeName(recognized);
+  const names = [name, ...aliases];
+
+  if (names.some(candidate => normalizeName(candidate) === exact)) return 2;
+
+  return Number(
+    names.some(
+      candidate =>
+        hasOneOcrWordDifference(recognized, candidate) ||
+        hasMissingInitialWord(recognized, candidate) ||
+        hasReorderedWords(recognized, candidate)
+    )
+  );
+}
+
+/** Ищет по названию и алиасам через штатную пагинацию каталога. */
+export async function searchInvoiceCatalog(
+  name: string,
+  fetchPage: (searchString: string) => Promise<ModelMaterial[]>
+): Promise<IInvoiceMaterialChoice[]> {
+  const query = name.trim().replace(/[%_]/g, ' ');
+  const words = query.match(/[a-zа-яё]{3,}/gi) ?? [];
+  const numbers = query.match(/\d+(?:-\s*\d+)+|\d{2,}/g) ?? [];
+  const longestWord = words.sort(
+    (left, right) => right.length - left.length
+  )[0];
+  const longestNumber = numbers
+    .map(number => number.replace(/\s/g, ''))
+    .sort((left, right) => right.length - left.length)[0];
+  const queries = new Set([query, longestWord, longestNumber]);
+  const matches = new Map<number, { material: ModelMaterial; score: number }>();
+
+  for (const searchString of queries) {
+    if (!searchString) continue;
+
+    const materials = await fetchPage(searchString);
+    for (const material of materials) {
+      if (material.ban) continue;
+
+      const aliases =
+        'aliases' in material
+          ? getAliases(material).map(alias => alias.alias)
+          : [];
+      const score = scoreInvoiceMaterialName(name, material.name, aliases);
+      if (score || searchString === query) {
+        matches.set(material.id, { material, score });
+      }
+    }
+
+    if (matches.size) break;
+  }
+
+  return [...matches.values()]
+    .sort((left, right) => right.score - left.score)
+    .slice(0, 10)
+    .map(({ material }) => ({
+      id: material.id,
+      name: material.name,
+      unit: returnEzName(getFirstUnits(material))
+    }));
+}
+
 /** Приводит распространённые обозначения единиц в счетах к обозначениям ERP. */
 function normalizeUnit(unit: string): string {
   const value = unit
@@ -146,25 +221,22 @@ function quantityFactor(
 }
 
 /**
- * Находит все материалы выбранного заказа по названию или алиасу.
- * Если один материал занимает несколько строк заказа, распределяет количество по их остаткам.
+ * Привязывает подтверждённый материал по идентификатору и распределяет количество по строкам заказа.
+ * Повторное подтверждение документа сохраняет количество и сумму ранее подтверждённых строк.
  */
 export function matchSupplierInvoice(
   positions: IProviderDraftPosition[],
   orderItems: IProviderItem[],
   selectedItems: IProviderItem[],
-  materialId?: number
+  accumulatedIds: ReadonlySet<number> = new Set()
 ): {
   additions: IProviderItem[];
   updates: IProviderItem[];
-  issues: string[];
   pending: IPendingSupplierInvoicePosition[];
 } {
-  const byName = new Map<string, Map<number, IProviderItem[]>>();
   const byMaterialId = new Map<number, IProviderItem[]>();
   const selectedById = new Map(selectedItems.map(item => [item.id, item]));
   const imported = new Map<number, IProviderItem>();
-  const issues: string[] = [];
   const pending: IPendingSupplierInvoicePosition[] = [];
 
   for (const item of orderItems) {
@@ -173,18 +245,6 @@ export function matchSupplierInvoice(
     const materialLines = byMaterialId.get(item.entityId) ?? [];
     materialLines.push(item);
     byMaterialId.set(item.entityId, materialLines);
-
-    const names = new Set(
-      [item.name, ...(item.aliases ?? [])].map(normalizeName)
-    );
-    for (const name of names) {
-      if (!name) continue;
-      const byMaterial = byName.get(name) ?? new Map<number, IProviderItem[]>();
-      const lines = byMaterial.get(item.entityId) ?? [];
-      lines.push(item);
-      byMaterial.set(item.entityId, lines);
-      byName.set(name, byMaterial);
-    }
   }
 
   for (const position of positions) {
@@ -198,137 +258,89 @@ export function matchSupplierInvoice(
       continue;
     }
 
-    const assignedMaterialId = materialId ?? position.materialId;
-    const exact = byName.get(normalizeName(position.name));
-    const approximate =
-      !exact && assignedMaterialId === undefined
-        ? [...byMaterialId.values()].filter(([line]) =>
-            [line.name, ...(line.aliases ?? [])].some(
-              name =>
-                hasOneOcrWordDifference(position.name, name) ||
-                hasMissingInitialWord(position.name, name) ||
-                hasReorderedWords(position.name, name)
-            )
-          )
-        : [];
-    const assigned =
-      assignedMaterialId === undefined
-        ? undefined
-        : byMaterialId.get(assignedMaterialId);
-    const candidates =
-      assignedMaterialId !== undefined
-        ? assigned
-          ? [assigned]
-          : []
-        : exact
-          ? [...exact.values()]
-          : approximate.length === 1
-            ? approximate
-            : [];
-
-    if (!candidates.length) {
+    const lines = byMaterialId.get(position.materialId);
+    if (!lines?.length) {
       pending.push({
         position,
-        reason:
-          assignedMaterialId !== undefined
-            ? 'В выбранном заказе нет этого материала.'
-            : approximate.length > 1
-              ? 'В заказе несколько похожих материалов.'
-              : 'Материал не найден по наименованию или алиасам.'
+        reason: 'В выбранном заказе нет этого материала.'
       });
       continue;
     }
 
-    let added = false;
-    let failure = '';
-    for (const lines of candidates) {
-      let remaining = position.quantity;
-      const parts: {
-        line: IProviderItem;
-        quantity: number;
-        documentQuantity: number;
-      }[] = [];
-      // Сначала заполняем строки, которые уже добавлены вручную.
-      const sortedLines = [...lines].sort(
-        (a, b) =>
-          Number(selectedById.has(b.id)) - Number(selectedById.has(a.id))
+    let remaining = position.quantity;
+    const parts: {
+      line: IProviderItem;
+      previous: IProviderItem | undefined;
+      quantity: number;
+      documentQuantity: number;
+    }[] = [];
+    // Сначала заполняем строки, которые уже добавлены вручную.
+    const sortedLines = [...lines].sort(
+      (a, b) => Number(selectedById.has(b.id)) - Number(selectedById.has(a.id))
+    );
+    for (const line of sortedLines) {
+      const factor = quantityFactor(position.unit, line.unitType);
+      const previous =
+        imported.get(line.id) ??
+        (accumulatedIds.has(line.id) ? selectedById.get(line.id) : undefined);
+      const available =
+        (line.availableQuantity ?? 0) - (previous?.countParish ?? 0);
+      if (!factor || available <= 0) continue;
+
+      const quantity = Math.min(
+        available,
+        Number((remaining * factor).toFixed(6))
       );
-      for (const line of sortedLines) {
-        const factor = quantityFactor(position.unit, line.unitType);
-        const available =
-          (line.availableQuantity ?? 0) -
-          (imported.get(line.id)?.countParish ?? 0);
-        if (!factor || available <= 0) continue;
+      if (quantity <= 0) continue;
 
-        const quantity = Math.min(
-          available,
-          Number((remaining * factor).toFixed(6))
-        );
-        if (quantity <= 0) continue;
+      const documentQuantity = quantity / factor;
+      parts.push({ line, previous, quantity, documentQuantity });
+      remaining -= documentQuantity;
+      if (remaining <= 1e-6) break;
+    }
 
-        const documentQuantity = quantity / factor;
-        parts.push({ line, quantity, documentQuantity });
-        remaining -= documentQuantity;
-        if (remaining <= 1e-6) break;
-      }
-
-      if (!parts.length || remaining > 1e-6) {
-        failure = `Для «${lines[0].name}» не хватает остатка в заказе или не совпадает единица измерения.`;
-        continue;
-      }
-
-      const totalCents = Math.round(position.amountWithoutVat * 100);
-      let allocatedCents = 0;
-      let processedQuantity = 0;
-      parts.forEach(({ line, quantity, documentQuantity }, index) => {
-        processedQuantity += documentQuantity;
-        const cumulativeCents =
-          index === parts.length - 1
-            ? totalCents
-            : Math.round((totalCents * processedQuantity) / position.quantity);
-        const previous = imported.get(line.id);
-        imported.set(line.id, {
-          ...(selectedById.get(line.id) ?? line),
-          note:
-            previous?.note ??
-            selectedById.get(line.id)?.note ??
-            position.note ??
-            line.note,
-          countParish: Number(
-            ((previous?.countParish ?? 0) + quantity).toFixed(6)
-          ),
-          sum:
-            (Math.round((previous?.sum ?? 0) * 100) +
-              cumulativeCents -
-              allocatedCents) /
-            100
-        });
-        allocatedCents = cumulativeCents;
+    if (!parts.length || remaining > 1e-6) {
+      pending.push({
+        position,
+        reason:
+          'Не хватает остатка в заказе или не совпадает единица измерения.'
       });
-      added = true;
+      continue;
     }
 
-    if (!added) pending.push({ position, reason: failure });
-    else if (failure) issues.push(failure);
-
-    if (approximate.length === 1 && added) {
-      issues.push(
-        `«${position.name}» сопоставлено с «${approximate[0][0].name}». Проверьте наименование.`
-      );
-    }
-
-    if (candidates.length > 1) {
-      issues.push(
-        `Для «${position.name}» найдено несколько материалов. Проверьте выбранные позиции.`
-      );
-    }
+    const totalCents = Math.round(position.amountWithoutVat * 100);
+    let allocatedCents = 0;
+    let processedQuantity = 0;
+    parts.forEach(({ line, previous, quantity, documentQuantity }, index) => {
+      processedQuantity += documentQuantity;
+      const cumulativeCents =
+        index === parts.length - 1
+          ? totalCents
+          : Math.round((totalCents * processedQuantity) / position.quantity);
+      imported.set(line.id, {
+        ...(selectedById.get(line.id) ?? line),
+        note:
+          previous?.note ??
+          selectedById.get(line.id)?.note ??
+          position.note ??
+          line.note,
+        countParish: Number(
+          ((previous?.countParish ?? 0) + quantity).toFixed(6)
+        ),
+        sum:
+          (Math.round((previous?.sum ?? 0) * 100) +
+            cumulativeCents -
+            allocatedCents) /
+          100
+      });
+      allocatedCents = cumulativeCents;
+    });
   }
 
   const rows = [...imported.values()];
   return {
     additions: rows.filter(row => !selectedById.has(row.id)),
     updates: rows.filter(row => selectedById.has(row.id)),
-    issues,
     pending
   };
 }

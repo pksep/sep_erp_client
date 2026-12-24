@@ -1,11 +1,18 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { EnumCompanyType, WaybilTypeComingEnums } from '@pksep/zod-shared';
+import {
+  EnumCompanyType,
+  GetMaterialsPaginateDtoZod,
+  InstansMaterial,
+  WaybilTypeComingEnums
+} from '@pksep/zod-shared';
 import { afterEach, expect, it, vi } from 'vitest';
 import ModalAddNewWaybill from '@/components/Sclad/ComingToSclad/ModalAddNewWaybill.vue';
+import { modalAddNewWaybillTour } from '@/components/Sclad/ComingToSclad/modal-add-new-waybill.tour';
 import { RecourcesEntityEnum } from '@/utils/enums';
 
 const api = vi.hoisted(() => ({
   fetchPositions: vi.fn(),
+  fetchMaterials: vi.fn(),
   recognize: vi.fn(),
   createWaybill: vi.fn()
 }));
@@ -22,13 +29,64 @@ vi.mock('@/api/waybill', () => ({
     recognizeSupplierInvoice: api.recognize
   })
 }));
+vi.mock('@/api/materials', async importOriginal => {
+  const { default: useMaterials } =
+    await importOriginal<typeof import('@/api/materials')>();
+  return {
+    default: () => ({
+      ...useMaterials(),
+      fetchMaterialPagination: api.fetchMaterials
+    })
+  };
+});
 vi.mock('@/stores/permissions', () => ({
   usePermissionsStore: () => ({ canRequirement: () => true })
 }));
 
 enableAutoUnmount(afterEach);
 
-it('добавляет материалы и строки счёта до выбора поставщика и переносит их в заказ', async (): Promise<void> => {
+it('показывает варианты до выбора заказа и переносит в приход только подтверждённые строки', async (): Promise<void> => {
+  api.fetchMaterials.mockImplementation(async (input: unknown) => {
+    const { instans, searchString } = GetMaterialsPaginateDtoZod.parse(input);
+    expect(instans).toBe(InstansMaterial.all);
+
+    return {
+      rows: [
+        ...(searchString === '009-013-25'
+          ? [
+              { id: 12, name: 'Кольцо 009-013-25', units_measurement: [] },
+              { id: 16, name: 'Кольцо 009-013-25', units_measurement: [] }
+            ]
+          : []),
+        ...(searchString === 'холоднокатаный'
+          ? [
+              {
+                id: 15,
+                name: 'пример для проверки',
+                units_measurement: [],
+                aliases: [
+                  { id: 21, alias: 'лист холоднокатаный 1,5х1250х2500' }
+                ]
+              },
+              {
+                id: 17,
+                name: 'Лист холоднокатаный 2х1250х2500',
+                units_measurement: []
+              }
+            ]
+          : []),
+        ...(searchString === 'пластиковая'
+          ? [
+              {
+                id: 18,
+                name: 'заглушка д. 20мм пластиковая',
+                units_measurement: []
+              }
+            ]
+          : [])
+      ]
+    };
+  });
   api.fetchPositions.mockResolvedValue({
     id: 8,
     delivery_positions: [
@@ -68,10 +126,16 @@ it('добавляет материалы и строки счёта до выб
         amountWithoutVat: 100.01
       },
       {
-        name: 'Заглушка д. 20мм пластиковая',
+        name: 'Заглушка д. 20MM пластиковая',
         quantity: 10,
         unit: 'шт',
         amountWithoutVat: 40.98
+      },
+      {
+        name: 'холоднокатаный 1,5x1250x2500',
+        quantity: 0.039,
+        unit: 'т',
+        amountWithoutVat: 2704.43
       }
     ],
     skippedRows: 0
@@ -111,9 +175,9 @@ it('добавляет материалы и строки счёта до выб
         ModalInstrumentInformation: true,
         ModalInventaryInformation: true,
         ModalBaseMaterial: {
-          props: ['open'],
+          props: ['open', 'getOneMaterial'],
           emits: ['respons-material'],
-          template: `<button v-if="open" @click="$emit('respons-material', [{ id: 14, name: 'Втулка', measureId: 1, quantity: 3 }])">Выбрать втулку</button>`
+          template: `<button v-if="open" @click="$emit('respons-material', getOneMaterial ? [{ id: 13, name: 'Пробка 20 мм', units_measurement: [] }] : [{ id: 14, name: 'Втулка', measureId: 1, quantity: 3 }])">Выбрать материал</button>`
         },
         ModalMaterialInformation: {
           props: ['open', 'id'],
@@ -123,12 +187,7 @@ it('добавляет материалы и строки счёта до выб
         TableImage: true,
         ComingTable: true,
         YSwitch: true,
-        YButton: { template: '<button><slot/></button>' },
-        YBaseFilter: {
-          props: ['options'],
-          emits: ['change'],
-          template: `<select @change="$emit('change', $event.target.value)"><option value="">Выбрать</option><option v-for="item in options" :key="item.key" :value="item.key">{{ item.value }}</option></select>`
-        }
+        YButton: { template: '<button><slot/></button>' }
       }
     }
   });
@@ -147,6 +206,16 @@ it('добавляет материалы и строки счёта до выб
   expect(openFiles).toHaveBeenCalledOnce();
   expect(api.fetchPositions).not.toHaveBeenCalled();
 
+  const reviewSteps = modalAddNewWaybillTour.filter(
+    step =>
+      step.attachTo.element.includes('RecognizedPositions') ||
+      step.attachTo.element.includes('SupplierInvoiceReview-')
+  );
+  expect(reviewSteps).toHaveLength(7);
+  expect(
+    reviewSteps.every(step => !wrapper.find(step.attachTo.element).exists())
+  ).toBe(true);
+
   const file = new File(['invoice'], 'счёт.pdf', { type: 'application/pdf' });
   Object.defineProperty(input.element, 'files', {
     value: [file],
@@ -156,12 +225,30 @@ it('добавляет материалы и строки счёта до выб
   await flushPromises();
   expect(api.recognize).toHaveBeenCalledWith(file);
   expect(
-    wrapper.get('[data-tour-id="ModalAddNewWaybill-SelectedPositions"]').text()
-  ).toContain('Выбранные позиции');
-  const invoiceDraft = wrapper.get(
-    '[data-testid="SupplierWaybill-InvoiceRow-0"]'
+    reviewSteps.every(step => wrapper.find(step.attachTo.element).exists())
+  ).toBe(true);
+  expect(
+    wrapper
+      .find('[data-tour-id="ModalAddNewWaybill-SelectedPositions"]')
+      .exists()
+  ).toBe(false);
+  const review = wrapper.get('[data-testid="SupplierWaybill-ReviewRow-0"]');
+  expect(review.text()).toContain('ольцо 009-013- 25');
+  expect(review.text()).toContain('100.01');
+  const ringOptions = review.get(
+    '[data-testid="SupplierWaybill-ReviewSuggestions-0"]'
   );
-  expect(invoiceDraft.text()).toContain('ольцо 009-013- 25');
+  expect(ringOptions.findAll('button').map(option => option.text())).toEqual([
+    'Кольцо 009-013-25 (№ 12)',
+    'Кольцо 009-013-25 (№ 16)'
+  ]);
+  await ringOptions
+    .get('[data-testid="SupplierWaybill-ReviewChoice-0-12"]')
+    .trigger('click');
+  const invoiceDraft = wrapper.get(
+    '[data-testid="SupplierWaybill-InvoiceRow-3"]'
+  );
+  expect(invoiceDraft.text()).toContain('Кольцо 009-013-25');
   const invoiceFields = invoiceDraft.findAll<HTMLInputElement>('input');
   expect(invoiceFields[0].element.value).toBe('2');
   expect(invoiceFields[1].element.value).toMatch(/^100[.,]01$/);
@@ -174,7 +261,7 @@ it('добавляет материалы и строки счёта до выб
     .get('[data-testid="SupplierWaybill-DraftMaterialPicker"]')
     .trigger('click');
   const catalogDraft = wrapper.get(
-    '[data-testid="SupplierWaybill-InvoiceRow-2"]'
+    '[data-testid="SupplierWaybill-InvoiceRow-4"]'
   );
   expect(catalogDraft.text()).toContain('Втулка');
   expect(catalogDraft.get<HTMLInputElement>('input').element.value).toBe('3');
@@ -189,7 +276,7 @@ it('добавляет материалы и строки счёта до выб
     .trigger('click');
   await flushPromises();
   expect(
-    wrapper.get('[data-testid="SupplierWaybill-InvoiceRow-2"]').text()
+    wrapper.get('[data-testid="SupplierWaybill-InvoiceRow-4"]').text()
   ).toContain('Втулка');
   expect(createButton.element.disabled).toBe(true);
   const orders = wrapper.get(
@@ -217,17 +304,22 @@ it('добавляет материалы и строки счёта до выб
     recognizedRow.get<HTMLInputElement>('[data-testid$="-TdSum"] input').element
       .value
   ).toMatch(/^100[.,]01$/);
-  const unmatchedRow = wrapper.get(
-    '[data-testid^="SupplierWaybill-InvoiceRow-"]'
+  const unmatchedReview = wrapper.get(
+    '[data-testid="SupplierWaybill-ReviewRow-1"]'
   );
-  expect(unmatchedRow.text()).toContain('Заглушка д. 20мм пластиковая');
-  const recognizedFields = unmatchedRow.findAll<HTMLInputElement>('input');
-  expect(recognizedFields[0].element.value).toBe('10');
-  expect(recognizedFields[1].element.value).toMatch(/^40[.,]98$/);
+  expect(unmatchedReview.text()).toContain('Заглушка д. 20MM пластиковая');
+  expect(
+    unmatchedReview
+      .get('[data-testid="SupplierWaybill-ReviewChoice-1-18"]')
+      .text()
+  ).toBe('заглушка д. 20мм пластиковая (№ 18)');
   expect(createButton.element.disabled).toBe(true);
-  await unmatchedRow
-    .get('[data-testid^="SupplierWaybill-Assign-"]')
-    .setValue('13');
+  await unmatchedReview
+    .get('[data-testid="SupplierWaybill-ReviewCatalog-1"]')
+    .trigger('click');
+  await wrapper
+    .get('[data-testid="SupplierWaybill-DraftMaterialPicker"]')
+    .trigger('click');
 
   const assignedRow = wrapper.get(`[data-testid="${selectedTableId}-Row21"]`);
   expect(assignedRow.text()).toContain('Пробка 20 мм');
@@ -239,6 +331,69 @@ it('добавляет материалы и строки счёта до выб
     assignedRow.get<HTMLInputElement>('[data-testid$="-TdSum"] input').element
       .value
   ).toMatch(/^40[.,]98$/);
+
+  const sheetOptions = wrapper.get(
+    '[data-testid="SupplierWaybill-ReviewSuggestions-2"]'
+  );
+  expect(sheetOptions.findAll('button')).toHaveLength(1);
+  expect(sheetOptions.text()).toContain('пример для проверки (№ 15)');
+  await sheetOptions
+    .get('[data-testid="SupplierWaybill-ReviewChoice-2-15"]')
+    .trigger('click');
+  const sheet = wrapper.get('[data-testid="SupplierWaybill-InvoiceRow-6"]');
+  expect(sheet.text()).toContain('пример для проверки');
+  expect(sheet.text()).not.toContain('В выбранном заказе нет этого материала.');
+  const reason = sheet.get('[data-testid="SupplierWaybill-DraftReason-6"]');
+  const materialLink = reason.get('button');
+  expect(materialLink.classes()).toContain('link');
+  await materialLink.trigger('focus');
+  expect(
+    document.body
+      .querySelector(
+        '.tooltip-yui-kit__hint[data-testid="SupplierWaybill-DraftReason-6"]'
+      )
+      ?.textContent?.trim()
+  ).toBe('В выбранном заказе нет этого материала.');
+  await materialLink.trigger('blur');
+
+  const replace = sheet.get('[data-testid="SupplierWaybill-PickDraft-6"]');
+  expect(replace.attributes('aria-label')).toBe('Заменить материал');
+  expect(replace.text()).toBe('');
+  await sheet
+    .get('[data-testid="SupplierWaybill-ReplaceHint-6"]')
+    .trigger('mouseenter');
+  expect(
+    document.body
+      .querySelector(
+        '.tooltip-yui-kit__hint[data-testid="SupplierWaybill-ReplaceHint-6"]'
+      )
+      ?.textContent?.trim()
+  ).toBe('Заменить материал');
+  await sheet
+    .get('[data-testid="SupplierWaybill-ReplaceHint-6"]')
+    .trigger('mouseleave');
+
+  const draftDelete = sheet.get('[aria-label="Удалить строку из черновика"]');
+  const orderDelete = recognizedRow.get('[data-testid$="-TdDelete"]');
+  expect(draftDelete.classes()).toContain(
+    'coming-provider-selected-table__action'
+  );
+  expect(orderDelete.classes()).toContain(
+    'coming-provider-selected-table__action'
+  );
+  expect(draftDelete.element.parentElement?.className).toBe(
+    orderDelete.element.parentElement?.className
+  );
+  expect(sheet.findAll<HTMLInputElement>('input')[0].element.value).toBe(
+    '0.039'
+  );
+  expect(sheet.findAll<HTMLInputElement>('input')[1].element.value).toMatch(
+    /^2704[.,]43$/
+  );
+  expect(createButton.element.disabled).toBe(true);
+  await sheet
+    .get('[aria-label="Удалить строку из черновика"]')
+    .trigger('click');
   expect(
     wrapper.find('[data-testid^="SupplierWaybill-InvoiceRow-"]').exists()
   ).toBe(false);
@@ -266,6 +421,33 @@ it('добавляет материалы и строки счёта до выб
   );
   expect(addButton.element.disabled).toBe(false);
   await addButton.trigger('click');
+  expect(
+    wrapper
+      .get(`[data-testid="${selectedTableId}-Row20"]`)
+      .get<HTMLInputElement>('[data-testid$="-TdCount"] input').element.value
+  ).toBe('20');
+
+  api.recognize.mockResolvedValueOnce({
+    positions: [
+      {
+        name: 'ольцо 009-013- 25',
+        quantity: 1,
+        unit: 'шт',
+        amountWithoutVat: 50
+      }
+    ],
+    skippedRows: 0
+  });
+  await input.trigger('change');
+  await flushPromises();
+  const newReview = wrapper.get('[data-testid="SupplierWaybill-ReviewRow-7"]');
+  const orderChoice = newReview.get(
+    '[data-testid="SupplierWaybill-ReviewChoice-7-12"]'
+  );
+  expect(orderChoice.text()).toContain('в заказе');
+  expect(createButton.element.disabled).toBe(true);
+  await newReview.get('[aria-label^="Пропустить строку"]').trigger('click');
+  expect(createButton.element.disabled).toBe(false);
   expect(
     wrapper
       .get(`[data-testid="${selectedTableId}-Row20"]`)
