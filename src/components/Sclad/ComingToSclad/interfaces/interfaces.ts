@@ -218,6 +218,8 @@ export interface IInvoiceMaterialChoice {
 
 export interface IInvoiceReviewRow {
   id: number;
+  documentId: number;
+  positionNumber: number;
   position: ISupplierInvoicePosition;
   suggestions: IInvoiceMaterialChoice[];
   searching: boolean;
@@ -232,12 +234,31 @@ export interface IInvoiceMaterialOption {
 export interface ISupplierInvoiceReviewProps {
   rows: (IInvoiceReviewRow & { options: IInvoiceMaterialOption[] })[];
   canOpenCatalog: boolean;
+  canCreateMaterial: boolean;
 }
 
 export interface ISupplierInvoiceReviewEmit {
   (e: 'select-material', id: number, material: IInvoiceMaterialChoice): void;
   (e: 'open-catalog', id: number): void;
+  (e: 'create-material', id: number): void;
   (e: 'skip-row', id: number): void;
+}
+
+export interface IRecognizedSupplierDocument {
+  id: number;
+  name: string;
+  state: 'recognizing' | 'ready' | 'error';
+  issue?: string;
+}
+
+export interface IRecognizedSupplierPosition {
+  documentId: number;
+  positionNumber: number;
+  position: ISupplierInvoicePosition;
+}
+
+export interface ICreateInvoiceMaterialProps {
+  name: string;
 }
 
 export interface IPendingSupplierInvoicePosition {

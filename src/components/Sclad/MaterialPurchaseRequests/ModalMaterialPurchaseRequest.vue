@@ -35,7 +35,7 @@
               <YInput
                 v-model="draft.name"
                 placeholder="Введите название"
-                :disabled="busy || isArchived"
+                :disabled="busy || isReadOnly"
                 :maxlength="160"
               />
             </label>
@@ -44,7 +44,7 @@
 
         <p v-if="isArchived" role="status">Заявка в архиве</p>
         <section class="purchase-request__catalog-section">
-          <div v-if="!isArchived" class="purchase-request__section-header">
+          <div v-if="!isReadOnly" class="purchase-request__section-header">
             <h3 class="purchase-request__section-title">Каталог материалов</h3>
             <YButton
               v-if="!isCreating"
@@ -136,7 +136,7 @@
                       >Цена за шт, руб</YTableTh
                     >
                     <YTableTh
-                      v-if="!isArchived"
+                      v-if="!isReadOnly"
                       class="purchase-request__th purchase-request__th_action"
                     />
                   </YHeadTableRow>
@@ -178,7 +178,7 @@
                           size="small"
                           is-integer
                           :aria-label="`Количество · ${material.name}`"
-                          :disabled="busy || isArchived"
+                          :disabled="busy || isReadOnly"
                           :max="2147483647"
                           :min="1"
                           :model-value="draft.quantities[material.id]"
@@ -219,7 +219,7 @@
                         }}</span>
                       </YTableTd>
                       <YTableTd
-                        v-if="!isArchived && index === 0"
+                        v-if="!isReadOnly && index === 0"
                         class="purchase-request__td purchase-request__td_group"
                         :rowspan="suppliers.length"
                       >
@@ -266,10 +266,10 @@
       <div class="purchase-request__footer">
         <div class="purchase-request__footer-actions">
           <YButton type="outline" :disabled="busy" @click="emit('close')">
-            {{ isArchived ? 'Закрыть' : 'Отменить' }}
+            {{ isReadOnly ? 'Закрыть' : 'Отменить' }}
           </YButton>
           <YButton
-            v-if="!isArchived"
+            v-if="!isReadOnly"
             :disabled="busy || !canSave"
             @click="saveRequest"
           >
@@ -360,6 +360,7 @@ const draft = ref<IMaterialPurchaseRequestDraft | null>(null);
 const saved = ref<IMaterialPurchaseRequest | null>(null);
 const isCreating = computed(() => props.requestId === null);
 const isArchived = computed(() => saved.value?.archived === true);
+const isReadOnly = computed(() => isArchived.value || props.readOnly);
 // Сервер открывает заявку только её владельцу.
 const creatorName = computed<string>(() => authStore.getAuth?.login ?? '');
 const selectedMaterialCardId = ref<number | null>(null);
@@ -391,7 +392,7 @@ const isSaved = computed(
 );
 const canSave = computed(
   () =>
-    !isArchived.value &&
+    !isReadOnly.value &&
     !!draft.value?.name.trim() &&
     !!materialIds.value &&
     !isSaved.value &&
@@ -849,6 +850,8 @@ th.purchase-request__th {
 }
 
 .purchase-request__remove :deep(button) {
+  align-items: center;
+  justify-content: center;
   width: 30px;
   min-width: 30px;
   height: 30px;

@@ -4,6 +4,7 @@ export interface IMaterialPurchaseRequestEditorProps {
   open: boolean;
   requestId: number | null;
   sessionId: number;
+  readOnly?: boolean;
 }
 
 export interface IMaterialPurchaseRequestEditorEmit {

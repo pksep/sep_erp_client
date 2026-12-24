@@ -6,7 +6,7 @@
       data-tour-id="RecourcesRepresintation-TypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
       :default-value="selectedType ?? selectedEntityLabel"
-      :disabled="isDisabledFilter"
+      :disabled="isDisabledFilter || props.disableEntityTypeSwitch"
       :items="switchTypesEntity"
       :theme="type"
       @change="unmountSwitchEntityType"

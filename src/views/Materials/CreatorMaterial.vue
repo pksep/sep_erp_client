@@ -1,8 +1,11 @@
 <template>
-  <BasePage
+  <component
+    :is="props.embedded ? ModalRight : BasePage"
     v-if="Boolean(state.entity)"
     class="editor"
     data-testid="CreatorMaterial"
+    :class="{ editor_embedded: props.embedded }"
+    v-bind="editorModalProps"
   >
     <template #title>{{ props.title }}</template>
     <template #default>
@@ -584,7 +587,7 @@
 
         <div class="editor__right" data-testid="CreatorMaterial-Layout-Right">
           <MaterialAliasesTable
-            :aliases="state.materialAliases"
+            v-model:aliases="state.materialAliases"
             :material-id="state.entity.id || null"
           />
           <section
@@ -630,6 +633,7 @@
       </div>
 
       <ButtonSaveAndCancel
+        v-if="!props.embedded"
         data-testid="CreatorMaterial-Layout-ButtonSaveAndCancel"
         exit-path="basematerial"
         route-name="material-edit"
@@ -696,11 +700,36 @@
         </template>
       </ModalConfirm>
     </template>
-  </BasePage>
+    <template v-if="props.embedded" #bottom>
+      <div class="editor__modal-actions">
+        <YButton type="outline" :disabled="props.saving" @click="cancel">
+          Отменить
+        </YButton>
+        <YButton
+          v-permission-disabled="materialSavePermission"
+          data-testid="CreatorMaterial-InlineSave"
+          data-tour-id="CreatorMaterial-InlineSave"
+          :disabled="props.saving"
+          @click="save"
+          @keydown.enter.prevent
+        >
+          Создать
+        </YButton>
+      </div>
+    </template>
+  </component>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, useId, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  reactive,
+  ref,
+  useId,
+  watch
+} from 'vue';
 import { showMessage } from '@/utils';
 import { getFileReadUrl } from '@/utils/file-source';
 import { sha256 } from 'js-sha256';
@@ -721,19 +750,20 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { CATALOG_MATERIALS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type {
   ModelTypeMaterial,
-  ModelSubtypeMaterial,
   ModelEdizm,
   IUnitsMeasurement
 } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import type { TMaterialSubtypeWithCounts } from '@/extensions/interface/material-table';
+import ModalRight from '@/UI/ModalRight.vue';
 import { IOption } from '@/components/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import useTransate from '@/extensions/use-translate';
 import type {
   IMaterialEditorProvider,
+  IMaterialCreatorProps,
   IUnitParametr
 } from '@/views/Materials/interfaces/interfaces';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -743,11 +773,24 @@ import IconButton from '@/UI/Button/IconButton.vue';
 const edizmStore = useEdizmStore();
 const { $tt } = useTransate();
 
-const props = withDefaults(defineProps<ICreatorProps>(), {});
+const props = defineProps<IMaterialCreatorProps>();
 const materialStore = useMaterialStore();
 const permissionsStore = usePermissionsStore();
 const maxUnitPrice = 9_999_999_999.99;
 const costPriceLabelId = useId();
+const draftAliases = ref<IMaterialAlias[]>([]);
+const editorModalProps = computed(() =>
+  props.embedded
+    ? {
+        open: true,
+        width: 'min(1255px, 100vw)',
+        position: 'right' as const,
+        displayCloseBtn: !props.saving,
+        noClose: props.saving,
+        onUnmountClose: cancel
+      }
+    : {}
+);
 const {
   fetchActiveDeliveriesInfo,
   fetchMeasurementCoefficientRestrictionsInfo
@@ -832,9 +875,14 @@ const state = reactive({
     confirmChangeUnitModal: false
   },
   editedParent: false,
-  materialAliases: computed<IMaterialAlias[]>(
-    () => materialStore.getMaterialAliases
-  ),
+  materialAliases: computed<IMaterialAlias[]>({
+    get: () =>
+      props.embedded ? draftAliases.value : materialStore.getMaterialAliases,
+    set: aliases => {
+      if (props.embedded) draftAliases.value = aliases;
+      else materialStore.setMaterialAliases(aliases);
+    }
+  }),
   getOneMaterial: computed(() => materialStore.getOneMaterial),
   historyActionName: computed(() => [
     {
@@ -925,10 +973,16 @@ watch(
 );
 
 const emits = defineEmits<{
+  cancel: [];
   save: [formData: FormData, confirmCompanyPrices: () => void];
 }>();
 
 const entity = defineModel<any>();
+
+/** Закрывает вложенную карточку, если сохранение завершено. */
+function cancel(): void {
+  if (!props.saving) emits('cancel');
+}
 
 /**
  * Проверяет ограничения на изменение коэффициентов ЕИ
@@ -1202,16 +1256,34 @@ const clickMaterialType = (type: ModelTypeMaterial): void => {
   syncMaterialCharacteristicsByType(type.characteristics);
 };
 
-const clickMaterialSubtype = (
-  subtype: ModelSubtypeMaterial & { type: any }
-) => {
+/** Выбирает подтип и восстанавливает его родительский тип из ответа каталога. */
+const clickMaterialSubtype = async (
+  subtype: TMaterialSubtypeWithCounts
+): Promise<void> => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
+
+  const typeId = subtype.typeMaterials?.[0]?.id;
+  if (!typeId) {
+    showMessage('', 'Для подтипа не указан тип материала', 'w');
+    return;
+  }
+
   state.showCharacteristics = subtype.instance_type === 1;
   state.subtypeMaterial = subtype;
-  state.typeMaterial = subtype.type;
   state.entity.parentId = subtype.id;
-  state.entity.rootParentId = subtype.type.id;
+  state.entity.rootParentId = typeId;
   state.characteristics.density.znach = Number(subtype.density) || 0;
+
+  if (state.typeMaterial?.id === typeId) return;
+
+  // При выборе подтипа без типа загружаем его имя для таблицы.
+  state.typeMaterial = null;
+  const type = await materialStore.getOneTypeMaterial(typeId);
+  if (
+    state.entity.parentId === subtype.id &&
+    state.entity.rootParentId === typeId
+  )
+    state.typeMaterial = type;
 };
 
 const handleChangeParent = () => {
@@ -1340,6 +1412,7 @@ const isMaterialAliasesValid = (): boolean => {
 
 /** Проверяет форму и отправляет материал вместе с ценами поставщиков. */
 const save = async (): Promise<void> => {
+  if (props.embedded && (props.saving || !canEditPrices.value)) return;
   if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
   if (state.entity.name.length < 3)
@@ -1682,6 +1755,10 @@ onMounted(async () => {
         prepareMaterialAliasesForCopy(materialAliases || [])
       );
     }
+  } else if (props.embedded) {
+    state.materialAliases = [
+      { id: -1, material_id: 0, alias: state.entity.name, default: true }
+    ];
   } else {
     materialStore.setMaterialAliases([]);
   }
@@ -1696,10 +1773,20 @@ defineExpose({
 </script>
 
 <style scoped>
-:global(.container) {
+:global(.container:has(.base-page[data-testid='CreatorMaterial'])) {
   margin-bottom: 0;
   padding-right: 0;
   margin-right: 24px;
+}
+
+.editor_embedded .editor__layout {
+  margin-bottom: 0;
+}
+
+.editor__modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
 }
 
 .editor {

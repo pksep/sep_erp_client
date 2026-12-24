@@ -44,6 +44,6 @@ export interface IMaterialPurchaseComparison {
 }
 
 export interface IMaterialPurchaseOrderAttachment {
-  requests: IMaterialPurchaseRequestSummary[];
+  requests: (IMaterialPurchaseRequestSummary & { materialIds?: number[] })[];
   materials: (TMaterialPurchaseItem & { quantity: number })[];
 }

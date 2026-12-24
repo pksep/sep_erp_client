@@ -6,8 +6,10 @@
     is-edit
     :class="classes"
     :description="state.description"
+    :display-close-btn="isProvider || props.displayCloseBtn"
     :documents="state.documents"
     :loader="state.loader"
+    :position="isProvider ? 'right' : props.position"
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
@@ -203,27 +205,6 @@
           </ContrastBlock>
 
           <div class="modal-add-new-waybill__actions-buttons">
-            <template v-if="isProvider">
-              <input
-                ref="supplierInvoiceFiles"
-                accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
-                type="file"
-                hidden
-                multiple
-                @change="recognizeSupplierInvoices"
-              />
-              <YButton
-                v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
-                data-testid="SupplierWaybill-Recognize"
-                data-tour-id="ModalAddNewWaybill-Recognize"
-                size="small"
-                type="outline"
-                :disabled="!canEditProviderDraft"
-                @click="selectSupplierInvoices"
-              >
-                {{ recognizingInvoices ? 'Распознавание…' : 'Распознать' }}
-              </YButton>
-            </template>
             <YButton
               v-if="isProvider && selectedProviderOrderId === null"
               v-permission-disabled="
@@ -235,7 +216,15 @@
               :disabled="!canEditProviderDraft"
               @click="openDraftMaterialPicker()"
             >
-              Добавить материал
+              <template #left-icon>
+                <YIcon
+                  aria-hidden="true"
+                  height="16"
+                  name="plus16"
+                  width="16"
+                />
+              </template>
+              Добавить
             </YButton>
             <YButton
               v-else
@@ -258,11 +247,68 @@
 
               <template #default> Добавить </template>
             </YButton>
+            <template v-if="isProvider">
+              <input
+                ref="supplierInvoiceFiles"
+                accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
+                type="file"
+                hidden
+                multiple
+                @change="recognizeSupplierInvoices"
+              />
+              <YButton
+                v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
+                data-testid="SupplierWaybill-Recognize"
+                data-tour-id="ModalAddNewWaybill-Recognize"
+                size="small"
+                type="outline"
+                :disabled="!canEditProviderDraft"
+                @click="selectSupplierInvoices"
+              >
+                {{ recognizingInvoices ? 'Распознавание…' : 'Распознать файл' }}
+              </YButton>
+            </template>
           </div>
+        </div>
+
+        <section
+          v-if="isProvider && (invoiceDocuments.length || recognitionMessage)"
+          class="modal-add-new-waybill__block"
+          data-tour-id="ModalAddNewWaybill-RecognizedPositions"
+        >
+          <h3 class="modal-add-new-waybill__documents-title">Документы</h3>
+          <ul
+            v-if="invoiceDocuments.length"
+            class="modal-add-new-waybill__invoice-files"
+          >
+            <li
+              v-for="document in invoiceDocuments"
+              :key="document.id"
+              class="modal-add-new-waybill__invoice-file"
+              :aria-busy="document.state === 'recognizing'"
+            >
+              <span
+                aria-hidden="true"
+                class="modal-add-new-waybill__invoice-file-icon"
+              >
+                <YLoader v-if="document.state === 'recognizing'" size="16px" />
+                <YIcon v-else height="16" name="file-item" width="16" />
+              </span>
+              <div>
+                <div>{{ document.name }}</div>
+                <button
+                  class="modal-add-new-waybill__remove-invoice-file"
+                  type="button"
+                  :aria-label="`Удалить документ «${document.name}»`"
+                  @click="removeInvoiceDocument(document.id)"
+                >
+                  Удалить
+                </button>
+              </div>
+            </li>
+          </ul>
           <div
-            v-if="
-              isProvider && (recognitionMessage || recognitionIssues.length)
-            "
+            v-if="recognitionMessage || recognitionIssues.length"
             class="modal-add-new-waybill__recognition-result"
             role="status"
           >
@@ -273,24 +319,17 @@
               </li>
             </ul>
           </div>
-        </div>
-
-        <div
-          v-if="invoiceReviewRows.length"
-          class="modal-add-new-waybill__block"
-          data-tour-id="ModalAddNewWaybill-RecognizedPositions"
-        >
-          <div class="modal-add-new-waybill__block-title">
-            Распознанные позиции
-          </div>
           <SupplierInvoiceReviewTable
+            v-if="invoiceReviewRows.length"
+            :can-create-material="canCreateInvoiceMaterial"
             :can-open-catalog="canOpenDraftCatalog"
             :rows="invoiceRowsForReview"
+            @create-material="openCreateInvoiceMaterial"
             @open-catalog="openDraftMaterialPicker"
             @select-material="confirmInvoiceMaterial"
             @skip-row="removeInvoiceReviewRow"
           />
-        </div>
+        </section>
 
         <div
           v-if="isExitsChoosedItems || hasUnmatchedInvoiceRows"
@@ -397,6 +436,14 @@
         :open="state.isShowAttachmentCompanyEntity"
         @unmount-close="unmountCloseModal"
       />
+
+      <CreateInvoiceMaterial
+        v-if="createMaterialRow"
+        :key="createMaterialRow.id"
+        :name="createMaterialRow.position.name"
+        @cancel="createMaterialTarget = null"
+        @created="addCreatedInvoiceMaterial"
+      />
     </template>
   </WaybillTemplateModal>
 </template>
@@ -431,6 +478,8 @@ import {
   IInvoiceMaterialChoice,
   IInvoiceMaterialOption,
   IInvoiceReviewRow,
+  IRecognizedSupplierDocument,
+  IRecognizedSupplierPosition,
   IKitAssemble,
   IModalAddNewWaybillEmit,
   IModalAddNewWaybillProps,
@@ -465,10 +514,19 @@ import {
   getFirstUnits,
   returnEzName
 } from '@pksep/zod-shared';
-import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
-import type { ISupplierInvoicePosition } from '@/api/interface/waybill.interface';
+import {
+  computed,
+  defineAsyncComponent,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
 import ModalListWayBillProviders from '@/components/Sclad/ComingToSclad/ModalListWayBillProviders.vue';
-import { WAREHOUSE_RECEIPTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  CATALOG_MATERIALS_PERMISSIONS,
+  WAREHOUSE_RECEIPTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 defineOptions({
   name: 'ModalAddNewWaybill'
 });
@@ -679,10 +737,24 @@ const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
 });
 const emit = defineEmits<IModalAddNewWaybillEmit>();
 const invoiceFilesInput = useTemplateRef('supplierInvoiceFiles');
+const CreateInvoiceMaterial = defineAsyncComponent(
+  () => import('./CreateInvoiceMaterial.vue')
+);
 const recognizingInvoices = ref(false);
 const recognitionMessage = ref('');
-const recognitionIssues = ref<string[]>([]);
+const invoiceDocuments = ref<IRecognizedSupplierDocument[]>([]);
+const recognitionIssues = computed(() =>
+  invoiceDocuments.value.flatMap(document =>
+    document.issue ? [`${document.name} — ${document.issue}`] : []
+  )
+);
 const invoiceReviewRows = ref<IInvoiceReviewRow[]>([]);
+const createMaterialTarget = ref<number | null>(null);
+const createMaterialRow = computed(() =>
+  props.open
+    ? invoiceReviewRows.value.find(row => row.id === createMaterialTarget.value)
+    : undefined
+);
 const pendingInvoicePositions = ref<IUnmatchedInvoiceRow[]>([]);
 const confirmedProviderLineIds = new Set<number>();
 const selectedProviderOrderId = ref<number | null>(null);
@@ -691,6 +763,7 @@ const draftMaterialTarget = ref<number | null>(null);
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 let nextDraftRowId = 0;
+let nextInvoiceDocumentId = 0;
 let recognitionRevision = 0;
 let deliverySelectionRevision = 0;
 
@@ -807,6 +880,11 @@ const canOpenDraftCatalog = computed(
   () =>
     canEditProviderDraft.value &&
     canViewCatalogEntity(RecourcesEntityEnum.material)
+);
+const canCreateInvoiceMaterial = computed(
+  () =>
+    canEditProviderDraft.value &&
+    permissionsStore.canRequirement(CATALOG_MATERIALS_PERMISSIONS.create)
 );
 
 const unmountClose = (): void => {
@@ -1039,10 +1117,12 @@ function clearInvoiceRecognition(): void {
   recognitionRevision += 1;
   recognizingInvoices.value = false;
   recognitionMessage.value = '';
-  recognitionIssues.value = [];
+  invoiceDocuments.value = [];
   invoiceReviewRows.value = [];
+  createMaterialTarget.value = null;
   pendingInvoicePositions.value = [];
   nextDraftRowId = 0;
+  nextInvoiceDocumentId = 0;
 }
 
 /** Добавляет строку черновика без связи с заказом. */
@@ -1233,6 +1313,41 @@ function removeInvoiceReviewRow(id: number): void {
   );
 }
 
+/** Убирает документ и его строки, которые ещё не добавлены в приход. */
+function removeInvoiceDocument(id: number): void {
+  invoiceDocuments.value = invoiceDocuments.value.filter(
+    document => document.id !== id
+  );
+  invoiceReviewRows.value = invoiceReviewRows.value.filter(
+    row => row.documentId !== id
+  );
+  if (!invoiceDocuments.value.length) recognitionMessage.value = '';
+}
+
+/** Открывает карточку с наименованием из распознанной строки. */
+function openCreateInvoiceMaterial(id: number): void {
+  if (
+    !canCreateInvoiceMaterial.value ||
+    !invoiceReviewRows.value.some(row => row.id === id)
+  )
+    return;
+
+  createMaterialTarget.value = id;
+}
+
+/** Подставляет сохранённый материал в распознанную строку прихода. */
+function addCreatedInvoiceMaterial(material: ModelMaterial): void {
+  const row = createMaterialRow.value;
+  createMaterialTarget.value = null;
+  if (!row) return;
+
+  confirmInvoiceMaterial(row.id, {
+    id: material.id,
+    name: material.name,
+    unit: returnEzName(getFirstUnits(material))
+  });
+}
+
 /** Переносит распознанные числа только после выбора карточки материала. */
 function confirmInvoiceMaterial(
   id: number,
@@ -1253,13 +1368,14 @@ function confirmInvoiceMaterial(
 
 /** Показывает распознанные строки до подтверждения материала. */
 function reviewInvoicePositions(
-  positions: ISupplierInvoicePosition[],
-  issues: string[]
+  positions: IRecognizedSupplierPosition[]
 ): void {
   const searchCatalog = canViewCatalogEntity(RecourcesEntityEnum.material);
-  const rows = positions.map(position =>
+  const rows = positions.map(({ documentId, positionNumber, position }) =>
     reactive<IInvoiceReviewRow>({
       id: nextDraftRowId++,
+      documentId,
+      positionNumber,
       position,
       suggestions: [],
       searching: searchCatalog,
@@ -1267,10 +1383,6 @@ function reviewInvoicePositions(
     })
   );
   invoiceReviewRows.value.push(...rows);
-  recognitionIssues.value = issues;
-  recognitionMessage.value = positions.length
-    ? ''
-    : 'Позиции из документов не найдены.';
 
   if (searchCatalog) void loadInvoiceSuggestions(rows);
 }
@@ -1342,36 +1454,58 @@ async function recognizeSupplierInvoices(event: Event): Promise<void> {
   }
 
   const revision = ++recognitionRevision;
-  recognitionIssues.value = [];
   recognizingInvoices.value = true;
-  const positions: ISupplierInvoicePosition[] = [];
-  const issues: string[] = [];
+  const positions: IRecognizedSupplierPosition[] = [];
+  const documents = files.map(file =>
+    reactive<IRecognizedSupplierDocument>({
+      id: nextInvoiceDocumentId++,
+      name: file.name,
+      state: 'recognizing'
+    })
+  );
+  invoiceDocuments.value.push(...documents);
 
   try {
-    for (const file of files) {
-      recognitionMessage.value = `Распознаётся ${file.name}…`;
+    for (const [index, file] of files.entries()) {
+      const document = documents[index];
+      if (!invoiceDocuments.value.includes(document)) continue;
+
+      recognitionMessage.value = `Распознаётся ${document.name}…`;
       try {
         const result = await recognizeSupplierInvoice(file);
-        positions.push(...result.positions);
+        if (revision !== recognitionRevision || !props.open) return;
+        if (!invoiceDocuments.value.includes(document)) continue;
+
+        document.state = 'ready';
+        positions.push(
+          ...result.positions.map((position, index) => ({
+            documentId: document.id,
+            positionNumber: index + 1,
+            position
+          }))
+        );
         if (result.skippedRows)
-          issues.push(
-            `${file.name} — строк для проверки: ${result.skippedRows}.`
-          );
-        if (!result.positions.length && !result.skippedRows) {
-          issues.push(`${file.name} — таблица товаров и услуг не найдена.`);
-        }
+          document.issue = `строк для проверки: ${result.skippedRows}.`;
+        else if (!result.positions.length)
+          document.issue = 'таблица товаров и услуг не найдена.';
       } catch (error) {
-        const message =
+        document.state = 'error';
+        document.issue =
           error instanceof Error
             ? error.message
             : 'Не удалось распознать документ';
-        issues.push(`${file.name} — ${message}.`);
       }
 
       if (revision !== recognitionRevision || !props.open) return;
     }
 
-    reviewInvoicePositions(positions, issues);
+    const activeDocuments = new Set(
+      invoiceDocuments.value.map(document => document.id)
+    );
+    reviewInvoicePositions(
+      positions.filter(row => activeDocuments.has(row.documentId))
+    );
+    recognitionMessage.value = '';
   } finally {
     if (revision === recognitionRevision) recognizingInvoices.value = false;
   }
@@ -1846,7 +1980,12 @@ const { startThisTour } = useTour(
   width: 1200px;
 }
 .modal-add-new-waybill_provider {
-  width: 940px;
+  width: min(935px, 100vw);
+}
+
+.modal-add-new-waybill_provider :deep(.base-title__title) {
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .modal-add-new-waybill_metalloworking {
@@ -1874,6 +2013,56 @@ const { startThisTour } = useTour(
   margin: 4px 0 0;
   padding-inline-start: 20px;
   overflow: auto;
+}
+
+.modal-add-new-waybill__documents-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.modal-add-new-waybill__invoice-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modal-add-new-waybill__invoice-file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--action-primary-bg, var(--text-brand));
+  color: var(--text-on-brand);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.modal-add-new-waybill__invoice-file-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-main-modal);
+  color: var(--text-brand);
+}
+
+.modal-add-new-waybill__remove-invoice-file {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .modal-add-new-waybill__provider-filter {

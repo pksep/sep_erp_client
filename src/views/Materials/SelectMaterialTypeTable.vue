@@ -72,6 +72,10 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useMaterialTable } from '@/extensions/use-material-table';
+import type {
+  TMaterialSubtypeWithCounts,
+  TMaterialTypeWithCounts
+} from '@/extensions/interface/material-table';
 
 const props = withDefaults(defineProps<ISelectFromTableProps>(), {
   title: '',
@@ -148,13 +152,10 @@ watch(
   }
 );
 
-const handleClick = async entity => {
-  if (props.type === PaginationTableTypes.subtype) {
-    entity.type = state.allTypeMaterials.find(
-      t => t.id === entity.typeMaterials?.[0]?.id
-    );
-  }
-
+/** Передаёт выбранную строку со связями, полученными от каталога. */
+const handleClick = (
+  entity: TMaterialTypeWithCounts | TMaterialSubtypeWithCounts
+): void => {
   emit('change', entity);
 };
 

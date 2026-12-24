@@ -406,10 +406,11 @@ th.coming-provider-selected-table__th {
   vertical-align: middle;
 }
 
-.coming-provider-selected-table__action {
+.coming-provider-selected-table__action.button-yui-kit {
   display: inline-flex;
   width: 28px;
   min-width: 28px;
+  min-height: 28px;
   padding: 0;
   align-items: center;
   justify-content: center;

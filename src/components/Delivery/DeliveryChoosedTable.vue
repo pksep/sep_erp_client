@@ -182,20 +182,22 @@
         <YTableTd
           class="delivery-choosed-table__td"
           :data-testid="`${props.dataTestid}-Row${idx}-TdDelete`"
-          @click="handleClickDelete(item)"
+          @click="!$slots['row-action'] && handleClickDelete(item)"
         >
-          <div
-            class="delivery-choosed-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-TdDelete-Wrapper`"
-          >
-            <YIcon
-              class="delivery-choosed-table__icon"
-              height="24"
-              name="trash-small"
-              width="24"
-              :data-testid="`${props.dataTestid}-Row${idx}-TdDelete-Icon`"
-            />
-          </div>
+          <slot name="row-action" :item="item">
+            <div
+              class="delivery-choosed-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-TdDelete-Wrapper`"
+            >
+              <YIcon
+                class="delivery-choosed-table__icon"
+                height="24"
+                name="trash-small"
+                width="24"
+                :data-testid="`${props.dataTestid}-Row${idx}-TdDelete-Icon`"
+              />
+            </div>
+          </slot>
         </YTableTd>
       </YTableRow>
 

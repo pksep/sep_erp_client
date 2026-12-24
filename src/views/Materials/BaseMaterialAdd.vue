@@ -16,9 +16,10 @@ import { baseMaterialAddTour } from './base-material-add.tour';
 import { reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
-import { ActionEntityTypes, IUnitsMeasurement } from '@pksep/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
+import { createMaterialDraft } from '@/views/Materials/extensions/create-material-draft';
 import { showMessage } from '@/utils';
 
 const router = useRouter();
@@ -26,30 +27,7 @@ const materialStore = useMaterialStore();
 
 const state = reactive({
   formData: null,
-  entity: {
-    name: '',
-    deliveryTime: 0,
-    costPrice: 0,
-    mountUsed: '',
-    min_remaining: '',
-    description: '',
-    id: null,
-    documents: [],
-    attention: false,
-    responsible: null,
-    rootParentId: 0,
-    parentId: 0,
-    providers: [],
-    typeMaterial: null,
-    unitsMeasurement: [
-      {
-        unitTypeId: 1,
-        convertRate: 1,
-        isBase: true
-      }
-    ] as IUnitsMeasurement[],
-    characteristics: null
-  },
+  entity: createMaterialDraft(),
   getOneMaterial: computed(() => materialStore.getOneMaterial)
 });
 

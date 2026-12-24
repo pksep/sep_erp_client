@@ -443,7 +443,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-Recognize"]'
     },
     content: {
-      title: 'Распознать',
+      title: 'Распознать файл',
       description:
         'Извлекает строки из документов поставщика и показывает варианты материалов для каждой строки. Распознавание доступно до выбора заказа.'
     }
@@ -464,9 +464,9 @@ export const modalAddNewWaybillTour: TourStep[] = [
       element: '[data-tour-id="ModalAddNewWaybill-RecognizedPositions"]'
     },
     content: {
-      title: 'Распознанные позиции',
+      title: 'Документы',
       description:
-        'Здесь показаны строки документа для проверки. При выборе материала строка переносится в таблицу «Выбранные позиции».'
+        'Показывает загруженные документы и распознанные строки. Удаление файла убирает его неподтверждённые строки.'
     }
   },
   {
@@ -495,9 +495,9 @@ export const modalAddNewWaybillTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Material"]' },
     content: {
-      title: 'Материал',
+      title: 'Материал в каталоге',
       description:
-        'Подходящие материалы из заказа и каталога. При выборе переносятся количество и сумма из документа.'
+        'Показывает подходящие материалы из заказа и каталога. Название открывает карточку. Значок с плюсом переносит материал, количество и сумму в выбранные позиции.'
     }
   },
   {
@@ -509,9 +509,17 @@ export const modalAddNewWaybillTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Create"]' },
+    content: {
+      title: 'Создать новый материал',
+      description:
+        'Открывает карточку с наименованием из документа. После сохранения материал добавляется в выбранные позиции прихода.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Skip"]' },
     content: {
-      title: 'Пропустить',
+      title: 'Удалить распознанную строку',
       description: 'Убирает строку документа из списка распознанных позиций.'
     }
   },

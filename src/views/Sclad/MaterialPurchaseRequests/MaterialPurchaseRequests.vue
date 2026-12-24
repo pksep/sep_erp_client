@@ -45,15 +45,18 @@
         </div>
       </div>
 
-      <p v-if="createdOrder" role="status">
-        Создан заказ
+      <p v-if="createdOrders.length" role="status">
+        {{ createdOrders.length === 1 ? 'Создан заказ' : 'Созданы заказы' }}
         <RouterLink
+          v-for="order in createdOrders"
+          :key="order"
+          class="material-purchase-requests__created-order"
           :to="{
             name: 'ordersuppliers',
-            query: { type: '2', q: createdOrder }
+            query: { type: '2', q: order }
           }"
         >
-          №{{ createdOrder }}
+          №{{ order }}
         </RouterLink>
       </p>
 
@@ -360,7 +363,7 @@ const canMoveSelection = computed(
   () => canArchive.value && selectedIds.value.length > 0
 );
 const orderRequestIds = ref<number[]>([]);
-const createdOrder = ref('');
+const createdOrders = ref<string[]>([]);
 const materialTypes = [EnumEntityDeliveryItem.material];
 
 /** Преобразует выбранный день в начало суток с учётом часового пояса. */
@@ -527,13 +530,14 @@ function openDelivery(): void {
     return;
 
   orderRequestIds.value = [...selectedIds.value];
+  createdOrders.value = [];
   deliveryOpen.value = true;
 }
 
-/** Показывает ссылку на созданный заказ. */
+/** Показывает ссылку на каждый подтверждённый заказ. */
 function handleDeliveryCreated(delivery: ModelDeliveries): void {
   selectedIds.value = [];
-  createdOrder.value = delivery.number_order;
+  createdOrders.value.push(delivery.number_order);
 }
 
 /** Обновляет список после архивации из окна прикрепления. */
@@ -548,6 +552,9 @@ onMounted((): void => {
 </script>
 
 <style scoped>
+.material-purchase-requests__created-order {
+  margin-inline-start: 6px;
+}
 .material-purchase-requests :deep(.base-page__title) {
   padding-bottom: 14px;
 }

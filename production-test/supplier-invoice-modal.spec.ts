@@ -171,6 +171,13 @@ it('показывает варианты до выбора заказа и пе
           template: `<button @click="$emit('change', provider); $emit('unmount')"/>`
         },
         ModalKitsList: true,
+        CreateInvoiceMaterial: {
+          props: ['name'],
+          emits: ['created'],
+          template: `<button data-testid="CreateInvoiceMaterial-Test" @click="$emit('created', {
+            id: 42, name, units_measurement: [{ unitTypeId: 1, convertRate: 1, isBase: true }]
+          })">{{ name }}</button>`
+        },
         ModalEquipment: true,
         ModalInstrumentInformation: true,
         ModalInventaryInformation: true,
@@ -211,7 +218,7 @@ it('показывает варианты до выбора заказа и пе
       step.attachTo.element.includes('RecognizedPositions') ||
       step.attachTo.element.includes('SupplierInvoiceReview-')
   );
-  expect(reviewSteps).toHaveLength(7);
+  expect(reviewSteps).toHaveLength(8);
   expect(
     reviewSteps.every(step => !wrapper.find(step.attachTo.element).exists())
   ).toBe(true);
@@ -234,14 +241,15 @@ it('показывает варианты до выбора заказа и пе
   ).toBe(false);
   const review = wrapper.get('[data-testid="SupplierWaybill-ReviewRow-0"]');
   expect(review.text()).toContain('ольцо 009-013- 25');
-  expect(review.text()).toContain('100.01');
+  expect(review.text()).toContain('100,01');
   const ringOptions = review.get(
     '[data-testid="SupplierWaybill-ReviewSuggestions-0"]'
   );
-  expect(ringOptions.findAll('button').map(option => option.text())).toEqual([
-    'Кольцо 009-013-25 (№ 12)',
-    'Кольцо 009-013-25 (№ 16)'
-  ]);
+  expect(
+    ringOptions
+      .findAll('[data-testid^="SupplierWaybill-ReviewMaterial-"]')
+      .map(option => option.text())
+  ).toEqual(['Кольцо 009-013-25 (№ 12)', 'Кольцо 009-013-25 (№ 16)']);
   await ringOptions
     .get('[data-testid="SupplierWaybill-ReviewChoice-0-12"]')
     .trigger('click');
@@ -310,7 +318,7 @@ it('показывает варианты до выбора заказа и пе
   expect(unmatchedReview.text()).toContain('Заглушка д. 20MM пластиковая');
   expect(
     unmatchedReview
-      .get('[data-testid="SupplierWaybill-ReviewChoice-1-18"]')
+      .get('[data-testid="SupplierWaybill-ReviewMaterial-1-18"]')
       .text()
   ).toBe('заглушка д. 20мм пластиковая (№ 18)');
   expect(createButton.element.disabled).toBe(true);
@@ -335,7 +343,9 @@ it('показывает варианты до выбора заказа и пе
   const sheetOptions = wrapper.get(
     '[data-testid="SupplierWaybill-ReviewSuggestions-2"]'
   );
-  expect(sheetOptions.findAll('button')).toHaveLength(1);
+  expect(
+    sheetOptions.findAll('[data-testid^="SupplierWaybill-ReviewMaterial-"]')
+  ).toHaveLength(1);
   expect(sheetOptions.text()).toContain('пример для проверки (№ 15)');
   await sheetOptions
     .get('[data-testid="SupplierWaybill-ReviewChoice-2-15"]')
@@ -442,11 +452,11 @@ it('показывает варианты до выбора заказа и пе
   await flushPromises();
   const newReview = wrapper.get('[data-testid="SupplierWaybill-ReviewRow-7"]');
   const orderChoice = newReview.get(
-    '[data-testid="SupplierWaybill-ReviewChoice-7-12"]'
+    '[data-testid="SupplierWaybill-ReviewMaterial-7-12"]'
   );
   expect(orderChoice.text()).toContain('в заказе');
   expect(createButton.element.disabled).toBe(true);
-  await newReview.get('[aria-label^="Пропустить строку"]').trigger('click');
+  await newReview.get('[aria-label^="Удалить строку"]').trigger('click');
   expect(createButton.element.disabled).toBe(false);
   expect(
     wrapper
@@ -465,6 +475,49 @@ it('показывает варианты до выбора заказа и пе
   const transferredFields = transferredRow?.findAll<HTMLInputElement>('input');
   expect(transferredFields?.[0].element.value).toBe('10');
   expect(transferredFields?.[1].element.value).toMatch(/^40[.,]98$/);
+
+  api.recognize.mockResolvedValueOnce({
+    positions: [
+      {
+        name: 'Втулка из документа',
+        quantity: 7,
+        unit: 'шт',
+        amountWithoutVat: 54.45
+      }
+    ],
+    skippedRows: 0
+  });
+  const secondFile = new File(['invoice'], 'счёт 2.pdf', {
+    type: 'application/pdf'
+  });
+  Object.defineProperty(input.element, 'files', {
+    value: [secondFile],
+    configurable: true
+  });
+  await input.trigger('change');
+  await flushPromises();
+  await wrapper
+    .get('[data-testid^="SupplierWaybill-ReviewCreate-"]')
+    .trigger('click');
+  await flushPromises();
+  const materialCreator = wrapper.get(
+    '[data-testid="CreateInvoiceMaterial-Test"]'
+  );
+  expect(materialCreator.text()).toBe('Втулка из документа');
+  await materialCreator.trigger('click');
+  const createdMaterial = wrapper
+    .findAll('[data-testid^="SupplierWaybill-InvoiceRow-"]')
+    .find(row => row.text().includes('Втулка из документа'));
+  expect(
+    createdMaterial
+      ?.findAll<HTMLInputElement>('input')
+      .map(field => field.element.value)
+  ).toEqual(['7', '54.45', '']);
+  await wrapper
+    .get('[aria-label="Удалить документ «счёт 2.pdf»"]')
+    .trigger('click');
+  expect(wrapper.text()).not.toContain('счёт 2.pdf');
+  expect(createdMaterial?.exists()).toBe(true);
 
   await wrapper.setProps({ open: false });
   await wrapper.setProps({ open: true });
