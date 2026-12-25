@@ -1,8 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPinia, setActivePinia } from 'pinia';
+import {
+  createPinia,
+  disposePinia,
+  getActivePinia,
+  setActivePinia
+} from 'pinia';
 
-const { api, auth, sync } = vi.hoisted(() => {
-  const sync = { receive: (_data: unknown): void => {} };
+const { api, auth, sync, socket } = vi.hoisted(() => {
+  const sync: { receive: (data: unknown) => void } = {
+    receive: (): void => {}
+  };
   vi.stubGlobal(
     'BroadcastChannel',
     class {
@@ -14,13 +21,14 @@ const { api, auth, sync } = vi.hoisted(() => {
         };
       }
       /** Keeps read-all broadcasts local to the test. */
-      postMessage(_message: unknown): void {}
+      postMessage(): void {}
     }
   );
 
   return {
-    auth: { _sessionRevision: 1 },
+    auth: { _sessionRevision: 1, getAuth: { token: 'test-token' } },
     sync,
+    socket: { on: vi.fn(), disconnect: vi.fn() },
     api: {
       fetchUnreadCount:
         vi.fn<(signal?: AbortSignal) => Promise<{ count: number }>>(),
@@ -29,6 +37,7 @@ const { api, auth, sync } = vi.hoisted(() => {
   };
 });
 
+vi.mock('socket.io-client', () => ({ io: (): typeof socket => socket }));
 vi.mock('@/stores/auth', () => ({ useAuthStore: (): typeof auth => auth }));
 vi.mock('@/api/notification-api', () => ({ default: (): typeof api => api }));
 vi.mock('@/utils/notification-service', () => ({
@@ -47,10 +56,56 @@ beforeEach((): void => {
 });
 
 afterEach((): void => {
+  const pinia = getActivePinia();
+  if (pinia) disposePinia(pinia);
   vi.restoreAllMocks();
 });
 
 describe('Unread refresh demand coalescing', () => {
+  it('refreshes once when returning to the tab after repeated header mounts', async (): Promise<void> => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const listeners = vi.spyOn(window, 'addEventListener');
+    const store = useNotificationStore();
+    api.fetchUnreadCount.mockResolvedValue({ count: 8 });
+
+    try {
+      for (let mount = 0; mount < 5; mount++) store.initCrossTabSync();
+
+      window.dispatchEvent(new Event('visibilitychange'));
+      expect(api.fetchUnreadCount).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(store.unreadCount).toBe(8));
+
+      store.$dispose();
+      window.dispatchEvent(new Event('visibilitychange'));
+      expect(api.fetchUnreadCount).toHaveBeenCalledTimes(1);
+    } finally {
+      for (const [type, listener] of listeners.mock.calls) {
+        if (type === 'visibilitychange')
+          window.removeEventListener(type, listener);
+      }
+    }
+  });
+
+  it('refreshes the unread badge again when the socket reconnects', async (): Promise<void> => {
+    const store = useNotificationStore();
+    api.fetchUnreadCount
+      .mockResolvedValueOnce({ count: 8 })
+      .mockResolvedValueOnce({ count: 3 });
+    store.setupWebSockets();
+
+    const onConnect = socket.on.mock.calls.find(
+      ([event]) => event === 'connect'
+    )?.[1];
+    expect(onConnect).toBeTypeOf('function');
+    onConnect();
+    await vi.waitFor(() => expect(store.unreadCount).toBe(8));
+    onConnect();
+    await vi.waitFor(() => expect(store.unreadCount).toBe(3));
+
+    expect(api.fetchUnreadCount).toHaveBeenCalledTimes(2);
+    store.cleanupWebSockets();
+  });
+
   it('refreshes on visibility and cross-tab sync before a hanging older response completes', async (): Promise<void> => {
     const first = Promise.withResolvers<{ count: number }>();
     const visible = Promise.withResolvers<{ count: number }>();

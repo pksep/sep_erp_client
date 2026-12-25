@@ -92,9 +92,12 @@ export const useOperationStore = defineStore('operation', {
       return res;
     },
     /** Получает операцию по идентификатору. */
-    async fetchOneOperationById(id: number): Promise<ModelOperation | null> {
+    async fetchOneOperationById(
+      id: number,
+      view?: 'card'
+    ): Promise<ModelOperation | null> {
       // Загружаем операцию через существующий API-метод.
-      const res = await operationApi.fetchOneOperationById(id);
+      const res = await operationApi.fetchOneOperationById(id, view);
 
       if (!res) return null;
 
