@@ -18,6 +18,8 @@ import {
 } from '@pksep/zod-shared';
 import type { IExecutorBoardTask } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
 import { addExecutorBoardTaskWorkload } from '@/views/Production/ProductionTask/utils/executor-board-task-rows';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { parseResourceQueueSnapshot } from '@/api/extensions/parse-resource-queue-snapshot';
 
 const api = vi.hoisted(() => ({
   queue: vi.fn(),
@@ -252,19 +254,26 @@ it.each([false, true])(
   }
 );
 
-it('показывает в календаре начало первой работы за линией среди операций ЧПУ', async (): Promise<void> => {
-  const requestedStart = new Date('2026-12-09T10:00:00+01:00');
-  const firstWorkStart = new Date('2026-12-10T13:51:00+01:00');
+it('показывает сохранённое начало в календаре и отдельно объясняет сдвиг из-за ЧПУ', async (): Promise<void> => {
+  const requestedStart = new Date('2026-12-22T08:00:00+03:00');
+  const firstWorkStart = new Date('2026-12-23T15:54:00+03:00');
   const positions = [
-    { startTime: '2026-12-09T14:01:00+01:00', isCnc: true },
-    { startTime: '2026-12-10T08:51:00+01:00', isCnc: true },
-    { startTime: '2026-12-10T13:21:00+01:00', isCnc: true },
-    { startTime: firstWorkStart.toISOString(), isCnc: false }
+    { operationPositionId: 22549, startTime: requestedStart, isCnc: true },
+    {
+      operationPositionId: 22550,
+      startTime: '2026-12-22T14:01:00+03:00',
+      isCnc: true
+    },
+    {
+      operationPositionId: 22551,
+      startTime: '2026-12-23T08:00:00+03:00',
+      isCnc: true
+    },
+    { operationPositionId: 12854, startTime: firstWorkStart, isCnc: false }
   ].map((position, index) => ({
     ...position,
     productionItemId: 100 + index,
-    operationPositionId: 23865 + index,
-    productionTaskId: 981,
+    productionTaskId: position.isCnc ? 964 : 614,
     entity: { id: 1, designation: '040.2.3-01.000 СБ', name: 'Гидроцилиндр' },
     entityType: IzdType.cbed,
     operationPosType: StockOrderType.ass,
@@ -275,6 +284,25 @@ it('показывает в календаре начало первой раб�
   vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
   board.state.tasks = [];
   api.start.mockResolvedValue({ id: 1, time: requestedStart.toISOString() });
+  const preview = parseResourceQueueSnapshot({
+    ...snapshot(),
+    queueStart: firstWorkStart.toISOString(),
+    queueStartDelay: {
+      type: 'cnc',
+      operationPositionId: 22551,
+      productionTaskId: 964
+    },
+    items: [
+      {
+        operationPositionId: 12854,
+        assignmentId: null,
+        productionTaskId: 614,
+        label: 'ПЗ №614 · операция №12854',
+        availableStart: '2026-12-23T16:54:00+03:00'
+      }
+    ]
+  });
+  api.queue.mockResolvedValue(preview);
   api.production.mockResolvedValue({
     positions,
     count: positions.length,
@@ -284,40 +312,53 @@ it('показывает в календаре начало первой раб�
   const wrapper = await mountPage(true);
   const table = wrapper.getComponent({ name: 'ExecutiveContent' });
   const calendar = wrapper.getComponent({ name: 'Calendar' });
+  const status = '[data-testid="TaskByUser-CalculatedQueueStart"]';
 
   // Проверяем реальную линию, выбранную дату календаря и исходную опору очереди.
   expect(table.get('[data-queue-start-edge]').attributes('data-row-key')).toBe(
-    'production:23868:primary'
+    'production:12854:primary'
   );
   expect(table.findAll('[data-before-queue-start]')).toHaveLength(3);
   expect(table.props('queueStart')).toEqual(requestedStart);
-  expect(calendar.props('setDate')).toEqual(firstWorkStart);
+  expect(calendar.props('setDate')).toEqual(requestedStart);
   expect(calendar.get('button[aria-label="Установка времени"]').text()).toBe(
-    firstWorkStart.toLocaleTimeString('ru-RU', {
+    requestedStart.toLocaleTimeString('ru-RU', {
       hour: '2-digit',
       minute: '2-digit'
     })
   );
+  expect(wrapper.get(status).text()).toContain(
+    getLocalDateAndTime(firstWorkStart, true)
+  );
+  expect(wrapper.get(status).text()).toContain(
+    'Время занято операцией ЧПУ № 22551 по ПЗ № 964.'
+  );
   expect(api.saveStart).not.toHaveBeenCalled();
 
   // Подтверждение уже показанного времени не передвигает работы.
-  calendar.vm.$emit('change', firstWorkStart);
+  calendar.vm.$emit('change', requestedStart);
   await flushPromises();
   expect(api.saveStart).not.toHaveBeenCalled();
 
-  // Пользователь по-прежнему может явно выбрать 9 декабря, 10:00.
-  api.saveStart.mockResolvedValue({
-    id: 1,
-    time: requestedStart.toISOString()
+  // При сохранении даты без блокировки исчезает сообщение о сдвиге.
+  const freeStart = new Date('2026-12-28T08:00:00+03:00');
+  const saved = { id: 1, time: freeStart.toISOString() };
+  api.saveStart.mockResolvedValue(saved);
+  api.start.mockResolvedValue(saved);
+  api.queue.mockResolvedValue({
+    ...preview,
+    queueStart: freeStart,
+    queueStartDelay: undefined
   });
-  calendar.vm.$emit('change', requestedStart);
+  calendar.vm.$emit('change', freeStart);
   await flushPromises();
   expect(api.saveStart).toHaveBeenCalledOnce();
   expect(api.saveStart).toHaveBeenCalledWith({
     userId: 47,
-    time: requestedStart.toISOString()
+    time: freeStart.toISOString()
   });
-  expect(calendar.props('setDate')).toEqual(firstWorkStart);
+  expect(calendar.props('setDate')).toEqual(freeStart);
+  expect(wrapper.find(status).exists()).toBe(false);
 });
 
 describe('обновление общей ёлочки после изменений Board', (): void => {

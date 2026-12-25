@@ -37,6 +37,8 @@ export const useResourceProductionQueue = (
   const confirmedOrder = ref<ResourceQueueRef[] | null>(null);
   const displayOrder = ref<ResourceQueueRef[] | null>(null);
   const confirmedRevision = ref<number | null>(null);
+  const calculatedStart =
+    ref<IResourceProductionQueue['calculatedStart']['value']>(null);
   const queueStartBefore = ref<ResourceQueueRef | null>(null);
   const restoring = ref(false);
   const canReset = ref(false);
@@ -96,6 +98,11 @@ export const useResourceProductionQueue = (
 
       lastAppliedAvailability = currentRequest;
       applyAvailability(result);
+      // Начало берём из полной пересчитанной очереди без выбранной для переноса строки.
+      calculatedStart.value =
+        !result.pending && result.items.length && result.queueStart
+          ? { time: result.queueStart, delay: result.queueStartDelay }
+          : null;
       if (!result.pending || (attempt >= 120 && !restoring.value)) {
         tasks.value = result.tasks ?? [];
         workdays.value = result.dailyWorkMinutes ?? {};
@@ -196,6 +203,7 @@ export const useResourceProductionQueue = (
       confirmedOrder.value = null;
       displayOrder.value = null;
       confirmedRevision.value = null;
+      calculatedStart.value = null;
       queueStartBefore.value = null;
       canReset.value = false;
       canForm.value = false;
@@ -527,6 +535,7 @@ export const useResourceProductionQueue = (
     confirmedOrder,
     displayOrder,
     confirmedRevision,
+    calculatedStart,
     queueStartBefore,
     refreshAfterCompletion,
     restoring,

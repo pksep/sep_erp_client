@@ -128,7 +128,7 @@
                       is-select-time
                       is-small
                       show-today-button
-                      :set-date="calendarQueueStart"
+                      :set-date="date"
                       @change="handleChangeDate"
                     />
 
@@ -215,6 +215,17 @@
                       data-tour-id="TaskByUser-Filter-Settings"
                     />
                   </div>
+
+                  <p
+                    v-if="delayedQueueStart"
+                    class="task-by-user__queue-start-status no-print"
+                    data-testid="TaskByUser-CalculatedQueueStart"
+                    role="status"
+                  >
+                    Расчётное начало очереди —
+                    {{ getLocalDateAndTime(delayedQueueStart.time, true) }}.
+                    {{ queueStartDelayReason }}
+                  </p>
 
                   <div
                     ref="queueTableContainer"
@@ -654,6 +665,7 @@ const { date, handleChange } = useCalendar({
 
 // Границу задаёт подтверждённое начало ресурса, включая поправку на рабочую смену.
 const savedQueueStart = ref<Date | null>(null);
+const pendingQueueStartSaves = ref(0);
 
 const props = withDefaults(defineProps<ITaskByUserPageProps>(), {
   automaticEndDate: null,
@@ -1196,10 +1208,33 @@ const settingsState = reactive<{
 
 const automaticExecutiveContent = useTemplateRef('automaticExecutiveContent');
 
-/** Показывает начало связанной с линией работы или дату из рабочего календаря. */
-const calendarQueueStart = computed(
-  () => automaticExecutiveContent.value?.displayedQueueStart ?? date.value
-);
+/** Показывает сдвиг только для сохранённой даты и после обновления всей очереди. */
+const delayedQueueStart = computed(() => {
+  const saved = savedQueueStart.value;
+  const calculated = resourceQueue.calculatedStart.value;
+  if (!saved || !calculated || pendingQueueStartSaves.value) return null;
+
+  // Календарь и текст показывают даты с точностью до минуты.
+  return Math.floor(calculated.time.getTime() / 60_000) >
+    Math.floor(saved.getTime() / 60_000)
+    ? calculated
+    : null;
+});
+
+/** Формулирует причину, переданную вместе с датой предпросмотра. */
+const queueStartDelayReason = computed<string>(() => {
+  const delay = delayedQueueStart.value?.delay;
+  if (!delay) return '';
+
+  if (delay.type === 'cnc')
+    return `Время занято операцией ЧПУ № ${delay.operationPositionId} по ПЗ № ${delay.productionTaskId}.`;
+  if (delay.type === 'operation')
+    return `Время занято операцией № ${delay.operationPositionId} по ПЗ № ${delay.productionTaskId}.`;
+
+  return delay.type === 'calendar'
+    ? 'Дата учитывает рабочий календарь исполнителя.'
+    : 'Дата учитывает закреплённое место первой работы в очереди.';
+});
 
 const orderedTaskByUserTour = computed(() =>
   createOrderedTour({
@@ -1522,13 +1557,8 @@ const handleChangeDate = async (
         minutes
       );
 
-  // Пока сохраняется новый выбор, сравниваем с ним, а после ответа — с календарём.
-  const selectedTime = date.value?.getTime();
-  const savedTime = savedQueueStart.value?.getTime();
-  const currentTime =
-    savedTime !== undefined && selectedTime !== savedTime
-      ? selectedTime
-      : calendarQueueStart.value?.getTime();
+  // Сравниваем с датой календаря, в том числе во время сохранения нового выбора.
+  const currentTime = date.value?.getTime();
   if (
     !preserveQueueDates &&
     currentTime !== undefined &&
@@ -1539,10 +1569,15 @@ const handleChangeDate = async (
   // Передаем дату в calendar composable.
   handleChange(formattedDate);
 
-  // Линия меняет границу поверх дат, календарь переносит всю очередь.
-  await setTime(preserveQueueDates, queueStartBefore);
-  // Общий сценарий обновляет также персональные даты задач после пересчёта очереди.
-  await handleProductionTaskUpdated();
+  pendingQueueStartSaves.value++;
+  try {
+    // Линия меняет границу поверх дат, календарь переносит всю очередь.
+    await setTime(preserveQueueDates, queueStartBefore);
+    // Общий сценарий обновляет также персональные даты задач после пересчёта очереди.
+    await handleProductionTaskUpdated();
+  } finally {
+    pendingQueueStartSaves.value--;
+  }
 };
 
 /** Сохраняет линию без сдвига работ и блокирует повторный перенос до ответа. */
@@ -1691,6 +1726,7 @@ watch(
   (userId): void => {
     // При переходе между ресурсами убираем прежнюю границу до ответа по новому.
     savedQueueStart.value = null;
+    handleChange(null);
     if (userId) void reloadStartTime(Number(userId));
   }
 );
@@ -2352,6 +2388,12 @@ onUnmounted(() => {
 
 .task-by-user__settings {
   flex-shrink: 0;
+}
+
+.task-by-user__queue-start-status {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
 .task-by-user__queue-action {
