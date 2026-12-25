@@ -1283,7 +1283,6 @@ watch(isOpen, () => {
 });
 
 onMounted(() => {
-  state.isLoading = true;
   syncExportColumnsByConfig();
 });
 
