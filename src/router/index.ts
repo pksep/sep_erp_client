@@ -10,6 +10,7 @@ import { routes } from '@/router/routes';
 import { isAuth } from '@/router/modules/auth';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
+import { installActiveErpCard } from './modules/active-erp-card';
 import useTablesStore from '@/stores/tables';
 import { installPageLoader } from '@/extensions/loader/use-page-loader';
 
@@ -73,6 +74,9 @@ router.beforeEach(
     }
   }
 );
+
+// Отслеживаем только завершённые переходы после штатной авторизации.
+installActiveErpCard(router);
 
 router.afterEach(async (to: RouteLocationNormalized) => {
   const title = to.meta.title || to.name;
