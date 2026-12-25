@@ -1,3 +1,4 @@
+import { isHttpError } from '@pksep/reqi';
 import type { RouteLocationNormalized, Router } from 'vue-router';
 import type { ActiveErpCard } from '@/api/interface/active-erp-card';
 import useUsers from '@/api/users';
@@ -39,20 +40,26 @@ export function installActiveErpCard(router: Router): () => void {
   const windowId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map(byte => byte.toString(16).padStart(2, '0'))
     .join('');
-  let previous: ActiveErpCard | null = null;
+  let selectionSession: string | null = null;
+  let inFlight: AbortController | undefined;
+  let resetRetry: ReturnType<typeof setTimeout> | undefined;
   let version = 0;
   let pending = Promise.resolve();
   let timer: ReturnType<typeof setInterval> | undefined;
 
   /** Устаревшее событие не переходит в следующую авторизованную сессию. */
-  const select = (card: ActiveErpCard | null): void => {
-    if (!card && !previous) return;
-    previous = card;
+  const select = (card: ActiveErpCard | null, retry = true): void => {
+    clearTimeout(resetRetry);
 
     const auth = useAuthStore();
     const revision = auth._sessionRevision;
     const owner = auth.getAuth?.id;
     const current = ++version;
+    const session = owner ? owner + ':' + revision : null;
+
+    if (selectionSession !== session) selectionSession = null;
+    if (!session || (!card && !selectionSession)) return;
+    if (card) selectionSession = session;
 
     // Сохраняем порядок при быстром переключении между карточками.
     pending = pending.then(async (): Promise<void> => {
@@ -64,18 +71,48 @@ export function installActiveErpCard(router: Router): () => void {
       )
         return;
 
+      const controller = new AbortController();
+      inFlight = controller;
+      const timeout = setTimeout(() => controller.abort(), 8000);
+
       try {
-        await useUsers().selectActiveCard({ windowId, card });
-      } catch {
-        // Сбой подсказки чату не блокирует форму. Следующее событие обновит выбор.
+        await useUsers().selectActiveCard(
+          { windowId, card },
+          controller.signal
+        );
+        // До подтверждения продолжаем сброс после восстановления связи.
+        if (!card && version === current) selectionSession = null;
+      } catch (error: unknown) {
+        // Разовый сетевой сбой может не вызвать online. Для сброса больше нет таймера карточки.
+        if (
+          !card &&
+          retry &&
+          current === version &&
+          (!isHttpError(error) || error.status >= 500)
+        ) {
+          resetRetry = setTimeout(() => {
+            if (version === current) select(null, false);
+          }, 2000);
+        }
+      } finally {
+        clearTimeout(timeout);
+        inFlight = undefined;
       }
     });
   };
 
   /** В фоне не продлеваем выбор поверх активного окна СЭП. */
   const refresh = (): void => {
+    const card = activeErpCard(router.currentRoute.value);
+    // Сброс касается только своей вкладки. Его можно завершить в фоне.
+    if (!card) {
+      if (selectionSession) select(null);
+
+      return;
+    }
+
     if (document.visibilityState === 'visible' && document.hasFocus())
-      select(activeErpCard(router.currentRoute.value));
+      select(card);
   };
 
   /** При уходе с карточки снимаем привязку только этой вкладки. */
@@ -98,16 +135,20 @@ export function installActiveErpCard(router: Router): () => void {
 
   window.addEventListener('focus', refresh);
   window.addEventListener('pageshow', refresh);
+  window.addEventListener('online', refresh);
   window.addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', refresh);
 
   return (): void => {
     // Освобождаем подписки при завершении работы маршрутизатора.
     ++version;
+    inFlight?.abort();
+    clearTimeout(resetRetry);
     clearInterval(timer);
     removeHook();
     window.removeEventListener('focus', refresh);
     window.removeEventListener('pageshow', refresh);
+    window.removeEventListener('online', refresh);
     window.removeEventListener('pagehide', leave);
     document.removeEventListener('visibilitychange', refresh);
   };

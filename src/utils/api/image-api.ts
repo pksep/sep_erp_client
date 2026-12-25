@@ -17,7 +17,10 @@ const imageApi = {
       readRoot + 'availability',
       { bucket, keys },
       // В установленной версии Reqi поле параметров именно для POST называется requset.
-      { parsed: true, requset: { credentials: 'include' } }
+      {
+        parsed: true,
+        requset: { credentials: 'include', signal: AbortSignal.timeout(8000) }
+      }
     );
 
     if (!Array.isArray(result))

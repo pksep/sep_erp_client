@@ -20,6 +20,7 @@ function loadModule(path, dependencies = {}) {
     module,
     exports: module.exports,
     URL,
+    AbortSignal,
     require: name => {
       assert.ok(name in dependencies, `Unexpected import: ${name}`);
       return dependencies[name];

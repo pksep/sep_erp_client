@@ -141,10 +141,23 @@ const useUsers = () => {
 
   /** Запоминает текущую карточку только для авторизованного сотрудника. */
   const selectActiveCard = async (
-    selection: ActiveErpCardSelection
+    selection: ActiveErpCardSelection,
+    signal: AbortSignal
   ): Promise<void> => {
     // Окно закрывает только собственный выбор.
-    await serverApi.put('/users/me/active-card', selection, { parsed: true });
+    const reply = await serverApi.put<{ selected: boolean }>(
+      '/users/me/active-card',
+      selection,
+      { parsed: true, request: { signal, keepalive: !selection.card } }
+    );
+
+    if (
+      !reply ||
+      typeof reply !== 'object' ||
+      !('selected' in reply) ||
+      reply.selected !== Boolean(selection.card)
+    )
+      throw new Error('СЭП не подтвердила выбор карточки.');
   };
 
   return {

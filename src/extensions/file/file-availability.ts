@@ -1,4 +1,4 @@
-import { isNotFoundError } from '@pksep/reqi';
+import { isHttpError } from '@pksep/reqi';
 import type {
   FileAvailability,
   FileAvailabilityReader,
@@ -30,7 +30,7 @@ export function createFileAvailability(
     for (let start = 0; start < entries.length; start += 32) {
       const group = entries.slice(start, start + 32);
       const result = new Map<string, FileAvailability>();
-      let legacy = false;
+      let useIndividualRead = false;
 
       try {
         if (owner() === session && bucket) {
@@ -42,8 +42,12 @@ export function createFileAvailability(
           for (const item of rows) result.set(item.key, item);
         }
       } catch (error: unknown) {
-        // На прежнем сервере остаётся штатная проверка HEAD.
-        legacy = isNotFoundError(error);
+        // Обычный защищённый маршрут остаётся доступен при сбое пакетного.
+        // Явный отказ в доступе и ответ об отсутствии самого файла сохраняем.
+        useIndividualRead = isHttpError(error)
+          ? error.status === 404 || (error.status >= 500 && error.status < 600)
+          : error instanceof TypeError ||
+            (error instanceof DOMException && error.name === 'TimeoutError');
       }
 
       for (const [key, complete] of group) {
@@ -51,7 +55,9 @@ export function createFileAvailability(
         const row = current ? result.get(key) : undefined;
 
         complete(
-          current && legacy ? undefined : row ?? { key, state: 'unavailable' }
+          current && useIndividualRead
+            ? undefined
+            : row ?? { key, state: 'unavailable' }
         );
       }
     }

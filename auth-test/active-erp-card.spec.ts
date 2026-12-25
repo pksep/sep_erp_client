@@ -1,27 +1,48 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { flushPromises } from '@vue/test-utils';
-import { activeErpCard, installActiveErpCard } from '@/router/modules/active-erp-card';
+import {
+  activeErpCard,
+  installActiveErpCard
+} from '@/router/modules/active-erp-card';
 
 const state = vi.hoisted(() => ({
   select: vi.fn(),
+  put: vi.fn(),
   auth: { getAuth: { id: 7 }, _sessionRevision: 0 }
 }));
 
-vi.mock('@/api/users', () => ({ default: () => ({ selectActiveCard: state.select }) }));
+vi.mock('@/utils/api/server-api', () => ({ default: { put: state.put } }));
+vi.mock('@/api/users', () => ({
+  default: () => ({ selectActiveCard: state.select })
+}));
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => state.auth }));
 
 describe('Открытая карточка СЭП', () => {
-  it.each(['product', 'detal', 'cbed', 'material'])('берёт только номер сохранённой карточки %s', type => {
-    const name = type + '-edit';
-    expect(activeErpCard({ name, params: { id: '31', copy: 'false' } })).toEqual({ entityId: 31, type });
-    expect(activeErpCard({ name, params: { id: '31', copy: 'true' } })).toBeNull();
-    expect(activeErpCard({ name: type + '-add', params: { id: '31' } })).toBeNull();
-  });
+  it.each(['product', 'detal', 'cbed', 'material'])(
+    'берёт только номер сохранённой карточки %s',
+    type => {
+      const name = type + '-edit';
+      expect(
+        activeErpCard({ name, params: { id: '31', copy: 'false' } })
+      ).toEqual({ entityId: 31, type });
+      expect(
+        activeErpCard({ name, params: { id: '31', copy: 'true' } })
+      ).toBeNull();
+      expect(
+        activeErpCard({ name: type + '-add', params: { id: '31' } })
+      ).toBeNull();
+    }
+  );
 
-  it.each(['0', '-1', '01', '0x1', '2.3', '2147483648'])('не принимает некорректный номер %s', id => {
-    expect(activeErpCard({ name: 'detal-edit', params: { id, copy: 'false' } })).toBeNull();
-  });
+  it.each(['0', '-1', '01', '0x1', '2.3', '2147483648'])(
+    'не принимает некорректный номер %s',
+    id => {
+      expect(
+        activeErpCard({ name: 'detal-edit', params: { id, copy: 'false' } })
+      ).toBeNull();
+    }
+  );
 
   it('не привязывает несостоявшийся переход, повторяет выбор при возврате и снимает на выходе', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
@@ -52,16 +73,244 @@ describe('Открытая карточка СЭП', () => {
       expect(state.select).toHaveBeenCalledTimes(1);
       window.dispatchEvent(new Event('focus'));
       await flushPromises();
-      expect(state.select).toHaveBeenNthCalledWith(2, first);
+      expect(state.select).toHaveBeenNthCalledWith(
+        2,
+        first,
+        expect.any(AbortSignal)
+      );
 
       await router.push('/detal/true/31');
       await flushPromises();
-      expect(state.select).toHaveBeenNthCalledWith(3, { windowId: first.windowId, card: null });
+      expect(state.select).toHaveBeenNthCalledWith(
+        3,
+        { windowId: first.windowId, card: null },
+        expect.any(AbortSignal)
+      );
       await router.push('/list');
       expect(state.select).toHaveBeenCalledTimes(3);
     } finally {
       dispose();
       vi.restoreAllMocks();
+    }
+  });
+});
+
+describe('Подтверждение выбора карточки от СЭП', () => {
+  it('проверяет результат открытия и закрытия, передаёт сигнал отмены', async (): Promise<void> => {
+    const { default: users } =
+      await vi.importActual<typeof import('@/api/users')>('@/api/users');
+    const api = users();
+    const { signal } = new AbortController();
+    const windowId = 'a'.repeat(32);
+    const close = { windowId, card: null };
+
+    for (const reply of [
+      null,
+      'ok',
+      {},
+      { selected: true },
+      { selected: 'false' }
+    ]) {
+      state.put.mockResolvedValueOnce(reply);
+      await expect(api.selectActiveCard(close, signal)).rejects.toThrow(
+        'не подтвердила'
+      );
+    }
+
+    state.put.mockResolvedValueOnce({ selected: false });
+    await api.selectActiveCard(close, signal);
+    expect(state.put).toHaveBeenLastCalledWith('/users/me/active-card', close, {
+      parsed: true,
+      request: { signal, keepalive: true }
+    });
+
+    state.put.mockResolvedValueOnce({ selected: true });
+    await api.selectActiveCard(
+      { windowId, card: { type: 'detal', entityId: 3 } },
+      signal
+    );
+    expect(state.put).toHaveBeenLastCalledWith(
+      '/users/me/active-card',
+      { windowId, card: { type: 'detal', entityId: 3 } },
+      { parsed: true, request: { signal, keepalive: false } }
+    );
+  });
+});
+
+describe('Доставка выбора при восстановлении связи', () => {
+  /** Изолирует маршруты, события окна и таймеры одного сеанса СЭП. */
+  function screen(): {
+    router: ReturnType<typeof createRouter>;
+    close: () => void;
+  } {
+    // Каждая проверка начинает работу с активной вкладки этого сотрудника.
+    state.select.mockReset();
+    state.auth._sessionRevision = 0;
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const component = { template: '<div />' };
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/detal/:copy/:id', name: 'detal-edit', component },
+        { path: '/list', name: 'list', component }
+      ]
+    });
+    const dispose = installActiveErpCard(router);
+
+    return {
+      router,
+      close: (): void => {
+        dispose();
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+      }
+    };
+  }
+
+  it.each(['focus', 'pageshow', 'online'])(
+    'доставляет пропущенный сброс по событию %s и прекращает повторы',
+    async event => {
+      const { router, close } = screen();
+
+      try {
+        await router.push('/detal/false/31');
+        await flushPromises();
+        state.select.mockRejectedValueOnce(new Error('нет связи'));
+        await router.push('/list');
+        await flushPromises();
+        expect(state.select).toHaveBeenCalledTimes(2);
+        window.dispatchEvent(new Event(event));
+        await flushPromises();
+        expect(state.select).toHaveBeenCalledTimes(3);
+        expect(state.select.mock.calls[2][0]).toEqual({
+          windowId: state.select.mock.calls[0][0].windowId,
+          card: null
+        });
+        window.dispatchEvent(new Event('focus'));
+        await flushPromises();
+        expect(state.select).toHaveBeenCalledTimes(3);
+      } finally {
+        close();
+      }
+    }
+  );
+
+  it('доставляет сброс из фоновой вкладки, но не перехватывает выбор другой карточки', async (): Promise<void> => {
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValueOnce(new TypeError('нет связи'));
+      await router.push('/list');
+      await flushPromises();
+      vi.mocked(document.hasFocus).mockReturnValue(false);
+      window.dispatchEvent(new Event('online'));
+      await flushPromises();
+      expect(state.select).toHaveBeenCalledTimes(3);
+      expect(state.select.mock.calls[2][0].card).toBeNull();
+
+      await router.push('/detal/false/32');
+      await flushPromises();
+      const count = state.select.mock.calls.length;
+
+      window.dispatchEvent(new Event('online'));
+      await flushPromises();
+      expect(state.select).toHaveBeenCalledTimes(count);
+    } finally {
+      close();
+    }
+  });
+
+  it('однократно повторяет сброс после обрыва, даже если браузер остался в сети', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValue(new TypeError('нет связи'));
+      await router.push('/list');
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(state.select).toHaveBeenCalledTimes(3);
+      expect(state.select.mock.calls[2][0].card).toBeNull();
+    } finally {
+      close();
+    }
+  });
+
+  it('отменяет отложенный сброс при открытии новой карточки', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValueOnce(new TypeError('нет связи'));
+      await router.push('/list');
+      await flushPromises();
+      await router.push('/detal/false/32');
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(state.select).toHaveBeenCalledTimes(3);
+      expect(state.select.mock.calls[2][0].card).toEqual({
+        type: 'detal',
+        entityId: 32
+      });
+    } finally {
+      close();
+    }
+  });
+
+  it('после смены учётной записи не повторяет чужой сброс', async () => {
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValueOnce(new Error('нет связи'));
+      await router.push('/list');
+      await flushPromises();
+      state.auth._sessionRevision++;
+      window.dispatchEvent(new Event('online'));
+      window.dispatchEvent(new Event('focus'));
+      await flushPromises();
+      expect(state.select).toHaveBeenCalledTimes(2);
+    } finally {
+      close();
+    }
+  });
+
+  it('прерывает зависший запрос и отправляет последнюю выбранную карточку', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+    let cancelled = false;
+    state.select.mockImplementationOnce(
+      (_choice: unknown, signal?: AbortSignal): Promise<void> =>
+        new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            cancelled = true;
+            reject(signal.reason);
+          });
+        })
+    );
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      await router.push('/list');
+      await router.push('/detal/false/32');
+      await vi.advanceTimersByTimeAsync(10000);
+      await flushPromises();
+      expect(cancelled).toBe(true);
+      expect(state.select).toHaveBeenCalledTimes(2);
+      expect(state.select.mock.calls[1][0].card).toEqual({
+        type: 'detal',
+        entityId: 32
+      });
+    } finally {
+      close();
     }
   });
 });

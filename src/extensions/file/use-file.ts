@@ -297,7 +297,9 @@ const useFile = (): IUseFile => {
         if (response && !response.ok) return null;
 
         const contentType = (
-          metadata?.contentType ?? response?.headers.get('content-type')
+          metadata?.state === 'available'
+            ? metadata.contentType
+            : response?.headers.get('content-type')
         )?.toLowerCase();
         if (
           contentType &&
