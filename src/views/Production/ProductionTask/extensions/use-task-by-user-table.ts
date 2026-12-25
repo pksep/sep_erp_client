@@ -376,7 +376,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     );
   });
 
-  /** Сопоставляет полный снимок ПЗ с доступными задачами в том же порядке, что и таблица. */
+  /** Проверяет полный снимок ПЗ и задачи, включённые в очередь исполнителя. */
   const queueViolation = computed<ResourceQueueRef | null>(() => {
     if (state.data.queueRows) {
       const positions = options.filters.boardTasksOnly
@@ -397,10 +397,15 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
                   }
                 ]
           );
+      // Признак приходит из персональной проекции очереди, даже при ручной дате задачи.
+      const scheduledTasks =
+        options
+          .getAdditionalQueueRows?.()
+          .filter(row => row.isAutomaticStartTime) ?? [];
       const rows = applyResourceQueueOrder(
         getExecutiveDisplayRows(
           positions,
-          options.getAdditionalQueueRows?.() ?? [],
+          scheduledTasks,
           sortByStartTime.value
         ),
         options.getQueueOrder?.(),

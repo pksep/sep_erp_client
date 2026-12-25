@@ -17,6 +17,7 @@ import {
   type ResourceQueueSnapshot
 } from '@pksep/zod-shared';
 import type { IExecutorBoardTask } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
+import { addExecutorBoardTaskWorkload } from '@/views/Production/ProductionTask/utils/executor-board-task-rows';
 
 const api = vi.hoisted(() => ({
   queue: vi.fn(),
@@ -76,6 +77,34 @@ const task = (): IExecutorBoardTask => ({
   dueDate: '2026-11-30T13:00:00Z',
   assignees: [{ userId: 1 }]
 });
+
+it.each([
+  ['queued', undefined, 60],
+  ['in_progress', undefined, 60],
+  ['completed', undefined, 0],
+  ['archived', undefined, 0],
+  ['queued', false, 0],
+  ['completed', true, 60]
+] as const)(
+  'считает загрузку задачи по правилам колонок проекта: %s (%s)',
+  (columnStatus, isProductionInProgress, minutes): void => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 27, 8));
+      const workload = addExecutorBoardTaskWorkload(
+        [],
+        [{ ...task(), columnStatus, isProductionInProgress }],
+        47
+      );
+      const total = workload
+        .flatMap(row => row.days)
+        .reduce((sum, day) => sum + day.startWorkloadMinutes, 0);
+      expect(total).toBe(minutes);
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+);
 
 /** Ответ очереди после штатного пересчёта сервера. */
 const snapshot = (): ResourceQueueSnapshot => ({
@@ -157,6 +186,71 @@ const mountPage = async (renderQueue = false): Promise<VueWrapper> => {
 
   return wrapper;
 };
+
+it.each([false, true])(
+  'проверяет норму задачи из колонки «В очереди» только при включении в ёлочку: %s',
+  async (inQueue): Promise<void> => {
+    const start = '2026-12-22T05:00:00.000Z';
+    const nextStart = '2026-12-22T05:26:00.000Z';
+    const taskId = task().id;
+    const queuedTask = {
+      ...task(),
+      columnStatus: 'queued',
+      isProductionInProgress: false,
+      timeNormMinutes: 0,
+      startDate: start
+    };
+    vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
+    api.production.mockImplementation(async () => ({
+      positions: [],
+      count: 0,
+      user: { id: 47, login: 'Исполнитель' },
+      queueRows: [
+        {
+          operationPositionId: 24447,
+          assignmentId: null,
+          startTime: start,
+          calculatedCreateTime: nextStart
+        },
+        {
+          operationPositionId: 24448,
+          assignmentId: null,
+          startTime: nextStart,
+          calculatedCreateTime: '2026-12-22T05:38:00.000Z'
+        }
+      ],
+      totalData: {}
+    }));
+    api.queue.mockResolvedValue({
+      ...snapshot(),
+      tasks: inQueue
+        ? [{ taskId, startTime: new Date(start), isManualStartTime: false }]
+        : []
+    });
+    board.state.tasks = [queuedTask];
+    const wrapper = await mountPage();
+    const notice = wrapper.getComponent({ name: 'QueueViolationNotice' });
+    expect(notice.props('violation')).toBeNull();
+
+    board.state.tasks = [{ ...queuedTask, timeNormMinutes: 180 }];
+    await flushPromises();
+
+    expect(api.production).toHaveBeenCalledOnce();
+    expect(
+      wrapper.getComponent({ name: 'ExecutiveContent' }).props('additionalRows')
+    ).toEqual([
+      expect.objectContaining({
+        id: taskId,
+        timeNormMinutes: 180,
+        startTimeValue: start,
+        endTimeValue: new Date('2026-12-22T08:00:00.000Z')
+      })
+    ]);
+    expect(notice.props('violation')).toEqual(
+      inQueue ? { taskId, assignmentId: null } : null
+    );
+  }
+);
 
 it('показывает в календаре начало первой работы за линией среди операций ЧПУ', async (): Promise<void> => {
   const requestedStart = new Date('2026-12-09T10:00:00+01:00');
