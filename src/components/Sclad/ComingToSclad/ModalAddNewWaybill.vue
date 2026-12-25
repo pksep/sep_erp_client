@@ -6,8 +6,11 @@
     is-edit
     :class="classes"
     :description="state.description"
+    :display-close-btn="isProvider || props.displayCloseBtn"
     :documents="state.documents"
     :loader="state.loader"
+    :position="isProvider ? 'right' : props.position"
+    :show-details="showReceiptDetails"
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
@@ -44,7 +47,7 @@
           v-else
           class="modal-add-new-waybill__provider-filter"
           data-tour-id="ModalAddNewWaybill-Filter-Postavschik-1"
-          default-value="Не выбрано"
+          default-value="Не выбран"
           title="Поставщик:"
           :data-testid="`${dataTestid}-Main-ProviderFilter`"
           :is-open-modal="state.isShowProvidersModal"
@@ -74,6 +77,7 @@
         >
           <ContrastBlock
             class="modal-add-new-waybill__block"
+            :class="{ 'modal-add-new-waybill__potential-block': isProvider }"
             :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock`"
           >
             <div
@@ -188,7 +192,6 @@
               />
 
               <ComingProviderTable
-                class="modal-add-new-waybill__table"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
                 :hide-ids="choosedIdsProviderItems"
                 :items="filteredProviderItems"
@@ -203,6 +206,31 @@
 
           <div class="modal-add-new-waybill__actions-buttons">
             <YButton
+              v-if="isProvider && selectedProviderOrderId === null"
+              v-permission-disabled="
+                getCatalogEntityViewPermission(RecourcesEntityEnum.material)
+              "
+              background-color="var(--surface-input-secondary)"
+              class="modal-add-new-waybill__button"
+              data-testid="SupplierWaybill-AddDraftMaterial"
+              data-tour-id="ModalAddNewWaybill-AddDraftMaterial"
+              size="small"
+              type="ghost"
+              :disabled="!canEditProviderDraft"
+              @click="openDraftMaterialPicker()"
+            >
+              <template #left-icon>
+                <YIcon
+                  aria-hidden="true"
+                  height="16"
+                  name="plus16"
+                  width="16"
+                />
+              </template>
+              Добавить
+            </YButton>
+            <YButton
+              v-else
               class="modal-add-new-waybill__button"
               data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
               size="small"
@@ -222,11 +250,96 @@
 
               <template #default> Добавить </template>
             </YButton>
+            <template v-if="isProvider">
+              <input
+                ref="supplierInvoiceFiles"
+                accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
+                type="file"
+                hidden
+                multiple
+                @change="recognizeSupplierInvoices"
+              />
+              <YButton
+                v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
+                data-testid="SupplierWaybill-Recognize"
+                data-tour-id="ModalAddNewWaybill-Recognize"
+                size="small"
+                type="outline"
+                :disabled="!canEditProviderDraft"
+                @click="selectSupplierInvoices"
+              >
+                {{ recognizingInvoices ? 'Распознавание…' : 'Распознать файл' }}
+              </YButton>
+            </template>
           </div>
         </div>
 
+        <section
+          v-if="isProvider && (invoiceDocuments.length || recognitionMessage)"
+          class="modal-add-new-waybill__block"
+          data-tour-id="ModalAddNewWaybill-RecognizedPositions"
+        >
+          <h3 class="modal-add-new-waybill__documents-title">Документы</h3>
+          <ul
+            v-if="invoiceDocuments.length"
+            class="modal-add-new-waybill__invoice-files"
+          >
+            <li
+              v-for="document in invoiceDocuments"
+              :key="document.id"
+              class="modal-add-new-waybill__invoice-file"
+              :aria-busy="document.state === 'recognizing'"
+            >
+              <span
+                aria-hidden="true"
+                class="modal-add-new-waybill__invoice-file-icon"
+              >
+                <YLoader
+                  v-if="document.state === 'recognizing'"
+                  class="modal-add-new-waybill__invoice-loader"
+                  title=""
+                />
+                <YIcon v-else height="16" name="file-item" width="16" />
+              </span>
+              <div>
+                <div>{{ document.name }}</div>
+                <button
+                  class="modal-add-new-waybill__remove-invoice-file"
+                  type="button"
+                  :aria-label="`Удалить документ «${document.name}»`"
+                  @click="removeInvoiceDocument(document.id)"
+                >
+                  Удалить
+                </button>
+              </div>
+            </li>
+          </ul>
+          <div
+            v-if="recognitionMessage || recognitionIssues.length"
+            class="modal-add-new-waybill__recognition-result"
+            role="status"
+          >
+            <div v-if="recognitionMessage">{{ recognitionMessage }}</div>
+            <ul v-if="recognitionIssues.length">
+              <li v-for="(issue, index) in recognitionIssues" :key="index">
+                {{ issue }}
+              </li>
+            </ul>
+          </div>
+          <SupplierInvoiceReviewTable
+            v-if="invoiceReviewRows.length"
+            :can-create-material="canCreateInvoiceMaterial"
+            :can-open-catalog="canOpenDraftCatalog"
+            :rows="invoiceRowsForReview"
+            @create-material="openCreateInvoiceMaterial"
+            @open-catalog="openDraftMaterialPicker"
+            @select-material="confirmInvoiceMaterial"
+            @skip-row="removeInvoiceReviewRow"
+          />
+        </section>
+
         <div
-          v-if="isExitsChoosedItems"
+          v-if="isExitsChoosedItems || hasUnmatchedInvoiceRows"
           class="modal-add-new-waybill__block"
           data-tour-id="ModalAddNewWaybill-SelectedPositions"
           :data-testid="`${dataTestid}-Main-TableWrapper-Block`"
@@ -252,6 +365,10 @@
             v-else
             :comings="state.choosedProviderComing"
             :data-testid="`${dataTestid}-Main-TableWrapper-Block-SelectedTable`"
+            :order-material-ids="orderMaterialIds"
+            :unmatched="pendingInvoicePositions"
+            @bind-draft-row="retryDraftPosition"
+            @delete-invoice-row="deleteInvoicePosition"
             @unmount-delete="unmountDeleteChoosed"
           />
         </div>
@@ -274,15 +391,27 @@
           Отменить
         </YButton>
 
-        <YButton
-          class="modal-add-new-waybill__button"
-          data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
-          :data-testid="`${dataTestid}-Buttons-Create`"
-          :disabled="!hasAccess || !isExitsChoosedItems"
-          @click="handleCreateWaybill"
+        <YTooltip
+          hint-class="modal-add-new-waybill__create-hint"
+          position="top-center"
+          :data-testid="`${dataTestid}-Buttons-CreateHint`"
+          :hint="createBlockReason"
+          :is-can-show="Boolean(createBlockReason)"
+          :is-show="createHintFocused"
+          :tabindex="createBlockReason ? 0 : undefined"
+          @blur="createHintFocused = false"
+          @focus="createHintFocused = true"
         >
-          Создать
-        </YButton>
+          <YButton
+            class="modal-add-new-waybill__button"
+            data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
+            :data-testid="`${dataTestid}-Buttons-Create`"
+            :disabled="Boolean(createBlockReason)"
+            @click="handleCreateWaybill"
+          >
+            Создать
+          </YButton>
+        </YTooltip>
       </div>
 
       <ModalKitsList
@@ -304,10 +433,27 @@
         @unmount="unmountCloseModal"
       />
 
+      <ModalBaseMaterial
+        v-if="isProvider"
+        data-testid="SupplierWaybill-DraftMaterialPicker"
+        :get-one-material="draftMaterialTarget !== null"
+        :open="draftMaterialPickerOpen"
+        @respons-material="addCatalogMaterials"
+        @unmount="closeDraftMaterialPicker"
+      />
+
       <ModalAttachmentCompanyEntity
         :list="state.providersList"
         :open="state.isShowAttachmentCompanyEntity"
         @unmount-close="unmountCloseModal"
+      />
+
+      <CreateInvoiceMaterial
+        v-if="createMaterialRow"
+        :key="createMaterialRow.id"
+        :name="createMaterialRow.position.name"
+        @cancel="createMaterialTarget = null"
+        @created="addCreatedInvoiceMaterial"
       />
     </template>
   </WaybillTemplateModal>
@@ -317,12 +463,14 @@
 import { useTour } from '@/extensions/use-tour';
 import { modalAddNewWaybillTour } from './modal-add-new-waybill.tour';
 import useDelivery from '@/api/delivery';
+import useMaterials from '@/api/materials';
 import type {
   IDeliveryByCompany,
   IModelDeliveriesExtended
 } from '@/api/interface/delivery.interface';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import DeliveriesByCompanyTable from '@/components/Sclad/ComingToSclad/DeliveriesByCompanyTable.vue';
 import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
 import ComingProviderTable from '@/components/Sclad/ComingToSclad/ComingProviderTable.vue';
@@ -332,15 +480,30 @@ import useComingAssembleTable from '@/components/Sclad/ComingToSclad/extensions/
 import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
 import useComingProviderTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-provider-table';
 import {
+  matchSupplierInvoice,
+  scoreInvoiceMaterialName,
+  searchInvoiceCatalog
+} from '@/components/Sclad/ComingToSclad/extensions/match-supplier-invoice';
+import {
   IComing,
+  IInvoiceMaterialChoice,
+  IInvoiceReviewRow,
+  IRecognizedSupplierDocument,
+  IRecognizedSupplierPosition,
   IKitAssemble,
   IModalAddNewWaybillEmit,
   IModalAddNewWaybillProps,
+  IProviderDraftPosition,
+  ISupplierInvoiceReviewProps,
+  IUnmatchedInvoiceRow,
   IProviderItem
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
+import SupplierInvoiceReviewTable from '@/components/Sclad/ComingToSclad/SupplierInvoiceReviewTable.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import type { IListType } from '@/layouts/interfaces/interfaces';
 import useWaybill from '@/api/waybill';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import Chip from '@/UI/Chips/Chip.vue';
@@ -351,15 +514,29 @@ import {
   CreateWaybillProductDto,
   EnumCompanyType,
   EnumStatusOrder,
+  InstansMaterial,
   ModelCompany,
   ModelDocuments,
+  ModelMaterial,
   PositionItemType,
   UnitsEnum,
-  WaybilTypeComingEnums
+  WaybilTypeComingEnums,
+  getFirstUnits,
+  returnEzName
 } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
 import ModalListWayBillProviders from '@/components/Sclad/ComingToSclad/ModalListWayBillProviders.vue';
-import { WAREHOUSE_RECEIPTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  CATALOG_MATERIALS_PERMISSIONS,
+  WAREHOUSE_RECEIPTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 defineOptions({
   name: 'ModalAddNewWaybill'
 });
@@ -464,16 +641,24 @@ const loadProviderItems = async (): Promise<void> => {
 };
 
 const loadProviderDeliveries = async (): Promise<void> => {
-  if (!stateProvider.selectedProvider?.id) {
+  const providerId = stateProvider.selectedProvider?.id;
+  const search = state.providerDeliveriesSearchString;
+  if (!providerId) {
     state.providerDeliveries = [];
     return;
   }
 
-  state.providerDeliveries = await fetchDeliveryOrdersByCompany(
-    stateProvider.selectedProvider.id,
-    state.providerDeliveriesSearchString,
+  const deliveries = await fetchDeliveryOrdersByCompany(
+    providerId,
+    search,
     providerDeliveriesDefaultStatuses
   );
+  if (
+    stateProvider.selectedProvider?.id === providerId &&
+    state.providerDeliveriesSearchString === search
+  ) {
+    state.providerDeliveries = deliveries;
+  }
 };
 
 const unmountSearchProviderDeliveries = async (
@@ -554,12 +739,44 @@ const {
   fetchDeliveryOrdersByCompany,
   fetchDeliveryPositionsById
 } = useDelivery();
-const { createWaybill } = useWaybill();
+const { createWaybill, recognizeSupplierInvoice } = useWaybill();
+const { fetchMaterialPagination } = useMaterials();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   dataTestid: 'ModalAddNewWaybill'
 });
 const emit = defineEmits<IModalAddNewWaybillEmit>();
+const invoiceFilesInput = useTemplateRef('supplierInvoiceFiles');
+const CreateInvoiceMaterial = defineAsyncComponent(
+  () => import('./CreateInvoiceMaterial.vue')
+);
+const recognizingInvoices = ref(false);
+const recognitionMessage = ref('');
+const invoiceDocuments = ref<IRecognizedSupplierDocument[]>([]);
+const recognitionIssues = computed(() =>
+  invoiceDocuments.value.flatMap(document =>
+    document.issue ? [`${document.name} — ${document.issue}`] : []
+  )
+);
+const invoiceReviewRows = ref<IInvoiceReviewRow[]>([]);
+const createMaterialTarget = ref<number | null>(null);
+const createMaterialRow = computed(() =>
+  props.open
+    ? invoiceReviewRows.value.find(row => row.id === createMaterialTarget.value)
+    : undefined
+);
+const pendingInvoicePositions = ref<IUnmatchedInvoiceRow[]>([]);
+const confirmedProviderLineIds = new Set<number>();
+const selectedProviderOrderId = ref<number | null>(null);
+const createHintFocused = ref(false);
+const draftMaterialPickerOpen = ref(false);
+const draftMaterialTarget = ref<number | null>(null);
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
+let nextDraftRowId = 0;
+let nextInvoiceDocumentId = 0;
+let recognitionRevision = 0;
+let deliverySelectionRevision = 0;
 
 const providerDeliveriesDefaultStatuses = [
   EnumStatusOrder.overdue,
@@ -603,6 +820,22 @@ const hasAccess = computed(() =>
 
 const isProvider = computed(
   () => props.type === WaybilTypeComingEnums.provider
+);
+const hasUnmatchedInvoiceRows = computed(
+  () => isProvider.value && pendingInvoicePositions.value.length > 0
+);
+
+const showReceiptDetails = computed<boolean>(
+  () =>
+    !isProvider.value ||
+    Boolean(
+      stateProvider.selectedProvider ||
+        invoiceDocuments.value.length ||
+        isExitsChoosedItems.value ||
+        hasUnmatchedInvoiceRows.value ||
+        state.documents.length ||
+        state.description
+    )
 );
 
 const state = reactive<{
@@ -658,6 +891,25 @@ const state = reactive<{
   },
   assembleKits: {}
 });
+
+const canEditProviderDraft = computed(
+  () =>
+    props.open &&
+    isProvider.value &&
+    !state.loader &&
+    !recognizingInvoices.value &&
+    permissionsStore.canRequirement(WAREHOUSE_RECEIPTS_PERMISSIONS.create)
+);
+const canOpenDraftCatalog = computed(
+  () =>
+    canEditProviderDraft.value &&
+    canViewCatalogEntity(RecourcesEntityEnum.material)
+);
+const canCreateInvoiceMaterial = computed(
+  () =>
+    canEditProviderDraft.value &&
+    permissionsStore.canRequirement(CATALOG_MATERIALS_PERMISSIONS.create)
+);
 
 const unmountClose = (): void => {
   emit('unmount-close');
@@ -738,6 +990,7 @@ const unmountDeleteChoosed = (id: number): void => {
   switch (props.type) {
     // удаляем из списка поставщиков компаний
     case WaybilTypeComingEnums.provider:
+      confirmedProviderLineIds.delete(id);
       state.choosedProviderComing = state.choosedProviderComing.filter(
         coming => coming.id !== id
       );
@@ -783,14 +1036,12 @@ const unmountSelecteKits = async (assembleId: number): Promise<void> => {
 /**
  * Очищает данные таблицы и выбранных позиций поставщика.
  */
-const clearProviderTableData = (): void => {
+const clearProviderTableData = (keepDraft = false): void => {
+  deliverySelectionRevision += 1;
+  clearProviderItemsData(keepDraft);
   clearPaginationProvider();
-  state.allProviderItems = [];
   state.providerDeliveries = [];
   state.providerDeliveriesSearchString = '';
-  state.selectedProviderComing = [];
-  state.choosedProviderComing = [];
-  setProviderItems([]);
 };
 
 /**
@@ -798,12 +1049,41 @@ const clearProviderTableData = (): void => {
  * Используется при выборе или смене поставщика, чтобы всегда показывать
  * таблицу в режиме "Материалы" -> "Все".
  */
-const resetProviderTableState = (): void => {
+const resetProviderTableState = (keepDraft = false): void => {
   resetProviderTableFilters();
-  clearProviderTableData();
+  clearProviderTableData(keepDraft);
 };
 
-const clearProviderItemsData = (): void => {
+/** Отвязывает строки прошлого заказа и сохраняет редактируемые данные материалов в черновике. */
+const clearProviderItemsData = (keepDraft: boolean): void => {
+  if (keepDraft) {
+    for (const row of pendingInvoicePositions.value) {
+      row.reason = 'Ожидает выбора заказа.';
+    }
+
+    for (const item of state.choosedProviderComing) {
+      if (item.type !== RecourcesEntityEnum.material || !item.entityId)
+        continue;
+
+      appendDraftPosition(
+        {
+          name: item.name,
+          materialId: item.entityId,
+          unit: item.unitType,
+          quantity: item.countParish,
+          amountWithoutVat: item.sum,
+          note: item.note
+        },
+        'Ожидает выбора заказа.'
+      );
+    }
+  } else {
+    clearInvoiceRecognition();
+    closeDraftMaterialPicker();
+  }
+
+  selectedProviderOrderId.value = null;
+  confirmedProviderLineIds.clear();
   state.allProviderItems = [];
   state.selectedProviderComing = [];
   state.choosedProviderComing = [];
@@ -824,7 +1104,7 @@ const unmountSaveKits = (kits: IKitAssemble[]): void => {
  * @param provider
  */
 const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
-  resetProviderTableState();
+  resetProviderTableState(true);
 
   if (!provider?.id) {
     stateProvider.selectedProvider = null;
@@ -838,25 +1118,462 @@ const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
 const unmountSelectProviderDelivery = async (
   delivery: IModelDeliveriesExtended | null
 ): Promise<void> => {
-  clearProviderItemsData();
+  clearProviderItemsData(true);
+  const revision = ++deliverySelectionRevision;
 
   if (!delivery?.id) {
     return;
   }
 
   const deliveryWithPositions = await fetchDeliveryPositionsById(delivery.id);
+  if (revision !== deliverySelectionRevision || !deliveryWithPositions) return;
   const providerItems = mapDeliveryToProviderItems(deliveryWithPositions);
 
+  selectedProviderOrderId.value = deliveryWithPositions.id;
   state.allProviderItems = providerItems;
   setProviderItems(state.allProviderItems);
+
+  bindDraftPositions(pendingInvoicePositions.value);
 };
+
+/** Очищает черновик при закрытии формы и игнорирует запоздавшие ответы распознавания. */
+function clearInvoiceRecognition(): void {
+  recognitionRevision += 1;
+  recognizingInvoices.value = false;
+  recognitionMessage.value = '';
+  invoiceDocuments.value = [];
+  invoiceReviewRows.value = [];
+  createMaterialTarget.value = null;
+  pendingInvoicePositions.value = [];
+  nextDraftRowId = 0;
+  nextInvoiceDocumentId = 0;
+}
+
+/** Добавляет строку черновика без связи с заказом. */
+function appendDraftPosition(
+  position: IProviderDraftPosition,
+  reason = 'Ожидает выбора заказа.'
+): IUnmatchedInvoiceRow {
+  const row = reactive<IUnmatchedInvoiceRow>({
+    id: nextDraftRowId++,
+    position,
+    reason
+  });
+  pendingInvoicePositions.value.push(row);
+
+  return row;
+}
+
+/** Открывает каталог для новой позиции или для распознанной строки. */
+function openDraftMaterialPicker(id?: number): void {
+  if (!canOpenDraftCatalog.value) return;
+
+  draftMaterialTarget.value = id ?? null;
+  draftMaterialPickerOpen.value = true;
+}
+
+/** Закрывает каталог и сбрасывает целевую строку. */
+function closeDraftMaterialPicker(): void {
+  draftMaterialPickerOpen.value = false;
+  draftMaterialTarget.value = null;
+}
+
+/** Переносит выбранные карточки из каталога в черновик прихода. */
+function addCatalogMaterials(materials: (IListType | ModelMaterial)[]): void {
+  const id = draftMaterialTarget.value;
+  closeDraftMaterialPicker();
+
+  if (id !== null) {
+    const [material] = materials;
+    if (!material) return;
+
+    confirmInvoiceMaterial(id, {
+      id: material.id,
+      name: material.name,
+      unit: returnEzName(
+        'measureId' in material ? material.measureId : getFirstUnits(material)
+      )
+    });
+
+    return;
+  }
+
+  const selected = new Set(
+    pendingInvoicePositions.value.map(row => row.position.materialId)
+  );
+  const added: IUnmatchedInvoiceRow[] = [];
+  for (const material of materials) {
+    if (selected.has(material.id)) continue;
+
+    selected.add(material.id);
+    added.push(
+      appendDraftPosition({
+        materialId: material.id,
+        name: material.name,
+        unit: returnEzName(
+          'measureId' in material ? material.measureId : getFirstUnits(material)
+        ),
+        quantity: 'measureId' in material ? material.quantity : 1,
+        amountWithoutVat: 0
+      })
+    );
+  }
+  bindDraftPositions(added);
+}
+
+const orderMaterials = computed(() => {
+  const materials = new Map<number, IProviderItem>();
+  for (const line of state.allProviderItems) {
+    if (line.type === RecourcesEntityEnum.material && line.entityId) {
+      materials.set(line.entityId, line);
+    }
+  }
+
+  return materials;
+});
+
+const orderMaterialIds = computed(() => new Set(orderMaterials.value.keys()));
+
+const createBlockReason = computed(() => {
+  if (!hasAccess.value) return 'Недостаточно прав для создания прихода.';
+  if (recognizingInvoices.value) return 'Дождитесь окончания распознавания.';
+  if (isProvider.value && selectedProviderOrderId.value === null)
+    return 'Выберите заказ поставщика.';
+  if (invoiceReviewRows.value.length)
+    return 'Подтвердите материалы из документа или удалите лишние строки.';
+  if (hasUnmatchedInvoiceRows.value) {
+    const hasMaterialsOutsideOrder = pendingInvoicePositions.value.some(
+      row => !orderMaterialIds.value.has(row.position.materialId)
+    );
+    return hasMaterialsOutsideOrder
+      ? 'Удалите из прихода позиции, которых нет в выбранном заказе.'
+      : 'Проверьте данные непривязанных позиций и привяжите их к заказу.';
+  }
+  if (!isExitsChoosedItems.value) return 'Выберите позиции для прихода.';
+
+  return '';
+});
+
+const invoiceRowsForReview = computed<ISupplierInvoiceReviewProps['rows']>(() =>
+  invoiceReviewRows.value.map(row => {
+    const materials = new Map<number, IInvoiceMaterialChoice>();
+    const matchingOrderMaterials = [...orderMaterials.value]
+      .map(([id, line]) => ({
+        id,
+        line,
+        score: scoreInvoiceMaterialName(
+          row.position.name,
+          line.name,
+          line.aliases ?? []
+        )
+      }))
+      .filter(({ score }) => score)
+      .sort((left, right) => right.score - left.score);
+
+    for (const { id, line } of matchingOrderMaterials) {
+      materials.set(id, { id, name: line.name, unit: line.unitType });
+    }
+    for (const material of row.suggestions) {
+      if (!materials.has(material.id)) materials.set(material.id, material);
+    }
+
+    // Номер помогает различить совпадения с одинаковым названием.
+    const nameCounts = new Map<string, number>();
+    for (const { name } of materials.values()) {
+      nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+    }
+
+    const options = [...materials.values()].map(material => {
+      const { id, name } = material;
+      const inOrder = orderMaterials.value.has(id);
+      const duplicateName = (nameCounts.get(name) ?? 0) > 1;
+      const source = inOrder ? ', в заказе' : '';
+      const label =
+        inOrder || duplicateName ? `${name} (№ ${id}${source})` : name;
+
+      return { label, material };
+    });
+
+    return { ...row, options };
+  })
+);
+
+/** Заполняет строки заказа распознанными числами, сохраняя ручные примечания. */
+function applyMatchedInvoiceRows(
+  result: ReturnType<typeof matchSupplierInvoice>
+): void {
+  const rowsById = new Map(
+    state.choosedProviderComing.map(row => [row.id, row])
+  );
+  for (const updated of result.updates) {
+    const row = rowsById.get(updated.id);
+    if (row) {
+      row.countParish = updated.countParish;
+      row.sum = updated.sum;
+      row.note = updated.note;
+      confirmedProviderLineIds.add(row.id);
+    }
+  }
+
+  for (const row of result.additions) confirmedProviderLineIds.add(row.id);
+  state.choosedProviderComing.push(...result.additions);
+}
+
+/** Привязывает подтверждённые материалы и оставляет непривязанные в выбранных позициях. */
+function bindDraftPositions(rows: IUnmatchedInvoiceRow[]): void {
+  if (selectedProviderOrderId.value === null || !rows.length) return;
+
+  const result = matchSupplierInvoice(
+    rows.map(row => row.position),
+    state.allProviderItems,
+    state.choosedProviderComing,
+    confirmedProviderLineIds
+  );
+  applyMatchedInvoiceRows(result);
+
+  const reasons = new Map(
+    result.pending.map(row => [row.position, row.reason])
+  );
+  const linkedIds = new Set<number>();
+  for (const row of rows) {
+    const reason = reasons.get(row.position);
+    if (reason) row.reason = reason;
+    else linkedIds.add(row.id);
+  }
+  pendingInvoicePositions.value = pendingInvoicePositions.value.filter(
+    row => !linkedIds.has(row.id)
+  );
+}
+
+/** Повторно проверяет привязку после изменения количества или суммы. */
+function retryDraftPosition(id: number): void {
+  const target = pendingInvoicePositions.value.find(row => row.id === id);
+  if (target) bindDraftPositions([target]);
+}
+
+/** Убирает строку из списка распознанных позиций. */
+function removeInvoiceReviewRow(id: number): void {
+  invoiceReviewRows.value = invoiceReviewRows.value.filter(
+    row => row.id !== id
+  );
+}
+
+/** Убирает документ и его строки, которые ещё не добавлены в приход. */
+function removeInvoiceDocument(id: number): void {
+  invoiceDocuments.value = invoiceDocuments.value.filter(
+    document => document.id !== id
+  );
+  invoiceReviewRows.value = invoiceReviewRows.value.filter(
+    row => row.documentId !== id
+  );
+  if (!invoiceDocuments.value.length) recognitionMessage.value = '';
+}
+
+/** Открывает карточку с наименованием из распознанной строки. */
+function openCreateInvoiceMaterial(id: number): void {
+  if (
+    !canCreateInvoiceMaterial.value ||
+    !invoiceReviewRows.value.some(row => row.id === id)
+  )
+    return;
+
+  createMaterialTarget.value = id;
+}
+
+/** Подставляет сохранённый материал в распознанную строку прихода. */
+function addCreatedInvoiceMaterial(material: ModelMaterial): void {
+  const row = createMaterialRow.value;
+  createMaterialTarget.value = null;
+  if (!row) return;
+
+  confirmInvoiceMaterial(row.id, {
+    id: material.id,
+    name: material.name,
+    unit: returnEzName(getFirstUnits(material))
+  });
+}
+
+/** Переносит распознанные числа только после выбора карточки материала. */
+function confirmInvoiceMaterial(
+  id: number,
+  material: IInvoiceMaterialChoice
+): void {
+  const review = invoiceReviewRows.value.find(row => row.id === id);
+  if (!review) return;
+
+  const draft = appendDraftPosition({
+    ...review.position,
+    materialId: material.id,
+    name: material.name,
+    unit: review.position.unit ?? material.unit
+  });
+  removeInvoiceReviewRow(id);
+  bindDraftPositions([draft]);
+}
+
+/** Показывает распознанные строки до подтверждения материала. */
+function reviewInvoicePositions(
+  positions: IRecognizedSupplierPosition[]
+): void {
+  const searchCatalog = canViewCatalogEntity(RecourcesEntityEnum.material);
+  const rows = positions.map(({ documentId, positionNumber, position }) =>
+    reactive<IInvoiceReviewRow>({
+      id: nextDraftRowId++,
+      documentId,
+      positionNumber,
+      position,
+      suggestions: [],
+      searching: searchCatalog,
+      searchFailed: false
+    })
+  );
+  invoiceReviewRows.value.push(...rows);
+
+  if (searchCatalog) void loadInvoiceSuggestions(rows);
+}
+
+/** Загружает варианты для документа небольшими группами, объединяя одинаковые запросы. */
+async function loadInvoiceSuggestions(
+  rows: IInvoiceReviewRow[]
+): Promise<void> {
+  const lookups = new Map<string, Promise<IInvoiceMaterialChoice[]>>();
+  const pages = new Map<string, Promise<ModelMaterial[]>>();
+
+  /** Переиспользует страницу каталога для общих слов и артикулов в документе. */
+  function fetchCatalogPage(searchString: string): Promise<ModelMaterial[]> {
+    const existing = pages.get(searchString);
+    if (existing) return existing;
+
+    const page = fetchMaterialPagination({
+      page: 0,
+      instans: InstansMaterial.all,
+      searchString
+    })
+      .then(result => result?.rows ?? [])
+      .catch((error: unknown): never => {
+        pages.delete(searchString);
+        throw error;
+      });
+    pages.set(searchString, page);
+
+    return page;
+  }
+
+  for (let offset = 0; offset < rows.length; offset += 4) {
+    const active = rows
+      .slice(offset, offset + 4)
+      .filter(row => invoiceReviewRows.value.includes(row));
+    await Promise.all(
+      active.map(async row => {
+        const name = row.position.name.trim().toLowerCase();
+        try {
+          let lookup = lookups.get(name);
+          if (!lookup) {
+            lookup = searchInvoiceCatalog(name, fetchCatalogPage);
+            lookups.set(name, lookup);
+          }
+          row.suggestions = await lookup;
+        } catch {
+          row.searchFailed = true;
+        } finally {
+          row.searching = false;
+        }
+      })
+    );
+  }
+}
+
+/** Убирает подтверждённый материал из выбранных позиций черновика. */
+function deleteInvoicePosition(id: number): void {
+  pendingInvoicePositions.value = pendingInvoicePositions.value.filter(
+    row => row.id !== id
+  );
+}
+
+/** Открывает выбор документов для распознавания. */
+function selectSupplierInvoices(): void {
+  if (!canEditProviderDraft.value) return;
+
+  invoiceFilesInput.value?.click();
+}
+
+/** Распознаёт документы и добавляет строки в список позиций прихода. */
+async function recognizeSupplierInvoices(event: Event): Promise<void> {
+  if (!(event.target instanceof HTMLInputElement)) return;
+
+  const files = Array.from(event.target.files ?? []);
+  event.target.value = '';
+  if (!files.length || !canEditProviderDraft.value) return;
+
+  if (files.length > 10) {
+    recognitionMessage.value = 'Можно распознать до 10 документов за раз.';
+    return;
+  }
+
+  const revision = ++recognitionRevision;
+  recognizingInvoices.value = true;
+  const positions: IRecognizedSupplierPosition[] = [];
+  const documents = files.map(file =>
+    reactive<IRecognizedSupplierDocument>({
+      id: nextInvoiceDocumentId++,
+      name: file.name,
+      state: 'recognizing'
+    })
+  );
+  invoiceDocuments.value.push(...documents);
+
+  try {
+    for (const [index, file] of files.entries()) {
+      const document = documents[index];
+      if (!invoiceDocuments.value.includes(document)) continue;
+
+      recognitionMessage.value = `Распознаётся ${document.name}…`;
+      try {
+        const result = await recognizeSupplierInvoice(file);
+        if (revision !== recognitionRevision || !props.open) return;
+        if (!invoiceDocuments.value.includes(document)) continue;
+
+        document.state = 'ready';
+        positions.push(
+          ...result.positions.map((position, index) => ({
+            documentId: document.id,
+            positionNumber: index + 1,
+            position
+          }))
+        );
+        if (result.skippedRows)
+          document.issue = `строк для проверки: ${result.skippedRows}.`;
+        else if (!result.positions.length)
+          document.issue = 'таблица товаров и услуг не найдена.';
+      } catch (error) {
+        document.state = 'error';
+        document.issue =
+          error instanceof Error
+            ? error.message
+            : 'Не удалось распознать документ';
+      }
+
+      if (revision !== recognitionRevision || !props.open) return;
+    }
+
+    const activeDocuments = new Set(
+      invoiceDocuments.value.map(document => document.id)
+    );
+    reviewInvoicePositions(
+      positions.filter(row => activeDocuments.has(row.documentId))
+    );
+    recognitionMessage.value = '';
+  } finally {
+    if (revision === recognitionRevision) recognizingInvoices.value = false;
+  }
+}
 
 /**
  * Обрабатывает очистку поставщика
  */
 const unmountClearProvider = (): void => {
   stateProvider.selectedProvider = null;
-  clearProviderTableData();
+  clearProviderTableData(true);
   resetFilters();
 };
 
@@ -887,7 +1604,8 @@ const handleChoseComings = (): void => {
  * Обрабатывает создания накладной
  */
 const handleCreateWaybill = async (): Promise<void> => {
-  if (!hasAccess.value) return showMessage('', 'Недостаточно прав', 'w');
+  if (createBlockReason.value)
+    return showMessage('', createBlockReason.value, 'w');
 
   state.loader = true;
 
@@ -1313,7 +2031,19 @@ const { startThisTour } = useTour(
   width: 1200px;
 }
 .modal-add-new-waybill_provider {
-  width: 940px;
+  width: min(935px, 100vw);
+}
+
+.modal-add-new-waybill_provider :deep(.base-title__title) {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal-add-new-waybill_provider :deep(.modal-right__button.button-yui-kit) {
+  justify-content: center;
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
 }
 
 .modal-add-new-waybill_metalloworking {
@@ -1331,16 +2061,92 @@ const { startThisTour } = useTour(
   gap: 15px;
 }
 
+.modal-add-new-waybill__recognition-result {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.modal-add-new-waybill__recognition-result ul {
+  max-height: 120px;
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+  overflow: auto;
+}
+
+.modal-add-new-waybill__documents-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.modal-add-new-waybill__invoice-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modal-add-new-waybill__invoice-file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--action-primary-bg, var(--text-brand));
+  color: var(--text-on-brand);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.modal-add-new-waybill__invoice-file-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-main-modal);
+  color: var(--text-brand);
+}
+
+.modal-add-new-waybill__invoice-loader {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.modal-add-new-waybill__invoice-loader :deep(.loader__area) {
+  /* Масштабируем штатную область анимации размером 65 × 65 px. */
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: scale(calc(24 / 65));
+  transform-origin: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-add-new-waybill__invoice-loader :deep(.loader__circle) {
+    animation: none;
+  }
+}
+
+.modal-add-new-waybill__remove-invoice-file {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .modal-add-new-waybill__provider-filter {
   height: 44px;
-}
-
-.modal-add-new-waybill__orders-block {
-  gap: 12px;
-}
-
-.modal-add-new-waybill__orders-empty {
-  color: var(--text-secondary-color);
 }
 
 .modal-add-new-waybill__provider-label {
@@ -1361,6 +2167,17 @@ const { startThisTour } = useTour(
 
 .modal-add-new-waybill__block:has(.scroll-wrapper__track_vertical) {
   padding: 15px 6px 15px 15px;
+}
+
+.modal-add-new-waybill__block.modal-add-new-waybill__orders-block {
+  padding: 9px;
+  background-color: var(--surface-main-modal);
+  border-color: var(--border-table);
+}
+
+.modal-add-new-waybill__block.modal-add-new-waybill__potential-block {
+  padding: 15px;
+  border-color: var(--border-table);
 }
 
 .modal-add-new-waybill__block-title {
@@ -1390,6 +2207,15 @@ const { startThisTour } = useTour(
 .modal-add-new-waybill__buttons {
   gap: 20px;
   justify-content: center;
+}
+
+.modal-add-new-waybill__buttons button:disabled {
+  pointer-events: none;
+}
+
+:global(.tooltip-yui-kit__hint.modal-add-new-waybill__create-hint) {
+  max-width: min(280px, 60vw);
+  white-space: normal;
 }
 
 button.modal-add-new-waybill__button {

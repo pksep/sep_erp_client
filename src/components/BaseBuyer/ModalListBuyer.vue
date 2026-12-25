@@ -12,10 +12,17 @@
         :data-testid="`${props.dataTestid}-Content-Title`"
         @unmount-support="startThisTour"
       >
-        <span data-tour-id="ModalListBuyer-Title">Компании</span>
+        <span data-tour-id="ModalListBuyer-Title">
+          {{
+            lockCompanyType && typeCompany === EnumCompanyType.provider
+              ? 'Поставщики'
+              : 'Компании'
+          }}
+        </span>
       </BaseTitle>
       <FilterType
         is="companyType"
+        v-if="!lockCompanyType"
         data-tour-id="ModalListBuyer-Filter-PoTipu-1"
         label="По типу:"
         placeholder="Тип:"
@@ -103,6 +110,7 @@ const props = withDefaults(
     defaultBuyer: ModelCompany | null;
     dataTestid: string;
     typeCompany: EnumCompanyType;
+    lockCompanyType?: boolean;
   }>(),
   {
     defaultBuyer: null,
@@ -120,8 +128,14 @@ const companyTable = useCompanyTable();
 
 const state = reactive({
   openModal: false,
-  selectedBuyer: null,
-  allBuyers: computed(() => companyTable.allCompanies),
+  selectedBuyer: null as ModelCompany | null,
+  allBuyers: computed(() =>
+    props.lockCompanyType
+      ? companyTable.allCompanies.filter(company =>
+          company.type?.includes(props.typeCompany)
+        )
+      : companyTable.allCompanies
+  ),
   allBuyersCount: computed(() => companyTable.allCompaniesCount),
   searchData: '',
   currentPage: 0,
@@ -137,7 +151,15 @@ const state = reactive({
   }
 });
 
-const selectBuyer = () => {
+/** Подтверждает компанию, подходящую для текущего выбора. */
+const selectBuyer = (): void => {
+  if (
+    !state.selectedBuyer ||
+    (props.lockCompanyType &&
+      !state.selectedBuyer.type?.includes(props.typeCompany))
+  )
+    return;
+
   emit('change', state.selectedBuyer);
   closeModal();
 };
@@ -172,6 +194,9 @@ const keySearch = async (key: string) => {
 const updateData = async () => {
   await companyTable.fetchAllCompaniesPagination({
     ...state.params,
+    filterByTypes: props.lockCompanyType
+      ? [props.typeCompany]
+      : state.params.filterByTypes,
     page: state.currentPage,
     searchString: state.searchString
   });
@@ -184,7 +209,11 @@ const paginationFetch = async () => {
 
 onMounted(async () => {
   await updateData();
-  state.selectedBuyer = props.defaultBuyer;
+  state.selectedBuyer =
+    !props.lockCompanyType ||
+    props.defaultBuyer?.type?.includes(props.typeCompany)
+      ? props.defaultBuyer
+      : null;
   state.openModal = true;
 });
 

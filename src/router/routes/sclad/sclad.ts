@@ -6,7 +6,10 @@ import { $tt } from '@/utils/translate';
 import rackRoute from '@/router/routes/rack/rack';
 import metalloworkingscladRoute from '@/router/routes/sclad/metalloworkingsclad/metalloworkingsclad';
 import assemblescladRoute from '@/router/routes/sclad/assemblesclad/assemblesclad';
-import { PRODUCTION_OPERATION_METALWORKING_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  PRODUCTION_OPERATION_METALWORKING_PERMISSIONS,
+  WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const scaldChildren: RouteRecordRaw[] = [
   {
@@ -239,6 +242,19 @@ const scaldChildren: RouteRecordRaw[] = [
       // Фильтр по статусу
       type: route.query.type
     })
+  },
+
+  {
+    path: 'purchase-requests',
+    name: 'material-purchase-requests',
+    component: () =>
+      import(
+        '@/views/Sclad/MaterialPurchaseRequests/MaterialPurchaseRequests.vue'
+      ),
+    meta: {
+      title: 'Заявки на закупку',
+      permission: WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create
+    }
   },
 
   {

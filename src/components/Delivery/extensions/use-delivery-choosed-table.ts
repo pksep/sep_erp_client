@@ -1,3 +1,4 @@
+import type { TMaterialPurchaseItem } from '@/api/interface/material-purchase-request.interface';
 import { IDeliveryItem } from '@/components/Delivery/interface';
 import { IOption } from '@/components/interface';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
@@ -23,7 +24,7 @@ const useDeliverChoosedTable = (defaultPlannedDate?: Ref<Date | null>) => {
   });
 
   const getDeliveryItem = (
-    item: TRecourceEntity & { myQuantity?: number }
+    item: (TRecourceEntity | TMaterialPurchaseItem) & { myQuantity?: number }
   ): IDeliveryItem => {
     let type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material;
 
@@ -121,7 +122,9 @@ const useDeliverChoosedTable = (defaultPlannedDate?: Ref<Date | null>) => {
    * Добавляет позицию в массив позиций
    * @param item
    */
-  const addDeliveryItem = (item: TRecourceEntity): void => {
+  const addDeliveryItem = (
+    item: (TRecourceEntity | TMaterialPurchaseItem) & { myQuantity?: number }
+  ): void => {
     const formated = getDeliveryItem(item);
 
     if (isUnique(formated)) state.items.push(formated);

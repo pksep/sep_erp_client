@@ -4,7 +4,14 @@ import { defineComponent, h } from 'vue';
 import { EnumEntityDeliveryItem, type ModelMaterial } from '@pksep/zod-shared';
 import type { IDeliveryItem } from '@/components/Delivery/interface';
 import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
+import {
+  compareMaterialPurchaseSuppliers,
+  getMaterialPurchaseAttachment
+} from '@/api/material-purchase-requests';
+import { ClientError } from '@pksep/reqi';
+import { useNotificationsStore } from '@/stores/notifications';
 
 const requests = vi.hoisted(() => ({
   fetchNewDeliveries: vi.fn().mockResolvedValue({ id: 33 }),
@@ -19,6 +26,17 @@ const requests = vi.hoisted(() => ({
 }));
 
 vi.mock('@/api/delivery', () => ({ default: () => requests }));
+vi.mock('@/api/material-purchase-requests', () => ({
+  getMaterialPurchaseAttachment: vi.fn(),
+  listMaterialPurchaseRequests: vi.fn(),
+  compareMaterialPurchaseSuppliers: vi.fn().mockResolvedValue({
+    materials: [],
+    suppliers: []
+  })
+}));
+vi.mock('@/stores/permissions', () => ({
+  usePermissionsStore: () => ({ canRequirement: () => true })
+}));
 
 vi.mock('@/stores/edizm', async () => {
   const { ref } = await import('vue');
@@ -30,13 +48,41 @@ vi.mock('@/stores/edizm', async () => {
           name: 'Quantitative units',
           edizm: [{ id: 1, short_name: 'pcs' }]
         }
-      ])
+      ]),
+      getAllTypeEdizm: vi.fn()
     })
   };
 });
 
 enableAutoUnmount(afterEach);
 beforeEach(() => vi.clearAllMocks());
+
+const supplierModalMountOptions = {
+  global: {
+    directives: { 'permission-disabled': () => {} },
+    stubs: {
+      TemplateItemModal: {
+        name: 'TemplateItemModal',
+        props: ['loader', 'isActionDisabled'],
+        template: '<main><slot name="title"/><slot/></main>'
+      },
+      BaseModal: {
+        props: ['open'],
+        template: '<section v-if="open"><slot/></section>'
+      },
+      FilterSelect: true,
+      RecourcesRepresintation: true,
+      DeliveryChoosedTable: true,
+      MaterialPurchaseRequestPicker: true,
+      ModalMaterialPurchaseRequest: true,
+      ModalMaterialInformation: true,
+      YCalendar: true,
+      YInput: true,
+      YInputNumber: true,
+      YButton: { template: '<button><slot/></button>' }
+    }
+  }
+};
 
 const OrderForm = defineComponent({
   setup: useDeliverySupplyForm,
@@ -63,6 +109,280 @@ const mountOptions = {
     directives: { 'permission-disabled': () => {} }
   }
 };
+
+it('прикрепляет заявки при открытии и из формы заказа, добавляя их количества', async (): Promise<void> => {
+  const material = {
+    id: 21,
+    name: 'Монитор',
+    ban: false,
+    units_measurement: [{ unitTypeId: 1, convertRate: 1, isBase: true }]
+  };
+  const summary = (id: number) => ({
+    id,
+    name: `Заявка №${id}`,
+    createdAt: '2026-12-22T09:00:00Z',
+    updatedAt: '2026-12-22T09:00:00Z',
+    materialIds: [21]
+  });
+  const firstAttachment = {
+    requests: [summary(1)],
+    materials: [{ ...material, quantity: 3 }]
+  };
+  let releaseAttachment: (() => void) | undefined;
+  vi.mocked(getMaterialPurchaseAttachment)
+    .mockImplementationOnce(() =>
+      new Promise<void>(resolve => {
+        releaseAttachment = resolve;
+      }).then(() => firstAttachment)
+    )
+    .mockRejectedValueOnce(new Error('Не удалось загрузить заявку'))
+    .mockResolvedValueOnce({
+      requests: [summary(2)],
+      materials: [{ ...material, quantity: 4 }]
+    })
+    .mockResolvedValueOnce(firstAttachment);
+
+  const wrapper = mount(ModalAddProviderOrderSupply, {
+    props: { open: true },
+    ...supplierModalMountOptions
+  });
+
+  const catalog = wrapper.getComponent({ name: 'RecourcesRepresintation' }).vm.$
+    .uid;
+  const attach = wrapper
+    .findAll('button')
+    .find(button => button.text() === 'Прикрепить заявку');
+  await attach?.trigger('click');
+  const picker = wrapper.getComponent({
+    name: 'MaterialPurchaseRequestPicker'
+  });
+  picker.vm.$emit('attach', [1]);
+  await wrapper.vm.$nextTick();
+  expect(picker.props('busy')).toBe(true);
+  expect(
+    wrapper.getComponent({ name: 'TemplateItemModal' }).props('loader')
+  ).toBe(false);
+  releaseAttachment?.();
+  await flushPromises();
+
+  expect(
+    wrapper.getComponent({ name: 'RecourcesRepresintation' }).vm.$.uid
+  ).toBe(catalog);
+  expect(
+    wrapper
+      .getComponent({ name: 'MaterialPurchaseRequestPicker' })
+      .props('open')
+  ).toBe(false);
+  const table = wrapper.getComponent({ name: 'SupplierOrderDistribution' });
+  expect(table.props('items')).toMatchObject([{ entityId: 21, quantity: 3 }]);
+  expect(
+    wrapper.get('[data-testid="SupplierOrder-AttachedRequests"]').text()
+  ).toContain('Заявка №1');
+  await attach?.trigger('click');
+  wrapper
+    .getComponent({ name: 'MaterialPurchaseRequestPicker' })
+    .vm.$emit('attach', [1, 2]);
+  await flushPromises();
+  const retryPicker = wrapper.getComponent({
+    name: 'MaterialPurchaseRequestPicker'
+  });
+  expect(retryPicker.props('attachmentError')).toBe(
+    'Не удалось загрузить заявку'
+  );
+  expect(table.props('items')).toMatchObject([{ entityId: 21, quantity: 3 }]);
+  retryPicker.vm.$emit('attach', [1, 2]);
+  await flushPromises();
+
+  expect(getMaterialPurchaseAttachment).toHaveBeenNthCalledWith(3, [2]);
+  expect(table.props('items')).toMatchObject([{ entityId: 21, quantity: 7 }]);
+  expect(
+    wrapper
+      .findAll('[data-testid="SupplierOrder-AttachedRequests"] button.link')
+      .map(item => item.text())
+  ).toEqual(['Заявка №1', 'Заявка №2']);
+
+  await wrapper.setProps({ open: false, purchaseRequestIds: [1] });
+  await wrapper.setProps({ open: true });
+  await flushPromises();
+  expect(getMaterialPurchaseAttachment).toHaveBeenNthCalledWith(4, [1]);
+  expect(
+    wrapper.getComponent({ name: 'SupplierOrderDistribution' }).props('items')
+  ).toMatchObject([{ entityId: 21, quantity: 3 }]);
+});
+
+it('показывает действия с заявками только на вкладке материалов и без позиций других типов', async (): Promise<void> => {
+  const wrapper = mount(ModalAddProviderOrderSupply, {
+    props: { open: true },
+    ...supplierModalMountOptions
+  });
+  const catalog = wrapper.getComponent({ name: 'RecourcesRepresintation' });
+  const attached = (): boolean =>
+    wrapper.findComponent({ name: 'SupplierOrderAttachedRequests' }).exists();
+
+  expect(attached()).toBe(true);
+  expect(
+    wrapper.findComponent({ name: 'SupplierOrderDistribution' }).exists()
+  ).toBe(true);
+  catalog.vm.$emit(
+    'unmount-change-entity-type',
+    EnumEntityDeliveryItem.instrument
+  );
+  await wrapper.vm.$nextTick();
+  expect(attached()).toBe(false);
+  expect(
+    wrapper.findComponent({ name: 'SupplierOrderDistribution' }).exists()
+  ).toBe(false);
+
+  catalog.vm.$emit('unmount-select', {
+    id: 45,
+    name: 'Инструмент',
+    pInstrumentId: 1
+  });
+  await wrapper.vm.$nextTick();
+  await wrapper.get('button[data-testid$="-ButtonChoose"]').trigger('click');
+  await flushPromises();
+  expect(
+    wrapper.getComponent(DeliveryChoosedTable).props('items')
+  ).toMatchObject([{ entityId: 45, type: EnumEntityDeliveryItem.instrument }]);
+
+  catalog.vm.$emit(
+    'unmount-change-entity-type',
+    EnumEntityDeliveryItem.material
+  );
+  await wrapper.vm.$nextTick();
+  expect(attached()).toBe(false);
+  expect(getMaterialPurchaseAttachment).not.toHaveBeenCalled();
+
+  wrapper
+    .getComponent(DeliveryChoosedTable)
+    .vm.$emit('unmount-delete-item', [45, EnumEntityDeliveryItem.instrument]);
+  catalog.vm.$emit(
+    'unmount-change-entity-type',
+    EnumEntityDeliveryItem.material
+  );
+  await wrapper.vm.$nextTick();
+  expect(attached()).toBe(true);
+  catalog.vm.$emit('unmount-select', {
+    id: 21,
+    name: 'Монитор',
+    units_measurement: [{ unitTypeId: 1, convertRate: 1, isBase: true }]
+  });
+  await wrapper.vm.$nextTick();
+  await wrapper.get('button[data-testid$="-ButtonChoose"]').trigger('click');
+  await flushPromises();
+  expect(
+    wrapper.getComponent({ name: 'SupplierOrderDistribution' }).props('items')
+  ).toMatchObject([{ entityId: 21, type: EnumEntityDeliveryItem.material }]);
+  expect(catalog.props('disableEntityTypeSwitch')).toBe(true);
+  expect(compareMaterialPurchaseSuppliers).toHaveBeenLastCalledWith([21]);
+});
+
+it('сохраняет отдельные заказы с нужными заявками и повторяет только отклонённый заказ', async (): Promise<void> => {
+  const materials = [21, 22].map(id => ({
+    id,
+    name: `Материал ${id}`,
+    ban: false,
+    quantity: id === 21 ? 3 : 4,
+    units_measurement: [{ unitTypeId: 1, convertRate: 1, isBase: true }]
+  }));
+  vi.mocked(getMaterialPurchaseAttachment).mockResolvedValueOnce({
+    materials,
+    requests: materials.map(({ id }) => ({
+      id: id + 100,
+      name: `Заявка ${id}`,
+      createdAt: '2026-12-22T09:00:00Z',
+      updatedAt: '2026-12-22T09:00:00Z',
+      materialIds: [id]
+    }))
+  });
+  vi.mocked(compareMaterialPurchaseSuppliers).mockResolvedValue({
+    materials,
+    suppliers: [
+      { materialId: 21, companyId: 7, companyName: 'Альфа', unitPrice: 12.35 },
+      { materialId: 22, companyId: 8, companyName: 'Бета', unitPrice: 10 }
+    ]
+  });
+  requests.fetchNewDeliveries
+    .mockResolvedValueOnce({ id: 33, number_order: '33' })
+    .mockRejectedValueOnce(new ClientError(400, 'Исправьте реквизиты'))
+    .mockResolvedValueOnce({ id: 34, number_order: '34' });
+  const wrapper = mount(ModalAddProviderOrderSupply, {
+    props: { open: true, purchaseRequestIds: [121, 122] },
+    ...supplierModalMountOptions
+  });
+  await flushPromises();
+  const distribution = wrapper.getComponent({
+    name: 'SupplierOrderDistribution'
+  });
+  const form = wrapper.getComponent({ name: 'TemplateItemModal' });
+  distribution.vm.$emit('assign', 21, { id: 7, name: 'Альфа' });
+  distribution.vm.$emit('assign', 22, { id: 8, name: 'Бета' });
+  distribution.vm.$emit('set-account', 7, 'А-1');
+  await flushPromises();
+
+  form.vm.$emit('unmount-save');
+  await flushPromises();
+  expect(useNotificationsStore().getUserActionNotified).toContainEqual(
+    expect.objectContaining({
+      message: 'Бета — укажите номер счёта.',
+      type: 'w'
+    })
+  );
+  expect(wrapper.text()).not.toContain('укажите номер счёта');
+  expect(requests.fetchNewDeliveries).not.toHaveBeenCalled();
+
+  distribution.vm.$emit('set-account', 8, 'Б-2');
+  distribution.vm.$emit('set-nds', 8, 10);
+  await flushPromises();
+
+  form.vm.$emit('unmount-save');
+  await flushPromises();
+  expect(wrapper.emitted('unmount-create')).toEqual([
+    [{ id: 33, number_order: '33' }]
+  ]);
+  expect(wrapper.emitted('unmount-close')).toBeUndefined();
+  expect(requests.fetchNewDeliveries).toHaveBeenNthCalledWith(
+    1,
+    expect.objectContaining({
+      companyId: 7,
+      count: 44.46,
+      numberCheck: 'А-1',
+      materialPurchaseRequestIds: [121],
+      positions: [
+        expect.objectContaining({ materialId: 21, orderedQuantity: 3 })
+      ]
+    })
+  );
+  expect(requests.fetchNewDeliveries).toHaveBeenNthCalledWith(
+    2,
+    expect.objectContaining({
+      companyId: 8,
+      count: 44,
+      nds: 10,
+      numberCheck: 'Б-2',
+      materialPurchaseRequestIds: [122],
+      positions: [
+        expect.objectContaining({ materialId: 22, orderedQuantity: 4 })
+      ]
+    })
+  );
+
+  distribution.vm.$emit('set-account', 8, 'Б-3');
+  await flushPromises();
+  form.vm.$emit('unmount-save');
+  await flushPromises();
+  expect(requests.fetchNewDeliveries).toHaveBeenCalledTimes(3);
+  expect(requests.fetchNewDeliveries).toHaveBeenNthCalledWith(
+    3,
+    expect.objectContaining({
+      companyId: 8,
+      numberCheck: 'Б-3',
+      materialPurchaseRequestIds: [122]
+    })
+  );
+  expect(wrapper.emitted('unmount-create')).toHaveLength(2);
+  expect(wrapper.emitted('unmount-close')).toHaveLength(1);
+});
 
 describe('Суммы при создании заказа поставщика', () => {
   it('подставляет сохранённую себестоимость из каталога и списка дефицита', async (): Promise<void> => {

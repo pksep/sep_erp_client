@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
 import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
+import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder.vue';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import { modalAddProviderOrderSupplyTour } from '@/components/Sclad/OrderSuppliers/modal-add-provider-order-supply.tour';
+import { useEdizmStore } from '@/stores/edizm';
+import { usePermissionsStore } from '@/stores/permissions';
 import { deficitmaterialTour } from '@/views/Sclad/DeficitMaterial/deficit-material.tour';
 import type { TMaterialTablePagination } from '@/extensions/interface/material-table';
 
@@ -24,9 +28,9 @@ const calls = vi.hoisted(() => ({
     .fn()
     .mockImplementation(async (dto: TMaterialTablePagination) => {
       const rows = [
-        { id: 1, name: 'Материал 1' },
-        { id: 2, name: 'Материал 2' },
-        { id: 3, name: 'Материал 3' },
+        { id: 1, name: 'Материал 1', quantity: 12, deficit: -4 },
+        { id: 2, name: 'Материал 2', quantity: 0, deficit: -2 },
+        { id: 3, name: 'Материал 3', quantity: 0, deficit: 0 },
         { id: 70, name: 'Уже выбран' }
       ].filter(
         item =>
@@ -62,6 +66,114 @@ beforeEach((): void => {
 });
 
 describe('База сущностей в режиме материалов', () => {
+  it('открывает разные каталоги из двух карточек заказа поставщику', async (): Promise<void> => {
+    vi.spyOn(useEdizmStore(), 'getAllTypeEdizm').mockResolvedValue([]);
+    usePermissionsStore().$patch({
+      _available: true,
+      _permissionKeys: ['warehouse.supplier-orders:create']
+    });
+
+    const wrapper = mount(ModalAddOrder, {
+      props: { open: true },
+      global: {
+        mocks: { $t: (key: string) => key },
+        directives: { 'permission-disabled': () => {} },
+        stubs: {
+          BaseModal: { template: '<main><slot/></main>' },
+          TemplateItemModal: {
+            props: ['open'],
+            template:
+              '<section v-if="open"><slot name="title"/><slot/></section>'
+          },
+          ModalAddStockOrderSupply: true,
+          ModalEquipment: true,
+          ModalInventary: true,
+          ModalInstrumentInformation: true,
+          ModalMaterialInformation: true
+        }
+      }
+    });
+
+    const card = wrapper.get(
+      '[data-testid="ModalAddOrder-Content-ProviderCard"]'
+    );
+    expect(card.text()).toBe('Поставщик');
+    expect(wrapper.findAll('.modal-create-order-supliers__card')).toHaveLength(
+      5
+    );
+    await card.trigger('click');
+    await flushPromises();
+
+    const switches = wrapper.get(
+      '[data-tour-id="RecourcesRepresintation-TypesEntity"]'
+    );
+    expect(switches.findAll('li').map(item => item.text())).toEqual([
+      'Инструмент',
+      'Оборудование',
+      'Техника и инвентарь'
+    ]);
+    expect(switches.get('.switch-yui-kit-active').text()).toBe('Инструмент');
+    expect(
+      wrapper.find('[data-tour-id="SupplierOrder-Distribution"]').exists()
+    ).toBe(false);
+    expect(
+      wrapper.find('[data-tour-id="SupplierOrder-AttachRequest"]').exists()
+    ).toBe(false);
+    expect(calls.fetchMaterialPagination).not.toHaveBeenCalled();
+
+    const form = wrapper.getComponent(ModalAddProviderOrderSupply);
+    form.vm.$emit('unmount-close');
+    form.vm.$emit('unmount-end-animation');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="ModalAddOrder-Content-MaterialProviderCard"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(
+      wrapper
+        .find('[data-tour-id="RecourcesRepresintation-TypesEntity"]')
+        .exists()
+    ).toBe(false);
+    expect(
+      wrapper
+        .get('[data-tour-id="RecourcesRepresintation-MaterialTypes"]')
+        .findAll('li')
+    ).toHaveLength(4);
+    expect(
+      wrapper.get('[data-tour-id="SupplierOrder-Distribution"]').exists()
+    ).toBe(true);
+    expect(
+      wrapper.get('[data-tour-id="SupplierOrder-AttachRequest"]').exists()
+    ).toBe(true);
+    const stock = wrapper.get(
+      '[data-testid$="Table-Entity-Row-1-MaterialStock"]'
+    );
+    expect(stock.attributes('aria-label')).toBe(
+      'Остаток на складе 12, дефицит -4'
+    );
+    expect(stock.get('.resources-table__count-total').classes()).toContain(
+      'green-yui-kit'
+    );
+    expect(stock.get('.resources-table__count-deficit').classes()).toContain(
+      'red-yui-kit'
+    );
+    expect(
+      wrapper
+        .get('[data-testid$="Table-Entity-Row-3-MaterialStock"]')
+        .text()
+        .replace(/\s/g, '')
+    ).toBe('0/0');
+
+    await stock.trigger('focus');
+    const tooltip = document.body.querySelector(
+      '.tooltip-yui-kit__hint[data-testid$="Table-Entity-Row-1-MaterialStockTooltip"]'
+    );
+    expect(tooltip?.textContent).toBe('Остаток на складе: 12\nДефицит: -4');
+    await stock.trigger('blur');
+    expect(calls.fetchMaterialPagination).toHaveBeenCalled();
+  });
+
   it('по умолчанию показывает все доступные материалы и сверяет фильтр со счётчиком подтипа', async (): Promise<void> => {
     const wrapper = mount(RecourcesRepresintation, {
       attrs: { 'data-tour-id': 'ModalAddProviderOrderSupply-Main' },
@@ -95,6 +207,9 @@ describe('База сущностей в режиме материалов', () 
     ).toBe('Показывать дефицитные');
     expect(checkbox.element.checked).toBe(false);
     expect(resultRows()).toHaveLength(3);
+    expect(wrapper.find('[data-testid$="-MaterialStock"]').exists()).toBe(
+      false
+    );
     const counts = subtype.get('.resources-table__counts');
     expect(counts.text().replace(/\s/g, '')).toBe('3/2');
     expect(counts.get('.resources-table__count-total').classes()).toContain(
@@ -170,6 +285,16 @@ describe('База сущностей в режиме материалов', () 
     await flushPromises();
     expect(resultRows()).toHaveLength(3);
 
+    const materialLoads = calls.fetchMaterialPagination.mock.calls.length;
+    await wrapper.setProps({ switchesType: [EnumEntityDeliveryItem.material] });
+    await flushPromises();
+    expect(resultRows()).toHaveLength(3);
+    expect(calls.fetchMaterialPagination).toHaveBeenCalledTimes(materialLoads);
+    expect(
+      wrapper.get('[data-testid="Catalog-SwitchTypesEntity"]').text()
+    ).toBe('Материалы');
+    await wrapper.setProps({ switchesType: undefined });
+
     await wrapper
       .get('[data-testid="Catalog-SwitchTypesEntity-Item1"]')
       .trigger('click');
@@ -181,6 +306,12 @@ describe('База сущностей в режиме материалов', () 
     expect(
       wrapper.element.querySelector(countsStep!.attachTo.element)
     ).toBeNull();
+
+    await wrapper.setProps({ switchesType: [EnumEntityDeliveryItem.material] });
+    await flushPromises();
+    expect(wrapper.get('[data-testid="Catalog-DeficitOnly"]').exists()).toBe(
+      true
+    );
   });
 
   it('показывает счётчики типов и подтипов в двухколоночном режиме страницы дефицита', async (): Promise<void> => {

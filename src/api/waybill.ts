@@ -1,4 +1,8 @@
+import { ApiFetchError } from '@/utils/api/error-interceptor';
 import serverApi from '@/utils/api/server-api';
+import { API_ERROR_MESSAGES } from '@/utils/constants/api-error-messages';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { isHttpError } from '@pksep/reqi';
 import {
   CreateWaybillDtoZodType,
   IPaginationReturnData,
@@ -8,6 +12,7 @@ import {
   UpdateWaybillDto
 } from '@pksep/zod-shared';
 import type {
+  ISupplierInvoiceRecognition,
   IWaybillApi,
   IWaybillByStockOrder,
   IWaybillPaginationRequest
@@ -100,6 +105,61 @@ const useWaybill = (): IWaybillApi => {
     return result;
   };
 
+  /** Распознаёт один документ для заполнения черновика прихода. */
+  const recognizeSupplierInvoice = async (
+    document: File
+  ): Promise<ISupplierInvoiceRecognition> => {
+    const data = new FormData();
+    data.append('document', document);
+
+    const result = await serverApi
+      .post<ISupplierInvoiceRecognition>(
+        '/waybill/recognize-supplier-invoice',
+        data,
+        {
+          parsed: true
+        }
+      )
+      .catch((error: unknown): never => {
+        if (isAbortError(error)) throw error;
+
+        // POST передаёт файл для анализа, поэтому потеря ответа допускает повтор.
+        let message = 'Не удалось распознать документ. Попробуйте ещё раз.';
+        if (error instanceof ApiFetchError) {
+          message = API_ERROR_MESSAGES.NETWORK_ERROR;
+        } else if (isHttpError(error)) {
+          switch (error.status) {
+            case 408:
+            case 504:
+              message =
+                'Истекло время ожидания распознавания. Попробуйте ещё раз.';
+              break;
+            case 413:
+              message =
+                'Файл слишком большой для распознавания. Выберите файл меньшего размера.';
+              break;
+            case 503:
+              message = 'Распознавание временно недоступно. Попробуйте позже.';
+              break;
+            default:
+              if (error.status < 500) throw error;
+          }
+        }
+
+        throw new Error(message, { cause: error });
+      });
+    if (
+      typeof result !== 'object' ||
+      result === null ||
+      !('positions' in result) ||
+      !Array.isArray(result.positions)
+    ) {
+      throw new TypeError('Не удалось получить позиции из документа');
+    }
+
+    return result;
+  };
+
   // Публикуем методы для существующих потребителей API.
   return {
     fetchWaybills,
@@ -107,7 +167,8 @@ const useWaybill = (): IWaybillApi => {
     fetchWaybillById,
     createWaybill,
     updateWaybill,
-    fetchLastWaybill
+    fetchLastWaybill,
+    recognizeSupplierInvoice
   };
 };
 

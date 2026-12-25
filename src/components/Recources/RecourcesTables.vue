@@ -50,6 +50,9 @@
       :is-paginating="isEntityPaginating"
       :items="entityItems"
       :selected-id="props.selectedEntityId"
+      :show-material-stock="
+        showMaterialStock && type === EnumEntityDeliveryItem.material
+      "
       :type
       @unmount-doublt-click="unmountDoubleClick"
       @unmount-refresh="unmountRefresh(EnumRecourceTable.entity)"

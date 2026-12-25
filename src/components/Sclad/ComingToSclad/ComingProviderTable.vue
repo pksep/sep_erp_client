@@ -2,6 +2,7 @@
   <YTable
     class="coming-provider-table"
     data-tour-id="ComingProviderTable-Main"
+    :class="{ 'coming-provider-table_empty': !state.items.length }"
     :data-testid
     @unmount-scroll="unmountScroll"
   >
@@ -43,7 +44,7 @@
           data-tour-id="ComingProviderTable-Column-Izobrazhenie-3"
           :data-testid="`${dataTestid}-HeadRow-ThImage`"
         >
-          Изображение
+          Изобра&shy;жение
         </YTableTh>
 
         <YTableTh
@@ -99,6 +100,7 @@
       <YSearch
         class="coming-provider-table__search"
         data-tour-id="ComingProviderTable-Filter-PoiskPoNaimenovaniyu-1"
+        height="40px"
         placeholder="Поиск по наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"
@@ -481,6 +483,16 @@ onUnmounted(() => {
 .coming-provider-table {
   max-height: 532px;
   overflow-y: auto;
+}
+
+.coming-provider-table__search {
+  max-width: 475px;
+}
+
+.coming-provider-table_empty:not(:focus-within) {
+  /* YTable резервирует высоту для истории поиска при монтировании. */
+  --scroll-wrapper-min-height: 0px !important;
+  min-height: 0 !important;
 }
 
 th.coming-provider-table__th {

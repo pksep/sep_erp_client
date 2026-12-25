@@ -1,5 +1,9 @@
 <template>
-  <YTable class="deliveries-by-company-table" :data-testid="props.dataTestid">
+  <YTable
+    class="deliveries-by-company-table"
+    :class="{ 'deliveries-by-company-table_empty': !props.deliveries.length }"
+    :data-testid="props.dataTestid"
+  >
     <template #head>
       <YHeadTableRow class="deliveries-by-company-table__head-row">
         <YTableTh
@@ -16,13 +20,13 @@
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_date-create"
           data-tour-id="DeliveriesByCompanyTable-Column-DataSozdaniya-3"
         >
-          Дата создания
+          Дата создания заказа
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_number-check"
           data-tour-id="DeliveriesByCompanyTable-Column-SchetaIData-4"
         >
-          № Счёта и дата
+          № счёта и дата
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_sum"
@@ -48,8 +52,10 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
+        class="deliveries-by-company-table__search"
         data-tour-id="DeliveriesByCompanyTable-Filter-PoiskPoNomeruZakazaIMaterialu-1"
-        placeholder="Поиск по номеру заказа и материалу"
+        height="40px"
+        placeholder="Поиск по обозначению, наименованию и номеру заказа"
         show-history
       />
     </template>
@@ -198,6 +204,16 @@ watch(
 .deliveries-by-company-table {
   max-height: 345px;
   overflow-y: auto;
+}
+
+.deliveries-by-company-table__search {
+  max-width: 471px;
+}
+
+.deliveries-by-company-table_empty:not(:focus-within) {
+  /* YTable резервирует высоту для истории поиска при монтировании. */
+  --scroll-wrapper-min-height: 0px !important;
+  min-height: 0 !important;
 }
 
 th.deliveries-by-company-table__th {

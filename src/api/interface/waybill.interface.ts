@@ -26,6 +26,18 @@ export interface IWaybillByStockOrder extends ModelWaybill {
   product?: IWaybillByStockOrderProduct[];
 }
 
+export interface ISupplierInvoicePosition {
+  name: string;
+  quantity: number;
+  unit: string | null;
+  amountWithoutVat: number;
+}
+
+export interface ISupplierInvoiceRecognition {
+  positions: ISupplierInvoicePosition[];
+  skippedRows: number;
+}
+
 /** Контракт существующих серверных маршрутов накладных. */
 export interface IWaybillApi {
   fetchWaybills(
@@ -39,4 +51,7 @@ export interface IWaybillApi {
   createWaybill(dto: CreateWaybillDtoZodType): Promise<ModelWaybill | null>;
   updateWaybill(dto: UpdateWaybillDto): Promise<ModelWaybill>;
   fetchLastWaybill(): Promise<ModelWaybill | null>;
+  recognizeSupplierInvoice(
+    document: File
+  ): Promise<ISupplierInvoiceRecognition>;
 }

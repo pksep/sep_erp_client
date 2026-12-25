@@ -113,6 +113,7 @@ export default {
     movement: 'Movement of products, assemblies, parts',
     materialdeficit: 'Material deficit',
     balancesInStock: 'Material balances in stock',
+    materialPurchaseRequests: 'Purchase requests',
     suppliers: 'Ordered from suppliers',
     transit: 'Ordered / in transit',
     shipped: 'Shipped orders',

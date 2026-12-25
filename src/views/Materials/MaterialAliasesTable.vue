@@ -108,58 +108,52 @@
 import { computed, ref, watch } from 'vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import type { IMaterialAlias } from '@/api/interface/interface';
-import { useMaterialStore } from '@/stores/material';
 import IconButton from '@/UI/Button/IconButton.vue';
 
 const props = defineProps<{
-  aliases: IMaterialAlias[];
   materialId: number | null;
 }>();
 
-const materialStore = useMaterialStore();
+const aliases = defineModel<IMaterialAlias[]>('aliases', { required: true });
 const isDeleteModalOpen = ref(false);
 const deleteMaterialAliasId = ref<number | null>(null);
 const deleteMaterialAliasName = ref('');
 
 const defaultMaterialAliasId = computed<number | null>({
   get: () =>
-    props.aliases.find(materialAlias => materialAlias.default)?.id ?? null,
+    aliases.value.find(materialAlias => materialAlias.default)?.id ?? null,
   set: value => {
     if (!value) return;
 
-    materialStore.setMaterialAliases(
-      props.aliases.map(materialAlias => ({
-        ...materialAlias,
-        default: materialAlias.id === value
-      }))
-    );
+    aliases.value = aliases.value.map(materialAlias => ({
+      ...materialAlias,
+      default: materialAlias.id === value
+    }));
   }
 });
 
 watch(
-  () => [props.materialId, props.aliases.length, defaultMaterialAliasId.value],
+  () => [props.materialId, aliases.value.length, defaultMaterialAliasId.value],
   () => {
     if (props.materialId) return;
 
-    if (!props.aliases.length) {
-      materialStore.setMaterialAliases([
+    if (!aliases.value.length) {
+      aliases.value = [
         {
           id: -Date.now(),
           material_id: 0,
           alias: '',
           default: true
         }
-      ]);
+      ];
       return;
     }
 
     if (!defaultMaterialAliasId.value) {
-      materialStore.setMaterialAliases(
-        props.aliases.map((materialAlias, index) => ({
-          ...materialAlias,
-          default: index === 0
-        }))
-      );
+      aliases.value = aliases.value.map((materialAlias, index) => ({
+        ...materialAlias,
+        default: index === 0
+      }));
     }
   },
   {
@@ -168,22 +162,24 @@ watch(
 );
 
 const addMaterialAlias = () => {
-  materialStore.setMaterialAliases([
-    ...props.aliases,
+  aliases.value = [
+    ...aliases.value,
     {
       id: -Date.now(),
       material_id: props.materialId || 0,
       alias: '',
       default: false
     }
-  ]);
+  ];
 };
 
 const handleOpenDeleteModal = (materialAlias: IMaterialAlias) => {
   if (materialAlias.default) return;
 
   if (materialAlias.id < 0) {
-    materialStore.removeMaterialAliasLocal(materialAlias.id);
+    aliases.value = aliases.value.filter(
+      alias => alias.id !== materialAlias.id
+    );
     return;
   }
 
@@ -204,7 +200,9 @@ const handleConfirmDeleteModal = () => {
     return;
   }
 
-  materialStore.removeMaterialAliasLocal(deleteMaterialAliasId.value);
+  aliases.value = aliases.value.filter(
+    alias => alias.id !== deleteMaterialAliasId.value
+  );
 
   handleCloseDeleteModal();
 };

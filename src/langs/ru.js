@@ -185,6 +185,7 @@ export default {
     movement: 'Движение Изд. Сб. Д',
     materialdeficit: 'Дефицит материалов',
     balancesInStock: 'Остатки материалов на складе',
+    materialPurchaseRequests: 'Заявки на закупку',
     suppliers: 'Заказаны у поставщиков',
     transit: 'Заказано/ В пути',
     shipped: 'Отгруженные заказы',

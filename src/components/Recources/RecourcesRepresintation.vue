@@ -1,11 +1,12 @@
 <template>
   <div class="recources-represintation" :data-testid="`${props.dataTestid}`">
     <YSwitch
+      v-if="!props.hideEntityTypeSwitch"
       class="recources-represintation__switch"
       data-tour-id="RecourcesRepresintation-TypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
-      :default-value="selectedType"
-      :disabled="isDisabledFilter"
+      :default-value="selectedType ?? selectedEntityLabel"
+      :disabled="isDisabledFilter || props.disableEntityTypeSwitch"
       :items="switchTypesEntity"
       :theme="type"
       @change="unmountSwitchEntityType"
@@ -71,6 +72,7 @@
       :selected-entity-id="stateEntity.selectedId"
       :selected-subtype-id="selectedSubtypeId"
       :selected-type-id="selectedTypeId"
+      :show-material-stock
       :subtype-items="stateSubtype.items"
       :type="stateRecourcesTable.type"
       :type-items="stateType.items"
@@ -127,6 +129,7 @@ const {
   stateType,
   stateEntity,
   switchTypesEntity,
+  selectedEntityLabel,
   switchMaterialTypes,
   switchInstrumentTypes,
   unmountSwitchEntity,
@@ -143,7 +146,7 @@ const {
   unmountSearchEntity
 } = useRecourcesTables(
   {
-    switches: props.switchesType,
+    switches: () => props.switchesType,
     filters: {
       selectedTypeId: props.selectedTypeId,
       excludedMaterialIds: () => props.hidenIds

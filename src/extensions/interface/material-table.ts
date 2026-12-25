@@ -21,6 +21,7 @@ export type TMaterialTypeWithCounts = ModelTypeMaterial & {
 
 export type TMaterialSubtypeWithCounts = ModelSubtypeMaterial & {
   materialCounts?: IMaterialCatalogCounts;
+  typeMaterials?: Pick<ModelTypeMaterial, 'id'>[];
 };
 
 export interface IMaterialTable {

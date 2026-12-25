@@ -440,6 +440,92 @@ export const modalAddNewWaybillTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-Recognize"]'
+    },
+    content: {
+      title: 'Распознать файл',
+      description:
+        'Извлекает строки из документов поставщика и показывает варианты материалов для каждой строки. Распознавание доступно до выбора заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-AddDraftMaterial"]'
+    },
+    content: {
+      title: 'Добавить материал',
+      description:
+        'Открывает каталог материалов. Выбранные материалы добавляются в черновик прихода и сопоставляются с позициями после выбора заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddNewWaybill-RecognizedPositions"]'
+    },
+    content: {
+      title: 'Документы',
+      description:
+        'Показывает загруженные документы и распознанные строки. Удаление файла убирает его неподтверждённые строки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="SupplierInvoiceReview-DocumentName"]'
+    },
+    content: {
+      title: 'Наименование в документе',
+      description: 'Наименование товара, распознанное в документе поставщика.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Quantity"]' },
+    content: {
+      title: 'Количество',
+      description: 'Количество и единица измерения по документу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Amount"]' },
+    content: {
+      title: 'Сумма без НДС, руб.',
+      description: 'Сумма за всё количество в строке без НДС.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Material"]' },
+    content: {
+      title: 'Материал в каталоге',
+      description:
+        'Показывает подходящие материалы из заказа и каталога. Название открывает карточку. Значок с плюсом переносит материал, количество и сумму в выбранные позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Catalog"]' },
+    content: {
+      title: 'Выбрать из каталога',
+      description:
+        'Открывает общий каталог для выбора материала к строке документа.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Create"]' },
+    content: {
+      title: 'Создать новый материал',
+      description:
+        'Открывает карточку с наименованием из документа. После сохранения материал добавляется в выбранные позиции прихода.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="SupplierInvoiceReview-Skip"]' },
+    content: {
+      title: 'Удалить распознанную строку',
+      description: 'Убирает строку документа из списка распознанных позиций.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalAddNewWaybill-Main"] [data-tour-id="ModalAddNewWaybill-SelectedPositions"]'
     },
     content: {

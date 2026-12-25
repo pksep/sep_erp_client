@@ -60,14 +60,19 @@ export interface IRecourceItem {
   id: number;
   name: string;
   materialCounts?: IMaterialCatalogCounts;
+  quantity?: number;
+  deficit?: number;
 }
 
 export interface IRecourcesRepresintationProps extends IDataTestidProp {
   hidenIds?: number[];
+  showMaterialStock?: boolean;
   // Показывать ли таблицу сущностей
   isShowEntity?: boolean;
   type?: 'default' | 'contrast';
   switchesType?: EnumEntityDeliveryItem[];
+  hideEntityTypeSwitch?: boolean;
+  disableEntityTypeSwitch?: boolean;
   selectedType?: string;
   selectedSubtype?: string;
   selectedTypeId?: number;
@@ -87,6 +92,7 @@ export interface IRecourcesRepresintationEmit {
 
 export interface IRecourcesTablesProps extends IDataTestidProp {
   type: EnumEntityDeliveryItem;
+  showMaterialStock?: boolean;
   instance?: InstansMaterial | InstansTypeInstrument;
   isTypeLoading?: boolean;
   isSubtypeLoading?: boolean;
@@ -120,6 +126,7 @@ export interface IRecourcesTableProps<T extends { id: number; name: string }>
     ITableLoadProps {
   headerTitle: string;
   isFetchError?: boolean;
+  showMaterialStock?: boolean;
   items: T[];
   type?: EnumEntityDeliveryItem;
   instance?: InstansMaterial | InstansTypeInstrument;

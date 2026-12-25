@@ -3,6 +3,7 @@ import type { TCreateDeliveryPosition } from '@/api/interface/delivery.interface
 import useDeliverChoosedTable from '@/components/Delivery/extensions/use-delivery-choosed-table';
 import { IDeliveryItem } from '@/components/Delivery/interface';
 import type { IUseDeliverySupplyFormOptions } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import type { ISupplierOrderGroup } from '@/components/Sclad/OrderSuppliers/interfaces/supplier-order-distribution';
 import useCalendar from '@/extensions/use-calendar';
 import { useEdizmStore } from '@/stores/edizm';
 import { showMessage } from '@/utils';
@@ -34,6 +35,7 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
   const {
     state: stateDilveryTable,
     addDeliveryItem,
+    getDeliveryItem,
     deleteDeliveryItem,
     replacementDeliveryItem
   } = useDeliverChoosedTable(date);
@@ -109,12 +111,15 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
   );
 
   /** Сумма материала считается по цене за штуку с учётом ЕИ позиции. */
-  const getItemSum = (item: IDeliveryItem): number => {
+  const getItemSum = (item: IDeliveryItem, supplierPrice?: number): number => {
     if (item.type !== EnumEntityDeliveryItem.material || item.sumOverridden)
       return item.sum;
 
     const unitPriceCents = Math.round(
-      (priceByMaterial.value.get(item.entityId) ?? item.costPrice ?? 0) * 100
+      (supplierPrice ??
+        priceByMaterial.value.get(item.entityId) ??
+        item.costPrice ??
+        0) * 100
     );
     const rate = calculateByMeasurementRate(
       item.unitsMeasurement ?? [],
@@ -126,18 +131,26 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     return (unitPriceCents * quantityInPieces) / 100;
   };
 
-  const totalAmount = computed(() => {
-    const subtotal = stateDilveryTable.items.reduce(
-      (cents, item) => cents + BigInt(Math.round(getItemSum(item) * 100)),
+  /** Суммирует один заказ и округляет НДС по правилам сервера. */
+  const getTotalAmount = (
+    items: IDeliveryItem[],
+    nds: number,
+    getSum: (item: IDeliveryItem) => number
+  ): number => {
+    const subtotal = items.reduce(
+      (cents, item) => cents + BigInt(Math.round(getSum(item) * 100)),
       BigInt(0)
     );
     // НДС округляется от общей суммы, чтобы копейки совпадали с сохранённым итогом.
     const ndsCents =
-      (subtotal * BigInt(Math.round(state.nds * 100)) + BigInt(5000)) /
-      BigInt(10000);
+      (subtotal * BigInt(Math.round(nds * 100)) + BigInt(5000)) / BigInt(10000);
 
     return Number(subtotal + ndsCents) / 100;
-  });
+  };
+
+  const totalAmount = computed(() =>
+    getTotalAmount(stateDilveryTable.items, state.nds, getItemSum)
+  );
 
   const unmountDescription = (description: string): void => {
     state.description = description;
@@ -171,23 +184,19 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
       return null;
     }
 
-    const positions = getDeliveryPositions(stateDilveryTable.items);
-    const documentsIds = state.documents.map(document => document.id);
-
     try {
-      const createDeliveryRequest = options.isMaterialDeficitOrder
-        ? fetchNewMaterialDeficitDelivery
-        : fetchNewDeliveries;
-      const delivery = await createDeliveryRequest({
-        count: totalAmount.value,
-        dateShipments: getUTCDate(date.value).toString(),
-        positions,
-        description: state.description,
-        nds: Number(state.nds),
-        numberCheck: state.numberAccount,
-        companyId: state.company.id,
-        documentsIds
-      });
+      const delivery = await submitDelivery(
+        buildDeliveryOrder(
+          {
+            company: state.company,
+            items: stateDilveryTable.items,
+            numberAccount: state.numberAccount,
+            nds: state.nds,
+            getItemSum
+          },
+          options.getMaterialPurchaseRequestIds?.()
+        )
+      );
 
       showMessage('', 'Доставка создана', 's');
 
@@ -198,6 +207,32 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
       }
     }
   };
+
+  /** Снимает значения формы для одного заказа до отправки. */
+  const buildDeliveryOrder = (
+    group: ISupplierOrderGroup,
+    materialPurchaseRequestIds?: number[]
+  ): TCreateDeliveryOrder => {
+    return {
+      materialPurchaseRequestIds,
+      count: getTotalAmount(group.items, group.nds, group.getItemSum),
+      dateShipments: getUTCDate(date.value).toString(),
+      positions: getDeliveryPositions(group.items),
+      description: state.description,
+      nds: Number(group.nds),
+      numberCheck: group.numberAccount,
+      companyId: group.company.id,
+      documentsIds: state.documents.map(document => document.id)
+    };
+  };
+
+  /** Отправляет один заказ через обычную форму либо вход из дефицита. */
+  const submitDelivery = (
+    data: TCreateDeliveryOrder
+  ): Promise<ModelDeliveries | null> =>
+    options.isMaterialDeficitOrder
+      ? fetchNewMaterialDeficitDelivery(data)
+      : fetchNewDeliveries(data);
 
   const getDeliveryPositionEntityFields = (
     item: IDeliveryItem
@@ -388,11 +423,16 @@ const useDeliverySupplyForm = (options: IUseDeliverySupplyFormOptions = {}) => {
     unmountClearProvider,
     unmountChangeProvider,
     addDeliveryItem,
+    getDeliveryItem,
     deleteDeliveryItem,
     resetForm,
     replacementDeliveryItem,
     createDelivery,
-    getItemSum,
+    getItemSum: (item: IDeliveryItem): number => getItemSum(item),
+    getSupplierItemSum: getItemSum,
+    getTotalAmount,
+    buildDeliveryOrder,
+    submitDelivery,
     isLoadingPrices,
     totalAmount
   };

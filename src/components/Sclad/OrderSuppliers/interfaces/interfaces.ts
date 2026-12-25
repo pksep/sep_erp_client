@@ -73,8 +73,8 @@ export interface IOrderSuppliersItem {
 }
 
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {
+  (e: 'unmount-create-delivery', delivery: ModelDeliveries): void;
   (e: 'unmount-create-stock-order', stockOrder: ModelStockOrder): void;
-  (e: 'unmount-create-delivery', stockOrder: ModelDeliveries): void;
 }
 
 export interface IModalProviderOrderSupplyProps
@@ -149,6 +149,7 @@ export interface IStockChoosedOrderSupplyTableEmit {
 }
 
 export interface IModelAddProviderOrderSupplyEmit extends IYModalEmit {
+  (e: 'unmount-archive-purchase-request', id: number): void;
   (e: 'unmount-create', delivery: ModelDeliveries): void;
 }
 
@@ -158,9 +159,11 @@ export interface IModalAddProviderOrderSupplyProps
   switchesType?: EnumEntityDeliveryItem[];
   selectedItems?: (TRecourceEntity & { myQuantity?: number })[];
   isMaterialDeficitOrder?: boolean;
+  purchaseRequestIds?: number[];
   actionPermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface IUseDeliverySupplyFormOptions {
   isMaterialDeficitOrder?: boolean;
+  getMaterialPurchaseRequestIds?: () => number[] | undefined;
 }

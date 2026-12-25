@@ -1,5 +1,5 @@
 <template>
-  <YTableN class="coming-provider-selected-table" :data-testid>
+  <YTable class="coming-provider-selected-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="coming-provider-selected-table"
@@ -81,7 +81,20 @@
           class="coming-provider-selected-table__td"
           :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
         >
-          {{ coming.name }}
+          <YButton
+            v-if="
+              coming.type === RecourcesEntityEnum.material && coming.entityId
+            "
+            v-permission-disabled="getCatalogEntityViewPermission(coming.type)"
+            class="coming-provider-selected-table__material link"
+            size="small"
+            type="ghost"
+            :data-testid="`${dataTestid}-Row${coming.id}-Material`"
+            @click="openMaterial(coming.entityId)"
+          >
+            {{ coming.name }}
+          </YButton>
+          <template v-else>{{ coming.name }}</template>
         </YTableTd>
 
         <!-- Тип -->
@@ -158,33 +171,144 @@
         </YTableTd>
 
         <YTableTd
-          class="coming-provider-selected-table__td"
-          :data-testid="`${dataTestid}-Row${coming.id}-TdDelete`"
-          @click="unmountDelete(coming.id)"
+          class="coming-provider-selected-table__td coming-provider-selected-table__td_action"
         >
-          <div
-            class="coming-provider-selected-table__wrapper"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdDelete-Wrapper`"
+          <YButton
+            aria-label="Удалить позицию"
+            class="coming-provider-selected-table__action"
+            size="small"
+            type="ghost"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdDelete`"
+            @click="emit('unmount-delete', coming.id)"
           >
             <YIcon
               class="coming-provider-selected-table__icon"
               height="24"
-              name="trashSmall"
+              name="trash-small"
               width="24"
-              :data-testid="`${dataTestid}-Row${coming.id}-TdDelete-Wrapper-Icon`"
             />
-          </div>
+          </YButton>
+        </YTableTd>
+      </YTableRow>
+      <YTableRow
+        v-for="row in unmatched"
+        :key="`invoice-${row.id}`"
+        class="coming-provider-selected-table__row"
+        :data-testid="`SupplierWaybill-InvoiceRow-${row.id}`"
+      >
+        <YTableTd class="coming-provider-selected-table__td">
+          <YTooltip
+            class="coming-provider-selected-table__material-tooltip"
+            hint-class="coming-provider-selected-table__material-hint"
+            position="bottom-left"
+            :data-testid="`SupplierWaybill-DraftReason-${row.id}`"
+            :hint="row.reason"
+            :is-show="focusedDraftReasonId === row.id"
+          >
+            <YButton
+              v-permission-disabled="
+                getCatalogEntityViewPermission(RecourcesEntityEnum.material)
+              "
+              class="coming-provider-selected-table__material link"
+              size="small"
+              type="ghost"
+              :aria-description="row.reason"
+              @blur="focusedDraftReasonId = null"
+              @click="openMaterial(row.position.materialId)"
+              @focus="focusedDraftReasonId = row.id"
+            >
+              {{ row.position.name }}
+            </YButton>
+          </YTooltip>
+        </YTableTd>
+        <YTableTd>
+          <YBadges
+            type="contrast-blue"
+            disabled
+            :text="$t(`recources.${RecourcesEntityEnum.material}`)"
+          />
+        </YTableTd>
+        <YTableTd class="coming-provider-selected-table__td_center">
+          {{ row.position.unit ?? '-' }}
+        </YTableTd>
+        <YTableTd class="coming-provider-selected-table__td_center">-</YTableTd>
+        <YTableTd>
+          <YInputNumber
+            v-model="row.position.quantity"
+            aria-label="Количество на приход"
+            class="coming-provider-selected-table__number-input minor"
+            size="small"
+            :min="0"
+          />
+        </YTableTd>
+        <YTableTd>
+          <YInputNumber
+            v-model="row.position.amountWithoutVat"
+            aria-label="Сумма без НДС"
+            class="coming-provider-selected-table__number-input minor"
+            size="small"
+            :min="0"
+          />
+        </YTableTd>
+        <YTableTd>
+          <YInput
+            v-model="row.position.note"
+            aria-label="Примечание"
+            class="coming-provider-selected-table__input minor"
+            placeholder="Введите примечание"
+            size="small"
+          />
+          <YButton
+            v-if="orderMaterialIds.has(row.position.materialId)"
+            class="coming-provider-selected-table__bind"
+            size="small"
+            type="outline"
+            @click="emit('bind-draft-row', row.id)"
+          >
+            Привязать к заказу
+          </YButton>
+        </YTableTd>
+        <YTableTd
+          class="coming-provider-selected-table__td coming-provider-selected-table__td_action"
+        >
+          <YButton
+            aria-label="Удалить строку из черновика"
+            class="coming-provider-selected-table__action"
+            size="small"
+            type="ghost"
+            @click="emit('delete-invoice-row', row.id)"
+          >
+            <YIcon
+              class="coming-provider-selected-table__icon"
+              height="24"
+              name="trash-small"
+              width="24"
+            />
+          </YButton>
         </YTableTd>
       </YTableRow>
     </template>
-  </YTableN>
+  </YTable>
+
+  <Teleport to="body">
+    <ModalMaterialInformation
+      :id="selectedMaterialId"
+      :data-testid="`${dataTestid}-MaterialInfo`"
+      :open="selectedMaterialId !== null"
+      @unmount-close="selectedMaterialId = null"
+    />
+  </Teleport>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   IComingProviderSelectedTableEmit,
   IComingProviderSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 defineOptions({
   name: 'ComingProviderSelectedTable'
@@ -194,12 +318,17 @@ withDefaults(defineProps<IComingProviderSelectedTableProps>(), {
   dataTestid: 'ComingProviderSelectedTable'
 });
 const emit = defineEmits<IComingProviderSelectedTableEmit>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
+const selectedMaterialId = ref<number | null>(null);
+const focusedDraftReasonId = ref<number | null>(null);
 
-/**
- * Удаляет строку из таблицы выбранных позиций.
- * @param id
- */
-const unmountDelete = (id: number): void => emit('unmount-delete', id);
+/** Открывает штатную краткую карточку по идентификатору материала. */
+function openMaterial(id: number): void {
+  if (!canViewCatalogEntity(RecourcesEntityEnum.material)) return;
+
+  selectedMaterialId.value = id;
+}
 </script>
 
 <style scoped>
@@ -236,7 +365,7 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__th_delete {
-  width: 34px;
+  width: 42px;
 }
 
 .coming-provider-selected-table__td {
@@ -248,17 +377,54 @@ th.coming-provider-selected-table__th {
   text-align: center;
 }
 
-.coming-provider-selected-table__td_link {
-  color: var(--text-brand);
-  text-decoration: underline;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 3px;
+.coming-provider-selected-table__td_action {
+  padding-inline: 4px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.coming-provider-selected-table__action.button-yui-kit {
+  display: inline-flex;
+  width: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.coming-provider-selected-table__material.link {
+  height: auto;
+  min-height: 0;
+  max-width: 100%;
+  padding: 0;
+  color: var(--text-link);
+  text-align: left;
+  white-space: normal;
   cursor: pointer;
 }
 
-.coming-provider-selected-table__wrapper {
-  display: flex;
-  justify-content: center;
+.coming-provider-selected-table__material-tooltip {
+  max-width: 100%;
+}
+
+:global(
+    .tooltip-yui-kit__hint_bottom-left.coming-provider-selected-table__material-hint
+  ) {
+  top: clamp(
+    8px,
+    calc(
+      var(--hint-top) + var(--tooltip-height) + var(--hint-before-width) +
+        var(--tooltip-hint-gap, 8px)
+    ),
+    calc(100dvh - var(--hint-height) - 8px)
+  );
+  max-width: min(320px, 60vw);
+  white-space: normal;
+}
+
+.coming-provider-selected-table__bind {
+  margin-top: 4px;
 }
 
 .coming-provider-selected-table__icon {
@@ -276,13 +442,5 @@ fieldset.input-yui-kit {
 
 :deep(fieldset.input-yui-kit .input-yui-kit__input) {
   padding: 4.5px 30px 4.5px 14px;
-}
-
-.coming-provider-selected-table__dropdown {
-  position: relative;
-  --width: 71px;
-  width: 100%;
-
-  text-align: left;
 }
 </style>

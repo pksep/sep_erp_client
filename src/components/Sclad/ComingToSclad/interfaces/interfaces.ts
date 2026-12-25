@@ -11,6 +11,7 @@ import type {
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { ISupplierInvoicePosition } from '@/api/interface/waybill.interface';
 import {
   ITableEmit,
   ITableItemSelected,
@@ -57,6 +58,7 @@ export interface IWaybillTemplateModalProps extends IDataTestidProp, IYModal {
   description: string;
   documents: ModelDocuments[];
   isEdit?: boolean;
+  showDetails?: boolean;
 }
 
 export interface IWaybillTamplateModalEmit extends IYModalEmit {
@@ -204,6 +206,71 @@ export interface IProviderItem {
   ava_path?: string;
 }
 
+export interface IProviderDraftPosition extends ISupplierInvoicePosition {
+  materialId: number;
+  note?: string;
+}
+
+export interface IInvoiceMaterialChoice {
+  id: number;
+  name: string;
+  unit: string | null;
+}
+
+export interface IInvoiceReviewRow {
+  id: number;
+  documentId: number;
+  positionNumber: number;
+  position: ISupplierInvoicePosition;
+  suggestions: IInvoiceMaterialChoice[];
+  searching: boolean;
+  searchFailed: boolean;
+}
+
+export interface IInvoiceMaterialOption {
+  label: string;
+  material: IInvoiceMaterialChoice;
+}
+
+export interface ISupplierInvoiceReviewProps {
+  rows: (IInvoiceReviewRow & { options: IInvoiceMaterialOption[] })[];
+  canOpenCatalog: boolean;
+  canCreateMaterial: boolean;
+}
+
+export interface ISupplierInvoiceReviewEmit {
+  (e: 'select-material', id: number, material: IInvoiceMaterialChoice): void;
+  (e: 'open-catalog', id: number): void;
+  (e: 'create-material', id: number): void;
+  (e: 'skip-row', id: number): void;
+}
+
+export interface IRecognizedSupplierDocument {
+  id: number;
+  name: string;
+  state: 'recognizing' | 'ready' | 'error';
+  issue?: string;
+}
+
+export interface IRecognizedSupplierPosition {
+  documentId: number;
+  positionNumber: number;
+  position: ISupplierInvoicePosition;
+}
+
+export interface ICreateInvoiceMaterialProps {
+  name: string;
+}
+
+export interface IPendingSupplierInvoicePosition {
+  position: IProviderDraftPosition;
+  reason: string;
+}
+
+export interface IUnmatchedInvoiceRow extends IPendingSupplierInvoicePosition {
+  id: number;
+}
+
 export type TProviderDirectionType =
   | 'all'
   | 'forDetal'
@@ -226,8 +293,12 @@ export interface IComingProviderTableEmit extends ITableEmit {
 }
 export interface IComingProviderSelectedTableProps extends IDataTestidProp {
   comings: IProviderItem[];
+  unmatched: IUnmatchedInvoiceRow[];
+  orderMaterialIds: ReadonlySet<number>;
 }
 
 export interface IComingProviderSelectedTableEmit extends ITableEmit {
   (e: 'unmount-delete', id: number): void;
+  (e: 'bind-draft-row', id: number): void;
+  (e: 'delete-invoice-row', id: number): void;
 }
