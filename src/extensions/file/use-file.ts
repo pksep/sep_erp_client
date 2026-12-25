@@ -1,4 +1,6 @@
 import imageApi from '@/utils/api/image-api';
+import { getFileReadUrl } from '@/utils/file-source';
+import { useFileAvailabilityStore } from '@/stores/file-availability';
 import { isNotFoundError } from '@pksep/reqi';
 import createFileLoadCache from './file-load-cache';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
@@ -140,6 +142,17 @@ const useFile = (): IUseFile => {
       getVersionedFileKey(filePath, version),
       async (): Promise<number | null> => {
         try {
+          // Для карточки получаем реальный размер вместе с остальными вложениями.
+          const state = await useFileAvailabilityStore().check(
+            getFileReadUrl(filePath)
+          );
+          if (state)
+            return state.state === 'available' &&
+              Number.isSafeInteger(state.size) &&
+              state.size >= 0
+              ? state.size
+              : null;
+
           const response = await imageApi.head(filePath);
 
           if (!response.ok) return null;
@@ -273,13 +286,19 @@ const useFile = (): IUseFile => {
 
     return fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
       try {
-        const isExist = await imageApi.head(url);
-        if (!isExist.ok) {
-          return null;
-        }
+        const target = getFileReadUrl(url);
+        const metadata = await useFileAvailabilityStore().check(target);
+        if (metadata?.state === 'missing') return null;
+        if (metadata?.state === 'unavailable')
+          throw new Error('Хранилище файлов недоступно');
 
-        // Проверяем content-type, чтобы не передавать viewer html-страницу 404.
-        const contentType = isExist.headers.get('content-type')?.toLowerCase();
+        // Устаревшие и внешние пути проверяем тем же способом, что раньше.
+        const response = metadata ? null : await imageApi.head(url);
+        if (response && !response.ok) return null;
+
+        const contentType = (
+          metadata?.contentType ?? response?.headers.get('content-type')
+        )?.toLowerCase();
         if (
           contentType &&
           (isInvalidBinaryResponse(contentType) ||
@@ -288,7 +307,7 @@ const useFile = (): IUseFile => {
           return null;
         }
 
-        return isExist.url;
+        return response?.url || target;
       } catch (error) {
         if (isNotFoundError(error)) {
           return null;

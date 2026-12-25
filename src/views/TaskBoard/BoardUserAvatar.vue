@@ -8,13 +8,13 @@
   >
     <span v-if="!state.isImageLoaded" aria-hidden="true">{{ initials }}</span>
     <img
-      v-if="imageUrl && !state.isImageBroken"
+      v-if="state.availableUrl && !state.isImageBroken"
       :key="imageUrl"
       alt=""
       decoding="async"
       loading="lazy"
       :class="{ 'board-user-avatar__photo--loaded': state.isImageLoaded }"
-      :src="imageUrl"
+      :src="state.availableUrl"
       @error="handleImageError"
       @load="state.isImageLoaded = true"
     />
@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { getFileReadUrl } from '@/utils/file-source';
+import { useFileAvailabilityStore } from '@/stores/file-availability';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 import type { IBoardUserAvatarProps } from './interface/user-filter';
 
@@ -35,7 +36,10 @@ const props = withDefaults(defineProps<IBoardUserAvatarProps>(), {
   borderRadius: '50%'
 });
 
+const availability = useFileAvailabilityStore();
+
 const state = reactive({
+  availableUrl: '',
   isImageBroken: false,
   isImageLoaded: false
 });
@@ -93,12 +97,22 @@ const handleImageError = (): void => {
 
 watch(
   imageUrl,
-  () => {
-    // Новое изображение должно получить собственную попытку загрузки.
+  async (url, _previous, onCleanup): Promise<void> => {
+    // При смене сотрудника запоздалое превью не заменяет его инициалы.
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
+    state.availableUrl = '';
     state.isImageBroken = false;
     state.isImageLoaded = false;
+    if (!url) return;
+
+    const file = await availability.check(url);
+    if (current && (!file || file.state === 'available'))
+      state.availableUrl = url;
   },
-  { flush: 'sync' }
+  { flush: 'sync', immediate: true }
 );
 </script>
 

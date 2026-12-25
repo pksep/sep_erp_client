@@ -1,5 +1,6 @@
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
+import type { ActiveErpCardSelection } from './interface/active-erp-card';
 import {
   GetUsersDto,
   GetOneUserDtoType,
@@ -138,7 +139,16 @@ const useUsers = () => {
     return result;
   };
 
+  /** Запоминает текущую карточку только для авторизованного сотрудника. */
+  const selectActiveCard = async (
+    selection: ActiveErpCardSelection
+  ): Promise<void> => {
+    // Окно закрывает только собственный выбор.
+    await serverApi.put('/users/me/active-card', selection, { parsed: true });
+  };
+
   return {
+    selectActiveCard,
     fetchArchivedUsers,
     fetchGetAllUsers,
     fetchGetAllUsersPagination,

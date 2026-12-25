@@ -389,6 +389,8 @@ describe('development service switches', () => {
       {},
       {
         '@/utils/development-services': { IS_FILE_SERVICE_ENABLED: false },
+        '@/utils/file-source': { getFileReadUrl: unexpectedCall },
+        '@/stores/file-availability': { useFileAvailabilityStore: unexpectedCall },
         '@/utils/api/image-api': {
           __esModule: true,
           default: { get: unexpectedCall, head: unexpectedCall }

@@ -35,6 +35,18 @@ for (const prefix of ['', '/dev-erp-api']) {
     const received = [];
     const server = createServer((request, response) => {
       received.push([request.method, request.url]);
+      if (request.method === 'POST') {
+        let body = '';
+        request.on('data', chunk => { body += chunk; });
+        request.on('end', () => {
+          assert.deepEqual(JSON.parse(body), { bucket: 'erp', keys: ['avatar.jpg'] });
+          response.writeHead(200, { 'Content-Type': 'application/json' });
+          response.end(JSON.stringify([{ key: 'avatar.jpg', state: 'missing' }]));
+        });
+
+        return;
+      }
+
       response.writeHead(200, { 'Content-Type': 'image/jpeg' });
       response.end('fixture');
     });
@@ -71,15 +83,20 @@ for (const prefix of ['', '/dev-erp-api']) {
         'fixture'
       );
       await (await api.get(`${origin}/external/file.pdf`)).arrayBuffer();
+      assert.deepEqual(await api.availability('erp', ['avatar.jpg']), [
+        { key: 'avatar.jpg', state: 'missing' }
+      ]);
       assert.deepEqual(requests, [
         ['HEAD', `${read}avatar.jpg`, 'include'],
         ['GET', `${read}avatar.jpg`, 'include'],
-        ['GET', `${origin}/external/file.pdf`, 'omit']
+        ['GET', `${origin}/external/file.pdf`, 'omit'],
+        ['POST', `${origin}${prefix}/api/s3/availability`, 'include']
       ]);
       assert.deepEqual(received, [
         ['HEAD', `${prefix}/api/s3/erp//avatar.jpg`],
         ['GET', `${prefix}/api/s3/erp//avatar.jpg`],
-        ['GET', '/external/file.pdf']
+        ['GET', '/external/file.pdf'],
+        ['POST', `${prefix}/api/s3/availability`]
       ]);
     } finally {
       server.closeAllConnections();
