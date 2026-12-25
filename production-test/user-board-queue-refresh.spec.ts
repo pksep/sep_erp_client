@@ -159,8 +159,11 @@ const mountPage = async (renderQueue = false): Promise<VueWrapper> => {
           ? {
               Calendar: false,
               DateTimePicker: false,
+              TimePicker: false,
+              InputNumber: false,
               PopoverWrapper: {
-                template: '<div><slot name="trigger"/><slot/></div>'
+                props: ['open'],
+                template: '<div><slot name="trigger"/><slot v-if="open"/></div>'
               },
               ExecutiveContent: false,
               Draggable: false,
@@ -319,6 +322,47 @@ it('показывает в календаре начало первой раб�
   });
   expect(calendar.props('setDate')).toEqual(firstWorkStart);
 });
+
+it.each([false, true])(
+  'сохраняет открытое окно и введённое время при фоновом обновлении, дата из строки очереди: %s',
+  async (useRowStart): Promise<void> => {
+    vi.spyOn(useUsersStore(), 'getAllUsers').mockResolvedValue([]);
+    const savedStart = new Date(2026, 11, 25, useRowStart ? 7 : 8);
+    const boardTask = task();
+    if (useRowStart)
+      boardTask.startDate = new Date(2026, 11, 25, 8).toISOString();
+
+    board.state.tasks = [boardTask];
+    api.start.mockResolvedValue({ id: 1, time: savedStart.toISOString() });
+    const wrapper = await mountPage(true);
+    const calendar = wrapper.getComponent({ name: 'Calendar' });
+    const trigger = calendar.get('button[aria-label="Установка времени"]');
+    const dialog = '[role="dialog"][aria-label="Установка начала работ"]';
+
+    await trigger.trigger('click');
+    expect(calendar.find(dialog).exists()).toBe(true);
+
+    // Фоновый ответ Board запускает чтение даты и строк очереди.
+    board.state.tasks = [{ ...boardTask, timeNormMinutes: 120 }];
+    await flushPromises();
+    expect(api.start).toHaveBeenCalledOnce();
+    expect(calendar.find(dialog).exists()).toBe(true);
+
+    const hours = '.time-picker__input_hour input';
+    const minutes = '.time-picker__input_minute input';
+    await calendar.get<HTMLInputElement>(hours).setValue('09');
+    await calendar.get<HTMLInputElement>(minutes).setValue('37');
+
+    board.state.tasks = [{ ...boardTask, timeNormMinutes: 180 }];
+    await flushPromises();
+    expect(api.start).toHaveBeenCalledTimes(2);
+    expect(calendar.find(dialog).exists()).toBe(true);
+    expect(calendar.get<HTMLInputElement>(hours).element.value).toBe('09');
+    expect(calendar.get<HTMLInputElement>(minutes).element.value).toBe('37');
+    expect(trigger.text()).toBe('08:00');
+    expect(api.saveStart).not.toHaveBeenCalled();
+  }
+);
 
 describe('обновление общей ёлочки после изменений Board', (): void => {
   beforeEach(async (): Promise<void> => {

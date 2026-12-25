@@ -1196,10 +1196,19 @@ const settingsState = reactive<{
 
 const automaticExecutiveContent = useTemplateRef('automaticExecutiveContent');
 
-/** Показывает начало связанной с линией работы или дату из рабочего календаря. */
-const calendarQueueStart = computed(
-  () => automaticExecutiveContent.value?.displayedQueueStart ?? date.value
+/** Сравнивает начало связанной работы по времени при пересчёте строк. */
+const linkedQueueStartTime = computed<number | undefined>(() =>
+  automaticExecutiveContent.value?.displayedQueueStart?.getTime()
 );
+
+/** Показывает начало связанной с линией работы или дату из рабочего календаря. */
+const calendarQueueStart = computed<Date | null>(() => {
+  // Явное изменение даты или смена исполнителя синхронизирует календарь.
+  const selectedStart = date.value;
+  const time = linkedQueueStartTime.value ?? selectedStart?.getTime();
+
+  return props.userId !== null && time !== undefined ? new Date(time) : null;
+});
 
 const orderedTaskByUserTour = computed(() =>
   createOrderedTour({
@@ -1681,9 +1690,12 @@ const reloadStartTime = async (userId: number): Promise<void> => {
   // Не применяем ответ старого пользователя после перехода на другую страницу.
   if (Number(route.params.userId) !== userId) return;
 
-  // Сервер учитывает рабочий календарь и нерабочие дни выбранного сотрудника.
-  if (res?.time) date.value = new Date(res.time);
-  savedQueueStart.value = res?.id && res.time ? new Date(res.time) : null;
+  const start = res?.time ? new Date(res.time) : null;
+
+  // При неизменном времени сохраняем ссылку на дату и черновик календаря.
+  if (start && start.getTime() !== date.value?.getTime()) date.value = start;
+
+  savedQueueStart.value = res?.id ? start : null;
 };
 
 watch(
