@@ -30,6 +30,17 @@ const resourceQueueTaskSchema = z.object({
 
 /** Расширяет прежний канонический разбор, сохраняя новые поля ответов. */
 export const resourceQueueSnapshotSchema = ResourceQueueSnapshotSchema.extend({
+  queueStartDelay: z
+    .discriminatedUnion('type', [
+      z.object({
+        type: z.enum(['cnc', 'operation']),
+        operationPositionId: z.number().int().positive(),
+        productionTaskId: z.number().int().positive()
+      }),
+      z.object({ type: z.literal('calendar') }),
+      z.object({ type: z.literal('position') })
+    ])
+    .optional(),
   displayOrder: z.array(resourceQueueRefSchema).optional(),
   sourceAfter: resourceQueueRefSchema.nullable(),
   queueStartBefore: resourceQueueRefSchema
@@ -53,6 +64,8 @@ export const parseResourceQueueSnapshot = (
   value: unknown
 ): ResourceQueueSnapshot => {
   const result = resourceQueueSnapshotSchema.parse(value);
+  const delay = result.queueStartDelay;
+
   return {
     ...result,
     entityType: result.entityType,
@@ -60,6 +73,15 @@ export const parseResourceQueueSnapshot = (
     revision: result.revision,
     pending: result.pending,
     queueStart: result.queueStart,
+    queueStartDelay:
+      delay &&
+      (delay.type === 'cnc' || delay.type === 'operation'
+        ? {
+            type: delay.type,
+            operationPositionId: delay.operationPositionId,
+            productionTaskId: delay.productionTaskId
+          }
+        : { type: delay.type }),
     displayOrder: result.displayOrder?.map(ref => ({
       ...ref,
       assignmentId: ref.assignmentId ?? null

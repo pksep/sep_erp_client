@@ -1,6 +1,7 @@
 import type {
   ResourceQueueDrag,
   ResourceQueueRef,
+  ResourceQueueStartDelay,
   ResourceQueueTask,
   ResourceQueueSnapshot
 } from '@/api/interface/resource-queue-snapshot';
@@ -27,6 +28,7 @@ export interface IResourceProductionQueue {
   displayOrder: Ref<ResourceQueueRef[] | null>;
   /** Версия очереди, для которой сервер уже завершил расчёт дат. */
   confirmedRevision: Ref<number | null>;
+  calculatedStart: Ref<{ time: Date; delay?: ResourceQueueStartDelay } | null>;
   queueStartBefore: Ref<ResourceQueueRef | null>;
   /** Страница проверяет, готовы ли даты впервые открытой очереди. */
   restoring: Ref<boolean>;

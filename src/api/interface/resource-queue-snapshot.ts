@@ -34,10 +34,20 @@ export interface ResourceQueueItem extends ResourceQueuePosition {
   availableStart: Date;
 }
 
+export type ResourceQueueStartDelay =
+  | {
+      type: 'cnc' | 'operation';
+      operationPositionId: number;
+      productionTaskId: number;
+    }
+  | { type: 'calendar' }
+  | { type: 'position' };
+
 export interface ResourceQueueSnapshot extends ResourceQueueScope {
   revision: number;
   pending: boolean;
   queueStart: Date | null;
+  queueStartDelay?: ResourceQueueStartDelay;
   queueStartBefore?: ResourceQueueRef;
   displayOrder?: ResourceQueueRef[];
   sourceAfter: ResourceQueueRef | null;
