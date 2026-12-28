@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@pksep/reqi';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { flushPromises } from '@vue/test-utils';
+import type { ActiveErpCardSelection } from '@/api/interface/active-erp-card';
 import {
   activeErpCard,
   installActiveErpCard
@@ -426,6 +427,192 @@ describe('Доставка выбора при восстановлении св
           type: 'detal',
           entityId: 32
         });
+      } finally {
+        close();
+      }
+    }
+  );
+
+  it.each(['focus', 'pageshow', 'online'])(
+    'сохраняет подтверждение, если событие %s пришло до ответа и продление не удалось',
+    async event => {
+      const { router, close } = screen();
+      let confirm!: () => void;
+      const delayed = new Promise<void>(resolve => {
+        confirm = resolve;
+      });
+
+      try {
+        await router.push('/detal/false/31');
+        await flushPromises();
+        state.select
+          .mockReturnValueOnce(delayed)
+          .mockRejectedValueOnce(new TypeError('обрыв при продлении'));
+
+        await router.push('/detal/false/32');
+        await flushPromises();
+        expect(state.select).toHaveBeenCalledTimes(2);
+
+        window.dispatchEvent(new Event(event));
+        confirm();
+        await flushPromises();
+
+        expect(
+          state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+        ).toEqual([31, 32, 32]);
+      } finally {
+        close();
+      }
+    }
+  );
+
+  it('не переносит запоздавшее подтверждение детали на материал с тем же номером', async (): Promise<void> => {
+    const { router, close } = screen();
+    let confirm!: () => void;
+    const delayed = new Promise<void>(resolve => {
+      confirm = resolve;
+    });
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select
+        .mockReturnValueOnce(delayed)
+        .mockRejectedValueOnce(new TypeError('материал не выбран'));
+
+      await router.push('/detal/false/32');
+      await flushPromises();
+      await router.push('/material/false/32');
+      confirm();
+      await flushPromises();
+
+      expect(state.select.mock.calls.map(([data]) => data.card)).toEqual([
+        { type: 'detal', entityId: 31 },
+        { type: 'detal', entityId: 32 },
+        { type: 'material', entityId: 32 },
+        null
+      ]);
+    } finally {
+      close();
+    }
+  });
+
+  it.each([false, true])(
+    'ограничивает сброс после неудачной смены карточки при минутных продлениях, дополнительные события %s',
+    async focus => {
+      vi.useFakeTimers({
+        toFake: [
+          'Date',
+          'setTimeout',
+          'clearTimeout',
+          'setInterval',
+          'clearInterval'
+        ]
+      });
+      const { router, close } = screen();
+      const start = Date.now();
+      const resets: number[] = [];
+
+      try {
+        await router.push('/detal/false/31');
+        await flushPromises();
+        state.select.mockImplementation(
+          async ({ card }: ActiveErpCardSelection): Promise<void> => {
+            if (!card) resets.push(Date.now() - start);
+
+            throw new TypeError('нет связи');
+          }
+        );
+
+        await router.push('/detal/false/32');
+        await flushPromises();
+        if (focus) {
+          await vi.advanceTimersByTimeAsync(1_000);
+          window.dispatchEvent(new Event('focus'));
+          await flushPromises();
+          await vi.advanceTimersByTimeAsync(5_000);
+          window.dispatchEvent(new Event('online'));
+          await flushPromises();
+        }
+
+        await vi.advanceTimersByTimeAsync(620_000);
+
+        expect(resets).toEqual([
+          0, 2_000, 32_000, 92_000, 152_000, 212_000, 272_000
+        ]);
+        expect(state.select.mock.calls.at(-1)?.[0].card).toEqual({
+          type: 'detal',
+          entityId: 32
+        });
+      } finally {
+        close();
+      }
+    }
+  );
+
+  it('после восстановления связи продление подтверждает новую карточку и отменяет ожидающий сброс', async (): Promise<void> => {
+    vi.useFakeTimers({
+      toFake: [
+        'Date',
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval'
+      ]
+    });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValue(new TypeError('нет связи'));
+      await router.push('/detal/false/32');
+      await vi.advanceTimersByTimeAsync(59_000);
+      state.select.mockResolvedValueOnce(undefined);
+      await vi.advanceTimersByTimeAsync(62_000);
+
+      expect(
+        state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+      ).toEqual([31, 32, null, null, null, 32, 32]);
+    } finally {
+      close();
+    }
+  });
+
+  it.each([403, 503])(
+    'учитывает ответ %i на сброс, даже когда продление уже в очереди',
+    async status => {
+      vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+      const { router, close } = screen();
+      let fail!: (error: Error) => void;
+      const delayed = new Promise<void>((_resolve, reject) => {
+        fail = reject;
+      });
+
+      try {
+        await router.push('/detal/false/31');
+        await flushPromises();
+        state.select
+          .mockRejectedValueOnce(new TypeError('выбор не подтверждён'))
+          .mockReturnValueOnce(delayed)
+          .mockRejectedValueOnce(new TypeError('продление не подтверждено'));
+        await router.push('/detal/false/32');
+        await flushPromises();
+        expect(state.select.mock.calls[2][0].card).toBeNull();
+
+        window.dispatchEvent(new Event('focus'));
+        fail(new HttpError(status, 'отказ при сбросе'));
+        await flushPromises();
+        await vi.advanceTimersByTimeAsync(1_999);
+        expect(
+          state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+        ).toEqual([31, 32, null, 32]);
+
+        await vi.advanceTimersByTimeAsync(1);
+        const resets = state.select.mock.calls.filter(
+          ([data]) => data.card === null
+        );
+        expect(resets).toHaveLength(status === 403 ? 1 : 2);
       } finally {
         close();
       }

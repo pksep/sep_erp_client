@@ -54,7 +54,7 @@ export function installActiveErpCard(router: Router): () => void {
   let inFlight: AbortController | undefined;
   // Сначала короткая пауза, затем редкие попытки в пределах пяти минут жизни выбора.
   const resetDelays = [2_000, 30_000, 60_000, 60_000, 60_000, 60_000];
-  let resetDeadline = 0;
+  let reset: { deadline: number; attempt: number; nextAt: number } | undefined;
   let resetRetry: ReturnType<typeof setTimeout> | undefined;
   let version = 0;
   let pending = Promise.resolve();
@@ -65,10 +65,11 @@ export function installActiveErpCard(router: Router): () => void {
     selectionSession = null;
     lastCard = null;
     replacingCard = false;
+    reset = undefined;
   };
 
   /** Устаревшее событие не переходит в следующую авторизованную сессию. */
-  const select = (card: ActiveErpCard | null, attempt = 0): void => {
+  const select = (card: ActiveErpCard | null): void => {
     clearTimeout(resetRetry);
 
     const auth = useAuthStore();
@@ -77,24 +78,10 @@ export function installActiveErpCard(router: Router): () => void {
     const current = ++version;
     const session = owner ? owner + ':' + revision : null;
 
-    if (selectionSession !== session) forgetSelection();
+    if (selectionSession !== session || (reset && Date.now() >= reset.deadline))
+      forgetSelection();
     if (!session || (!card && !selectionSession)) return;
-
-    if (card) {
-      // Пока смена не подтверждена, сервер ещё может помнить прежнюю запись.
-      replacingCard ||= !!lastCard && !sameCard(lastCard, card);
-      lastCard = card;
-      selectionSession = session;
-      resetDeadline = 0;
-    } else {
-      // Вкладка могла долго оставаться замороженной между двумя попытками.
-      resetDeadline ||= Date.now() + 5 * 60_000;
-      if (Date.now() >= resetDeadline) {
-        forgetSelection();
-
-        return;
-      }
-    }
+    if (card) selectionSession = session;
 
     // Сохраняем порядок при быстром переключении между карточками.
     pending = pending.then(async (): Promise<void> => {
@@ -106,6 +93,22 @@ export function installActiveErpCard(router: Router): () => void {
       )
         return;
 
+      // Сравниваем реально отправляемые карточки, пропуская отменённые переходы.
+      if (card) {
+        const changed = !sameCard(lastCard, card);
+
+        if (changed) replacingCard = !!lastCard;
+        if (changed || !replacingCard) reset = undefined;
+        lastCard = card;
+      } else {
+        reset ??= { deadline: Date.now() + 5 * 60_000, attempt: 0, nextAt: 0 };
+        if (Date.now() >= reset.deadline) {
+          forgetSelection();
+
+          return;
+        }
+      }
+
       const controller = new AbortController();
       inFlight = controller;
       const timeout = setTimeout(() => controller.abort(), 8000);
@@ -115,30 +118,47 @@ export function installActiveErpCard(router: Router): () => void {
           { windowId, card },
           controller.signal
         );
-        if (current !== version) return;
-        if (card) replacingCard = false;
-        else forgetSelection();
-      } catch (error: unknown) {
-        if (current !== version) return;
+        if (selectionSession !== session) return;
 
-        // При ошибке смены карточки «сюда» не должно указывать на прежнюю.
-        // Ошибка продления той же записи не отменяет подтверждённый выбор.
-        if (card) {
-          if (replacingCard) select(null);
+        // Следующий запрос ещё в очереди. Даже при раннем focus он должен
+        // учитывать, какую карточку сервер уже успел подтвердить.
+        replacingCard = false;
+        reset = undefined;
+
+        if (!card) {
+          lastCard = null;
+          if (current === version) selectionSession = null;
+        }
+      } catch (error: unknown) {
+        if (selectionSession !== session) return;
+
+        // Сохраняем срок и номер попытки до перехода к следующему запросу.
+        if (!card && reset) {
+          const delay = resetDelays[reset.attempt++];
+
+          reset.nextAt =
+            delay !== undefined && (!isHttpError(error) || error.status >= 500)
+              ? Date.now() + delay
+              : reset.deadline;
+        }
+
+        if (current !== version) return;
+        // Ошибка продления подтверждённой записи не отменяет её выбор.
+        if (card && !replacingCard) return;
+        if (card && !reset) {
+          select(null);
 
           return;
         }
 
-        // Сервер может восстановиться без события online. Повторяем только сброс этой вкладки.
-        const delay = resetDelays[attempt];
-
-        if (
-          delay !== undefined &&
-          (!isHttpError(error) || error.status >= 500)
-        ) {
-          resetRetry = setTimeout(() => {
-            if (version === current) select(null, attempt + 1);
-          }, delay);
+        // Повтор того же выбора не начинает новый срок сброса и не ускоряет его.
+        if (reset && reset.nextAt < reset.deadline) {
+          resetRetry = setTimeout(
+            () => {
+              if (version === current) select(null);
+            },
+            Math.max(0, reset.nextAt - Date.now())
+          );
         }
       } finally {
         clearTimeout(timeout);
