@@ -39,7 +39,25 @@ export function createFileAvailability(
             bucket,
             group.map(([key]) => key)
           );
-          for (const item of rows) result.set(item.key, item);
+          // При неполном ответе отдельно проверяем только строки без корректных данных.
+          useIndividualRead = true;
+          for (const item of rows) {
+            if (typeof item?.key !== 'string') continue;
+
+            // Явный отказ сохраняется даже при противоречивом повторе того же ключа.
+            const previous = result.get(item.key);
+            if (previous && previous.state !== 'available') continue;
+
+            if (
+              item.state === 'missing' ||
+              item.state === 'unavailable' ||
+              (item.state === 'available' &&
+                typeof item.contentType === 'string' &&
+                Number.isSafeInteger(item.size) &&
+                item.size >= 0)
+            )
+              result.set(item.key, item);
+          }
         }
       } catch (error: unknown) {
         // Обычный защищённый маршрут остаётся доступен при сбое пакетного.
@@ -47,7 +65,9 @@ export function createFileAvailability(
         useIndividualRead = isHttpError(error)
           ? error.status === 404 || (error.status >= 500 && error.status < 600)
           : error instanceof TypeError ||
-            (error instanceof DOMException && error.name === 'TimeoutError');
+            error instanceof SyntaxError ||
+            (error instanceof DOMException &&
+              (error.name === 'TimeoutError' || error.name === 'AbortError'));
       }
 
       for (const [key, complete] of group) {
@@ -55,9 +75,7 @@ export function createFileAvailability(
         const row = current ? result.get(key) : undefined;
 
         complete(
-          current && useIndividualRead
-            ? undefined
-            : row ?? { key, state: 'unavailable' }
+          current && useIndividualRead ? row : { key, state: 'unavailable' }
         );
       }
     }
@@ -104,5 +122,5 @@ export function createFileAvailability(
     return lookup;
   };
 
-  return { check };
+  return { check, session: owner };
 }

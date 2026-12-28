@@ -8,5 +8,6 @@ export type FileAvailabilityReader = (
 ) => Promise<FileAvailability[]>;
 
 export interface FileAvailabilityStore {
+  session: () => string | null;
   check: (url: string) => Promise<FileAvailability | undefined>;
 }

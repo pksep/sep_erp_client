@@ -1,10 +1,18 @@
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getFileReadUrl } from '@/utils/file-source';
-import { Reqi } from '@pksep/reqi';
+import { HttpError, Reqi } from '@pksep/reqi';
 import type { FileAvailability } from '@/stores/interface/file-availability';
 
 const fileApi = new Reqi('');
+const availabilityApi = new Reqi('');
 const readRoot = `${PATH_TO_FILE_CDN.split('/api/s3/')[0]}/api/s3/`;
+
+/** Сохраняем статус общей проверки до разбора тела ошибки, даже если JSON повреждён. */
+availabilityApi.response.use((response: Response): Response => {
+  if (!response.ok) throw new HttpError(response.status, response.statusText);
+
+  return response;
+});
 
 const imageApi = {
   /** Проверяет метаданные только в настроенном сервисе СЭП с его сессией. */
@@ -13,7 +21,7 @@ const imageApi = {
     keys: string[]
   ): Promise<FileAvailability[]> => {
     // Префикс локального прокси остаётся тем же, что при скачивании.
-    const result = await fileApi.post<FileAvailability[]>(
+    const result = await availabilityApi.post<FileAvailability[]>(
       readRoot + 'availability',
       { bucket, keys },
       // В установленной версии Reqi поле параметров именно для POST называется requset.
@@ -24,7 +32,7 @@ const imageApi = {
     );
 
     if (!Array.isArray(result))
-      throw new Error('СЭП не вернула список файлов.');
+      throw new TypeError('СЭП не вернула список файлов.');
 
     return result;
   },

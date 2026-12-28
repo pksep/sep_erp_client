@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { HttpError } from '@pksep/reqi';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { flushPromises } from '@vue/test-utils';
 import {
@@ -223,7 +224,7 @@ describe('Доставка выбора при восстановлении св
     }
   });
 
-  it('однократно повторяет сброс после обрыва, даже если браузер остался в сети', async (): Promise<void> => {
+  it('после обрыва делает за первые 20 секунд только один повтор сброса', async (): Promise<void> => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { router, close } = screen();
 
@@ -236,6 +237,98 @@ describe('Доставка выбора при восстановлении св
       await vi.advanceTimersByTimeAsync(20_000);
       expect(state.select).toHaveBeenCalledTimes(3);
       expect(state.select.mock.calls[2][0].card).toBeNull();
+    } finally {
+      close();
+    }
+  });
+
+  it('завершает сброс после двух ошибок без смены вкладки и без события online', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select
+        .mockRejectedValueOnce(new TypeError('нет связи'))
+        .mockRejectedValueOnce(new HttpError(503, 'Сервис недоступен'));
+      await router.push('/list');
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(32_000);
+
+      expect(state.select).toHaveBeenCalledTimes(4);
+      expect(state.select.mock.calls[3][0]).toEqual({
+        windowId: state.select.mock.calls[0][0].windowId,
+        card: null
+      });
+      await vi.advanceTimersByTimeAsync(300_000);
+      expect(state.select).toHaveBeenCalledTimes(4);
+    } finally {
+      close();
+    }
+  });
+
+  it.each([
+    'отказ в доступе',
+    'новая сессия',
+    'другая карточка',
+    'длительный обрыв'
+  ])('ограничивает повторный сброс, если есть %s', async reason => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValue(
+        reason === 'отказ в доступе'
+          ? new HttpError(403, 'Нет доступа')
+          : new TypeError('Нет связи')
+      );
+      await router.push('/list');
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(3_000);
+
+      if (reason === 'новая сессия') state.auth._sessionRevision++;
+      if (reason === 'другая карточка') {
+        state.select.mockResolvedValue(undefined);
+        await router.push('/detal/false/32');
+        await flushPromises();
+      }
+
+      await vi.advanceTimersByTimeAsync(600_000);
+      const resets = state.select.mock.calls.filter(
+        ([data]) => data.card === null
+      );
+      const expected =
+        reason === 'отказ в доступе'
+          ? 1
+          : reason === 'длительный обрыв'
+            ? 7
+            : 2;
+      expect(resets).toHaveLength(expected);
+    } finally {
+      close();
+    }
+  });
+
+  it('прекращает повторы после пяти минут, даже если таймер вкладки был заморожен', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValue(new TypeError('Нет связи'));
+      await router.push('/list');
+      await flushPromises();
+
+      vi.setSystemTime(Date.now() + 301_000);
+      await vi.advanceTimersByTimeAsync(2_000);
+      window.dispatchEvent(new Event('online'));
+      await flushPromises();
+
+      expect(state.select).toHaveBeenCalledTimes(2);
     } finally {
       close();
     }

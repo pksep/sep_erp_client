@@ -42,13 +42,16 @@ export function installActiveErpCard(router: Router): () => void {
     .join('');
   let selectionSession: string | null = null;
   let inFlight: AbortController | undefined;
+  // Сначала короткая пауза, затем редкие попытки в пределах пяти минут жизни выбора.
+  const resetDelays = [2_000, 30_000, 60_000, 60_000, 60_000, 60_000];
+  let resetDeadline = 0;
   let resetRetry: ReturnType<typeof setTimeout> | undefined;
   let version = 0;
   let pending = Promise.resolve();
   let timer: ReturnType<typeof setInterval> | undefined;
 
   /** Устаревшее событие не переходит в следующую авторизованную сессию. */
-  const select = (card: ActiveErpCard | null, retry = true): void => {
+  const select = (card: ActiveErpCard | null, attempt = 0): void => {
     clearTimeout(resetRetry);
 
     const auth = useAuthStore();
@@ -59,7 +62,18 @@ export function installActiveErpCard(router: Router): () => void {
 
     if (selectionSession !== session) selectionSession = null;
     if (!session || (!card && !selectionSession)) return;
-    if (card) selectionSession = session;
+    if (card) {
+      selectionSession = session;
+      resetDeadline = 0;
+    } else {
+      // Вкладка могла долго оставаться замороженной между двумя попытками.
+      resetDeadline ||= Date.now() + 5 * 60_000;
+      if (Date.now() >= resetDeadline) {
+        selectionSession = null;
+
+        return;
+      }
+    }
 
     // Сохраняем порядок при быстром переключении между карточками.
     pending = pending.then(async (): Promise<void> => {
@@ -83,16 +97,18 @@ export function installActiveErpCard(router: Router): () => void {
         // До подтверждения продолжаем сброс после восстановления связи.
         if (!card && version === current) selectionSession = null;
       } catch (error: unknown) {
-        // Разовый сетевой сбой может не вызвать online. Для сброса больше нет таймера карточки.
+        // Сервер может восстановиться без события online. Повторяем только сброс этой вкладки.
+        const delay = resetDelays[attempt];
+
         if (
           !card &&
-          retry &&
+          delay !== undefined &&
           current === version &&
           (!isHttpError(error) || error.status >= 500)
         ) {
           resetRetry = setTimeout(() => {
-            if (version === current) select(null, false);
-          }, 2000);
+            if (version === current) select(null, attempt + 1);
+          }, delay);
         }
       } finally {
         clearTimeout(timeout);
