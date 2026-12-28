@@ -231,6 +231,10 @@
                         stateAutomatic.tasks.length < stateAutomatic.itemsCount
                       "
                       :items="stateAutomatic.tasks"
+                      :pagination-paused="
+                        stateAutomatic.isRefreshing ||
+                        isNavigatingQueueViolation
+                      "
                       :queue-busy="
                         resourceQueue.busy.value ||
                         personalResourceQueue.busy.value
@@ -274,6 +278,7 @@
                       @unmount-change-responsible="handleChangeResponsible"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-edit-start-time="openManualStartTimeModal"
+                      @unmount-paginate="paginateAutomatic"
                       @unmount-scroll="
                         !isNavigatingQueueViolation &&
                           callPaginationAutomatic($event)
@@ -706,6 +711,7 @@ const {
   handleSort: handleSortAutomatic,
   changeEquipment: changeEquipmentAutomatic,
   loadUntilQueueViolation: loadAutomaticQueueViolation,
+  paginationFetch: paginateAutomatic,
   callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
   filters: {

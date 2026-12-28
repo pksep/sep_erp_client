@@ -492,6 +492,7 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import { useExecutiveSorting } from './composables/use-executive-sorting';
 import type { ExecutiveSortField } from './interface/executive-sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { observeElementVisibility } from '@/utils/observers/shared-element-observers';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -2973,6 +2974,36 @@ const {
   true,
   canDropEquipmentRow
 );
+
+watch(
+  [
+    () => tableRef.value?.tableRef,
+    displayPositions,
+    () => props.hasMorePositions,
+    () => props.paginationPaused,
+    isPaginationSuspended
+  ],
+  /** Подгружает строки при прокрутке таблицы или её внешнего контейнера. */
+  ([table, , hasMore, paused, dragging], _previous, onCleanup): void => {
+    if (!table || !hasMore || paused || dragging) return;
+
+    // Итог закреплён внизу, поэтому следим за последней строкой данных.
+    const rows = table.querySelectorAll(
+      '.executive-table__body > [data-queue-row-key]'
+    );
+    const lastRow = rows.item(rows.length - 1);
+    if (!lastRow) return;
+
+    onCleanup(
+      observeElementVisibility(lastRow, (): void => {
+        if (!isPaginationSuspended.value && !props.paginationPaused)
+          emit('unmount-paginate', true);
+      })
+    );
+  },
+  { flush: 'post' }
+);
+
 const dropEquipmentRowsByKey = computed(
   () =>
     new Map(displayPositions.value.map(row => [getEquipmentQueueKey(row), row]))

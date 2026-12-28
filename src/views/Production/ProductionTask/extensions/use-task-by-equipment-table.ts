@@ -128,6 +128,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     isScrolling: boolean;
     itemsCount: number;
     loader: boolean;
+    isRefreshing: boolean;
     isLocatingQueueViolation: boolean;
     page: number;
     searchString: string;
@@ -139,6 +140,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     isScrolling: false,
     itemsCount: 0,
     loader: false,
+    isRefreshing: false,
     isLocatingQueueViolation: false,
     page: 0,
     searchString: options.filters.q || '',
@@ -148,7 +150,6 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   });
 
   let requestRevision = 0;
-  let isRefreshing = false;
   let paginationRequest: Promise<void> | null = null;
   let scrollRequest: Promise<void> | null = null;
 
@@ -587,7 +588,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     scrollRequest = null;
     state.isLocatingQueueViolation = false;
     state.data.queueViolation = null;
-    isRefreshing = true;
+    state.isRefreshing = true;
 
     try {
       // При смене приоритета сохраняем строки и высоту прокрученной таблицы.
@@ -622,7 +623,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       // Старый запрос не снимает блокировку более нового обновления.
       if (revision === requestRevision) {
         state.loader = false;
-        isRefreshing = false;
+        state.isRefreshing = false;
       }
     }
   };
@@ -630,7 +631,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   /** Скролл и переход к нарушению ожидают один запрос одной и той же страницы. */
   const loadNextPage = async (): Promise<void> => {
     if (paginationRequest) return paginationRequest;
-    if (isRefreshing || state.tasks.length >= state.itemsCount) return;
+    if (state.isRefreshing || state.tasks.length >= state.itemsCount) return;
 
     const request = setData(Number(route.params.equipmentId), state.page + 1);
     paginationRequest = request;
@@ -646,7 +647,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   const loadUntilQueueViolation =
     async (): Promise<ResourceQueueRef | null> => {
       const target = state.data.queueViolation;
-      if (!target || state.isLocatingQueueViolation || isRefreshing)
+      if (!target || state.isLocatingQueueViolation || state.isRefreshing)
         return null;
 
       const revision = requestRevision;
@@ -670,8 +671,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       }
     };
 
-  /** Подгружает следующую страницу при обычной прокрутке таблицы. */
+  /** Подгружает следующую страницу при прокрутке до конца списка. */
   const paginationFetch = async (): Promise<void> => {
+    if (state.isLocatingQueueViolation) return;
+
     try {
       // Загружаем следующую страницу текущего оборудования.
       await loadNextPage();
@@ -686,7 +689,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
    */
   const callPagination = async (event: Event): Promise<void> => {
     // Не добавляем старую страницу во время перечитывания очереди.
-    if (isRefreshing || state.isLocatingQueueViolation) return;
+    if (state.isRefreshing || state.isLocatingQueueViolation) return;
     if (scrollRequest) return scrollRequest;
 
     // Общий helper сам проверяет достижение нижней границы.
@@ -803,7 +806,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     paginationRequest = null;
     scrollRequest = null;
     state.isLocatingQueueViolation = false;
-    isRefreshing = false;
+    state.isRefreshing = false;
     state.loader = false;
 
     // Возвращаем сырой ответ к начальному состоянию.
@@ -834,6 +837,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     createExcelExportRequest,
     loadUntilQueueViolation,
     callPagination,
+    paginationFetch,
     changeEquipment,
     handleRange,
     handleSearch,
