@@ -154,6 +154,7 @@ describe('Доставка выбора при восстановлении св
       history: createMemoryHistory(),
       routes: [
         { path: '/detal/:copy/:id', name: 'detal-edit', component },
+        { path: '/material/:copy/:id', name: 'material-edit', component },
         { path: '/list', name: 'list', component }
       ]
     });
@@ -329,6 +330,173 @@ describe('Доставка выбора при восстановлении св
       await flushPromises();
 
       expect(state.select).toHaveBeenCalledTimes(2);
+    } finally {
+      close();
+    }
+  });
+
+  it('при смене карточки в скрытой вкладке снимает прежний выбор до возврата', async (): Promise<void> => {
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      const visible = vi.spyOn(document, 'visibilityState', 'get');
+      visible.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await router.push('/detal/false/31?tab=files');
+      await flushPromises();
+      expect(state.select).toHaveBeenCalledTimes(1);
+
+      await router.push('/detal/false/32');
+      await flushPromises();
+      expect(state.select.mock.calls.map(([data]) => data.card)).toEqual([
+        { type: 'detal', entityId: 31 },
+        null
+      ]);
+
+      visible.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await flushPromises();
+      expect(state.select.mock.calls[2][0].card).toEqual({
+        type: 'detal',
+        entityId: 32
+      });
+    } finally {
+      close();
+    }
+  });
+
+  it('завершает неподтверждённое снятие при переходе в фоне и не сбрасывает новую карточку', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValueOnce(new TypeError('нет связи'));
+      await router.push('/list');
+      await flushPromises();
+
+      const visible = vi.spyOn(document, 'visibilityState', 'get');
+      visible.mockReturnValue('hidden');
+      await router.push('/detal/false/32');
+      await flushPromises();
+      expect(
+        state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+      ).toEqual([31, null, null]);
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(state.select).toHaveBeenCalledTimes(3);
+
+      visible.mockReturnValue('visible');
+      window.dispatchEvent(new Event('focus'));
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(
+        state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+      ).toEqual([31, null, null, 32]);
+    } finally {
+      close();
+    }
+  });
+
+  it.each([403, 503])(
+    'при отказе %i на смене карточки исключает предыдущую деталь из запроса в чате',
+    async status => {
+      const { router, close } = screen();
+
+      try {
+        await router.push('/detal/false/31');
+        await flushPromises();
+        state.select.mockRejectedValueOnce(
+          new HttpError(status, 'Не удалось выбрать')
+        );
+        await router.push('/detal/false/32');
+        await flushPromises();
+
+        expect(
+          state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+        ).toEqual([31, 32, null]);
+        expect(
+          new Set(state.select.mock.calls.map(([data]) => data.windowId)).size
+        ).toBe(1);
+
+        window.dispatchEvent(new Event('focus'));
+        await flushPromises();
+        expect(state.select.mock.calls[3][0].card).toEqual({
+          type: 'detal',
+          entityId: 32
+        });
+      } finally {
+        close();
+      }
+    }
+  );
+
+  it('при сбое продления той же карточки сохраняет подтверждённый выбор', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValueOnce(new TypeError('нет связи'));
+      window.dispatchEvent(new Event('focus'));
+      await vi.advanceTimersByTimeAsync(3000);
+
+      expect(
+        state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+      ).toEqual([31, 31]);
+    } finally {
+      close();
+    }
+  });
+
+  it('различает материал и деталь с одинаковым номером при обрыве связи', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select
+        .mockRejectedValueOnce(new TypeError('нет связи'))
+        .mockRejectedValueOnce(new TypeError('связь ещё не восстановлена'));
+      await router.push('/material/false/31');
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(3000);
+
+      expect(state.select.mock.calls.map(([data]) => data.card)).toEqual([
+        { type: 'detal', entityId: 31 },
+        { type: 'material', entityId: 31 },
+        null,
+        null
+      ]);
+    } finally {
+      close();
+    }
+  });
+
+  it('поздний отказ при смене карточки не сбрасывает более новый выбор', async (): Promise<void> => {
+    const { router, close } = screen();
+    let fail!: (reason: Error) => void;
+    const delayed = new Promise<void>((_resolve, reject) => {
+      fail = reject;
+    });
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockReturnValueOnce(delayed);
+      await router.push('/detal/false/32');
+      await flushPromises();
+
+      await router.push('/detal/false/33');
+      fail(new TypeError('нет связи'));
+      await flushPromises();
+
+      expect(
+        state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
+      ).toEqual([31, 32, 33]);
     } finally {
       close();
     }

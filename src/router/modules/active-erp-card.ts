@@ -34,6 +34,14 @@ export function activeErpCard(
     : null;
 }
 
+/** В разных справочниках номера карточек могут совпадать. */
+function sameCard(
+  previous: ActiveErpCard | null,
+  next: ActiveErpCard
+): boolean {
+  return previous?.type === next.type && previous.entityId === next.entityId;
+}
+
 /** Поддерживает выбор в открытой форме, в том числе при работе с настольным чатом. */
 export function installActiveErpCard(router: Router): () => void {
   // Одновременные вкладки не должны снимать выбор друг друга.
@@ -41,6 +49,8 @@ export function installActiveErpCard(router: Router): () => void {
     .map(byte => byte.toString(16).padStart(2, '0'))
     .join('');
   let selectionSession: string | null = null;
+  let lastCard: ActiveErpCard | null = null;
+  let replacingCard = false;
   let inFlight: AbortController | undefined;
   // Сначала короткая пауза, затем редкие попытки в пределах пяти минут жизни выбора.
   const resetDelays = [2_000, 30_000, 60_000, 60_000, 60_000, 60_000];
@@ -49,6 +59,13 @@ export function installActiveErpCard(router: Router): () => void {
   let version = 0;
   let pending = Promise.resolve();
   let timer: ReturnType<typeof setInterval> | undefined;
+
+  /** Снимает локальную привязку после подтверждения, истечения срока или смены сеанса. */
+  const forgetSelection = (): void => {
+    selectionSession = null;
+    lastCard = null;
+    replacingCard = false;
+  };
 
   /** Устаревшее событие не переходит в следующую авторизованную сессию. */
   const select = (card: ActiveErpCard | null, attempt = 0): void => {
@@ -60,16 +77,20 @@ export function installActiveErpCard(router: Router): () => void {
     const current = ++version;
     const session = owner ? owner + ':' + revision : null;
 
-    if (selectionSession !== session) selectionSession = null;
+    if (selectionSession !== session) forgetSelection();
     if (!session || (!card && !selectionSession)) return;
+
     if (card) {
+      // Пока смена не подтверждена, сервер ещё может помнить прежнюю запись.
+      replacingCard ||= !!lastCard && !sameCard(lastCard, card);
+      lastCard = card;
       selectionSession = session;
       resetDeadline = 0;
     } else {
       // Вкладка могла долго оставаться замороженной между двумя попытками.
       resetDeadline ||= Date.now() + 5 * 60_000;
       if (Date.now() >= resetDeadline) {
-        selectionSession = null;
+        forgetSelection();
 
         return;
       }
@@ -94,16 +115,25 @@ export function installActiveErpCard(router: Router): () => void {
           { windowId, card },
           controller.signal
         );
-        // До подтверждения продолжаем сброс после восстановления связи.
-        if (!card && version === current) selectionSession = null;
+        if (current !== version) return;
+        if (card) replacingCard = false;
+        else forgetSelection();
       } catch (error: unknown) {
+        if (current !== version) return;
+
+        // При ошибке смены карточки «сюда» не должно указывать на прежнюю.
+        // Ошибка продления той же записи не отменяет подтверждённый выбор.
+        if (card) {
+          if (replacingCard) select(null);
+
+          return;
+        }
+
         // Сервер может восстановиться без события online. Повторяем только сброс этой вкладки.
         const delay = resetDelays[attempt];
 
         if (
-          !card &&
           delay !== undefined &&
-          current === version &&
           (!isHttpError(error) || error.status >= 500)
         ) {
           resetRetry = setTimeout(() => {
@@ -136,13 +166,16 @@ export function installActiveErpCard(router: Router): () => void {
     select(null);
   };
 
-  const removeHook = router.afterEach((to, _from, failure) => {
+  const removeHook = router.afterEach((to, from, failure) => {
     if (failure) return;
     clearInterval(timer);
     const card = activeErpCard(to);
 
     if (card) {
       if (document.visibilityState === 'visible') select(card);
+      // До возврата к вкладке новая карточка не перехватывает выбор из другого окна.
+      else if (!sameCard(activeErpCard(from), card)) leave();
+
       timer = setInterval(refresh, 60_000);
     } else {
       leave();
