@@ -34,6 +34,7 @@
               Название заявки
               <YInput
                 v-model="draft.name"
+                class="minor"
                 placeholder="Введите название"
                 :disabled="busy || isReadOnly"
                 :maxlength="160"
@@ -68,7 +69,6 @@
               data-tour-id="MaterialPurchaseRequestEditor-Catalog"
             >
               <RecourcesRepresintation
-                type="contrast"
                 hide-entity-type-switch
                 show-material-stock
                 :hiden-ids="draft.materialIds"
@@ -795,12 +795,6 @@ watch(() => props.sessionId, loadRequest);
   align-self: flex-end;
   min-width: 85px;
   min-height: 40px;
-}
-
-.purchase-request__table :deep(.scroll-wrapper__slot) {
-  border: 0;
-  outline: 1px solid var(--border-table);
-  outline-offset: -1px;
 }
 
 th.purchase-request__th {
