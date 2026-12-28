@@ -199,6 +199,74 @@ describe('Доставка выбора при восстановлении св
     }
   );
 
+  it.each([403, 429])(
+    'не повторяет сброс после отказа %i при возвращении к списку',
+    async (status): Promise<void> => {
+      const { router, close } = screen();
+
+      try {
+        await router.push('/detal/false/31');
+        await flushPromises();
+        state.select.mockRejectedValueOnce(new HttpError(status, 'Отказ'));
+
+        await router.push('/list');
+        await flushPromises();
+        for (const event of ['focus', 'pageshow', 'online']) {
+          window.dispatchEvent(new Event(event));
+          await flushPromises();
+        }
+
+        expect(state.select).toHaveBeenCalledTimes(2);
+        expect(state.select.mock.calls[1][0].card).toBeNull();
+
+        // Отказ по прежней карточке не мешает выбрать и закрыть новую.
+        await router.push('/material/false/31');
+        await flushPromises();
+        await router.push('/list');
+        await flushPromises();
+        expect(
+          state.select.mock.calls.map(([data]) => data.card?.type ?? null)
+        ).toEqual(['detal', null, 'material', null]);
+      } finally {
+        close();
+      }
+    }
+  );
+
+  it.each([200, 403, 503])(
+    'учитывает ответ %i при возврате к списку до завершения сброса',
+    async (status): Promise<void> => {
+      const { router, close } = screen();
+      let finish!: () => void;
+      const delayed = new Promise<void>(resolve => {
+        finish = resolve;
+      });
+
+      try {
+        await router.push('/detal/false/31');
+        await flushPromises();
+        state.select.mockImplementationOnce(async (): Promise<void> => {
+          await delayed;
+          if (status !== 200) throw new HttpError(status, 'Ошибка сброса');
+        });
+
+        await router.push('/list');
+        await flushPromises();
+        window.dispatchEvent(new Event('focus'));
+        finish();
+        await flushPromises();
+
+        // Восстановление связи помогает после временной ошибки.
+        const resets = state.select.mock.calls.filter(
+          ([data]) => data.card === null
+        );
+        expect(resets).toHaveLength(status === 503 ? 2 : 1);
+      } finally {
+        close();
+      }
+    }
+  );
+
   it('доставляет сброс из фоновой вкладки, но не перехватывает выбор другой карточки', async (): Promise<void> => {
     const { router, close } = screen();
 
@@ -309,6 +377,33 @@ describe('Доставка выбора при восстановлении св
             ? 7
             : 2;
       expect(resets).toHaveLength(expected);
+    } finally {
+      close();
+    }
+  });
+
+  it('принимает восстановление сети после последней попытки до истечения срока', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockRejectedValue(new TypeError('Нет связи'));
+      await router.push('/list');
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(280_000);
+      expect(state.select).toHaveBeenCalledTimes(8);
+
+      // До истечения пяти минут связь вернулась без смены маршрута.
+      state.select.mockResolvedValue(undefined);
+      window.dispatchEvent(new Event('online'));
+      await flushPromises();
+      window.dispatchEvent(new Event('focus'));
+      await flushPromises();
+
+      expect(state.select).toHaveBeenCalledTimes(9);
+      expect(state.select.mock.calls[8][0].card).toBeNull();
     } finally {
       close();
     }

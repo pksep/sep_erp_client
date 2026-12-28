@@ -54,7 +54,9 @@ export function installActiveErpCard(router: Router): () => void {
   let inFlight: AbortController | undefined;
   // Сначала короткая пауза, затем редкие попытки в пределах пяти минут жизни выбора.
   const resetDelays = [2_000, 30_000, 60_000, 60_000, 60_000, 60_000];
-  let reset: { deadline: number; attempt: number; nextAt: number } | undefined;
+  let reset:
+    | { deadline: number; attempt: number; nextAt: number | null }
+    | undefined;
   let resetRetry: ReturnType<typeof setTimeout> | undefined;
   let version = 0;
   let pending = Promise.resolve();
@@ -102,11 +104,14 @@ export function installActiveErpCard(router: Router): () => void {
         lastCard = card;
       } else {
         reset ??= { deadline: Date.now() + 5 * 60_000, attempt: 0, nextAt: 0 };
-        if (Date.now() >= reset.deadline) {
+        // Пока событие возврата ждало в очереди, сервер мог завершить сброс.
+        if (!lastCard || Date.now() >= reset.deadline) {
           forgetSelection();
 
           return;
         }
+
+        if (reset.nextAt === null) return;
       }
 
       const controller = new AbortController();
@@ -134,12 +139,18 @@ export function installActiveErpCard(router: Router): () => void {
 
         // Сохраняем срок и номер попытки до перехода к следующему запросу.
         if (!card && reset) {
+          // Отказ сервера не исправится при возврате в окно. Новый выбор
+          // снимает это ограничение, как и смена сеанса.
+          if (isHttpError(error) && error.status < 500) {
+            reset.nextAt = null;
+
+            return;
+          }
+
           const delay = resetDelays[reset.attempt++];
 
           reset.nextAt =
-            delay !== undefined && (!isHttpError(error) || error.status >= 500)
-              ? Date.now() + delay
-              : reset.deadline;
+            delay === undefined ? reset.deadline : Date.now() + delay;
         }
 
         if (current !== version) return;
@@ -152,7 +163,7 @@ export function installActiveErpCard(router: Router): () => void {
         }
 
         // Повтор того же выбора не начинает новый срок сброса и не ускоряет его.
-        if (reset && reset.nextAt < reset.deadline) {
+        if (reset && reset.nextAt !== null && reset.nextAt < reset.deadline) {
           resetRetry = setTimeout(
             () => {
               if (version === current) select(null);
