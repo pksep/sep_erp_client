@@ -210,8 +210,7 @@
               v-permission-disabled="
                 getCatalogEntityViewPermission(RecourcesEntityEnum.material)
               "
-              background-color="var(--surface-input-secondary)"
-              class="modal-add-new-waybill__button"
+              class="modal-add-new-waybill__button modal-add-new-waybill__add-button"
               data-testid="SupplierWaybill-AddDraftMaterial"
               data-tour-id="ModalAddNewWaybill-AddDraftMaterial"
               size="small"
@@ -231,11 +230,12 @@
             </YButton>
             <YButton
               v-else
-              class="modal-add-new-waybill__button"
+              class="modal-add-new-waybill__button modal-add-new-waybill__add-button"
               data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
               size="small"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-Add`"
               :disabled="!isDisabled"
+              :type="isProvider ? 'ghost' : 'primary'"
               @click="handleChoseComings"
             >
               <template #left-icon>
@@ -2202,6 +2202,16 @@ const { startThisTour } = useTour(
 .modal-add-new-waybill__actions-buttons {
   justify-content: flex-end;
   gap: 10px;
+}
+
+.modal-add-new-waybill_provider button.modal-add-new-waybill__add-button {
+  &:not(:hover, :active) {
+    background-color: var(--surface-input-secondary);
+  }
+
+  &:is(:disabled, .disabled-yui-kit, .permission-disabled) {
+    background-color: var(--action-disabled-bg);
+  }
 }
 
 .modal-add-new-waybill__buttons {

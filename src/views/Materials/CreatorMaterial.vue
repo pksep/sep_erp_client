@@ -212,7 +212,7 @@
               </div>
 
               <YTable
-                class="table-yui-kit"
+                class="table-yui-kit editor__parameters-table"
                 data-testid="CreatorMaterial-Layout-Left-Parameters-Table"
               >
                 <template #head>
@@ -783,7 +783,7 @@ const editorModalProps = computed(() =>
   props.embedded
     ? {
         open: true,
-        width: 'min(1255px, 100vw)',
+        width: 'min(1800px, 100vw)',
         position: 'right' as const,
         displayCloseBtn: !props.saving,
         noClose: props.saving,
@@ -1779,10 +1779,6 @@ defineExpose({
   margin-right: 24px;
 }
 
-.editor_embedded .editor__layout {
-  margin-bottom: 0;
-}
-
 .editor__modal-actions {
   display: flex;
   justify-content: center;
@@ -2111,5 +2107,68 @@ button.editor__button_add {
 
 .creator-material__material-table :deep(.table-yui-kit) {
   height: calc(100vh - 466px);
+}
+
+.editor_embedded {
+  --modal-right-horizontal-padding: clamp(12px, 2.5vw, 30px);
+
+  min-width: 0;
+  max-width: 100%;
+
+  & :deep(.modal-yui-kit__modal-content) {
+    max-width: 100%;
+  }
+
+  & .editor__layout {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    margin-bottom: 0;
+
+    @media (max-width: 1000px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  & .editor__left {
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  & .editor__right {
+    min-width: 0;
+  }
+
+  & .editor__information-inputs {
+    flex: 0 1 520px;
+    min-width: 0;
+  }
+
+  & .editor__information-input {
+    width: 100%;
+  }
+
+  & .editor__units-dropdown {
+    --width: 100%;
+
+    width: min(100%, 126px);
+    min-width: 0;
+  }
+
+  & .editor__parameters__input {
+    min-width: 0;
+  }
+
+  @media (max-width: 480px) {
+    & .editor__parameters-table .table-yui-kit__th,
+    & .editor__parameters-table .table-yui-kit__td {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    & .editor__parameters-table .editor__button_add {
+      padding-inline: 13px;
+    }
+  }
 }
 </style>
