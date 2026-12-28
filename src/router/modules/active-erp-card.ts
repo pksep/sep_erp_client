@@ -55,7 +55,12 @@ export function installActiveErpCard(router: Router): () => void {
   // Сначала короткая пауза, затем редкие попытки в пределах пяти минут жизни выбора.
   const resetDelays = [2_000, 30_000, 60_000, 60_000, 60_000, 60_000];
   let reset:
-    | { deadline: number; attempt: number; nextAt: number | null }
+    | {
+        deadline: number;
+        attempt: number;
+        nextAt: number | null;
+        networkRestored: boolean;
+      }
     | undefined;
   let resetRetry: ReturnType<typeof setTimeout> | undefined;
   let version = 0;
@@ -68,6 +73,20 @@ export function installActiveErpCard(router: Router): () => void {
     lastCard = null;
     replacingCard = false;
     reset = undefined;
+  };
+
+  /** При повторном событии ждём остаток паузы с момента ошибки. */
+  const scheduleReset = (current: number): void => {
+    if (!reset || reset.nextAt === null || reset.nextAt >= reset.deadline)
+      return;
+
+    // При смене записи или сеанса этот таймер уже не относится к текущему выбору.
+    resetRetry = setTimeout(
+      () => {
+        if (version === current) select(null);
+      },
+      Math.max(0, reset.nextAt - Date.now())
+    );
   };
 
   /** Устаревшее событие не переходит в следующую авторизованную сессию. */
@@ -103,7 +122,13 @@ export function installActiveErpCard(router: Router): () => void {
         if (changed || !replacingCard) reset = undefined;
         lastCard = card;
       } else {
-        reset ??= { deadline: Date.now() + 5 * 60_000, attempt: 0, nextAt: 0 };
+        reset ??= {
+          deadline: Date.now() + 5 * 60_000,
+          attempt: 0,
+          nextAt: 0,
+          networkRestored: false
+        };
+
         // Пока событие возврата ждало в очереди, сервер мог завершить сброс.
         if (!lastCard || Date.now() >= reset.deadline) {
           forgetSelection();
@@ -112,6 +137,15 @@ export function installActiveErpCard(router: Router): () => void {
         }
 
         if (reset.nextAt === null) return;
+
+        // Список может получить сразу несколько событий при возврате в окно.
+        if (!reset.networkRestored && Date.now() < reset.nextAt) {
+          scheduleReset(current);
+
+          return;
+        }
+
+        reset.networkRestored = false;
       }
 
       const controller = new AbortController();
@@ -163,14 +197,7 @@ export function installActiveErpCard(router: Router): () => void {
         }
 
         // Повтор того же выбора не начинает новый срок сброса и не ускоряет его.
-        if (reset && reset.nextAt !== null && reset.nextAt < reset.deadline) {
-          resetRetry = setTimeout(
-            () => {
-              if (version === current) select(null);
-            },
-            Math.max(0, reset.nextAt - Date.now())
-          );
-        }
+        scheduleReset(current);
       } finally {
         clearTimeout(timeout);
         inFlight = undefined;
@@ -179,11 +206,16 @@ export function installActiveErpCard(router: Router): () => void {
   };
 
   /** В фоне не продлеваем выбор поверх активного окна СЭП. */
-  const refresh = (): void => {
+  const refresh = (event?: Event): void => {
     const card = activeErpCard(router.currentRoute.value);
     // Сброс касается только своей вкладки. Его можно завершить в фоне.
     if (!card) {
-      if (selectionSession) select(null);
+      if (!selectionSession) return;
+
+      // Если за online сразу пришёл focus, ожидающий сброс всё равно ускоряется.
+      if (event?.type === 'online' && reset && reset.nextAt !== null)
+        reset.networkRestored = true;
+      select(null);
 
       return;
     }

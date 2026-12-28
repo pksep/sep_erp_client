@@ -171,9 +171,10 @@ describe('Доставка выбора при восстановлении св
     };
   }
 
-  it.each(['focus', 'pageshow', 'online'])(
-    'доставляет пропущенный сброс по событию %s и прекращает повторы',
-    async event => {
+  it.each(['focus', 'pageshow', 'visibilitychange', 'online'])(
+    'при возврате к списку по событию %s ускоряет сброс только после восстановления сети',
+    async (event): Promise<void> => {
+      vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
       const { router, close } = screen();
 
       try {
@@ -183,21 +184,109 @@ describe('Доставка выбора при восстановлении св
         await router.push('/list');
         await flushPromises();
         expect(state.select).toHaveBeenCalledTimes(2);
-        window.dispatchEvent(new Event(event));
+
+        // Возврат к окну не отменяет таймер и не переносит его начало.
+        await vi.advanceTimersByTimeAsync(1_500);
+        const target = event === 'visibilitychange' ? document : window;
+
+        target.dispatchEvent(new Event(event));
         await flushPromises();
+
+        if (event !== 'online') {
+          await vi.advanceTimersByTimeAsync(499);
+          expect(state.select).toHaveBeenCalledTimes(2);
+          await vi.advanceTimersByTimeAsync(1);
+        }
+
         expect(state.select).toHaveBeenCalledTimes(3);
         expect(state.select.mock.calls[2][0]).toEqual({
           windowId: state.select.mock.calls[0][0].windowId,
           card: null
         });
+
         window.dispatchEvent(new Event('focus'));
-        await flushPromises();
+        await vi.advanceTimersByTimeAsync(60_000);
         expect(state.select).toHaveBeenCalledTimes(3);
       } finally {
         close();
       }
     }
   );
+
+  it('сохраняет интервалы сброса в списке при частых переключениях окна', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+    const start = Date.now();
+    const resets: number[] = [];
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockImplementation(
+        async ({ card }: ActiveErpCardSelection): Promise<void> => {
+          if (!card) resets.push(Date.now() - start);
+
+          throw new HttpError(503, 'Нет связи');
+        }
+      );
+
+      await router.push('/list');
+      await flushPromises();
+
+      // Повторные события и смена фильтра не расходуют попытки раньше срока.
+      for (const second of [1, 3, 15, 31, 50, 151, 210, 274, 288, 301]) {
+        await vi.advanceTimersByTimeAsync(start + second * 1000 - Date.now());
+        window.dispatchEvent(new Event('pagehide'));
+        await flushPromises();
+        await router.push('/list?page=' + second);
+        await flushPromises();
+        window.dispatchEvent(new Event('pageshow'));
+        await flushPromises();
+        document.dispatchEvent(new Event('visibilitychange'));
+        await flushPromises();
+        window.dispatchEvent(new Event('focus'));
+        await flushPromises();
+      }
+
+      expect(resets).toEqual([
+        0, 2_000, 32_000, 92_000, 152_000, 212_000, 272_000
+      ]);
+    } finally {
+      close();
+    }
+  });
+
+  it('завершает сброс при восстановлении сети во время запроса, даже если сразу вернулся фокус', async (): Promise<void> => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const { router, close } = screen();
+    let rejectRequest!: (error: Error) => void;
+    const delayed = new Promise<void>((_resolve, reject) => {
+      rejectRequest = reject;
+    });
+
+    try {
+      await router.push('/detal/false/31');
+      await flushPromises();
+      state.select.mockReturnValueOnce(delayed);
+      await router.push('/list');
+      await flushPromises();
+
+      window.dispatchEvent(new Event('online'));
+      window.dispatchEvent(new Event('focus'));
+      rejectRequest(new HttpError(503, 'Не доставлено'));
+      await flushPromises();
+
+      expect(state.select.mock.calls.map(([data]) => data.card)).toEqual([
+        { type: 'detal', entityId: 31 },
+        null,
+        null
+      ]);
+      await vi.advanceTimersByTimeAsync(300_000);
+      expect(state.select).toHaveBeenCalledTimes(3);
+    } finally {
+      close();
+    }
+  });
 
   it.each([403, 429])(
     'не повторяет сброс после отказа %i при возвращении к списку',
@@ -236,6 +325,7 @@ describe('Доставка выбора при восстановлении св
   it.each([200, 403, 503])(
     'учитывает ответ %i при возврате к списку до завершения сброса',
     async (status): Promise<void> => {
+      vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
       const { router, close } = screen();
       let finish!: () => void;
       const delayed = new Promise<void>(resolve => {
@@ -256,7 +346,9 @@ describe('Доставка выбора при восстановлении св
         finish();
         await flushPromises();
 
-        // Восстановление связи помогает после временной ошибки.
+        // Сам по себе возврат фокуса не означает восстановления сети.
+        expect(state.select).toHaveBeenCalledTimes(2);
+        await vi.advanceTimersByTimeAsync(2_000);
         const resets = state.select.mock.calls.filter(
           ([data]) => data.card === null
         );
@@ -295,7 +387,7 @@ describe('Доставка выбора при восстановлении св
   });
 
   it('после обрыва делает за первые 20 секунд только один повтор сброса', async (): Promise<void> => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const { router, close } = screen();
 
     try {
@@ -313,7 +405,7 @@ describe('Доставка выбора при восстановлении св
   });
 
   it('завершает сброс после двух ошибок без смены вкладки и без события online', async (): Promise<void> => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const { router, close } = screen();
 
     try {
@@ -344,7 +436,7 @@ describe('Доставка выбора при восстановлении св
     'другая карточка',
     'длительный обрыв'
   ])('ограничивает повторный сброс, если есть %s', async reason => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const { router, close } = screen();
 
     try {
@@ -464,7 +556,7 @@ describe('Доставка выбора при восстановлении св
   });
 
   it('завершает неподтверждённое снятие при переходе в фоне и не сбрасывает новую карточку', async (): Promise<void> => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const { router, close } = screen();
 
     try {
@@ -480,7 +572,7 @@ describe('Доставка выбора при восстановлении св
       await flushPromises();
       expect(
         state.select.mock.calls.map(([data]) => data.card?.entityId ?? null)
-      ).toEqual([31, null, null]);
+      ).toEqual([31, null]);
       await vi.advanceTimersByTimeAsync(3000);
       expect(state.select).toHaveBeenCalledTimes(3);
 
@@ -734,7 +826,7 @@ describe('Доставка выбора при восстановлении св
   });
 
   it('различает материал и деталь с одинаковым номером при обрыве связи', async (): Promise<void> => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const { router, close } = screen();
 
     try {
