@@ -24,7 +24,7 @@ describe('queue calendar continuity', (): void => {
     [
       'January holidays',
       '2026-12-31T13:30:00Z',
-      '2027-01-15T05:00:00Z',
+      '2027-01-11T05:00:00Z',
       undefined,
       false
     ],
