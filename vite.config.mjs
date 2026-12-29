@@ -95,6 +95,8 @@ export default defineConfig(({ mode }) => {
         '/dev-erp-api': {
           target: devErpTarget,
           changeOrigin: true,
+          // WebKit отклоняет lz-string до загрузки настроек пользователя.
+          headers: { compress: 'no-compress' },
           rewrite: path => path.replace(/^\/dev-erp-api(?:\/api)?/, '/api'),
           configure(proxy) {
             proxy.on('proxyReq', (proxyRequest, request) => {
