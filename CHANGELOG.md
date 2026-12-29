@@ -1,3 +1,10 @@
+## [1.8.1](https://github.com/pksep/sep_erp_client/compare/v1.8.0...v1.8.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* widen material creation modal ([5dd8a2c](https://github.com/pksep/sep_erp_client/commit/5dd8a2c0daccef467b4236f40d2cebaafaa2e686))
+
 # [1.8.0](https://github.com/pksep/sep_erp_client/compare/v1.7.1...v1.8.0) (2026-12-21)
 
 
