@@ -1,0 +1,13 @@
+diff --git a/dist/utils/methods.js b/dist/utils/methods.js
+--- a/dist/utils/methods.js
++++ b/dist/utils/methods.js
+@@ -136,7 +136,8 @@ const getWorkDayIntervals = (date, config) => {
+     const dayOfWeek = date.getUTCDay();
+     const month = date.getUTCMonth();
+     const day = date.getUTCDate();
+-    const isJanuaryHoliday = ((_b = config === null || config === void 0 ? void 0 : config.skipDefaultJanuaryHolidays) !== null && _b !== void 0 ? _b : true) && month === 0 && day <= 14;
++    const lastJanuaryHoliday = date.getUTCFullYear() === 2027 ? 10 : 14;
++    const isJanuaryHoliday = ((_b = config === null || config === void 0 ? void 0 : config.skipDefaultJanuaryHolidays) !== null && _b !== void 0 ? _b : true) && month === 0 && day <= lastJanuaryHoliday;
+     const isCustomHoliday = (_c = config === null || config === void 0 ? void 0 : config.holidays) === null || _c === void 0 ? void 0 : _c.some(holiday => holiday.month === month && holiday.day === day);
+     if (dayOfWeek === 0 ||
+         dayOfWeek === 6 ||
