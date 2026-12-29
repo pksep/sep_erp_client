@@ -5,8 +5,10 @@ import {
   shallowMount
 } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { defineComponent, h, ref, type VNode } from 'vue';
 import { IzdType, StockOrderType } from '@pksep/zod-shared';
 import TaskByEquipment from '@/views/Production/ProductionTask/TaskByEquipment.vue';
+import * as elementObservers from '@/utils/observers/shared-element-observers';
 
 const api = vi.hoisted(() => ({
   queue: vi.fn(),
@@ -31,6 +33,114 @@ enableAutoUnmount(afterEach);
 afterEach((): void => {
   vi.useRealTimers();
   vi.resetAllMocks();
+  vi.restoreAllMocks();
+});
+
+it('добавляет строки 51–100, когда последняя строка становится видимой без scroll от YTable', async (): Promise<void> => {
+  api.queue.mockResolvedValue({
+    entityType: StockOrderType.metall,
+    resourceId: 60,
+    revision: 1,
+    pending: false,
+    items: [],
+    tasks: []
+  });
+  api.start.mockResolvedValue(null);
+  api.workload.mockResolvedValue([]);
+  api.production.mockImplementation(
+    async ({ page }): Promise<object> => ({
+      positions: Array.from({ length: 50 }, (_, index) => {
+        const id = page * 50 + index + 1;
+
+        return {
+          operationPostionsId: id,
+          productionTaskId: 1280,
+          entityType: IzdType.detal,
+          operationPosType: StockOrderType.metall,
+          mainEntity: { id, name: `Позиция ${id}` }
+        };
+      }),
+      count: 100,
+      equipment: { id: 60, name: 'Станок' },
+      totalData: { totalRemaining: 100 }
+    })
+  );
+  const observed = new Map<Element, () => void>();
+  vi.spyOn(elementObservers, 'observeElementVisibility').mockImplementation(
+    (element, notify): (() => void) => {
+      observed.set(element, notify);
+
+      return (): void => {
+        observed.delete(element);
+      };
+    }
+  );
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/equipment/:equipmentId',
+        component: { render: (): null => null }
+      }
+    ]
+  });
+  await router.push('/equipment/60');
+  const page = shallowMount(TaskByEquipment, {
+    props: { equipmentId: '60', taskId: null },
+    global: {
+      plugins: [router],
+      renderStubDefaultSlot: true,
+      stubs: {
+        BasePage: { template: '<main><slot/></main>' },
+        Accordion: {
+          template: '<section><slot name="title"/><slot/></section>'
+        },
+        ExecutiveEquipment: false,
+        draggable: false,
+        YTableRow: { template: '<tr><slot/></tr>' },
+        YTableTd: { template: '<td><slot/></td>' },
+        YTable: defineComponent({
+          name: 'YTable',
+          setup(_props, { slots, expose }): () => VNode {
+            const tableRef = ref<HTMLTableElement | null>(null);
+            expose({ tableRef });
+
+            return (): VNode =>
+              h('table', { ref: tableRef }, slots['body-group']?.());
+          }
+        })
+      }
+    }
+  });
+  await flushPromises();
+  /** Возвращает номера позиций в порядке строк, показанных таблицей. */
+  const dataRows = (): number[] =>
+    page
+      .findAll('.executive-table__body > [data-operation-position-id]')
+      .map(row => Number(row.attributes('data-operation-position-id')));
+  const firstPageRequest = api.production.mock.calls[0][0];
+  const lastRow = page.get('[data-operation-position-id="50"]').element;
+  expect(dataRows()).toEqual(
+    Array.from({ length: 50 }, (_, index) => index + 1)
+  );
+  expect(api.production).toHaveBeenCalledTimes(1);
+  expect(observed.has(lastRow)).toBe(true);
+
+  // Два сигнала до ответа API используют один запрос следующей страницы.
+  observed.get(lastRow)?.();
+  observed.get(lastRow)?.();
+  await flushPromises();
+
+  expect(api.production).toHaveBeenCalledTimes(2);
+  expect(api.production).toHaveBeenLastCalledWith({
+    ...firstPageRequest,
+    page: 1
+  });
+  expect(dataRows()).toEqual(
+    Array.from({ length: 100 }, (_, index) => index + 1)
+  );
+  expect(page.get('[data-print-summary]').text()).toContain('100');
+  expect(observed.size).toBe(0);
 });
 
 describe('начало очереди станка после закрытия первой работы', (): void => {

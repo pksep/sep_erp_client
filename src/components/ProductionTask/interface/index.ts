@@ -213,6 +213,7 @@ export interface IExecutiveTableProps
   queueStart?: Date | null;
   queueStartBefore?: ResourceQueueRef | null;
   hasMorePositions?: boolean;
+  paginationPaused?: boolean;
   allowOperationSplit?: boolean;
   isShowExtensionTime?: boolean;
   isTourEnabled?: boolean;
