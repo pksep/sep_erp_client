@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
+import { loadConfigFromFile } from 'vite';
 import { ref, shallowRef } from 'vue';
 import { SeverityNumber } from '@opentelemetry/api-logs';
 import { startPageRequest } from '../src/extensions/loader/use-page-loader';
@@ -111,6 +113,26 @@ function loadBoard(
 }
 
 describe('development service switches', () => {
+  it('requests readable ERP responses before opening local card and board links', async (): Promise<void> => {
+    // Проверяем настройки запуска без обращения к реальному серверу.
+    const loaded = await loadConfigFromFile(
+      { command: 'serve', mode: 'development' },
+      resolve('vite.config.mjs')
+    );
+    const proxy = loaded?.config.server?.proxy?.['/dev-erp-api'];
+
+    if (!proxy || typeof proxy === 'string') {
+      throw new Error('Не найдены настройки локального подключения к СЭП');
+    }
+
+    // WebKit отклоняет ответ с нестандартным Content-Encoding до чтения JSON.
+    expect(proxy.headers?.compress).toBe('no-compress');
+    expect(proxy.rewrite?.('/dev-erp-api/api/users/get/table/config/1')).toBe(
+      '/api/users/get/table/config/1'
+    );
+    expect(proxy.rewrite?.('/dev-erp-api/auth/login')).toBe('/api/auth/login');
+  });
+
   it('allows planning reads without project permission and retains card/write guards', async (): Promise<void> => {
     const requests: string[] = [];
     const board = loadModule<typeof import('../src/utils/api/board-api')>(
@@ -389,6 +411,10 @@ describe('development service switches', () => {
       {},
       {
         '@/utils/development-services': { IS_FILE_SERVICE_ENABLED: false },
+        '@/utils/file-source': { getFileReadUrl: unexpectedCall },
+        '@/stores/file-availability': {
+          useFileAvailabilityStore: unexpectedCall
+        },
         '@/utils/api/image-api': {
           __esModule: true,
           default: { get: unexpectedCall, head: unexpectedCall }

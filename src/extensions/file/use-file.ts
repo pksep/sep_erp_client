@@ -1,4 +1,6 @@
 import imageApi from '@/utils/api/image-api';
+import { getFileReadUrl } from '@/utils/file-source';
+import { useFileAvailabilityStore } from '@/stores/file-availability';
 import { isNotFoundError } from '@pksep/reqi';
 import createFileLoadCache from './file-load-cache';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
@@ -33,7 +35,7 @@ const imageCache = createFileLoadCache<IFileImageResource>(100_000, {
 const useFile = (): IUseFile => {
   /** Общий ключ для загрузки и немедленного восстановления данных той же версии файла. */
   const getVersionedFileKey = (filePath: string, version: string): string =>
-    JSON.stringify([filePath, version]);
+    JSON.stringify([useFileAvailabilityStore().session(), filePath, version]);
 
   /** Возвращает уже загруженное изображение без ожидания видимости и сетевого запроса. */
   const getCachedImageBlob = (filePath: string, version = ''): Blob | null =>
@@ -85,7 +87,7 @@ const useFile = (): IUseFile => {
   ): Promise<Blob | null> => {
     if (!IS_FILE_SERVICE_ENABLED || !filePath) return Promise.resolve(null);
 
-    // Версия включает аккаунт и дату изменения документа, не смешивая разные превью.
+    // Учитываем смену сеанса даже для вызовов без версии документа.
     const key = getVersionedFileKey(filePath, version);
 
     return imageCache
@@ -120,11 +122,15 @@ const useFile = (): IUseFile => {
           return null;
         }
       })
-      .then(resource => resource?.blob ?? null);
+      .then(resource =>
+        key === getVersionedFileKey(filePath, version)
+          ? resource?.blob ?? null
+          : null
+      );
   };
 
   /** Получает реальный размер объекта, не скачивая содержимое файла. */
-  const getFileSize = (
+  const getFileSize = async (
     filePath: string,
     version = ''
   ): Promise<number | null> => {
@@ -134,12 +140,26 @@ const useFile = (): IUseFile => {
       !filePath ||
       /^(blob:|data:)/i.test(filePath)
     )
-      return Promise.resolve(null);
+      return null;
 
-    return fileSizeCache.load(
-      getVersionedFileKey(filePath, version),
+    const key = getVersionedFileKey(filePath, version);
+    const size = await fileSizeCache.load(
+      key,
       async (): Promise<number | null> => {
         try {
+          // Для карточки получаем реальный размер вместе с остальными вложениями.
+          const state = await useFileAvailabilityStore().check(
+            getFileReadUrl(filePath)
+          );
+          if (state)
+            return state.state === 'available' &&
+              Number.isSafeInteger(state.size) &&
+              state.size >= 0
+              ? state.size
+              : null;
+
+          if (key !== getVersionedFileKey(filePath, version)) return null;
+
           const response = await imageApi.head(filePath);
 
           if (!response.ok) return null;
@@ -158,6 +178,8 @@ const useFile = (): IUseFile => {
         }
       }
     );
+
+    return key === getVersionedFileKey(filePath, version) ? size : null;
   };
 
   /**
@@ -236,7 +258,7 @@ const useFile = (): IUseFile => {
   };
 
   /**
-   * Формирует отдельный ключ кеша для URL и ожидаемого типа файла.
+   * Разделяет готовые адреса и незавершённые запросы по сеансу, URL и типу файла.
    * @param url Исходный URL файла.
    * @param expectedType Ожидаемый тип содержимого.
    * @returns Стабильный ключ кеша.
@@ -244,7 +266,8 @@ const useFile = (): IUseFile => {
   const getFileCacheKey = (
     url: string,
     expectedType?: TExpectedFileType
-  ): string => `${expectedType || 'any'}:${url}`;
+  ): string =>
+    JSON.stringify([useFileAvailabilityStore().session(), expectedType, url]);
 
   /**
    * Синхронно возвращает ранее проверенный URL файла.
@@ -260,7 +283,7 @@ const useFile = (): IUseFile => {
   /**
    * Возвращает путь до файла в Minio после базовой проверки ответа.
    */
-  const getLoadFile = (
+  const getLoadFile = async (
     url: string,
     expectedType?: TExpectedFileType
   ): Promise<string | null> => {
@@ -268,35 +291,51 @@ const useFile = (): IUseFile => {
     if (!IS_FILE_SERVICE_ENABLED) {
       const isLocalPreview = url.startsWith('blob:') || url.startsWith('data:');
 
-      return Promise.resolve(isLocalPreview ? url : null);
+      return isLocalPreview ? url : null;
     }
 
-    return fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
-      try {
-        const isExist = await imageApi.head(url);
-        if (!isExist.ok) {
-          return null;
-        }
+    const key = getFileCacheKey(url, expectedType);
+    const checked = await fileLoadCache.load(
+      key,
+      async (): Promise<string | null> => {
+        try {
+          const target = getFileReadUrl(url);
+          const metadata = await useFileAvailabilityStore().check(target);
+          if (metadata?.state === 'missing') return null;
+          if (metadata?.state === 'unavailable')
+            throw new Error('Хранилище файлов недоступно');
 
-        // Проверяем content-type, чтобы не передавать viewer html-страницу 404.
-        const contentType = isExist.headers.get('content-type')?.toLowerCase();
-        if (
-          contentType &&
-          (isInvalidBinaryResponse(contentType) ||
-            !isMatchedExpectedType(contentType, expectedType))
-        ) {
-          return null;
-        }
+          // Не начинаем одиночное чтение с данными другого сеанса.
+          if (key !== getFileCacheKey(url, expectedType)) return null;
+          const response = metadata ? null : await imageApi.head(url);
+          if (response && !response.ok) return null;
 
-        return isExist.url;
-      } catch (error) {
-        if (isNotFoundError(error)) {
-          return null;
-        }
+          const contentType = (
+            metadata?.state === 'available'
+              ? metadata.contentType
+              : response?.headers.get('content-type')
+          )?.toLowerCase();
+          if (
+            contentType &&
+            (isInvalidBinaryResponse(contentType) ||
+              !isMatchedExpectedType(contentType, expectedType))
+          ) {
+            return null;
+          }
 
-        throw error;
+          return response?.url || target;
+        } catch (error) {
+          if (isNotFoundError(error)) {
+            return null;
+          }
+
+          throw error;
+        }
       }
-    });
+    );
+
+    // Новый вход во время запроса не должен восстанавливать старую ссылку.
+    return key === getFileCacheKey(url, expectedType) ? checked : null;
   };
 
   return {
